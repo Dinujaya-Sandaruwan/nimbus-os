@@ -24,6 +24,21 @@ const FUNCTIONS: Record<string, (x: number) => number> = {
 
 const CONSTANTS: Record<string, number> = { pi: Math.PI, π: Math.PI, e: Math.E };
 
+const TRIG = new Set(['sin', 'cos', 'tan']);
+const INVERSE_TRIG = new Set(['asin', 'acos', 'atan']);
+
+export interface EvaluateOptions {
+  /** Trigonometric functions take and return degrees instead of radians. */
+  degrees?: boolean;
+}
+
+function factorial(n: number): number {
+  if (!Number.isInteger(n) || n < 0 || n > 170) return NaN;
+  let result = 1;
+  for (let i = 2; i <= n; i++) result *= i;
+  return result;
+}
+
 type Token =
   | { type: 'number'; value: number }
   | { type: 'name'; value: string }
@@ -46,7 +61,7 @@ function tokenize(input: string): Token[] {
       const name = (match?.[0] ?? '').toLowerCase();
       tokens.push({ type: 'name', value: name });
       i += name.length;
-    } else if ('+-*/%^()×÷−'.includes(char)) {
+    } else if ('+-*/%^()×÷−!'.includes(char)) {
       const normalized = char === '×' ? '*' : char === '÷' ? '/' : char === '−' ? '-' : char;
       tokens.push({ type: 'op', value: normalized });
       i++;
@@ -57,8 +72,11 @@ function tokenize(input: string): Token[] {
   return tokens;
 }
 
-/** Recursive descent parser: expression → term → factor → unary → power → primary. */
-export function evaluate(input: string): number {
+/**
+ * Recursive descent parser: expression → term → unary → power → postfix →
+ * primary.
+ */
+export function evaluate(input: string, options: EvaluateOptions = {}): number {
   const tokens = tokenize(input);
   let position = 0;
   const peek = () => tokens[position];
@@ -101,8 +119,17 @@ export function evaluate(input: string): number {
     return power();
   }
 
+  function postfix(): number {
+    let value = primary();
+    while (isOp(peek(), '!')) {
+      take();
+      value = factorial(value);
+    }
+    return value;
+  }
+
   function power(): number {
-    const base = primary();
+    const base = postfix();
     if (isOp(peek(), '^')) {
       take();
       return base ** unary();
@@ -121,7 +148,12 @@ export function evaluate(input: string): number {
         take();
         const argument = expression();
         if (!isOp(take(), ')')) throw new Error('Expected )');
-        return fn(argument);
+        const toRadians = options.degrees && TRIG.has(token.value);
+        let result = fn(toRadians ? (argument * Math.PI) / 180 : argument);
+        if (options.degrees && INVERSE_TRIG.has(token.value)) result = (result * 180) / Math.PI;
+        // sin(π) and friends land a hair away from zero; show them as zero.
+        if (TRIG.has(token.value) && Math.abs(result) < 1e-12) result = 0;
+        return result;
       }
       const constant = CONSTANTS[token.value];
       if (constant !== undefined) return constant;
@@ -141,12 +173,12 @@ export function evaluate(input: string): number {
 }
 
 /** Evaluates if the input looks like arithmetic; returns null otherwise. */
-export function tryEvaluate(input: string): number | null {
+export function tryEvaluate(input: string, options: EvaluateOptions = {}): number | null {
   if (!/[\d)]/.test(input) || !/[-+*/^%×÷()]|\b(sqrt|sin|cos|tan|ln|log|pi)\b/i.test(input)) {
     return null;
   }
   try {
-    const value = evaluate(input);
+    const value = evaluate(input, options);
     return Number.isFinite(value) ? value : null;
   } catch {
     return null;
