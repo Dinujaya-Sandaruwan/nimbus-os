@@ -1,0 +1,138 @@
+/*
+ * Design tokens. Every visual value used by the shell and apps is derived
+ * from these custom properties so light/dark mode and the accent colour can
+ * be switched at runtime without re-rendering React trees.
+ */
+:root {
+  /* Typography */
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas,
+    monospace;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 15px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --text-display: 72px;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-round: 999px;
+
+  /* Spacing scale (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Accent (overridden at runtime from user settings) */
+  --accent-h: 221;
+  --accent-s: 92%;
+  --accent-l: 58%;
+  --accent: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
+  --accent-hover: hsl(var(--accent-h) var(--accent-s) calc(var(--accent-l) - 6%));
+  --accent-soft: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.18);
+  --accent-contrast: #fff;
+
+  /* Semantic colours shared by both themes */
+  --red: #ff5f57;
+  --yellow: #febc2e;
+  --green: #28c840;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+
+  /* Glass material */
+  --blur-sm: 12px;
+  --blur-md: 24px;
+  --blur-lg: 40px;
+  --saturate: 180%;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 120ms;
+  --duration-md: 220ms;
+  --duration-slow: 420ms;
+
+  /* Layout */
+  --menubar-height: 28px;
+
+  /* Stacking */
+  --z-desktop: 0;
+  --z-windows: 10;
+  --z-dock: 5000;
+  --z-menubar: 6000;
+  --z-overlay: 7000;
+  --z-popover: 8000;
+  --z-system: 9000;
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --text-primary: rgb(20 22 28 / 0.92);
+  --text-secondary: rgb(20 22 28 / 0.62);
+  --text-tertiary: rgb(20 22 28 / 0.42);
+  --text-on-glass: rgb(15 17 23 / 0.9);
+
+  --surface: #f6f7fb;
+  --surface-raised: #ffffff;
+  --surface-sunken: #eceef4;
+  --separator: rgb(0 0 0 / 0.09);
+  --hover: rgb(0 0 0 / 0.05);
+  --active: rgb(0 0 0 / 0.09);
+
+  --glass-bg: rgb(255 255 255 / 0.55);
+  --glass-bg-strong: rgb(250 251 255 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.55);
+  --glass-edge: rgb(0 0 0 / 0.08);
+  --glass-highlight: rgb(255 255 255 / 0.7);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 1px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 18px 40px -8px rgb(0 0 0 / 0.25), 0 6px 16px -6px rgb(0 0 0 / 0.14);
+  --shadow-window:
+    0 28px 70px -12px rgb(0 0 0 / 0.35), 0 10px 24px -8px rgb(0 0 0 / 0.18),
+    0 0 0 0.5px rgb(0 0 0 / 0.14);
+  --shadow-window-inactive: 0 16px 40px -12px rgb(0 0 0 / 0.22), 0 0 0 0.5px rgb(0 0 0 / 0.1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --text-primary: rgb(255 255 255 / 0.92);
+  --text-secondary: rgb(255 255 255 / 0.6);
+  --text-tertiary: rgb(255 255 255 / 0.38);
+  --text-on-glass: rgb(255 255 255 / 0.94);
+
+  --surface: #1c1d22;
+  --surface-raised: #26272e;
+  --surface-sunken: #16171b;
+  --separator: rgb(255 255 255 / 0.1);
+  --hover: rgb(255 255 255 / 0.07);
+  --active: rgb(255 255 255 / 0.12);
+
+  --glass-bg: rgb(30 31 38 / 0.5);
+  --glass-bg-strong: rgb(34 35 43 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.12);
+  --glass-edge: rgb(0 0 0 / 0.5);
+  --glass-highlight: rgb(255 255 255 / 0.14);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 14px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 20px 44px -8px rgb(0 0 0 / 0.6), 0 6px 16px -6px rgb(0 0 0 / 0.4);
+  --shadow-window:
+    0 30px 80px -10px rgb(0 0 0 / 0.65), 0 10px 28px -8px rgb(0 0 0 / 0.45),
+    0 0 0 0.5px rgb(0 0 0 / 0.8);
+  --shadow-window-inactive: 0 18px 44px -12px rgb(0 0 0 / 0.5), 0 0 0 0.5px rgb(0 0 0 / 0.7);
+}
