@@ -48,11 +48,12 @@ else
   "$here/scripts/build-kernel.sh" "$out/bzImage"
 fi
 
-step "Guest agent"
+step "Guest agent and sudo"
 make -s -C "$here/agent" OUT="$cache/nimbus-agent"
+make -s -C "$here/sudo" OUT="$cache/sudo"
 
 step "Root filesystem"
-"$here/scripts/build-rootfs.sh" "$cache/rootfs" "$cache/nimbus-agent"
+"$here/scripts/build-rootfs.sh" "$cache/rootfs" "$cache/nimbus-agent" "$cache/sudo"
 cp "$cache/rootfs/etc/alpine-release" "$out/alpine-release"
 # Blobs from earlier builds are kept on purpose: machines saved in users'
 # browsers reference files by content hash, and must still find them after
