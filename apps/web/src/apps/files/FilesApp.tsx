@@ -323,46 +323,119 @@ export default function FilesApp({ args }: AppProps) {
   /* --------------------------------------------------- menu bar menus */
 
   const menus = useMemo<MenuBarMenu[]>(
-    () => [
-      {
-        label: 'File',
-        entries: [
-          { label: 'New Folder', onSelect: () => void createFolder() },
-          { label: 'New Text File', onSelect: () => void newTextFile(path) },
-          { label: 'Upload Files…', onSelect: () => uploadRef.current?.click() },
-        ],
-      },
-      {
-        label: 'View',
-        entries: [
-          { label: 'as Icons', checked: view === 'grid', onSelect: () => setView('grid') },
-          { label: 'as List', checked: view === 'list', onSelect: () => setView('list') },
-          { type: 'separator' },
-          {
-            label: 'Show Hidden Files',
-            checked: showHidden,
-            onSelect: () => setShowHidden((v) => !v),
-          },
-        ],
-      },
-      {
-        label: 'Go',
-        entries: [
-          { label: 'Back', onSelect: goBack },
-          { label: 'Forward', onSelect: goForward },
-          { label: 'Enclosing Folder', onSelect: () => navigate(dirname(path)) },
-          { type: 'separator' },
-          { label: 'Home', onSelect: () => navigate(home) },
-          { label: 'Desktop', onSelect: () => navigate(join(home, 'Desktop')) },
-          { label: 'Documents', onSelect: () => navigate(join(home, 'Documents')) },
-          { label: 'Downloads', onSelect: () => navigate(join(home, 'Downloads')) },
-          { label: 'Nimbus Disk', onSelect: () => navigate('/') },
-          { label: 'Trash', onSelect: () => navigate(trashFilesDir(home)) },
-        ],
-      },
-    ],
+    () => {
+      const paths = [...selection.selected];
+      const first = selectedEntries[0];
+      const none = paths.length === 0;
+      return [
+        {
+          label: 'File',
+          entries: [
+            { label: 'New Folder', shortcut: '⌥⇧N', onSelect: () => void createFolder() },
+            { label: 'New Text File', onSelect: () => void newTextFile(path) },
+            { label: 'Upload Files…', onSelect: () => uploadRef.current?.click() },
+            { type: 'separator' },
+            {
+              label: 'Open',
+              shortcut: '⌥↓',
+              disabled: !first,
+              onSelect: () => first && open(first),
+            },
+            {
+              label: 'Quick Look',
+              shortcut: 'Space',
+              disabled: !first,
+              onSelect: () => first && setPreview(first),
+            },
+            {
+              label: 'Get Info',
+              shortcut: '⌥I',
+              disabled: !first,
+              onSelect: () => first && setInfo(first),
+            },
+            {
+              label: 'Rename',
+              shortcut: 'F2',
+              disabled: paths.length !== 1,
+              onSelect: () => first && setRenaming(first.path),
+            },
+          ],
+        },
+        {
+          label: 'Edit',
+          replace: true,
+          entries: [
+            {
+              label: 'Cut',
+              shortcut: '⌥X',
+              disabled: none,
+              onSelect: () => clipboard.set(paths, 'cut'),
+            },
+            {
+              label: 'Copy',
+              shortcut: '⌥C',
+              disabled: none,
+              onSelect: () => clipboard.set(paths, 'copy'),
+            },
+            {
+              label: 'Paste',
+              shortcut: '⌥V',
+              disabled: clipboard.paths.length === 0,
+              onSelect: () => void paste(),
+            },
+            { label: 'Select All', shortcut: '⌥A', onSelect: selection.all },
+            { type: 'separator' },
+            {
+              label: 'Duplicate',
+              disabled: none,
+              onSelect: () => void duplicate(paths).then((d) => selection.set(d)),
+            },
+            {
+              label: inTrash ? 'Delete Immediately' : 'Move to Trash',
+              shortcut: '⌫',
+              disabled: none,
+              onSelect: () => void remove(paths),
+            },
+          ],
+        },
+        {
+          label: 'View',
+          entries: [
+            { label: 'as Icons', checked: view === 'grid', onSelect: () => setView('grid') },
+            { label: 'as List', checked: view === 'list', onSelect: () => setView('list') },
+            { type: 'separator' },
+            {
+              label: 'Show Hidden Files',
+              checked: showHidden,
+              onSelect: () => setShowHidden((v) => !v),
+            },
+          ],
+        },
+        {
+          label: 'Go',
+          entries: [
+            { label: 'Back', shortcut: '⌥[', onSelect: goBack },
+            { label: 'Forward', shortcut: '⌥]', onSelect: goForward },
+            {
+              label: 'Enclosing Folder',
+              shortcut: '⌥↑',
+              onSelect: () => navigate(dirname(path)),
+            },
+            { type: 'separator' },
+            { label: 'Home', onSelect: () => navigate(home) },
+            { label: 'Desktop', onSelect: () => navigate(join(home, 'Desktop')) },
+            { label: 'Documents', onSelect: () => navigate(join(home, 'Documents')) },
+            { label: 'Downloads', onSelect: () => navigate(join(home, 'Downloads')) },
+            { label: 'Nimbus Disk', onSelect: () => navigate('/') },
+            { label: 'Trash', onSelect: () => navigate(trashFilesDir(home)) },
+          ],
+        },
+      ];
+    },
+    // The entries' handlers read the latest render's state; these are the
+    // values that change what the menus show.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [view, showHidden, path, home],
+    [view, showHidden, path, home, selection.selected, clipboard.paths, inTrash],
   );
   useAppMenus(window.id, menus);
 
@@ -431,7 +504,15 @@ export default function FilesApp({ args }: AppProps) {
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (renaming) return;
-    const mod = event.ctrlKey || event.metaKey;
+    // Keys typed into fields (search, rename) are theirs; buttons in the
+    // sidebar and toolbar keep Enter and Space but let shortcuts through.
+    const target = event.target as HTMLElement;
+    if (target.isContentEditable || target.closest('input, textarea, select')) return;
+    if (target.closest('button') && (event.key === 'Enter' || event.key === ' ')) return;
+    // Alt is Nimbus' primary modifier; Ctrl and ⌘ work too. Codes rather than
+    // keys, because Alt changes the typed character on some layouts.
+    const mod = event.altKey || event.ctrlKey || event.metaKey;
+    const code = event.code;
     const current = selection.anchor ? order.indexOf(selection.anchor) : -1;
     const columns =
       view === 'grid' ? Math.max(1, Math.floor((contentRef.current?.clientWidth ?? 600) / 104)) : 1;
@@ -449,9 +530,17 @@ export default function FilesApp({ args }: AppProps) {
       event.preventDefault();
     };
     const first = selectedEntries[0];
-    if (event.key === 'ArrowDown' && (event.altKey || mod) && first) open(first);
-    else if (event.key === 'ArrowUp' && (event.altKey || mod)) navigate(dirname(path));
-    else if (event.key === 'ArrowDown') move(columns);
+    if (event.key === 'ArrowDown' && mod && first) open(first);
+    else if (event.key === 'ArrowUp' && mod) navigate(dirname(path));
+    else if (mod && code === 'BracketLeft') goBack();
+    else if (mod && code === 'BracketRight') goForward();
+    else if (mod && event.shiftKey && code === 'KeyN') {
+      event.preventDefault();
+      void createFolder();
+    } else if (mod && code === 'KeyI' && first) {
+      event.preventDefault();
+      setInfo(first);
+    } else if (event.key === 'ArrowDown') move(columns);
     else if (event.key === 'ArrowUp') move(-columns);
     else if (event.key === 'ArrowRight' && view === 'grid') move(1);
     else if (event.key === 'ArrowLeft' && view === 'grid') move(-1);
@@ -465,14 +554,17 @@ export default function FilesApp({ args }: AppProps) {
     } else if ((event.key === 'Delete' || event.key === 'Backspace') && selection.selected.size) {
       event.preventDefault();
       void remove([...selection.selected]);
-    } else if (mod && event.key.toLowerCase() === 'a') {
+    } else if (mod && code === 'KeyA') {
       event.preventDefault();
       selection.all();
-    } else if (mod && event.key.toLowerCase() === 'c' && selection.selected.size) {
+    } else if (mod && code === 'KeyC' && selection.selected.size) {
+      event.preventDefault();
       clipboard.set([...selection.selected], 'copy');
-    } else if (mod && event.key.toLowerCase() === 'x' && selection.selected.size) {
+    } else if (mod && code === 'KeyX' && selection.selected.size) {
+      event.preventDefault();
       clipboard.set([...selection.selected], 'cut');
-    } else if (mod && event.key.toLowerCase() === 'v') {
+    } else if (mod && code === 'KeyV') {
+      event.preventDefault();
       void paste();
     } else if (event.key === 'Escape') {
       selection.clear();
@@ -545,7 +637,7 @@ export default function FilesApp({ args }: AppProps) {
   }`;
 
   return (
-    <div className={styles.files}>
+    <div className={styles.files} onKeyDown={onKeyDown}>
       <Sidebar
         onDragStart={window.startDrag}
         home={home}
@@ -577,7 +669,6 @@ export default function FilesApp({ args }: AppProps) {
           className={styles.content}
           tabIndex={0}
           data-drop-target={dropTarget === path || undefined}
-          onKeyDown={onKeyDown}
           onPointerDown={onBackgroundPointerDown}
           onContextMenu={(event) => openContextMenu(event, backgroundMenu())}
           onDragOver={(event) => {
