@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-09-25
+
+### Added
+
+- Linux image builder (`pnpm image:build`): Linux 6.12 built from a
+  v86-tuned config, Alpine 3.22 x86 root filesystem with a fast BusyBox
+  init, content-addressed 9p packing and a boot snapshot.
+- `nimbus-agent`, a guest-side C bridge over a serial port providing PTY
+  terminals, command execution and system statistics.
+- v86 running in a dedicated Web Worker with typed RPC, boot progress and
+  batched serial output.
+- Animated boot screen following real boot progress, with a kernel log on
+  Esc and a retry on failure.
+- Login / lock screen with blurred wallpaper, clock, avatar and password
+  verification against the guest's `/etc/shadow`.
+- Terminal backed by xterm.js and a real login shell.
+- Seven original 4K wallpapers generated from code.
+- Settings persisted in IndexedDB; light / dark / automatic appearance and
+  accent colours.
+- The complete machine is saved to OPFS (IndexedDB fallback) periodically,
+  when the tab is hidden and before shutdown, and resumed on the next visit.
+- Shut down and restart.
+
 ## [0.1.0] - 2026-09-25
 
 ### Added
@@ -17,4 +40,5 @@ All notable changes to this project are documented here. The format follows
 - GitHub Actions workflow running format, lint, typecheck, test and build.
 - Contributing guide describing branches, commits and releases.
 
+[0.2.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.2.0
 [0.1.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.1.0
