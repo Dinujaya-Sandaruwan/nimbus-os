@@ -84,7 +84,21 @@ export function TerminalView({
         cwd: cwd ?? '',
       });
       session = pty;
-      if (command) pty.write(`${command.replace(/[\r\n]+/g, ' ')}\n`);
+
+      // Type the command once the shell has printed its greeting and prompt
+      // (output went quiet), so it appears after the prompt like typed input.
+      let pending = command ? `${command.replace(/[\r\n]+/g, ' ')}\n` : null;
+      let quiet: ReturnType<typeof setTimeout> | undefined;
+      const sendCommand = () => {
+        if (pending === null) return;
+        pty.write(pending);
+        pending = null;
+      };
+      const fallback = pending === null ? undefined : setTimeout(sendCommand, 2000);
+      cleanups.push(() => {
+        clearTimeout(quiet);
+        clearTimeout(fallback);
+      });
       const disposables = [
         terminal.onData((data) => pty.write(data)),
         terminal.onBinary((data) => {
@@ -95,7 +109,13 @@ export function TerminalView({
       ];
       cleanups.push(
         () => disposables.forEach((d) => d.dispose()),
-        pty.onData((data) => terminal.write(data)),
+        pty.onData((data) => {
+          terminal.write(data);
+          if (pending !== null) {
+            clearTimeout(quiet);
+            quiet = setTimeout(sendCommand, 120);
+          }
+        }),
         pty.onExit((code) => {
           session = null;
           terminal.write(
