@@ -2,7 +2,11 @@ import { AnimatePresence } from 'framer-motion';
 import { useEffect } from 'react';
 
 import { BootScreen } from './shell/boot/BootScreen';
+import { Wallpaper } from './shell/desktop/Wallpaper';
+import { LockScreen } from './shell/lock/LockScreen';
+import { ShutdownScreen } from './shell/lock/ShutdownScreen';
 import { useSessionStore } from './stores/session';
+import { powerOn, restart, shutDown } from './system/power';
 import { startSystem } from './system/startup';
 import { useThemeController } from './system/theme';
 
@@ -15,14 +19,24 @@ export function App() {
     startSystem();
   }, []);
 
+  const showDesktop = phase === 'desktop' || phase === 'locked';
+  const showLock = phase === 'login' || phase === 'locked';
+
   return (
-    <AnimatePresence>
-      {phase === 'boot' && <BootScreen key="boot" onFinished={() => setPhase('login')} />}
-      {phase !== 'boot' && (
-        <main key="desktop" style={{ padding: 40, color: '#fff' }}>
-          Nimbus OS
-        </main>
-      )}
-    </AnimatePresence>
+    <>
+      {showDesktop && <Wallpaper />}
+      <AnimatePresence>
+        {phase === 'boot' && <BootScreen key="boot" onFinished={() => setPhase('login')} />}
+        {showLock && (
+          <LockScreen
+            key="lock"
+            onUnlock={() => setPhase('desktop')}
+            onRestart={restart}
+            onShutDown={shutDown}
+          />
+        )}
+        {phase === 'shutdown' && <ShutdownScreen key="shutdown" onPowerOn={powerOn} />}
+      </AnimatePresence>
+    </>
   );
 }
