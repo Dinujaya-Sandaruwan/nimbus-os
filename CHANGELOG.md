@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-09-25
+
+### Added
+
+- Release packages: unzip `nimbus-os-<version>.zip` and run
+  `node start.mjs`. It serves the desktop, the Linux image and the network
+  relay on one port (127.0.0.1:4747, or the next free port) and opens the
+  browser. Node.js 20 or newer is the only requirement. `pnpm package`
+  builds the package.
+- The relay can serve the built desktop itself (`RELAY_APP_DIR`), with its
+  endpoints under `/relay/`, so one process runs everything.
+
+### Changed
+
+- The relay resolves names through the host's own DNS servers by default
+  (then 1.1.1.1), so the Linux machine's internet access works on networks
+  that block outside DNS and with VPNs. `RELAY_DNS_UPSTREAM` still accepts
+  `udp://` and DNS-over-HTTPS upstreams.
+
 ## [0.6.1] - 2026-09-25
 
 ### Fixed
