@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useEscape } from '@/hooks/useEscape';
 import { FileIcon } from '@/icons/files/FileIcon';
 import { formatBytes } from '@/lib/format';
+import { useSessionStore } from '@/stores/session';
 import type { FileEntry } from '@/system/fs';
 import { dirname, displayPath } from '@/system/fs/paths';
 import { typeOfEntry } from '@/system/fs/types';
@@ -20,6 +21,9 @@ interface GetInfoProps {
 export function GetInfo({ entry, home, onClose }: GetInfoProps) {
   const type = typeOfEntry(entry);
   useEscape(onClose);
+  const session = useSessionStore();
+  const owner =
+    entry.uid === 0 ? 'root' : entry.uid === session.uid ? session.user : `uid ${entry.uid}`;
   const rows: [string, string][] = [
     ['Kind', type.kind],
     [
@@ -31,7 +35,7 @@ export function GetInfo({ entry, home, onClose }: GetInfoProps) {
     ['Where', displayPath(dirname(entry.path), home)],
     ['Modified', new Date(entry.mtime).toLocaleString()],
     ['Permissions', modeString(entry.mode)],
-    ['Owner', entry.uid === 0 ? 'root' : `uid ${entry.uid}`],
+    ['Owner', owner],
   ];
   if (entry.target) rows.splice(3, 0, ['Original', entry.target]);
 
