@@ -69,6 +69,8 @@ function files(): FsBridge {
 }
 /** Fingerprint of the running machine's configuration. */
 let fingerprint = '';
+/** The image the running machine was created from, if known (see SavedStateMeta). */
+let machineImage: string | null = null;
 const encoder = new TextEncoder();
 
 /* ------------------------------------------------------------------------ */
@@ -179,9 +181,11 @@ async function boot(options: BootOptions): Promise<void> {
   fingerprint = machineFingerprint(manifest.v86);
 
   let savedState: ArrayBuffer | null = null;
+  let savedImage: string | null = null;
   if (options.resume) {
     const meta = await readStateMeta();
     if (meta?.machine === fingerprint) {
+      savedImage = meta.image ?? null;
       reportProgress({
         mode: 'resume',
         stage: 'download',
@@ -193,6 +197,8 @@ async function boot(options: BootOptions): Promise<void> {
   }
 
   const mode: BootMode = savedState ? 'resume' : manifest.files.state ? 'snapshot' : 'cold';
+  // A resumed machine keeps the system it was created from.
+  machineImage = savedState ? savedImage : manifest.builtAt;
 
   dnsUrl = options.network?.dns ?? null;
   const netDevice = options.network
@@ -318,6 +324,8 @@ async function boot(options: BootOptions): Promise<void> {
     memorySize: manifest.v86.memory_size,
     user: manifest.user,
     alpine: manifest.alpine,
+    image: manifest.builtAt,
+    outdated: machineImage !== manifest.builtAt,
   });
 }
 
@@ -339,7 +347,7 @@ function toInfo(meta: SavedStateMeta): SavedStateInfo {
 async function persistState(): Promise<SavedStateInfo> {
   if (!emulator) throw new Error('The machine is not running');
   const state = await emulator.save_state();
-  return toInfo(await writeState(state, fingerprint));
+  return toInfo(await writeState(state, fingerprint, machineImage));
 }
 
 async function savedStateInfo(): Promise<SavedStateInfo | null> {
