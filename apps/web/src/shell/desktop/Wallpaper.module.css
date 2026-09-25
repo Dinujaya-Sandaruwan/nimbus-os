@@ -1,0 +1,21 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0f1d;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  will-change: opacity, filter, transform;
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+}

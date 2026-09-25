@@ -7,7 +7,7 @@ interface NimbusLogoProps extends SVGProps<SVGSVGElement> {
 }
 
 /** Cloud silhouette: three overlapping circles resting on a rounded base. */
-export const CLOUD_SHAPES = {
+const CLOUD_SHAPES = {
   circles: [
     [21, 38, 12],
     [35.5, 28, 16.5],
