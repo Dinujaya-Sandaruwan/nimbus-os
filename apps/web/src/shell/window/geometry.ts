@@ -59,9 +59,10 @@ export function clampBounds(bounds: Bounds, area: Bounds): Bounds {
   const maxX = area.x + area.width - MIN_VISIBLE;
   const maxY = area.y + area.height - 40;
   return {
-    ...bounds,
-    x: Math.min(Math.max(bounds.x, minX), maxX),
-    y: Math.min(Math.max(bounds.y, area.y), maxY),
+    x: Math.round(Math.min(Math.max(bounds.x, minX), maxX)),
+    y: Math.round(Math.min(Math.max(bounds.y, area.y), maxY)),
+    width: Math.round(bounds.width),
+    height: Math.round(bounds.height),
   };
 }
 
