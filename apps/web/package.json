@@ -24,6 +24,7 @@
     "idb-keyval": "^6.3.0",
     "lucide-react": "^1.48.0",
     "monaco-editor": "^0.57.0",
+    "pdfjs-dist": "^6.3.289",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "v86": "0.5.462",
