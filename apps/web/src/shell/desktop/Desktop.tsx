@@ -6,6 +6,7 @@ import { settingsHydrated, useSettingsStore } from '@/stores/settings';
 import { launchApp } from '@/system/launch';
 
 import { ControlCenter } from '../control-center/ControlCenter';
+import { DialogLayer } from '../dialogs/DialogLayer';
 import { Dock } from '../dock/Dock';
 import { warmUpCapture } from '../genie/capture';
 import { Launcher } from '../launcher/Launcher';
@@ -45,6 +46,7 @@ export function Desktop() {
       <SpaceHud />
       <SearchPanel />
       <ContextMenuLayer />
+      <DialogLayer />
     </div>
   );
 }
