@@ -1,0 +1,19 @@
+.root {
+  position: absolute;
+  inset: 0;
+  padding: 6px 4px 4px 10px;
+  transition: background var(--duration-md);
+}
+
+.xterm {
+  width: 100%;
+  height: 100%;
+}
+
+.xterm :global(.xterm-viewport) {
+  background: transparent !important;
+}
+
+.xterm :global(.xterm-viewport)::-webkit-scrollbar {
+  width: 8px;
+}
