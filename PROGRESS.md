@@ -13,8 +13,10 @@ grid), Overview (window overview), Search (system search), App Center
 - Development helpers: `#icons` and `#genie` pages; `window.__nimbus`
   exposes the machine, file system, settings, window and overview stores
   in dev builds.
-- The welcome note in `~/Documents` changed; rebuild the image
-  (`--skip-kernel` is enough) to pick it up.
+- `pnpm dev` starts the web app and the relay. Without internet access,
+  test App Center with the signed test repository (see
+  tools/image/README.md); the guest must reach it by the host's network
+  address, not 127.0.0.1.
 
 ## Stage 1 — Project setup and tooling (v0.1.0)
 
@@ -51,8 +53,10 @@ grid), Overview (window overview), Search (system search), App Center
 
 ## Stage 5 — App Store and networking (v0.5.0)
 
-- [ ] Wisp relay server with DNS-over-HTTPS
-- [ ] App Store backed by apk with live progress
+- [x] Wisp relay server with DNS-over-HTTPS
+- [x] Guest networking through the relay, status in the menu bar
+- [x] App Store (App Center) backed by apk with live progress
+- [x] Signed offline test repository for package installs
 
 ## Stage 6 — Applications (v0.6.0)
 
