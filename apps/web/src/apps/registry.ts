@@ -6,6 +6,7 @@ import { EditorIcon } from '@/icons/apps/EditorIcon';
 import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { MonitorIcon } from '@/icons/apps/MonitorIcon';
 import { NotesIcon } from '@/icons/apps/NotesIcon';
+import { CalendarIcon } from '@/icons/apps/CalendarIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
@@ -70,6 +71,16 @@ export const APPS: AppManifest[] = [
     keywords: ['memo', 'todo', 'checklist', 'markdown', 'write'],
     load: () => import('./notes/NotesApp'),
     window: { width: 820, height: 540, minWidth: 480, minHeight: 300, titlebar: 'overlay' },
+    single: true,
+  },
+  {
+    id: 'calendar',
+    name: 'Calendar',
+    icon: CalendarIcon,
+    description: 'Events and schedules, stored as iCalendar files',
+    keywords: ['events', 'schedule', 'date', 'agenda', 'ics'],
+    load: () => import('./calendar/CalendarApp'),
+    window: { width: 960, height: 640, minWidth: 420, minHeight: 360, titlebar: 'overlay' },
     single: true,
   },
   {
