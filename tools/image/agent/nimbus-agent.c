@@ -4,7 +4,8 @@
  * The agent runs as root inside the Alpine guest and talks to the browser
  * over a serial port using a line based protocol. Every message is one line
  * of space separated fields terminated by '\n'; free-form payloads are
- * base64 encoded so the channel stays 8-bit clean.
+ * base64 encoded so the channel stays 8-bit clean. An empty payload is sent
+ * as "-" so that every field is present.
  *
  * Host -> guest
  *   hello                                   handshake, answered with "ready"
