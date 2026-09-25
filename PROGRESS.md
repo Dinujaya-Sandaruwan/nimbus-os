@@ -11,7 +11,10 @@ grid), Overview (window overview), Search (system search), App Center
 
 - Build the Linux image with `sudo pnpm image:build` before `pnpm dev`.
 - Development helpers: `#icons` and `#genie` pages; `window.__nimbus`
-  exposes the machine, window store and overview store in dev builds.
+  exposes the machine, file system, settings, window and overview stores
+  in dev builds.
+- The welcome note in `~/Documents` changed; rebuild the image
+  (`--skip-kernel` is enough) to pick it up.
 
 ## Stage 1 — Project setup and tooling (v0.1.0)
 
@@ -41,10 +44,10 @@ grid), Overview (window overview), Search (system search), App Center
 
 ## Stage 4 — Finder and filesystem bridge (v0.4.0)
 
-- [ ] Filesystem bridge to the Linux 9p root
-- [ ] Files app (Finder-style) with sidebar, list / grid views, previews, drag and drop
-- [ ] Desktop icons for ~/Desktop
-- [ ] File results in Search
+- [x] Filesystem bridge to the Linux 9p root
+- [x] Files app (Finder-style) with sidebar, list / grid views, previews, drag and drop
+- [x] Desktop icons for ~/Desktop
+- [x] File results in Search
 
 ## Stage 5 — App Store and networking (v0.5.0)
 
@@ -61,5 +64,8 @@ grid), Overview (window overview), Search (system search), App Center
 ## Stage 7 — Polish (v0.7.0 → v1.0.0)
 
 - [ ] Visual and animation polish
-- [ ] Responsive layouts and touch
+- [ ] Confirmation dialogs for destructive actions (Empty Trash, Delete
+      Immediately)
+- [ ] Responsive layouts and touch (including dragging desktop icons and
+      files by touch)
 - [ ] Full end-to-end pass
