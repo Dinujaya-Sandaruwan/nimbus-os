@@ -54,6 +54,13 @@ kernel). `sudo pnpm image:build --skip-kernel` reuses the kernel. See
 server proxies under `/relay/`; the virtual machine gets internet access
 through it. See [apps/relay/README.md](./apps/relay/README.md).
 
+## Deployment
+
+Build with `pnpm build`, serve `apps/web/dist` as static files, and run
+the relay behind the same origin under `/relay/`. The
+[deployment guide](./docs/deploy.md) has Caddy and nginx configurations,
+a systemd unit, caching rules and a tested Content Security Policy.
+
 ## Repository layout
 
 | Path          | Contents                                                 |
@@ -61,6 +68,7 @@ through it. See [apps/relay/README.md](./apps/relay/README.md).
 | `apps/web`    | Desktop shell and apps (React, TypeScript, Vite)         |
 | `apps/relay`  | Node.js Wisp relay giving the virtual machine network    |
 | `tools/image` | Kernel config, rootfs overlay, guest agent, build script |
+| `docs`        | Deployment guide                                         |
 
 ## Development
 
