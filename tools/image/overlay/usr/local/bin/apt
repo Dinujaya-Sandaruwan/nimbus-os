@@ -1,0 +1,93 @@
+#!/bin/sh
+# Nimbus runs Alpine Linux, whose package manager is apk, not apt. This
+# helper translates the everyday apt, apt-get and apt-cache commands, says
+# what it runs, and runs it (with sudo where changes need an administrator).
+
+name=${0##*/}
+
+say() { printf '%s\n' "$*" >&2; }
+
+# Runs apk, as root when the command changes the system.
+apk_as() {
+	needs_root=$1
+	shift
+	if [ "$needs_root" = yes ] && [ "$(id -u)" != 0 ]; then
+		set -- sudo apk "$@"
+	else
+		set -- apk "$@"
+	fi
+	say "Nimbus uses Alpine Linux's package manager, apk. Running: $*"
+	exec "$@"
+}
+
+help() {
+	cat >&2 <<HELP
+Nimbus runs Alpine Linux, which installs software with apk instead of $name.
+The usual commands work here and are passed on to apk:
+
+  $name install PACKAGE...   sudo apk add PACKAGE...
+  $name remove PACKAGE...    sudo apk del PACKAGE...
+  $name update               sudo apk update
+  $name upgrade              sudo apk upgrade
+  $name search WORD          apk search WORD
+  $name show PACKAGE         apk info -a PACKAGE
+  $name list --installed     apk list --installed
+
+Package names can differ from Debian and Ubuntu. Find them with
+"apk search", in App Center, or at https://pkgs.alpinelinux.org.
+HELP
+}
+
+command=${1-}
+[ $# -gt 0 ] && shift
+
+# Drop apt's options that have no apk equivalent (-y: apk never asks).
+for arg do
+	shift
+	case $arg in
+	-y | --yes | --assume-yes | -q | -qq | --quiet | --no-install-recommends | --no-install-suggests | --fix-missing) ;;
+	*) set -- "$@" "$arg" ;;
+	esac
+done
+
+case $command in
+install | add | reinstall)
+	[ $# -gt 0 ] || { say "$name $command: which package? For example: $name $command neofetch"; exit 1; }
+	apk_as yes add "$@"
+	;;
+remove | purge | del | uninstall)
+	[ $# -gt 0 ] || { say "$name $command: which package?"; exit 1; }
+	apk_as yes del "$@"
+	;;
+autoremove | autoclean | clean)
+	say "Nothing to do: apk removes packages that are no longer needed by itself."
+	;;
+update)
+	apk_as yes update
+	;;
+upgrade | full-upgrade | dist-upgrade)
+	apk_as yes upgrade "$@"
+	;;
+search)
+	apk_as no search "$@"
+	;;
+show | info | policy)
+	apk_as no info -a "$@"
+	;;
+list)
+	if [ "${1-}" = --installed ]; then
+		shift
+		apk_as no list --installed "$@"
+	else
+		apk_as no list "$@"
+	fi
+	;;
+'' | help | -h | --help)
+	help
+	[ -n "$command" ]
+	;;
+*)
+	help
+	exit 1
+	;;
+esac
