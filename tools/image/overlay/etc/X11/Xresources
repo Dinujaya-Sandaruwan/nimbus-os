@@ -1,0 +1,21 @@
+! X resources for the Nimbus graphical desktop (nimbus-display points
+! XENVIRONMENT here, so no xrdb is needed). Colours follow the Nimbus dark
+! theme.
+XTerm*faceName: DejaVu Sans Mono
+XTerm*faceSize: 10
+XTerm*internalBorder: 6
+XTerm*background: #1C1D22
+XTerm*foreground: #E8E8EA
+XTerm*cursorColor: #3170F6
+XTerm*highlightColor: #2A4D96
+XTerm*scrollBar: false
+XTerm*saveLines: 2000
+! Selecting text copies it to the clipboard the host shares, and the usual
+! terminal shortcuts copy and paste it; Super is Command on a Mac host.
+XTerm*selectToClipboard: true
+XTerm*VT100.translations: #override \n\
+  Ctrl Shift <Key>C: copy-selection(CLIPBOARD) \n\
+  Ctrl Shift <Key>V: insert-selection(CLIPBOARD) \n\
+  Super <Key>c: copy-selection(CLIPBOARD) \n\
+  Super <Key>v: insert-selection(CLIPBOARD) \n\
+  Shift <Key>Insert: insert-selection(CLIPBOARD)
