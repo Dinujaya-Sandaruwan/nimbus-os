@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+
+import { typeOfEntry, typeOfName } from './types';
+
+const entry = (name: string, type: 'file' | 'directory' | 'symlink' = 'file', mode = 0o644) => ({
+  name,
+  type,
+  mode,
+});
+
+describe('file types', () => {
+  it('detects types by extension', () => {
+    expect(typeOfName('photo.JPG')).toMatchObject({ category: 'image', mime: 'image/jpeg' });
+    expect(typeOfName('notes.md').kind).toBe('Markdown Document');
+    expect(typeOfName('Makefile').category).toBe('code');
+  });
+
+  it('treats folders, executables and aliases specially', () => {
+    expect(typeOfEntry(entry('Documents', 'directory')).category).toBe('folder');
+    expect(typeOfEntry(entry('busybox', 'file', 0o755)).kind).toBe('Unix Executable');
+    expect(typeOfEntry({ ...entry('bin', 'symlink'), targetType: 'directory' }).kind).toBe('Alias');
+  });
+});
