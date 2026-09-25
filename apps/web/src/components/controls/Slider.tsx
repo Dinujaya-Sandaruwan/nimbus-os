@@ -5,6 +5,8 @@ import styles from './Slider.module.css';
 interface SliderProps {
   value: number;
   onChange: (value: number) => void;
+  /** Called when the user lets go (pointer up or after a key press). */
+  onCommit?: () => void;
   min?: number;
   max?: number;
   step?: number;
@@ -22,6 +24,7 @@ interface SliderProps {
 export function Slider({
   value,
   onChange,
+  onCommit,
   min = 0,
   max = 1,
   step = 0.01,
@@ -67,6 +70,11 @@ export function Slider({
       onChange(Math.min(max, Math.max(min, value + (delta[event.key] ?? 0))));
     else return;
     event.preventDefault();
+    onCommit?.();
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) onCommit?.();
   };
 
   return (
@@ -84,6 +92,7 @@ export function Slider({
       aria-disabled={disabled || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
       onKeyDown={onKeyDown}
       style={{ '--fraction': fraction } as React.CSSProperties}
     >

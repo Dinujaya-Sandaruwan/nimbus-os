@@ -18,6 +18,7 @@ import { Slider } from '@/components/controls/Slider';
 import { networkLabel, useNetworkStore } from '@/stores/network';
 import { useSettingsStore } from '@/stores/settings';
 import { lastSavedState, saveMachine } from '@/system/persistence';
+import { playSound } from '@/system/sounds';
 import { useIsDark } from '@/system/theme';
 
 import { usePanels } from '../panels';
@@ -127,6 +128,7 @@ function Controls() {
           icon={volumeIcon}
           value={settings.muted ? 0 : settings.volume}
           onChange={(volume) => settings.update({ volume, muted: volume === 0 })}
+          onCommit={() => playSound('volume')}
         />
       </Tile>
     </>
