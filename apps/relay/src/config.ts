@@ -19,6 +19,8 @@ export interface RelayConfig {
   maxStreamsPerClient: number;
   /** Simultaneous WebSocket clients. */
   maxClients: number;
+  /** Serve the web proxy used by the browser app at /web. */
+  web: boolean;
 }
 
 function parsePort(value: string | undefined, fallback: number): number {
@@ -95,5 +97,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): RelayConfig {
     upstreamProxy: parseProxy(env.RELAY_UPSTREAM_PROXY),
     maxStreamsPerClient: parseCount('stream limit', env.RELAY_MAX_STREAMS, 128),
     maxClients: parseCount('client limit', env.RELAY_MAX_CLIENTS, 64),
+    web: env.RELAY_WEB === undefined || env.RELAY_WEB === '' || parseBoolean(env.RELAY_WEB),
   };
 }

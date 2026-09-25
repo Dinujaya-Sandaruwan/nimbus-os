@@ -7,7 +7,11 @@ const log = (message: string) => console.log(`${new Date().toISOString()} ${mess
 const config = loadConfig();
 const relay = createRelayServer(config, { log });
 const { host, port } = await relay.listen();
-log(`nimbus-relay listening on http://${host}:${port} (Wisp at /wisp/, DNS at /dns-query)`);
+log(
+  `nimbus-relay listening on http://${host}:${port} (Wisp at /wisp/, DNS at /dns-query${
+    config.web ? ', web proxy at /web' : ''
+  })`,
+);
 log(
   [
     `dns upstream ${config.dnsUpstream}`,
