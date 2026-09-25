@@ -68,6 +68,12 @@ export async function restoreFromTrash(trashedName: string): Promise<string> {
   return target;
 }
 
+/** Permanently deletes one item from the Trash, with its record. */
+export async function deleteFromTrash(trashedName: string): Promise<void> {
+  await fs.remove(join(trashFilesDir(), trashedName));
+  await fs.remove(join(trashDir(), 'info', `${trashedName}.trashinfo`)).catch(() => undefined);
+}
+
 export async function trashCount(): Promise<number> {
   try {
     return (await fs.list(trashFilesDir())).length;

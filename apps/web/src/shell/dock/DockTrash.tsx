@@ -6,8 +6,8 @@ import { TrashIcon } from '@/icons/apps/TrashIcon';
 import { useSessionStore } from '@/stores/session';
 import { useDirectory } from '@/system/fs';
 import { draggedPaths, PATHS_MIME } from '@/system/fs/dnd';
-import { trash } from '@/system/fs/operations';
-import { emptyTrash, trashFilesDir } from '@/system/fs/trash';
+import { emptyTrash, trash } from '@/system/fs/operations';
+import { trashFilesDir } from '@/system/fs/trash';
 import { launchApp } from '@/system/launch';
 
 import { openContextMenu } from '../menu/context-menu';
@@ -49,7 +49,7 @@ export function DockTrash({ pointer, vertical, baseSize, maxSize }: DockTrashPro
           },
           { type: 'separator' },
           {
-            label: 'Empty Trash',
+            label: 'Empty Trash…',
             icon: <Trash2 size={14} />,
             danger: true,
             disabled: !full,
