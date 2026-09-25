@@ -1,6 +1,6 @@
 {
   "name": "nimbus-os",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "A browser-based desktop operating system running Alpine Linux in WebAssembly",
   "license": "MIT",
