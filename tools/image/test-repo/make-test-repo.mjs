@@ -3,7 +3,9 @@
  * Builds a small signed Alpine package repository for testing App Center
  * and networking without internet access.
  *
- *   node tools/image/test-repo/make-test-repo.mjs <out-dir>
+ *   node tools/image/test-repo/make-test-repo.mjs <out-dir> [--next]
+ *
+ * `--next` publishes a newer nimbus-hello, for testing updates.
  *
  * The output contains `x86/APKINDEX.tar.gz`, the packages and
  * `nimbus-test.rsa.pub`. In the guest, copy the key to /etc/apk/keys/ and
@@ -19,8 +21,9 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const out = process.argv[2];
+const next = process.argv.includes('--next');
 if (!out) {
-  console.error('usage: make-test-repo.mjs <out-dir>');
+  console.error('usage: make-test-repo.mjs <out-dir> [--next]');
   process.exit(1);
 }
 const ARCH = 'x86';
@@ -112,7 +115,7 @@ const script = (body) => `#!/bin/sh\n${body}\n`;
 const PACKAGES = [
   {
     name: 'nimbus-hello',
-    version: '1.0.0-r0',
+    version: next ? '1.1.0-r0' : '1.0.0-r0',
     description: 'Prints a friendly greeting from the Nimbus test repository',
     license: 'MIT',
     depends: [],
@@ -122,7 +125,11 @@ const PACKAGES = [
       {
         name: 'usr/bin/nimbus-hello',
         mode: 0o755,
-        data: script('echo "Hello from a package installed by App Center!"'),
+        data: script(
+          next
+            ? 'echo "Hello from an updated package!"'
+            : 'echo "Hello from a package installed by App Center!"',
+        ),
       },
     ],
   },

@@ -3,6 +3,7 @@
  * and for poking at the machine from the browser console.
  */
 import { useOverview } from '@/shell/overview/overview-store';
+import { usePackagesStore } from '@/stores/packages';
 import { useSettingsStore } from '@/stores/settings';
 import { useWindowsStore } from '@/stores/windows';
 
@@ -15,6 +16,7 @@ declare global {
     __nimbus?: {
       machine: typeof machine;
       saveMachine: typeof saveMachine;
+      packages: typeof usePackagesStore;
       settings: typeof useSettingsStore;
       windows: typeof useWindowsStore;
       overview: typeof useOverview;
@@ -28,6 +30,7 @@ export function exposeDebugHandle(): void {
   window.__nimbus = {
     machine,
     saveMachine,
+    packages: usePackagesStore,
     settings: useSettingsStore,
     windows: useWindowsStore,
     overview: useOverview,
