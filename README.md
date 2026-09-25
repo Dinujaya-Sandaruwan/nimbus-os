@@ -50,6 +50,10 @@ The image build takes about five minutes the first time (mostly the
 kernel). `sudo pnpm image:build --skip-kernel` reuses the kernel. See
 [tools/image/README.md](./tools/image/README.md) for details.
 
+`pnpm dev` also starts the network relay on port 8787, which the dev
+server proxies under `/relay/`; the virtual machine gets internet access
+through it. See [apps/relay/README.md](./apps/relay/README.md).
+
 ## Repository layout
 
 | Path          | Contents                                                 |

@@ -47,8 +47,15 @@ export interface V86Bus {
   send(name: string, value?: unknown): void;
 }
 
+/** The network adapter v86 created from `net_device.relay_url`. */
+export interface V86NetworkAdapter {
+  /** Present for the Wisp adapter; v86 reconnects it after it closes. */
+  wispws?: WebSocket | null;
+}
+
 export type V86Emulator = V86 & {
   fs9p?: V86FileSystem;
+  network_adapter?: V86NetworkAdapter;
   bus: V86Bus;
   serial_send_bytes(serial: number, data: Uint8Array): void;
 };

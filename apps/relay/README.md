@@ -1,0 +1,60 @@
+# Nimbus relay
+
+Gives the Nimbus virtual machine network access. The browser cannot open
+raw TCP connections, so v86 tunnels each of the guest's TCP connections as
+a [Wisp](https://github.com/MercuryWorkshop/wisp-protocol) stream over one
+WebSocket, and this relay opens the real connections. It also answers the
+guest's DNS queries over HTTPS.
+
+| Endpoint       | Purpose                                           |
+| -------------- | ------------------------------------------------- |
+| `GET /wisp/`   | WebSocket upgrade for Wisp clients                |
+| `/dns-query`   | DNS over HTTPS (RFC 8484, `GET ?dns=` and `POST`) |
+| `GET /healthz` | `{ status, clients, streams }`                    |
+
+```sh
+pnpm --filter @nimbus/relay dev     # watch mode on http://0.0.0.0:8787
+pnpm --filter @nimbus/relay build && node apps/relay/dist/index.js
+```
+
+The web app expects the relay under `relay/` on its own origin. The Vite
+dev and preview servers proxy `/relay` to `http://127.0.0.1:8787` (override
+with `NIMBUS_RELAY_TARGET`). In production, route `/relay/` to the relay in
+your reverse proxy (see the deployment guide), or build the web app with
+`VITE_RELAY_URL=https://relay.example.com` to use a relay elsewhere.
+
+## Configuration
+
+All settings are environment variables.
+
+| Variable                | Default            | Meaning                                                                  |
+| ----------------------- | ------------------ | ------------------------------------------------------------------------ |
+| `RELAY_HOST`            | `0.0.0.0`          | Interface to listen on                                                   |
+| `RELAY_PORT` / `PORT`   | `8787`             | Port to listen on                                                        |
+| `RELAY_ALLOWED_ORIGINS` | _(any)_            | Comma-separated browser origins allowed to connect                       |
+| `RELAY_DNS_UPSTREAM`    | `udp://1.1.1.1:53` | Upstream resolver: `udp://host:port` or a DNS-over-HTTPS URL             |
+| `RELAY_HOSTS`           | _(none)_           | Local names, e.g. `mirror.lan=192.168.1.10,repo.test=10.0.0.2\|10.0.0.3` |
+| `RELAY_ALLOW_PRIVATE`   | `false`            | Allow private, loopback and link-local destinations                      |
+| `RELAY_BLOCKED_PORTS`   | `25`               | Destination ports that are always refused                                |
+| `RELAY_UPSTREAM_PROXY`  | _(none)_           | HTTP proxy (with `CONNECT`) to reach the internet through                |
+| `RELAY_MAX_CLIENTS`     | `64`               | Simultaneous WebSocket clients                                           |
+| `RELAY_MAX_STREAMS`     | `128`              | Open streams per client                                                  |
+
+## Security
+
+A relay is an open door to the network it runs on, so by default it:
+
+- refuses private, loopback, link-local, carrier-grade NAT, multicast and
+  reserved addresses (including cloud metadata at `169.254.169.254`);
+- refuses SMTP (port 25) so it cannot be used to send spam;
+- caps clients and streams per client.
+
+Set `RELAY_ALLOWED_ORIGINS` to your site's origin in production so other
+sites cannot use your relay. Enable `RELAY_ALLOW_PRIVATE` only for local
+development or a trusted network, for example to reach a package mirror.
+
+When the relay must go through an HTTP proxy, it asks the proxy for a
+tunnel by hostname rather than IP address: it remembers which name each
+address it handed to the guest belongs to. For a DNS-over-HTTPS upstream
+behind the same proxy, run Node with `NODE_USE_ENV_PROXY=1` and
+`HTTPS_PROXY` set.

@@ -2,13 +2,24 @@
 import { loadConfig } from './config.js';
 import { createRelayServer } from './server.js';
 
+const log = (message: string) => console.log(`${new Date().toISOString()} ${message}`);
+
 const config = loadConfig();
-const relay = createRelayServer(config);
+const relay = createRelayServer(config, { log });
 const { host, port } = await relay.listen();
-console.log(`nimbus-relay listening on http://${host}:${port}`);
+log(`nimbus-relay listening on http://${host}:${port} (Wisp at /wisp/, DNS at /dns-query)`);
+log(
+  [
+    `dns upstream ${config.dnsUpstream}`,
+    config.upstreamProxy ? `via proxy ${config.upstreamProxy.host}` : 'direct connections',
+    config.allowPrivate ? 'private addresses ALLOWED' : 'private addresses blocked',
+    `blocked ports ${config.blockedPorts.join(', ') || 'none'}`,
+    `${Object.keys(config.hosts).length} host override(s)`,
+  ].join('; '),
+);
 
 function shutdown(signal: string): void {
-  console.log(`received ${signal}, shutting down`);
+  log(`received ${signal}, shutting down`);
   relay.close().then(
     () => process.exit(0),
     (error: unknown) => {

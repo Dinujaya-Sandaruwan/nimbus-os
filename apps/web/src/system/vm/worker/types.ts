@@ -13,9 +13,12 @@ export interface BootOptions {
   wasmUrl: string;
   /** Resume the machine saved in browser storage, when one is compatible. */
   resume?: boolean;
-  /** Wisp relay URL for networking, if configured. */
-  relayUrl?: string | null;
+  /** Network relay endpoints; without them the machine has no network. */
+  network?: { wisp: string; dns: string } | null;
 }
+
+/** State of the link to the network relay. */
+export type NetworkState = 'disabled' | 'connecting' | 'online' | 'offline';
 
 export interface BootProgress {
   mode: BootMode;
@@ -36,6 +39,7 @@ export interface WorkerEvents {
   fatal: string;
   /** Files and folders that changed, from the guest or the desktop. */
   fs: FsChanges;
+  network: NetworkState;
 }
 
 export interface SavedStateInfo {

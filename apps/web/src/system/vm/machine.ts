@@ -11,8 +11,10 @@ import { createRpcClient, type RpcClient } from '@/lib/rpc';
 import { AgentClient, type AgentInfo } from './agent';
 import type {
   BootMode,
+  BootOptions,
   BootProgress,
   FsChanges,
+  NetworkState,
   SavedStateInfo,
   WorkerApi,
   WorkerEvents,
@@ -36,6 +38,8 @@ interface MachineEvents {
   progress: { value: number; message: string };
   console: string[];
   error: string;
+  /** Connection to the network relay. */
+  network: NetworkState;
 }
 
 const CONSOLE_LIMIT = 1000;
@@ -59,6 +63,7 @@ export class Machine {
   private consoleLines: string[] = [];
   private _status: MachineStatus = 'off';
   private _info: MachineInfo | null = null;
+  private _network: NetworkState = 'disabled';
 
   constructor() {
     this.agent = new AgentClient((lines) => {
@@ -74,11 +79,15 @@ export class Machine {
     return this._info;
   }
 
+  get network(): NetworkState {
+    return this._network;
+  }
+
   get console(): readonly string[] {
     return this.consoleLines;
   }
 
-  async boot(options: { resume?: boolean; relayUrl?: string | null } = {}) {
+  async boot(options: { resume?: boolean; network?: BootOptions['network'] } = {}) {
     if (this._status === 'booting' || this._status === 'running') return;
     this.setStatus('booting');
 
@@ -106,6 +115,10 @@ export class Machine {
     rpc.on('fs', (changes) => {
       this.events.emit('fs', changes);
     });
+    rpc.on('network', (state) => {
+      this._network = state;
+      this.events.emit('network', state);
+    });
     rpc.on('fatal', (message) => {
       this.fail(message);
     });
@@ -120,7 +133,7 @@ export class Machine {
         imagesUrl: new URL(`${import.meta.env.BASE_URL}images/`, window.location.href).href,
         wasmUrl: new URL(wasmUrl, window.location.href).href,
         resume: options.resume ?? false,
-        relayUrl: options.relayUrl ?? null,
+        network: options.network ?? null,
       });
       const details = await started;
       // A cold boot needs ~20s before the agent answers; snapshots are instant.

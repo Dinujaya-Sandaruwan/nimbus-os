@@ -5,6 +5,17 @@ import { defineConfig } from 'vite';
 
 import pkg from './package.json' with { type: 'json' };
 
+// The network relay (apps/relay) is served under /relay/ in development and
+// preview, so the app can reach it on its own origin.
+const relayProxy = {
+  '/relay': {
+    target: process.env.NIMBUS_RELAY_TARGET ?? 'http://127.0.0.1:8787',
+    ws: true,
+    changeOrigin: false,
+    rewrite: (path: string) => path.replace(/^\/relay/, ''),
+  },
+};
+
 export default defineConfig({
   plugins: [react()],
   define: {
@@ -17,6 +28,10 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    proxy: relayProxy,
+  },
+  preview: {
+    proxy: relayProxy,
   },
   optimizeDeps: {
     // Only imported from the emulator worker, which Vite discovers late;

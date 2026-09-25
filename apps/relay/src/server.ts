@@ -1,12 +1,27 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import type { Duplex } from 'node:stream';
+
+import { WebSocketServer, type WebSocket } from 'ws';
 
 import type { RelayConfig } from './config.js';
+import { DnsFormatError } from './dns/message.js';
+import { Resolver } from './dns/resolver.js';
+import { connectTcp } from './net/connect.js';
+import { WispSession } from './wisp/session.js';
 
 export interface RelayServer {
   server: Server;
   listen(): Promise<{ host: string; port: number }>;
   close(): Promise<void>;
 }
+
+export interface RelayOptions {
+  resolver?: Resolver;
+  log?: (message: string) => void;
+}
+
+const MAX_DNS_MESSAGE = 4096;
+const PING_INTERVAL_MS = 30_000;
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   const payload = JSON.stringify(body);
@@ -18,17 +33,171 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(payload);
 }
 
-function handleRequest(req: IncomingMessage, res: ServerResponse): void {
-  const url = new URL(req.url ?? '/', 'http://relay.local');
-  if (req.method === 'GET' && url.pathname === '/healthz') {
-    sendJson(res, 200, { status: 'ok' });
-    return;
-  }
-  sendJson(res, 404, { error: 'not_found' });
+function readBody(req: IncomingMessage, limit: number): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > limit) {
+        reject(new DnsFormatError('Message too large'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(new Uint8Array(Buffer.concat(chunks))));
+    req.on('error', reject);
+  });
 }
 
-export function createRelayServer(config: RelayConfig): RelayServer {
+function fromBase64Url(value: string): Uint8Array {
+  return new Uint8Array(Buffer.from(value, 'base64url'));
+}
+
+export function createRelayServer(config: RelayConfig, options: RelayOptions = {}): RelayServer {
+  const log = options.log ?? (() => undefined);
+  const resolver =
+    options.resolver ?? new Resolver({ upstream: config.dnsUpstream, hosts: config.hosts });
+  const sessions = new Set<WispSession>();
+
+  const originAllowed = (origin: string | undefined) =>
+    config.allowedOrigins.length === 0 ||
+    (origin !== undefined && config.allowedOrigins.includes(origin));
+
+  const cors = (req: IncomingMessage, res: ServerResponse) => {
+    const origin = req.headers.origin;
+    if (origin && originAllowed(origin)) {
+      res.setHeader('access-control-allow-origin', origin);
+      res.setHeader('vary', 'origin');
+      res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
+      res.setHeader('access-control-allow-headers', 'content-type, accept');
+      res.setHeader('access-control-max-age', '86400');
+    }
+  };
+
+  async function handleDns(req: IncomingMessage, res: ServerResponse, url: URL) {
+    cors(req, res);
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204).end();
+      return;
+    }
+    if (!originAllowed(req.headers.origin)) {
+      sendJson(res, 403, { error: 'origin_not_allowed' });
+      return;
+    }
+    try {
+      let query: Uint8Array;
+      if (req.method === 'POST') query = await readBody(req, MAX_DNS_MESSAGE);
+      else if (req.method === 'GET') query = fromBase64Url(url.searchParams.get('dns') ?? '');
+      else {
+        sendJson(res, 405, { error: 'method_not_allowed' });
+        return;
+      }
+      const reply = await resolver.resolve(query);
+      res.writeHead(200, {
+        'content-type': 'application/dns-message',
+        'content-length': reply.length,
+        'cache-control': 'no-store',
+      });
+      res.end(reply);
+    } catch (error) {
+      if (error instanceof DnsFormatError) sendJson(res, 400, { error: 'bad_dns_message' });
+      else {
+        log(`dns error: ${String(error)}`);
+        sendJson(res, 500, { error: 'dns_failed' });
+      }
+    }
+  }
+
+  function handleRequest(req: IncomingMessage, res: ServerResponse): void {
+    const url = new URL(req.url ?? '/', 'http://relay.local');
+    if (req.method === 'GET' && url.pathname === '/healthz') {
+      let streams = 0;
+      for (const session of sessions) streams += session.streamCount;
+      sendJson(res, 200, { status: 'ok', clients: sessions.size, streams });
+      return;
+    }
+    if (url.pathname === '/dns-query') {
+      void handleDns(req, res, url);
+      return;
+    }
+    sendJson(res, 404, { error: 'not_found' });
+  }
+
   const server = createServer(handleRequest);
+  const wss = new WebSocketServer({ noServer: true, perMessageDeflate: false });
+  const alive = new WeakMap<WebSocket, boolean>();
+
+  server.on('upgrade', (req: IncomingMessage, socket: Duplex, head: Buffer) => {
+    const url = new URL(req.url ?? '/', 'http://relay.local');
+    const reject = (status: number, reason: string) => {
+      socket.end(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\n\r\n`);
+    };
+    if (url.pathname !== '/wisp' && url.pathname !== '/wisp/') {
+      reject(404, 'Not Found');
+      return;
+    }
+    if (!originAllowed(req.headers.origin)) {
+      reject(403, 'Forbidden');
+      return;
+    }
+    if (sessions.size >= config.maxClients) {
+      reject(503, 'Service Unavailable');
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
+  });
+
+  wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
+    const peer = req.socket.remoteAddress ?? 'unknown';
+    const session = new WispSession(
+      (bytes) => {
+        if (ws.readyState === ws.OPEN) ws.send(bytes);
+      },
+      {
+        connect: (host, port) =>
+          connectTcp(host, port, {
+            policy: { allowPrivate: config.allowPrivate, blockedPorts: config.blockedPorts },
+            upstreamProxy: config.upstreamProxy ?? undefined,
+            hostnameFor: (address) => resolver.hostnameFor(address),
+          }),
+        maxStreams: config.maxStreamsPerClient,
+        bufferedAmount: () => ws.bufferedAmount,
+        log: (message) => log(`[${peer}] ${message}`),
+      },
+    );
+    sessions.add(session);
+    alive.set(ws, true);
+    log(`client connected from ${peer} (${sessions.size} total)`);
+    session.start();
+
+    ws.on('message', (data, isBinary) => {
+      if (!isBinary) return;
+      const buffer = Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data as ArrayBuffer);
+      session.handle(new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength));
+    });
+    ws.on('pong', () => alive.set(ws, true));
+    ws.on('close', () => {
+      session.end();
+      sessions.delete(session);
+      log(`client ${peer} disconnected (${sessions.size} left)`);
+    });
+    ws.on('error', () => ws.terminate());
+  });
+
+  // Drop clients that stopped answering pings (closed laptops, lost networks).
+  const pinger = setInterval(() => {
+    for (const ws of wss.clients) {
+      if (!alive.get(ws)) {
+        ws.terminate();
+        continue;
+      }
+      alive.set(ws, false);
+      ws.ping();
+    }
+  }, PING_INTERVAL_MS);
+  pinger.unref();
 
   return {
     server,
@@ -44,7 +213,11 @@ export function createRelayServer(config: RelayConfig): RelayServer {
       });
     },
     close() {
+      clearInterval(pinger);
+      for (const ws of wss.clients) ws.terminate();
+      for (const session of sessions) session.end();
       return new Promise((resolve, reject) => {
+        wss.close();
         server.close((error) => (error ? reject(error) : resolve()));
       });
     },
