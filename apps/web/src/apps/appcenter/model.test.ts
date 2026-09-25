@@ -60,6 +60,15 @@ describe('listingFor', () => {
     });
   });
 
+  it('protects the base system', () => {
+    const listing = listingFor('busybox', {
+      available: {},
+      installed: { busybox: pkg('busybox', { commands: ['busybox', 'sh'] }) },
+      world: ['busybox'],
+    });
+    expect(listing).toMatchObject({ system: true, command: null });
+  });
+
   it('has no command until installed', () => {
     expect(listingFor('htop', { available, installed: {}, world: [] }).command).toBeNull();
   });

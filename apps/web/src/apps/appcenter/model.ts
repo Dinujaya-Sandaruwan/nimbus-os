@@ -18,7 +18,30 @@ export interface Listing {
   explicit: boolean;
   /** What to run in Terminal to open it. */
   command: string | null;
+  /** Part of the base system; removing it would break Nimbus. */
+  system: boolean;
 }
+
+/** The base system: apk, the shell and what they need. Never removed from here. */
+export const SYSTEM_PACKAGES = new Set([
+  'alpine-baselayout',
+  'alpine-baselayout-data',
+  'alpine-keys',
+  'alpine-release',
+  'apk-tools',
+  'busybox',
+  'busybox-binsh',
+  'ca-certificates',
+  'ca-certificates-bundle',
+  'libc-utils',
+  'libcrypto3',
+  'libssl3',
+  'musl',
+  'musl-utils',
+  'scanelf',
+  'ssl_client',
+  'zlib',
+]);
 
 export interface PackageLists {
   available: Record<string, PackageInfo>;
@@ -35,6 +58,7 @@ export function listingFor(name: string, lists: PackageLists): Listing {
   const available = lists.available[name] ?? null;
   const installed = lists.installed[name] ?? null;
   const commands = installed?.commands ?? [];
+  const system = SYSTEM_PACKAGES.has(name);
   const command =
     curated?.command ?? (commands.includes(name) ? name : (commands[0] ?? (curated ? name : null)));
   return {
@@ -46,7 +70,8 @@ export function listingFor(name: string, lists: PackageLists): Listing {
     available,
     installed,
     explicit: lists.world.includes(name),
-    command: installed ? command : null,
+    command: installed && !system ? command : null,
+    system,
   };
 }
 
