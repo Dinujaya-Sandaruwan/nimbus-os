@@ -46,6 +46,11 @@ export default tseslint.config(
     },
   },
   {
+    // Entry points render the root and never hot-reload as components.
+    files: ['apps/web/src/main.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     files: ['apps/relay/**/*.ts', 'apps/*/scripts/**', 'tools/**/*.{ts,js,mjs}', '*.js'],
     languageOptions: { globals: globals.node },
   },

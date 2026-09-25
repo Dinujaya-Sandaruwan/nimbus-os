@@ -1,7 +1,7 @@
 import '@fontsource-variable/inter';
 import './styles/global.css';
 
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { App } from './App';
@@ -14,8 +14,17 @@ if (!container) {
 
 if (import.meta.env.DEV) exposeDebugHandle();
 
+const IconGallery = lazy(() => import('./dev/IconGallery'));
+const showIcons = import.meta.env.DEV && window.location.hash === '#icons';
+
 createRoot(container).render(
   <StrictMode>
-    <App />
+    {showIcons ? (
+      <Suspense>
+        <IconGallery />
+      </Suspense>
+    ) : (
+      <App />
+    )}
   </StrictMode>,
 );
