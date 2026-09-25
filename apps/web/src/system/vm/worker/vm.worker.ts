@@ -12,6 +12,7 @@ import { loadManifest, type ImageManifest } from '../manifest';
 import { FsBridge, type Credentials } from './fs-bridge';
 import { watchFilesystem } from './fs-watch';
 
+import { Display } from './display';
 import {
   clearState,
   readState,
@@ -24,6 +25,7 @@ import type {
   BootMode,
   BootOptions,
   BootProgress,
+  DisplayInput,
   NetworkState,
   SavedStateInfo,
   WorkerApi,
@@ -44,6 +46,10 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   clearSavedState,
   pause,
   resume,
+  displayAttach: (canvas: OffscreenCanvas) => screen().attach(canvas),
+  displayDetach: () => display?.detach(),
+  displayKeys: (codes: number[]) => screen().keys(codes),
+  displayPointer: (input: DisplayInput) => screen().pointer(input),
   fsStat: (path: string) => files().stat(path),
   fsList: (path: string, who: Credentials) => files().list(path, who),
   fsRead: async (path: string, who: Credentials, range?: { offset: number; length: number }) => {
@@ -62,10 +68,16 @@ const emit = exposeRpc<WorkerEvents>(scope, {
 
 let emulator: V86Emulator | null = null;
 let bridge: FsBridge | null = null;
+let display: Display | null = null;
 
 function files(): FsBridge {
   if (!bridge) throw new Error('The file system is not available yet');
   return bridge;
+}
+
+function screen(): Display {
+  if (!display) throw new Error('The display is not available yet');
+  return display;
 }
 
 /** Emulator options of the running machine (see SavedStateMeta.options). */
@@ -319,6 +331,9 @@ async function boot(options: BootOptions): Promise<void> {
   }
 
   watchNetwork(machine);
+  display = new Display(machine, (state) => {
+    emit('display', state);
+  });
 
   if (mode !== 'cold') {
     reportProgress({ mode, stage: 'restore', fraction: 1, message: 'Restoring your session' });

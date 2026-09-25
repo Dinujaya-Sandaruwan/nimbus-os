@@ -53,9 +53,49 @@ export interface V86NetworkAdapter {
   wispws?: WebSocket | null;
 }
 
+/** A rectangle of the VGA output, ready to draw with putImageData. */
+export interface V86ScreenLayer {
+  image_data: ImageData;
+  screen_x: number;
+  screen_y: number;
+  buffer_x: number;
+  buffer_y: number;
+  buffer_width: number;
+  buffer_height: number;
+}
+
+/**
+ * The screen adapter the VGA device draws through. Without a DOM container
+ * v86 installs one whose methods do nothing; the display replaces them.
+ */
+export interface V86ScreenAdapter {
+  set_mode(graphical: boolean): void;
+  set_size_graphical(
+    width: number,
+    height: number,
+    bufferWidth: number,
+    bufferHeight: number,
+  ): void;
+  update_buffer(layers: V86ScreenLayer[]): void;
+}
+
+/** v86's VGA device (src/vga.js). */
+export interface V86Vga {
+  graphical_mode: boolean;
+  svga_enabled: boolean;
+  svga_width: number;
+  svga_height: number;
+  /** Renders what changed since the last call through the screen adapter. */
+  screen_fill_buffer(): void;
+  /** Marks the whole screen as changed. */
+  complete_redraw(): void;
+}
+
 export type V86Emulator = V86 & {
   fs9p?: V86FileSystem;
   network_adapter?: V86NetworkAdapter;
   bus: V86Bus;
+  screen_adapter: V86ScreenAdapter;
+  v86?: { cpu: { devices: { vga?: V86Vga } } };
   serial_send_bytes(serial: number, data: Uint8Array): void;
 };

@@ -24,6 +24,8 @@ export function vmOptions({ memoryMiB = 256 } = {}) {
     cmdline: CMDLINE,
     uart1: true,
     net_device: { type: 'virtio' },
+    // These only turn off v86's DOM input listeners; the PS/2 keyboard and
+    // mouse stay, and the Display app feeds them from the worker.
     disable_keyboard: true,
     disable_mouse: true,
     disable_speaker: true,

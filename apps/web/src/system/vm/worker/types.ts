@@ -28,6 +28,30 @@ export interface BootProgress {
   message: string;
 }
 
+/** The emulated screen as the Display app needs to know it. */
+export interface DisplayState {
+  /** A graphics mode is set (X is running); otherwise the screen is text or blank. */
+  graphical: boolean;
+  width: number;
+  height: number;
+  /** The guest reads absolute pointer positions (X's vmmouse driver). */
+  absolute: boolean;
+}
+
+/** Pointer input for the emulated mouse, in screen pixels. */
+export interface DisplayInput {
+  /** Absolute position, used while the guest reads absolute positions. */
+  x?: number;
+  y?: number;
+  /** Relative movement; y grows downwards. */
+  dx?: number;
+  dy?: number;
+  /** Left, middle and right button. */
+  buttons?: [boolean, boolean, boolean];
+  /** Wheel steps; positive scrolls down. */
+  wheel?: number;
+}
+
 export interface WorkerEvents {
   progress: BootProgress;
   /** Lines printed on the guest's first serial port (kernel and boot log). */
@@ -49,6 +73,7 @@ export interface WorkerEvents {
   /** Files and folders that changed, from the guest or the desktop. */
   fs: FsChanges;
   network: NetworkState;
+  display: DisplayState;
 }
 
 export interface SavedStateInfo {
@@ -68,6 +93,12 @@ export interface WorkerApi {
   clearSavedState(): Promise<void>;
   pause(): Promise<void>;
   resume(): Promise<void>;
+
+  /** Draws the screen into the canvas until displayDetach() (see Display). */
+  displayAttach(canvas: OffscreenCanvas): DisplayState;
+  displayDetach(): void;
+  displayKeys(codes: number[]): void;
+  displayPointer(input: DisplayInput): void;
 
   fsStat(path: string): FileEntry | null;
   fsList(path: string, who: Credentials): FileEntry[];
