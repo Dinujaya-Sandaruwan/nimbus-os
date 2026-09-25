@@ -47,6 +47,8 @@ export interface SettingsState {
   dockAutohide: boolean;
   /** App ids pinned to the dock, in order. */
   dockApps: string[];
+  /** Whether the first-login welcome has been shown. */
+  welcomed: boolean;
   update: (patch: Partial<Omit<SettingsState, 'update' | 'reset'>>) => void;
   reset: () => void;
 }
@@ -72,6 +74,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   dockPosition: 'bottom',
   dockAutohide: false,
   dockApps: ['files', 'launcher', 'terminal', 'editor', 'appcenter', 'web', 'settings'],
+  welcomed: false,
 };
 
 export const useSettingsStore = create<SettingsState>()(

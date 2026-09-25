@@ -51,6 +51,11 @@ export default tseslint.config(
     },
   },
   {
+    // Tests may assert that fixtures exist.
+    files: ['**/*.test.{ts,tsx}'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+  {
     // Entry points render the root and never hot-reload as components.
     files: ['apps/web/src/main.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
