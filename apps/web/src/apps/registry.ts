@@ -3,6 +3,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import { AppCenterIcon } from '@/icons/apps/AppCenterIcon';
 import { EditorIcon } from '@/icons/apps/EditorIcon';
 import { FilesIcon } from '@/icons/apps/FilesIcon';
+import { MonitorIcon } from '@/icons/apps/MonitorIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 
@@ -37,6 +38,16 @@ export const APPS: AppManifest[] = [
     load: () => import('./editor/EditorApp'),
     window: { width: 820, height: 560, minWidth: 380, minHeight: 240 },
     opens: ['text', 'code', 'markdown', 'data', 'web'],
+  },
+  {
+    id: 'monitor',
+    name: 'System Monitor',
+    icon: MonitorIcon,
+    description: 'Processes, CPU, memory and network',
+    keywords: ['activity', 'task manager', 'processes', 'cpu', 'memory', 'top', 'kill'],
+    load: () => import('./monitor/MonitorApp'),
+    window: { width: 820, height: 560, minWidth: 520, minHeight: 360, titlebar: 'overlay' },
+    single: true,
   },
   {
     id: 'appcenter',
