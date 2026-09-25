@@ -6,22 +6,34 @@ interface NimbusLogoProps extends SVGProps<SVGSVGElement> {
   size?: number;
 }
 
-/**
- * The Nimbus mark: a soft cloud built from three overlapping circles
- * resting on a rounded base, with a crescent highlight.
- */
+/** Cloud silhouette: three overlapping circles resting on a rounded base. */
+export const CLOUD_SHAPES = {
+  circles: [
+    [21, 38, 12],
+    [35.5, 28, 16.5],
+    [48.5, 39.5, 10],
+  ],
+  base: { x: 9, y: 37, width: 49.5, height: 18, rx: 9 },
+} as const;
+
+/** Four-point sparkle above the cloud: the "halo" in nimbus. */
+const SPARKLE =
+  'M52 6.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z';
+
+/** The Nimbus mark: a soft cloud with a small sparkle. */
 export function NimbusLogo({ variant = 'gradient', size = 64, ...props }: NimbusLogoProps) {
   const id = useId();
   const fill = variant === 'mono' ? 'currentColor' : `url(#${id}-fill)`;
+  const { base } = CLOUD_SHAPES;
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Nimbus" {...props}>
       <defs>
         <linearGradient
           id={`${id}-fill`}
           x1="8"
-          y1="12"
-          x2="56"
-          y2="52"
+          y1="10"
+          x2="58"
+          y2="56"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0" stopColor="#7dd3fc" />
@@ -30,18 +42,12 @@ export function NimbusLogo({ variant = 'gradient', size = 64, ...props }: Nimbus
         </linearGradient>
       </defs>
       <g fill={fill}>
-        <circle cx="23" cy="34" r="10.5" />
-        <circle cx="36.5" cy="27" r="14" />
-        <circle cx="47" cy="36.5" r="8.5" />
-        <rect x="11" y="33" width="44" height="17" rx="8.5" />
+        {CLOUD_SHAPES.circles.map(([cx, cy, r]) => (
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />
+        ))}
+        <rect x={base.x} y={base.y} width={base.width} height={base.height} rx={base.rx} />
       </g>
-      <path
-        d="M30.2 20.4a10 10 0 0 1 13.4 3.1"
-        fill="none"
-        stroke={variant === 'mono' ? 'rgb(0 0 0 / 0.35)' : 'rgb(255 255 255 / 0.65)'}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
+      <path d={SPARKLE} fill={variant === 'mono' ? 'currentColor' : '#fde68a'} />
     </svg>
   );
 }
