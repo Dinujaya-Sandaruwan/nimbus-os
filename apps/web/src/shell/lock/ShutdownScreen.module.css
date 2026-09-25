@@ -1,0 +1,29 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-system);
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+
+.button {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+  color: rgb(255 255 255 / 0.7);
+  transition:
+    color var(--duration-md),
+    background var(--duration-md),
+    box-shadow var(--duration-md);
+}
+
+.button:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 32px rgb(130 150 255 / 0.25);
+}
