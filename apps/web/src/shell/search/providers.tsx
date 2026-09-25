@@ -20,6 +20,7 @@ import { lockScreen, logOut, restart, shutDown } from '@/system/power';
 import { useOverview } from '../overview/overview-store';
 import { usePanels } from '../panels';
 
+import { filesProvider } from './files-provider';
 import type { SearchProvider, SearchResult } from './types';
 
 export const appsProvider: SearchProvider = {
@@ -131,7 +132,12 @@ export const systemProvider: SearchProvider = {
 };
 
 /** Providers consulted by Search, in display order of their categories. */
-export const PROVIDERS: SearchProvider[] = [calculatorProvider, appsProvider, systemProvider];
+export const PROVIDERS: SearchProvider[] = [
+  calculatorProvider,
+  appsProvider,
+  filesProvider,
+  systemProvider,
+];
 
 export function registerSearchProvider(provider: SearchProvider): void {
   if (!PROVIDERS.some((p) => p.id === provider.id)) PROVIDERS.push(provider);
