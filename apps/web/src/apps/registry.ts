@@ -60,6 +60,16 @@ export const APPS: AppManifest[] = [
     single: true,
   },
   {
+    id: 'settings',
+    name: 'Settings',
+    icon: SettingsIcon,
+    description: 'Appearance, wallpaper, dock, sound and more',
+    keywords: ['preferences', 'system settings', 'control panel', 'wallpaper', 'dark mode'],
+    load: () => import('./settings/SettingsApp'),
+    window: { width: 860, height: 600, minWidth: 620, minHeight: 420, titlebar: 'overlay' },
+    single: true,
+  },
+  {
     id: 'about',
     name: 'About Nimbus',
     icon: SettingsIcon,

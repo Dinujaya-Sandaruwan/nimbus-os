@@ -122,6 +122,8 @@ export const useWindowsStore = create<WindowsState>()((set, get) => {
       if (app.single) {
         const existing = Object.values(state.windows).find((w) => w.appId === appId);
         if (existing) {
+          // New arguments (e.g. which Settings pane to show) reach the window.
+          if (args) update(existing.id, { args });
           get().restore(existing.id);
           return existing.id;
         }

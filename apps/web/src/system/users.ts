@@ -84,6 +84,33 @@ export async function verifyPassword(name: string, password: string): Promise<bo
   return code === 0;
 }
 
+/**
+ * Characters that cannot appear in a GECOS field (awk would also turn
+ * backslashes into escapes).
+ */
+const INVALID_FULL_NAME = /[:\n\r,\\]/;
+
+export function isValidFullName(fullName: string): boolean {
+  return fullName.trim().length > 0 && fullName.length <= 64 && !INVALID_FULL_NAME.test(fullName);
+}
+
+/**
+ * Changes the full name shown for a user (the GECOS field of /etc/passwd).
+ * The name travels on stdin, never through the shell's parser.
+ */
+export async function setFullName(name: string, fullName: string): Promise<void> {
+  assertUserName(name);
+  if (!isValidFullName(fullName)) throw new Error('Names cannot contain “:” or “,”.');
+  const script = [
+    'IFS= read -r full',
+    `awk -F: -v OFS=: -v user="${name}" -v full="$full" '$1 == user { $5 = full } { print }' /etc/passwd > /etc/passwd.nimbus`,
+    // Rewrite in place so the file keeps its owner and permissions.
+    'cat /etc/passwd.nimbus > /etc/passwd && rm /etc/passwd.nimbus',
+  ].join('\n');
+  const { code, stderr } = await machine.agent.exec(script, { stdin: `${fullName.trim()}\n` });
+  if (code !== 0) throw new Error(stderr.trim() || 'Could not change the name');
+}
+
 /** Sets (or with an empty string removes) a user's password. */
 export async function setPassword(name: string, password: string): Promise<void> {
   assertUserName(name);
