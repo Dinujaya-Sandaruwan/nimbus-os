@@ -14,6 +14,7 @@ export default tseslint.config(
       'apps/web/public/**',
       'tools/image/.cache/**',
       'tools/image/out/**',
+      'release/**',
     ],
   },
   js.configs.recommended,

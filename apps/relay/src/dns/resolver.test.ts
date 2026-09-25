@@ -3,7 +3,7 @@ import { createSocket } from 'node:dgram';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { buildQuery, buildReply, parseMessage, ResponseCode } from './message.js';
-import { Resolver } from './resolver.js';
+import { parseServer, Resolver } from './resolver.js';
 
 const replyWith = (addresses: string[]) => (query: Uint8Array) =>
   buildReply(parseMessage(query), { addresses, ttl: 120 });
@@ -68,6 +68,28 @@ describe('Resolver', () => {
     expect(reply.answers.map((a) => a.data)).toEqual(['1.2.3.4']);
   });
 
+  it('asks the host’s DNS servers in turn', async () => {
+    const silent = createSocket('udp4');
+    const answering = createSocket('udp4');
+    sockets.push(silent, answering);
+    answering.on('message', (query, from) => {
+      answering.send(replyWith(['5.6.7.8'])(new Uint8Array(query)), from.port, from.address);
+    });
+    await new Promise<void>((resolve) => silent.bind(0, '127.0.0.1', resolve));
+    await new Promise<void>((resolve) => answering.bind(0, '127.0.0.1', resolve));
+    const resolver = new Resolver({
+      upstream: 'system',
+      hosts: {},
+      timeoutMs: 50,
+      systemServers: () => [
+        `127.0.0.1:${silent.address().port}`,
+        `127.0.0.1:${answering.address().port}`,
+      ],
+    });
+    const reply = parseMessage(await resolver.resolve(buildQuery(6, 'system.example')));
+    expect(reply.answers.map((a) => a.data)).toEqual(['5.6.7.8']);
+  });
+
   it('times out an unresponsive UDP upstream', async () => {
     const server = createSocket('udp4');
     sockets.push(server);
@@ -79,5 +101,15 @@ describe('Resolver', () => {
     });
     const reply = parseMessage(await resolver.resolve(buildQuery(5, 'slow.example')));
     expect(reply.rcode).toBe(ResponseCode.ServFail);
+  });
+});
+
+describe('parseServer', () => {
+  it('reads the forms dns.getServers() returns', () => {
+    expect(parseServer('8.8.8.8')).toEqual({ host: '8.8.8.8', port: 53 });
+    expect(parseServer('8.8.8.8:5353')).toEqual({ host: '8.8.8.8', port: 5353 });
+    expect(parseServer('2001:db8::1')).toEqual({ host: '2001:db8::1', port: 53 });
+    expect(parseServer('[2001:db8::1]:5353')).toEqual({ host: '2001:db8::1', port: 5353 });
+    expect(parseServer('fe80::1%en0')).toEqual({ host: 'fe80::1%en0', port: 53 });
   });
 });

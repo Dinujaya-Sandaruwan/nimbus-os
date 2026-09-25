@@ -20,7 +20,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "pnpm -r test",
-    "image:build": "bash tools/image/build.sh"
+    "image:build": "bash tools/image/build.sh",
+    "package": "pnpm --filter @nimbus/release package"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -7,9 +7,11 @@ const log = (message: string) => console.log(`${new Date().toISOString()} ${mess
 const config = loadConfig();
 const relay = createRelayServer(config, { log });
 const { host, port } = await relay.listen();
+// With the desktop served too, the relay's endpoints live under /relay.
+const at = config.appDir ? '/relay' : '';
 log(
-  `nimbus-relay listening on http://${host}:${port} (Wisp at /wisp/, DNS at /dns-query${
-    config.web ? ', web proxy at /web' : ''
+  `nimbus-relay listening on http://${host}:${port} (Wisp at ${at}/wisp/, DNS at ${at}/dns-query${
+    config.web ? `, web proxy at ${at}/web` : ''
   })`,
 );
 log(
@@ -19,7 +21,10 @@ log(
     config.allowPrivate ? 'private addresses ALLOWED' : 'private addresses blocked',
     `blocked ports ${config.blockedPorts.join(', ') || 'none'}`,
     `${Object.keys(config.hosts).length} host override(s)`,
-  ].join('; '),
+    config.appDir ? `serving the desktop from ${config.appDir} (relay under /relay/)` : '',
+  ]
+    .filter(Boolean)
+    .join('; '),
 );
 
 function shutdown(signal: string): void {

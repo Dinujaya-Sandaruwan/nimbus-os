@@ -3,6 +3,7 @@ import type { Duplex } from 'node:stream';
 
 import { WebSocketServer, type WebSocket } from 'ws';
 
+import { createStaticHandler } from './app/static.js';
 import type { RelayConfig } from './config.js';
 import { DnsFormatError } from './dns/message.js';
 import { Resolver } from './dns/resolver.js';
@@ -20,6 +21,19 @@ export interface RelayServer {
 export interface RelayOptions {
   resolver?: Resolver;
   log?: (message: string) => void;
+}
+
+/** Where the relay's endpoints live when it also serves the desktop. */
+export const RELAY_PREFIX = '/relay';
+
+/**
+ * With the desktop served alongside, the relay path a request is for (the
+ * prefix removed), or null for one of the desktop's files.
+ */
+export function relayPath(pathname: string): string | null {
+  if (pathname === RELAY_PREFIX) return '/';
+  if (pathname.startsWith(`${RELAY_PREFIX}/`)) return pathname.slice(RELAY_PREFIX.length);
+  return null;
 }
 
 const MAX_DNS_MESSAGE = 4096;
@@ -129,8 +143,22 @@ export function createRelayServer(config: RelayConfig, options: RelayOptions = {
     }
   }
 
+  const app = config.appDir ? createStaticHandler(config.appDir) : null;
+
   function handleRequest(req: IncomingMessage, res: ServerResponse): void {
-    const url = new URL(req.url ?? '/', 'http://relay.local');
+    let url = new URL(req.url ?? '/', 'http://relay.local');
+    if (app) {
+      const inner = relayPath(url.pathname);
+      if (inner === null) {
+        app(req, res, url.pathname).catch((error: unknown) => {
+          log(`error serving ${url.pathname}: ${String(error)}`);
+          if (!res.headersSent) sendJson(res, 500, { error: 'internal' });
+          else res.destroy();
+        });
+        return;
+      }
+      url = new URL(`${inner}${url.search}`, 'http://relay.local');
+    }
     if (req.method === 'GET' && url.pathname === '/healthz') {
       let streams = 0;
       for (const session of sessions) streams += session.streamCount;
@@ -154,7 +182,8 @@ export function createRelayServer(config: RelayConfig, options: RelayOptions = {
     const reject = (status: number, reason: string) => {
       socket.end(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\n\r\n`);
     };
-    if (url.pathname !== '/wisp' && url.pathname !== '/wisp/') {
+    const pathname = app ? relayPath(url.pathname) : url.pathname;
+    if (pathname !== '/wisp' && pathname !== '/wisp/') {
       reject(404, 'Not Found');
       return;
     }

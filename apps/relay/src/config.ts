@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 export interface RelayConfig {
   /** Interface to bind the HTTP/WebSocket server to. */
   host: string;
@@ -5,7 +7,7 @@ export interface RelayConfig {
   port: number;
   /** Browser origins allowed to connect. An empty list allows any origin. */
   allowedOrigins: string[];
-  /** Upstream DNS: `udp://host:port` or a DNS-over-HTTPS URL. */
+  /** Upstream DNS: `system` (the host's servers), `udp://host:port` or a DNS-over-HTTPS URL. */
   dnsUpstream: string;
   /** Names answered locally, e.g. `mirror.lan=192.168.1.10`. */
   hosts: Record<string, string[]>;
@@ -21,6 +23,11 @@ export interface RelayConfig {
   maxClients: number;
   /** Serve the web proxy used by the browser app at /web. */
   web: boolean;
+  /**
+   * The built desktop (apps/web/dist) to serve as well, so one process runs
+   * everything; the relay's endpoints then move under /relay/.
+   */
+  appDir: string | null;
 }
 
 function parsePort(value: string | undefined, fallback: number): number {
@@ -68,10 +75,11 @@ function parseHosts(value: string | undefined): Record<string, string[]> {
 
 function parseDnsUpstream(value: string | undefined): string {
   const upstream = value?.trim() ?? '';
-  if (upstream === '') return 'udp://1.1.1.1:53';
+  // The host's own DNS settings work on any network, VPNs included.
+  if (upstream === '' || upstream === 'system') return 'system';
   const url = new URL(upstream);
   if (url.protocol !== 'udp:' && url.protocol !== 'https:') {
-    throw new Error(`DNS upstream must be udp:// or https://: ${upstream}`);
+    throw new Error(`DNS upstream must be system, udp:// or https://: ${upstream}`);
   }
   return upstream;
 }
@@ -98,5 +106,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): RelayConfig {
     maxStreamsPerClient: parseCount('stream limit', env.RELAY_MAX_STREAMS, 128),
     maxClients: parseCount('client limit', env.RELAY_MAX_CLIENTS, 64),
     web: env.RELAY_WEB === undefined || env.RELAY_WEB === '' || parseBoolean(env.RELAY_WEB),
+    appDir: env.RELAY_APP_DIR?.trim() ? resolve(env.RELAY_APP_DIR.trim()) : null,
   };
 }

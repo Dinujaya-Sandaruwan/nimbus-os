@@ -8,7 +8,7 @@ describe('loadConfig', () => {
       host: '0.0.0.0',
       port: 8787,
       allowedOrigins: [],
-      dnsUpstream: 'udp://1.1.1.1:53',
+      dnsUpstream: 'system',
       hosts: {},
       allowPrivate: false,
       blockedPorts: [25],
@@ -16,6 +16,7 @@ describe('loadConfig', () => {
       maxStreamsPerClient: 128,
       maxClients: 64,
       web: true,
+      appDir: null,
     });
   });
 
@@ -49,6 +50,10 @@ describe('loadConfig', () => {
       'https://dns.example/dns-query',
     );
     expect(() => loadConfig({ RELAY_DNS_UPSTREAM: 'tcp://1.1.1.1' })).toThrow(/udp/);
+    expect(loadConfig({ RELAY_DNS_UPSTREAM: 'system' }).dnsUpstream).toBe('system');
+    expect(loadConfig({ RELAY_DNS_UPSTREAM: 'udp://9.9.9.9:53' }).dnsUpstream).toBe(
+      'udp://9.9.9.9:53',
+    );
     expect(loadConfig({ RELAY_UPSTREAM_PROXY: 'http://127.0.0.1:3128' }).upstreamProxy?.port).toBe(
       '3128',
     );

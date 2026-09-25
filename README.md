@@ -34,7 +34,24 @@ packages with `apk`.
   changed files) is **saved to OPFS/IndexedDB** and resumed on the next
   visit.
 
-## Getting started
+## Run it
+
+Download a release package (`nimbus-os-<version>.zip`), unzip it, and in
+the unzipped folder run:
+
+```sh
+node start.mjs
+```
+
+That is all: Nimbus opens in your browser at http://127.0.0.1:4747. The
+package contains the built desktop, the Linux image and the network relay,
+so the only requirement is Node.js 20 or newer. `node start.mjs --help`
+lists the options.
+
+To make a package from the source, run `pnpm package` (after building an
+image, below). It writes `release/nimbus-os-<version>.zip`.
+
+## Getting started with the source
 
 Requirements: Node.js ≥ 22.15 and pnpm 10. Building the Linux image also
 needs an **x86-64 Linux** machine with root access, `gcc` with 32-bit
@@ -57,7 +74,8 @@ message that the image is missing. The build runs 32-bit x86 programs in a
 chroot, so on macOS or Windows build it in an x86-64 Linux virtual machine
 or WSL 2, or copy a prebuilt image (the contents of
 `apps/web/public/images/` from another checkout) into
-`apps/web/public/images/`. Then run `pnpm dev` as usual.
+`apps/web/public/images/`. Then run `pnpm dev` as usual. To just use
+Nimbus, a release package is simpler (see “Run it” above).
 
 `pnpm dev` also starts the network relay on port 8787, which the dev
 server proxies under `/relay/`; the virtual machine gets internet access
@@ -65,19 +83,22 @@ through it. See [apps/relay/README.md](./apps/relay/README.md).
 
 ## Deployment
 
-Build with `pnpm build`, serve `apps/web/dist` as static files, and run
-the relay behind the same origin under `/relay/`. The
-[deployment guide](./docs/deploy.md) has Caddy and nginx configurations,
-a systemd unit, caching rules and a tested Content Security Policy.
+A release package can run on a server as it is (`node start.mjs --host
+0.0.0.0 --no-open` behind an HTTPS proxy). Or build with `pnpm build`,
+serve `apps/web/dist` as static files, and run the relay behind the same
+origin under `/relay/`. The [deployment guide](./docs/deploy.md) covers
+both, with Caddy and nginx configurations, a systemd unit, caching rules
+and a tested Content Security Policy.
 
 ## Repository layout
 
-| Path          | Contents                                                 |
-| ------------- | -------------------------------------------------------- |
-| `apps/web`    | Desktop shell and apps (React, TypeScript, Vite)         |
-| `apps/relay`  | Node.js Wisp relay giving the virtual machine network    |
-| `tools/image` | Kernel config, rootfs overlay, guest agent, build script |
-| `docs`        | Deployment guide                                         |
+| Path            | Contents                                                 |
+| --------------- | -------------------------------------------------------- |
+| `apps/web`      | Desktop shell and apps (React, TypeScript, Vite)         |
+| `apps/relay`    | Node.js Wisp relay giving the virtual machine network    |
+| `tools/image`   | Kernel config, rootfs overlay, guest agent, build script |
+| `tools/release` | Builds the one-command release package                   |
+| `docs`          | Deployment guide                                         |
 
 ## Development
 
