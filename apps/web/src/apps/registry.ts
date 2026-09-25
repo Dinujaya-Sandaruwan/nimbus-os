@@ -1,6 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
 import { AppCenterIcon } from '@/icons/apps/AppCenterIcon';
+import { CalculatorIcon } from '@/icons/apps/CalculatorIcon';
 import { EditorIcon } from '@/icons/apps/EditorIcon';
 import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { MonitorIcon } from '@/icons/apps/MonitorIcon';
@@ -48,6 +49,15 @@ export const APPS: AppManifest[] = [
     load: () => import('./monitor/MonitorApp'),
     window: { width: 820, height: 560, minWidth: 520, minHeight: 360, titlebar: 'overlay' },
     single: true,
+  },
+  {
+    id: 'calculator',
+    name: 'Calculator',
+    icon: CalculatorIcon,
+    description: 'Basic and scientific calculations',
+    keywords: ['math', 'calc', 'arithmetic', 'scientific'],
+    load: () => import('./calculator/CalculatorApp'),
+    window: { width: 260, height: 420, resizable: false, titlebar: 'overlay' },
   },
   {
     id: 'appcenter',
