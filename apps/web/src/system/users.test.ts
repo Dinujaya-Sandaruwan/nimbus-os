@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./vm/machine', () => ({ machine: {} }));
-const { isValidUserName, parseAccount } = await import('./users');
+const { isValidFullName, isValidUserName, parseAccount } = await import('./users');
 
 describe('users', () => {
   it('parses passwd entries and password state', () => {
@@ -27,6 +27,16 @@ describe('users', () => {
   it('only accepts safe user names', () => {
     expect(isValidUserName('user')).toBe(true);
     expect(isValidUserName('a b')).toBe(false);
+  });
+
+  it('validates full names', () => {
+    expect(isValidFullName('Ada Lovelace')).toBe(true);
+    expect(isValidFullName('Zoë O’Brien-Smith')).toBe(true);
+    expect(isValidFullName('   ')).toBe(false);
+    expect(isValidFullName('a:b')).toBe(false);
+    expect(isValidFullName('a,b')).toBe(false);
+    expect(isValidFullName('a\\b')).toBe(false);
+    expect(isValidFullName('x'.repeat(65))).toBe(false);
     expect(isValidUserName('x;rm')).toBe(false);
     expect(isValidUserName('Root')).toBe(false);
   });
