@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 
-import { resolveWallpaper } from '@/assets/wallpapers';
+import { DEFAULT_WALLPAPER, resolveWallpaper } from '@/assets/wallpapers';
+import { CUSTOM_PREFIX, useCustomWallpapers } from '@/stores/custom-wallpapers';
 import { useSettingsStore } from '@/stores/settings';
 import { useIsDark } from '@/system/theme';
 
@@ -15,9 +16,10 @@ interface WallpaperProps {
 }
 
 /** Decodes an image before it is shown so wallpaper changes never flash. */
-function useDecodedImage(url: string): string | null {
+function useDecodedImage(url: string | null): string | null {
   const [ready, setReady] = useState<string | null>(null);
   useEffect(() => {
+    if (!url) return;
     let cancelled = false;
     const image = new Image();
     image.src = url;
@@ -35,7 +37,19 @@ function useDecodedImage(url: string): string | null {
 export function Wallpaper({ blur = 0, dim = 0 }: WallpaperProps) {
   const id = useSettingsStore((s) => s.wallpaper);
   const dark = useIsDark();
-  const url = useDecodedImage(resolveWallpaper(id, dark).url);
+  const customItems = useCustomWallpapers((s) => s.items);
+  const customLoaded = useCustomWallpapers((s) => s.loaded);
+  useEffect(() => {
+    void useCustomWallpapers.getState().load();
+  }, []);
+  // A custom picture shows once it has loaded; a missing one falls back to
+  // the default instead of leaving the desktop empty.
+  let source: string | null = resolveWallpaper(id, dark).url;
+  if (id.startsWith(CUSTOM_PREFIX)) {
+    const picture = customItems.find((item) => `${CUSTOM_PREFIX}${item.id}` === id);
+    source = picture?.url ?? (customLoaded ? resolveWallpaper(DEFAULT_WALLPAPER, dark).url : null);
+  }
+  const url = useDecodedImage(source);
 
   return (
     <div className={styles.root} aria-hidden>
