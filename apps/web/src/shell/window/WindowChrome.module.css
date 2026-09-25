@@ -49,13 +49,25 @@
   touch-action: none;
 }
 
+/* In overlay mode the app draws its own toolbar under the controls; only
+   the controls take input, and the app starts drags from its toolbar. */
 .window[data-titlebar='overlay'] .titlebar {
   position: absolute;
   inset: 0 0 auto;
+  height: 52px;
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-bottom: 0;
+  pointer-events: none;
+}
+
+.window[data-titlebar='overlay'] .titlebar > :first-child {
+  pointer-events: auto;
+}
+
+.window[data-titlebar='overlay'] .title {
+  display: none;
 }
 
 .title {
