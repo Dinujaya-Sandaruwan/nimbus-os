@@ -18,6 +18,9 @@ const relayProxy = {
 
 export default defineConfig({
   plugins: [react()],
+  // One page with no client-side routes, so no index.html fallback: missing
+  // files (an image that was never built) must be 404s, not HTML.
+  appType: 'mpa',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
