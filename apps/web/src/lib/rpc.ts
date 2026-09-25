@@ -8,8 +8,9 @@
 type AnyFunction = (...args: any[]) => unknown;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-export type RpcApi = Record<string, AnyFunction>;
-export type RpcEvents = Record<string, unknown>;
+export type RpcApi = object;
+export type RpcEvents = object;
+type Method<T> = T extends AnyFunction ? T : never;
 
 interface CallMessage {
   rpc: 'call';
@@ -62,7 +63,10 @@ function isRpcMessage(data: unknown): data is RpcMessage {
 }
 
 /** Serves `api` on `port`. Returns an `emit` function for pushing events. */
-export function exposeRpc<Events extends RpcEvents>(port: RpcPort, api: RpcApi) {
+export function exposeRpc<Events extends RpcEvents>(
+  port: RpcPort,
+  api: Record<string, AnyFunction>,
+) {
   port.addEventListener('message', (event: MessageEvent) => {
     const data: unknown = event.data;
     if (!isRpcMessage(data) || data.rpc !== 'call') return;
@@ -101,13 +105,13 @@ export function exposeRpc<Events extends RpcEvents>(port: RpcPort, api: RpcApi) 
 export interface RpcClient<Api extends RpcApi, Events extends RpcEvents> {
   call<K extends keyof Api & string>(
     method: K,
-    ...args: Parameters<Api[K]>
-  ): Promise<Awaited<ReturnType<Api[K]>>>;
+    ...args: Parameters<Method<Api[K]>>
+  ): Promise<Awaited<ReturnType<Method<Api[K]>>>>;
   callWithTransfer<K extends keyof Api & string>(
     method: K,
     transferables: Transferable[],
-    ...args: Parameters<Api[K]>
-  ): Promise<Awaited<ReturnType<Api[K]>>>;
+    ...args: Parameters<Method<Api[K]>>
+  ): Promise<Awaited<ReturnType<Method<Api[K]>>>>;
   on<K extends keyof Events & string>(name: K, handler: (payload: Events[K]) => void): () => void;
   dispose(): void;
 }

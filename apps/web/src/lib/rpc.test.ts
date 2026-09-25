@@ -31,7 +31,7 @@ describe('rpc', () => {
   it('delivers events to subscribers', async () => {
     const { server, client } = channel();
     const emit = exposeRpc<{ tick: number }>(server, {});
-    const rpc = createRpcClient<object & Record<string, never>, { tick: number }>(client);
+    const rpc = createRpcClient<object, { tick: number }>(client);
     const received = new Promise((resolve) => rpc.on('tick', resolve));
     emit('tick', 42);
     await expect(received).resolves.toBe(42);
