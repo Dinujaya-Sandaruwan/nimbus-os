@@ -18,6 +18,7 @@ export interface WindowChromeProps {
   onZoom?: () => void;
   onTitlebarPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void;
   onTitlebarDoubleClick?: () => void;
+  onControlsHover?: () => void;
 }
 
 /** The visual frame of a window: glass title bar, controls and content. */
@@ -34,6 +35,7 @@ export function WindowChrome({
   onZoom,
   onTitlebarPointerDown,
   onTitlebarDoubleClick,
+  onControlsHover,
 }: WindowChromeProps) {
   return (
     <div
@@ -54,6 +56,7 @@ export function WindowChrome({
           onClose={onClose}
           onMinimize={onMinimize}
           onZoom={onZoom}
+          onHover={onControlsHover}
         />
         <div className={styles.title}>{title}</div>
         {toolbar && <div className={styles.toolbar}>{toolbar}</div>}

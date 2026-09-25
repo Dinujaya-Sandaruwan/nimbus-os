@@ -15,14 +15,13 @@ if (!container) {
 if (import.meta.env.DEV) exposeDebugHandle();
 
 const IconGallery = lazy(() => import('./dev/IconGallery'));
-const showIcons = import.meta.env.DEV && window.location.hash === '#icons';
+const GenieLab = lazy(() => import('./dev/GenieLab'));
+const devPage = import.meta.env.DEV ? window.location.hash : '';
 
 createRoot(container).render(
   <StrictMode>
-    {showIcons ? (
-      <Suspense>
-        <IconGallery />
-      </Suspense>
+    {devPage === '#icons' || devPage === '#genie' ? (
+      <Suspense>{devPage === '#icons' ? <IconGallery /> : <GenieLab />}</Suspense>
     ) : (
       <App />
     )}

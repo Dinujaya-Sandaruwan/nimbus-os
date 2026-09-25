@@ -8,6 +8,8 @@ interface TrafficLightsProps {
   /** Whether the window can be resized; disables the green button if not. */
   canZoom?: boolean;
   fullscreen?: boolean;
+  /** Called when the pointer moves over the buttons (used to pre-render). */
+  onHover?: () => void;
 }
 
 /**
@@ -21,11 +23,13 @@ export function TrafficLights({
   onZoom,
   canZoom = true,
   fullscreen = false,
+  onHover,
 }: TrafficLightsProps) {
   return (
     <div
       className={styles.group}
       data-focused={focused || undefined}
+      onPointerEnter={onHover}
       onPointerDown={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}
     >
