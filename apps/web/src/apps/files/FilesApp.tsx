@@ -24,13 +24,7 @@ import { useAppMenus, type MenuBarMenu } from '@/shell/menubar/app-menus';
 import { useWindow } from '@/shell/window/WindowContext';
 import { useFileClipboard } from '@/stores/file-clipboard';
 import { fs, useDirectory, type FileEntry } from '@/system/fs';
-import { basename, dirname, displayPath, join } from '@/system/fs/paths';
-import { emptyTrash, restoreFromTrash, trashFilesDir } from '@/system/fs/trash';
-import { launchApp } from '@/system/launch';
-import { appsFor, openPath, openWith } from '@/system/open';
-
-import styles from './Files.module.css';
-import { GetInfo } from './GetInfo';
+import { carriesFiles, dropInto as dropFiles, setDraggedPaths } from '@/system/fs/dnd';
 import {
   download,
   duplicate,
@@ -40,7 +34,14 @@ import {
   renameItem,
   transfer,
   trash,
-} from './operations';
+} from '@/system/fs/operations';
+import { basename, dirname, displayPath, join } from '@/system/fs/paths';
+import { emptyTrash, restoreFromTrash, trashFilesDir } from '@/system/fs/trash';
+import { launchApp } from '@/system/launch';
+import { appsFor, openPath, openWith } from '@/system/open';
+
+import styles from './Files.module.css';
+import { GetInfo } from './GetInfo';
 import { QuickLook } from './QuickLook';
 import { Sidebar } from './Sidebar';
 import { sortEntries, type SortKey, type SortOrder } from './sort';
@@ -48,24 +49,6 @@ import { Toolbar, type ViewMode } from './Toolbar';
 import { useSelection } from './useSelection';
 import { useThumbnails } from './useThumbnails';
 import { GridView, ListView, type ItemHandlers } from './views';
-
-/** MIME type used to drag paths between Files windows and the desktop. */
-export const PATHS_MIME = 'application/x-nimbus-paths';
-
-function draggedPaths(event: React.DragEvent): string[] | null {
-  const raw = event.dataTransfer.getData(PATHS_MIME);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as string[];
-  } catch {
-    return null;
-  }
-}
-
-function canAccept(event: React.DragEvent): boolean {
-  const types = event.dataTransfer.types;
-  return types.includes(PATHS_MIME) || types.includes('Files');
-}
 
 export default function FilesApp({ args }: AppProps) {
   const window = useWindow();
@@ -441,16 +424,13 @@ export default function FilesApp({ args }: AppProps) {
 
   /* ---------------------------------------------------- drag and drop */
 
+  const canAccept = (event: React.DragEvent) => carriesFiles(event.dataTransfer);
+
   const dropInto = async (event: React.DragEvent, dir: string) => {
     event.preventDefault();
     setDropTarget(null);
-    const paths = draggedPaths(event);
-    if (paths) {
-      const copy = event.altKey || event.ctrlKey;
-      await transfer(paths, dir, copy ? 'copy' : 'move');
-    } else if (event.dataTransfer.files.length) {
-      await importFiles([...event.dataTransfer.files], dir);
-    }
+    const done = await dropFiles(event.dataTransfer, dir, event.altKey || event.ctrlKey);
+    if (dir === path && done.length) selection.set(done, done[0] ?? null);
   };
 
   const handlers: ItemHandlers = {
@@ -480,9 +460,7 @@ export default function FilesApp({ args }: AppProps) {
     onRenameCancel: () => setRenaming(null),
     onItemDragStart: (entry, event) => {
       const paths = targets(entry);
-      event.dataTransfer.setData(PATHS_MIME, JSON.stringify(paths));
-      event.dataTransfer.setData('text/plain', paths.join('\n'));
-      event.dataTransfer.effectAllowed = 'copyMove';
+      setDraggedPaths(event.dataTransfer, paths);
     },
     onItemDragOver: (entry, event) => {
       const folder = entry.type === 'directory' || entry.targetType === 'directory';
