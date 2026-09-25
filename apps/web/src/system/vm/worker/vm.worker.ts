@@ -46,8 +46,8 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   resume,
   fsStat: (path: string) => files().stat(path),
   fsList: (path: string, who: Credentials) => files().list(path, who),
-  fsRead: async (path: string, who: Credentials) => {
-    const data = await files().read(path, who);
+  fsRead: async (path: string, who: Credentials, range?: { offset: number; length: number }) => {
+    const data = await files().read(path, who, range);
     return transfer(data, [data.buffer]);
   },
   fsWrite: (path: string, data: Uint8Array, who: Credentials) => files().write(path, data, who),

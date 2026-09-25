@@ -11,11 +11,17 @@ import {
   WifiOff,
   Accessibility,
   HardDriveDownload,
+  Music2,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
 } from 'lucide-react';
 import { useState, useRef, type ReactNode } from 'react';
 
 import { Slider } from '@/components/controls/Slider';
 import { networkLabel, useNetworkStore } from '@/stores/network';
+import { currentTrack, next, previous, togglePlay, usePlayerStore } from '@/stores/player';
 import { useSettingsStore } from '@/stores/settings';
 import { lastSavedState, saveMachine } from '@/system/persistence';
 import { playSound } from '@/system/sounds';
@@ -108,6 +114,8 @@ function Controls() {
         </Tile>
       </div>
 
+      <NowPlaying />
+
       <Tile className={styles.sliderTile}>
         <div className={styles.sliderTitle}>Display</div>
         <Slider
@@ -132,6 +140,40 @@ function Controls() {
         />
       </Tile>
     </>
+  );
+}
+
+/** Shown while Music has a song loaded. */
+function NowPlaying() {
+  const track = usePlayerStore((s) => currentTrack(s));
+  const status = usePlayerStore((s) => s.status);
+  if (!track) return null;
+  const playing = status === 'playing' || status === 'loading';
+  return (
+    <Tile className={styles.nowPlaying}>
+      <div className={styles.nowPlayingArt}>
+        {track.artwork ? <img src={track.artwork} alt="" /> : <Music2 size={18} />}
+      </div>
+      <div className={styles.nowPlayingText}>
+        <strong>{track.title}</strong>
+        <span>{track.artist}</span>
+      </div>
+      <div className={styles.nowPlayingButtons}>
+        <button type="button" aria-label="Previous" onClick={previous}>
+          <SkipBack size={15} fill="currentColor" />
+        </button>
+        <button type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>
+          {playing ? (
+            <Pause size={18} fill="currentColor" />
+          ) : (
+            <Play size={18} fill="currentColor" />
+          )}
+        </button>
+        <button type="button" aria-label="Next" onClick={next}>
+          <SkipForward size={15} fill="currentColor" />
+        </button>
+      </div>
+    </Tile>
   );
 }
 

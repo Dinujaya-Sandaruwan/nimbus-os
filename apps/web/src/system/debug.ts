@@ -5,6 +5,7 @@
 import { useOverview } from '@/shell/overview/overview-store';
 import { showOpenDialog, showSaveDialog } from '@/stores/file-dialogs';
 import { usePackagesStore } from '@/stores/packages';
+import { usePlayerStore } from '@/stores/player';
 import { useSettingsStore } from '@/stores/settings';
 import { useWindowsStore } from '@/stores/windows';
 
@@ -18,6 +19,7 @@ declare global {
       machine: typeof machine;
       saveMachine: typeof saveMachine;
       packages: typeof usePackagesStore;
+      player: typeof usePlayerStore;
       fileDialogs: { open: typeof showOpenDialog; save: typeof showSaveDialog };
       settings: typeof useSettingsStore;
       windows: typeof useWindowsStore;
@@ -33,6 +35,7 @@ export function exposeDebugHandle(): void {
     machine,
     saveMachine,
     packages: usePackagesStore,
+    player: usePlayerStore,
     fileDialogs: { open: showOpenDialog, save: showSaveDialog },
     settings: useSettingsStore,
     windows: useWindowsStore,

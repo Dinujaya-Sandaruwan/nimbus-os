@@ -40,6 +40,16 @@ describe('FsBridge', () => {
     ]);
   });
 
+  it('reads part of a file', async () => {
+    await bridge.write('/home/user/abc.txt', text('abcdefgh'), user);
+    const part = (offset: number, length: number) =>
+      bridge.read('/home/user/abc.txt', user, { offset, length }).then(decode);
+    expect(await part(2, 3)).toBe('cde');
+    expect(await part(6, 10)).toBe('gh');
+    expect(await part(-4, 2)).toBe('ab');
+    expect(await part(20, 5)).toBe('');
+  });
+
   it('overwrites files in place', async () => {
     const first = await bridge.write('/home/user/a.txt', text('long content'), user);
     const second = await bridge.write('/home/user/a.txt', text('short'), user);
