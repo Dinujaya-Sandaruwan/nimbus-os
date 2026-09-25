@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NimbusGlyph } from '@/components/brand/NimbusLogo';
 import { useNow } from '@/hooks/useNow';
 import { formatClock, formatMenuBarDate } from '@/lib/time';
+import { networkLabel, useNetworkStore } from '@/stores/network';
 import { useSettingsStore } from '@/stores/settings';
 import { useWindowsStore } from '@/stores/windows';
 
@@ -142,15 +143,18 @@ function StatusArea() {
   const showSeconds = useSettingsStore((s) => s.showSeconds);
   const toggle = usePanels((s) => s.toggle);
   const panel = usePanels((s) => s.open);
-  const online = usePanels((s) => s.networkOnline);
+  const network = useNetworkStore((s) => s.state);
 
   return (
     <div className={styles.status}>
-      <StatusButton
-        label={online ? 'Network connected' : 'Network offline'}
-        onClick={() => toggle('control')}
-      >
-        {online ? <Wifi size={15} /> : <WifiOff size={15} />}
+      <StatusButton label={`Network: ${networkLabel(network)}`} onClick={() => toggle('control')}>
+        {network === 'online' ? (
+          <Wifi size={15} />
+        ) : network === 'connecting' ? (
+          <Wifi size={15} className={styles.pulse} />
+        ) : (
+          <WifiOff size={15} />
+        )}
       </StatusButton>
       <StatusButton label="Search" onClick={() => toggle('search')} active={panel === 'search'}>
         <Search size={14} />

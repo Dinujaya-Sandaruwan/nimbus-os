@@ -15,6 +15,7 @@ import {
 import { useState, useRef, type ReactNode } from 'react';
 
 import { Slider } from '@/components/controls/Slider';
+import { networkLabel, useNetworkStore } from '@/stores/network';
 import { useSettingsStore } from '@/stores/settings';
 import { lastSavedState, saveMachine } from '@/system/persistence';
 import { useIsDark } from '@/system/theme';
@@ -52,7 +53,8 @@ export function ControlCenter() {
 function Controls() {
   const settings = useSettingsStore();
   const dark = useIsDark();
-  const online = usePanels((s) => s.networkOnline);
+  const network = useNetworkStore((s) => s.state);
+  const online = network === 'online';
   const volumeIcon =
     settings.muted || settings.volume === 0 ? (
       <VolumeX size={14} />
@@ -70,7 +72,7 @@ function Controls() {
             active={online}
             icon={online ? <Wifi size={16} /> : <WifiOff size={16} />}
             title="Network"
-            subtitle={online ? 'Connected' : 'Offline'}
+            subtitle={networkLabel(network)}
           />
         </Tile>
         <Tile>
