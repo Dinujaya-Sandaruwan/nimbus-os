@@ -7,9 +7,69 @@ emulator. Files you see in the desktop are files on the Linux filesystem,
 the Terminal is a real shell, and the App Store installs real Alpine
 packages with `apk`.
 
-> Status: early development. See [PROGRESS.md](./PROGRESS.md) for the
-> current roadmap and checklist.
+> Status: in active development. See [PROGRESS.md](./PROGRESS.md) for the
+> roadmap and [CHANGELOG.md](./CHANGELOG.md) for released versions.
+
+## How it works
+
+```
+┌──────────────── browser tab ────────────────┐
+│ React desktop shell (UI thread)             │
+│   │  typed RPC (postMessage)                │
+│ Web Worker ── v86 emulator ── Alpine Linux  │
+│   │ serial port ⇄ nimbus-agent (PTYs, exec) │
+│   │ 9p filesystem ⇄ Finder                  │
+│   │ virtio-net ⇄ Wisp relay (WebSocket) ────┼──► internet
+│ OPFS / IndexedDB: saved machine + settings  │
+└─────────────────────────────────────────────┘
+```
+
+- The emulator runs in a **Web Worker** so the desktop stays at 60 fps.
+- **nimbus-agent**, a small C program inside Linux, provides terminals,
+  command execution and system statistics over a serial port.
+- The root filesystem is served over **9p**; the desktop reads and writes
+  the same files Linux sees.
+- The first boot restores a **snapshot** taken at build time, so Linux is
+  ready in about two seconds. Afterwards the complete machine (memory and
+  changed files) is **saved to OPFS/IndexedDB** and resumed on the next
+  visit.
+
+## Getting started
+
+Requirements: Node.js ≥ 22.15, pnpm 10, and for building the Linux image a
+Linux host with root access, `gcc` with 32-bit support (`gcc-multilib`),
+`make`, `flex`, `bison`, `bc`, `libelf-dev`, `curl` and `git`.
+
+```sh
+pnpm install
+sudo pnpm image:build   # kernel, Alpine rootfs, guest agent, boot snapshot
+pnpm dev                # http://localhost:5173
+```
+
+The image build takes about five minutes the first time (mostly the
+kernel). `sudo pnpm image:build --skip-kernel` reuses the kernel. See
+[tools/image/README.md](./tools/image/README.md) for details.
+
+## Repository layout
+
+| Path          | Contents                                                 |
+| ------------- | -------------------------------------------------------- |
+| `apps/web`    | Desktop shell and apps (React, TypeScript, Vite)         |
+| `apps/relay`  | Node.js Wisp relay giving the virtual machine network    |
+| `tools/image` | Kernel config, rootfs overlay, guest agent, build script |
+
+## Development
+
+```sh
+pnpm lint         # ESLint with type-aware rules
+pnpm typecheck    # strict TypeScript
+pnpm test         # Vitest
+pnpm format       # Prettier
+```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for branch and commit conventions.
 
 ## License
 
-[MIT](./LICENSE). Third-party components keep their own licenses.
+[MIT](./LICENSE). Third-party components keep their own licenses: v86
+(BSD-2-Clause), Alpine Linux packages (various), the Linux kernel (GPL-2.0).
