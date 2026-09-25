@@ -1,11 +1,14 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { App } from './App';
+vi.mock('./system/startup', () => ({ startSystem: vi.fn(), retryStartup: vi.fn() }));
+
+const { App } = await import('./App');
 
 describe('App', () => {
-  it('renders the product name', () => {
+  it('starts on the boot screen', () => {
     render(<App />);
-    expect(screen.getByText('Nimbus OS')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Nimbus' })).toBeInTheDocument();
   });
 });
