@@ -24,6 +24,7 @@ import type {
   BootMode,
   BootOptions,
   BootProgress,
+  NetworkState,
   SavedStateInfo,
   WorkerApi,
   WorkerEvents,
@@ -69,6 +70,45 @@ function files(): FsBridge {
 /** Fingerprint of the running machine's configuration. */
 let fingerprint = '';
 const encoder = new TextEncoder();
+
+/* ------------------------------------------------------------------------ */
+/* Network                                                                   */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * v86 resolves the guest's DNS by POSTing to `https://<doh_server>/dns-query`.
+ * Pointing it at a placeholder host and redirecting that here lets the relay
+ * answer, whatever scheme and path it is served on.
+ */
+const DOH_PLACEHOLDER = 'nimbus-relay.invalid';
+let dnsUrl: string | null = null;
+const nativeFetch = globalThis.fetch.bind(globalThis);
+globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (dnsUrl && url.startsWith(`https://${DOH_PLACEHOLDER}/`)) return nativeFetch(dnsUrl, init);
+  return nativeFetch(input, init);
+};
+
+/** Reports the relay connection whenever it changes. */
+function watchNetwork(machine: V86Emulator) {
+  let last: NetworkState | null = null;
+  const check = () => {
+    const socket = machine.network_adapter?.wispws;
+    const state: NetworkState = !machine.network_adapter
+      ? 'disabled'
+      : socket?.readyState === WebSocket.OPEN
+        ? 'online'
+        : socket?.readyState === WebSocket.CONNECTING
+          ? 'connecting'
+          : 'offline';
+    if (state !== last) {
+      last = state;
+      emit('network', state);
+    }
+  };
+  check();
+  setInterval(check, 1000);
+}
 
 /* ------------------------------------------------------------------------ */
 /* Serial ports                                                              */
@@ -154,11 +194,19 @@ async function boot(options: BootOptions): Promise<void> {
 
   const mode: BootMode = savedState ? 'resume' : manifest.files.state ? 'snapshot' : 'cold';
 
-  const netDevice = { ...(manifest.v86.net_device as object), relay_url: options.relayUrl };
+  dnsUrl = options.network?.dns ?? null;
+  const netDevice = options.network
+    ? {
+        ...(manifest.v86.net_device as object),
+        relay_url: options.network.wisp,
+        dns_method: 'doh',
+        doh_server: DOH_PLACEHOLDER,
+      }
+    : manifest.v86.net_device;
 
   const config: Record<string, unknown> = {
     ...manifest.v86,
-    net_device: options.relayUrl ? netDevice : manifest.v86.net_device,
+    net_device: netDevice,
     wasm_path: options.wasmUrl,
     bios: { url: url('bios/seabios.bin') },
     vga_bios: { url: url('bios/vgabios.bin') },
@@ -258,6 +306,8 @@ async function boot(options: BootOptions): Promise<void> {
     bridge = new FsBridge(machine.fs9p);
     watchFilesystem(machine.fs9p, (changes) => emit('fs', changes));
   }
+
+  watchNetwork(machine);
 
   if (mode !== 'cold') {
     reportProgress({ mode, stage: 'restore', fraction: 1, message: 'Restoring your session' });

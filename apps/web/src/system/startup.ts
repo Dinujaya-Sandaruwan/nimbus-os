@@ -4,6 +4,7 @@
  */
 import { useSessionStore } from '@/stores/session';
 
+import { currentRelay } from './network/endpoints';
 import { startAutosave, stopAutosave } from './persistence';
 import { machine } from './vm/machine';
 
@@ -30,7 +31,7 @@ export function startSystem(): void {
 
 function bootMachine(resume: boolean): void {
   const session = useSessionStore.getState();
-  machine.boot({ resume }).then(
+  machine.boot({ resume, network: currentRelay() }).then(
     () => {
       const info = machine.info;
       if (info) session.setUser(info.user, useSessionStore.getState().displayName);
