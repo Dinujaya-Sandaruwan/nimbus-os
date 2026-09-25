@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { APPS, getApp } from '@/apps/registry';
 import { LauncherIcon } from '@/icons/apps/LauncherIcon';
-import { TrashIcon } from '@/icons/apps/TrashIcon';
 import { useSettingsStore } from '@/stores/settings';
 import { runningAppIds, useWindowsStore } from '@/stores/windows';
 import { activateApp, useLaunching } from '@/system/launch';
@@ -15,6 +14,7 @@ import { dockMenu } from './dock-menu';
 
 import styles from './Dock.module.css';
 import { DockItem } from './DockItem';
+import { DockTrash } from './DockTrash';
 
 /** Dock entry that opens the Launcher rather than an app window. */
 const LAUNCHER_ID = 'launcher';
@@ -144,15 +144,7 @@ export function Dock() {
           })}
         </AnimatePresence>
         <div className={styles.separator} aria-hidden />
-        <DockItem
-          id="trash"
-          label="Trash"
-          icon={<TrashIcon size={maxSize} />}
-          pointer={pointer}
-          vertical={vertical}
-          baseSize={baseSize}
-          maxSize={maxSize}
-        />
+        <DockTrash pointer={pointer} vertical={vertical} baseSize={baseSize} maxSize={maxSize} />
       </motion.div>
     </div>
   );

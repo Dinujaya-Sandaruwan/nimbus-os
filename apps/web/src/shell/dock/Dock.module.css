@@ -80,6 +80,14 @@
   outline-offset: 4px;
 }
 
+.item[data-drop-target] .icon {
+  filter: brightness(0.75);
+  transform: scale(1.08);
+  transition:
+    transform 150ms ease,
+    filter 150ms ease;
+}
+
 .icon {
   display: block;
   width: 100%;

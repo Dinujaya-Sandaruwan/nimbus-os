@@ -17,6 +17,13 @@ interface DockItemProps {
   bouncing?: boolean;
   onClick?: () => void;
   onContextMenu?: (event: React.MouseEvent) => void;
+  /** Accepts drops, e.g. files dragged onto the Trash. */
+  drop?: {
+    active: boolean;
+    onDragOver: (event: React.DragEvent) => void;
+    onDragLeave: () => void;
+    onDrop: (event: React.DragEvent) => void;
+  };
 }
 
 /** How far from the pointer (in px) icons are still magnified. */
@@ -34,6 +41,7 @@ export function DockItem({
   bouncing = false,
   onClick,
   onContextMenu,
+  drop,
 }: DockItemProps) {
   const ref = useRef<HTMLButtonElement>(null);
   const [hovered, setHovered] = useState(false);
@@ -65,8 +73,12 @@ export function DockItem({
       style={{ width: size, height: size }}
       aria-label={label}
       data-running={running || undefined}
+      data-drop-target={drop?.active || undefined}
       onClick={onClick}
       onContextMenu={onContextMenu}
+      onDragOver={drop?.onDragOver}
+      onDragLeave={drop?.onDragLeave}
+      onDrop={drop?.onDrop}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
     >
