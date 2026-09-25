@@ -10,6 +10,8 @@ import { retryStartup } from './startup';
 import { machine } from './vm/machine';
 
 export async function shutDown(): Promise<void> {
+  // Apps with unsaved work get a chance to save or cancel.
+  if (!(await useWindowsStore.getState().requestCloseAll())) return;
   const session = useSessionStore.getState();
   session.setPhase('shutdown');
   stopAutosave();
@@ -18,6 +20,7 @@ export async function shutDown(): Promise<void> {
 }
 
 export async function restart(): Promise<void> {
+  if (!(await useWindowsStore.getState().requestCloseAll())) return;
   const session = useSessionStore.getState();
   stopAutosave();
   await saveMachine();
@@ -38,8 +41,7 @@ export function lockScreen(): void {
 }
 
 /** Closes every window and returns to the login screen. */
-export function logOut(): void {
-  const windows = useWindowsStore.getState();
-  for (const id of Object.keys(windows.windows)) windows.close(id);
+export async function logOut(): Promise<void> {
+  if (!(await useWindowsStore.getState().requestCloseAll())) return;
   useSessionStore.getState().setPhase('login');
 }

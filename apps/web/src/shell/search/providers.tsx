@@ -76,7 +76,12 @@ function systemActions(): SystemAction[] {
   const dark = document.documentElement.dataset.theme === 'dark';
   return [
     { title: 'Lock Screen', keywords: ['lock'], icon: <Lock size={20} />, run: lockScreen },
-    { title: 'Log Out', keywords: ['sign out', 'logout'], icon: <LogOut size={20} />, run: logOut },
+    {
+      title: 'Log Out',
+      keywords: ['sign out', 'logout'],
+      icon: <LogOut size={20} />,
+      run: () => void logOut(),
+    },
     {
       title: 'Restart',
       keywords: ['reboot'],

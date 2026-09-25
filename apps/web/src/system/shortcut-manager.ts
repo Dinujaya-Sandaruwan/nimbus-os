@@ -86,10 +86,10 @@ export function runShortcut(action: ShortcutAction): void {
       if (focused) launchApp(focused.appId);
       break;
     case 'closeWindow':
-      if (focused) windows.close(focused.id);
+      if (focused) void windows.requestClose(focused.id);
       break;
     case 'quitApp':
-      if (focused) windows.closeApp(focused.appId);
+      if (focused) void windows.requestCloseApp(focused.appId);
       break;
     case 'minimize':
       if (focused) windows.minimize(focused.id);

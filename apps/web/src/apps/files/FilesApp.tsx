@@ -26,8 +26,10 @@ import { useFileClipboard } from '@/stores/file-clipboard';
 import { fs, useDirectory, type FileEntry } from '@/system/fs';
 import { carriesFiles, dropInto as dropFiles, setDraggedPaths } from '@/system/fs/dnd';
 import {
+  deletePermanently,
   download,
   duplicate,
+  emptyTrash,
   importFiles,
   newFolder,
   newTextFile,
@@ -36,7 +38,7 @@ import {
   trash,
 } from '@/system/fs/operations';
 import { basename, dirname, displayPath, join } from '@/system/fs/paths';
-import { emptyTrash, restoreFromTrash, trashFilesDir } from '@/system/fs/trash';
+import { restoreFromTrash, trashFilesDir } from '@/system/fs/trash';
 import { launchApp } from '@/system/launch';
 import { appsFor, openPath, openWith } from '@/system/open';
 
@@ -172,7 +174,7 @@ export default function FilesApp({ args }: AppProps) {
   const remove = async (paths: string[]) => {
     if (!paths.length) return;
     if (inTrash) {
-      for (const p of paths) await fs.remove(p).catch(() => undefined);
+      if (!(await deletePermanently(paths, window.id))) return;
     } else {
       await trash(paths);
     }
@@ -216,7 +218,7 @@ export default function FilesApp({ args }: AppProps) {
                 for (const p of paths) void restoreFromTrash(basename(p));
               },
             },
-            { label: 'Delete Immediately', danger: true, onSelect: () => void remove(paths) },
+            { label: 'Delete Immediately…', danger: true, onSelect: () => void remove(paths) },
           ]
         : [
             {
@@ -282,7 +284,9 @@ export default function FilesApp({ args }: AppProps) {
       onSelect: () => void paste(),
     },
     { type: 'separator' },
-    ...(inTrash ? [{ label: 'Empty Trash', danger: true, onSelect: () => void emptyTrash() }] : []),
+    ...(inTrash
+      ? [{ label: 'Empty Trash…', danger: true, onSelect: () => void emptyTrash(window.id) }]
+      : []),
     {
       label: 'Open in Terminal',
       icon: <SquareTerminal size={14} />,
@@ -374,7 +378,7 @@ export default function FilesApp({ args }: AppProps) {
               onSelect: () => void duplicate(paths).then((d) => selection.set(d)),
             },
             {
-              label: inTrash ? 'Delete Immediately' : 'Move to Trash',
+              label: inTrash ? 'Delete Immediately…' : 'Move to Trash',
               shortcut: '⌫',
               disabled: none,
               onSelect: () => void remove(paths),

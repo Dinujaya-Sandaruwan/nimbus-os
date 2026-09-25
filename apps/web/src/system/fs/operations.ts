@@ -2,10 +2,17 @@
  * File operations shared by Files, the desktop and drag and drop, with
  * user-facing error reporting.
  */
+import { confirm } from '@/stores/dialogs';
 import { notify } from '@/stores/notifications';
 import { fs } from '@/system/fs';
 import { basename, dirname, join, uniqueName } from '@/system/fs/paths';
-import { moveToTrash } from '@/system/fs/trash';
+import {
+  deleteFromTrash,
+  emptyTrash as emptyTrashNow,
+  moveToTrash,
+  trashCount,
+  trashFilesDir,
+} from '@/system/fs/trash';
 
 export function reportError(title: string, error: unknown): void {
   notify({ appId: 'files', title, body: error instanceof Error ? error.message : String(error) });
@@ -136,5 +143,57 @@ export async function download(path: string): Promise<void> {
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   } catch (error) {
     reportError('Couldn’t download', error);
+  }
+}
+
+const IRREVERSIBLE = 'You can’t undo this action.';
+
+/**
+ * Deletes items for good after asking. Items in the Trash lose their
+ * Trash record too. Returns whether anything was deleted.
+ */
+export async function deletePermanently(paths: string[], windowId?: string): Promise<boolean> {
+  if (!paths.length) return false;
+  const ok = await confirm({
+    title:
+      paths.length === 1
+        ? `Delete “${basename(paths[0] ?? '')}” immediately?`
+        : `Delete ${paths.length} items immediately?`,
+    message: IRREVERSIBLE,
+    confirmLabel: 'Delete',
+    destructive: true,
+    windowId,
+    appId: 'files',
+  });
+  if (!ok) return false;
+  const trashFiles = trashFilesDir();
+  for (const path of paths) {
+    try {
+      if (dirname(path) === trashFiles) await deleteFromTrash(basename(path));
+      else await fs.remove(path);
+    } catch (error) {
+      reportError(`Couldn’t delete “${basename(path)}”`, error);
+    }
+  }
+  return true;
+}
+
+/** Empties the Trash after asking. */
+export async function emptyTrash(windowId?: string): Promise<void> {
+  const count = await trashCount();
+  if (count === 0) return;
+  const ok = await confirm({
+    title: 'Are you sure you want to permanently erase the items in the Trash?',
+    message: `${count === 1 ? '1 item' : `${count} items`} will be deleted. ${IRREVERSIBLE}`,
+    confirmLabel: 'Empty Trash',
+    destructive: true,
+    windowId,
+    appId: 'files',
+  });
+  if (!ok) return;
+  try {
+    await emptyTrashNow();
+  } catch (error) {
+    reportError('Couldn’t empty the Trash', error);
   }
 }
