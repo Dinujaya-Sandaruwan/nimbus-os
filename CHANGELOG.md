@@ -4,6 +4,35 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-09-25
+
+### Added
+
+- Window manager: draggable and resizable windows (all edges), traffic
+  light controls, maximise, full screen, snapping to halves and the top
+  edge, spring animations and focus handling.
+- WebGL genie effect when minimising and restoring windows.
+- Dock with magnification, launch bounce, running indicators, tooltips,
+  context menus, auto-hide and bottom/left/right placement.
+- Translucent menu bar with system and per-app menus, status icons and a
+  clock; frosted menus with submenus and keyboard navigation.
+- Control Center (network, Do Not Disturb, dark mode, reduce motion, save
+  session, brightness, volume) and screen brightness dimming.
+- Notification banners and Notification Center with calendar and live
+  system widgets.
+- Overview of windows with multiple desktops, drag windows between
+  desktops, and a desktop switch indicator.
+- Launcher (full-screen app grid) and Search with apps, system actions
+  and an inline calculator.
+- Global keyboard shortcuts with customisable bindings.
+- Original app icon set and an About window.
+
+### Fixed
+
+- Guest `sleep` and other time calls returned immediately: the kernel now
+  includes 32-bit time syscalls that musl relies on.
+- CPU usage accounting in the tickless guest.
+
 ## [0.2.0] - 2026-09-25
 
 ### Added
@@ -40,5 +69,6 @@ All notable changes to this project are documented here. The format follows
 - GitHub Actions workflow running format, lint, typecheck, test and build.
 - Contributing guide describing branches, commits and releases.
 
+[0.3.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.3.0
 [0.2.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.2.0
 [0.1.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.1.0
