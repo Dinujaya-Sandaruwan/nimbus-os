@@ -1,0 +1,233 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-system);
+  overflow: hidden;
+  color: #fff;
+}
+
+.clock {
+  position: absolute;
+  top: max(9vh, 48px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+}
+
+.date {
+  font-size: clamp(17px, 2vw, 24px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  opacity: 0.88;
+}
+
+.time {
+  font-size: clamp(76px, 11vw, 136px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.78));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Centred with insets rather than a translate, because Framer Motion owns
+   the transform of animated elements. */
+.login {
+  position: absolute;
+  bottom: max(13vh, 110px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatarButton {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transition: transform var(--duration-md) var(--ease-out);
+}
+
+.avatarButton:hover {
+  transform: scale(1.04);
+}
+
+.name {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.3);
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 200px;
+  height: 32px;
+}
+
+.input {
+  width: 100%;
+  height: 100%;
+  padding: 0 36px 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: var(--radius-round);
+  outline: none;
+  background: rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  color: #fff;
+  font-size: var(--text-md);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+.input::placeholder {
+  color: rgb(255 255 255 / 0.62);
+}
+
+.input:focus {
+  border-color: rgb(255 255 255 / 0.42);
+  background: rgb(255 255 255 / 0.24);
+}
+
+.submit {
+  position: absolute;
+  right: 5px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.3);
+  color: #fff;
+  transition:
+    opacity var(--duration-fast),
+    background var(--duration-fast);
+}
+
+.submit:disabled {
+  opacity: 0;
+}
+
+.submit:hover {
+  background: rgb(255 255 255 / 0.45);
+}
+
+.enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: var(--radius-round);
+  background: rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  color: #fff;
+  font-size: var(--text-md);
+  font-weight: 500;
+  transition: background var(--duration-fast);
+}
+
+.enter:hover,
+.enter:focus-visible {
+  background: rgb(255 255 255 / 0.28);
+}
+
+.enter:focus-visible,
+.input:focus-visible,
+.powerButton:focus-visible .powerIcon {
+  outline: 2px solid rgb(255 255 255 / 0.55);
+  outline-offset: 2px;
+}
+
+.powerButton:focus-visible {
+  outline: none;
+}
+
+.hint {
+  min-height: 16px;
+  font-size: var(--text-sm);
+  color: rgb(255 255 255 / 0.72);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.3);
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.power {
+  position: absolute;
+  bottom: 28px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  pointer-events: none;
+}
+
+.power > * {
+  pointer-events: auto;
+}
+
+.powerButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+}
+
+.powerIcon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: background var(--duration-fast);
+}
+
+.powerButton:hover .powerIcon {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.powerLabel {
+  font-size: var(--text-xs);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+.powerButton:hover .powerLabel,
+.powerButton:focus-visible .powerLabel {
+  opacity: 0.85;
+}
