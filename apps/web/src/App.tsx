@@ -31,8 +31,8 @@ export function App() {
           <LockScreen
             key="lock"
             onUnlock={() => setPhase('desktop')}
-            onRestart={restart}
-            onShutDown={shutDown}
+            onRestart={() => void restart()}
+            onShutDown={() => void shutDown()}
           />
         )}
         {phase === 'shutdown' && <ShutdownScreen key="shutdown" onPowerOn={powerOn} />}
