@@ -1,0 +1,85 @@
+.group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.group button {
+  position: relative;
+  display: grid;
+  width: 12px;
+  height: 12px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--light-inactive, rgb(128 128 128 / 0.35));
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.18);
+  transition:
+    background var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+.group button:active:not(:disabled) {
+  filter: brightness(0.82);
+}
+
+.group svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+.group svg .fill {
+  fill: rgb(0 0 0 / 0.55);
+  stroke: none;
+}
+
+.group:hover svg {
+  opacity: 1;
+}
+
+.group[data-focused] .close,
+.group:hover .close {
+  background: var(--red);
+}
+
+.group[data-focused] .minimize,
+.group:hover .minimize {
+  background: var(--yellow);
+}
+
+.group[data-focused] .zoom,
+.group:hover .zoom {
+  background: var(--green);
+}
+
+.group button:disabled {
+  background: rgb(128 128 128 / 0.3) !important;
+}
+
+.group button:disabled svg {
+  opacity: 0 !important;
+}
+
+@media (pointer: coarse) {
+  .group {
+    gap: 12px;
+  }
+
+  .group button {
+    width: 16px;
+    height: 16px;
+  }
+
+  .group svg {
+    width: 12px;
+    height: 12px;
+    opacity: 1;
+  }
+}
