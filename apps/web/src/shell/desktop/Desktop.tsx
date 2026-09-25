@@ -15,6 +15,7 @@ import type { MenuEntry } from '../menu/types';
 import { MenuBar } from '../menubar/MenuBar';
 import { Banners } from '../notifications/Banners';
 import { NotificationCenter } from '../notifications/NotificationCenter';
+import { Overview } from '../overview/Overview';
 import { WindowManager } from '../window/WindowManager';
 
 import styles from './Desktop.module.css';
@@ -47,6 +48,7 @@ export function Desktop() {
         className={styles.surface}
         onContextMenu={(event) => openContextMenu(event, desktopMenu())}
       />
+      <Overview />
       <WindowManager />
       <Dock />
       <MenuBar />
