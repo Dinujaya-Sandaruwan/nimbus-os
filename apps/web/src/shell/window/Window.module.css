@@ -1,0 +1,89 @@
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  touch-action: none;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+}
+
+.resize {
+  position: absolute;
+  z-index: 10;
+}
+
+.resize[data-edge='n'],
+.resize[data-edge='s'] {
+  left: 10px;
+  right: 10px;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.resize[data-edge='e'],
+.resize[data-edge='w'] {
+  top: 10px;
+  bottom: 10px;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.resize[data-edge='n'] {
+  top: -4px;
+}
+
+.resize[data-edge='s'] {
+  bottom: -4px;
+}
+
+.resize[data-edge='e'] {
+  right: -4px;
+}
+
+.resize[data-edge='w'] {
+  left: -4px;
+}
+
+.resize[data-edge='ne'],
+.resize[data-edge='nw'],
+.resize[data-edge='se'],
+.resize[data-edge='sw'] {
+  width: 16px;
+  height: 16px;
+}
+
+.resize[data-edge='ne'] {
+  top: -5px;
+  right: -5px;
+  cursor: nesw-resize;
+}
+
+.resize[data-edge='sw'] {
+  bottom: -5px;
+  left: -5px;
+  cursor: nesw-resize;
+}
+
+.resize[data-edge='nw'] {
+  top: -5px;
+  left: -5px;
+  cursor: nwse-resize;
+}
+
+.resize[data-edge='se'] {
+  right: -5px;
+  bottom: -5px;
+  cursor: nwse-resize;
+}
+
+@media (pointer: coarse) {
+  .resize[data-edge='se'] {
+    width: 28px;
+    height: 28px;
+  }
+}
