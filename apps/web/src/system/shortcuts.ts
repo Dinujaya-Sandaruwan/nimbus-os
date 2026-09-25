@@ -109,6 +109,7 @@ export function normalizeKeys(keys: string): string {
   return [...MODIFIER_ORDER.filter((m) => parts.includes(m)), key].join('+');
 }
 
-export function shortcutLabel(action: ShortcutAction): string {
-  return formatShortcut(DEFAULT_SHORTCUTS[action].keys);
+/** Display form of an action's binding, honouring customised bindings. */
+export function shortcutLabel(action: ShortcutAction, custom?: Record<string, string>): string {
+  return formatShortcut(custom?.[action] ?? DEFAULT_SHORTCUTS[action].keys);
 }

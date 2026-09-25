@@ -49,6 +49,8 @@ export interface SettingsState {
   dockApps: string[];
   /** Whether the first-login welcome has been shown. */
   welcomed: boolean;
+  /** Custom key bindings, overriding the defaults by action name. */
+  shortcuts: Record<string, string>;
   update: (patch: Partial<Omit<SettingsState, 'update' | 'reset'>>) => void;
   reset: () => void;
 }
@@ -75,6 +77,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   dockAutohide: false,
   dockApps: ['files', 'launcher', 'terminal', 'editor', 'appcenter', 'web', 'settings'],
   welcomed: false,
+  shortcuts: {},
 };
 
 export const useSettingsStore = create<SettingsState>()(
