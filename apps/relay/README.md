@@ -4,13 +4,16 @@ Gives the Nimbus virtual machine network access. The browser cannot open
 raw TCP connections, so v86 tunnels each of the guest's TCP connections as
 a [Wisp](https://github.com/MercuryWorkshop/wisp-protocol) stream over one
 WebSocket, and this relay opens the real connections. It also answers the
-guest's DNS queries over HTTPS.
+guest's DNS queries over HTTPS, and fetches pages for the Web app (most
+sites refuse to be shown in a frame on another site).
 
-| Endpoint       | Purpose                                           |
-| -------------- | ------------------------------------------------- |
-| `GET /wisp/`   | WebSocket upgrade for Wisp clients                |
-| `/dns-query`   | DNS over HTTPS (RFC 8484, `GET ?dns=` and `POST`) |
-| `GET /healthz` | `{ status, clients, streams }`                    |
+| Endpoint         | Purpose                                           |
+| ---------------- | ------------------------------------------------- |
+| `GET /wisp/`     | WebSocket upgrade for Wisp clients                |
+| `/dns-query`     | DNS over HTTPS (RFC 8484, `GET ?dns=` and `POST`) |
+| `GET /healthz`   | `{ status, clients, streams }`                    |
+| `/web?url=`      | Web pages for the browser app (`GET`, `POST`)     |
+| `GET /web/token` | A token for `/web`, for allowed origins           |
 
 ```sh
 pnpm --filter @nimbus/relay dev     # watch mode on http://0.0.0.0:8787
@@ -39,6 +42,7 @@ All settings are environment variables.
 | `RELAY_UPSTREAM_PROXY`  | _(none)_           | HTTP proxy (with `CONNECT`) to reach the internet through                |
 | `RELAY_MAX_CLIENTS`     | `64`               | Simultaneous WebSocket clients                                           |
 | `RELAY_MAX_STREAMS`     | `128`              | Open streams per client                                                  |
+| `RELAY_WEB`             | `1`                | Serve the web proxy at `/web` (`0` turns it off)                         |
 
 ## Security
 
@@ -58,3 +62,25 @@ tunnel by hostname rather than IP address: it remembers which name each
 address it handed to the guest belongs to. For a DNS-over-HTTPS upstream
 behind the same proxy, run Node with `NODE_USE_ENV_PROXY=1` and
 `HTTPS_PROXY` set.
+
+### The web proxy
+
+`/web` fetches a page through the same connection rules as the guest (the
+address policy, blocked ports and upstream proxy apply to every redirect)
+and serves it for the Web app's frame:
+
+- Every response carries `Content-Security-Policy: sandbox …`, so a page
+  runs in an opaque origin even when opened directly. It can never read
+  the relay's or the desktop's cookies or storage.
+- Cookies are not forwarded in either direction, and neither are
+  `Authorization` or `Referer` headers.
+- HTML gets a `<base>` pointing back at the real site, so images, styles
+  and scripts load from the site itself, plus a small script that reports
+  the page to the Web app and routes links and forms back through it.
+  Pages over 8 MB and form posts over 1 MB are refused.
+- When `RELAY_ALLOWED_ORIGINS` is set, `/web` needs a short-lived token
+  that only those origins can get from `/web/token`, so the relay does not
+  become an open web proxy.
+
+Sites that depend on their own origin (sign-ins, most web apps) do not
+work this way. The Web app offers to open those in a new browser tab.

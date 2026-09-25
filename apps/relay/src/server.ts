@@ -7,6 +7,8 @@ import type { RelayConfig } from './config.js';
 import { DnsFormatError } from './dns/message.js';
 import { Resolver } from './dns/resolver.js';
 import { connectTcp } from './net/connect.js';
+import { createWebProxy } from './web/proxy.js';
+import { createTokenIssuer } from './web/token.js';
 import { WispSession } from './wisp/session.js';
 
 export interface RelayServer {
@@ -65,6 +67,23 @@ export function createRelayServer(config: RelayConfig, options: RelayOptions = {
     config.allowedOrigins.length === 0 ||
     (origin !== undefined && config.allowedOrigins.includes(origin));
 
+  const connect = (host: string, port: number) =>
+    connectTcp(host, port, {
+      policy: { allowPrivate: config.allowPrivate, blockedPorts: config.blockedPorts },
+      upstreamProxy: config.upstreamProxy ?? undefined,
+      hostnameFor: (address) => resolver.hostnameFor(address),
+    });
+
+  const web = config.web
+    ? createWebProxy({
+        connect,
+        // Only an open relay (no origin list) serves pages without a token.
+        tokens: config.allowedOrigins.length ? createTokenIssuer() : null,
+        originAllowed,
+        log,
+      })
+    : null;
+
   const cors = (req: IncomingMessage, res: ServerResponse) => {
     const origin = req.headers.origin;
     if (origin && originAllowed(origin)) {
@@ -122,6 +141,7 @@ export function createRelayServer(config: RelayConfig, options: RelayOptions = {
       void handleDns(req, res, url);
       return;
     }
+    if (web?.handle(req, res, url)) return;
     sendJson(res, 404, { error: 'not_found' });
   }
 
@@ -156,12 +176,7 @@ export function createRelayServer(config: RelayConfig, options: RelayOptions = {
         if (ws.readyState === ws.OPEN) ws.send(bytes);
       },
       {
-        connect: (host, port) =>
-          connectTcp(host, port, {
-            policy: { allowPrivate: config.allowPrivate, blockedPorts: config.blockedPorts },
-            upstreamProxy: config.upstreamProxy ?? undefined,
-            hostnameFor: (address) => resolver.hostnameFor(address),
-          }),
+        connect,
         maxStreams: config.maxStreamsPerClient,
         bufferedAmount: () => ws.bufferedAmount,
         log: (message) => log(`[${peer}] ${message}`),

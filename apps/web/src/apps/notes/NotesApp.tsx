@@ -26,6 +26,7 @@ import { fs, useDirectory } from '@/system/fs';
 import { trash } from '@/system/fs/operations';
 import { basename, dirname, join } from '@/system/fs/paths';
 import { launchApp } from '@/system/launch';
+import { openUrl } from '@/system/open';
 
 import {
   applyFormat,
@@ -479,6 +480,7 @@ export default function NotesApp({ args }: AppProps) {
                   const next = toggleCheckbox(text, line);
                   edit(next);
                 }}
+                onOpenLink={openUrl}
               />
             </div>
           ) : (

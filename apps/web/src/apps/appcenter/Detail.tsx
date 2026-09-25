@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { formatBytes } from '@/lib/format';
 import { usePackagesStore } from '@/stores/packages';
 import { launchApp } from '@/system/launch';
+import { openLinkInApp } from '@/system/open';
 
 import styles from './AppCenter.module.css';
 import { ActionButton, PackageIcon } from './components';
@@ -148,7 +149,13 @@ export function PackageDetail({
 
       {pkg.url && (
         <section className={styles.section}>
-          <a className={styles.link} href={pkg.url} target="_blank" rel="noreferrer noopener">
+          <a
+            className={styles.link}
+            href={pkg.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            onClick={openLinkInApp}
+          >
             Project website <ExternalLink size={11} />
           </a>
         </section>

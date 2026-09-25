@@ -30,13 +30,32 @@ interface MarkdownProps {
   source: string;
   /** Called with the source line of a checkbox that was clicked. */
   onToggle?: (line: number) => void;
+  /** Handles plain clicks on links; otherwise they open in a new browser tab. */
+  onOpenLink?: (href: string) => void;
 }
 
 /** Renders Markdown as React elements; no HTML is ever injected. */
-export function Markdown({ source, onToggle }: MarkdownProps) {
+export function Markdown({ source, onToggle, onOpenLink }: MarkdownProps) {
   const blocks = useMemo(() => parseMarkdown(source), [source]);
   return (
-    <div className={styles.markdown}>
+    <div
+      className={styles.markdown}
+      onClick={(event) => {
+        const link = (event.target as HTMLElement).closest('a[href]');
+        if (!onOpenLink || !(link instanceof HTMLAnchorElement)) return;
+        if (
+          event.button !== 0 ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey
+        ) {
+          return;
+        }
+        event.preventDefault();
+        onOpenLink(link.href);
+      }}
+    >
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'heading': {

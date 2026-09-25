@@ -21,6 +21,24 @@ export function appsFor(
   return APPS.filter((app) => app.opens?.includes(category));
 }
 
+/** Opens a web address in the Web app. */
+export function openUrl(url: string): void {
+  if (/^https?:\/\//i.test(url)) launchApp('web', { url });
+}
+
+/**
+ * Click handler for links in app content: a plain click opens the link in
+ * the Web app; clicks with a modifier keep the browser's own behaviour.
+ */
+export function openLinkInApp(event: React.MouseEvent<HTMLAnchorElement>): void {
+  if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+    return;
+  const href = event.currentTarget.href;
+  if (!/^https?:\/\//i.test(href)) return;
+  event.preventDefault();
+  openUrl(href);
+}
+
 export function openWith(appId: string, path: string): void {
   launchApp(appId, { path });
 }

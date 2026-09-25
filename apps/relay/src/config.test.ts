@@ -15,6 +15,7 @@ describe('loadConfig', () => {
       upstreamProxy: null,
       maxStreamsPerClient: 128,
       maxClients: 64,
+      web: true,
     });
   });
 
