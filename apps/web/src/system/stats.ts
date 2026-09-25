@@ -57,32 +57,28 @@ export interface SystemStats {
   processes: ProcessInfo[];
 }
 
-function sum(values: number[]): number {
-  return values.reduce((a, b) => a + b, 0);
-}
-
 /** Combines a new raw sample with the previous one. */
 export function deriveStats(
   raw: RawStats,
   previous: { raw: RawStats; time: number } | null,
   time: number,
 ): SystemStats {
-  const [user = 0, nice = 0, system = 0, idle = 0, iowait = 0, irq = 0, softirq = 0] = raw.cpu;
+  const [user = 0, nice = 0, system = 0, , , irq = 0, softirq = 0] = raw.cpu;
   let cpu = { user: 0, system: 0, idle: 100 };
   const prevByPid = new Map(previous?.raw.procs.map((p) => [p.pid, p]));
   let totalDelta = 0;
   if (previous) {
-    const [pu = 0, pn = 0, ps = 0, pi = 0, pw = 0, pq = 0, pv = 0] = previous.raw.cpu;
-    totalDelta = sum(raw.cpu) - sum(previous.raw.cpu);
+    const [pu = 0, pn = 0, ps = 0, , , pq = 0, pv = 0] = previous.raw.cpu;
+    // The tickless guest kernel stops accounting idle time while it sleeps,
+    // so the elapsed time comes from the uptime clock instead of the sum of
+    // all CPU counters.
+    totalDelta = Math.max(0, (raw.uptime - previous.raw.uptime) * raw.hz);
     if (totalDelta > 0) {
       const userDelta = user + nice - (pu + pn);
       const systemDelta = system + irq + softirq - (ps + pq + pv);
-      const idleDelta = idle + iowait - (pi + pw);
-      cpu = {
-        user: (userDelta / totalDelta) * 100,
-        system: (systemDelta / totalDelta) * 100,
-        idle: (idleDelta / totalDelta) * 100,
-      };
+      const userShare = Math.min(100, (userDelta / totalDelta) * 100);
+      const systemShare = Math.min(100 - userShare, (systemDelta / totalDelta) * 100);
+      cpu = { user: userShare, system: systemShare, idle: 100 - userShare - systemShare };
     }
   }
   const elapsed = previous ? (time - previous.time) / 1000 : 0;

@@ -12,7 +12,7 @@ const base = {
 };
 
 describe('deriveStats', () => {
-  it('computes CPU, per-process usage and network rates from deltas', () => {
+  it('computes CPU against elapsed uptime, per-process usage and network rates', () => {
     const first = {
       ...base,
       cpu: [100, 0, 50, 850, 0, 0, 0, 0],
@@ -36,6 +36,7 @@ describe('deriveStats', () => {
     };
     const second = {
       ...base,
+      uptime: 11,
       cpu: [150, 0, 75, 875, 0, 0, 0, 0],
       net: { rx: 2000, tx: 1000, rxPackets: 0, txPackets: 0 },
       procs: [{ ...first.procs[0]!, utime: 30 }],
