@@ -14,12 +14,12 @@ Each stage ends with a tagged release on `main`.
 
 ## Stage 2 — Boot screen, Linux and Terminal (v0.2.0)
 
-- [ ] Alpine disk image and snapshot build script
-- [ ] v86 running in a worker with a guest agent
-- [ ] Animated boot screen tied to real boot progress
-- [ ] Lock / login screen
-- [ ] Terminal app (xterm.js)
-- [ ] Persistence of the VM state (IndexedDB / OPFS)
+- [x] Alpine disk image and snapshot build script
+- [x] v86 running in a worker with a guest agent
+- [x] Animated boot screen tied to real boot progress
+- [x] Lock / login screen
+- [x] Terminal app (xterm.js)
+- [x] Persistence of the VM state (IndexedDB / OPFS)
 
 ## Stage 3 — Window manager and dock (v0.3.0)
 
