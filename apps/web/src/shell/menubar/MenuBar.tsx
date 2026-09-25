@@ -165,6 +165,7 @@ function StatusArea() {
       <button
         type="button"
         className={styles.clock}
+        data-panel-toggle
         data-open={panel === 'notifications' || undefined}
         onClick={() => toggle('notifications')}
         aria-label="Notification Center"
@@ -191,6 +192,7 @@ function StatusButton({
     <button
       type="button"
       className={styles.statusButton}
+      data-panel-toggle
       data-open={active || undefined}
       onClick={onClick}
       aria-label={label}
