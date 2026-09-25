@@ -2,13 +2,19 @@ import { AnimatePresence, motion, useMotionValue } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { APPS, getApp } from '@/apps/registry';
+import { LauncherIcon } from '@/icons/apps/LauncherIcon';
 import { TrashIcon } from '@/icons/apps/TrashIcon';
 import { useSettingsStore } from '@/stores/settings';
 import { runningAppIds, useWindowsStore } from '@/stores/windows';
 import { activateApp, useLaunching } from '@/system/launch';
 
+import { usePanels } from '../panels';
+
 import styles from './Dock.module.css';
 import { DockItem } from './DockItem';
+
+/** Dock entry that opens the Launcher rather than an app window. */
+const LAUNCHER_ID = 'launcher';
 
 /** Distance from the screen edge (px) that reveals an auto-hidden dock. */
 const REVEAL_ZONE = 6;
@@ -34,7 +40,7 @@ export function Dock() {
 
   const running = useMemo(() => runningAppIds(windows), [windows]);
   const items = useMemo(() => {
-    const pinnedApps = pinned.filter((id) => getApp(id));
+    const pinnedApps = pinned.filter((id) => id === LAUNCHER_ID || getApp(id));
     const extra = running.filter((id) => !pinnedApps.includes(id) && !getApp(id)?.hidden);
     return [...pinnedApps, ...extra];
   }, [pinned, running]);
@@ -89,6 +95,22 @@ export function Dock() {
       >
         <AnimatePresence initial={false}>
           {items.map((id) => {
+            if (id === LAUNCHER_ID) {
+              return (
+                <motion.div key={id} layout className={styles.slot}>
+                  <DockItem
+                    id={id}
+                    label="Launcher"
+                    icon={<LauncherIcon size={maxSize} />}
+                    pointer={pointer}
+                    vertical={vertical}
+                    baseSize={baseSize}
+                    maxSize={maxSize}
+                    onClick={() => usePanels.getState().toggle('launcher')}
+                  />
+                </motion.div>
+              );
+            }
             const app = apps.get(id);
             if (!app) return null;
             const Icon = app.icon;

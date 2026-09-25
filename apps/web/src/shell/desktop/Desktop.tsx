@@ -11,6 +11,7 @@ import { launchApp } from '@/system/launch';
 import { ControlCenter } from '../control-center/ControlCenter';
 import { Dock } from '../dock/Dock';
 import { openContextMenu } from '../menu/context-menu';
+import { Launcher } from '../launcher/Launcher';
 import { ContextMenuLayer } from '../menu/ContextMenuLayer';
 import type { MenuEntry } from '../menu/types';
 import { MenuBar } from '../menubar/MenuBar';
@@ -53,6 +54,7 @@ export function Desktop() {
       />
       <Overview />
       <WindowManager />
+      <Launcher />
       <Dock />
       <MenuBar />
       <ControlCenter />
