@@ -76,6 +76,9 @@ grid), Overview (window overview), Search (system search), App Center
 
 ## Stage 7 — Polish (v0.7.0 → v1.0.0)
 
+- [x] Release package that runs with one command (`node start.mjs`),
+      with the desktop, Linux image and relay served from one port
+
 - [ ] Visual and animation polish
 - [x] Confirmation dialogs for destructive actions (Empty Trash, Delete
       Immediately)
