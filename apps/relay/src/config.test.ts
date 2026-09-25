@@ -19,7 +19,8 @@ describe('loadConfig', () => {
 
   it('parses a comma separated origin allow-list', () => {
     expect(
-      loadConfig({ RELAY_ALLOWED_ORIGINS: 'https://a.example, https://b.example ,' }).allowedOrigins,
+      loadConfig({ RELAY_ALLOWED_ORIGINS: 'https://a.example, https://b.example ,' })
+        .allowedOrigins,
     ).toEqual(['https://a.example', 'https://b.example']);
   });
 });
