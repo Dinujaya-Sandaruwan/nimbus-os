@@ -5,10 +5,14 @@ const { isValidUserName, parseAccount } = await import('./users');
 
 describe('users', () => {
   it('parses passwd entries and password state', () => {
-    expect(parseAccount('user:x:1000:1000:Nimbus User,,,:/home/user:/bin/ash', '')).toEqual({
+    expect(
+      parseAccount('user:x:1000:1000:Nimbus User,,,:/home/user:/bin/ash', '', '1000 10'),
+    ).toEqual({
       name: 'user',
       fullName: 'Nimbus User',
       uid: 1000,
+      gid: 1000,
+      groups: [1000, 10],
       home: '/home/user',
       shell: '/bin/ash',
       hasPassword: false,
