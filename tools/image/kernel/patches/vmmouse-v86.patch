@@ -1,0 +1,15 @@
+--- a/drivers/input/mouse/vmmouse.c
++++ b/drivers/input/mouse/vmmouse.c
+@@ -284,6 +284,12 @@
+ static enum x86_hypervisor_type vmmouse_supported_hypervisors[] = {
+ 	X86_HYPER_VMWARE,
+ 	X86_HYPER_KVM,
++	/*
++	 * Nimbus: the v86 emulator provides the VMware backdoor but no
++	 * hypervisor CPUID leaf, so it looks like bare metal. vmmouse_detect()
++	 * still checks that the backdoor answers.
++	 */
++	X86_HYPER_NATIVE,
+ };
+ 
+ /**

@@ -5,5 +5,5 @@ FROM --platform=linux/amd64 node:22-bookworm
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
     bc bison ca-certificates curl flex gcc gcc-multilib git libc6-dev libelf-dev make \
-    perl xz-utils \
+    patch perl xz-utils \
   && rm -rf /var/lib/apt/lists/*
