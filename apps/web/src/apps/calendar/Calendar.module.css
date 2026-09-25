@@ -1,0 +1,724 @@
+.calendar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  outline: none;
+  container-type: inline-size;
+}
+
+/* Sidebar */
+
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 220px;
+  border-right: 0.5px solid var(--separator);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
+  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
+}
+
+.sidebarTop {
+  flex: none;
+  height: 52px;
+}
+
+.mini {
+  padding: 0 12px 12px;
+}
+
+.miniHeader {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 6px;
+  padding-left: 4px;
+}
+
+.miniHeader strong {
+  flex: 1;
+  font-size: var(--text-sm);
+}
+
+.miniHeader button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.miniHeader button:hover {
+  background: var(--hover);
+}
+
+.miniGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  text-align: center;
+}
+
+.miniWeekday {
+  padding: 2px 0;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.miniDay {
+  position: relative;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.miniDay:hover {
+  background: var(--hover);
+}
+
+.miniDay[data-outside] {
+  color: var(--text-tertiary);
+}
+
+.miniDay[data-today] {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.miniDay[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.miniDay[aria-pressed='true'][data-today] {
+  background: var(--red);
+  color: #fff;
+}
+
+.miniDay[data-busy]::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentcolor;
+  opacity: 0.6;
+  transform: translateX(-50%);
+}
+
+.calendars {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 12px 12px;
+}
+
+.calendarsTitle {
+  padding: 6px 4px;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.calendarRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+}
+
+.calendarRow:hover {
+  background: var(--hover);
+}
+
+.calendarRow input {
+  margin: 0;
+}
+
+/* Main area */
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 12px 0 16px;
+  border-bottom: 0.5px solid var(--separator);
+  background: var(--glass-bg-strong);
+}
+
+.toolbar h1 {
+  flex: 1;
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.segmented {
+  display: flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--surface-sunken);
+}
+
+.segmented button {
+  height: 24px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.segmented button[aria-checked='true'] {
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+
+.navigation button,
+.addButton {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  min-width: 26px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+}
+
+.navigation button:hover,
+.addButton:hover {
+  background: var(--hover);
+}
+
+.navigation button:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.navigation button:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.todayButton {
+  padding: 0 10px;
+  border-inline: 0.5px solid var(--separator) !important;
+  font-size: var(--text-sm);
+}
+
+.addButton {
+  border-radius: var(--radius-sm);
+}
+
+.view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Month */
+
+.month {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.weekdays {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.weekdays div {
+  padding: 6px 8px;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.monthGrid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+}
+
+.dayCell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 4px;
+  container-type: inline-size;
+  border-right: 0.5px solid var(--separator);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.dayCell:nth-child(7n) {
+  border-right: 0;
+}
+
+.dayCell[data-outside] {
+  background: var(--surface-sunken);
+}
+
+.dayCell[aria-selected='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent-soft);
+}
+
+.dayNumber {
+  align-self: flex-end;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-round);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  text-align: center;
+}
+
+.dayCell[data-outside] .dayNumber {
+  color: var(--text-tertiary);
+}
+
+.dayNumber[data-today] {
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+}
+
+.chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 18px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  text-align: left;
+}
+
+.chip:hover {
+  background: color-mix(in srgb, var(--event) 14%, transparent);
+}
+
+.chip[data-all-day] {
+  background: color-mix(in srgb, var(--event) 22%, transparent);
+  color: color-mix(in srgb, var(--event) 55%, var(--text-primary));
+  font-weight: 600;
+}
+
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--event);
+}
+
+.chipTitle {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip time {
+  flex: none;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* In narrow cells the title matters more than the time. */
+@container (width < 150px) {
+  .chip time {
+    display: none;
+  }
+}
+
+.more {
+  align-self: flex-start;
+  padding: 0 5px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.more:hover {
+  background: var(--hover);
+}
+
+/* Day and week */
+
+.timeGrid {
+  --gutter: 60px;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.columnsHeader,
+.allDayRow,
+.hoursInner {
+  display: grid;
+  grid-template-columns: var(--gutter) repeat(var(--days), minmax(0, 1fr));
+}
+
+.columnsHeader {
+  flex: none;
+}
+
+.columnHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.columnHeader strong {
+  min-width: 26px;
+  padding: 1px 6px;
+  border-radius: var(--radius-round);
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+}
+
+.columnHeader[data-today] strong {
+  background: var(--red);
+  color: #fff;
+}
+
+.allDayRow {
+  flex: none;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.allDayRow > .gutter {
+  padding: 4px 8px 4px 0;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  text-align: right;
+}
+
+.allDayCell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 24px;
+  padding: 2px;
+  border-left: 0.5px solid var(--separator);
+}
+
+.hours {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.hoursInner {
+  position: relative;
+}
+
+.hoursInner > .gutter {
+  position: relative;
+}
+
+.hoursInner > .gutter span {
+  position: absolute;
+  right: 8px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+
+.dayColumn {
+  position: relative;
+  border-left: 0.5px solid var(--separator);
+
+  /* Hour lines, with a fainter half-hour line. */
+  background-image:
+    linear-gradient(to bottom, var(--separator) 0.5px, transparent 0.5px),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--separator) 45%, transparent) 0.5px,
+      transparent 0.5px
+    );
+  background-position:
+    0 0,
+    0 24px;
+  background-size: 100% 48px;
+}
+
+.dayColumn[data-today] {
+  background-color: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+
+.block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+  padding: 2px 6px;
+  border: 0;
+  border-left: 3px solid var(--event);
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--event) 20%, var(--surface-raised));
+  color: color-mix(in srgb, var(--event) 45%, var(--text-primary));
+  font-size: var(--text-xs);
+  text-align: left;
+}
+
+.block:hover {
+  background: color-mix(in srgb, var(--event) 30%, var(--surface-raised));
+}
+
+.block strong,
+.block span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.block span {
+  opacity: 0.8;
+}
+
+.nowLine {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 2px;
+  background: var(--red);
+  pointer-events: none;
+}
+
+.nowLine::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+/* Event editor */
+
+.editorBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 18%);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 16px;
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+.titleField {
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 0.5px solid var(--separator);
+  outline: none;
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-md);
+}
+
+.field > span {
+  width: 70px;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.field input:not([type='checkbox']),
+.field select,
+.notesField {
+  height: 26px;
+  padding: 0 8px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-md);
+}
+
+.field input[type='text'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.notesField {
+  height: 72px;
+  padding: 6px 8px;
+  resize: vertical;
+}
+
+.hint,
+.formError {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.hint {
+  color: var(--text-tertiary);
+}
+
+.formError {
+  color: var(--danger);
+}
+
+.editorButtons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.editorButtons button {
+  height: 28px;
+  padding: 0 14px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--text-md);
+}
+
+.editorButtons button[data-primary] {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.editorButtons .deleteButton {
+  margin-right: auto;
+  color: var(--danger);
+}
+
+@container (width <= 640px) {
+  .sidebar {
+    display: none;
+  }
+
+  /* Controls share the first row with the traffic lights; the title
+     moves to a row of its own. */
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 6px;
+    height: auto;
+    min-height: 52px;
+    padding: 12px 8px 8px 84px;
+  }
+
+  .toolbar h1 {
+    flex-basis: 100%;
+    order: 1;
+    margin-left: -72px;
+    font-size: var(--text-md);
+  }
+
+  .segmented {
+    margin-left: auto;
+  }
+
+  .segmented button {
+    padding: 0 7px;
+  }
+
+  .todayButton {
+    padding: 0 6px;
+  }
+
+  .columnHeader {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 4px 0;
+    font-size: var(--text-xs);
+  }
+
+  .columnHeader strong {
+    font-size: var(--text-md);
+  }
+}
