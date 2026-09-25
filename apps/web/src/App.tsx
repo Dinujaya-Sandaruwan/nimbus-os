@@ -4,10 +4,12 @@ import { useEffect } from 'react';
 import { BootScreen } from './shell/boot/BootScreen';
 import { useSessionStore } from './stores/session';
 import { startSystem } from './system/startup';
+import { useThemeController } from './system/theme';
 
 export function App() {
   const phase = useSessionStore((s) => s.phase);
   const setPhase = useSessionStore((s) => s.setPhase);
+  useThemeController();
 
   useEffect(() => {
     startSystem();
