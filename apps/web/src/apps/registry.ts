@@ -7,6 +7,7 @@ import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { MonitorIcon } from '@/icons/apps/MonitorIcon';
 import { NotesIcon } from '@/icons/apps/NotesIcon';
 import { CalendarIcon } from '@/icons/apps/CalendarIcon';
+import { MusicIcon } from '@/icons/apps/MusicIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
@@ -81,6 +82,17 @@ export const APPS: AppManifest[] = [
     keywords: ['events', 'schedule', 'date', 'agenda', 'ics'],
     load: () => import('./calendar/CalendarApp'),
     window: { width: 960, height: 640, minWidth: 420, minHeight: 360, titlebar: 'overlay' },
+    single: true,
+  },
+  {
+    id: 'music',
+    name: 'Music',
+    icon: MusicIcon,
+    description: 'Play the songs in your Music folder',
+    keywords: ['audio', 'songs', 'player', 'mp3', 'album', 'playlist'],
+    load: () => import('./music/MusicApp'),
+    window: { width: 980, height: 620, minWidth: 380, minHeight: 360, titlebar: 'overlay' },
+    opens: ['audio'],
     single: true,
   },
   {
