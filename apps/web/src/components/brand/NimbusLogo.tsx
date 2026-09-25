@@ -51,3 +51,27 @@ export function NimbusLogo({ variant = 'gradient', size = 64, ...props }: Nimbus
     </svg>
   );
 }
+
+/**
+ * Compact cloud glyph for tiny sizes such as the menu bar: flatter and
+ * wider than the full mark so it reads unmistakably as a cloud.
+ */
+export function NimbusGlyph({ size = 18, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
+  return (
+    <svg
+      width={size * 1.5}
+      height={size}
+      viewBox="0 0 24 16"
+      role="img"
+      aria-label="Nimbus"
+      {...props}
+    >
+      <g fill="currentColor">
+        <circle cx="7" cy="9.6" r="4.3" />
+        <circle cx="12.6" cy="6.9" r="5.6" />
+        <circle cx="17.8" cy="10" r="3.8" />
+        <rect x="2.6" y="9.2" width="18.9" height="6" rx="3" />
+      </g>
+    </svg>
+  );
+}
