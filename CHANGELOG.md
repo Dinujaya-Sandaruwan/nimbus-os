@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] - 2026-09-25
+
+### Added
+
+- `sudo` for administrators: the desktop user can install software and
+  change the system from Terminal (`sudo apk add git`). It asks for your
+  password only if you have set one in System Settings → Users.
+- `apt`, `apt-get` and `apt-cache` explain that Alpine Linux uses `apk`
+  and run the matching `apk` command (`apt install htop` runs
+  `sudo apk add htop`).
+- A notification when your saved machine still runs an older system than
+  the one installed, with the way to switch to it.
+
+### Fixed
+
+- Terminal had no way to install software: there was no `sudo`, `su` did
+  not work, and the login message suggested an `apk add` that failed.
+- After a restored session, System Settings and Control Center said the
+  session had not been saved yet.
+- Image builds from a checkout owned by an ordinary user gave the desktop
+  user ownership of system files from the overlay.
+
 ## [0.7.0] - 2026-09-25
 
 ### Added
