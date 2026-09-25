@@ -1,5 +1,6 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
+import { AppCenterIcon } from '@/icons/apps/AppCenterIcon';
 import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
@@ -25,6 +26,16 @@ export const APPS: AppManifest[] = [
     keywords: ['shell', 'console', 'command line', 'bash', 'ash'],
     load: () => import('./terminal/TerminalApp'),
     window: { width: 720, height: 460, minWidth: 360, minHeight: 200 },
+  },
+  {
+    id: 'appcenter',
+    name: 'App Center',
+    icon: AppCenterIcon,
+    description: 'Install software from Alpine Linux',
+    keywords: ['store', 'packages', 'apk', 'install', 'software', 'apps'],
+    load: () => import('./appcenter/AppCenterApp'),
+    window: { width: 980, height: 640, minWidth: 620, minHeight: 400, titlebar: 'overlay' },
+    single: true,
   },
   {
     id: 'about',
