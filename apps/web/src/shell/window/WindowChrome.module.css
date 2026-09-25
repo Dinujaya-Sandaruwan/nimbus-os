@@ -1,0 +1,94 @@
+.window {
+  --titlebar-height: 38px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-window-inactive);
+  isolation: isolate;
+  transition: box-shadow var(--duration-md);
+}
+
+.window[data-focused] {
+  box-shadow: var(--shadow-window);
+}
+
+/* Hairline highlight along the top edge that sells the glass material. */
+.window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0.5px 0 var(--glass-highlight);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.window[data-fullscreen] {
+  border-radius: 0;
+}
+
+.titlebar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: var(--titlebar-height);
+  padding: 0 14px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--blur-md)) saturate(var(--saturate));
+  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(var(--saturate));
+  border-bottom: 0.5px solid var(--separator);
+  touch-action: none;
+}
+
+.window[data-titlebar='overlay'] .titlebar {
+  position: absolute;
+  inset: 0 0 auto;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+}
+
+.title {
+  position: absolute;
+  left: 90px;
+  right: 90px;
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color var(--duration-md);
+}
+
+.window:not([data-focused]) .title {
+  color: var(--text-tertiary);
+}
+
+.toolbar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
