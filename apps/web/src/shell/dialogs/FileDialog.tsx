@@ -61,16 +61,22 @@ function Panel({ dialog }: { dialog: OpenFileDialog }) {
   );
 
   useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    const restore = () => {
+      if (previous?.isConnected) previous.focus();
+    };
     if (!saving) {
       listRef.current?.focus();
-      return;
+      return restore;
     }
     const input = nameRef.current;
-    if (!input) return;
-    input.focus();
-    // Select the name without its extension, ready to type over.
-    const dot = input.value.lastIndexOf('.');
-    input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+    if (input) {
+      input.focus();
+      // Select the name without its extension, ready to type over.
+      const dot = input.value.lastIndexOf('.');
+      input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+    }
+    return restore;
   }, [saving]);
 
   const navigate = (path: string) => {

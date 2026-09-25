@@ -64,6 +64,17 @@ export function watchFilesystem(fs: V86FileSystem, onChange: (changes: FsChanges
     dirs.add(oldDir);
     dirs.add(newDir);
   });
-  wrap('Write', ([id]) => files.add(id));
-  wrap('ChangeSize', ([id]) => files.add(id));
+  // v86's 9p server leaves the modification time alone when the guest
+  // writes, so edits made in Linux looked unchanged to the desktop (and to
+  // `ls -l` after a reboot). Writing or truncating now updates it, as any
+  // file server would; an explicit time set afterwards (touch, tar) wins.
+  const touch = (id: number) => {
+    const inode = fs.GetInode(id);
+    const now = Math.floor(Date.now() / 1000);
+    inode.mtime = now;
+    inode.ctime = now;
+    files.add(id);
+  };
+  wrap('Write', ([id]) => touch(id));
+  wrap('ChangeSize', ([id]) => touch(id));
 }

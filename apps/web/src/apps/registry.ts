@@ -1,6 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
 import { AppCenterIcon } from '@/icons/apps/AppCenterIcon';
+import { EditorIcon } from '@/icons/apps/EditorIcon';
 import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
@@ -26,6 +27,16 @@ export const APPS: AppManifest[] = [
     keywords: ['shell', 'console', 'command line', 'bash', 'ash'],
     load: () => import('./terminal/TerminalApp'),
     window: { width: 720, height: 460, minWidth: 360, minHeight: 200 },
+  },
+  {
+    id: 'editor',
+    name: 'Editor',
+    icon: EditorIcon,
+    description: 'Edit text and code',
+    keywords: ['text', 'code', 'notepad', 'ide', 'monaco', 'write'],
+    load: () => import('./editor/EditorApp'),
+    window: { width: 820, height: 560, minWidth: 380, minHeight: 240 },
+    opens: ['text', 'code', 'markdown', 'data', 'web'],
   },
   {
     id: 'appcenter',

@@ -24,6 +24,8 @@ export function DialogLayer() {
 
   useEffect(() => {
     if (!dialog) return;
+    // Give focus back to whatever had it (an editor, a text field) after.
+    const previous = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
     // Never start on a destructive button: Enter should not destroy.
     const preferred =
@@ -31,6 +33,9 @@ export function DialogLayer() {
       panel?.querySelector<HTMLButtonElement>('[data-role="cancel"]') ??
       panel?.querySelector<HTMLButtonElement>('button');
     preferred?.focus();
+    return () => {
+      if (previous?.isConnected) previous.focus();
+    };
   }, [dialog]);
 
   // A sheet hangs from the top of its window; other dialogs are centred.
