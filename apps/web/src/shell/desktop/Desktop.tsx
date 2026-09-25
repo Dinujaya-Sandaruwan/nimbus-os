@@ -18,6 +18,7 @@ import { MenuBar } from '../menubar/MenuBar';
 import { Banners } from '../notifications/Banners';
 import { NotificationCenter } from '../notifications/NotificationCenter';
 import { Overview } from '../overview/Overview';
+import { SearchPanel } from '../search/SearchPanel';
 import { SpaceHud } from '../spaces/SpaceHud';
 import { WindowManager } from '../window/WindowManager';
 
@@ -61,6 +62,7 @@ export function Desktop() {
       <NotificationCenter />
       <Banners />
       <SpaceHud />
+      <SearchPanel />
       <ContextMenuLayer />
     </div>
   );
