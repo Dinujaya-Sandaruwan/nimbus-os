@@ -48,9 +48,12 @@ describe('parseApkDatabase', () => {
     expect(jq?.repository).toBe(htop?.repository);
   });
 
-  it('counts files in the installed database', () => {
-    const [pkg] = parseApkDatabase('P:busybox\nV:1.37.0-r20\nF:bin\nR:busybox\nZ:Q1x=\nR:sh\n');
-    expect(pkg?.files).toBe(2);
+  it('counts files and finds commands in the installed database', () => {
+    const [pkg] = parseApkDatabase(
+      'P:busybox\nV:1.37.0-r20\nF:bin\nR:busybox\nZ:Q1x=\nR:sh\nF:etc\nR:motd\n',
+    );
+    expect(pkg?.files).toBe(3);
+    expect(pkg?.commands).toEqual(['busybox', 'sh']);
     expect(pkg?.repository).toBe('');
   });
 

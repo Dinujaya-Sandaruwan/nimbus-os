@@ -25,7 +25,11 @@ export interface PackageInfo {
   repository: string;
   /** Number of files, for installed packages. */
   files: number;
+  /** Programs in bin/sbin folders, for installed packages. */
+  commands: string[];
 }
+
+const BIN_DIRS = new Set(['bin', 'sbin', 'usr/bin', 'usr/sbin', 'usr/local/bin']);
 
 function emptyPackage(repository: string): PackageInfo {
   return {
@@ -44,6 +48,7 @@ function emptyPackage(repository: string): PackageInfo {
     provides: [],
     repository,
     files: 0,
+    commands: [],
   };
 }
 
@@ -71,10 +76,13 @@ export function parseApkDatabase(text: string, repository = ''): PackageInfo[] {
   const packages: PackageInfo[] = [];
   let current = emptyPackage(repository);
   let repo = repository;
+  /** Folder of the file entries that follow, in the installed database. */
+  let folder = '';
 
   const flush = () => {
     if (current.name) packages.push(current);
     current = emptyPackage(repo);
+    folder = '';
   };
 
   for (const line of text.split('\n')) {
@@ -125,9 +133,14 @@ export function parseApkDatabase(text: string, repository = ''): PackageInfo[] {
       case 'p':
         current.provides = value.split(/\s+/).filter(Boolean);
         break;
+      case 'F':
+        folder = value;
+        break;
       case 'R':
-        if (current.name) current.files++;
-        else {
+        if (current.name) {
+          current.files++;
+          if (BIN_DIRS.has(folder)) current.commands.push(value);
+        } else {
           repo = value;
           current.repository = value;
         }
