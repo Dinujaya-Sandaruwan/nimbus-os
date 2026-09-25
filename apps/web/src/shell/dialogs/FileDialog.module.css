@@ -1,0 +1,242 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: rgb(0 0 0 / 0.1);
+}
+
+.sheet {
+  position: absolute;
+  overflow: hidden;
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+}
+
+.panel {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.saveRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 6px;
+  font-size: var(--text-md);
+}
+
+.saveRow input {
+  flex: 1;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: var(--text-md);
+}
+
+.saveRow input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.iconButton {
+  display: grid;
+  width: 26px;
+  height: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.iconButton:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.iconButton:disabled {
+  opacity: 0.35;
+}
+
+.crumbs {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  margin-left: 6px;
+  font-size: var(--text-sm);
+}
+
+.crumbs button {
+  flex: none;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.crumbs button + button::before {
+  margin-right: 6px;
+  color: var(--text-tertiary);
+  content: '›';
+}
+
+.crumbs button:last-child {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.crumbs button:hover {
+  background: var(--hover);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.places {
+  flex: none;
+  width: 150px;
+  padding: 8px;
+  overflow-y: auto;
+  border-right: 0.5px solid var(--separator);
+  background: var(--surface);
+}
+
+.places button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.places button:hover {
+  background: var(--hover);
+}
+
+.places button[data-active] {
+  background: var(--active);
+}
+
+.placeIcon {
+  display: grid;
+  color: var(--accent);
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+  outline: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  margin: 0 6px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+  cursor: default;
+}
+
+.row[aria-selected='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.row[aria-selected='true'] .date {
+  color: rgb(255 255 255 / 0.8);
+}
+
+.row[aria-disabled] {
+  opacity: 0.4;
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date {
+  flex: none;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.message {
+  padding: 30px;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 0.5px solid var(--separator);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 14px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--text-md);
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+.button[data-primary] {
+  min-width: 80px;
+  justify-content: center;
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
