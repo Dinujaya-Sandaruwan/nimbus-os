@@ -48,3 +48,28 @@ Output lands in `tools/image/out/` and is copied to
 | `DEFAULT_USER`   | `user`                                   |
 | `MEMORY_MIB`     | `256`                                    |
 | `JOBS`           | number of CPUs                           |
+
+## Test package repository
+
+`test-repo/make-test-repo.mjs` builds a tiny signed Alpine repository
+(`nimbus-hello`, `nimbus-fortune` which depends on it, and a 6 MB
+`nimbus-assets` for progress bars), so package installs can be tested
+without internet access:
+
+```sh
+node tools/image/test-repo/make-test-repo.mjs tools/image/out/test-repo
+python3 -m http.server 8090 --bind <host-ip> --directory tools/image/out
+RELAY_ALLOW_PRIVATE=1 RELAY_HOSTS=repo.test=<host-ip> pnpm dev:relay
+```
+
+Then, in the guest as root:
+
+```sh
+cp nimbus-test.rsa.pub /etc/apk/keys/     # from the output directory
+echo http://repo.test:8090/test-repo > /etc/apk/repositories
+apk update && apk add nimbus-fortune
+```
+
+Use the host's network address rather than 127.0.0.1, which inside the
+guest is the guest itself. The signing key is generated on first run and
+kept in the output directory.
