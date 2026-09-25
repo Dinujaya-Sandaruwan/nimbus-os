@@ -1,0 +1,81 @@
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-menubar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--menubar-height);
+  padding: 0 8px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
+  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
+  box-shadow: 0 0.5px 0 var(--glass-edge);
+  color: var(--text-on-glass);
+  font-size: var(--text-md);
+  user-select: none;
+}
+
+.menus,
+.status {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+}
+
+.menus {
+  overflow: hidden;
+}
+
+.menuButton,
+.statusButton,
+.clock {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+
+.menuButton[data-app] {
+  font-weight: 700;
+}
+
+.menuButton[data-open],
+.statusButton[data-open],
+.clock[data-open] {
+  background: var(--active);
+}
+
+.statusButton {
+  padding: 0 7px;
+}
+
+.statusButton:hover,
+.clock:hover {
+  background: var(--hover);
+}
+
+.clock {
+  font-feature-settings: 'tnum';
+}
+
+@media (max-width: 760px) {
+  .menuButton:not([data-app]):not(:first-child) {
+    display: none;
+  }
+
+  .clock span:first-child {
+    display: none;
+  }
+}

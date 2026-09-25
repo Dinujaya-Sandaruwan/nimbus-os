@@ -1,5 +1,6 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
+import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 
 import type { AppManifest, AppProps } from './types';
@@ -14,6 +15,16 @@ export const APPS: AppManifest[] = [
     keywords: ['shell', 'console', 'command line', 'bash', 'ash'],
     load: () => import('./terminal/TerminalApp'),
     window: { width: 720, height: 460, minWidth: 360, minHeight: 200 },
+  },
+  {
+    id: 'about',
+    name: 'About Nimbus',
+    icon: SettingsIcon,
+    description: 'About this system',
+    load: () => import('./about/AboutApp'),
+    window: { width: 320, height: 400, resizable: false, titlebar: 'overlay' },
+    single: true,
+    hidden: true,
   },
 ];
 

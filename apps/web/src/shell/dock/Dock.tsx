@@ -35,7 +35,7 @@ export function Dock() {
   const running = useMemo(() => runningAppIds(windows), [windows]);
   const items = useMemo(() => {
     const pinnedApps = pinned.filter((id) => getApp(id));
-    const extra = running.filter((id) => !pinnedApps.includes(id));
+    const extra = running.filter((id) => !pinnedApps.includes(id) && !getApp(id)?.hidden);
     return [...pinnedApps, ...extra];
   }, [pinned, running]);
 
