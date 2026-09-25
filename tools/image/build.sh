@@ -54,7 +54,9 @@ make -s -C "$here/agent" OUT="$cache/nimbus-agent"
 step "Root filesystem"
 "$here/scripts/build-rootfs.sh" "$cache/rootfs" "$cache/nimbus-agent"
 cp "$cache/rootfs/etc/alpine-release" "$out/alpine-release"
-rm -rf "$out/rootfs"
+# Blobs from earlier builds are kept on purpose: machines saved in users'
+# browsers reference files by content hash, and must still find them after
+# the image is rebuilt.
 node "$here/scripts/pack-rootfs.mjs" "$cache/rootfs" "$out/rootfs.json" "$out/rootfs"
 
 step "Manifest"
@@ -67,7 +69,6 @@ if [[ $skip_snapshot -eq 0 ]]; then
 fi
 
 step "Install into the web client"
-rm -rf "$public"
 mkdir -p "$public"
 cp -a "$out/." "$public/"
 echo "images installed in $public"
