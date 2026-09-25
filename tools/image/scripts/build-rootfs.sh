@@ -85,7 +85,9 @@ fi
 
 # --- 3. Nimbus configuration ------------------------------------------------------
 log "applying overlay"
-cp -a "$here/overlay/." "$staging/"
+# Owned by root inside the image, whoever owns the checkout (a host uid of
+# 1000 would otherwise make them the desktop user's).
+cp -a --no-preserve=ownership "$here/overlay/." "$staging/"
 install -m 0755 "$agent" "$staging/usr/sbin/nimbus-agent"
 
 printf 'nameserver 192.168.86.1\n' >"$staging/etc/resolv.conf"
