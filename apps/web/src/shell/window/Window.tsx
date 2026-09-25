@@ -89,6 +89,7 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
   const store = useWindowsStore;
   const id = entry.id;
 
+  const dragRef = useRef<(event: ReactPointerEvent<HTMLElement>) => void>(() => undefined);
   const handle: WindowHandle = useMemo(
     () => ({
       id,
@@ -97,6 +98,7 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
       close: () => store.getState().close(id),
       minimize: () => store.getState().minimize(id),
       toggleMaximize: () => store.getState().toggleMaximize(id),
+      startDrag: (event) => dragRef.current(event),
     }),
     [id, focused, store],
   );
@@ -180,6 +182,10 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
       height,
     ],
   );
+
+  useEffect(() => {
+    dragRef.current = onTitlebarPointerDown;
+  }, [onTitlebarPointerDown]);
 
   /* -------------------------------------------------------------- resize */
 

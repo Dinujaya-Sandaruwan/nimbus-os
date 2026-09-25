@@ -115,6 +115,9 @@ export function MenuList({
 
   const submenuEntry = submenu ? entries[submenu.index] : undefined;
 
+  // Items without an icon keep an empty slot so labels stay aligned.
+  const hasIcons = entries.some((entry) => isAction(entry) && entry.icon !== undefined);
+
   return createPortal(
     <motion.div
       ref={ref}
@@ -166,7 +169,7 @@ export function MenuList({
             <span className={styles.check}>
               {entry.checked && <Check size={13} strokeWidth={2.5} />}
             </span>
-            {entry.icon && <span className={styles.itemIcon}>{entry.icon}</span>}
+            {hasIcons && <span className={styles.itemIcon}>{entry.icon}</span>}
             <span className={styles.label}>{entry.label}</span>
             {entry.shortcut && <span className={styles.shortcut}>{entry.shortcut}</span>}
             {entry.submenu && <ChevronRight size={13} className={styles.chevron} />}

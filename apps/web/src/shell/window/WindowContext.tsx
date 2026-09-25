@@ -8,6 +8,8 @@ export interface WindowHandle {
   close: () => void;
   minimize: () => void;
   toggleMaximize: () => void;
+  /** Starts moving the window, for apps that draw their own title bar. */
+  startDrag: (event: React.PointerEvent<HTMLElement>) => void;
 }
 
 export const WindowContext = createContext<WindowHandle | null>(null);

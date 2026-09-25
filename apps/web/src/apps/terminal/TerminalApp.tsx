@@ -12,7 +12,8 @@ export default function TerminalApp({ args }: AppProps) {
   return (
     <TerminalView
       user={user}
-      cwd={args?.path ?? home}
+      cwd={typeof args?.path === 'string' ? args.path : home}
+      command={typeof args?.command === 'string' ? args.command : undefined}
       focused={window.focused}
       onTitleChange={(title) => window.setTitle(title || 'Terminal')}
       // A clean `exit` closes the window; a crash leaves it open so the

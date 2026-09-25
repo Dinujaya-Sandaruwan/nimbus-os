@@ -1,5 +1,6 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
+import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 
@@ -7,6 +8,15 @@ import type { AppManifest, AppProps } from './types';
 
 /** Every app that ships with Nimbus. */
 export const APPS: AppManifest[] = [
+  {
+    id: 'files',
+    name: 'Files',
+    icon: FilesIcon,
+    description: 'Browse the Linux file system',
+    keywords: ['finder', 'folders', 'documents', 'explorer', 'browse'],
+    load: () => import('./files/FilesApp'),
+    window: { width: 880, height: 540, minWidth: 420, minHeight: 280, titlebar: 'overlay' },
+  },
   {
     id: 'terminal',
     name: 'Terminal',
