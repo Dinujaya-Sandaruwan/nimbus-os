@@ -35,7 +35,16 @@ export interface WorkerEvents {
   /** Raw protocol lines printed by nimbus-agent. */
   agent: string[];
   /** The machine is running; for snapshot boots the agent is already up. */
-  started: { mode: BootMode; memorySize: number; user: string; alpine: string };
+  started: {
+    mode: BootMode;
+    memorySize: number;
+    user: string;
+    alpine: string;
+    /** Build time of the deployed Linux image. */
+    image: string;
+    /** The machine was resumed and runs a system older than `image`. */
+    outdated: boolean;
+  };
   fatal: string;
   /** Files and folders that changed, from the guest or the desktop. */
   fs: FsChanges;

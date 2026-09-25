@@ -28,6 +28,10 @@ export interface MachineInfo {
   alpine: string;
   kernel: string;
   memorySize: number;
+  /** Build time of the deployed Linux image. */
+  image: string;
+  /** The machine was resumed and runs a system older than the deployed image. */
+  outdated: boolean;
 }
 
 interface MachineEvents {
@@ -146,6 +150,8 @@ export class Machine {
         alpine: details.alpine,
         kernel: agent.kernel,
         memorySize: details.memorySize,
+        image: details.image,
+        outdated: details.outdated,
       };
       this.events.emit('progress', { value: 1, message: 'Ready' });
       this.setStatus('running');

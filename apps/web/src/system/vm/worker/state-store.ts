@@ -21,6 +21,12 @@ export interface SavedStateMeta {
   rawSize: number;
   /** Fingerprint of the emulator configuration the state belongs to. */
   machine: string;
+  /**
+   * Build time of the Linux image the machine was created from. A saved
+   * machine keeps its own system when a newer image is deployed. Missing
+   * for machines saved before this was recorded.
+   */
+  image?: string;
   backend: 'opfs' | 'idb';
 }
 
@@ -82,7 +88,11 @@ async function writeOpfs(root: FileSystemDirectoryHandle, data: Bytes): Promise<
   return false;
 }
 
-export async function writeState(state: ArrayBuffer, machine: string): Promise<SavedStateMeta> {
+export async function writeState(
+  state: ArrayBuffer,
+  machine: string,
+  image: string | null,
+): Promise<SavedStateMeta> {
   const compressed = await gzip(state);
   const root = await opfsRoot();
   let backend: SavedStateMeta['backend'] = 'idb';
@@ -99,6 +109,7 @@ export async function writeState(state: ArrayBuffer, machine: string): Promise<S
     machine,
     backend,
   };
+  if (image) meta.image = image;
   await set(IDB_META_KEY, meta);
   return meta;
 }
