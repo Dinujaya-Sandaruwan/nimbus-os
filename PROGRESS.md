@@ -3,6 +3,16 @@
 This file tracks the roadmap so work can resume cleanly across sessions.
 Each stage ends with a tagged release on `main`.
 
+Built-in apps use original names: Files (file manager), Launcher (app
+grid), Overview (window overview), Search (system search), App Center
+(package store), Viewer (images and PDFs), Web (browser), System Monitor.
+
+## Notes for the next session
+
+- Build the Linux image with `sudo pnpm image:build` before `pnpm dev`.
+- Development helpers: `#icons` and `#genie` pages; `window.__nimbus`
+  exposes the machine, window store and overview store in dev builds.
+
 ## Stage 1 — Project setup and tooling (v0.1.0)
 
 - [x] Monorepo layout (web client, relay server, image tools)
@@ -23,16 +33,18 @@ Each stage ends with a tagged release on `main`.
 
 ## Stage 3 — Window manager and dock (v0.3.0)
 
-- [ ] Windows: drag, resize, traffic lights, full screen, snapping
-- [ ] Dock: magnification, bounce, indicators, genie minimize
-- [ ] Menu bar, control center, notification center
-- [ ] Mission Control, multiple desktops, Launchpad
-- [ ] Spotlight search, context menus, desktop icons
+- [x] Windows: drag, resize, traffic lights, full screen, snapping
+- [x] Dock: magnification, bounce, indicators, genie minimize, context menus
+- [x] Menu bar, control center, notification center
+- [x] Overview (Mission Control-style), multiple desktops, Launcher
+- [x] Search (Spotlight-style), context menus, keyboard shortcuts
 
 ## Stage 4 — Finder and filesystem bridge (v0.4.0)
 
 - [ ] Filesystem bridge to the Linux 9p root
-- [ ] Finder with sidebar, list / grid views, previews, drag and drop
+- [ ] Files app (Finder-style) with sidebar, list / grid views, previews, drag and drop
+- [ ] Desktop icons for ~/Desktop
+- [ ] File results in Search
 
 ## Stage 5 — App Store and networking (v0.5.0)
 
