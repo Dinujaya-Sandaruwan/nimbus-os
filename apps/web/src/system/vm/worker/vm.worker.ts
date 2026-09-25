@@ -14,9 +14,9 @@ import { watchFilesystem } from './fs-watch';
 
 import {
   clearState,
-  machineFingerprint,
   readState,
   readStateMeta,
+  savedMachineOptions,
   writeState,
   type SavedStateMeta,
 } from './state-store';
@@ -67,8 +67,9 @@ function files(): FsBridge {
   if (!bridge) throw new Error('The file system is not available yet');
   return bridge;
 }
-/** Fingerprint of the running machine's configuration. */
-let fingerprint = '';
+
+/** Emulator options of the running machine (see SavedStateMeta.options). */
+let machineOptions: Record<string, unknown> = {};
 /** The image the running machine was created from, if known (see SavedStateMeta). */
 let machineImage: string | null = null;
 const encoder = new TextEncoder();
@@ -178,13 +179,16 @@ async function boot(options: BootOptions): Promise<void> {
 
   const manifest: ImageManifest = await loadManifest(options.imagesUrl);
   const url = (file: string) => new URL(file, options.imagesUrl).href;
-  fingerprint = machineFingerprint(manifest.v86);
 
   let savedState: ArrayBuffer | null = null;
   let savedImage: string | null = null;
+  // A saved machine is restored with the options it was saved with, which
+  // a newer image may have changed (more video memory, say).
+  let savedOptions: Record<string, unknown> | null = null;
   if (options.resume) {
     const meta = await readStateMeta();
-    if (meta?.machine === fingerprint) {
+    savedOptions = meta && savedMachineOptions(meta, manifest.v86);
+    if (meta && savedOptions) {
       savedImage = meta.image ?? null;
       reportProgress({
         mode: 'resume',
@@ -199,19 +203,20 @@ async function boot(options: BootOptions): Promise<void> {
   const mode: BootMode = savedState ? 'resume' : manifest.files.state ? 'snapshot' : 'cold';
   // A resumed machine keeps the system it was created from.
   machineImage = savedState ? savedImage : manifest.builtAt;
+  machineOptions = savedState && savedOptions ? savedOptions : manifest.v86;
 
   dnsUrl = options.network?.dns ?? null;
   const netDevice = options.network
     ? {
-        ...(manifest.v86.net_device as object),
+        ...(machineOptions.net_device as object),
         relay_url: options.network.wisp,
         dns_method: 'doh',
         doh_server: DOH_PLACEHOLDER,
       }
-    : manifest.v86.net_device;
+    : machineOptions.net_device;
 
   const config: Record<string, unknown> = {
-    ...manifest.v86,
+    ...machineOptions,
     net_device: netDevice,
     wasm_path: options.wasmUrl,
     bios: { url: url('bios/seabios.bin') },
@@ -321,7 +326,7 @@ async function boot(options: BootOptions): Promise<void> {
 
   emit('started', {
     mode,
-    memorySize: manifest.v86.memory_size,
+    memorySize: machineOptions.memory_size as number,
     user: manifest.user,
     alpine: manifest.alpine,
     image: manifest.builtAt,
@@ -347,7 +352,7 @@ function toInfo(meta: SavedStateMeta): SavedStateInfo {
 async function persistState(): Promise<SavedStateInfo> {
   if (!emulator) throw new Error('The machine is not running');
   const state = await emulator.save_state();
-  return toInfo(await writeState(state, fingerprint, machineImage));
+  return toInfo(await writeState(state, machineOptions, machineImage));
 }
 
 async function savedStateInfo(): Promise<SavedStateInfo | null> {

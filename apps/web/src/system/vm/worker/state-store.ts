@@ -4,8 +4,7 @@
  * States are gzip-compressed and written to the Origin Private File System
  * when available (fast, large, not limited by structured-clone copies),
  * falling back to IndexedDB. A small metadata record describes the saved
- * state so incompatible ones (different memory size or devices) are never
- * restored.
+ * state, including the emulator options it must be restored with.
  */
 import { del, get, set } from 'idb-keyval';
 
@@ -21,6 +20,13 @@ export interface SavedStateMeta {
   rawSize: number;
   /** Fingerprint of the emulator configuration the state belongs to. */
   machine: string;
+  /**
+   * The emulator options the machine runs with (memory, devices, kernel
+   * command line). A v86 state only restores into an identical machine, so
+   * a saved machine keeps them when a newer image changes them. Missing for
+   * machines saved before this was recorded; see savedMachineOptions().
+   */
+  options?: Record<string, unknown>;
   /**
    * Build time of the Linux image the machine was created from. A saved
    * machine keeps its own system when a newer image is deployed. Missing
@@ -90,7 +96,7 @@ async function writeOpfs(root: FileSystemDirectoryHandle, data: Bytes): Promise<
 
 export async function writeState(
   state: ArrayBuffer,
-  machine: string,
+  options: Record<string, unknown>,
   image: string | null,
 ): Promise<SavedStateMeta> {
   const compressed = await gzip(state);
@@ -106,7 +112,8 @@ export async function writeState(
     savedAt: Date.now(),
     size: compressed.byteLength,
     rawSize: state.byteLength,
-    machine,
+    machine: machineFingerprint(options),
+    options,
     backend,
   };
   if (image) meta.image = image;
@@ -145,4 +152,33 @@ export async function clearState(): Promise<void> {
 /** A stable fingerprint of the options a snapshot depends on. */
 export function machineFingerprint(options: Record<string, unknown>): string {
   return JSON.stringify(options, Object.keys(options).sort());
+}
+
+/**
+ * The emulator options to resume a saved machine with, or null when they
+ * cannot be recovered. Machines saved before the options were recorded
+ * only have the fingerprint: the top-level options, with the contents of
+ * nested ones (net_device) dropped by its key filter. Those are taken from
+ * the current image, which is what they were saved with.
+ */
+export function savedMachineOptions(
+  meta: SavedStateMeta,
+  current: Record<string, unknown>,
+): Record<string, unknown> | null {
+  if (meta.options) return meta.options;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(meta.machine);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  const options: Record<string, unknown> = { ...parsed };
+  if (typeof options.memory_size !== 'number') return null;
+  for (const [key, value] of Object.entries(options)) {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) continue;
+    if (!(key in current)) return null;
+    options[key] = current[key];
+  }
+  return options;
 }
