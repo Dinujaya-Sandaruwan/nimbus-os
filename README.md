@@ -27,6 +27,9 @@ packages with `apk`.
 - The emulator runs in a **Web Worker** so the desktop stays at 60 fps.
 - **nimbus-agent**, a small C program inside Linux, provides terminals,
   command execution and system statistics over a serial port.
+- **Display** shows the emulated VGA screen, where Linux runs an X11
+  desktop. The worker draws it into an OffscreenCanvas and passes on the
+  keyboard, an absolute pointer and the clipboard.
 - The root filesystem is served over **9p**; the desktop reads and writes
   the same files Linux sees.
 - The first boot restores a **snapshot** taken at build time, so Linux is
