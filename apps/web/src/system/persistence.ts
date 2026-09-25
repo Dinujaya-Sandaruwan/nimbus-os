@@ -43,6 +43,16 @@ function onVisibilityChange() {
 
 export function startAutosave(): void {
   if (timer) return;
+  // A resumed machine was last saved in an earlier visit. (After a fresh
+  // start, a stored state belongs to another machine and would mislead.)
+  if (machine.info?.mode === 'resume') {
+    void machine.call('savedStateInfo').then(
+      (info) => {
+        lastSaved ??= info;
+      },
+      () => undefined,
+    );
+  }
   timer = setInterval(() => void saveMachine(), AUTOSAVE_INTERVAL);
   document.addEventListener('visibilitychange', onVisibilityChange);
   // Ask the browser not to evict our storage under pressure.
