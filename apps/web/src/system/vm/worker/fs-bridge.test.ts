@@ -1,0 +1,105 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { createFakeFs } from './fake-fs.test-util';
+import { FsBridge, dirname, normalize } from './fs-bridge';
+
+const root = { uid: 0, gids: [0] };
+const user = { uid: 1000, gids: [1000] };
+const text = (value: string) => new TextEncoder().encode(value);
+const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+
+let bridge: FsBridge;
+
+beforeEach(() => {
+  bridge = new FsBridge(createFakeFs());
+  bridge.mkdir('/home', root);
+  const home = bridge.mkdir('/home/user', root);
+  bridge.chmod(home.path, 0o755, root);
+  // Hand the home folder to the user.
+  const fs = (bridge as unknown as { fs: ReturnType<typeof createFakeFs> }).fs;
+  fs.GetInode(home.id).uid = 1000;
+  fs.GetInode(home.id).gid = 1000;
+  bridge.mkdir('/etc', root);
+});
+
+describe('paths', () => {
+  it('normalises paths', () => {
+    expect(normalize('/a//b/./c/../d/')).toBe('/a/b/d');
+    expect(dirname('/a/b')).toBe('/a');
+    expect(dirname('/a')).toBe('/');
+  });
+});
+
+describe('FsBridge', () => {
+  it('writes, reads and lists files', async () => {
+    await bridge.write('/home/user/note.txt', text('hello'), user);
+    expect(decode(await bridge.read('/home/user/note.txt', user))).toBe('hello');
+    const entries = bridge.list('/home/user', user);
+    expect(entries.map((e) => [e.name, e.type, e.size, e.uid])).toEqual([
+      ['note.txt', 'file', 5, 1000],
+    ]);
+  });
+
+  it('overwrites files in place', async () => {
+    const first = await bridge.write('/home/user/a.txt', text('long content'), user);
+    const second = await bridge.write('/home/user/a.txt', text('short'), user);
+    expect(second.id).toBe(first.id);
+    expect(decode(await bridge.read('/home/user/a.txt', user))).toBe('short');
+  });
+
+  it('enforces write permissions for regular users', async () => {
+    await expect(bridge.write('/etc/passwd', text('x'), user)).rejects.toMatchObject({
+      code: 'EACCES',
+    });
+    expect(() => bridge.mkdir('/etc/new', user)).toThrow(/permission/);
+    await expect(bridge.write('/etc/ok', text('x'), root)).resolves.toMatchObject({ name: 'ok' });
+  });
+
+  it('follows symlinks while resolving paths', async () => {
+    const fs = (bridge as unknown as { fs: ReturnType<typeof createFakeFs> }).fs;
+    const home = bridge.stat('/home')!;
+    fs.CreateSymlink('me', home.id, 'user');
+    await bridge.write('/home/me/file', text('via link'), user);
+    expect(decode(await bridge.read('/home/user/file', user))).toBe('via link');
+    expect(bridge.stat('/home/me')).toMatchObject({
+      type: 'symlink',
+      target: 'user',
+      targetType: 'directory',
+    });
+  });
+
+  it('renames, copies and removes folder trees', async () => {
+    bridge.mkdir('/home/user/project', user);
+    await bridge.write('/home/user/project/readme.md', text('# hi'), user);
+    await bridge.copy('/home/user/project', '/home/user/backup', user);
+    await bridge.rename('/home/user/project', '/home/user/renamed', user);
+    expect(
+      bridge
+        .list('/home/user', user)
+        .map((e) => e.name)
+        .sort(),
+    ).toEqual(['backup', 'renamed']);
+    expect(decode(await bridge.read('/home/user/backup/readme.md', user))).toBe('# hi');
+    await bridge.remove('/home/user/renamed', user);
+    expect(bridge.stat('/home/user/renamed')).toBeNull();
+  });
+
+  it('refuses to move a folder into itself or over an existing name', async () => {
+    bridge.mkdir('/home/user/a', user);
+    bridge.mkdir('/home/user/b', user);
+    await expect(bridge.rename('/home/user/a', '/home/user/a/inner', user)).rejects.toMatchObject({
+      code: 'EINVAL',
+    });
+    await expect(bridge.rename('/home/user/a', '/home/user/b', user)).rejects.toMatchObject({
+      code: 'EEXIST',
+    });
+  });
+
+  it('finds files by name', async () => {
+    bridge.mkdir('/home/user/docs', user);
+    await bridge.write('/home/user/docs/Holiday Photos.txt', text(''), user);
+    await bridge.write('/home/user/docs/.hidden-photos', text(''), user);
+    const found = bridge.search('photos', ['/home/user']);
+    expect(found.map((f) => f.path)).toEqual(['/home/user/docs/Holiday Photos.txt']);
+  });
+});
