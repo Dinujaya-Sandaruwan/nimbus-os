@@ -4,7 +4,6 @@ import '@xterm/xterm/css/xterm.css';
 import { FitAddon } from '@xterm/addon-fit';
 import { Unicode11Addon } from '@xterm/addon-unicode11';
 import { WebLinksAddon } from '@xterm/addon-web-links';
-import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal } from '@xterm/xterm';
 import { useEffect, useRef } from 'react';
 
@@ -66,14 +65,6 @@ export function TerminalView({
     terminal.loadAddon(unicode);
     terminal.unicode.activeVersion = '11';
     terminal.open(container);
-
-    try {
-      const webgl = new WebglAddon();
-      webgl.onContextLoss(() => webgl.dispose());
-      terminal.loadAddon(webgl);
-    } catch {
-      // WebGL is unavailable; xterm keeps using its DOM renderer.
-    }
 
     fit.fit();
 
