@@ -1,0 +1,123 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-system);
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #fff;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 56px;
+  transform: translateY(-4vh);
+}
+
+.logo {
+  color: #f5f7ff;
+  filter: drop-shadow(0 0 28px rgb(160 180 255 / 0.28));
+}
+
+.track {
+  position: relative;
+  width: min(220px, 56vw);
+  height: 5px;
+  overflow: hidden;
+  border-radius: var(--radius-round);
+  background: rgb(255 255 255 / 0.22);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
+  transform-origin: left center;
+}
+
+.message {
+  position: absolute;
+  top: calc(100% + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  color: rgb(255 255 255 / 0.5);
+  letter-spacing: 0.01em;
+}
+
+.bar {
+  position: relative;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: min(460px, 86vw);
+  text-align: center;
+}
+
+.error h1 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.error p {
+  margin: 0;
+  font-size: var(--text-md);
+  color: rgb(255 255 255 / 0.62);
+  line-height: 1.5;
+}
+
+.errorActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.button {
+  padding: 7px 16px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: var(--radius-round);
+  background: rgb(255 255 255 / 0.1);
+  font-size: var(--text-md);
+  transition: background var(--duration-fast);
+}
+
+.button:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.console {
+  position: absolute;
+  inset: auto 24px 24px;
+  max-height: 34vh;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.05);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.7);
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+}
+
+.hint {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--text-xs);
+  color: rgb(255 255 255 / 0.28);
+}
