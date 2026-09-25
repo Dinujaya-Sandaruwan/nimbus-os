@@ -25,6 +25,8 @@ interface TerminalViewProps {
   onExit?: (code: number) => void;
   /** Whether the terminal should take keyboard focus. */
   focused?: boolean;
+  /** A command typed into the shell once it has started. */
+  command?: string;
 }
 
 /** An xterm.js terminal attached to a login shell in the Linux guest. */
@@ -35,6 +37,7 @@ export function TerminalView({
   onTitleChange,
   onExit,
   focused = true,
+  command,
 }: TerminalViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<Terminal | null>(null);
@@ -81,6 +84,7 @@ export function TerminalView({
         cwd: cwd ?? '',
       });
       session = pty;
+      if (command) pty.write(`${command.replace(/[\r\n]+/g, ' ')}\n`);
       const disposables = [
         terminal.onData((data) => pty.write(data)),
         terminal.onBinary((data) => {
