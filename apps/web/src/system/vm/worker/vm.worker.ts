@@ -9,6 +9,9 @@ import { exposeRpc, transfer, type RpcPort } from '@/lib/rpc';
 
 import { loadManifest, type ImageManifest } from '../manifest';
 
+import { FsBridge, type Credentials } from './fs-bridge';
+import { watchFilesystem } from './fs-watch';
+
 import {
   clearState,
   machineFingerprint,
@@ -40,9 +43,29 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   clearSavedState,
   pause,
   resume,
+  fsStat: (path: string) => files().stat(path),
+  fsList: (path: string, who: Credentials) => files().list(path, who),
+  fsRead: async (path: string, who: Credentials) => {
+    const data = await files().read(path, who);
+    return transfer(data, [data.buffer]);
+  },
+  fsWrite: (path: string, data: Uint8Array, who: Credentials) => files().write(path, data, who),
+  fsMkdir: (path: string, who: Credentials) => files().mkdir(path, who),
+  fsRename: (from: string, to: string, who: Credentials) => files().rename(from, to, who),
+  fsCopy: (from: string, to: string, who: Credentials) => files().copy(from, to, who),
+  fsRemove: (path: string, who: Credentials) => files().remove(path, who),
+  fsChmod: (path: string, mode: number, who: Credentials) => files().chmod(path, mode, who),
+  fsSearch: (query: string, roots: string[], limit: number) => files().search(query, roots, limit),
+  fsUsage: () => files().usage(),
 } satisfies WorkerApi);
 
 let emulator: V86Emulator | null = null;
+let bridge: FsBridge | null = null;
+
+function files(): FsBridge {
+  if (!bridge) throw new Error('The file system is not available yet');
+  return bridge;
+}
 /** Fingerprint of the running machine's configuration. */
 let fingerprint = '';
 const encoder = new TextEncoder();
@@ -228,6 +251,13 @@ async function boot(options: BootOptions): Promise<void> {
       resolve();
     });
   });
+
+  // v86 creates its filesystem during asynchronous initialisation, so the
+  // bridge can only attach once the machine has loaded.
+  if (machine.fs9p) {
+    bridge = new FsBridge(machine.fs9p);
+    watchFilesystem(machine.fs9p, (changes) => emit('fs', changes));
+  }
 
   if (mode !== 'cold') {
     reportProgress({ mode, stage: 'restore', fraction: 1, message: 'Restoring your session' });

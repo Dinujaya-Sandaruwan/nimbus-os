@@ -42,6 +42,7 @@ export function LockScreen({ onUnlock, onRestart, onShutDown }: LockScreenProps)
         if (cancelled || !result) return;
         setAccount(result);
         setUser(result.name, result.fullName);
+        useSessionStore.getState().setCredentials(result.uid, result.groups);
       },
       () => undefined,
     );

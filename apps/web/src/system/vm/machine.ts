@@ -12,6 +12,7 @@ import { AgentClient, type AgentInfo } from './agent';
 import type {
   BootMode,
   BootProgress,
+  FsChanges,
   SavedStateInfo,
   WorkerApi,
   WorkerEvents,
@@ -29,6 +30,8 @@ export interface MachineInfo {
 
 interface MachineEvents {
   status: MachineStatus;
+  /** Files and folders that changed in the guest filesystem. */
+  fs: FsChanges;
   /** Overall boot progress between 0 and 1 with a human readable message. */
   progress: { value: number; message: string };
   console: string[];
@@ -100,6 +103,9 @@ export class Machine {
     rpc.on('agent', (lines) => {
       this.agent.handleLines(lines);
     });
+    rpc.on('fs', (changes) => {
+      this.events.emit('fs', changes);
+    });
     rpc.on('fatal', (message) => {
       this.fail(message);
     });
@@ -134,6 +140,25 @@ export class Machine {
       this.fail(error instanceof Error ? error.message : String(error));
       throw error;
     }
+  }
+
+  /** Calls into the emulator worker; used by the filesystem client. */
+  call<K extends keyof WorkerApi>(
+    method: K,
+    ...args: Parameters<WorkerApi[K]>
+  ): Promise<Awaited<ReturnType<WorkerApi[K]>>> {
+    if (!this.rpc) return Promise.reject(new Error('The machine is not running'));
+    return this.rpc.call(method, ...args);
+  }
+
+  /** Like call(), transferring the given buffers instead of copying them. */
+  callWithTransfer<K extends keyof WorkerApi>(
+    method: K,
+    transfer: Transferable[],
+    ...args: Parameters<WorkerApi[K]>
+  ): Promise<Awaited<ReturnType<WorkerApi[K]>>> {
+    if (!this.rpc) return Promise.reject(new Error('The machine is not running'));
+    return this.rpc.callWithTransfer(method, transfer, ...args);
   }
 
   /** Captures the complete machine state (memory, devices, changed files). */

@@ -9,6 +9,9 @@ export interface UserAccount {
   name: string;
   fullName: string;
   uid: number;
+  gid: number;
+  /** Every group the user belongs to, primary group first. */
+  groups: number[];
   home: string;
   shell: string;
   hasPassword: boolean;
@@ -25,14 +28,29 @@ function assertUserName(name: string): void {
 }
 
 /** Parses one /etc/passwd line plus the matching /etc/shadow hash field. */
-export function parseAccount(passwdLine: string, shadowHash: string): UserAccount | null {
-  const [name, , uid, , gecos, home, shell] = passwdLine.split(':');
+export function parseAccount(
+  passwdLine: string,
+  shadowHash: string,
+  groupIds = '',
+): UserAccount | null {
+  const [name, , uid, gid, gecos, home, shell] = passwdLine.split(':');
   if (!name || uid === undefined || home === undefined) return null;
+  const primary = Number(gid ?? uid);
+  const groups = [
+    primary,
+    ...groupIds
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(Number)
+      .filter((group) => group !== primary),
+  ];
   const fullName = gecos?.split(',')[0] ?? '';
   return {
     name,
     fullName: fullName === '' ? name : fullName,
     uid: Number(uid),
+    gid: primary,
+    groups,
     home,
     shell: shell ?? '/bin/sh',
     hasPassword: shadowHash !== '' && !shadowHash.startsWith('!') && shadowHash !== '*',
@@ -42,11 +60,11 @@ export function parseAccount(passwdLine: string, shadowHash: string): UserAccoun
 export async function getAccount(name: string): Promise<UserAccount | null> {
   assertUserName(name);
   const { code, stdout } = await machine.agent.exec(
-    `grep "^${name}:" /etc/passwd; grep "^${name}:" /etc/shadow | cut -d: -f2`,
+    `grep "^${name}:" /etc/passwd; grep "^${name}:" /etc/shadow | cut -d: -f2; id -G ${name}`,
   );
   if (code !== 0) return null;
-  const [passwd = '', hash = ''] = stdout.split('\n');
-  return parseAccount(passwd, hash);
+  const [passwd = '', hash = '', groups = ''] = stdout.split('\n');
+  return parseAccount(passwd, hash, groups);
 }
 
 /**

@@ -13,10 +13,12 @@ export interface V86Inode {
   mtime: number;
   ctime: number;
   atime: number;
+  nlinks: number;
   symlink: string;
   direntries: Map<string, number>;
 }
 
+/** v86's in-memory 9p filesystem (lib/filesystem.js). */
 export interface V86FileSystem {
   SearchPath(path: string): {
     id: number;
@@ -25,7 +27,18 @@ export interface V86FileSystem {
     forward_path: string | null;
   };
   GetInode(id: number): V86Inode;
+  GetFullPath(id: number): string;
   Read(id: number, offset: number, count: number): Promise<Uint8Array | null>;
+  Write(id: number, offset: number, count: number, buffer: Uint8Array): Promise<void>;
+  ChangeSize(id: number, size: number): Promise<void>;
+  CreateFile(name: string, parentId: number): number;
+  CreateBinaryFile(name: string, parentId: number, buffer: Uint8Array): Promise<number>;
+  CreateDirectory(name: string, parentId: number): number;
+  CreateSymlink(name: string, parentId: number, target: string): number;
+  Rename(oldDir: number, oldName: string, newDir: number, newName: string): Promise<number>;
+  Unlink(parentId: number, name: string): number;
+  Link(parentId: number, targetId: number, name: string): number;
+  DeleteData(id: number): Promise<void>;
   NotifyListeners(id: number, action: string, info?: unknown): void;
 }
 
