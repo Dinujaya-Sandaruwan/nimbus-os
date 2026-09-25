@@ -28,6 +28,13 @@ function flashSpaceHud() {
   hudTimer = setTimeout(() => useSpaceHud.setState({ visible: false }), HUD_MS);
 }
 
+/** Set while Settings records a new binding, so keys are not acted on. */
+let suspended = false;
+
+export function suspendShortcuts(value: boolean): void {
+  suspended = value;
+}
+
 export function bindingFor(action: ShortcutAction): string {
   const custom = useSettingsStore.getState().shortcuts[action];
   return normalizeKeys(custom ?? DEFAULT_SHORTCUTS[action].keys);
@@ -131,7 +138,7 @@ export function useGlobalShortcuts(): void {
   useEffect(() => {
     if (!active) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.repeat) return;
+      if (suspended || event.defaultPrevented || event.repeat) return;
       const keys = eventToKeys(event);
       if (!keys) return;
       if (keys === 'F3') {
