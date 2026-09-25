@@ -40,3 +40,24 @@ describe('formatNumber', () => {
     expect(formatNumber(1234567)).toBe('1,234,567');
   });
 });
+
+describe('scientific functions', () => {
+  it('works in degrees when asked', () => {
+    expect(evaluate('sin(90)', { degrees: true })).toBeCloseTo(1);
+    expect(evaluate('cos(180)', { degrees: true })).toBeCloseTo(-1);
+    expect(evaluate('asin(1)', { degrees: true })).toBeCloseTo(90);
+    expect(evaluate('sin(90)')).toBeCloseTo(0.894, 3);
+  });
+
+  it('snaps trigonometric noise to zero', () => {
+    expect(evaluate('sin(pi)')).toBe(0);
+    expect(evaluate('sin(180)', { degrees: true })).toBe(0);
+  });
+
+  it('computes factorials', () => {
+    expect(evaluate('5!')).toBe(120);
+    expect(evaluate('3!^2')).toBe(36);
+    expect(evaluate('2*3!')).toBe(12);
+    expect(Number.isNaN(evaluate('2.5!'))).toBe(true);
+  });
+});
