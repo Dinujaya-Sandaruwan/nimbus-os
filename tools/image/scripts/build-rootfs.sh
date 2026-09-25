@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Assemble the Nimbus root filesystem from the Alpine x86 minirootfs.
 #
-# Usage: build-rootfs.sh <staging-dir> <agent-binary>
+# Usage: build-rootfs.sh <staging-dir> <agent-binary> <sudo-binary>
 #
 # Must run as root (it uses chroot and preserves file ownership).
 #
@@ -13,8 +13,9 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-staging="${1:?usage: build-rootfs.sh <staging-dir> <agent-binary>}"
-agent="${2:?usage: build-rootfs.sh <staging-dir> <agent-binary>}"
+staging="${1:?usage: build-rootfs.sh <staging-dir> <agent-binary> <sudo-binary>}"
+agent="${2:?usage: build-rootfs.sh <staging-dir> <agent-binary> <sudo-binary>}"
+sudo_binary="${3:?usage: build-rootfs.sh <staging-dir> <agent-binary> <sudo-binary>}"
 branch="${ALPINE_BRANCH:-3.22}"
 mirror="${ALPINE_MIRROR:-https://dl-cdn.alpinelinux.org/alpine}"
 user="${DEFAULT_USER:-user}"
@@ -89,6 +90,8 @@ log "applying overlay"
 # 1000 would otherwise make them the desktop user's).
 cp -a --no-preserve=ownership "$here/overlay/." "$staging/"
 install -m 0755 "$agent" "$staging/usr/sbin/nimbus-agent"
+# setuid root: administrators (the wheel group) use it to install software.
+install -o root -g root -m 4755 "$sudo_binary" "$staging/usr/bin/sudo"
 
 printf 'nameserver 192.168.86.1\n' >"$staging/etc/resolv.conf"
 # Point apk back at the public CDN for use inside the VM.

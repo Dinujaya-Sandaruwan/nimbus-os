@@ -28,6 +28,10 @@ Output lands in `tools/image/out/` and is copied to
 - **Root filesystem** — `scripts/build-rootfs.sh` starts from the Alpine
   x86 minirootfs, installs `packages.txt` (when the mirror is reachable),
   applies `overlay/` and creates the desktop user.
+- **sudo** — `sudo/sudo.c` lets administrators (the `wheel` group, which
+  the desktop user is in) run commands as root, asking for their password
+  only when they have set one. `overlay/usr/local/bin/apt` explains that
+  Alpine uses `apk` and passes the everyday `apt` commands on to it.
 - **Guest agent** — `agent/nimbus-agent.c` is the bridge between the desktop
   and Linux. It runs on `/dev/ttyS1` and provides terminals, command
   execution and system statistics. See the protocol description at the top
