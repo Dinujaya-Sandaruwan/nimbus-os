@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+dist/
+coverage/
+apps/web/public/v86/
+apps/web/public/images/
+tools/image/.cache/
+tools/image/out/
