@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.1] - 2026-09-25
+
+### Fixed
+
+- Without a Linux image, the desktop stopped with “Unexpected token '<' …
+  is not valid JSON”. It now says the image is missing and how to get one.
+- The development and preview servers answered missing files with the
+  app's page instead of a 404.
+- The deployment guide's server examples fell back to `index.html` for
+  missing files, and Caddy's page never got `Cache-Control: no-cache`.
+
+### Changed
+
+- The README explains that the image is not part of the source, that
+  building it needs x86-64 Linux, and what to do on macOS and Windows.
+
 ## [0.6.0] - 2026-09-25
 
 ### Added
