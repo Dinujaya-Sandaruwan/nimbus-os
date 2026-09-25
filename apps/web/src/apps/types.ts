@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 
 import type { IconProps } from '@/icons/AppIcon';
+import type { FileCategory } from '@/system/fs/types';
 
 export interface AppWindowOptions {
   width: number;
@@ -36,4 +37,6 @@ export interface AppManifest {
   single?: boolean;
   /** Not shown in the Launcher or Search. */
   hidden?: boolean;
+  /** File categories this app can open, most preferred app first. */
+  opens?: FileCategory[];
 }
