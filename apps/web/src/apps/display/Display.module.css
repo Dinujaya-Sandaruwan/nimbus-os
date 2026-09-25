@@ -1,0 +1,85 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #121317;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: start;
+  outline: none;
+  cursor: default;
+  touch-action: none;
+}
+
+.canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  background: #121317;
+  color: rgb(255 255 255 / 0.9);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.message {
+  max-width: 420px;
+  margin: 0;
+  color: rgb(255 255 255 / 0.62);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.button {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-size: 13px;
+}
+
+.button:hover {
+  background: var(--accent-hover);
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgb(255 255 255 / 0.18);
+  border-top-color: rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}

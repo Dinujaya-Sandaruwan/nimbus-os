@@ -84,7 +84,7 @@ export class Display {
     const bus = this.machine.bus;
     const { width, height } = this.state;
     if (input.x !== undefined && input.y !== undefined && width && height) {
-      // Queues the position for X's vmmouse driver, which reads it once a
+      // Queues the position for the guest's vmmouse driver, which reads it once a
       // PS/2 packet (below) interrupts the guest.
       bus.send('mouse-absolute', [input.x, input.y, width, height]);
     }
