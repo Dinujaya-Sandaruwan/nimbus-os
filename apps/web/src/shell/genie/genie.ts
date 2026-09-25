@@ -240,17 +240,6 @@ export function playGenie({
 
   ctx.bindTexture(ctx.TEXTURE_2D, texture);
   ctx.texImage2D(ctx.TEXTURE_2D, 0, ctx.RGBA, ctx.RGBA, ctx.UNSIGNED_BYTE, image);
-  console.warn(
-    'DEBUG genie start',
-    JSON.stringify({
-      from,
-      to,
-      edge,
-      reverse,
-      err: ctx.getError(),
-      w: (image as HTMLCanvasElement).width,
-    }),
-  );
 
   const screen = { width, height };
   const frameScreen = edge === 'bottom' ? screen : { width: height, height: width };

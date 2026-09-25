@@ -31,11 +31,6 @@ export async function captureElement(
       // Iframes cannot be serialised; they appear as blank panels.
       filter: (node) => !(node instanceof HTMLIFrameElement),
     });
-    const t0 = performance.now();
-    void capture.then(
-      () => console.warn('DEBUG capture ms', performance.now() - t0),
-      (e: unknown) => console.warn('DEBUG capture failed', e),
-    );
     const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs));
     return await Promise.race([capture, timeout]);
   } catch {
