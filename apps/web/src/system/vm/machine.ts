@@ -9,7 +9,13 @@ import { Emitter } from '@/lib/emitter';
 import { createRpcClient, type RpcClient } from '@/lib/rpc';
 
 import { AgentClient, type AgentInfo } from './agent';
-import type { BootMode, BootProgress, WorkerApi, WorkerEvents } from './worker/types';
+import type {
+  BootMode,
+  BootProgress,
+  SavedStateInfo,
+  WorkerApi,
+  WorkerEvents,
+} from './worker/types';
 
 export type MachineStatus = 'off' | 'booting' | 'running' | 'error';
 
@@ -69,7 +75,7 @@ export class Machine {
     return this.consoleLines;
   }
 
-  async boot(options: { savedState?: ArrayBuffer | null; relayUrl?: string | null } = {}) {
+  async boot(options: { resume?: boolean; relayUrl?: string | null } = {}) {
     if (this._status === 'booting' || this._status === 'running') return;
     this.setStatus('booting');
 
@@ -104,11 +110,10 @@ export class Machine {
     const started = new Promise<WorkerEvents['started']>((resolve) => rpc.on('started', resolve));
 
     try {
-      const transfer = options.savedState ? [options.savedState] : [];
-      await rpc.callWithTransfer('boot', transfer, {
+      await rpc.call('boot', {
         imagesUrl: new URL(`${import.meta.env.BASE_URL}images/`, window.location.href).href,
         wasmUrl: new URL(wasmUrl, window.location.href).href,
-        savedState: options.savedState ?? null,
+        resume: options.resume ?? false,
         relayUrl: options.relayUrl ?? null,
       });
       const details = await started;
@@ -137,6 +142,22 @@ export class Machine {
     return this.rpc.call('saveState');
   }
 
+  /** Saves the running machine to browser storage for the next visit. */
+  async persist(): Promise<SavedStateInfo> {
+    if (!this.rpc || this._status !== 'running') throw new Error('The machine is not running');
+    return this.rpc.call('persistState');
+  }
+
+  /** Describes the saved machine, if any. Works whether or not it runs. */
+  async savedState(): Promise<SavedStateInfo | null> {
+    return this.withRpc((rpc) => rpc.call('savedStateInfo'));
+  }
+
+  /** Forgets the saved machine; the next boot starts from a fresh image. */
+  async clearSavedState(): Promise<void> {
+    await this.withRpc((rpc) => rpc.call('clearSavedState'));
+  }
+
   async pause(): Promise<void> {
     await this.rpc?.call('pause');
   }
@@ -152,6 +173,22 @@ export class Machine {
     this.rpc = null;
     this.worker = null;
     this.setStatus('off');
+  }
+
+  /** Runs a storage call, spawning a short-lived worker if none runs. */
+  private async withRpc<T>(fn: (rpc: RpcClient<WorkerApi, WorkerEvents>) => Promise<T>) {
+    if (this.rpc) return fn(this.rpc);
+    const worker = new Worker(new URL('./worker/vm.worker.ts', import.meta.url), {
+      type: 'module',
+      name: 'nimbus-vm-storage',
+    });
+    const rpc = createRpcClient<WorkerApi, WorkerEvents>(worker);
+    try {
+      return await fn(rpc);
+    } finally {
+      rpc.dispose();
+      worker.terminate();
+    }
   }
 
   private fail(message: string) {
