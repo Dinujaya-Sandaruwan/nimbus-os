@@ -22,6 +22,8 @@ export type Accent = keyof typeof ACCENTS;
 
 export type DockPosition = 'bottom' | 'left' | 'right';
 
+export type AlertSound = 'chime' | 'glass' | 'pop' | 'pluck' | 'bloop' | 'drop';
+
 export interface SettingsState {
   appearance: Appearance;
   accent: Accent;
@@ -32,6 +34,8 @@ export interface SettingsState {
   volume: number;
   muted: boolean;
   soundEffects: boolean;
+  /** Played for notifications and alerts. */
+  alertSound: AlertSound;
   /** Suppresses notification banners and sounds. */
   doNotDisturb: boolean;
   reduceMotion: boolean;
@@ -65,6 +69,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   volume: 0.6,
   muted: false,
   soundEffects: true,
+  alertSound: 'chime',
   doNotDisturb: false,
   reduceMotion: false,
   reduceTransparency: false,
