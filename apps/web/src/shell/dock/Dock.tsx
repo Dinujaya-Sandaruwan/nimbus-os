@@ -8,7 +8,10 @@ import { useSettingsStore } from '@/stores/settings';
 import { runningAppIds, useWindowsStore } from '@/stores/windows';
 import { activateApp, useLaunching } from '@/system/launch';
 
+import { openContextMenu } from '../menu/context-menu';
 import { usePanels } from '../panels';
+
+import { dockMenu } from './dock-menu';
 
 import styles from './Dock.module.css';
 import { DockItem } from './DockItem';
@@ -134,6 +137,7 @@ export function Dock() {
                   running={running.includes(id)}
                   bouncing={launching.includes(id)}
                   onClick={() => activateApp(id)}
+                  onContextMenu={(event) => openContextMenu(event, dockMenu(id))}
                 />
               </motion.div>
             );
