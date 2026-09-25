@@ -7,6 +7,7 @@ import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { MonitorIcon } from '@/icons/apps/MonitorIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
+import { ViewerIcon } from '@/icons/apps/ViewerIcon';
 
 import type { AppManifest, AppProps } from './types';
 
@@ -49,6 +50,16 @@ export const APPS: AppManifest[] = [
     load: () => import('./monitor/MonitorApp'),
     window: { width: 820, height: 560, minWidth: 520, minHeight: 360, titlebar: 'overlay' },
     single: true,
+  },
+  {
+    id: 'viewer',
+    name: 'Viewer',
+    icon: ViewerIcon,
+    description: 'View pictures and PDF documents',
+    keywords: ['preview', 'image', 'photo', 'pdf', 'picture'],
+    load: () => import('./viewer/ViewerApp'),
+    window: { width: 820, height: 600, minWidth: 420, minHeight: 300, titlebar: 'overlay' },
+    opens: ['image', 'pdf'],
   },
   {
     id: 'calculator',
