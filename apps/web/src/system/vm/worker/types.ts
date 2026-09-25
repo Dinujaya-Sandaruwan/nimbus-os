@@ -7,8 +7,8 @@ export interface BootOptions {
   imagesUrl: string;
   /** URL of v86.wasm. */
   wasmUrl: string;
-  /** A previously saved machine state to resume from, if any. */
-  savedState?: ArrayBuffer | null;
+  /** Resume the machine saved in browser storage, when one is compatible. */
+  resume?: boolean;
   /** Wisp relay URL for networking, if configured. */
   relayUrl?: string | null;
 }
@@ -32,10 +32,21 @@ export interface WorkerEvents {
   fatal: string;
 }
 
+export interface SavedStateInfo {
+  savedAt: number;
+  size: number;
+  rawSize: number;
+  backend: 'opfs' | 'idb';
+}
+
 export interface WorkerApi {
   boot(options: BootOptions): Promise<void>;
   sendAgent(lines: string[]): void;
   saveState(): Promise<ArrayBuffer>;
+  /** Saves the running machine to browser storage. */
+  persistState(): Promise<SavedStateInfo>;
+  savedStateInfo(): Promise<SavedStateInfo | null>;
+  clearSavedState(): Promise<void>;
   pause(): Promise<void>;
   resume(): Promise<void>;
 }

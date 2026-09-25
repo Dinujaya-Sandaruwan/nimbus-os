@@ -4,28 +4,50 @@
  */
 import { useSessionStore } from '@/stores/session';
 
+import { startAutosave, stopAutosave } from './persistence';
 import { machine } from './vm/machine';
 
 let started = false;
+let listening = false;
+let retriedWithoutResume = false;
 
 export function startSystem(): void {
   if (started) return;
   started = true;
+
+  if (!listening) {
+    listening = true;
+    machine.events.on('progress', ({ value, message }) => {
+      useSessionStore.getState().setBootProgress(value, message);
+    });
+    machine.events.on('error', (message) => {
+      useSessionStore.getState().setBootError(message);
+    });
+  }
+
+  bootMachine(!retriedWithoutResume);
+}
+
+function bootMachine(resume: boolean): void {
   const session = useSessionStore.getState();
-
-  machine.events.on('progress', ({ value, message }) => {
-    session.setBootProgress(value, message);
-  });
-  machine.events.on('error', (message) => {
-    session.setBootError(message);
-  });
-
-  machine.boot().then(
+  machine.boot({ resume }).then(
     () => {
       const info = machine.info;
       if (info) session.setUser(info.user, useSessionStore.getState().displayName);
+      startAutosave();
     },
-    (error: unknown) => {
+    async (error: unknown) => {
+      // A saved session that cannot be restored must never lock the user
+      // out: forget it once and start from the fresh system image.
+      if (resume && (await machine.savedState().catch(() => null))) {
+        retriedWithoutResume = true;
+        machine.shutdown();
+        await machine.clearSavedState().catch(() => undefined);
+        session.setBootError(null);
+        session.setBootProgress(0, 'Starting a fresh system');
+        bootMachine(false);
+        return;
+      }
       session.setBootError(error instanceof Error ? error.message : String(error));
     },
   );
@@ -33,6 +55,7 @@ export function startSystem(): void {
 
 /** Starts again after a failed boot. */
 export function retryStartup(): void {
+  stopAutosave();
   machine.shutdown();
   started = false;
   const session = useSessionStore.getState();

@@ -9,7 +9,22 @@ import { exposeRpc, transfer, type RpcPort } from '@/lib/rpc';
 
 import { loadManifest, type ImageManifest } from '../manifest';
 
-import type { BootMode, BootOptions, BootProgress, WorkerApi, WorkerEvents } from './types';
+import {
+  clearState,
+  machineFingerprint,
+  readState,
+  readStateMeta,
+  writeState,
+  type SavedStateMeta,
+} from './state-store';
+import type {
+  BootMode,
+  BootOptions,
+  BootProgress,
+  SavedStateInfo,
+  WorkerApi,
+  WorkerEvents,
+} from './types';
 import type { V86Emulator } from './v86-internals';
 
 // The app is type-checked against the DOM library; the worker scope only
@@ -20,11 +35,16 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   boot,
   sendAgent,
   saveState,
+  persistState,
+  savedStateInfo,
+  clearSavedState,
   pause,
   resume,
 } satisfies WorkerApi);
 
 let emulator: V86Emulator | null = null;
+/** Fingerprint of the running machine's configuration. */
+let fingerprint = '';
 const encoder = new TextEncoder();
 
 /* ------------------------------------------------------------------------ */
@@ -93,8 +113,23 @@ async function boot(options: BootOptions): Promise<void> {
 
   const manifest: ImageManifest = await loadManifest(options.imagesUrl);
   const url = (file: string) => new URL(file, options.imagesUrl).href;
+  fingerprint = machineFingerprint(manifest.v86);
 
-  const mode: BootMode = options.savedState ? 'resume' : manifest.files.state ? 'snapshot' : 'cold';
+  let savedState: ArrayBuffer | null = null;
+  if (options.resume) {
+    const meta = await readStateMeta();
+    if (meta?.machine === fingerprint) {
+      reportProgress({
+        mode: 'resume',
+        stage: 'download',
+        fraction: 0.2,
+        message: 'Loading your session',
+      });
+      savedState = await readState();
+    }
+  }
+
+  const mode: BootMode = savedState ? 'resume' : manifest.files.state ? 'snapshot' : 'cold';
 
   const netDevice = { ...(manifest.v86.net_device as object), relay_url: options.relayUrl };
 
@@ -108,8 +143,8 @@ async function boot(options: BootOptions): Promise<void> {
     autostart: true,
   };
 
-  if (mode === 'resume' && options.savedState) {
-    config.initial_state = { buffer: options.savedState };
+  if (mode === 'resume' && savedState) {
+    config.initial_state = { buffer: savedState };
   } else if (mode === 'snapshot' && manifest.files.state) {
     config.initial_state = { url: url(manifest.files.state.url) };
   } else {
@@ -215,6 +250,25 @@ async function saveState(): Promise<ArrayBuffer> {
   if (!emulator) throw new Error('The machine is not running');
   const state = await emulator.save_state();
   return transfer(state, [state]);
+}
+
+function toInfo(meta: SavedStateMeta): SavedStateInfo {
+  return { savedAt: meta.savedAt, size: meta.size, rawSize: meta.rawSize, backend: meta.backend };
+}
+
+async function persistState(): Promise<SavedStateInfo> {
+  if (!emulator) throw new Error('The machine is not running');
+  const state = await emulator.save_state();
+  return toInfo(await writeState(state, fingerprint));
+}
+
+async function savedStateInfo(): Promise<SavedStateInfo | null> {
+  const meta = await readStateMeta();
+  return meta ? toInfo(meta) : null;
+}
+
+async function clearSavedState(): Promise<void> {
+  await clearState();
 }
 
 async function pause(): Promise<void> {
