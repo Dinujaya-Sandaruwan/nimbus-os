@@ -10,7 +10,9 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "pnpm --filter @nimbus/web dev",
+    "dev": "pnpm --parallel --filter @nimbus/web --filter @nimbus/relay dev",
+    "dev:web": "pnpm --filter @nimbus/web dev",
+    "dev:relay": "pnpm --filter @nimbus/relay dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write .",
