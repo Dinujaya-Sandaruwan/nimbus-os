@@ -17,6 +17,25 @@ https://os.example.com/          → apps/web/dist (static files)
 https://os.example.com/relay/    → relay on 127.0.0.1:8787 (HTTP + WebSocket)
 ```
 
+## The simplest deployment: a release package
+
+A release package (`pnpm package`, see the README) runs the desktop and
+the relay in one process, with the caching and security headers described
+below. Unzip it on the server and run it behind your HTTPS proxy:
+
+```sh
+RELAY_ALLOWED_ORIGINS=https://os.example.com node start.mjs --no-open
+```
+
+It listens on `127.0.0.1:4747` (`--port` changes that). Send all of
+`https://os.example.com/` to it, WebSockets included: in Caddy,
+`reverse_proxy 127.0.0.1:4747`; in nginx, a `location /` like the
+`/relay/` one below, with `proxy_pass http://127.0.0.1:4747;`. The
+systemd unit below works with `WorkingDirectory` set to the unzipped
+folder and `ExecStart=/usr/bin/node start.mjs --no-open`.
+
+The rest of this guide sets up the two parts separately.
+
 ## Build
 
 On a Linux machine with the requirements from the README:

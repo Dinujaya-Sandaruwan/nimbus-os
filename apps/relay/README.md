@@ -27,6 +27,12 @@ your reverse proxy (see the
 [deployment guide](../../docs/deploy.md)), or build the web app with
 `VITE_RELAY_URL=https://relay.example.com` to use a relay elsewhere.
 
+With `RELAY_APP_DIR` pointing at the built desktop (`apps/web/dist`), the
+relay serves the desktop as well and its own endpoints move under
+`/relay/`, so one process runs everything. Release packages use this:
+their `start.mjs` is `src/start/` bundled with the relay, and runs it on
+127.0.0.1:4747 (or the next free port) and opens the browser.
+
 ## Configuration
 
 All settings are environment variables.
@@ -44,6 +50,7 @@ All settings are environment variables.
 | `RELAY_MAX_CLIENTS`     | `64`      | Simultaneous WebSocket clients                                           |
 | `RELAY_MAX_STREAMS`     | `128`     | Open streams per client                                                  |
 | `RELAY_WEB`             | `1`       | Serve the web proxy at `/web` (`0` turns it off)                         |
+| `RELAY_APP_DIR`         | _(none)_  | Also serve the built desktop from this folder (see below)                |
 
 ## Security
 
