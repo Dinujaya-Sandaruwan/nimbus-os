@@ -2,6 +2,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useEffect } from 'react';
 
 import { BootScreen } from './shell/boot/BootScreen';
+import { BrightnessLayer } from './shell/desktop/BrightnessLayer';
 import { Desktop } from './shell/desktop/Desktop';
 import { LockScreen } from './shell/lock/LockScreen';
 import { ShutdownScreen } from './shell/lock/ShutdownScreen';
@@ -37,6 +38,7 @@ export function App() {
         )}
         {phase === 'shutdown' && <ShutdownScreen key="shutdown" onPowerOn={powerOn} />}
       </AnimatePresence>
+      <BrightnessLayer />
     </>
   );
 }
