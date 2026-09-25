@@ -1,6 +1,6 @@
 {
   "name": "@nimbus/image-tools",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Builds the Alpine Linux image, kernel and boot snapshot for Nimbus OS",
   "type": "module",

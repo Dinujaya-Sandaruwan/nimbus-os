@@ -4,6 +4,30 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-09-25
+
+### Added
+
+- Network relay (`apps/relay`): Wisp over WebSocket for the guest's TCP
+  connections and DNS over HTTPS, with local name overrides, an optional
+  upstream HTTP proxy, and protections for public deployments (private
+  addresses and SMTP refused, origin allow-list, client and stream limits).
+- The virtual machine is online through the relay: DHCP, DNS and TCP work
+  in the guest, and the menu bar and Control Center show the connection.
+- App Center: discover curated tools by category, search every Alpine
+  package, view details, and install, open, update or remove packages with
+  live download progress and notifications.
+- A signed test package repository for testing installs without internet.
+- `pnpm dev` starts the relay alongside the web app.
+
+### Changed
+
+- Commands opened in Terminal are typed after the shell's greeting.
+
+### Fixed
+
+- Messages in the guest used other systems' app names.
+
 ## [0.4.0] - 2026-09-25
 
 ### Added
@@ -92,6 +116,7 @@ All notable changes to this project are documented here. The format follows
 - GitHub Actions workflow running format, lint, typecheck, test and build.
 - Contributing guide describing branches, commits and releases.
 
+[0.5.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.5.0
 [0.4.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.4.0
 [0.3.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.3.0
 [0.2.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.2.0
