@@ -12,7 +12,24 @@ import {
   type SnapZone,
 } from '@/shell/window/geometry';
 
+import { dismissDialogsFor } from './dialogs';
 import { getWorkArea } from './layout';
+
+/**
+ * Decides whether a window may close, e.g. by asking to save changes.
+ * Resolves to false to keep the window open.
+ */
+export type CloseGuard = () => boolean | Promise<boolean>;
+
+const closeGuards = new Map<string, CloseGuard>();
+
+/** Registers a window's close guard; returns a function that removes it. */
+export function setCloseGuard(id: string, guard: CloseGuard): () => void {
+  closeGuards.set(id, guard);
+  return () => {
+    if (closeGuards.get(id) === guard) closeGuards.delete(id);
+  };
+}
 
 export type WindowMode = 'normal' | 'maximized' | 'fullscreen';
 
@@ -42,8 +59,14 @@ interface WindowsState {
   spaceCount: number;
 
   open: (appId: string, args?: AppLaunchArgs) => string | null;
+  /** Closes a window immediately, without asking its app. */
   close: (id: string) => void;
   closeApp: (appId: string) => void;
+  /** Closes a window if its app agrees (for example after saving). */
+  requestClose: (id: string) => Promise<boolean>;
+  requestCloseApp: (appId: string) => Promise<boolean>;
+  /** Asks every window to close, stopping at the first that refuses. */
+  requestCloseAll: () => Promise<boolean>;
   focus: (id: string) => void;
   minimize: (id: string) => void;
   restore: (id: string) => void;
@@ -132,6 +155,8 @@ export const useWindowsStore = create<WindowsState>()((set, get) => {
     },
 
     close(id) {
+      closeGuards.delete(id);
+      dismissDialogsFor(id);
       set((state) => {
         const { [id]: _removed, ...windows } = state.windows;
         const order = state.order.filter((other) => other !== id);
@@ -144,6 +169,32 @@ export const useWindowsStore = create<WindowsState>()((set, get) => {
       for (const entry of Object.values(get().windows)) {
         if (entry.appId === appId) get().close(entry.id);
       }
+    },
+
+    async requestClose(id) {
+      const guard = closeGuards.get(id);
+      if (guard) {
+        // Show the window whose app is about to ask something.
+        get().focus(id);
+        if (!(await guard())) return false;
+      }
+      get().close(id);
+      return true;
+    },
+
+    async requestCloseApp(appId) {
+      const ids = [...get().order].reverse().filter((id) => get().windows[id]?.appId === appId);
+      for (const id of ids) {
+        if (!(await get().requestClose(id))) return false;
+      }
+      return true;
+    },
+
+    async requestCloseAll() {
+      for (const id of [...get().order].reverse()) {
+        if (!(await get().requestClose(id))) return false;
+      }
+      return true;
     },
 
     focus(id) {

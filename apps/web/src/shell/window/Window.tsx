@@ -13,7 +13,7 @@ import {
 import { getApp, getAppComponent } from '@/apps/registry';
 import { getWorkArea, useLayoutStore } from '@/stores/layout';
 import { useSettingsStore } from '@/stores/settings';
-import { useWindowsStore, type WindowEntry } from '@/stores/windows';
+import { setCloseGuard, useWindowsStore, type WindowEntry } from '@/stores/windows';
 
 import { dockRectFor, dockTargetFor } from '../dock/targets';
 import { captureElement } from '../genie/capture';
@@ -99,6 +99,7 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
       minimize: () => store.getState().minimize(id),
       toggleMaximize: () => store.getState().toggleMaximize(id),
       startDrag: (event) => dragRef.current(event),
+      setCloseGuard: (guard) => setCloseGuard(id, guard),
     }),
     [id, focused, store],
   );
@@ -341,7 +342,7 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
           fullscreen={entry.mode === 'fullscreen'}
           canZoom={entry.resizable}
           titlebar={app?.window.titlebar}
-          onClose={handle.close}
+          onClose={() => void store.getState().requestClose(id)}
           onMinimize={handle.minimize}
           onZoom={() => store.getState().toggleFullscreen(id)}
           onTitlebarPointerDown={onTitlebarPointerDown}

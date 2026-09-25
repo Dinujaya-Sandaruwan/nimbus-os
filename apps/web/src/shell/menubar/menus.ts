@@ -37,14 +37,14 @@ export function systemMenu(focused: WindowEntry | null): MenuEntry[] {
     {
       label: focusedApp ? `Force Quit ${focusedApp.name}` : 'Force Quit…',
       disabled: !focusedApp,
-      onSelect: () => focused && useWindowsStore.getState().closeApp(focused.appId),
+      onSelect: () => focused && void useWindowsStore.getState().requestCloseApp(focused.appId),
     },
     { type: 'separator' },
     { label: 'Restart…', onSelect: () => void restart() },
     { label: 'Shut Down…', onSelect: () => void shutDown() },
     { type: 'separator' },
     { label: 'Lock Screen', shortcut: shortcutLabel('lockScreen'), onSelect: lockScreen },
-    { label: `Log Out ${user}…`, onSelect: logOut },
+    { label: `Log Out ${user}…`, onSelect: () => void logOut() },
   ];
 }
 
@@ -120,7 +120,7 @@ export function defaultMenus(focused: WindowEntry | null): MenuBarMenu[] {
         label: 'Close Window',
         shortcut: shortcutLabel('closeWindow'),
         disabled: !focused,
-        onSelect: () => focused && windows.close(focused.id),
+        onSelect: () => focused && void windows.requestClose(focused.id),
       },
     ],
   };

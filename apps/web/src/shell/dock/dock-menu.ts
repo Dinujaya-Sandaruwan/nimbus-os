@@ -52,7 +52,7 @@ export function dockMenu(appId: string): MenuEntry[] {
             label: 'Hide',
             onSelect: () => appWindows.forEach((w) => windows.minimize(w.id)),
           },
-          { label: 'Quit', onSelect: () => windows.closeApp(appId) },
+          { label: 'Quit', onSelect: () => void windows.requestCloseApp(appId) },
         ]
       : []),
   ];
