@@ -46,7 +46,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/relay/**/*.ts', 'tools/**/*.{ts,js,mjs}', '*.js'],
+    files: ['apps/relay/**/*.ts', 'apps/*/scripts/**', 'tools/**/*.{ts,js,mjs}', '*.js'],
     languageOptions: { globals: globals.node },
   },
   {
