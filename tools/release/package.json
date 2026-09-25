@@ -1,6 +1,6 @@
 {
   "name": "@nimbus/release",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "description": "Packages Nimbus OS into a zip that runs with one command",
   "type": "module",
