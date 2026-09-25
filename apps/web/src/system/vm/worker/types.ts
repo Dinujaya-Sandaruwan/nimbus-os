@@ -62,7 +62,11 @@ export interface WorkerApi {
 
   fsStat(path: string): FileEntry | null;
   fsList(path: string, who: Credentials): FileEntry[];
-  fsRead(path: string, who: Credentials): Promise<Uint8Array<ArrayBuffer>>;
+  fsRead(
+    path: string,
+    who: Credentials,
+    range?: { offset: number; length: number },
+  ): Promise<Uint8Array<ArrayBuffer>>;
   fsWrite(path: string, data: Uint8Array, who: Credentials): Promise<FileEntry>;
   fsMkdir(path: string, who: Credentials): FileEntry;
   fsRename(from: string, to: string, who: Credentials): Promise<FileEntry>;

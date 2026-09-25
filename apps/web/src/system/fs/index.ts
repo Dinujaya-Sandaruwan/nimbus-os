@@ -35,6 +35,9 @@ export const fs = {
   stat: (path: string) => machine.call('fsStat', normalize(path)),
   list: (path: string) => machine.call('fsList', normalize(path), who()),
   read: (path: string) => machine.call('fsRead', normalize(path), who()),
+  /** Reads up to `length` bytes starting at `offset`. */
+  readRange: (path: string, offset: number, length: number) =>
+    machine.call('fsRead', normalize(path), who(), { offset, length }),
   async readText(path: string): Promise<string> {
     return decoder.decode(await fs.read(path));
   },

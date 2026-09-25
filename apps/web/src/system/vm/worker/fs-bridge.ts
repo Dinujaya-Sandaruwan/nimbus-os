@@ -197,15 +197,26 @@ export class FsBridge {
     return entries;
   }
 
-  async read(path: string, who: Credentials): Promise<Uint8Array<ArrayBuffer>> {
+  /**
+   * Reads a file, or `length` bytes of it from `offset` (clamped to the
+   * file), so callers such as tag readers need not load large files whole.
+   */
+  async read(
+    path: string,
+    who: Credentials,
+    range?: { offset: number; length: number },
+  ): Promise<Uint8Array<ArrayBuffer>> {
     const id = this.resolve(path);
     const inode = this.fs.GetInode(id);
     if ((inode.mode & S_IFMT) === S_IFDIR) throw new FsError('EISDIR', `${path} is a folder`);
     if (!this.allowed(inode, who, 4)) {
       throw new FsError('EACCES', `You don’t have permission to open “${basename(path)}”.`);
     }
-    const data = await this.fs.Read(id, 0, inode.size);
-    return data ? data.slice(0, inode.size) : new Uint8Array(0);
+    const offset = Math.min(Math.max(0, range?.offset ?? 0), inode.size);
+    const length = Math.min(range ? Math.max(0, range.length) : inode.size, inode.size - offset);
+    if (!length) return new Uint8Array(0);
+    const data = await this.fs.Read(id, offset, length);
+    return data ? data.slice(0, length) : new Uint8Array(0);
   }
 
   /* ---------------------------------------------------------- writing */
