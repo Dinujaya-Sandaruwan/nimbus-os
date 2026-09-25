@@ -6,6 +6,8 @@ import type { MenuEntry } from '../menu/types';
 export interface MenuBarMenu {
   label: string;
   entries: MenuEntry[];
+  /** Replace a default menu with the same label instead of extending it. */
+  replace?: boolean;
 }
 
 /** Extra menus contributed by app windows, keyed by window id. */
@@ -16,7 +18,8 @@ export const useAppMenusStore = create<{ menus: Record<string, MenuBarMenu[]> }>
 /**
  * Lets an app add menus (or entries to the default File, Edit and View
  * menus) while its window is focused. Menus with a default label are
- * prepended to that menu's entries; other labels become new menus.
+ * prepended to that menu's entries (or replace it when `replace` is set);
+ * other labels become new menus.
  */
 export function useAppMenus(windowId: string, menus: MenuBarMenu[]): void {
   useEffect(() => {
@@ -40,7 +43,9 @@ export function mergeMenus(defaults: MenuBarMenu[], extra: MenuBarMenu[] = []): 
   for (const menu of extra) {
     const existing = result.find((m) => m.label === menu.label);
     if (existing) {
-      existing.entries = [...menu.entries, { type: 'separator' }, ...existing.entries];
+      existing.entries = menu.replace
+        ? [...menu.entries]
+        : [...menu.entries, { type: 'separator' }, ...existing.entries];
     } else {
       // App specific menus go before Window and Help.
       const windowIndex = result.findIndex((m) => m.label === 'Window');
