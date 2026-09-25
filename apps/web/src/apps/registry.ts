@@ -5,6 +5,7 @@ import { CalculatorIcon } from '@/icons/apps/CalculatorIcon';
 import { EditorIcon } from '@/icons/apps/EditorIcon';
 import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { MonitorIcon } from '@/icons/apps/MonitorIcon';
+import { NotesIcon } from '@/icons/apps/NotesIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
@@ -60,6 +61,16 @@ export const APPS: AppManifest[] = [
     load: () => import('./viewer/ViewerApp'),
     window: { width: 820, height: 600, minWidth: 420, minHeight: 300, titlebar: 'overlay' },
     opens: ['image', 'pdf'],
+  },
+  {
+    id: 'notes',
+    name: 'Notes',
+    icon: NotesIcon,
+    description: 'Quick notes and checklists, saved as Markdown',
+    keywords: ['memo', 'todo', 'checklist', 'markdown', 'write'],
+    load: () => import('./notes/NotesApp'),
+    window: { width: 820, height: 540, minWidth: 480, minHeight: 300, titlebar: 'overlay' },
+    single: true,
   },
   {
     id: 'calculator',
