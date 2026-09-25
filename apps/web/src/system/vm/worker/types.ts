@@ -1,4 +1,8 @@
 /** Messages exchanged between the UI thread and the emulator worker. */
+import type { Credentials, FileEntry } from './fs-bridge';
+import type { FsChanges } from './fs-watch';
+
+export type { Credentials, FileEntry, FsChanges };
 
 export type BootMode = 'snapshot' | 'resume' | 'cold';
 
@@ -30,6 +34,8 @@ export interface WorkerEvents {
   /** The machine is running; for snapshot boots the agent is already up. */
   started: { mode: BootMode; memorySize: number; user: string; alpine: string };
   fatal: string;
+  /** Files and folders that changed, from the guest or the desktop. */
+  fs: FsChanges;
 }
 
 export interface SavedStateInfo {
@@ -49,4 +55,16 @@ export interface WorkerApi {
   clearSavedState(): Promise<void>;
   pause(): Promise<void>;
   resume(): Promise<void>;
+
+  fsStat(path: string): FileEntry | null;
+  fsList(path: string, who: Credentials): FileEntry[];
+  fsRead(path: string, who: Credentials): Promise<Uint8Array>;
+  fsWrite(path: string, data: Uint8Array, who: Credentials): Promise<FileEntry>;
+  fsMkdir(path: string, who: Credentials): FileEntry;
+  fsRename(from: string, to: string, who: Credentials): Promise<FileEntry>;
+  fsCopy(from: string, to: string, who: Credentials): Promise<FileEntry>;
+  fsRemove(path: string, who: Credentials): Promise<void>;
+  fsChmod(path: string, mode: number, who: Credentials): FileEntry;
+  fsSearch(query: string, roots: string[], limit: number): FileEntry[];
+  fsUsage(): number;
 }
