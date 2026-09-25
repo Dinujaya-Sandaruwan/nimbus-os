@@ -62,7 +62,11 @@ export function explainApkError(message: string): string {
     } catch {
       // Not a URL (a local path); show it as is.
     }
-    return `Couldn’t reach ${host} (${(repository[2] ?? '').replace(/\.$/, '') || 'unknown error'}).`;
+    const reason = (repository[2] ?? '').replace(/\.$/, '');
+    if (!reason || /temporary error|network|timed out|DNS/i.test(reason)) {
+      return `Couldn’t reach ${host}. Check the network connection and try again.`;
+    }
+    return `Couldn’t reach ${host} (${reason}).`;
   }
   if (/temporary error|network|DNS|unable to connect|could not connect/i.test(message)) {
     return 'The package server could not be reached. Check the network connection and try again.';

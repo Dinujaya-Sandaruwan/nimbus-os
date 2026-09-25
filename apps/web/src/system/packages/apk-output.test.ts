@@ -62,5 +62,10 @@ describe('explainApkError', () => {
         'WARNING: updating and opening https://dl-cdn.alpinelinux.org/alpine/v3.22/main: Permission denied',
       ),
     ).toBe('Couldn’t reach dl-cdn.alpinelinux.org (Permission denied).');
+    expect(
+      explainApkError(
+        'WARNING: updating and opening https://dl-cdn.alpinelinux.org/alpine/v3.22/main: temporary error (try again later)',
+      ),
+    ).toBe('Couldn’t reach dl-cdn.alpinelinux.org. Check the network connection and try again.');
   });
 });
