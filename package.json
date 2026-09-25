@@ -17,7 +17,8 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "image:build": "bash tools/image/build.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

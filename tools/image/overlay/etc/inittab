@@ -1,0 +1,12 @@
+# /etc/inittab for Nimbus OS
+#
+# BusyBox init starts the minimal boot script instead of OpenRC, keeps the
+# desktop bridge (nimbus-agent) alive on the second serial port and offers
+# a login prompt on the first one for debugging.
+
+::sysinit:/etc/nimbus/boot
+::respawn:/usr/sbin/nimbus-agent /dev/ttyS1
+ttyS0::respawn:/sbin/getty -L 115200 ttyS0 vt100
+
+::ctrlaltdel:/sbin/reboot
+::shutdown:/etc/nimbus/shutdown

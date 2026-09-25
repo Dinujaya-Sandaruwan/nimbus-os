@@ -1,0 +1,6 @@
+#!/bin/sh
+# Flush data to the 9p filesystem before the machine powers off.
+echo "nimbus-boot: shutting down" >/dev/console
+kill -TERM -1 2>/dev/null
+sleep 1
+sync

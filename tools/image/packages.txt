@@ -1,0 +1,10 @@
+# Alpine packages preinstalled in the Nimbus image (one per line).
+# They are only installed when the Alpine mirrors are reachable at build
+# time; the image still builds from the bare minirootfs otherwise.
+ca-certificates
+curl
+nano
+htop
+less
+file
+tzdata

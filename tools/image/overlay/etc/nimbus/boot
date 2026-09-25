@@ -1,0 +1,37 @@
+#!/bin/sh
+# Early userspace initialisation for Nimbus OS.
+#
+# OpenRC is thorough but slow inside an emulator, so boot only does what the
+# desktop needs. Progress lines are written to the console because the boot
+# screen in the browser follows them.
+
+say() { echo "nimbus-boot: $*" >/dev/console; }
+
+say "mounting filesystems"
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mkdir -p /dev/pts /dev/shm
+mount -t devpts devpts /dev/pts -o gid=5,mode=620,ptmxmode=666
+mount -t tmpfs shm /dev/shm -o mode=1777,nosuid,nodev
+mount -t tmpfs run /run -o mode=755,nosuid,nodev
+mount -t tmpfs tmp /tmp -o mode=1777,nosuid,nodev
+ln -sf /proc/self/fd /dev/fd
+ln -sf /proc/self/fd/0 /dev/stdin
+ln -sf /proc/self/fd/1 /dev/stdout
+ln -sf /proc/self/fd/2 /dev/stderr
+
+say "configuring system"
+hostname -F /etc/hostname
+ifconfig lo 127.0.0.1 netmask 255.0.0.0 up
+[ -f /etc/sysctl.conf ] && sysctl -q -p /etc/sysctl.conf
+for script in /etc/nimbus/boot.d/*; do
+  [ -x "$script" ] && "$script"
+done
+
+say "starting network"
+# DHCP keeps retrying in the background so a missing relay never delays boot.
+if ifconfig eth0 up 2>/dev/null; then
+  udhcpc -f -S -i eth0 -A 5 -s /usr/share/udhcpc/default.script >/dev/null 2>&1 &
+fi
+
+say "system ready"
