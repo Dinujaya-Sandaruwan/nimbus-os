@@ -16,6 +16,7 @@ describe('loadConfig', () => {
       maxStreamsPerClient: 128,
       maxClients: 64,
       web: true,
+      appDir: null,
     });
   });
 

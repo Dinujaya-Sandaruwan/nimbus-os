@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 export interface RelayConfig {
   /** Interface to bind the HTTP/WebSocket server to. */
   host: string;
@@ -21,6 +23,11 @@ export interface RelayConfig {
   maxClients: number;
   /** Serve the web proxy used by the browser app at /web. */
   web: boolean;
+  /**
+   * The built desktop (apps/web/dist) to serve as well, so one process runs
+   * everything; the relay's endpoints then move under /relay/.
+   */
+  appDir: string | null;
 }
 
 function parsePort(value: string | undefined, fallback: number): number {
@@ -99,5 +106,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): RelayConfig {
     maxStreamsPerClient: parseCount('stream limit', env.RELAY_MAX_STREAMS, 128),
     maxClients: parseCount('client limit', env.RELAY_MAX_CLIENTS, 64),
     web: env.RELAY_WEB === undefined || env.RELAY_WEB === '' || parseBoolean(env.RELAY_WEB),
+    appDir: env.RELAY_APP_DIR?.trim() ? resolve(env.RELAY_APP_DIR.trim()) : null,
   };
 }
