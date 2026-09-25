@@ -197,7 +197,7 @@ export class FsBridge {
     return entries;
   }
 
-  async read(path: string, who: Credentials): Promise<Uint8Array> {
+  async read(path: string, who: Credentials): Promise<Uint8Array<ArrayBuffer>> {
     const id = this.resolve(path);
     const inode = this.fs.GetInode(id);
     if ((inode.mode & S_IFMT) === S_IFDIR) throw new FsError('EISDIR', `${path} is a folder`);
