@@ -5,6 +5,7 @@ node_modules/
 # Build output
 dist/
 build/
+/release/
 *.tsbuildinfo
 
 # Generated Linux images, snapshots and downloaded emulator assets
