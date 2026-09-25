@@ -4,7 +4,8 @@ import { typeOfEntry } from '@/system/fs/types';
 
 import { DocumentIcon } from './DocumentIcon';
 import styles from './FileIcon.module.css';
-import { FolderIcon, type SpecialFolder } from './FolderIcon';
+import { FolderIcon } from './FolderIcon';
+import { specialFolderFor } from './special';
 
 interface FileIconProps {
   entry: Pick<FileEntry, 'name' | 'path' | 'type' | 'mode' | 'targetType'>;
@@ -12,26 +13,6 @@ interface FileIconProps {
   /** Image thumbnail to show instead of a generic icon. */
   thumbnail?: string | null;
   home?: string;
-}
-
-const SPECIAL_NAMES: Record<string, SpecialFolder> = {
-  Desktop: 'desktop',
-  Documents: 'documents',
-  Downloads: 'downloads',
-  Music: 'music',
-  Pictures: 'pictures',
-  Videos: 'videos',
-};
-
-/** The special folder symbol for a path, if it has one. */
-export function specialFolderFor(path: string, home?: string): SpecialFolder | undefined {
-  if (path === '/') return 'root';
-  if (home && path === home) return 'home';
-  if (home && path === `${home}/.local/share/Trash/files`) return 'trash';
-  if (home && path.startsWith(`${home}/`) && !path.slice(home.length + 1).includes('/')) {
-    return SPECIAL_NAMES[path.slice(home.length + 1)];
-  }
-  return undefined;
 }
 
 /** Icon for any file system entry, with image thumbnails when available. */
