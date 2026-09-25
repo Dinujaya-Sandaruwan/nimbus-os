@@ -10,6 +10,7 @@ import { launchApp } from '@/system/launch';
 
 import { ControlCenter } from '../control-center/ControlCenter';
 import { Dock } from '../dock/Dock';
+import { warmUpCapture } from '../genie/capture';
 import { openContextMenu } from '../menu/context-menu';
 import { Launcher } from '../launcher/Launcher';
 import { ContextMenuLayer } from '../menu/ContextMenuLayer';
@@ -46,6 +47,10 @@ function desktopMenu(): MenuEntry[] {
 export function Desktop() {
   useWelcome();
   useGlobalShortcuts();
+  useEffect(() => {
+    const idle = window.requestIdleCallback(() => warmUpCapture(document.body), { timeout: 4000 });
+    return () => window.cancelIdleCallback(idle);
+  }, []);
   return (
     <div className={styles.desktop}>
       <Wallpaper />

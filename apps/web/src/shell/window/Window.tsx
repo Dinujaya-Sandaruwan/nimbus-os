@@ -6,14 +6,18 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 
 import { getApp, getAppComponent } from '@/apps/registry';
 import { getWorkArea, useLayoutStore } from '@/stores/layout';
+import { useSettingsStore } from '@/stores/settings';
 import { useWindowsStore, type WindowEntry } from '@/stores/windows';
 
-import { dockTargetFor } from '../dock/targets';
+import { dockRectFor, dockTargetFor } from '../dock/targets';
+import { captureElement } from '../genie/capture';
+import { genieSupported, playGenie } from '../genie/genie';
 
 import {
   detectSnapZone,
@@ -218,13 +222,80 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
     handleEl.addEventListener('pointercancel', onUp);
   };
 
+  /* ------------------------------------------------------------ minimise */
+
+  const frameRef = useRef<HTMLDivElement>(null);
+  const snapshot = useRef<HTMLCanvasElement | null>(null);
+  /** A capture taken ahead of time while the pointer is over the controls. */
+  const precapture = useRef<{ image: HTMLCanvasElement; at: number } | null>(null);
+  // What is shown, which lags behind the store while a genie effect plays.
+  const [hidden, setHidden] = useState(entry.minimized);
+  const [hideStyle, setHideStyle] = useState<'genie' | 'scale'>('scale');
+
+  useEffect(() => {
+    let cancelled = false;
+    const { reduceMotion, dockPosition } = useSettingsStore.getState();
+    const useGenie = !reduceMotion && genieSupported();
+    const element = frameRef.current;
+
+    const minimise = async () => {
+      const fresh = precapture.current;
+      precapture.current = null;
+      const image =
+        fresh && performance.now() - fresh.at < 2000
+          ? fresh.image
+          : useGenie && element
+            ? await captureElement(element)
+            : null;
+      if (cancelled) return;
+      if (!image || !element) {
+        setHideStyle('scale');
+        setHidden(true);
+        return;
+      }
+      snapshot.current = image;
+      const from = element.getBoundingClientRect();
+      setHideStyle('genie');
+      setHidden(true);
+      await playGenie({
+        image,
+        from: { x: from.left, y: from.top, width: from.width, height: from.height },
+        to: dockRectFor(entry.appId),
+        edge: dockPosition,
+      });
+    };
+
+    const restore = async () => {
+      const image = snapshot.current;
+      if (useGenie && image && hideStyle === 'genie') {
+        await playGenie({
+          image,
+          from: target,
+          to: dockRectFor(entry.appId),
+          edge: dockPosition,
+          reverse: true,
+          duration: 480,
+        });
+      }
+      if (!cancelled) setHidden(false);
+    };
+
+    if (entry.minimized && !hidden) void minimise();
+    else if (!entry.minimized && hidden) void restore();
+    return () => {
+      cancelled = true;
+    };
+    // Only the minimised flag drives this; bounds are read when it changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entry.minimized]);
+
   /* ---------------------------------------------------------- rendering */
 
   const App = getAppComponent(entry.appId);
   const app = getApp(entry.appId);
 
-  // Minimising shrinks the window into its dock icon.
-  const dock = entry.minimized ? dockTargetFor(entry.appId) : null;
+  // Without the genie effect, minimising shrinks the window into its icon.
+  const dock = hidden ? dockTargetFor(entry.appId) : null;
   const origin = dock
     ? {
         originX: (dock.x - target.x) / target.width,
@@ -236,15 +307,20 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
 
   return (
     <motion.div
+      ref={frameRef}
       className={styles.frame}
       data-window-id={id}
       data-app={entry.appId}
       style={{ x, y, width, height, zIndex, ...origin }}
       initial={{ opacity: 0, scale: 0.9 }}
       animate={
-        entry.minimized
-          ? { opacity: 0, scale: 0.06, transitionEnd: { visibility: 'hidden' } }
-          : { opacity: 1, scale: 1, visibility: 'visible' }
+        hidden
+          ? hideStyle === 'genie'
+            ? { opacity: 0, scale: 1, visibility: 'hidden', transition: { duration: 0 } }
+            : { opacity: 0, scale: 0.06, transitionEnd: { visibility: 'hidden' } }
+          : hideStyle === 'genie'
+            ? { opacity: 1, scale: 1, visibility: 'visible', transition: { duration: 0.06 } }
+            : { opacity: 1, scale: 1, visibility: 'visible' }
       }
       exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.16, ease: 'easeIn' } }}
       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
@@ -264,6 +340,13 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
           onZoom={() => store.getState().toggleFullscreen(id)}
           onTitlebarPointerDown={onTitlebarPointerDown}
           onTitlebarDoubleClick={handle.toggleMaximize}
+          onControlsHover={() => {
+            const element = frameRef.current;
+            if (!element || useSettingsStore.getState().reduceMotion || !genieSupported()) return;
+            void captureElement(element).then((image) => {
+              if (image) precapture.current = { image, at: performance.now() };
+            });
+          }}
         >
           {App && (
             <Suspense fallback={<div className={styles.loading} />}>
