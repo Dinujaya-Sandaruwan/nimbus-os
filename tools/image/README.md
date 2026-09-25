@@ -5,9 +5,13 @@ Everything needed to produce the Linux system that runs inside the browser.
 ```sh
 sudo pnpm image:build            # full build (≈ 5 minutes on 4 cores)
 sudo pnpm image:build --skip-kernel   # reuse out/bzImage
+pnpm image:build:docker          # the same, in a Linux container (macOS, Windows)
 ```
 
 The build needs root because the root filesystem is assembled in a chroot.
+On macOS and Windows, `pnpm image:build:docker` (`docker/build.sh`) runs it
+in a privileged linux/amd64 container and takes the same options. The kernel
+sources and staging root filesystem live in the `nimbus-image-cache` volume.
 Output lands in `tools/image/out/` and is copied to
 `apps/web/public/images/`.
 
