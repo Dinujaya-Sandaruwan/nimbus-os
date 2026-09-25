@@ -17,6 +17,10 @@ grid), Overview (window overview), Search (system search), App Center
   test App Center with the signed test repository (see
   tools/image/README.md); the guest must reach it by the host's network
   address, not 127.0.0.1.
+- Web pages load through the relay's `/web` proxy. Pages only reachable on
+  the host's network need `RELAY_ALLOW_PRIVATE=1` in development.
+- Music can render sample songs when ~/Music is empty (File → Create
+  Sample Songs), which is handy for testing playback.
 
 ## Stage 1 — Project setup and tooling (v0.1.0)
 
@@ -60,16 +64,25 @@ grid), Overview (window overview), Search (system search), App Center
 
 ## Stage 6 — Applications (v0.6.0)
 
-- [ ] Text / code editor (Monaco)
-- [ ] Calculator, Preview, Notes, Music, Calendar
-- [ ] Web browser, Activity Monitor
-- [ ] System Settings
+- [x] Editor (Monaco) with Open and Save panels and unsaved-change guards
+- [x] Calculator, Viewer (images and PDF), Notes (Markdown)
+- [x] Music (library from ~/Music, tags, artwork, sample songs, Now Playing)
+- [x] Calendar (iCalendar files in ~/Calendar, day/week/month, repeats)
+- [x] Web browser with the relay's sandboxed web proxy, history, bookmarks
+- [x] System Monitor with live processes, CPU, memory and disk
+- [x] System Settings (general, appearance, wallpaper, dock, sound,
+      notifications, network, users, keyboard shortcuts)
+- [x] Deployment guide with a tested Content Security Policy
 
 ## Stage 7 — Polish (v0.7.0 → v1.0.0)
 
 - [ ] Visual and animation polish
-- [ ] Confirmation dialogs for destructive actions (Empty Trash, Delete
+- [x] Confirmation dialogs for destructive actions (Empty Trash, Delete
       Immediately)
+- [ ] Split the main bundle below 500 kB and fix the Vitest config
+      import warning
+- [ ] Event reminders from Calendar as notifications
+- [ ] First-run onboarding
 - [ ] Responsive layouts and touch (including dragging desktop icons and
       files by touch)
 - [ ] Full end-to-end pass

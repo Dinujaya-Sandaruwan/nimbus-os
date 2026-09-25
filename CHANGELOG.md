@@ -4,6 +4,58 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-09-25
+
+### Added
+
+- Editor: a code and text editor (Monaco) with syntax highlighting chosen
+  from the file name, light and dark themes, Open and Save panels, and a
+  warning before closing with unsaved changes or when the file changes on
+  disk.
+- System Monitor: processes with CPU and memory use (sortable, searchable,
+  and quittable), CPU and memory graphs, and disk usage.
+- Viewer: pictures with zoom, pan and rotation, and PDFs rendered page by
+  page with thumbnails.
+- Notes: Markdown notes saved in ~/Notes, with a formatted preview,
+  clickable checklists and search.
+- Calculator with basic and scientific modes, keyboard input and live
+  results.
+- Calendar: events stored as iCalendar files in ~/Calendar, with day, week
+  and month views, all-day and repeating events, and several calendars.
+- Music: plays the songs in ~/Music, reading titles, artists, albums,
+  artwork and lengths from MP3, WAV, FLAC and Ogg files; shuffle, repeat,
+  media keys, Now Playing in Control Center, and sample songs rendered in
+  the browser for an empty library.
+- Web: a tabbed browser with history, bookmarks, address suggestions, a
+  start page, local HTML files and error pages. Pages load through the
+  relay's new web proxy, so sites that refuse to be framed still show.
+- Relay: `/web` fetches pages for the Web app through the same connection
+  rules as the guest and serves them sandboxed; `RELAY_WEB=0` turns it off.
+  With an origin allow-list it requires short-lived tokens.
+- System Settings: general (system details, saved session and reset),
+  appearance and accent colour, wallpaper (including your own pictures),
+  dock and menu bar (size, magnification, position, auto-hide and the
+  clock), sound and alert sounds, notifications, network, users (full
+  name and password) and keyboard shortcuts.
+- Alerts and sheets for questions, confirmations before deleting files
+  for good or emptying the Trash, and apps can ask before their windows
+  close.
+- Synthesised alert sounds and interface sounds that follow the volume.
+- A deployment guide with Caddy and nginx configurations, a systemd unit,
+  caching rules and a tested Content Security Policy.
+
+### Changed
+
+- Links in notes and on App Center pages open in the Web app.
+- Opening a file in a single-window app that is already open hands it the
+  file.
+
+### Fixed
+
+- Files written by Linux programs kept their old modification time.
+- Destructive alerts started with the destructive button focused.
+- Focus was lost after closing an alert or file panel.
+
 ## [0.5.0] - 2026-09-25
 
 ### Added
