@@ -86,7 +86,14 @@ export function GeneralPane() {
             {saving ? 'Saving…' : 'Save Now'}
           </Button>
         </Row>
-        <Row label="Reset Nimbus" description="Start again from a fresh system.">
+        <Row
+          label="Reset Nimbus"
+          description={
+            info?.outdated
+              ? 'Start again from a fresh system. A newer system is available, and resetting installs it.'
+              : 'Start again from a fresh system.'
+          }
+        >
           <Button kind="danger" onClick={() => void reset()}>
             Reset…
           </Button>
