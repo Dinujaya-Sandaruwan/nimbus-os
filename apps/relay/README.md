@@ -31,19 +31,19 @@ your reverse proxy (see the
 
 All settings are environment variables.
 
-| Variable                | Default            | Meaning                                                                  |
-| ----------------------- | ------------------ | ------------------------------------------------------------------------ |
-| `RELAY_HOST`            | `0.0.0.0`          | Interface to listen on                                                   |
-| `RELAY_PORT` / `PORT`   | `8787`             | Port to listen on                                                        |
-| `RELAY_ALLOWED_ORIGINS` | _(any)_            | Comma-separated browser origins allowed to connect                       |
-| `RELAY_DNS_UPSTREAM`    | `udp://1.1.1.1:53` | Upstream resolver: `udp://host:port` or a DNS-over-HTTPS URL             |
-| `RELAY_HOSTS`           | _(none)_           | Local names, e.g. `mirror.lan=192.168.1.10,repo.test=10.0.0.2\|10.0.0.3` |
-| `RELAY_ALLOW_PRIVATE`   | `false`            | Allow private, loopback and link-local destinations                      |
-| `RELAY_BLOCKED_PORTS`   | `25`               | Destination ports that are always refused                                |
-| `RELAY_UPSTREAM_PROXY`  | _(none)_           | HTTP proxy (with `CONNECT`) to reach the internet through                |
-| `RELAY_MAX_CLIENTS`     | `64`               | Simultaneous WebSocket clients                                           |
-| `RELAY_MAX_STREAMS`     | `128`              | Open streams per client                                                  |
-| `RELAY_WEB`             | `1`                | Serve the web proxy at `/web` (`0` turns it off)                         |
+| Variable                | Default   | Meaning                                                                  |
+| ----------------------- | --------- | ------------------------------------------------------------------------ |
+| `RELAY_HOST`            | `0.0.0.0` | Interface to listen on                                                   |
+| `RELAY_PORT` / `PORT`   | `8787`    | Port to listen on                                                        |
+| `RELAY_ALLOWED_ORIGINS` | _(any)_   | Comma-separated browser origins allowed to connect                       |
+| `RELAY_DNS_UPSTREAM`    | `system`  | The host's DNS servers (then 1.1.1.1), `udp://host:port` or a DoH URL    |
+| `RELAY_HOSTS`           | _(none)_  | Local names, e.g. `mirror.lan=192.168.1.10,repo.test=10.0.0.2\|10.0.0.3` |
+| `RELAY_ALLOW_PRIVATE`   | `false`   | Allow private, loopback and link-local destinations                      |
+| `RELAY_BLOCKED_PORTS`   | `25`      | Destination ports that are always refused                                |
+| `RELAY_UPSTREAM_PROXY`  | _(none)_  | HTTP proxy (with `CONNECT`) to reach the internet through                |
+| `RELAY_MAX_CLIENTS`     | `64`      | Simultaneous WebSocket clients                                           |
+| `RELAY_MAX_STREAMS`     | `128`     | Open streams per client                                                  |
+| `RELAY_WEB`             | `1`       | Serve the web proxy at `/web` (`0` turns it off)                         |
 
 ## Security
 

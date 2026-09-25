@@ -5,7 +5,7 @@ export interface RelayConfig {
   port: number;
   /** Browser origins allowed to connect. An empty list allows any origin. */
   allowedOrigins: string[];
-  /** Upstream DNS: `udp://host:port` or a DNS-over-HTTPS URL. */
+  /** Upstream DNS: `system` (the host's servers), `udp://host:port` or a DNS-over-HTTPS URL. */
   dnsUpstream: string;
   /** Names answered locally, e.g. `mirror.lan=192.168.1.10`. */
   hosts: Record<string, string[]>;
@@ -68,10 +68,11 @@ function parseHosts(value: string | undefined): Record<string, string[]> {
 
 function parseDnsUpstream(value: string | undefined): string {
   const upstream = value?.trim() ?? '';
-  if (upstream === '') return 'udp://1.1.1.1:53';
+  // The host's own DNS settings work on any network, VPNs included.
+  if (upstream === '' || upstream === 'system') return 'system';
   const url = new URL(upstream);
   if (url.protocol !== 'udp:' && url.protocol !== 'https:') {
-    throw new Error(`DNS upstream must be udp:// or https://: ${upstream}`);
+    throw new Error(`DNS upstream must be system, udp:// or https://: ${upstream}`);
   }
   return upstream;
 }

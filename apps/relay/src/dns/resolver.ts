@@ -5,6 +5,7 @@
  * up, which an upstream HTTP proxy needs.
  */
 import { createSocket } from 'node:dgram';
+import { getServers } from 'node:dns';
 
 import {
   buildReply,
@@ -16,13 +17,43 @@ import {
 } from './message.js';
 
 export interface ResolverOptions {
-  /** `udp://host:port` or an `https://` DNS-over-HTTPS URL. */
+  /**
+   * `system` (the host's own DNS servers, then 1.1.1.1), `udp://host:port`
+   * or an `https://` DNS-over-HTTPS URL.
+   */
   upstream: string;
   /** Names answered locally, e.g. a package mirror on the local network. */
   hosts: Record<string, string[]>;
   timeoutMs?: number;
   /** Injected for tests. */
   fetch?: typeof fetch;
+  /** The host's DNS servers, as `dns.getServers()` lists them; injected for tests. */
+  systemServers?: () => string[];
+}
+
+interface Server {
+  host: string;
+  port: number;
+}
+
+/** Asked after the host's servers, or instead of them when there are none. */
+const FALLBACK_SERVER: Server = { host: '1.1.1.1', port: 53 };
+/** Each system server gets this long before the next one is tried. */
+const SYSTEM_TRY_MS = 2500;
+
+/**
+ * Parses an entry of `dns.getServers()`: `8.8.8.8`, `8.8.8.8:5353`,
+ * `2001:db8::1`, `[2001:db8::1]:5353` or a scoped `fe80::1%en0`.
+ */
+export function parseServer(entry: string): Server {
+  const bracketed = /^\[([^\]]+)\](?::(\d+))?$/.exec(entry);
+  if (bracketed) return { host: bracketed[1] ?? '', port: Number(bracketed[2] ?? 53) };
+  const colons = entry.split(':').length - 1;
+  if (colons === 1) {
+    const [host = '', port = '53'] = entry.split(':');
+    return { host, port: Number(port) };
+  }
+  return { host: entry, port: 53 };
 }
 
 const MAX_REMEMBERED = 10_000;
@@ -88,9 +119,32 @@ export class Resolver {
   }
 
   private forward(query: Uint8Array): Promise<Uint8Array> {
+    if (this.options.upstream === 'system') return this.forwardSystem(query);
     const upstream = new URL(this.options.upstream);
-    if (upstream.protocol === 'udp:') return this.forwardUdp(query, upstream);
+    if (upstream.protocol === 'udp:') {
+      const host = upstream.hostname.replace(/^\[|\]$/g, '');
+      return this.forwardUdp(query, { host, port: Number(upstream.port || 53) }, this.timeoutMs);
+    }
     return this.forwardHttps(query, upstream);
+  }
+
+  /** Asks the host's DNS servers in turn, like any program on the machine would. */
+  private async forwardSystem(query: Uint8Array): Promise<Uint8Array> {
+    const listed = (this.options.systemServers ?? getServers)().slice(0, 2).map(parseServer);
+    const servers = [...listed, FALLBACK_SERVER].filter(
+      (server, index, all) =>
+        all.findIndex((s) => s.host === server.host && s.port === server.port) === index,
+    );
+    const perTry = Math.min(this.timeoutMs, SYSTEM_TRY_MS);
+    let failure: unknown = new Error('No DNS servers');
+    for (const server of servers) {
+      try {
+        return await this.forwardUdp(query, server, perTry);
+      } catch (error) {
+        failure = error;
+      }
+    }
+    throw failure;
   }
 
   private async forwardHttps(query: Uint8Array, url: URL): Promise<Uint8Array> {
@@ -104,15 +158,15 @@ export class Resolver {
     return new Uint8Array(await response.arrayBuffer());
   }
 
-  private forwardUdp(query: Uint8Array, url: URL): Promise<Uint8Array> {
-    const host = url.hostname.replace(/^\[|\]$/g, '');
+  private forwardUdp(query: Uint8Array, server: Server, timeoutMs: number): Promise<Uint8Array> {
+    const { host, port } = server;
     const socket = createSocket(host.includes(':') ? 'udp6' : 'udp4');
     const id = (query[0] ?? 0) * 256 + (query[1] ?? 0);
     return new Promise<Uint8Array>((resolve, reject) => {
       const timer = setTimeout(() => {
         socket.close();
         reject(new Error('Upstream DNS timed out'));
-      }, this.timeoutMs);
+      }, timeoutMs);
       socket.on('message', (reply) => {
         // Ignore stray datagrams that do not answer this query.
         if (reply.length < 2 || reply.readUInt16BE(0) !== id) return;
@@ -125,7 +179,7 @@ export class Resolver {
         socket.close();
         reject(error);
       });
-      socket.send(query, Number(url.port || 53), host);
+      socket.send(query, port, host);
     });
   }
 }
