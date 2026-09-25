@@ -5,6 +5,7 @@
 import { useOverview } from '@/shell/overview/overview-store';
 import { useWindowsStore } from '@/stores/windows';
 
+import { fs, fsEvents } from './fs';
 import { saveMachine } from './persistence';
 import { machine } from './vm/machine';
 
@@ -15,10 +16,19 @@ declare global {
       saveMachine: typeof saveMachine;
       windows: typeof useWindowsStore;
       overview: typeof useOverview;
+      fs: typeof fs;
+      fsEvents: typeof fsEvents;
     };
   }
 }
 
 export function exposeDebugHandle(): void {
-  window.__nimbus = { machine, saveMachine, windows: useWindowsStore, overview: useOverview };
+  window.__nimbus = {
+    machine,
+    saveMachine,
+    windows: useWindowsStore,
+    overview: useOverview,
+    fs,
+    fsEvents,
+  };
 }
