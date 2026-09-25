@@ -1,0 +1,8 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-system) + 10);
+  background: #000;
+  pointer-events: none;
+  transition: opacity 120ms linear;
+}

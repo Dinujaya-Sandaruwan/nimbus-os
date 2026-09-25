@@ -3,6 +3,7 @@ import { SquareTerminal, Image as ImageIcon } from 'lucide-react';
 import { getApp } from '@/apps/registry';
 import { launchApp } from '@/system/launch';
 
+import { ControlCenter } from '../control-center/ControlCenter';
 import { Dock } from '../dock/Dock';
 import { openContextMenu } from '../menu/context-menu';
 import { ContextMenuLayer } from '../menu/ContextMenuLayer';
@@ -42,6 +43,7 @@ export function Desktop() {
       <WindowManager />
       <Dock />
       <MenuBar />
+      <ControlCenter />
       <ContextMenuLayer />
     </div>
   );
