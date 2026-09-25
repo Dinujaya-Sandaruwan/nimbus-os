@@ -1,0 +1,169 @@
+/**
+ * The Linux virtual machine as seen by the desktop. A single instance owns
+ * the emulator worker and exposes boot progress, the console log and the
+ * agent client used by apps.
+ */
+import wasmUrl from 'v86/build/v86.wasm?url';
+
+import { Emitter } from '@/lib/emitter';
+import { createRpcClient, type RpcClient } from '@/lib/rpc';
+
+import { AgentClient, type AgentInfo } from './agent';
+import type { BootMode, BootProgress, WorkerApi, WorkerEvents } from './worker/types';
+
+export type MachineStatus = 'off' | 'booting' | 'running' | 'error';
+
+export interface MachineInfo {
+  mode: BootMode;
+  user: string;
+  alpine: string;
+  kernel: string;
+  memorySize: number;
+}
+
+interface MachineEvents {
+  status: MachineStatus;
+  /** Overall boot progress between 0 and 1 with a human readable message. */
+  progress: { value: number; message: string };
+  console: string[];
+  error: string;
+}
+
+const CONSOLE_LIMIT = 1000;
+
+/** Maps a stage-local fraction onto the overall progress bar. */
+export function overallProgress(progress: BootProgress): number {
+  const { mode, stage, fraction } = progress;
+  if (mode === 'cold') {
+    if (stage === 'download') return 0.25 * fraction;
+    return 0.25 + 0.7 * fraction;
+  }
+  if (stage === 'download') return 0.85 * fraction;
+  return 0.92;
+}
+
+export class Machine {
+  readonly events = new Emitter<MachineEvents>();
+  readonly agent: AgentClient;
+  private rpc: RpcClient<WorkerApi, WorkerEvents> | null = null;
+  private worker: Worker | null = null;
+  private consoleLines: string[] = [];
+  private _status: MachineStatus = 'off';
+  private _info: MachineInfo | null = null;
+
+  constructor() {
+    this.agent = new AgentClient((lines) => {
+      void this.rpc?.call('sendAgent', lines);
+    });
+  }
+
+  get status(): MachineStatus {
+    return this._status;
+  }
+
+  get info(): MachineInfo | null {
+    return this._info;
+  }
+
+  get console(): readonly string[] {
+    return this.consoleLines;
+  }
+
+  async boot(options: { savedState?: ArrayBuffer | null; relayUrl?: string | null } = {}) {
+    if (this._status === 'booting' || this._status === 'running') return;
+    this.setStatus('booting');
+
+    const worker = new Worker(new URL('./worker/vm.worker.ts', import.meta.url), {
+      type: 'module',
+      name: 'nimbus-vm',
+    });
+    this.worker = worker;
+    const rpc = createRpcClient<WorkerApi, WorkerEvents>(worker);
+    this.rpc = rpc;
+
+    rpc.on('progress', (progress) => {
+      this.events.emit('progress', { value: overallProgress(progress), message: progress.message });
+    });
+    rpc.on('console', (lines) => {
+      this.consoleLines.push(...lines);
+      if (this.consoleLines.length > CONSOLE_LIMIT) {
+        this.consoleLines.splice(0, this.consoleLines.length - CONSOLE_LIMIT);
+      }
+      this.events.emit('console', lines);
+    });
+    rpc.on('agent', (lines) => {
+      this.agent.handleLines(lines);
+    });
+    rpc.on('fatal', (message) => {
+      this.fail(message);
+    });
+    worker.addEventListener('error', (event) => {
+      this.fail(event.message || 'The virtual machine worker failed to start');
+    });
+
+    const started = new Promise<WorkerEvents['started']>((resolve) => rpc.on('started', resolve));
+
+    try {
+      const transfer = options.savedState ? [options.savedState] : [];
+      await rpc.callWithTransfer('boot', transfer, {
+        imagesUrl: new URL(`${import.meta.env.BASE_URL}images/`, window.location.href).href,
+        wasmUrl: new URL(wasmUrl, window.location.href).href,
+        savedState: options.savedState ?? null,
+        relayUrl: options.relayUrl ?? null,
+      });
+      const details = await started;
+      // A cold boot needs ~20s before the agent answers; snapshots are instant.
+      const attempts = details.mode === 'cold' ? 240 : 40;
+      this.events.emit('progress', { value: 0.96, message: 'Connecting to Linux' });
+      const agent: AgentInfo = await this.agent.connect({ attempts, interval: 500 });
+      this._info = {
+        mode: details.mode,
+        user: details.user,
+        alpine: details.alpine,
+        kernel: agent.kernel,
+        memorySize: details.memorySize,
+      };
+      this.events.emit('progress', { value: 1, message: 'Ready' });
+      this.setStatus('running');
+    } catch (error) {
+      this.fail(error instanceof Error ? error.message : String(error));
+      throw error;
+    }
+  }
+
+  /** Captures the complete machine state (memory, devices, changed files). */
+  async saveState(): Promise<ArrayBuffer> {
+    if (!this.rpc || this._status !== 'running') throw new Error('The machine is not running');
+    return this.rpc.call('saveState');
+  }
+
+  async pause(): Promise<void> {
+    await this.rpc?.call('pause');
+  }
+
+  async resume(): Promise<void> {
+    await this.rpc?.call('resume');
+  }
+
+  /** Stops the emulator and frees its memory. */
+  shutdown(): void {
+    this.rpc?.dispose();
+    this.worker?.terminate();
+    this.rpc = null;
+    this.worker = null;
+    this.setStatus('off');
+  }
+
+  private fail(message: string) {
+    if (this._status === 'error') return;
+    this.events.emit('error', message);
+    this.setStatus('error');
+  }
+
+  private setStatus(status: MachineStatus) {
+    this._status = status;
+    this.events.emit('status', status);
+  }
+}
+
+export const machine = new Machine();

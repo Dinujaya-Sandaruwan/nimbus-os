@@ -19,6 +19,7 @@
  *   signal <pid> <signal>                   signal an arbitrary process
  *   stats <req>                             system and process statistics
  *   ping <req>                              liveness check, answered by pong
+ *   reset                                   hang up every session (new desktop)
  *
  * Guest -> host
  *   ready <version>
@@ -622,6 +623,25 @@ static void cmd_signal(char **argv, int argc)
     kill(pid, atoi(argv[2]));
 }
 
+/* A new desktop instance attached (for example after a page reload restored
+ * a saved machine): sessions from the previous one have no owner anymore. */
+static void cmd_reset(void)
+{
+    for (int i = 0; i < MAX_SESSIONS; i++) {
+        session_t *s = &sessions[i];
+        if (!s->used)
+            continue;
+        if (!s->exited && kill(-s->pid, SIGHUP) != 0)
+            kill(s->pid, SIGHUP);
+        if (s->is_pty)
+            s->in_fd = -1;
+        close_fd(&s->in_fd);
+        close_fd(&s->out_fd);
+        close_fd(&s->err_fd);
+        s->used = 0;
+    }
+}
+
 static void cmd_time(char **argv, int argc)
 {
     if (argc < 2)
@@ -880,6 +900,8 @@ static void dispatch(char *line)
         send_simple("pong %s", argv[1]);
     else if (!strcmp(c, "hello"))
         cmd_hello();
+    else if (!strcmp(c, "reset"))
+        cmd_reset();
 }
 
 static void reap_children(void)
