@@ -73,3 +73,14 @@ textarea,
     transition-duration: 1ms !important;
   }
 }
+
+/* While a window is dragged or resized, embedded frames must not capture
+   the pointer, or the drag would stop when crossing them. */
+body[data-window-drag] iframe {
+  pointer-events: none;
+}
+
+body[data-window-drag] {
+  user-select: none;
+  -webkit-user-select: none;
+}
