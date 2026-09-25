@@ -20,6 +20,8 @@ export const ACCENTS = {
 
 export type Accent = keyof typeof ACCENTS;
 
+export type DockPosition = 'bottom' | 'left' | 'right';
+
 export interface SettingsState {
   appearance: Appearance;
   accent: Accent;
@@ -34,6 +36,15 @@ export interface SettingsState {
   reduceTransparency: boolean;
   use24HourClock: boolean;
   showSeconds: boolean;
+  /** Dock icon size in pixels. */
+  dockSize: number;
+  dockMagnification: boolean;
+  /** Icon size under the pointer when magnification is on. */
+  dockMagnifiedSize: number;
+  dockPosition: DockPosition;
+  dockAutohide: boolean;
+  /** App ids pinned to the dock, in order. */
+  dockApps: string[];
   update: (patch: Partial<Omit<SettingsState, 'update' | 'reset'>>) => void;
   reset: () => void;
 }
@@ -52,6 +63,12 @@ export const DEFAULT_SETTINGS: SettingsData = {
   reduceTransparency: false,
   use24HourClock: false,
   showSeconds: false,
+  dockSize: 52,
+  dockMagnification: true,
+  dockMagnifiedSize: 84,
+  dockPosition: 'bottom',
+  dockAutohide: false,
+  dockApps: ['files', 'launcher', 'terminal', 'editor', 'appcenter', 'web', 'settings'],
 };
 
 export const useSettingsStore = create<SettingsState>()(
