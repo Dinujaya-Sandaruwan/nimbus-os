@@ -13,6 +13,7 @@ import {
 } from '@/shell/window/geometry';
 
 import { dismissDialogsFor } from './dialogs';
+import { dismissFileDialogFor } from './file-dialogs';
 import { getWorkArea } from './layout';
 
 /**
@@ -157,6 +158,7 @@ export const useWindowsStore = create<WindowsState>()((set, get) => {
     close(id) {
       closeGuards.delete(id);
       dismissDialogsFor(id);
+      dismissFileDialogFor(id);
       set((state) => {
         const { [id]: _removed, ...windows } = state.windows;
         const order = state.order.filter((other) => other !== id);
