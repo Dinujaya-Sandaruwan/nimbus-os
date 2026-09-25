@@ -15,7 +15,11 @@ export default function TerminalApp({ args }: AppProps) {
       cwd={args?.path ?? home}
       focused={window.focused}
       onTitleChange={(title) => window.setTitle(title || 'Terminal')}
-      onExit={() => setTimeout(window.close, 400)}
+      // A clean `exit` closes the window; a crash leaves it open so the
+      // "[Process completed]" message stays readable.
+      onExit={(code) => {
+        if (code === 0) setTimeout(window.close, 400);
+      }}
     />
   );
 }

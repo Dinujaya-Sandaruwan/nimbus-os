@@ -76,28 +76,40 @@ export function TerminalView({
     }
 
     fit.fit();
-    const session: PtySession = machine.agent.openPty({
-      cols: terminal.cols,
-      rows: terminal.rows,
-      user,
-      cwd: cwd ?? '',
-    });
 
-    const disposables = [
-      terminal.onData((data) => session.write(data)),
-      terminal.onBinary((data) => {
-        session.write(Uint8Array.from(data, (char) => char.charCodeAt(0)));
-      }),
-      terminal.onResize(({ cols, rows }) => session.resize(cols, rows)),
-      terminal.onTitleChange((title) => callbacks.current.onTitleChange?.(title)),
-    ];
-    const offData = session.onData((data) => terminal.write(data));
-    const offExit = session.onExit((code) => {
-      terminal.write(
-        `\r\n\x1b[2m[Process completed${code ? ` with code ${code}` : ''}]\x1b[0m\r\n`,
+    // The shell starts one task later: React's development double-mount
+    // unmounts the first instance immediately, and this way it never
+    // spawns a shell only to hang it up again.
+    let session: PtySession | null = null;
+    const cleanups: (() => void)[] = [];
+    const startTimer = setTimeout(() => {
+      const pty = machine.agent.openPty({
+        cols: terminal.cols,
+        rows: terminal.rows,
+        user,
+        cwd: cwd ?? '',
+      });
+      session = pty;
+      const disposables = [
+        terminal.onData((data) => pty.write(data)),
+        terminal.onBinary((data) => {
+          pty.write(Uint8Array.from(data, (char) => char.charCodeAt(0)));
+        }),
+        terminal.onResize(({ cols, rows }) => pty.resize(cols, rows)),
+        terminal.onTitleChange((title) => callbacks.current.onTitleChange?.(title)),
+      ];
+      cleanups.push(
+        () => disposables.forEach((d) => d.dispose()),
+        pty.onData((data) => terminal.write(data)),
+        pty.onExit((code) => {
+          session = null;
+          terminal.write(
+            `\r\n\x1b[2m[Process completed${code ? ` with code ${code}` : ''}]\x1b[0m\r\n`,
+          );
+          callbacks.current.onExit?.(code);
+        }),
       );
-      callbacks.current.onExit?.(code);
-    });
+    }, 0);
 
     let frame = 0;
     const observer = new ResizeObserver(() => {
@@ -109,12 +121,11 @@ export function TerminalView({
     observer.observe(container);
 
     return () => {
+      clearTimeout(startTimer);
       observer.disconnect();
       cancelAnimationFrame(frame);
-      offData();
-      offExit();
-      disposables.forEach((d) => d.dispose());
-      session.kill();
+      cleanups.forEach((cleanup) => cleanup());
+      session?.kill();
       terminal.dispose();
       terminalRef.current = null;
     };
