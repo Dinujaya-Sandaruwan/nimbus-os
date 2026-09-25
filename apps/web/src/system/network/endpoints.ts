@@ -12,6 +12,9 @@ export interface RelayEndpoints {
   /** DNS-over-HTTPS endpoint. */
   dns: string;
   health: string;
+  /** Web proxy for the browser app, and where to get its token. */
+  web: string;
+  webToken: string;
 }
 
 export function relayEndpoints(
@@ -33,6 +36,8 @@ export function relayEndpoints(
     wisp: `${base.protocol === 'https:' ? 'wisps' : 'wisp'}://${base.host}${base.pathname}wisp/`,
     dns: new URL('dns-query', base).href,
     health: new URL('healthz', base).href,
+    web: new URL('web', base).href,
+    webToken: new URL('web/token', base).href,
   };
 }
 

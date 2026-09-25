@@ -9,6 +9,8 @@ describe('relayEndpoints', () => {
       wisp: 'wisp://localhost:5173/relay/wisp/',
       dns: 'http://localhost:5173/relay/dns-query',
       health: 'http://localhost:5173/relay/healthz',
+      web: 'http://localhost:5173/relay/web',
+      webToken: 'http://localhost:5173/relay/web/token',
     });
   });
 
