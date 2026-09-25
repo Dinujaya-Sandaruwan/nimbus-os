@@ -5,12 +5,12 @@ Each stage ends with a tagged release on `main`.
 
 ## Stage 1 — Project setup and tooling (v0.1.0)
 
-- [ ] Monorepo layout (web client, relay server, image tools)
-- [ ] Strict TypeScript, ESLint and Prettier
-- [ ] Vite + React web client skeleton
-- [ ] Relay server skeleton
-- [ ] Continuous integration
-- [ ] Contributor documentation
+- [x] Monorepo layout (web client, relay server, image tools)
+- [x] Strict TypeScript, ESLint and Prettier
+- [x] Vite + React web client skeleton
+- [x] Relay server skeleton
+- [x] Continuous integration
+- [x] Contributor documentation
 
 ## Stage 2 — Boot screen, Linux and Terminal (v0.2.0)
 
