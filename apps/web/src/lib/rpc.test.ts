@@ -28,6 +28,17 @@ describe('rpc', () => {
     await expect(rpc.call('fail')).rejects.toThrow('boom');
   });
 
+  it('keeps error codes', async () => {
+    const { server, client } = channel();
+    exposeRpc(server, {
+      fail: () => {
+        throw Object.assign(new Error('missing'), { code: 'ENOENT' });
+      },
+    });
+    const rpc = createRpcClient<{ fail: () => void }, object>(client);
+    await expect(rpc.call('fail')).rejects.toMatchObject({ message: 'missing', code: 'ENOENT' });
+  });
+
   it('delivers events to subscribers', async () => {
     const { server, client } = channel();
     const emit = exposeRpc<{ tick: number }>(server, {});

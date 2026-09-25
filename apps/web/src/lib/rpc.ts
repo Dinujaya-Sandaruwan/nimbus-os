@@ -21,7 +21,17 @@ interface CallMessage {
 
 type ResultMessage =
   | { rpc: 'result'; id: number; ok: true; value: unknown }
-  | { rpc: 'result'; id: number; ok: false; error: string };
+  | { rpc: 'result'; id: number; ok: false; error: string; code?: string };
+
+/** Errors from the other side keep their `code` (e.g. "ENOENT"). */
+export class RpcError extends Error {
+  constructor(
+    message: string,
+    readonly code?: string,
+  ) {
+    super(message);
+  }
+}
 
 interface EventMessage {
   rpc: 'event';
@@ -87,7 +97,11 @@ export function exposeRpc<Events extends RpcEvents>(
         },
         (error: unknown) => {
           const message = error instanceof Error ? error.message : String(error);
-          reply({ rpc: 'result', id: data.id, ok: false, error: message });
+          const code =
+            error instanceof Error && 'code' in error && typeof error.code === 'string'
+              ? error.code
+              : undefined;
+          reply({ rpc: 'result', id: data.id, ok: false, error: message, code });
         },
       );
   });
@@ -131,7 +145,7 @@ export function createRpcClient<Api extends RpcApi, Events extends RpcEvents>(
       if (!entry) return;
       pending.delete(data.id);
       if (data.ok) entry.resolve(data.value);
-      else entry.reject(new Error(data.error));
+      else entry.reject(new RpcError(data.error, data.code));
     } else if (data.rpc === 'event') {
       handlers.get(data.name)?.forEach((handler) => {
         handler(data.payload);
