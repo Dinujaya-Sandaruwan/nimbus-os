@@ -18,6 +18,7 @@ export type AgentEvent =
 
 export type AgentCommand =
   | { kind: 'hello' }
+  | { kind: 'reset' }
   | { kind: 'time'; unixMs: number }
   | { kind: 'pty'; id: string; cols: number; rows: number; user: string; cwd: string }
   | { kind: 'exec'; id: string; user: string; cwd: string; command: string }
@@ -52,6 +53,8 @@ export function encodeCommand(command: AgentCommand): string {
   switch (command.kind) {
     case 'hello':
       return 'hello';
+    case 'reset':
+      return 'reset';
     case 'time':
       return `time ${integer(Math.round(command.unixMs), 'unixMs')}`;
     case 'pty':
