@@ -25,9 +25,10 @@ export function DialogLayer() {
   useEffect(() => {
     if (!dialog) return;
     const panel = panelRef.current;
+    // Never start on a destructive button: Enter should not destroy.
     const preferred =
       panel?.querySelector<HTMLButtonElement>('[data-role="default"]') ??
-      panel?.querySelector<HTMLButtonElement>('[data-role="destructive"]') ??
+      panel?.querySelector<HTMLButtonElement>('[data-role="cancel"]') ??
       panel?.querySelector<HTMLButtonElement>('button');
     preferred?.focus();
   }, [dialog]);
