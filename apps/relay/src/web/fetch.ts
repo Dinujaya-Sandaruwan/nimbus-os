@@ -40,6 +40,21 @@ export class FetchError extends Error {
 
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 
+/** A sentence for the error page instead of a system error code. */
+function describeFailure(host: string, error: Error & { kind?: string; code?: string }): string {
+  if (error.kind === 'refused' || error.code === 'ECONNREFUSED')
+    return `${host} refused the connection.`;
+  if (/resolve/i.test(error.message) || error.code === 'ENOTFOUND') {
+    return `The server at ${host} could not be found. Check the address for typos.`;
+  }
+  if (error.code === 'ECONNRESET' || error.code === 'EPIPE')
+    return `The connection to ${host} was reset.`;
+  if (error.code === 'EHOSTUNREACH' || error.code === 'ENETUNREACH') {
+    return `${host} can’t be reached from the relay’s network.`;
+  }
+  return `The connection to ${host} failed.`;
+}
+
 function once(
   url: URL,
   init: UpstreamRequest,
@@ -93,10 +108,11 @@ function once(
     request.on('error', (error: Error & { kind?: string; code?: string }) => {
       if (error instanceof FetchError) reject(error);
       else if (/CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ERR_TLS/.test(error.code ?? '')) {
-        reject(new FetchError(`${url.host} does not have a valid certificate`, 'insecure'));
+        reject(new FetchError(`${url.host} does not have a valid certificate.`, 'insecure'));
       } else if (error.kind === 'blocked') reject(new FetchError(error.message, 'blocked'));
-      else if (error.kind === 'timeout') reject(new FetchError(error.message, 'timeout'));
-      else reject(new FetchError(error.message, 'unreachable'));
+      else if (error.kind === 'timeout') {
+        reject(new FetchError(`${url.host} took too long to respond.`, 'timeout'));
+      } else reject(new FetchError(describeFailure(url.host, error), 'unreachable'));
     });
     request.end(init.body);
   });

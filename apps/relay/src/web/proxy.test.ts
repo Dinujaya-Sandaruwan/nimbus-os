@@ -181,3 +181,20 @@ describe('web proxy', () => {
     expect((await fetch(proxied(relay, '/page'))).status).toBe(404);
   });
 });
+
+describe('web proxy errors', () => {
+  afterEach(async () => {
+    await Promise.all(relays.splice(0).map((r) => r.close()));
+  });
+
+  it('explains refused connections and unknown hosts in plain words', async () => {
+    const relay = await startRelay();
+    const refused = await fetch(`${relay}/web?url=${encodeURIComponent('http://127.0.0.1:1/')}`);
+    expect(refused.status).toBe(502);
+    expect(await refused.text()).toContain('127.0.0.1:1 refused the connection.');
+    const unknown = await fetch(
+      `${relay}/web?url=${encodeURIComponent('http://no-such-host.invalid/')}`,
+    );
+    expect(await unknown.text()).toContain('could not be found');
+  });
+});
