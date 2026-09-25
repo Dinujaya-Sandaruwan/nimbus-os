@@ -32,6 +32,8 @@ export interface SettingsState {
   volume: number;
   muted: boolean;
   soundEffects: boolean;
+  /** Suppresses notification banners and sounds. */
+  doNotDisturb: boolean;
   reduceMotion: boolean;
   reduceTransparency: boolean;
   use24HourClock: boolean;
@@ -59,6 +61,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   volume: 0.6,
   muted: false,
   soundEffects: true,
+  doNotDisturb: false,
   reduceMotion: false,
   reduceTransparency: false,
   use24HourClock: false,
