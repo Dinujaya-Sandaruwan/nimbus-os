@@ -3,6 +3,7 @@
  * user-facing error reporting.
  */
 import { confirm } from '@/stores/dialogs';
+import { playSound } from '@/system/sounds';
 import { notify } from '@/stores/notifications';
 import { fs } from '@/system/fs';
 import { basename, dirname, join, uniqueName } from '@/system/fs/paths';
@@ -111,6 +112,7 @@ export async function transfer(
 export async function trash(paths: string[]): Promise<void> {
   try {
     await moveToTrash(paths);
+    playSound('trash');
   } catch (error) {
     reportError('Couldn’t move to the Trash', error);
   }
@@ -193,6 +195,7 @@ export async function emptyTrash(windowId?: string): Promise<void> {
   if (!ok) return;
   try {
     await emptyTrashNow();
+    playSound('trash');
   } catch (error) {
     reportError('Couldn’t empty the Trash', error);
   }

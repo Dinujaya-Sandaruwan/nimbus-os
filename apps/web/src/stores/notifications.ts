@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import { playAlert } from '@/system/sounds';
+
 import { useSettingsStore } from './settings';
 
 export interface AppNotification {
@@ -37,6 +39,7 @@ export const useNotificationsStore = create<NotificationsState>()((set) => ({
       items: [item, ...state.items].slice(0, LIMIT),
       banners: quiet ? state.banners : [...state.banners, id],
     }));
+    if (!quiet) playAlert();
     return id;
   },
   dismissBanner: (id) => set((state) => ({ banners: state.banners.filter((b) => b !== id) })),
