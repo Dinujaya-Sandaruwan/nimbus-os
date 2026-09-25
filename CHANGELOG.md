@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-09-25
+
+### Added
+
+- File system bridge: apps read and write the Linux file system directly
+  through the emulator's 9p root, with Unix permission checks for the
+  signed-in user and live change notifications.
+- Files app with a sidebar, grid and list views, sortable columns,
+  history, search, image thumbnails, Quick Look previews, Get Info, inline
+  rename, marquee selection, a shared clipboard, drag and drop between
+  folders, windows and the desktop, uploads from and downloads to the host
+  computer, and a freedesktop-compatible Trash with Put Back.
+- Apps can draw their own title bar and replace default menu bar menus.
+- Desktop icons for `~/Desktop` on a remembered grid, with the same
+  selection, rename, preview and drag and drop as Files.
+- The dock's Trash opens the Trash, shows when it is full and accepts
+  dropped items.
+- Search finds files and folders in the home folder.
+
+### Fixed
+
+- Menu labels stay aligned when only some items have icons.
+
 ## [0.3.0] - 2026-09-25
 
 ### Added
@@ -69,6 +92,7 @@ All notable changes to this project are documented here. The format follows
 - GitHub Actions workflow running format, lint, typecheck, test and build.
 - Contributing guide describing branches, commits and releases.
 
+[0.4.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.4.0
 [0.3.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.3.0
 [0.2.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.2.0
 [0.1.0]: https://github.com/GalacticGazelle/browser-os/releases/tag/v0.1.0
