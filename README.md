@@ -36,9 +36,10 @@ packages with `apk`.
 
 ## Getting started
 
-Requirements: Node.js ≥ 22.15, pnpm 10, and for building the Linux image a
-Linux host with root access, `gcc` with 32-bit support (`gcc-multilib`),
-`make`, `flex`, `bison`, `bc`, `libelf-dev`, `curl` and `git`.
+Requirements: Node.js ≥ 22.15 and pnpm 10. Building the Linux image also
+needs an **x86-64 Linux** machine with root access, `gcc` with 32-bit
+support (`gcc-multilib`), `make`, `flex`, `bison`, `bc`, `libelf-dev`,
+`curl` and `git`.
 
 ```sh
 pnpm install
@@ -49,6 +50,14 @@ pnpm dev                # http://localhost:5173
 The image build takes about five minutes the first time (mostly the
 kernel). `sudo pnpm image:build --skip-kernel` reuses the kernel. See
 [tools/image/README.md](./tools/image/README.md) for details.
+
+The image is a build output, so it is not in the repository or in source
+archives; without it the desktop stops at “Nimbus couldn’t start” with a
+message that the image is missing. The build runs 32-bit x86 programs in a
+chroot, so on macOS or Windows build it in an x86-64 Linux virtual machine
+or WSL 2, or copy a prebuilt image (the contents of
+`apps/web/public/images/` from another checkout) into
+`apps/web/public/images/`. Then run `pnpm dev` as usual.
 
 `pnpm dev` also starts the network relay on port 8787, which the dev
 server proxies under `/relay/`; the virtual machine gets internet access

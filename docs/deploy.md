@@ -94,10 +94,14 @@ os.example.com {
 	handle {
 		header /assets/* Cache-Control "public, max-age=31536000, immutable"
 		header /images/rootfs/* Cache-Control "public, max-age=31536000, immutable"
-		header /images/* Cache-Control "no-cache"
-		header /index.html Cache-Control "no-cache"
+		@image {
+			path /images/*
+			not path /images/rootfs/*
+		}
+		header @image Cache-Control "no-cache"
+		@page path / /index.html
+		header @page Cache-Control "no-cache"
 		header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
-		try_files {path} /index.html
 		file_server
 	}
 }
@@ -105,6 +109,11 @@ os.example.com {
 
 Caddy passes WebSocket upgrades through `reverse_proxy` on its own, and
 `handle_path` removes the `/relay` prefix before forwarding.
+
+Do not add a single-page-app fallback that answers unknown paths with
+`index.html`. The desktop has no client-side routes, and a missing image
+file must be a 404: the emulator would otherwise read the HTML page as
+file contents.
 
 ### nginx
 
@@ -149,7 +158,7 @@ server {
     location / {
         add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" always;
         add_header Cache-Control "no-cache";
-        try_files $uri /index.html;
+        try_files $uri $uri/ =404;
     }
 }
 ```
