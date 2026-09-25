@@ -1,0 +1,46 @@
+.hud {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: -60px 0 0 -110px;
+  width: 220px;
+  padding: 22px;
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--radius-2xl);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
+  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.cells {
+  display: flex;
+  gap: 8px;
+}
+
+.cell {
+  width: 30px;
+  height: 20px;
+  border: 1.5px solid var(--text-tertiary);
+  border-radius: 4px;
+  transition:
+    background var(--duration-md),
+    border-color var(--duration-md);
+}
+
+.cell[data-active] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.label {
+  font-size: var(--text-md);
+  font-weight: 600;
+}

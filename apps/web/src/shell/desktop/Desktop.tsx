@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 
 import { getApp } from '@/apps/registry';
 import { notify } from '@/stores/notifications';
+import { useGlobalShortcuts } from '@/system/shortcut-manager';
 import { settingsHydrated, useSettingsStore } from '@/stores/settings';
 import { launchApp } from '@/system/launch';
 
@@ -16,6 +17,7 @@ import { MenuBar } from '../menubar/MenuBar';
 import { Banners } from '../notifications/Banners';
 import { NotificationCenter } from '../notifications/NotificationCenter';
 import { Overview } from '../overview/Overview';
+import { SpaceHud } from '../spaces/SpaceHud';
 import { WindowManager } from '../window/WindowManager';
 
 import styles from './Desktop.module.css';
@@ -41,6 +43,7 @@ function desktopMenu(): MenuEntry[] {
 /** The desktop: wallpaper, windows, menu bar, dock and shared overlays. */
 export function Desktop() {
   useWelcome();
+  useGlobalShortcuts();
   return (
     <div className={styles.desktop}>
       <Wallpaper />
@@ -55,6 +58,7 @@ export function Desktop() {
       <ControlCenter />
       <NotificationCenter />
       <Banners />
+      <SpaceHud />
       <ContextMenuLayer />
     </div>
   );

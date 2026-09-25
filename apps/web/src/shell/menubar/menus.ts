@@ -3,13 +3,17 @@ import { useSessionStore } from '@/stores/session';
 import { useWindowsStore, type WindowEntry } from '@/stores/windows';
 import { launchApp } from '@/system/launch';
 import { lockScreen, logOut, restart, shutDown } from '@/system/power';
-import { shortcutLabel } from '@/system/shortcuts';
+import { useSettingsStore } from '@/stores/settings';
+import { shortcutLabel as baseLabel, type ShortcutAction } from '@/system/shortcuts';
 
 import type { MenuEntry } from '../menu/types';
 
 import type { MenuBarMenu } from './app-menus';
 
 const available = (appId: string) => getApp(appId) !== undefined;
+
+const shortcutLabel = (action: ShortcutAction) =>
+  baseLabel(action, useSettingsStore.getState().shortcuts);
 
 /** The menu behind the logo at the left of the menu bar. */
 export function systemMenu(focused: WindowEntry | null): MenuEntry[] {
