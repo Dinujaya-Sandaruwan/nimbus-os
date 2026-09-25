@@ -2,7 +2,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useEffect } from 'react';
 
 import { BootScreen } from './shell/boot/BootScreen';
-import { Wallpaper } from './shell/desktop/Wallpaper';
+import { Desktop } from './shell/desktop/Desktop';
 import { LockScreen } from './shell/lock/LockScreen';
 import { ShutdownScreen } from './shell/lock/ShutdownScreen';
 import { useSessionStore } from './stores/session';
@@ -24,7 +24,7 @@ export function App() {
 
   return (
     <>
-      {showDesktop && <Wallpaper />}
+      {showDesktop && <Desktop />}
       <AnimatePresence>
         {phase === 'boot' && <BootScreen key="boot" onFinished={() => setPhase('login')} />}
         {showLock && (
