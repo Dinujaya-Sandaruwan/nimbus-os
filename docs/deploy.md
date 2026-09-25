@@ -1,0 +1,210 @@
+# Deploying Nimbus OS
+
+A deployment has two parts:
+
+1. **The web app**, static files built into `apps/web/dist` (including
+   the Linux image under `images/`). Any static file server works.
+2. **The relay** (`apps/relay`), a small Node.js service that gives the
+   virtual machine network access and fetches pages for the Web app. It is
+   optional: without it everything works except networking, App Center
+   installs and most websites in Web.
+
+The simplest setup serves both from one origin, with the relay under
+`/relay/`. The web app looks there by default.
+
+```
+https://os.example.com/          → apps/web/dist (static files)
+https://os.example.com/relay/    → relay on 127.0.0.1:8787 (HTTP + WebSocket)
+```
+
+## Build
+
+On a Linux machine with the requirements from the README:
+
+```sh
+pnpm install --frozen-lockfile
+sudo pnpm image:build            # Linux kernel, root filesystem and boot snapshot
+pnpm build                       # apps/web/dist and apps/relay/dist
+```
+
+`pnpm build` copies the image from `apps/web/public/images` into the web
+build, so build the image first. To use a relay on another origin, build
+with `VITE_RELAY_URL=https://relay.example.com pnpm build`, or with
+`VITE_RELAY_URL=off` for an offline build without networking.
+
+## Run the relay
+
+Run it from the repository checkout (it needs its `node_modules`):
+
+```sh
+RELAY_HOST=127.0.0.1 \
+RELAY_PORT=8787 \
+RELAY_ALLOWED_ORIGINS=https://os.example.com \
+node apps/relay/dist/index.js
+```
+
+Always set `RELAY_ALLOWED_ORIGINS` in production. It stops other sites
+from using your relay's network access, and it makes the Web app's page
+proxy require short-lived tokens that only your origin can get. All
+settings are listed in [apps/relay/README.md](../apps/relay/README.md).
+
+A systemd unit, for example `/etc/systemd/system/nimbus-relay.service`:
+
+```ini
+[Unit]
+Description=Nimbus OS network relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/srv/nimbus
+ExecStart=/usr/bin/node apps/relay/dist/index.js
+Environment=RELAY_HOST=127.0.0.1
+Environment=RELAY_PORT=8787
+Environment=RELAY_ALLOWED_ORIGINS=https://os.example.com
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+The relay makes outgoing connections on behalf of every visitor. It
+refuses private and local addresses by default; keep it that way unless
+the host's network is meant to be reachable (a package mirror on the LAN,
+say).
+
+## Serve the web app
+
+### Caddy
+
+```caddy
+os.example.com {
+	root * /srv/nimbus/apps/web/dist
+	encode zstd gzip
+
+	handle_path /relay/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	handle {
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+		header /images/rootfs/* Cache-Control "public, max-age=31536000, immutable"
+		header /images/* Cache-Control "no-cache"
+		header /index.html Cache-Control "no-cache"
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+		try_files {path} /index.html
+		file_server
+	}
+}
+```
+
+Caddy passes WebSocket upgrades through `reverse_proxy` on its own, and
+`handle_path` removes the `/relay` prefix before forwarding.
+
+### nginx
+
+```nginx
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name os.example.com;
+    # ssl_certificate …; ssl_certificate_key …;
+
+    root /srv/nimbus/apps/web/dist;
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    location /relay/ {
+        proxy_pass http://127.0.0.1:8787/;   # the trailing slash strips /relay
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_read_timeout 1h;               # long-lived Wisp connections
+        proxy_buffering off;
+        client_max_body_size 2m;             # form posts through the Web app
+    }
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location /images/rootfs/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location /images/ {
+        add_header Cache-Control "no-cache";
+    }
+
+    location / {
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" always;
+        add_header Cache-Control "no-cache";
+        try_files $uri /index.html;
+    }
+}
+```
+
+## Caching
+
+| Path               | Changes                           | Cache                   |
+| ------------------ | --------------------------------- | ----------------------- |
+| `/assets/*`        | never (file names contain a hash) | one year, `immutable`   |
+| `/images/rootfs/*` | never (named by content)          | one year, `immutable`   |
+| `/images/*` other  | with every image build            | `no-cache` (revalidate) |
+| `/index.html`      | with every web build              | `no-cache`              |
+
+Visitors keep their own machine in the browser (OPFS or IndexedDB), and a
+saved machine keeps running the system it started with after you deploy
+a new image. It still reads files it has not changed from
+`/images/rootfs/`, by content hash. So **deploy new images additively**:
+copy the new build over the old one without deleting files in
+`images/rootfs/` (for example `rsync` without `--delete`). Old and new
+files never clash because they are named by content. Visitors get the new
+system with System Settings → General → Reset Nimbus, or automatically
+when the emulator settings in `manifest.json` (memory size, kernel command
+line) change.
+
+## Content Security Policy
+
+The policy in the examples above is the one the project is tested with.
+Each part is needed:
+
+- `'wasm-unsafe-eval'`: the x86 emulator is WebAssembly.
+- `style-src 'unsafe-inline'`: the code editor and the terminal add
+  `<style>` elements at run time.
+- `img-src https: http:`: site icons on the Web app's start page and in
+  tabs.
+- `media-src blob:` and `frame-src blob:`: Music plays songs, and Web
+  shows local HTML files, from blob URLs.
+- `frame-src 'self'`: web pages come from the relay under `/relay/web`.
+  With the relay on another origin, add that origin to `frame-src` and
+  `connect-src` (as `https://relay.example.com` and
+  `wss://relay.example.com`).
+
+Pages shown in the Web app always run in a sandboxed, opaque origin: the
+relay sends them with `Content-Security-Policy: sandbox`, and the app's
+frames are sandboxed too. They cannot reach the desktop's storage.
+
+## HTTPS
+
+Serve the site over HTTPS. Browsers only allow OPFS, which the desktop
+uses to save the machine, in secure contexts (`localhost` counts as one).
+
+## Checking a deployment
+
+- `https://os.example.com/relay/healthz` answers
+  `{"status":"ok",…}`.
+- In the desktop, the menu bar's network icon shows the connection, and
+  `wget -qO- https://example.org` works in Terminal.
+- Web's start page does not show the "network relay isn't available"
+  notice.
