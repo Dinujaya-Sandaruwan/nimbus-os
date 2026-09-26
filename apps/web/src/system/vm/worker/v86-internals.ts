@@ -97,11 +97,28 @@ export interface V86VMware {
   absolute: boolean;
 }
 
+/** A virtio queue (src/virtio.js): the ring of requests the guest hands a device. */
+export interface V86VirtQueue {
+  enabled: boolean;
+  used_addr: number;
+  /** Index of the next request the device will take from the ring. */
+  avail_last_idx: number;
+  /** Replies written but not yet published to the guest. */
+  num_staged_replies: number;
+  /** Index of the next reply the device will publish (read from guest memory). */
+  used_get_idx(): number;
+}
+
+/** v86's virtio 9p device (lib/9p.js), which serves the root filesystem. */
+export interface V86Virtio9p {
+  virtqueue: V86VirtQueue;
+}
+
 export type V86Emulator = V86 & {
   fs9p?: V86FileSystem;
   network_adapter?: V86NetworkAdapter;
   bus: V86Bus;
   screen_adapter: V86ScreenAdapter;
-  v86?: { cpu: { devices: { vga?: V86Vga; vmware?: V86VMware } } };
+  v86?: { cpu: { devices: { vga?: V86Vga; vmware?: V86VMware; virtio_9p?: V86Virtio9p } } };
   serial_send_bytes(serial: number, data: Uint8Array): void;
 };

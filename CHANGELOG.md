@@ -23,6 +23,12 @@ All notable changes to this project are documented here. The format follows
   the Bochs display driver and PS/2 keyboard and mouse input. X starts only
   when Display is opened, so machines that never use it pay nothing for it.
 
+### Fixed
+
+- A machine saved while Linux was waiting for a file to load no longer
+  comes back with that program stuck for good. Saves now wait for pending
+  file loads to finish.
+
 ## [0.7.1] - 2026-09-25
 
 ### Added

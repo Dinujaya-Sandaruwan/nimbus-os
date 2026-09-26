@@ -32,6 +32,7 @@ import type {
   WorkerEvents,
 } from './types';
 import type { V86Emulator } from './v86-internals';
+import { pendingRequests, whenRequestsAnswered } from './virtio-9p';
 
 // The app is type-checked against the DOM library; the worker scope only
 // needs the message port surface.
@@ -66,6 +67,9 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   fsUsage: () => files().usage(),
 } satisfies WorkerApi);
 
+/** How long a save waits for Linux's file requests to be answered. */
+const SAVE_WAIT_MS = 15_000;
+
 let emulator: V86Emulator | null = null;
 let bridge: FsBridge | null = null;
 let display: Display | null = null;
@@ -84,6 +88,8 @@ function screen(): Display {
 let machineOptions: Record<string, unknown> = {};
 /** The image the running machine was created from, if known (see SavedStateMeta). */
 let machineImage: string | null = null;
+/** File requests the running machine was restored with and that stay unanswered. */
+let lostRequests = 0;
 const encoder = new TextEncoder();
 
 /* ------------------------------------------------------------------------ */
@@ -319,6 +325,8 @@ async function boot(options: BootOptions): Promise<void> {
 
   await new Promise<void>((resolve) => {
     machine.add_listener('emulator-loaded', () => {
+      // The restored machine has not run yet, so no request is in flight.
+      lostRequests = pendingRequests(machine);
       resolve();
     });
   });
@@ -354,9 +362,18 @@ function sendAgent(lines: string[]): void {
   emulator.serial_send_bytes(1, encoder.encode(lines.map((line) => `${line}\n`).join('')));
 }
 
+/**
+ * Saves the machine between two filesystem requests, so that none is lost
+ * (see virtio-9p.ts). save_state reads the state before it first awaits.
+ */
+async function snapshot(machine: V86Emulator): Promise<ArrayBuffer> {
+  await whenRequestsAnswered(machine, lostRequests, SAVE_WAIT_MS);
+  return machine.save_state();
+}
+
 async function saveState(): Promise<ArrayBuffer> {
   if (!emulator) throw new Error('The machine is not running');
-  const state = await emulator.save_state();
+  const state = await snapshot(emulator);
   return transfer(state, [state]);
 }
 
@@ -366,7 +383,7 @@ function toInfo(meta: SavedStateMeta): SavedStateInfo {
 
 async function persistState(): Promise<SavedStateInfo> {
   if (!emulator) throw new Error('The machine is not running');
-  const state = await emulator.save_state();
+  const state = await snapshot(emulator);
   return toInfo(await writeState(state, machineOptions, machineImage));
 }
 
