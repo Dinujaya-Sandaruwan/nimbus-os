@@ -138,3 +138,41 @@ export function scancodes(code: string, pressed: boolean): number[] | null {
   if (code === 'Pause') return pressed ? [0xe1, 0x1d, 0x45, 0xe1, 0x9d, 0xc5] : [];
   return null;
 }
+
+/** Modifier keys, by the KeyboardEvent flag that reports them. */
+const MODIFIERS = [
+  ['shiftKey', ['ShiftLeft', 'ShiftRight']],
+  ['ctrlKey', ['ControlLeft', 'ControlRight']],
+  ['altKey', ['AltLeft', 'AltRight']],
+] as const;
+
+export interface ModifierFlags {
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+}
+
+/**
+ * The scan codes that bring the modifiers held in the guest (`held`, which
+ * is updated) in line with a key event's flags. A modifier can be down
+ * without its own key event having reached the display: pressed before the
+ * display had focus, or reported only through the flags, as by automated
+ * typing. The modifier the event itself is for is left alone.
+ */
+export function syncModifiers(held: Set<string>, flags: ModifierFlags, code: string): number[] {
+  const codes: number[] = [];
+  for (const [flag, keys] of MODIFIERS) {
+    if ((keys as readonly string[]).includes(code)) continue;
+    const down = keys.filter((key) => held.has(key));
+    if (flags[flag] && !down.length) {
+      held.add(keys[0]);
+      codes.push(...(scancodes(keys[0], true) ?? []));
+    } else if (!flags[flag]) {
+      for (const key of down) {
+        held.delete(key);
+        codes.push(...(scancodes(key, false) ?? []));
+      }
+    }
+  }
+  return codes;
+}

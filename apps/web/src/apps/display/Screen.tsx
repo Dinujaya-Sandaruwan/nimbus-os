@@ -4,7 +4,7 @@ import type { DisplayInput, DisplayState } from '@/system/vm/worker/types';
 import { machine } from '@/system/vm/machine';
 
 import { ClipboardBridge, isCopyShortcut, isPasteShortcut } from './clipboard';
-import { scancodes } from './keymap';
+import { scancodes, syncModifiers } from './keymap';
 import styles from './Display.module.css';
 
 /** Wheel distance, in pixels, of one wheel step in the guest. */
@@ -159,16 +159,18 @@ export function Screen({ display, focused, onHostResize }: ScreenProps) {
         // a paste event (below).
         if (isPasteShortcut(event)) clipboard.holdForPaste();
         else event.preventDefault();
+        const modifiers = syncModifiers(pressed.current, event, event.code);
         pressed.current.add(event.code);
-        clipboard.keys(codes);
+        clipboard.keys([...modifiers, ...codes]);
         if (isCopyShortcut(event)) clipboard.copySoon();
       }}
       onKeyUp={(event) => {
         const codes = scancodes(event.code, false);
         if (!codes) return;
         event.preventDefault();
+        const modifiers = syncModifiers(pressed.current, event, event.code);
         pressed.current.delete(event.code);
-        clipboard.keys(codes);
+        clipboard.keys([...modifiers, ...codes]);
         // Browsers on macOS send no keyup for keys released while Command
         // is held, so release everything with it.
         if (event.key === 'Meta') releaseKeys();
