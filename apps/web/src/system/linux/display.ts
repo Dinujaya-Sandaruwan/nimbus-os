@@ -75,6 +75,18 @@ export async function startX(user: string, size: ScreenSize): Promise<StartResul
   };
 }
 
+/** Read by login shells, so programs started in the Terminal find X. */
+const PROFILE = '/etc/profile.d/nimbus-x.sh';
+const PROFILE_TEXT =
+  '# Written by Nimbus while X runs, so programs started from a shell find it.\n' +
+  'export DISPLAY=:0\n' +
+  'export XENVIRONMENT=/etc/X11/Xresources\n';
+
+/** Lets shells opened from now on start X programs. */
+export async function shareDisplay(): Promise<void> {
+  await machine.agent.exec(`cat > ${PROFILE}`, { stdin: PROFILE_TEXT });
+}
+
 export async function xRunning(): Promise<boolean> {
   const { code, stdout } = await machine.agent.exec(`${COMMAND} status`);
   return code === 0 && stdout.trim() === 'running';

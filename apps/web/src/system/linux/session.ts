@@ -1,6 +1,6 @@
 /**
- * Linux apps at run time: starts X and nimbus-wm when the first program
- * launches, and turns the X windows the window manager reports into Nimbus
+ * Linux apps at run time: starts X and nimbus-wm with the desktop (or
+ * when a program first launches), and turns the X windows the window manager reports into Nimbus
  * windows at the same place on the page (see protocol.ts).
  */
 import { useLayoutStore } from '@/stores/layout';
@@ -11,7 +11,7 @@ import type { Bounds } from '@/shell/window/geometry';
 import { machine } from '@/system/vm/machine';
 import type { ProcessSession } from '@/system/vm/agent';
 
-import { screenSizeFor, startX, xRunning } from './display';
+import { screenSizeFor, shareDisplay, startX, xRunning } from './display';
 import { rgbaToUrl } from './icons';
 import { matchApp, windowAppIdFor, type PendingLaunch } from './matching';
 import {
@@ -90,6 +90,7 @@ function connect(): Promise<boolean> {
         if (!ready && event.t === 'reset') {
           ready = true;
           useLinuxStore.setState({ status: 'running', error: null });
+          void shareDisplay().catch(() => undefined);
           resolve(true);
         }
         handle(event);

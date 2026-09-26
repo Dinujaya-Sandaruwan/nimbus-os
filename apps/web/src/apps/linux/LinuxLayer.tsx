@@ -4,7 +4,7 @@ import { useLayoutStore } from '@/stores/layout';
 import { startCatalog } from '@/system/linux/catalog';
 import { resizeX, screenSizeFor } from '@/system/linux/display';
 import type { XRect } from '@/system/linux/protocol';
-import { resumeLinux } from '@/system/linux/session';
+import { ensureRunning, resumeLinux } from '@/system/linux/session';
 import { useLinuxStore } from '@/system/linux/store';
 import { startSync } from '@/system/linux/sync';
 import { machine } from '@/system/vm/machine';
@@ -20,17 +20,32 @@ registerLinuxApps();
 
 /** The X screen follows the page size this long after it stops changing. */
 const RESIZE_DELAY = 500;
+/**
+ * X starts this long after the desktop, so programs started from the
+ * Terminal find it, without slowing the desktop down as it appears.
+ */
+const START_DELAY = 3000;
 
 /**
- * Linux apps on the desktop: finds the installed ones, reconnects to
- * programs left running, keeps the X screen the size of the page, and shows
- * menus and tooltips above every window.
+ * Linux apps on the desktop: finds the installed ones, starts X (or
+ * reconnects to programs left running), keeps the X screen the size of the
+ * page, and shows menus and tooltips above every window.
  */
 export function LinuxLayer() {
   useEffect(() => {
     startSync();
     // Installed apps first, so windows left running are matched to them.
-    void startCatalog().then(resumeLinux);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let unmounted = false;
+    void startCatalog()
+      .then(resumeLinux)
+      .then(() => {
+        if (!unmounted) timer = setTimeout(() => void ensureRunning(), START_DELAY);
+      });
+    return () => {
+      unmounted = true;
+      clearTimeout(timer);
+    };
   }, []);
 
   useScreenSize();
