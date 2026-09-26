@@ -88,11 +88,46 @@ build_wm() {
   rm -rf "$staging/tmp/nimbus-wm"
 }
 
+# command-help names the package for a missing command, and tells package
+# names apart, from these lists of the index's packages and the commands
+# each installs. Where several install a command, the one named after it
+# wins, then the shortest name (-compat and -bdr stand-ins last), then the
+# newest (postgresql17-client over postgresql16-client).
+index_lists() {
+  local share="$staging/usr/local/share/nimbus"
+  log "listing packages and their commands"
+  mkdir -p "$share"
+  for index in "$staging"/var/cache/apk/APKINDEX.*.tar.gz; do
+    tar -xzOf "$index" APKINDEX
+  done >"$staging/tmp/APKINDEX"
+  awk '/^P:/ { print substr($0, 3) }' "$staging/tmp/APKINDEX" | LC_ALL=C sort -u >"$share/packages"
+  awk '
+    /^P:/ { package = substr($0, 3) }
+    /^p:/ {
+      count = split(substr($0, 3), provides, " ")
+      for (i = 1; i <= count; i++) {
+        if (provides[i] !~ /^cmd:/) continue
+        command = substr(provides[i], 5)
+        sub(/[=<>~].*/, "", command)
+        print command, package
+      }
+    }' "$staging/tmp/APKINDEX" | LC_ALL=C sort -u | awk '
+    function rank(command, package) {
+      if (package == command) return 0
+      return (package ~ /-compat$|-bdr|mbedtls|busybox|toybox|uutils/ ? 10000 : 1000) + length(package)
+    }
+    $1 != command { if (command != "") print command, best; command = $1; best = $2; score = rank($1, $2); next }
+    { r = rank($1, $2); if (r <= score) { best = $2; score = r } }
+    END { if (command != "") print command, best }' >"$share/commands"
+  rm -f "$staging/tmp/APKINDEX"
+}
+
 mapfile -t packages < <(grep -v '^\s*#' "$here/packages.txt" | grep -v '^\s*$')
 if chroot "$staging" /sbin/apk update >/dev/null 2>&1; then
   log "installing packages: ${packages[*]}"
   chroot "$staging" /sbin/apk add --no-progress "${packages[@]}"
   build_wm
+  index_lists
 else
   warn "package mirror unreachable: skipping ${packages[*]}"
 fi
