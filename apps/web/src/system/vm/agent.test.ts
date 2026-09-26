@@ -57,6 +57,23 @@ describe('AgentClient', () => {
     expect(sent.filter((line) => line.startsWith(`in ${pty.id} `))).toHaveLength(3);
   });
 
+  it('streams input to and output from long-running commands', () => {
+    const { client, sent } = setup();
+    const session = client.spawn('nimbus-wm attach');
+    expect(sent.at(-1)).toMatch(new RegExp(`^exec ${session.id} root `));
+    const received: string[] = [];
+    let code: number | null = null;
+    session.onData((data) => received.push(new TextDecoder().decode(data)));
+    session.onExit((exit) => (code = exit));
+    session.write('sync\n');
+    expect(sent.at(-1)).toBe(`in ${session.id} ${textToBase64('sync\n')}`);
+    client.handleLines([`out ${session.id} ${textToBase64('{}\n')}`, `exit ${session.id} 0`]);
+    expect(received).toEqual(['{}\n']);
+    expect(code).toBe(0);
+    session.end();
+    expect(sent.at(-1)).toBe(`eof ${session.id}`);
+  });
+
   it('parses statistics', async () => {
     const { client, sent } = setup();
     const stats = client.stats<{ uptime: number }>();

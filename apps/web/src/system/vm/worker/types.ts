@@ -36,6 +36,16 @@ export interface DisplayState {
   height: number;
   /** The guest reads absolute pointer positions (X's vmmouse driver). */
   absolute: boolean;
+  /** Bytes of video memory, which bounds the screen size (0 when unknown). */
+  memory: number;
+}
+
+/** A rectangle of the screen, in screen pixels. */
+export interface SurfaceRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 /** Pointer input for the emulated mouse, in screen pixels. */
@@ -99,6 +109,11 @@ export interface WorkerApi {
   displayDetach(): void;
   displayKeys(codes: number[]): void;
   displayPointer(input: DisplayInput): void;
+  /** Shows a rectangle of the screen in the canvas until surfaceDetach() (see Surfaces). */
+  surfaceAttach(id: number, canvas: OffscreenCanvas, rect: SurfaceRect): void;
+  surfaceMove(id: number, rect: SurfaceRect): void;
+  surfaceFreeze(id: number, frozen: boolean): void;
+  surfaceDetach(id: number): void;
 
   fsStat(path: string): FileEntry | null;
   fsList(path: string, who: Credentials): FileEntry[];

@@ -18,6 +18,7 @@ import type {
   FsChanges,
   NetworkState,
   SavedStateInfo,
+  SurfaceRect,
   WorkerApi,
   WorkerEvents,
 } from './worker/types';
@@ -246,6 +247,27 @@ export class Machine {
 
   sendPointer(input: DisplayInput): void {
     void this.rpc?.call('displayPointer', input);
+  }
+
+  /**
+   * Shows a rectangle of the emulated screen in the canvas, which moves to
+   * the worker (see transferControlToOffscreen), until detachSurface().
+   */
+  async attachSurface(id: number, canvas: OffscreenCanvas, rect: SurfaceRect): Promise<void> {
+    await this.callWithTransfer('surfaceAttach', [canvas], id, canvas, rect);
+  }
+
+  moveSurface(id: number, rect: SurfaceRect): void {
+    void this.rpc?.call('surfaceMove', id, rect);
+  }
+
+  /** A frozen surface keeps its picture until it is unfrozen. */
+  freezeSurface(id: number, frozen: boolean): void {
+    void this.rpc?.call('surfaceFreeze', id, frozen);
+  }
+
+  detachSurface(id: number): void {
+    void this.rpc?.call('surfaceDetach', id);
   }
 
   /** Stops the emulator and frees its memory. */

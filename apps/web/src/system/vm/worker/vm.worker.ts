@@ -28,6 +28,7 @@ import type {
   DisplayInput,
   NetworkState,
   SavedStateInfo,
+  SurfaceRect,
   WorkerApi,
   WorkerEvents,
 } from './types';
@@ -51,6 +52,11 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   displayDetach: () => display?.detach(),
   displayKeys: (codes: number[]) => screen().keys(codes),
   displayPointer: (input: DisplayInput) => screen().pointer(input),
+  surfaceAttach: (id: number, canvas: OffscreenCanvas, rect: SurfaceRect) =>
+    screen().attachSurface(id, canvas, rect),
+  surfaceMove: (id: number, rect: SurfaceRect) => display?.moveSurface(id, rect),
+  surfaceFreeze: (id: number, frozen: boolean) => display?.freezeSurface(id, frozen),
+  surfaceDetach: (id: number) => display?.detachSurface(id),
   fsStat: (path: string) => files().stat(path),
   fsList: (path: string, who: Credentials) => files().list(path, who),
   fsRead: async (path: string, who: Credentials, range?: { offset: number; length: number }) => {

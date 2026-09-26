@@ -85,6 +85,7 @@ export interface V86Vga {
   svga_enabled: boolean;
   svga_width: number;
   svga_height: number;
+  vga_memory_size: number;
   /** Renders what changed since the last call through the screen adapter. */
   screen_fill_buffer(): void;
   /** Marks the whole screen as changed. */

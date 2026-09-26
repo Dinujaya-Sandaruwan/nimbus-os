@@ -1,6 +1,7 @@
 /**
- * The emulated VGA screen, drawn into a canvas the Display app hands over
- * as an OffscreenCanvas, and the keyboard and mouse that go with it.
+ * The emulated VGA screen, drawn into canvases the page hands over as
+ * OffscreenCanvases (one per Linux window, see Surfaces), and the keyboard
+ * and mouse that go with it.
  *
  * v86's own screen adapter needs the DOM, so without a container it uses
  * a do-nothing adapter. The VGA device calls that adapter with ready-made
@@ -8,10 +9,11 @@
  * here. The emulator only renders when asked (screen_fill_buffer), so a
  * machine whose display is not open spends nothing on it.
  */
-import type { DisplayInput, DisplayState } from './types';
+import { Surfaces } from './surfaces';
+import type { DisplayInput, DisplayState, SurfaceRect } from './types';
 import type { V86Emulator, V86ScreenLayer } from './v86-internals';
 
-/** Frames per second while a canvas is attached. */
+/** Frames per second while a canvas or surface is attached. */
 const FRAME_RATE = 30;
 
 /**
@@ -27,7 +29,14 @@ export class Display {
   private canvas: OffscreenCanvas | null = null;
   private context: OffscreenCanvasRenderingContext2D | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private state: DisplayState = { graphical: false, width: 0, height: 0, absolute: false };
+  private readonly surfaces = new Surfaces();
+  private state: DisplayState = {
+    graphical: false,
+    width: 0,
+    height: 0,
+    absolute: false,
+    memory: 0,
+  };
   private buttons: [boolean, boolean, boolean] = [false, false, false];
   private keyQueue: number[] = [];
   private keyTimer: ReturnType<typeof setTimeout> | null = null;
@@ -55,6 +64,7 @@ export class Display {
     // v86 restores it before the emulator reports it has loaded.
     if (machine.v86?.cpu.devices.vmware?.absolute) this.state = { ...this.state, absolute: true };
     const vga = this.vga();
+    if (vga) this.state = { ...this.state, memory: vga.vga_memory_size };
     if (vga?.graphical_mode && vga.svga_enabled) {
       this.state = {
         ...this.state,
@@ -75,17 +85,35 @@ export class Display {
     this.canvas = canvas;
     this.context = canvas.getContext('2d', { alpha: false });
     this.resizeCanvas();
-    this.vga()?.complete_redraw();
-    this.tick();
+    this.start();
     return this.state;
   }
 
   detach(): void {
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = null;
     this.canvas = null;
     this.context = null;
     this.releaseButtons();
+    this.stopWhenIdle();
+  }
+
+  /** Shows a rectangle of the screen in the canvas (see Surfaces). */
+  attachSurface(id: number, canvas: OffscreenCanvas, rect: SurfaceRect): void {
+    this.surfaces.attach(id, canvas, rect);
+    this.start();
+  }
+
+  moveSurface(id: number, rect: SurfaceRect): void {
+    this.surfaces.move(id, rect);
+  }
+
+  freezeSurface(id: number, frozen: boolean): void {
+    this.surfaces.freeze(id, frozen);
+  }
+
+  detachSurface(id: number): void {
+    this.surfaces.detach(id);
+    if (!this.surfaces.size) this.releaseButtons();
+    this.stopWhenIdle();
   }
 
   /** Sends PS/2 set-1 scancodes (see the Display app's key map). */
@@ -140,7 +168,8 @@ export class Display {
       next.graphical === this.state.graphical &&
       next.width === this.state.width &&
       next.height === this.state.height &&
-      next.absolute === this.state.absolute
+      next.absolute === this.state.absolute &&
+      next.memory === this.state.memory
     ) {
       return;
     }
@@ -155,7 +184,21 @@ export class Display {
     if (canvas.height !== state.height) canvas.height = state.height;
   }
 
+  /** Starts rendering, with a full redraw when it was stopped. */
+  private start() {
+    if (this.timer !== null) return;
+    this.vga()?.complete_redraw();
+    this.tick();
+  }
+
+  private stopWhenIdle() {
+    if (this.canvas || this.surfaces.size) return;
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
   private draw(layers: V86ScreenLayer[]) {
+    this.surfaces.draw(layers);
     const context = this.context;
     if (!context) return;
     for (const layer of layers) {

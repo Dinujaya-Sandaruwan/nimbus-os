@@ -37,6 +37,17 @@ export interface ExecOptions {
   onStderr?: (data: Uint8Array) => void;
 }
 
+/** A command whose input and output stream for as long as it runs. */
+export interface ProcessSession {
+  readonly id: string;
+  write(data: Uint8Array | string): void;
+  /** Closes the command's standard input. */
+  end(): void;
+  kill(signal?: number): void;
+  onData(listener: (data: Uint8Array) => void): () => void;
+  onExit(listener: (code: number) => void): () => void;
+}
+
 export interface ExecResult {
   code: number;
   stdout: string;
@@ -170,6 +181,38 @@ export class AgentClient {
     if (options.stdin !== undefined) this.writeInput(id, options.stdin);
     this.command({ kind: 'eof', id });
     return result;
+  }
+
+  /**
+   * Starts a command that keeps running, e.g. a connection to a guest
+   * service. Its standard error is discarded.
+   */
+  spawn(command: string, options: { user?: string; cwd?: string } = {}): ProcessSession {
+    const id = this.nextId('x');
+    const emitter = new Emitter<SessionEvents>();
+    this.sessions.set(id, emitter);
+    emitter.once('exit', () => this.sessions.delete(id));
+    this.command({
+      kind: 'exec',
+      id,
+      user: options.user ?? 'root',
+      cwd: options.cwd ?? '/',
+      command,
+    });
+    return {
+      id,
+      write: (data) => {
+        this.writeInput(id, data);
+      },
+      end: () => {
+        this.command({ kind: 'eof', id });
+      },
+      kill: (signal = SIGNALS.SIGTERM) => {
+        this.command({ kind: 'kill', id, signal });
+      },
+      onData: (listener) => emitter.on('data', listener),
+      onExit: (listener) => emitter.on('exit', listener),
+    };
   }
 
   /** Requests raw system statistics (see nimbus-agent's cmd_stats). */
