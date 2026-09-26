@@ -14,12 +14,23 @@ import type { V86Emulator, V86ScreenLayer } from './v86-internals';
 /** Frames per second while a canvas is attached. */
 const FRAME_RATE = 30;
 
+/**
+ * Scancodes are sent a few at a time, as a keyboard would. Linux turns each
+ * into three input events and keeps only 64 for each reader, so a longer
+ * burst (keys held back while the page was busy, say) overflows before X
+ * reads it, and X then drops every key in it.
+ */
+const KEY_BATCH = 8;
+const KEY_GAP_MS = 10;
+
 export class Display {
   private canvas: OffscreenCanvas | null = null;
   private context: OffscreenCanvasRenderingContext2D | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private state: DisplayState = { graphical: false, width: 0, height: 0, absolute: false };
   private buttons: [boolean, boolean, boolean] = [false, false, false];
+  private keyQueue: number[] = [];
+  private keyTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly machine: V86Emulator,
@@ -79,7 +90,8 @@ export class Display {
 
   /** Sends PS/2 set-1 scancodes (see the Display app's key map). */
   keys(codes: number[]): void {
-    for (const code of codes) this.machine.bus.send('keyboard-code', code);
+    this.keyQueue.push(...codes);
+    if (this.keyTimer === null) this.sendKeys();
   }
 
   pointer(input: DisplayInput): void {
@@ -104,6 +116,15 @@ export class Display {
     // v86 counts wheel steps up as positive.
     if (input.wheel) bus.send('mouse-wheel', [-input.wheel, 0]);
   }
+
+  private sendKeys = () => {
+    this.keyTimer = null;
+    if (!this.keyQueue.length) return;
+    for (const code of this.keyQueue.splice(0, KEY_BATCH))
+      this.machine.bus.send('keyboard-code', code);
+    // Keys that arrive before the gap is over wait for it too.
+    this.keyTimer = setTimeout(this.sendKeys, KEY_GAP_MS);
+  };
 
   private releaseButtons() {
     if (this.buttons.some(Boolean)) this.pointer({ buttons: [false, false, false] });
