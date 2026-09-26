@@ -66,6 +66,10 @@
   pointer-events: auto;
 }
 
+.window[data-titlebar='none'] .titlebar {
+  display: none;
+}
+
 .window[data-titlebar='overlay'] .title {
   display: none;
 }

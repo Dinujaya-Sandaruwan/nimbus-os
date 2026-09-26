@@ -9,8 +9,11 @@ export interface AppWindowOptions {
   minWidth?: number;
   minHeight?: number;
   resizable?: boolean;
-  /** "overlay" lets the app draw under a transparent title bar. */
-  titlebar?: 'default' | 'overlay';
+  /**
+   * "overlay" lets the app draw under a transparent title bar; "none" has
+   * no title bar at all (the app draws its own and moves the window).
+   */
+  titlebar?: 'default' | 'overlay' | 'none';
 }
 
 /** Arguments an app receives when launched, e.g. a file to open. */
@@ -35,8 +38,15 @@ export interface AppManifest {
   window: AppWindowOptions;
   /** Launching again focuses the existing window instead of opening another. */
   single?: boolean;
-  /** Not shown in the Launcher or Search. */
+  /** Not shown in the Launcher, Search or (while running) the Dock. */
   hidden?: boolean;
+  /** Not shown in the Launcher or Search, but in the Dock while running. */
+  unlisted?: boolean;
+  /**
+   * Starts the app some other way than opening a window of it here, e.g.
+   * a Linux program whose windows appear once it is running.
+   */
+  launch?: (args?: AppLaunchArgs) => void;
   /** File categories this app can open, most preferred app first. */
   opens?: FileCategory[];
 }

@@ -1,4 +1,4 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { lazy, useSyncExternalStore, type ComponentType, type LazyExoticComponent } from 'react';
 
 import { AppCenterIcon } from '@/icons/apps/AppCenterIcon';
 import { CalculatorIcon } from '@/icons/apps/CalculatorIcon';
@@ -159,17 +159,66 @@ export const APPS: AppManifest[] = [
   },
 ];
 
-const byId = new Map(APPS.map((app) => [app.id, app]));
+/** Apps added while Nimbus runs (e.g. installed Linux apps), by source. */
+const dynamic = new Map<string, AppManifest[]>();
+let all: AppManifest[] = APPS;
+let byId = new Map(APPS.map((app) => [app.id, app]));
+const listeners = new Set<() => void>();
+
+/**
+ * Replaces the apps a source contributes. Built-in apps keep their ids:
+ * a dynamic app with the same id as one is ignored.
+ */
+export function setDynamicApps(source: string, apps: AppManifest[]): void {
+  if (apps.length === 0 && !dynamic.has(source)) return;
+  if (apps.length) dynamic.set(source, apps);
+  else dynamic.delete(source);
+  const next = new Map(APPS.map((app) => [app.id, app]));
+  for (const list of dynamic.values()) {
+    for (const app of list) if (!next.has(app.id)) next.set(app.id, app);
+  }
+  byId = next;
+  all = [...next.values()];
+  for (const listener of listeners) listener();
+}
+
+/** Every app, built-in ones first. */
+export function allApps(): AppManifest[] {
+  return all;
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Every app, updating when apps are added or removed. */
+export function useApps(): AppManifest[] {
+  return useSyncExternalStore(subscribe, allApps);
+}
 
 export function getApp(id: string): AppManifest | undefined {
   return byId.get(id);
 }
 
-/** Lazily loaded app components, created once so React keeps their state. */
-const components = new Map<string, LazyExoticComponent<ComponentType<AppProps>>>(
-  APPS.map((app) => [app.id, lazy(app.load)]),
-);
+type AppComponent = LazyExoticComponent<ComponentType<AppProps>>;
 
-export function getAppComponent(id: string) {
-  return components.get(id);
+/** Lazily loaded app components, created once so React keeps their state. */
+const components = new Map<string, AppComponent>(APPS.map((app) => [app.id, lazy(app.load)]));
+/** Dynamic apps usually share one component (and so one loader). */
+const byLoader = new WeakMap<AppManifest['load'], AppComponent>();
+
+export function getAppComponent(id: string): AppComponent | undefined {
+  const builtIn = components.get(id);
+  if (builtIn) return builtIn;
+  const app = byId.get(id);
+  if (!app) return undefined;
+  let component = byLoader.get(app.load);
+  if (!component) {
+    component = lazy(app.load);
+    byLoader.set(app.load, component);
+  }
+  return component;
 }

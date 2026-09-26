@@ -10,7 +10,7 @@ import {
   Sun,
 } from 'lucide-react';
 
-import { APPS } from '@/apps/registry';
+import { allApps } from '@/apps/registry';
 import { formatNumber, tryEvaluate } from '@/lib/expression';
 import { bestScore } from '@/lib/fuzzy';
 import { useSettingsStore } from '@/stores/settings';
@@ -26,21 +26,23 @@ import type { SearchProvider, SearchResult } from './types';
 export const appsProvider: SearchProvider = {
   id: 'apps',
   search(query) {
-    return APPS.filter((app) => !app.hidden).flatMap((app): SearchResult[] => {
-      const score = bestScore(query, [app.name, ...(app.keywords ?? [])]);
-      if (score <= 0) return [];
-      return [
-        {
-          id: `app:${app.id}`,
-          title: app.name,
-          subtitle: app.description,
-          icon: <app.icon size={28} />,
-          category: 'Applications',
-          score: score + 50,
-          run: () => launchApp(app.id),
-        },
-      ];
-    });
+    return allApps()
+      .filter((app) => !app.hidden && !app.unlisted)
+      .flatMap((app): SearchResult[] => {
+        const score = bestScore(query, [app.name, ...(app.keywords ?? [])]);
+        if (score <= 0) return [];
+        return [
+          {
+            id: `app:${app.id}`,
+            title: app.name,
+            subtitle: app.description,
+            icon: <app.icon size={28} />,
+            category: 'Applications',
+            score: score + 50,
+            run: () => launchApp(app.id),
+          },
+        ];
+      });
   },
 };
 

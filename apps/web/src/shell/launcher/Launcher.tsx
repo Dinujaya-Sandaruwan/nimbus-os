@@ -2,7 +2,7 @@ import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { APPS } from '@/apps/registry';
+import { useApps } from '@/apps/registry';
 import type { AppManifest } from '@/apps/types';
 import { bestScore } from '@/lib/fuzzy';
 import { useLayoutStore } from '@/stores/layout';
@@ -34,15 +34,16 @@ function LauncherOverlay() {
   const rows = Math.max(2, Math.min(5, Math.floor((viewport.height - 260) / CELL_HEIGHT)));
   const perPage = columns * rows;
 
+  const allApps = useApps();
   const apps = useMemo(() => {
-    const visible = APPS.filter((app) => !app.hidden);
+    const visible = allApps.filter((app) => !app.hidden && !app.unlisted);
     if (!query.trim()) return [...visible].sort((a, b) => a.name.localeCompare(b.name));
     return visible
       .map((app) => ({ app, score: bestScore(query, [app.name, ...(app.keywords ?? [])]) }))
       .filter((entry) => entry.score > 0)
       .sort((a, b) => b.score - a.score)
       .map((entry) => entry.app);
-  }, [query]);
+  }, [allApps, query]);
 
   const pages = Math.max(1, Math.ceil(apps.length / perPage));
   const currentPage = Math.min(page, pages - 1);

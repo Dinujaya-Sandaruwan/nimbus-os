@@ -341,7 +341,7 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
           focused={focused}
           fullscreen={entry.mode === 'fullscreen'}
           canZoom={entry.resizable}
-          titlebar={app?.window.titlebar}
+          titlebar={entry.titlebar ?? app?.window.titlebar}
           onClose={() => void store.getState().requestClose(id)}
           onMinimize={handle.minimize}
           onZoom={() => store.getState().toggleFullscreen(id)}

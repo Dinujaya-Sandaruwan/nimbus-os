@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useMotionValue } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { APPS, getApp } from '@/apps/registry';
+import { getApp, useApps } from '@/apps/registry';
 import { LauncherIcon } from '@/icons/apps/LauncherIcon';
 import { useSettingsStore } from '@/stores/settings';
 import { runningAppIds, useWindowsStore } from '@/stores/windows';
@@ -41,12 +41,19 @@ export function Dock() {
   const [revealed, setRevealed] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
+  const allApps = useApps();
   const running = useMemo(() => runningAppIds(windows), [windows]);
   const items = useMemo(() => {
     const pinnedApps = pinned.filter((id) => id === LAUNCHER_ID || getApp(id));
-    const extra = running.filter((id) => !pinnedApps.includes(id) && !getApp(id)?.hidden);
+    // Apps that start elsewhere (Linux programs) show up while starting.
+    const started = [...running, ...launching.filter((id) => getApp(id)?.launch)];
+    const extra = [...new Set(started)].filter(
+      (id) => !pinnedApps.includes(id) && getApp(id) && !getApp(id)?.hidden,
+    );
     return [...pinnedApps, ...extra];
-  }, [pinned, running]);
+    // allApps: pinned and running apps may be added after the Dock renders.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pinned, running, launching, allApps]);
 
   const hidden = (autohide || fullscreen) && !revealed;
 
@@ -76,7 +83,7 @@ export function Dock() {
         ? { x: -offscreen }
         : { x: offscreen };
   const maxSize = magnification ? Math.max(magnifiedSize, baseSize) : baseSize;
-  const apps = new Map(APPS.map((app) => [app.id, app]));
+  const apps = new Map(allApps.map((app) => [app.id, app]));
 
   return (
     <div

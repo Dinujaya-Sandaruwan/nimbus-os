@@ -9,8 +9,11 @@ export interface WindowChromeProps {
   children: ReactNode;
   /** Extra controls rendered in the title bar, e.g. a toolbar. */
   toolbar?: ReactNode;
-  /** "overlay" lets content extend under a transparent title bar. */
-  titlebar?: 'default' | 'overlay';
+  /**
+   * "overlay" lets content extend under a transparent title bar; "none"
+   * leaves the whole window to the content.
+   */
+  titlebar?: 'default' | 'overlay' | 'none';
   fullscreen?: boolean;
   canZoom?: boolean;
   onClose?: () => void;
@@ -46,6 +49,7 @@ export function WindowChrome({
     >
       <header
         className={styles.titlebar}
+        hidden={titlebar === 'none'}
         onPointerDown={onTitlebarPointerDown}
         onDoubleClick={onTitlebarDoubleClick}
       >

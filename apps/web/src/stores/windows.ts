@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { getApp } from '@/apps/registry';
-import type { AppLaunchArgs } from '@/apps/types';
+import type { AppLaunchArgs, AppWindowOptions } from '@/apps/types';
 import {
   clampBounds,
   initialBounds,
@@ -48,7 +48,18 @@ export interface WindowEntry {
   minSize: Size;
   resizable: boolean;
   args?: AppLaunchArgs;
+  /** Overrides the app's title bar style for this window. */
+  titlebar?: AppWindowOptions['titlebar'];
   openedAt: number;
+}
+
+/** How to open a window, when the app's defaults do not fit. */
+export interface OpenOptions {
+  bounds?: Bounds;
+  title?: string;
+  minSize?: Size;
+  resizable?: boolean;
+  titlebar?: AppWindowOptions['titlebar'];
 }
 
 interface WindowsState {
@@ -59,7 +70,7 @@ interface WindowsState {
   activeSpace: number;
   spaceCount: number;
 
-  open: (appId: string, args?: AppLaunchArgs) => string | null;
+  open: (appId: string, args?: AppLaunchArgs, options?: OpenOptions) => string | null;
   /** Closes a window immediately, without asking its app. */
   close: (id: string) => void;
   closeApp: (appId: string) => void;
@@ -114,7 +125,7 @@ export const useWindowsStore = create<WindowsState>()((set, get) => {
     activeSpace: 0,
     spaceCount: 1,
 
-    open(appId, args) {
+    open(appId, args, options = {}) {
       const app = getApp(appId);
       if (!app) return null;
       const state = get();
@@ -130,7 +141,7 @@ export const useWindowsStore = create<WindowsState>()((set, get) => {
       }
 
       const id = `w${nextId++}`;
-      const minSize = {
+      const minSize = options.minSize ?? {
         width: app.window.minWidth ?? 280,
         height: app.window.minHeight ?? 180,
       };
@@ -138,15 +149,18 @@ export const useWindowsStore = create<WindowsState>()((set, get) => {
       const entry: WindowEntry = {
         id,
         appId,
-        title: app.name,
-        bounds: initialBounds(app.window, getWorkArea(), minSize, onSpace.length),
+        title: options.title ?? app.name,
+        bounds: options.bounds
+          ? clampBounds(options.bounds, getWorkArea())
+          : initialBounds(app.window, getWorkArea(), minSize, onSpace.length),
         restoreBounds: null,
         mode: 'normal',
         minimized: false,
         space: state.activeSpace,
         minSize,
-        resizable: app.window.resizable ?? true,
+        resizable: options.resizable ?? app.window.resizable ?? true,
         args,
+        titlebar: options.titlebar,
         openedAt: Date.now(),
       };
       set({
