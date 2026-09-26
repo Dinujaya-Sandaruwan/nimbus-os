@@ -91,11 +91,17 @@ export interface V86Vga {
   complete_redraw(): void;
 }
 
+/** v86's VMware backdoor device (src/vmware.js), which carries the absolute pointer. */
+export interface V86VMware {
+  /** The guest reads absolute pointer positions. */
+  absolute: boolean;
+}
+
 export type V86Emulator = V86 & {
   fs9p?: V86FileSystem;
   network_adapter?: V86NetworkAdapter;
   bus: V86Bus;
   screen_adapter: V86ScreenAdapter;
-  v86?: { cpu: { devices: { vga?: V86Vga } } };
+  v86?: { cpu: { devices: { vga?: V86Vga; vmware?: V86VMware } } };
   serial_send_bytes(serial: number, data: Uint8Array): void;
 };

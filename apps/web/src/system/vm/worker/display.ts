@@ -40,7 +40,9 @@ export class Display {
       this.update({ absolute: enabled === true });
     });
 
-    // A machine restored from a snapshot does not repeat the calls above.
+    // A machine restored from a snapshot does not repeat the calls above:
+    // v86 restores it before the emulator reports it has loaded.
+    if (machine.v86?.cpu.devices.vmware?.absolute) this.state = { ...this.state, absolute: true };
     const vga = this.vga();
     if (vga?.graphical_mode && vga.svga_enabled) {
       this.state = {
