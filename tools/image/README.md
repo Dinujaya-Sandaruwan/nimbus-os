@@ -33,14 +33,20 @@ Output lands in `tools/image/out/` and is copied to
   `vmmouse-v86.patch` lets the psmouse VMware extension (the absolute
   pointer) run on v86, which has the VMware backdoor port but no
   hypervisor CPUID leaf.
-- **Graphical desktop** — `overlay/usr/local/sbin/nimbus-display` starts
-  Xorg (modesetting on bochs-drm, evdev input) and JWM when the Display
-  app opens, resizes the screen to the window and gets or sets the X
+- **Linux apps** — `overlay/usr/local/sbin/nimbus-display` starts Xorg
+  (modesetting on bochs-drm, evdev input) and `nimbus-wm` when the first
+  Linux app opens, resizes the screen to the page and gets or sets the X
   clipboard. The desktop runs it as root through the guest agent. There
   is no udev, so it finds the input devices itself and writes the X
-  configuration to `/run/nimbus-display/`, next to `Xorg.log`. JWM and
-  xterm are styled in `overlay/etc/system.jwmrc` and
-  `overlay/etc/X11/Xresources`.
+  configuration to `/run/nimbus-display/`, next to `Xorg.log`. xterm is
+  styled in `overlay/etc/X11/Xresources`.
+- **Window manager** — `wm/` is `nimbus-wm`, which draws nothing: it
+  places each X window where the desktop shows it in a Nimbus window,
+  follows the desktop's stacking and focus, and reports windows, titles,
+  icons, popups and cursors back as JSON lines. The desktop talks to it
+  over `/tmp/.nimbus-wm` through `nimbus-wm attach`; `nimbus-wm.c` lists
+  the protocol. `build-rootfs.sh` compiles it inside the image against
+  its X libraries.
 - **Root filesystem** — `scripts/build-rootfs.sh` starts from the Alpine
   x86 minirootfs, installs `packages.txt` (when the mirror is reachable),
   applies `overlay/` and creates the desktop user.

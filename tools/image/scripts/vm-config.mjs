@@ -20,9 +20,10 @@ export const CMDLINE = [
 export function vmOptions({ memoryMiB = 256 } = {}) {
   return {
     memory_size: memoryMiB * 1024 * 1024,
-    // Room for a 1920x1080 desktop: bochs-drm only offers modes that fit
-    // twice into video memory (the old and new screen during a resize).
-    vga_memory_size: 16 * 1024 * 1024,
+    // Room for the largest screen the emulator draws, 2560x1600: bochs-drm
+    // only offers modes that fit twice into video memory (the old and new
+    // screen during a resize).
+    vga_memory_size: 32 * 1024 * 1024,
     cmdline: CMDLINE,
     uart1: true,
     net_device: { type: 'virtio' },

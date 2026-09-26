@@ -76,10 +76,23 @@ cp -L /etc/resolv.conf "$staging/etc/resolv.conf"
 
 printf '%s\n' "$mirror/v$branch/main" "$mirror/v$branch/community" >"$staging/etc/apk/repositories"
 
+# nimbus-wm links against the image's X libraries, so it is built inside the
+# image, with a compiler and headers that are removed again afterwards.
+build_wm() {
+  log "building nimbus-wm"
+  rm -rf "$staging/tmp/nimbus-wm"
+  cp -r "$here/wm" "$staging/tmp/nimbus-wm"
+  chroot "$staging" /sbin/apk add --no-progress --virtual .nimbus-wm-build build-base libx11-dev libxfixes-dev >/dev/null
+  chroot "$staging" /usr/bin/make -s -C /tmp/nimbus-wm OUT=/usr/local/bin/nimbus-wm
+  chroot "$staging" /sbin/apk del --no-progress .nimbus-wm-build >/dev/null
+  rm -rf "$staging/tmp/nimbus-wm"
+}
+
 mapfile -t packages < <(grep -v '^\s*#' "$here/packages.txt" | grep -v '^\s*$')
 if chroot "$staging" /sbin/apk update >/dev/null 2>&1; then
   log "installing packages: ${packages[*]}"
   chroot "$staging" /sbin/apk add --no-progress "${packages[@]}"
+  build_wm
 else
   warn "package mirror unreachable: skipping ${packages[*]}"
 fi

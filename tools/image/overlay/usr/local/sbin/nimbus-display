@@ -178,7 +178,7 @@ start() {
   fi
   [ $# -lt 3 ] || resize "$2" "$3"
   if ! [ -f "$run/session.pid" ] || ! kill -0 "$(cat "$run/session.pid")" 2>/dev/null; then
-    setsid su -l "$user" -c 'DISPLAY=:0 XENVIRONMENT=/etc/X11/Xresources exec jwm' </dev/null >"$run/session.log" 2>&1 9>&- &
+    setsid su -l "$user" -c 'DISPLAY=:0 XENVIRONMENT=/etc/X11/Xresources exec nimbus-wm' </dev/null >"$run/session.log" 2>&1 9>&- &
     echo $! >"$run/session.pid"
   fi
 }

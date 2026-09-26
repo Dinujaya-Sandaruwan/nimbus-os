@@ -8,14 +8,15 @@ htop
 less
 file
 tzdata
-# Graphical desktop for the Display app: X on the emulated VGA card
-# (modesetting is built into xorg-server), PS/2 input through evdev, the
-# absolute pointer from the kernel's vmmouse driver, the JWM window manager,
-# and xclip for sharing the clipboard with the host.
+# Linux apps in Nimbus windows: X on the emulated VGA card (modesetting is
+# built into xorg-server), PS/2 input through evdev, the absolute pointer
+# from the kernel's vmmouse driver, the X libraries nimbus-wm is built
+# against, and xclip for sharing the clipboard with the host.
 xorg-server
 xf86-input-evdev
 xrandr
 xclip
-jwm
+libx11
+libxfixes
 xterm
 font-dejavu
