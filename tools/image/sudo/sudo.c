@@ -41,6 +41,8 @@
 #define MAX_TRIES 3
 #define SAFE_PATH "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 #define BUSYBOX "/bin/busybox"
+// Says what to use instead of commands that aren't here, e.g. apt.
+#define COMMAND_HELP "/usr/local/libexec/nimbus/command-help"
 
 struct account {
   char name[64];
@@ -398,6 +400,19 @@ static void become(const struct account *target) {
   if (target->uid != 0 && (setuid(0) == 0)) die(1, "cannot drop root privileges");
 }
 
+/* Runs command-help for a command that isn't installed; returns if it can't. */
+static void command_help(char **command) {
+  if (strchr(command[0], '/')) return;
+  size_t count = 0;
+  while (command[count]) count++;
+  char **args = calloc(count + 2, sizeof *args);
+  if (!args) return;
+  args[0] = COMMAND_HELP;
+  memcpy(args + 1, command, (count + 1) * sizeof *args);
+  execv(COMMAND_HELP, args);
+  free(args);
+}
+
 /* "a b c" from argv, for `sh -c` and SUDO_COMMAND. */
 static char *join(char **args) {
   size_t length = 1;
@@ -484,6 +499,9 @@ int main(int argc, char **argv) {
     die(126, "%s: %s", target.shell, strerror(errno));
   }
   execvp(command[0], command);
-  if (errno == ENOENT) die(127, "%s: command not found", command[0]);
+  if (errno == ENOENT) {
+    command_help(command);
+    die(127, "%s: command not found", command[0]);
+  }
   die(126, "%s: %s", command[0], strerror(errno));
 }
