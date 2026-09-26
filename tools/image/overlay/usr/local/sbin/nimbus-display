@@ -23,8 +23,14 @@ die() {
   exit 1
 }
 
+# xrandr, but giving up on an X server that has stopped answering (one
+# whose window manager grabbed it and then got stuck, for instance).
+xr() {
+  timeout 10 xrandr "$@"
+}
+
 x_running() {
-  [ -S "$socket" ] && xrandr -q >/dev/null 2>&1
+  [ -S "$socket" ] && xr -q >/dev/null 2>&1
 }
 
 # Print the event device of the first input device with the given handler
@@ -120,7 +126,7 @@ EOF
 
 # Pick the first connected output (bochs-drm has exactly one).
 output() {
-  xrandr -q | awk '/ connected/ { print $1; exit }'
+  xr -q | awk '/ connected/ { print $1; exit }'
 }
 
 resize() {
@@ -130,16 +136,16 @@ resize() {
   out="$(output)"
   [ -n "$out" ] || die "no display output"
   mode="${width}x${height}"
-  if ! xrandr -q | awk -v m="$mode" '$1 == m { found = 1 } END { exit !found }'; then
+  if ! xr -q | awk -v m="$mode" '$1 == m { found = 1 } END { exit !found }'; then
     # The emulated card ignores timings; these only need to be valid.
     htotal=$((width + 160))
     vtotal=$((height + 30))
     clock="$(awk -v h="$htotal" -v v="$vtotal" 'BEGIN { printf "%.2f", h * v * 60 / 1000000 }')"
-    xrandr --newmode "$mode" "$clock" "$width" $((width + 48)) $((width + 80)) "$htotal" \
+    xr --newmode "$mode" "$clock" "$width" $((width + 48)) $((width + 80)) "$htotal" \
       "$height" $((height + 3)) $((height + 8)) "$vtotal" 2>/dev/null || true
-    xrandr --addmode "$out" "$mode"
+    xr --addmode "$out" "$mode"
   fi
-  xrandr --output "$out" --mode "$mode"
+  xr --output "$out" --mode "$mode"
 }
 
 start() {
@@ -151,6 +157,8 @@ start() {
   exec 9>"$run/lock"
   flock 9
   if ! x_running; then
+    # Whatever is left of an X server that exited or stopped answering.
+    stop
     [ -e /dev/dri/card0 ] || die "this machine has no graphics support"
     write_config
     rm -f "$socket" /tmp/.X0-lock
@@ -195,11 +203,24 @@ clipboard() {
 }
 
 stop() {
+  pids=""
   for name in session xorg; do
     if [ -f "$run/$name.pid" ]; then
-      kill "$(cat "$run/$name.pid")" 2>/dev/null || true
+      pids="$pids $(cat "$run/$name.pid")"
       rm -f "$run/$name.pid"
     fi
+  done
+  for pid in $pids; do
+    kill "$pid" 2>/dev/null || true
+  done
+  # A process stuck waiting on the file system only gives up for SIGKILL.
+  for pid in $pids; do
+    tries=0
+    while kill -0 "$pid" 2>/dev/null && [ "$tries" -lt 5 ]; do
+      tries=$((tries + 1))
+      sleep 1
+    done
+    kill -9 "$pid" 2>/dev/null || true
   done
 }
 
