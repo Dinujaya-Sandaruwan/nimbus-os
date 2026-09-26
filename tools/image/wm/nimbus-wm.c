@@ -28,6 +28,7 @@
  *
  * Window manager -> desktop (one JSON object per line)
  *   {"t":"reset","w":..,"h":..}                    a full report follows
+ *   {"t":"synced"}                                 the full report is complete
  *   {"t":"screen","w":..,"h":..}
  *   {"t":"window","id":..,...}                     a new window, or new details
  *   {"t":"geom","id":..,"x":..,"y":..,"w":..,"h":..,"why":"app|host"}
@@ -254,6 +255,8 @@ void report_all(void)
         }
     }
     free(list);
+    buf_puts(&line, "{\"t\":\"synced\"}");
+    emit();
 }
 
 /* ------------------------------------------------------------------------ */
