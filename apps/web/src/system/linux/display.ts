@@ -6,6 +6,8 @@
 import { machine } from '@/system/vm/machine';
 
 const COMMAND = '/usr/local/sbin/nimbus-display';
+/** Systems from before Linux apps start JWM, or no X at all, instead. */
+const WINDOW_MANAGER = '/usr/local/bin/nimbus-wm';
 
 /** The largest screen the emulator draws. */
 export const MAX_SIZE = { width: 2560, height: 1600 };
@@ -56,7 +58,8 @@ function quote(value: string): string {
 /** Starts X and the window manager for the user, if they are not running. */
 export async function startX(user: string, size: ScreenSize): Promise<StartResult> {
   const { code, stderr } = await machine.agent.exec(
-    `${COMMAND} start ${quote(user)} ${size.width} ${size.height}`,
+    `[ -x ${WINDOW_MANAGER} ] || exit 127; ` +
+      `${COMMAND} start ${quote(user)} ${size.width} ${size.height}`,
   );
   if (code === 0) return { ok: true };
   if (code === 127 || stderr.includes('no graphics support')) {
