@@ -4,8 +4,9 @@
  */
 import { fs, fsEvents } from '@/system/fs';
 
-import { parseDesktopEntry, type DesktopEntry } from './desktop-entry';
+import { parseDesktopEntry, programOf, type DesktopEntry } from './desktop-entry';
 import { iconUrl, indexIcons } from './icons';
+import { KNOWN_PROGRAMS, PROGRAM_FOLDERS } from './known-programs';
 import { useLinuxStore } from './store';
 
 const RESCAN_DELAY = 800;
@@ -22,6 +23,7 @@ function entryFolders(home: string): string[] {
 function watchedFolder(dir: string, home: string): boolean {
   return (
     entryFolders(home).includes(dir) ||
+    PROGRAM_FOLDERS.includes(dir) ||
     dir.startsWith('/usr/share/icons') ||
     dir.startsWith('/usr/share/pixmaps') ||
     dir.startsWith(`${home}/.local/share/icons`)
@@ -49,7 +51,24 @@ async function readEntries(home: string): Promise<DesktopEntry[]> {
       else byId.delete(id);
     }
   }
+  for (const known of await installedKnownPrograms(byId)) byId.set(known.id, known);
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The classic X programs that are installed and have no entry of their own. */
+async function installedKnownPrograms(byId: Map<string, DesktopEntry>): Promise<DesktopEntry[]> {
+  const programs = new Set([...byId.values()].map((entry) => programOf(entry.exec)));
+  const missing = KNOWN_PROGRAMS.filter((known) => !byId.has(known.id) && !programs.has(known.id));
+  const found = await Promise.all(
+    missing.map(async (known) => {
+      for (const folder of PROGRAM_FOLDERS) {
+        const stat = await fs.stat(`${folder}/${known.exec}`).catch(() => null);
+        if (stat && stat.type !== 'directory') return known;
+      }
+      return null;
+    }),
+  );
+  return found.filter((known): known is DesktopEntry => known !== null);
 }
 
 let scanning: Promise<void> | null = null;
