@@ -78,6 +78,11 @@ grid), Overview (window overview), Search (system search), App Center
 
 - [x] Release package that runs with one command (`node start.mjs`),
       with the desktop, Linux image and relay served from one port
+- [x] Display app: X11 desktop (Xorg on bochs-drm, JWM) drawn by the
+      worker into an OffscreenCanvas, with an absolute pointer through the
+      kernel's vmmouse driver, the host cursor, resizing to the window
+      and a shared clipboard
+- [ ] Display: seamless mode, with each X window in its own Nimbus window
 
 - [ ] Visual and animation polish
 - [x] Confirmation dialogs for destructive actions (Empty Trash, Delete

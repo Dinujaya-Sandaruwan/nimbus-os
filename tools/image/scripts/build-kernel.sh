@@ -42,6 +42,16 @@ src="${KERNEL_SRC:-$(fetch_source)}"
 build="$cache/kernel-build"
 mkdir -p "$build"
 
+# Apply kernel/patches/*.patch, skipping any the source tree already has.
+for patch in "$here"/kernel/patches/*.patch; do
+  [[ -f "$patch" ]] || continue
+  if patch -d "$src" -p1 -R --dry-run --silent <"$patch" >/dev/null 2>&1; then
+    continue
+  fi
+  log "applying $(basename "$patch")"
+  patch -d "$src" -p1 --forward --silent <"$patch"
+done
+
 log "configuring Linux $version (tinyconfig + nimbus.config)"
 make -C "$src" O="$build" ARCH=i386 tinyconfig >/dev/null
 KCONFIG_CONFIG="$build/.config" "$src/scripts/kconfig/merge_config.sh" \

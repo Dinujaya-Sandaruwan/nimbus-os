@@ -4,6 +4,31 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Display, an app that shows the Linux graphical desktop (X11 with the JWM
+  window manager) so X programs run in Nimbus. Open a terminal there with
+  Ctrl+Alt+T or the right-click menu. The desktop follows the window's
+  size at one screen pixel per pixel, the pointer goes exactly where you
+  point without being captured, and copy and paste work between the
+  browser and Linux programs.
+- Machines are now saved with the emulator options they started with, so
+  an image that changes them no longer discards saved machines.
+
+### Changed
+
+- The Linux image has 16 MiB of video memory (was 2 MiB) and a kernel with
+  the Bochs display driver and PS/2 keyboard and mouse input. X starts only
+  when Display is opened, so machines that never use it pay nothing for it.
+
+### Fixed
+
+- A machine saved while Linux was waiting for a file to load no longer
+  comes back with that program stuck for good. Saves now wait for pending
+  file loads to finish.
+
 ## [0.7.1] - 2026-09-25
 
 ### Added

@@ -1,0 +1,236 @@
+#!/bin/sh
+# Start, stop and resize the graphical desktop shown by the Display app.
+#
+# Usage: nimbus-display start <user> [<width> <height>]
+#        nimbus-display resize <width> <height>
+#        nimbus-display clipboard get|set
+#        nimbus-display stop
+#        nimbus-display status
+#
+# Runs as root (the desktop calls it through the guest agent). X runs on
+# the emulated VGA card (bochs-drm) and is only started when the Display
+# app is opened, so machines that never use it pay nothing for it. There
+# is no udev in Nimbus, so the input devices are looked up here and written
+# into the X configuration.
+set -eu
+
+export DISPLAY=:0
+run=/run/nimbus-display
+socket=/tmp/.X11-unix/X0
+
+die() {
+  echo "nimbus-display: $*" >&2
+  exit 1
+}
+
+# xrandr, but giving up on an X server that has stopped answering (one
+# whose window manager grabbed it and then got stuck, for instance).
+xr() {
+  timeout 10 xrandr "$@"
+}
+
+x_running() {
+  [ -S "$socket" ] && xr -q >/dev/null 2>&1
+}
+
+# Print the event device of the first input device with the given handler
+# (the handler line reads "H: Handlers=kbd event0 ").
+event_device() {
+  awk -v want="$1" '
+    /^H: Handlers=/ && $0 ~ "[= ]" want "( |$)" {
+      for (i = 2; i <= NF; i++) if ($i ~ /^(Handlers=)?event[0-9]+$/) {
+        sub(/^Handlers=/, "", $i); print "/dev/input/" $i; exit
+      }
+    }' /proc/bus/input/devices
+}
+
+# Print the event device of the first mouse that reports absolute positions
+# (abs) or only relative motion (rel). With the VMware backdoor the kernel
+# splits the PS/2 mouse in two: an absolute device for moves and buttons, and
+# the plain one, which still carries the wheel.
+pointer_device() {
+  awk -v want="$1" '
+    function done() {
+      if (mouse && event != "" && (want == "abs") == abs) { print "/dev/input/" event; found = 1; exit }
+      mouse = abs = 0; event = ""
+    }
+    /^H: Handlers=/ {
+      mouse = $0 ~ /[= ]mouse[0-9]+/
+      for (i = 2; i <= NF; i++) if ($i ~ /^(Handlers=)?event[0-9]+$/) { event = $i; sub(/^Handlers=/, "", event) }
+    }
+    /^B: ABS=/ { abs = 1 }
+    /^$/ { done() }
+    END { if (!found) done() }' /proc/bus/input/devices
+}
+
+pointer_section() {
+  cat <<EOF
+
+Section "InputDevice"
+  Identifier "$1"
+  Driver "evdev"
+  Option "Device" "$2"
+EndSection
+EOF
+}
+
+write_config() {
+  keyboard="$(event_device kbd)"
+  [ -n "$keyboard" ] || die "no keyboard found"
+  tablet="$(pointer_device abs)"
+  mouse="$(pointer_device rel)"
+  [ -n "$tablet$mouse" ] || die "no mouse found"
+  mkdir -p "$run"
+  cat >"$run/xorg.conf" <<EOF
+Section "ServerFlags"
+  Option "AutoAddDevices" "false"
+  Option "AutoEnableDevices" "false"
+  Option "DontVTSwitch" "true"
+  Option "BlankTime" "0"
+  Option "StandbyTime" "0"
+  Option "SuspendTime" "0"
+  Option "OffTime" "0"
+EndSection
+
+Section "ServerLayout"
+  Identifier "nimbus"
+  Screen "screen"
+  InputDevice "keyboard" "CoreKeyboard"
+$([ -z "$tablet" ] || echo '  InputDevice "tablet" "CorePointer"')
+$([ -z "$mouse" ] || echo '  InputDevice "mouse" "SendCoreEvents"')
+EndSection
+
+Section "Device"
+  Identifier "vga"
+  Driver "modesetting"
+  Option "kmsdev" "/dev/dri/card0"
+  Option "AccelMethod" "none"
+EndSection
+
+Section "Screen"
+  Identifier "screen"
+  Device "vga"
+  DefaultDepth 24
+EndSection
+
+Section "InputDevice"
+  Identifier "keyboard"
+  Driver "evdev"
+  Option "Device" "$keyboard"
+  Option "XkbLayout" "us"
+EndSection
+$([ -z "$tablet" ] || pointer_section tablet "$tablet")
+$([ -z "$mouse" ] || pointer_section mouse "$mouse")
+EOF
+}
+
+# Pick the first connected output (bochs-drm has exactly one).
+output() {
+  xr -q | awk '/ connected/ { print $1; exit }'
+}
+
+resize() {
+  width="${1:?usage: nimbus-display resize <width> <height>}"
+  height="${2:?usage: nimbus-display resize <width> <height>}"
+  case "$width$height" in *[!0-9]*) die "bad size: $width x $height" ;; esac
+  out="$(output)"
+  [ -n "$out" ] || die "no display output"
+  mode="${width}x${height}"
+  if ! xr -q | awk -v m="$mode" '$1 == m { found = 1 } END { exit !found }'; then
+    # The emulated card ignores timings; these only need to be valid.
+    htotal=$((width + 160))
+    vtotal=$((height + 30))
+    clock="$(awk -v h="$htotal" -v v="$vtotal" 'BEGIN { printf "%.2f", h * v * 60 / 1000000 }')"
+    xr --newmode "$mode" "$clock" "$width" $((width + 48)) $((width + 80)) "$htotal" \
+      "$height" $((height + 3)) $((height + 8)) "$vtotal" 2>/dev/null || true
+    xr --addmode "$out" "$mode"
+  fi
+  xr --output "$out" --mode "$mode"
+}
+
+start() {
+  user="${1:?usage: nimbus-display start <user> [<width> <height>]}"
+  id "$user" >/dev/null 2>&1 || die "no such user: $user"
+  # One start at a time, or two X servers could race for the screen. The lock
+  # is not passed on to X and the session, which outlive this script.
+  mkdir -p "$run"
+  exec 9>"$run/lock"
+  flock 9
+  if ! x_running; then
+    # Whatever is left of an X server that exited or stopped answering.
+    stop
+    [ -e /dev/dri/card0 ] || die "this machine has no graphics support"
+    write_config
+    rm -f "$socket" /tmp/.X0-lock
+    # No cursor: the Display app shows the host's, which does not lag
+    # behind the pointer the way one drawn into the emulated screen would.
+    setsid Xorg :0 -config "$run/xorg.conf" -logfile "$run/Xorg.log" \
+      -nolisten tcp -noreset -novtswitch -keeptty -nocursor vt1 \
+      </dev/null >/dev/null 2>&1 9>&- &
+    echo $! >"$run/xorg.pid"
+    tries=0
+    until x_running; do
+      tries=$((tries + 1))
+      [ "$tries" -le 120 ] || die "X did not start (see $run/Xorg.log)"
+      kill -0 "$(cat "$run/xorg.pid")" 2>/dev/null || die "X exited (see $run/Xorg.log)"
+      sleep 1
+    done
+  fi
+  [ $# -lt 3 ] || resize "$2" "$3"
+  if ! [ -f "$run/session.pid" ] || ! kill -0 "$(cat "$run/session.pid")" 2>/dev/null; then
+    setsid su -l "$user" -c 'DISPLAY=:0 XENVIRONMENT=/etc/X11/Xresources exec jwm' </dev/null >"$run/session.log" 2>&1 9>&- &
+    echo $! >"$run/session.pid"
+  fi
+}
+
+# The host clipboard is shared through the clipboard selection, which
+# applications copy to and paste from, and the primary selection, which
+# middle-click pastes. xclip keeps running in the background to hand out
+# what it was given until something else is copied.
+clipboard() {
+  case "${1:-}" in
+    get) xclip -selection clipboard -out 2>/dev/null || true ;;
+    set)
+      file="$(mktemp)"
+      cat >"$file"
+      for selection in clipboard primary; do
+        xclip -selection "$selection" -in "$file" </dev/null >/dev/null 2>&1
+      done
+      rm -f "$file"
+      ;;
+    *) die "usage: nimbus-display clipboard get|set" ;;
+  esac
+}
+
+stop() {
+  pids=""
+  for name in session xorg; do
+    if [ -f "$run/$name.pid" ]; then
+      pids="$pids $(cat "$run/$name.pid")"
+      rm -f "$run/$name.pid"
+    fi
+  done
+  for pid in $pids; do
+    kill "$pid" 2>/dev/null || true
+  done
+  # A process stuck waiting on the file system only gives up for SIGKILL.
+  for pid in $pids; do
+    tries=0
+    while kill -0 "$pid" 2>/dev/null && [ "$tries" -lt 5 ]; do
+      tries=$((tries + 1))
+      sleep 1
+    done
+    kill -9 "$pid" 2>/dev/null || true
+  done
+}
+
+command="${1:-}"
+[ $# -gt 0 ] && shift
+case "$command" in
+  start) start "$@" ;;
+  resize) x_running || die "X is not running"; resize "$@" ;;
+  clipboard) x_running || die "X is not running"; clipboard "$@" ;;
+  stop) stop ;;
+  status) x_running && echo running || echo stopped ;;
+  *) sed -n '2,9p' "$0" >&2; exit 2 ;;
+esac

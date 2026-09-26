@@ -21,6 +21,7 @@
     "lint:fix": "eslint . --fix",
     "test": "pnpm -r test",
     "image:build": "bash tools/image/build.sh",
+    "image:build:docker": "bash tools/image/docker/build.sh",
     "package": "pnpm --filter @nimbus/release package"
   },
   "devDependencies": {

@@ -13,6 +13,8 @@ import type {
   BootMode,
   BootOptions,
   BootProgress,
+  DisplayInput,
+  DisplayState,
   FsChanges,
   NetworkState,
   SavedStateInfo,
@@ -44,6 +46,8 @@ interface MachineEvents {
   error: string;
   /** Connection to the network relay. */
   network: NetworkState;
+  /** The emulated screen changed mode or size, or the guest's pointer mode. */
+  display: DisplayState;
 }
 
 const CONSOLE_LIMIT = 1000;
@@ -68,6 +72,7 @@ export class Machine {
   private _status: MachineStatus = 'off';
   private _info: MachineInfo | null = null;
   private _network: NetworkState = 'disabled';
+  private _display: DisplayState | null = null;
 
   constructor() {
     this.agent = new AgentClient((lines) => {
@@ -85,6 +90,11 @@ export class Machine {
 
   get network(): NetworkState {
     return this._network;
+  }
+
+  /** The emulated screen, once the machine has started. */
+  get display(): DisplayState | null {
+    return this._display;
   }
 
   get console(): readonly string[] {
@@ -122,6 +132,10 @@ export class Machine {
     rpc.on('network', (state) => {
       this._network = state;
       this.events.emit('network', state);
+    });
+    rpc.on('display', (state) => {
+      this._display = state;
+      this.events.emit('display', state);
     });
     rpc.on('fatal', (message) => {
       this.fail(message);
@@ -210,12 +224,37 @@ export class Machine {
     await this.rpc?.call('resume');
   }
 
+  /**
+   * Draws the emulated screen into the canvas, which moves to the worker
+   * (see transferControlToOffscreen). One canvas at a time.
+   */
+  async attachDisplay(canvas: OffscreenCanvas): Promise<DisplayState> {
+    const state = await this.callWithTransfer('displayAttach', [canvas], canvas);
+    this._display = state;
+    this.events.emit('display', state);
+    return state;
+  }
+
+  detachDisplay(): void {
+    void this.rpc?.call('displayDetach');
+  }
+
+  /** Types on the emulated PS/2 keyboard (set-1 scancodes). */
+  sendKeys(codes: number[]): void {
+    void this.rpc?.call('displayKeys', codes);
+  }
+
+  sendPointer(input: DisplayInput): void {
+    void this.rpc?.call('displayPointer', input);
+  }
+
   /** Stops the emulator and frees its memory. */
   shutdown(): void {
     this.rpc?.dispose();
     this.worker?.terminate();
     this.rpc = null;
     this.worker = null;
+    this._display = null;
     this.setStatus('off');
   }
 

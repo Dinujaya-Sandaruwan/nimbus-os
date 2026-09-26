@@ -20,10 +20,14 @@ export const CMDLINE = [
 export function vmOptions({ memoryMiB = 256 } = {}) {
   return {
     memory_size: memoryMiB * 1024 * 1024,
-    vga_memory_size: 2 * 1024 * 1024,
+    // Room for a 1920x1080 desktop: bochs-drm only offers modes that fit
+    // twice into video memory (the old and new screen during a resize).
+    vga_memory_size: 16 * 1024 * 1024,
     cmdline: CMDLINE,
     uart1: true,
     net_device: { type: 'virtio' },
+    // These only turn off v86's DOM input listeners; the PS/2 keyboard and
+    // mouse stay, and the Display app feeds them from the worker.
     disable_keyboard: true,
     disable_mouse: true,
     disable_speaker: true,

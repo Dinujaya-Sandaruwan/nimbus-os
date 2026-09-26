@@ -12,11 +12,12 @@ import { loadManifest, type ImageManifest } from '../manifest';
 import { FsBridge, type Credentials } from './fs-bridge';
 import { watchFilesystem } from './fs-watch';
 
+import { Display } from './display';
 import {
   clearState,
-  machineFingerprint,
   readState,
   readStateMeta,
+  savedMachineOptions,
   writeState,
   type SavedStateMeta,
 } from './state-store';
@@ -24,12 +25,14 @@ import type {
   BootMode,
   BootOptions,
   BootProgress,
+  DisplayInput,
   NetworkState,
   SavedStateInfo,
   WorkerApi,
   WorkerEvents,
 } from './types';
 import type { V86Emulator } from './v86-internals';
+import { pendingRequests, whenRequestsAnswered } from './virtio-9p';
 
 // The app is type-checked against the DOM library; the worker scope only
 // needs the message port surface.
@@ -44,6 +47,10 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   clearSavedState,
   pause,
   resume,
+  displayAttach: (canvas: OffscreenCanvas) => screen().attach(canvas),
+  displayDetach: () => display?.detach(),
+  displayKeys: (codes: number[]) => screen().keys(codes),
+  displayPointer: (input: DisplayInput) => screen().pointer(input),
   fsStat: (path: string) => files().stat(path),
   fsList: (path: string, who: Credentials) => files().list(path, who),
   fsRead: async (path: string, who: Credentials, range?: { offset: number; length: number }) => {
@@ -60,17 +67,29 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   fsUsage: () => files().usage(),
 } satisfies WorkerApi);
 
+/** How long a save waits for Linux's file requests to be answered. */
+const SAVE_WAIT_MS = 15_000;
+
 let emulator: V86Emulator | null = null;
 let bridge: FsBridge | null = null;
+let display: Display | null = null;
 
 function files(): FsBridge {
   if (!bridge) throw new Error('The file system is not available yet');
   return bridge;
 }
-/** Fingerprint of the running machine's configuration. */
-let fingerprint = '';
+
+function screen(): Display {
+  if (!display) throw new Error('The display is not available yet');
+  return display;
+}
+
+/** Emulator options of the running machine (see SavedStateMeta.options). */
+let machineOptions: Record<string, unknown> = {};
 /** The image the running machine was created from, if known (see SavedStateMeta). */
 let machineImage: string | null = null;
+/** File requests the running machine was restored with and that stay unanswered. */
+let lostRequests = 0;
 const encoder = new TextEncoder();
 
 /* ------------------------------------------------------------------------ */
@@ -178,13 +197,16 @@ async function boot(options: BootOptions): Promise<void> {
 
   const manifest: ImageManifest = await loadManifest(options.imagesUrl);
   const url = (file: string) => new URL(file, options.imagesUrl).href;
-  fingerprint = machineFingerprint(manifest.v86);
 
   let savedState: ArrayBuffer | null = null;
   let savedImage: string | null = null;
+  // A saved machine is restored with the options it was saved with, which
+  // a newer image may have changed (more video memory, say).
+  let savedOptions: Record<string, unknown> | null = null;
   if (options.resume) {
     const meta = await readStateMeta();
-    if (meta?.machine === fingerprint) {
+    savedOptions = meta && savedMachineOptions(meta, manifest.v86);
+    if (meta && savedOptions) {
       savedImage = meta.image ?? null;
       reportProgress({
         mode: 'resume',
@@ -199,19 +221,20 @@ async function boot(options: BootOptions): Promise<void> {
   const mode: BootMode = savedState ? 'resume' : manifest.files.state ? 'snapshot' : 'cold';
   // A resumed machine keeps the system it was created from.
   machineImage = savedState ? savedImage : manifest.builtAt;
+  machineOptions = savedState && savedOptions ? savedOptions : manifest.v86;
 
   dnsUrl = options.network?.dns ?? null;
   const netDevice = options.network
     ? {
-        ...(manifest.v86.net_device as object),
+        ...(machineOptions.net_device as object),
         relay_url: options.network.wisp,
         dns_method: 'doh',
         doh_server: DOH_PLACEHOLDER,
       }
-    : manifest.v86.net_device;
+    : machineOptions.net_device;
 
   const config: Record<string, unknown> = {
-    ...manifest.v86,
+    ...machineOptions,
     net_device: netDevice,
     wasm_path: options.wasmUrl,
     bios: { url: url('bios/seabios.bin') },
@@ -302,6 +325,8 @@ async function boot(options: BootOptions): Promise<void> {
 
   await new Promise<void>((resolve) => {
     machine.add_listener('emulator-loaded', () => {
+      // The restored machine has not run yet, so no request is in flight.
+      lostRequests = pendingRequests(machine);
       resolve();
     });
   });
@@ -314,6 +339,9 @@ async function boot(options: BootOptions): Promise<void> {
   }
 
   watchNetwork(machine);
+  display = new Display(machine, (state) => {
+    emit('display', state);
+  });
 
   if (mode !== 'cold') {
     reportProgress({ mode, stage: 'restore', fraction: 1, message: 'Restoring your session' });
@@ -321,7 +349,7 @@ async function boot(options: BootOptions): Promise<void> {
 
   emit('started', {
     mode,
-    memorySize: manifest.v86.memory_size,
+    memorySize: machineOptions.memory_size as number,
     user: manifest.user,
     alpine: manifest.alpine,
     image: manifest.builtAt,
@@ -334,9 +362,18 @@ function sendAgent(lines: string[]): void {
   emulator.serial_send_bytes(1, encoder.encode(lines.map((line) => `${line}\n`).join('')));
 }
 
+/**
+ * Saves the machine between two filesystem requests, so that none is lost
+ * (see virtio-9p.ts). save_state reads the state before it first awaits.
+ */
+async function snapshot(machine: V86Emulator): Promise<ArrayBuffer> {
+  await whenRequestsAnswered(machine, lostRequests, SAVE_WAIT_MS);
+  return machine.save_state();
+}
+
 async function saveState(): Promise<ArrayBuffer> {
   if (!emulator) throw new Error('The machine is not running');
-  const state = await emulator.save_state();
+  const state = await snapshot(emulator);
   return transfer(state, [state]);
 }
 
@@ -346,8 +383,8 @@ function toInfo(meta: SavedStateMeta): SavedStateInfo {
 
 async function persistState(): Promise<SavedStateInfo> {
   if (!emulator) throw new Error('The machine is not running');
-  const state = await emulator.save_state();
-  return toInfo(await writeState(state, fingerprint, machineImage));
+  const state = await snapshot(emulator);
+  return toInfo(await writeState(state, machineOptions, machineImage));
 }
 
 async function savedStateInfo(): Promise<SavedStateInfo | null> {
