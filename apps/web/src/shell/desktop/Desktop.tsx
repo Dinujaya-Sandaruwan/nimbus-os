@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { LinuxLayer } from '@/apps/linux/LinuxLayer';
 import { notify } from '@/stores/notifications';
 import { useGlobalShortcuts } from '@/system/shortcut-manager';
 import { settingsHydrated, useSettingsStore } from '@/stores/settings';
@@ -40,6 +41,7 @@ export function Desktop() {
       <DesktopIcons />
       <Overview />
       <WindowManager />
+      <LinuxLayer />
       <Launcher />
       <Dock />
       <MenuBar />
