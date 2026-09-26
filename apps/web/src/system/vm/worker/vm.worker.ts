@@ -48,8 +48,7 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   clearSavedState,
   pause,
   resume,
-  displayAttach: (canvas: OffscreenCanvas) => screen().attach(canvas),
-  displayDetach: () => display?.detach(),
+  displayState: () => screen().current,
   displayKeys: (codes: number[]) => screen().keys(codes),
   displayPointer: (input: DisplayInput) => screen().pointer(input),
   surfaceAttach: (id: number, canvas: OffscreenCanvas, rect: SurfaceRect) =>

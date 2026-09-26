@@ -225,19 +225,11 @@ export class Machine {
     await this.rpc?.call('resume');
   }
 
-  /**
-   * Draws the emulated screen into the canvas, which moves to the worker
-   * (see transferControlToOffscreen). One canvas at a time.
-   */
-  async attachDisplay(canvas: OffscreenCanvas): Promise<DisplayState> {
-    const state = await this.callWithTransfer('displayAttach', [canvas], canvas);
+  /** The emulated screen as it is now. */
+  async readDisplay(): Promise<DisplayState> {
+    const state = await this.call('displayState');
     this._display = state;
-    this.events.emit('display', state);
     return state;
-  }
-
-  detachDisplay(): void {
-    void this.rpc?.call('displayDetach');
   }
 
   /** Types on the emulated PS/2 keyboard (set-1 scancodes). */

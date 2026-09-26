@@ -13,7 +13,7 @@ import { Surfaces } from './surfaces';
 import type { DisplayInput, DisplayState, SurfaceRect } from './types';
 import type { V86Emulator, V86ScreenLayer } from './v86-internals';
 
-/** Frames per second while a canvas or surface is attached. */
+/** Frames per second while a surface is attached. */
 const FRAME_RATE = 30;
 
 /**
@@ -26,8 +26,6 @@ const KEY_BATCH = 8;
 const KEY_GAP_MS = 10;
 
 export class Display {
-  private canvas: OffscreenCanvas | null = null;
-  private context: OffscreenCanvasRenderingContext2D | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly surfaces = new Surfaces();
   private state: DisplayState = {
@@ -51,7 +49,6 @@ export class Display {
     };
     screen.set_size_graphical = (width, height) => {
       this.update({ width, height });
-      this.resizeCanvas();
     };
     screen.update_buffer = (layers) => {
       this.draw(layers);
@@ -79,23 +76,6 @@ export class Display {
     return this.state;
   }
 
-  /** Starts drawing into the canvas; replaces any canvas attached before. */
-  attach(canvas: OffscreenCanvas): DisplayState {
-    this.detach();
-    this.canvas = canvas;
-    this.context = canvas.getContext('2d', { alpha: false });
-    this.resizeCanvas();
-    this.start();
-    return this.state;
-  }
-
-  detach(): void {
-    this.canvas = null;
-    this.context = null;
-    this.releaseButtons();
-    this.stopWhenIdle();
-  }
-
   /** Shows a rectangle of the screen in the canvas (see Surfaces). */
   attachSurface(id: number, canvas: OffscreenCanvas, rect: SurfaceRect): void {
     this.surfaces.attach(id, canvas, rect);
@@ -116,7 +96,7 @@ export class Display {
     this.stopWhenIdle();
   }
 
-  /** Sends PS/2 set-1 scancodes (see the Display app's key map). */
+  /** Sends PS/2 set-1 scancodes (see the Linux app's key map). */
   keys(codes: number[]): void {
     this.keyQueue.push(...codes);
     if (this.keyTimer === null) this.sendKeys();
@@ -177,13 +157,6 @@ export class Display {
     this.onChange(next);
   }
 
-  private resizeCanvas() {
-    const { canvas, state } = this;
-    if (!canvas || !state.width || !state.height) return;
-    if (canvas.width !== state.width) canvas.width = state.width;
-    if (canvas.height !== state.height) canvas.height = state.height;
-  }
-
   /** Starts rendering, with a full redraw when it was stopped. */
   private start() {
     if (this.timer !== null) return;
@@ -192,26 +165,13 @@ export class Display {
   }
 
   private stopWhenIdle() {
-    if (this.canvas || this.surfaces.size) return;
+    if (this.surfaces.size) return;
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
   }
 
   private draw(layers: V86ScreenLayer[]) {
     this.surfaces.draw(layers);
-    const context = this.context;
-    if (!context) return;
-    for (const layer of layers) {
-      context.putImageData(
-        layer.image_data,
-        layer.screen_x - layer.buffer_x,
-        layer.screen_y - layer.buffer_y,
-        layer.buffer_x,
-        layer.buffer_y,
-        layer.buffer_width,
-        layer.buffer_height,
-      );
-    }
   }
 
   private tick = () => {

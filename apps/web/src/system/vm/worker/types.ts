@@ -104,9 +104,7 @@ export interface WorkerApi {
   pause(): Promise<void>;
   resume(): Promise<void>;
 
-  /** Draws the screen into the canvas until displayDetach() (see Display). */
-  displayAttach(canvas: OffscreenCanvas): DisplayState;
-  displayDetach(): void;
+  displayState(): DisplayState;
   displayKeys(codes: number[]): void;
   displayPointer(input: DisplayInput): void;
   /** Shows a rectangle of the screen in the canvas until surfaceDetach() (see Surfaces). */

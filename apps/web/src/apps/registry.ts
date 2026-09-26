@@ -2,7 +2,6 @@ import { lazy, useSyncExternalStore, type ComponentType, type LazyExoticComponen
 
 import { AppCenterIcon } from '@/icons/apps/AppCenterIcon';
 import { CalculatorIcon } from '@/icons/apps/CalculatorIcon';
-import { DisplayIcon } from '@/icons/apps/DisplayIcon';
 import { EditorIcon } from '@/icons/apps/EditorIcon';
 import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { MonitorIcon } from '@/icons/apps/MonitorIcon';
@@ -35,16 +34,6 @@ export const APPS: AppManifest[] = [
     keywords: ['shell', 'console', 'command line', 'bash', 'ash'],
     load: () => import('./terminal/TerminalApp'),
     window: { width: 720, height: 460, minWidth: 360, minHeight: 200 },
-  },
-  {
-    id: 'display',
-    name: 'Display',
-    icon: DisplayIcon,
-    description: 'The Linux graphical desktop, for X11 programs',
-    keywords: ['x11', 'xorg', 'graphics', 'gui', 'desktop', 'screen', 'vnc', 'jwm'],
-    load: () => import('./display/DisplayApp'),
-    window: { width: 1024, height: 680, minWidth: 480, minHeight: 320 },
-    single: true,
   },
   {
     id: 'editor',

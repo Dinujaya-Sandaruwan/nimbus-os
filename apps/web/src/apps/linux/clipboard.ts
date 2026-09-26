@@ -12,7 +12,7 @@
  * clipboard is read shortly after a click or a copy shortcut and handed to
  * the browser.
  */
-import { readGuestClipboard, writeGuestClipboard } from './session';
+import { readGuestClipboard, writeGuestClipboard } from '@/system/linux/display';
 
 /** How long keys wait for a paste event before going to the guest anyway. */
 const PASTE_WAIT = 300;

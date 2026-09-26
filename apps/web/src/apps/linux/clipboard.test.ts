@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ClipboardBridge, isCopyShortcut, isPasteShortcut } from './clipboard';
-import { writeGuestClipboard } from './session';
+import { writeGuestClipboard } from '@/system/linux/display';
 
-vi.mock('./session', () => ({
+vi.mock('@/system/linux/display', () => ({
   readGuestClipboard: vi.fn(() => Promise.resolve('')),
   writeGuestClipboard: vi.fn(() => Promise.resolve()),
 }));

@@ -8,8 +8,8 @@
 #        nimbus-display status
 #
 # Runs as root (the desktop calls it through the guest agent). X runs on
-# the emulated VGA card (bochs-drm) and is only started when the Display
-# app is opened, so machines that never use it pay nothing for it. There
+# the emulated VGA card (bochs-drm) and is only started when the first
+# Linux app opens, so machines that never use one pay nothing for it. There
 # is no udev in Nimbus, so the input devices are looked up here and written
 # into the X configuration.
 set -eu
