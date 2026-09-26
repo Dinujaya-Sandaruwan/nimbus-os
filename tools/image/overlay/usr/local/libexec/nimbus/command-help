@@ -1,0 +1,129 @@
+#!/bin/sh
+# Says what to use instead of a command that doesn't work here: other
+# systems' package and service managers, their admin tools, and a few
+# Windows and macOS commands. For any other missing command it names the
+# package that installs it. Interactive shells run it for these commands
+# (see /etc/profile.d/nimbus-commands.sh), and so does sudo.
+#
+#   command-help NAME [ARGUMENT...]
+
+lib=/usr/local/lib/nimbus/command-help
+share=/usr/local/share/nimbus
+
+if [ $# -eq 0 ]; then
+	echo "usage: ${0##*/} NAME [ARGUMENT...]" >&2
+	exit 2
+fi
+name=$1
+shift
+
+# A real program of that name has been installed since.
+case $name in
+*/*) ;;
+*)
+	for dir in /usr/local/sbin /usr/local/bin /usr/sbin /usr/bin /sbin /bin; do
+		if [ -x "$dir/$name" ] && [ ! -d "$dir/$name" ]; then exec "$dir/$name" "$@"; fi
+	done
+	;;
+esac
+
+# Words are package names and patterns, never file names to expand.
+set -f
+
+# Commands that change the system need sudo, unless the user is root.
+if [ "$(id -u)" = 0 ] && [ -z "$SUDO_USER" ]; then sudo=; else sudo='sudo '; fi
+
+if [ -t 2 ]; then
+	bold=$(printf '\033[1m')
+	plain=$(printf '\033[0m')
+else
+	bold=
+	plain=
+fi
+
+# What the messages call the command, e.g. "apt install".
+shown=$name
+# The commands to use instead, one per line, and notes printed after them.
+use=
+notes=
+# Says why before the commands, in place of "Use this instead:".
+intro=
+
+use() { use="$use$*
+"; }
+
+note() { notes="$notes$*
+"; }
+
+# Prints what to use instead of the command, and fails as it would have.
+instead() {
+	{
+		if [ -z "$use" ]; then
+			printf "%s: this command doesn't work here.\n" "$shown"
+		elif [ -n "$intro" ]; then
+			printf "%s: this command doesn't work here.\n%s\n\n" "$shown" "$intro"
+		else
+			case $use in
+			*?"
+"?*) these=these ;;
+			*) these=this ;;
+			esac
+			printf "%s: this command doesn't work here. Use %s instead:\n\n" "$shown" "$these"
+		fi
+		printf '%s' "$use" | while IFS= read -r line; do
+			printf '    %s%s%s\n' "$bold" "$line" "$plain"
+		done
+		if [ -n "$notes" ]; then printf '\n%s' "$notes"; fi
+	} >&2
+	exit 127
+}
+
+# For commands whose work is already done here, or never needs doing.
+not_needed() {
+	printf "%s: this isn't needed here. %s\n" "$shown" "$1" >&2
+	exit 0
+}
+
+# The package that installs command $1, from the package index.
+provider() {
+	[ -r "$share/commands" ] || return 1
+	awk -v name="$1" '$1 == name { print $2; found = 1; exit } END { exit !found }' "$share/commands"
+}
+
+# Anything else that isn't installed. Other systems' package names that
+# are also commands (python, ssh, java) name a better package than the index.
+missing() {
+	package=$(awk -v name="$name" '$1 == name && $2 != "-" { $1 = ""; print substr($0, 2); exit }' \
+		"$share/package-names" 2>/dev/null)
+	if [ -n "$package" ] || package=$(provider "$name"); then
+		{
+			printf '%s: command not found. Install it with:\n\n' "$name"
+			printf '    %s%sapk add %s%s\n' "$bold" "$sudo" "$package" "$plain"
+		} >&2
+	else
+		printf '%s: command not found\n' "$name" >&2
+	fi
+	exit 127
+}
+
+case $name in
+apt | apt-get | apt-cache | apt-file | apt-mark | apt-key | aptitude | nala | \
+	add-apt-repository | apt-add-repository | dpkg | dpkg-query | dpkg-reconfigure | \
+	yum | dnf | microdnf | tdnf | rpm | yum-config-manager | zypper | \
+	pacman | yay | paru | pamac | emerge | xbps-install | xbps-remove | xbps-query | \
+	nix-env | nix-shell | nix-channel | nix | snap | flatpak | brew | pkg | pkg_add | \
+	choco | winget | scoop)
+	. "$lib/packages.sh"
+	packages "$@"
+	;;
+systemctl | service | rc-service | rc-update | rc-status | update-rc.d | chkconfig | sv | \
+	journalctl | shutdown)
+	. "$lib/services.sh"
+	services "$@"
+	;;
+*)
+	. "$lib/system.sh"
+	system "$@"
+	missing
+	;;
+esac

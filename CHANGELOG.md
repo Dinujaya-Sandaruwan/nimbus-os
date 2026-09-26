@@ -19,6 +19,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Commands from other systems' package and service managers (`apt`,
+  `dnf`, `pacman`, `systemctl` and many more), their admin tools and
+  common Windows commands say that they don't work here and give the
+  command to use instead (`apt install python3-pip` suggests
+  `sudo apk add py3-pip`), in Terminal and with `sudo`. They no longer run
+  anything themselves. Any other missing command names the package that
+  installs it.
 - The Linux image has 16 MiB of video memory (was 2 MiB) and a kernel with
   the Bochs display driver and PS/2 keyboard and mouse input. X starts only
   when Display is opened, so machines that never use it pay nothing for it.

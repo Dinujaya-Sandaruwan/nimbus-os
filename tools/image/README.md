@@ -52,8 +52,18 @@ Output lands in `tools/image/out/` and is copied to
   applies `overlay/` and creates the desktop user.
 - **sudo** — `sudo/sudo.c` lets administrators (the `wheel` group, which
   the desktop user is in) run commands as root, asking for their password
-  only when they have set one. `overlay/usr/local/bin/apt` explains that
-  Alpine uses `apk` and passes the everyday `apt` commands on to it.
+  only when they have set one.
+- **Command help** — `overlay/usr/local/libexec/nimbus/command-help`
+  says what to use instead of commands from other systems (apt, dnf,
+  pacman, systemctl, useradd, Windows' dir and more), translating their
+  arguments, and names the package for any other missing command. Its
+  parts are in `overlay/usr/local/lib/nimbus/command-help/`. Interactive
+  shells run it through aliases and ash's `command_not_found_handle`
+  (`overlay/etc/profile.d/nimbus-commands.sh`), and sudo runs it for
+  commands it can't find; scripts never see it. `build-rootfs.sh` lists
+  every package and the commands each installs from the package index;
+  `overlay/usr/local/share/nimbus/package-names` maps other systems'
+  package names.
 - **Guest agent** — `agent/nimbus-agent.c` is the bridge between the desktop
   and Linux. It runs on `/dev/ttyS1` and provides terminals, command
   execution and system statistics. See the protocol description at the top
