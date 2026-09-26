@@ -8,7 +8,8 @@ const COMMAND = '/usr/local/sbin/nimbus-display';
 
 /** Largest screen: bochs-drm only offers modes that fit twice into the 16 MiB of video memory. */
 export const MAX_SIZE = { width: 1920, height: 1080 };
-export const MIN_SIZE = { width: 640, height: 480 };
+/** Smallest screen bochs-drm offers, below any window size, so the screen always fits 1:1. */
+export const MIN_SIZE = { width: 320, height: 200 };
 
 export interface ScreenSize {
   width: number;
