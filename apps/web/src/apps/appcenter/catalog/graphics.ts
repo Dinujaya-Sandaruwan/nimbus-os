@@ -12,6 +12,7 @@ import {
   PaintBucket,
   PencilLine,
   PenTool,
+  Pipette,
   Type,
   ZoomIn,
 } from 'lucide-react';
@@ -44,4 +45,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('feh', 'feh', 'A no-nonsense image viewer', ImageIcon),
   app('nsxiv', 'nsxiv', 'Keyboard-driven image viewer', ImageIcon),
   app('imv', 'imv', 'Minimal image viewer', ImageIcon),
+  app('gpick', 'Gpick', 'Pick colours from anywhere on screen', Pipette),
 ];
