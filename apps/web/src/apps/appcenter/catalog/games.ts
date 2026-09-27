@@ -1,5 +1,14 @@
 /** App Center's Games category. */
-import { Bomb, Crown, Gamepad2, Grid3x3, Spade, Sparkles, SquareTerminal } from 'lucide-react';
+import {
+  Bomb,
+  Crown,
+  Gamepad2,
+  Grid3x3,
+  Lightbulb,
+  Spade,
+  Sparkles,
+  SquareTerminal,
+} from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -15,4 +24,5 @@ export const GAMES: CatalogEntry[] = [
   app('gnome-sudoku', 'Sudoku', 'Fill the grid, one number at a time', Grid3x3),
   app('aisleriot', 'AisleRiot Solitaire', 'Over eighty solitaire card games', Spade),
   app('gnome-chess', 'Chess', 'Play chess against the computer', Crown),
+  app('lightsoff', 'Lights Off', 'Switch every light off to win', Lightbulb),
 ];
