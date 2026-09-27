@@ -10,6 +10,7 @@ import {
   Eye,
   FileSearch,
   Hash,
+  Keyboard,
   LayoutPanelTop,
   MapPinned,
   Search,
@@ -51,4 +52,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('ktimer', 'KTimer', 'Run commands after a countdown', Timer),
   app('safeeyes', 'Safe Eyes', 'Reminds you to rest your eyes', Eye),
   app('kmag', 'KMag', 'Magnify part of the screen', ZoomIn),
+  app('onboard', 'Onboard', 'An on-screen keyboard', Keyboard),
 ];
