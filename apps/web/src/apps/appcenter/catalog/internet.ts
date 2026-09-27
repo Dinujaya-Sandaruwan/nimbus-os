@@ -83,4 +83,5 @@ export const INTERNET: CatalogEntry[] = [
   app('gnome-connections', 'Connections', 'Remote desktops made easy', ScreenShare),
   app('tigervnc', 'TigerVNC', 'A fast VNC viewer', Cast, 'vncviewer'),
   app('wireshark', 'Wireshark', 'Look inside network traffic', Radar),
+  app('httpie', 'HTTPie', 'A friendly command-line HTTP client', Send, 'http'),
 ];
