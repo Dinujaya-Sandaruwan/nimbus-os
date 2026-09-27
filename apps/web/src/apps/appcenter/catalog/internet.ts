@@ -56,4 +56,5 @@ export const INTERNET: CatalogEntry[] = [
   app('quassel-client', 'Quassel', 'IRC that stays connected', MessagesSquare),
   app('weechat', 'WeeChat', 'An extensible chat client for the terminal', MessagesSquare),
   app('pidgin', 'Pidgin', 'Chat on many networks at once', MessageCircle),
+  app('dino', 'Dino', 'Modern, encrypted XMPP chat', MessageCircle),
 ];
