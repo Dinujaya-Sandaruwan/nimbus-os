@@ -17,6 +17,7 @@ import {
   Piano,
   Play,
   Podcast,
+  Radio,
   SlidersVertical,
   TrafficCone,
   Volume2,
@@ -59,4 +60,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('qpwgraph', 'qpwgraph', 'Connect PipeWire audio and video', Cable),
   app('pavucontrol', 'Volume Control', 'Set the volume of each app', Volume2),
   app('kdenlive', 'Kdenlive', 'Edit videos on a timeline', Clapperboard),
+  app('obs-studio', 'OBS Studio', 'Record and live stream', Radio, 'obs'),
 ];
