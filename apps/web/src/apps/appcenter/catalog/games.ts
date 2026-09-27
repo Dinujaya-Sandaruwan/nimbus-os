@@ -81,4 +81,5 @@ export const GAMES: CatalogEntry[] = [
   app('pingus', 'Pingus', 'Guide the penguins safely home', Bird),
   app('lbreakout2', 'LBreakout2', 'Breakout with power-ups', BrickWall),
   app('lpairs2', 'LPairs', 'Find the matching pairs of cards', Copy),
+  app('enigma', 'Enigma', 'Roll a marble through tricky puzzles', CircleDot),
 ];
