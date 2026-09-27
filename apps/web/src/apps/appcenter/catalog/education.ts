@@ -11,6 +11,7 @@ import {
   MapIcon,
   Paintbrush,
   Shuffle,
+  SpellCheck,
   Triangle,
   Turtle,
 } from 'lucide-react';
@@ -33,4 +34,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('kwordquiz', 'KWordQuiz', 'Flash cards for learning words', Layers),
   app('parley', 'Parley', 'Vocabulary trainer with spaced repetition', Languages),
   app('kanagram', 'Kanagram', 'Unscramble the letters to find the word', Shuffle),
+  app('khangman', 'KHangMan', 'Guess the word one letter at a time', SpellCheck),
 ];
