@@ -1,5 +1,6 @@
 /** App Center's Multimedia category. */
 import {
+  AudioWaveform,
   Candy,
   Cherry,
   Clapperboard,
@@ -43,4 +44,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('gnome-podcasts', 'Podcasts', 'Listen to your favourite shows', Podcast),
   app('gpodder', 'gPodder', 'Download and play podcasts', Podcast),
   app('kasts', 'Kasts', 'A podcast player for KDE', Podcast),
+  app('audacity', 'Audacity', 'Record and edit audio', AudioWaveform),
 ];
