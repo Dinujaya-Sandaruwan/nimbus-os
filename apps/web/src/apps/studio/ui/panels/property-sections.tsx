@@ -18,7 +18,7 @@ import {
 } from '../../engine/document';
 import { GRADIENT_SHAPES, twoColorStops } from '../../engine/gradient';
 import { histogram } from '../../engine/histogram';
-import { fontChoices } from '../../state/fonts';
+import { fontChoices, TEXT_WEIGHTS } from '../../state/fonts';
 import type { ToolApi } from '../../tools/types';
 import { AdjustmentEditor } from '../dialogs/adjustment-editors';
 import { CheckField, ChoiceField, ColorField, Columns, NumberField } from '../dialogs/fields';
@@ -166,13 +166,7 @@ export function TextProperties({ api, layer }: { api: ToolApi; layer: TextLayer 
         <ChoiceField
           label="Weight"
           value={String(text.weight)}
-          options={[
-            { value: '300', label: 'Light' },
-            { value: '400', label: 'Regular' },
-            { value: '500', label: 'Medium' },
-            { value: '700', label: 'Bold' },
-            { value: '900', label: 'Black' },
-          ]}
+          options={TEXT_WEIGHTS}
           onChange={(weight) => edit({ weight: Number(weight) })}
         />
       </Columns>
