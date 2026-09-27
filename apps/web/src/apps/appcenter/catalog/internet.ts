@@ -7,6 +7,7 @@ import {
   Keyboard,
   KeyRound,
   MessagesSquare,
+  Moon,
   Network,
   Radar,
   Sailboat,
@@ -35,4 +36,5 @@ export const INTERNET: CatalogEntry[] = [
   app('netsurf', 'NetSurf', 'A small browser with its own engine', Sailboat),
   app('dillo', 'Dillo', 'A tiny, very fast web browser', Feather),
   app('links', 'Links', 'Text browser with a graphics mode', Globe),
+  app('luakit', 'luakit', 'A browser you configure in Lua', Moon),
 ];
