@@ -1,0 +1,10 @@
+/** App Center's Files category. */
+import { Folder } from 'lucide-react';
+
+import { entriesIn, type CatalogEntry } from './types';
+
+const app = entriesIn('files');
+
+export const FILES: CatalogEntry[] = [
+  app('thunar', 'Thunar', 'A fast file manager for Xfce', Folder),
+];
