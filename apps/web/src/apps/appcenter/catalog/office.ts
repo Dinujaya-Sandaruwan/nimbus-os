@@ -13,6 +13,7 @@ import {
   NotebookTabs,
   PiggyBank,
   Presentation,
+  Receipt,
   Shapes,
   Sheet,
   Sigma,
@@ -52,4 +53,5 @@ export const OFFICE: CatalogEntry[] = [
   app('kalarm', 'KAlarm', 'Reminders and alarm messages', AlarmClock),
   app('gnucash', 'GnuCash', 'Accounting for home and small business', Wallet),
   app('kmymoney', 'KMyMoney', 'Track your personal finances', PiggyBank),
+  app('ledger', 'Ledger', 'Double-entry accounting in plain text', Receipt),
 ];
