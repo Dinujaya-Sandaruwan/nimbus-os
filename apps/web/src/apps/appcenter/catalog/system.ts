@@ -43,4 +43,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('st', 'st', 'The simple terminal', SquareTerminal),
   app('sakura', 'Sakura', 'A terminal with tabs and little else', Flower2),
   app('lxterminal', 'LXTerminal', 'A light terminal from LXDE', SquareTerminal),
+  app('xfce4-terminal', 'Xfce Terminal', 'A modern terminal for Xfce', SquareTerminal),
 ];
