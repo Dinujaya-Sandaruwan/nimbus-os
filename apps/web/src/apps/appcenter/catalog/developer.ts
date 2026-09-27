@@ -1,5 +1,15 @@
 /** App Center's Developer Tools category. */
-import { Blocks, Braces, Code2, Database, Gem, GitBranch, Hammer, Hexagon } from 'lucide-react';
+import {
+  Blocks,
+  Braces,
+  Code2,
+  Database,
+  Fish,
+  Gem,
+  GitBranch,
+  Hammer,
+  Hexagon,
+} from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -17,4 +27,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('geany', 'Geany', 'A fast, lightweight IDE', Code2),
   app('codeblocks', 'Code::Blocks', 'An IDE for C, C++ and Fortran', Blocks),
   app('thonny', 'Thonny', 'Python IDE for beginners', Braces),
+  app('bluefish', 'Bluefish', 'An editor for web developers', Fish),
 ];
