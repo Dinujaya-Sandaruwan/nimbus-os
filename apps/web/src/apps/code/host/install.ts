@@ -2,6 +2,7 @@
 import { fs, fsEvents } from '@/system/fs';
 import { moveToTrash } from '@/system/fs/trash';
 import { launchApp } from '@/system/launch';
+import { machine } from '@/system/vm/machine';
 import { useSessionStore } from '@/stores/session';
 
 import type { CodeHost } from './types';
@@ -29,9 +30,13 @@ function createHost(): CodeHost {
     openWindow(path) {
       launchApp('editor', path ? { path } : undefined);
     },
+    openPty(options) {
+      return machine.agent.openPty({ ...options, user: useSessionStore.getState().user });
+    },
   };
 }
 
 export function installCodeHost(): void {
-  window.nimbusCodeHost ??= createHost();
+  // Replaced each time, so windows opened after an update get the new one.
+  window.nimbusCodeHost = createHost();
 }

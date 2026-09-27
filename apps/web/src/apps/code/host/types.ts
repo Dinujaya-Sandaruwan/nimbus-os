@@ -5,6 +5,7 @@
  * copies. Only types live here: both sides import it.
  */
 import type { FileEntry, FsChanges } from '@/system/fs';
+import type { PtySession } from '@/system/vm/agent';
 
 export interface CodeHostFs {
   stat(path: string): Promise<FileEntry | null>;
@@ -27,6 +28,8 @@ export interface CodeHost {
   who(): { uid: number; gids: number[]; home: string };
   /** Opens a new Code window, on a folder or file if given. */
   openWindow(path?: string): void;
+  /** Starts the user's login shell in a new pseudo-terminal. */
+  openPty(options: { cols: number; rows: number; cwd?: string }): PtySession;
 }
 
 /** What a Code window's workbench offers the window around it. */
