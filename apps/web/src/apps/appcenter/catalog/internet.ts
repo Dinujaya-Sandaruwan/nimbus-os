@@ -12,6 +12,7 @@ import {
   MessagesSquare,
   Moon,
   Network,
+  Newspaper,
   Radar,
   Rss,
   Sailboat,
@@ -64,4 +65,5 @@ export const INTERNET: CatalogEntry[] = [
   app('tuba', 'Tuba', 'Browse the Fediverse', Users),
   app('liferea', 'Liferea', 'Read your news feeds', Rss),
   app('newsflash', 'NewsFlash', 'A feed reader that syncs', Rss),
+  app('akregator', 'Akregator', 'KDE’s news feed reader', Newspaper),
 ];
