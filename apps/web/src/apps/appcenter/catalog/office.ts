@@ -15,6 +15,7 @@ import {
   Sigma,
   StickyNote,
   Table,
+  Users,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -42,4 +43,5 @@ export const OFFICE: CatalogEntry[] = [
   app('gnome-calendar', 'Calendar', 'Keep track of your events', Calendar),
   app('gnome-contacts', 'Contacts', 'Your address book', Contact),
   app('korganizer', 'KOrganizer', 'Calendar, to-dos and journal', CalendarCheck),
+  app('kontact', 'Kontact', 'Mail, calendar and contacts together', Users),
 ];
