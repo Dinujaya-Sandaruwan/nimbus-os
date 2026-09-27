@@ -108,4 +108,5 @@ export const GAMES: CatalogEntry[] = [
     Spade,
     'ttysolitaire',
   ),
+  app('bsd-games', 'BSD Games', 'Hangman, worms, trek and friends', Dices, 'hangman'),
 ];
