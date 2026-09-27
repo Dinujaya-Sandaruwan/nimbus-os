@@ -371,6 +371,69 @@
   width: 160px;
 }
 
+.progress:not([data-kind='primary']) {
+  justify-content: center;
+}
+
+/* Stop button: a progress ring around a square. */
+.stop {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--accent);
+}
+
+.stop:hover:not(:disabled) {
+  background: var(--surface-sunken);
+}
+
+.stop:disabled {
+  color: var(--text-tertiary);
+}
+
+.stop svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+
+.ringTrack,
+.ringFill {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.ringTrack {
+  stroke: var(--surface-sunken);
+}
+
+.ringFill {
+  stroke: currentColor;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 200ms ease;
+}
+
+.stop[data-indeterminate] .ringFill {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+
 .bar {
   position: relative;
   overflow: hidden;

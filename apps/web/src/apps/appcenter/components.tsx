@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
-import { usePackagesStore } from '@/stores/packages';
+import { usePackagesStore, type PackageJob } from '@/stores/packages';
 
 import styles from './AppCenter.module.css';
 import type { Listing } from './model';
@@ -69,6 +69,45 @@ export function ProgressBar({ value }: { value: number | null }) {
   );
 }
 
+const RING_RADIUS = 11;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+/**
+ * Install progress around a stop button, as a ring that fills up, or
+ * spins while the amount is unknown. Only a download can be stopped.
+ */
+function StopRing({ job, title, onStop }: { job: PackageJob; title: string; onStop: () => void }) {
+  const value = job.state === 'queued' || job.cancelling ? null : job.progress;
+  const busy = job.cancelling ? 'Stopping…' : job.phase === 'install' ? 'Installing…' : null;
+  return (
+    <button
+      type="button"
+      className={styles.stop}
+      disabled={busy !== null}
+      data-indeterminate={value === null || undefined}
+      title={busy ?? 'Stop'}
+      aria-label={`Stop installing ${title}`}
+      onClick={(event) => {
+        event.stopPropagation();
+        onStop();
+      }}
+    >
+      <svg viewBox="0 0 26 26" aria-hidden>
+        <circle className={styles.ringTrack} cx="13" cy="13" r={RING_RADIUS} />
+        <circle
+          className={styles.ringFill}
+          cx="13"
+          cy="13"
+          r={RING_RADIUS}
+          strokeDasharray={RING_LENGTH}
+          strokeDashoffset={RING_LENGTH * (1 - (value ?? 0.25))}
+        />
+        <rect x="9.5" y="9.5" width="7" height="7" rx="1.5" />
+      </svg>
+    </button>
+  );
+}
+
 /** Get / Open / progress, depending on the package's state. */
 export function ActionButton({
   listing,
@@ -79,16 +118,26 @@ export function ActionButton({
 }) {
   const job = useJobFor(listing.name, listing.installed !== null);
   const install = usePackagesStore((s) => s.install);
+  const cancel = usePackagesStore((s) => s.cancel);
   const opener = useOpenAction(listing);
 
   if (job) {
+    // Installs stop while they download; other jobs only while they wait.
+    const stoppable = job.kind === 'install' || job.state === 'queued';
     return (
       <div
         className={styles.progress}
         data-kind={primary ? 'primary' : undefined}
         aria-live="polite"
       >
-        {job.state === 'queued' ? <span>Waiting…</span> : <ProgressBar value={job.progress} />}
+        {primary || !stoppable ? (
+          job.state === 'queued' ? (
+            <span>Waiting…</span>
+          ) : (
+            <ProgressBar value={job.cancelling ? null : job.progress} />
+          )
+        ) : null}
+        {stoppable && <StopRing job={job} title={listing.title} onStop={() => cancel(job.id)} />}
       </div>
     );
   }
