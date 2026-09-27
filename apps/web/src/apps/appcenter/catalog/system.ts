@@ -38,4 +38,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('dconf-editor', 'dconf Editor', 'Browse low-level app settings', Settings2),
   app('font-manager', 'Font Manager', 'Install and organise fonts', Type),
   app('xterm', 'XTerm', 'The standard X terminal', SquareTerminal),
+  app('rxvt-unicode', 'rxvt-unicode', 'A light terminal with Unicode', SquareTerminal, 'urxvt'),
 ];
