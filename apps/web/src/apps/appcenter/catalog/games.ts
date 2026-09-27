@@ -101,4 +101,11 @@ export const GAMES: CatalogEntry[] = [
   app('mgba', 'mGBA', 'Game Boy Advance emulator', Gamepad),
   app('xeyes', 'XEyes', 'A pair of eyes that follow the pointer', Eye),
   app('gnuchess', 'GNU Chess', 'A strong chess engine for the terminal', Crown),
+  app(
+    'tty-solitaire',
+    'tty-solitaire',
+    'Klondike solitaire in the terminal',
+    Spade,
+    'ttysolitaire',
+  ),
 ];
