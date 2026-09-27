@@ -1,5 +1,5 @@
 /** App Center's Editors category. */
-import { Feather, FileCode, FileText, NotebookPen, PenLine } from 'lucide-react';
+import { Braces, Feather, FileCode, FileText, NotebookPen, PenLine } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -18,4 +18,5 @@ export const EDITORS: CatalogEntry[] = [
   app('kate', 'Kate', 'An advanced editor for many documents', FileCode),
   app('kwrite', 'KWrite', 'A light text editor from KDE', FileText),
   app('gvim', 'GVim', 'Vim in a window of its own', PenLine),
+  app('emacs-x11', 'GNU Emacs', 'The extensible, self-documenting editor', Braces, 'emacs'),
 ];
