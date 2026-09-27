@@ -32,6 +32,7 @@ import {
   Sparkles,
   SquareTerminal,
   Swords,
+  TrainFront,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -85,4 +86,5 @@ export const GAMES: CatalogEntry[] = [
   app('enigma', 'Enigma', 'Roll a marble through tricky puzzles', CircleDot),
   app('wesnoth', 'Battle for Wesnoth', 'Turn-based fantasy strategy', Swords),
   app('freeciv', 'Freeciv', 'Build a civilisation from scratch', Landmark),
+  app('openttd', 'OpenTTD', 'Run a transport empire', TrainFront),
 ];
