@@ -65,4 +65,5 @@ export const GAMES: CatalogEntry[] = [
   app('kajongg', 'Kajongg', 'Classic four-player Mah Jongg', Dices),
   app('bovo', 'Bovo', 'Five in a row on a paper grid', Grid2x2),
   app('katomic', 'KAtomic', 'Build molecules from sliding atoms', Atom),
+  app('kollision', 'Kollision', 'Dodge the balls as long as you can', CircleDot),
 ];
