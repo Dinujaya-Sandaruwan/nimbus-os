@@ -5,6 +5,7 @@ import {
   Briefcase,
   Database,
   FileText,
+  NotebookTabs,
   Presentation,
   Shapes,
   Sheet,
@@ -31,4 +32,5 @@ export const OFFICE: CatalogEntry[] = [
   app('atril', 'Atril', 'A simple document viewer', BookOpen),
   app('mupdf-x11', 'MuPDF', 'A small, fast PDF viewer', FileText, 'mupdf'),
   app('foliate', 'Foliate', 'Read e-books in comfort', Book),
+  app('zim', 'Zim', 'A desktop wiki for your notes', NotebookTabs),
 ];
