@@ -5,6 +5,7 @@ import type { ToolApi } from '../../tools/types';
 import { ColorPanel } from './ColorPanel';
 import { HistoryPanel } from './HistoryPanel';
 import { LayersPanel } from './LayersPanel';
+import { NavigatorPanel } from './NavigatorPanel';
 import { PanelGroup } from './PanelGroup';
 import styles from './Panels.module.css';
 import { SwatchesPanel } from './SwatchesPanel';
@@ -12,6 +13,10 @@ import { SwatchesPanel } from './SwatchesPanel';
 export function PanelDock({ api }: { api: ToolApi }) {
   return (
     <aside className={styles.dock} aria-label="Panels">
+      <PanelGroup
+        folded
+        tabs={[{ id: 'navigator', label: 'Navigator', render: () => <NavigatorPanel api={api} /> }]}
+      />
       <PanelGroup
         tabs={[
           { id: 'color', label: 'Color', render: () => <ColorPanel api={api} /> },
