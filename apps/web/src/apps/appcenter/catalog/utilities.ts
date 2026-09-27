@@ -5,6 +5,7 @@ import {
   Braces,
   Calculator,
   Clock,
+  CloudSun,
   FileSearch,
   LayoutPanelTop,
   Search,
@@ -34,4 +35,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('xcalc', 'XCalc', 'The classic X calculator', Calculator),
   app('gnome-clocks', 'Clocks', 'World clocks, alarms and timers', Clock),
   app('xclock', 'XClock', 'An analogue clock for your desktop', Clock),
+  app('gnome-weather', 'Weather', 'The forecast at a glance', CloudSun),
 ];
