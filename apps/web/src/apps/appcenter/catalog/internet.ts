@@ -6,6 +6,7 @@ import {
   Globe,
   Keyboard,
   KeyRound,
+  Mail,
   MessagesSquare,
   Moon,
   Network,
@@ -40,4 +41,5 @@ export const INTERNET: CatalogEntry[] = [
   app('luakit', 'luakit', 'A browser you configure in Lua', Moon),
   app('badwolf', 'Badwolf', 'A minimalist, privacy-minded browser', Shield),
   app('vimb', 'vimb', 'A browser with Vim key bindings', Keyboard),
+  app('thunderbird', 'Thunderbird', 'Email, calendars and chat', Mail),
 ];
