@@ -95,4 +95,5 @@ export const GAMES: CatalogEntry[] = [
   app('luanti', 'Luanti', 'Build worlds out of voxels', Boxes),
   app('xonotic', 'Xonotic', 'Fast-paced arena shooter', Crosshair),
   app('scummvm', 'ScummVM', 'Play classic point-and-click adventures', Joystick),
+  app('mednafen', 'Mednafen', 'Emulates many classic consoles', Joystick),
 ];
