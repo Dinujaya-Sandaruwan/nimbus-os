@@ -42,4 +42,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('nomacs', 'nomacs', 'Image viewer with thumbnails and notes', FileImage),
   app('qimgv', 'qimgv', 'Quick image viewer with video support', FileImage),
   app('feh', 'feh', 'A no-nonsense image viewer', ImageIcon),
+  app('nsxiv', 'nsxiv', 'Keyboard-driven image viewer', ImageIcon),
 ];
