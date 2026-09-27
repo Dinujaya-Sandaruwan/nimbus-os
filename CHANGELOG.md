@@ -8,6 +8,34 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Studio, a layered image editor in the spirit of Photoshop:
+  - **Layers:** pixel, type, shape, fill and adjustment layers, groups
+    with pass-through blending, 27 blend modes, opacity and fill,
+    clipping, locks, and layer masks that can be painted, feathered,
+    applied or loaded as a selection. Layer styles add drop and inner
+    shadows, outer and inner glows, strokes, colour and gradient
+    overlays, and bevel and emboss.
+  - **Tools:** move and free transform, rectangular and elliptical
+    marquees, lasso and polygonal lasso, magic wand, crop, eyedropper,
+    spot healing, clone stamp, brush, pencil, eraser, paint bucket,
+    gradient, blur, sharpen, smudge, dodge, burn, sponge, type, shapes,
+    hand and zoom. The options bar shows each tool's settings, such as
+    brush size, hardness, opacity and flow, selection mode and feather,
+    crop ratio, and type face and size.
+  - **Adjustments:** Levels, Curves, Brightness/Contrast, Exposure,
+    Vibrance, Hue/Saturation, Color Balance, Black & White, Photo
+    Filter, Channel Mixer, Selective Color, Gradient Map, Posterize,
+    Threshold, Invert and Desaturate. Each can be applied directly or
+    kept as an adjustment layer.
+  - **Filters:** 34 filters, among them Gaussian, Motion and Radial
+    Blur, Tilt-Shift, Unsharp Mask, High Pass, Reduce Noise, Oil Paint,
+    Twirl, Pinch, Spherize, Ripple, Wave, Lens Correction, Clouds, Lens
+    Flare and Shadows/Highlights, with live previews.
+  - **Panels:** Navigator, Histogram, Color, Swatches, Properties,
+    Layers and History, with unlimited undo and jumping back to any
+    step.
+  - **Files:** opens and saves PNG, JPEG and WebP, and keeps layers in
+    OpenRaster (`.ora`) files.
 - Display, an app that shows the Linux graphical desktop (X11 with the JWM
   window manager) so X programs run in Nimbus. Open a terminal there with
   Ctrl+Alt+T or the right-click menu. The desktop follows the window's
