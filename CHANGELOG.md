@@ -52,6 +52,10 @@ All notable changes to this project are documented here. The format follows
   has a Featured Apps row of desktop apps.
 - Installed desktop apps open from App Center in Nimbus windows of their
   own.
+- An app's download in App Center can be stopped: its progress ring is a
+  stop button. App Center downloads everything first and installs after,
+  so a stopped download leaves nothing behind, and apps waiting their
+  turn can be stopped too.
 
 ### Changed
 
