@@ -100,4 +100,5 @@ export const GAMES: CatalogEntry[] = [
   app('mednafen', 'Mednafen', 'Emulates many classic consoles', Joystick),
   app('mgba', 'mGBA', 'Game Boy Advance emulator', Gamepad),
   app('xeyes', 'XEyes', 'A pair of eyes that follow the pointer', Eye),
+  app('gnuchess', 'GNU Chess', 'A strong chess engine for the terminal', Crown),
 ];
