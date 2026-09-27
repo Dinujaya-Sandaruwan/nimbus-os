@@ -8,6 +8,7 @@ import {
   Gauge,
   HardDrive,
   LayoutGrid,
+  List,
   Settings2,
   Sparkles,
   SquareTerminal,
@@ -54,4 +55,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('cool-retro-term', 'cool-retro-term', 'A terminal that looks like an old CRT', Tv),
   app('glances', 'Glances', 'An at-a-glance system monitor', Gauge),
   app('bottom', 'bottom', 'A graphical process and system monitor', Activity, 'btm'),
+  app('procs', 'procs', 'A modern replacement for ps', List),
 ];
