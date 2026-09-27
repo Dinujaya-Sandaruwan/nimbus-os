@@ -10,6 +10,7 @@ import {
   Shapes,
   Sheet,
   Sigma,
+  StickyNote,
   Table,
 } from 'lucide-react';
 
@@ -33,4 +34,5 @@ export const OFFICE: CatalogEntry[] = [
   app('mupdf-x11', 'MuPDF', 'A small, fast PDF viewer', FileText, 'mupdf'),
   app('foliate', 'Foliate', 'Read e-books in comfort', Book),
   app('zim', 'Zim', 'A desktop wiki for your notes', NotebookTabs),
+  app('gnote', 'Gnote', 'Simple notes that link together', StickyNote),
 ];
