@@ -11,6 +11,7 @@ import {
   Music,
   Music2,
   Music4,
+  Piano,
   Play,
   Podcast,
   TrafficCone,
@@ -45,4 +46,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('gpodder', 'gPodder', 'Download and play podcasts', Podcast),
   app('kasts', 'Kasts', 'A podcast player for KDE', Podcast),
   app('audacity', 'Audacity', 'Record and edit audio', AudioWaveform),
+  app('lmms', 'LMMS', 'Make music with beats and synths', Piano),
 ];
