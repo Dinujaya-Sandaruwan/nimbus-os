@@ -1,0 +1,19 @@
+/** App Center's Utilities category. */
+import { Archive, BookOpen, Braces, FileSearch, LayoutPanelTop, Search } from 'lucide-react';
+
+import { entriesIn, type CatalogEntry } from './types';
+
+const app = entriesIn('utilities');
+
+export const UTILITIES: CatalogEntry[] = [
+  app('tmux', 'tmux', 'Terminal multiplexer', LayoutPanelTop),
+  app('jq', 'jq', 'Slice and filter JSON', Braces),
+  app('ripgrep', 'ripgrep', 'Search files recursively, fast', Search, 'rg'),
+  app('fd', 'fd', 'A simple, fast alternative to find', FileSearch),
+  app('bat', 'bat', 'cat with wings: syntax highlighting', BookOpen),
+  app('fzf', 'fzf', 'Command-line fuzzy finder', Search),
+  app('tree', 'tree', 'Show folders as a tree', LayoutPanelTop),
+  app('ncdu', 'ncdu', 'See what uses disk space', Archive),
+  app('mc', 'Midnight Commander', 'Two-pane file manager', LayoutPanelTop),
+  app('p7zip', '7-Zip', 'Pack and unpack archives', Archive, '7z'),
+];

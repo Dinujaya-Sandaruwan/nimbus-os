@@ -1,0 +1,17 @@
+/** App Center's Developer Tools category. */
+import { Braces, Code2, Database, Gem, GitBranch, Hammer, Hexagon } from 'lucide-react';
+
+import { entriesIn, type CatalogEntry } from './types';
+
+const app = entriesIn('developer');
+
+export const DEVELOPER: CatalogEntry[] = [
+  app('git', 'Git', 'Distributed version control', GitBranch),
+  app('python3', 'Python', 'A friendly programming language', Braces),
+  app('nodejs', 'Node.js', 'JavaScript outside the browser', Hexagon, 'node'),
+  app('go', 'Go', 'Simple, fast compiled language', Code2),
+  app('ruby', 'Ruby', 'A programmer’s best friend', Gem, 'irb'),
+  app('lua5.4', 'Lua', 'Small embeddable scripting language', Code2, 'lua5.4'),
+  app('build-base', 'Build Essentials', 'GCC, make and headers', Hammer, 'gcc'),
+  app('sqlite', 'SQLite', 'A self-contained SQL database', Database, 'sqlite3'),
+];

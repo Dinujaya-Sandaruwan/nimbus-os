@@ -1,0 +1,18 @@
+/** App Center's Internet category. */
+import { Download, Globe, KeyRound, MessagesSquare, Network, Radar } from 'lucide-react';
+
+import { entriesIn, type CatalogEntry } from './types';
+
+const app = entriesIn('internet');
+
+export const INTERNET: CatalogEntry[] = [
+  app('curl', 'curl', 'Transfer data with URLs', Download),
+  app('wget', 'GNU Wget', 'Download files from the web', Download),
+  app('lynx', 'Lynx', 'Text-mode web browser', Globe),
+  app('w3m', 'w3m', 'Text web browser with tables', Globe),
+  app('openssh-client', 'OpenSSH', 'Secure shell client', KeyRound, 'ssh'),
+  app('irssi', 'Irssi', 'IRC chat client', MessagesSquare),
+  app('aria2', 'aria2', 'Multi-protocol download utility', Download, 'aria2c'),
+  app('nmap', 'Nmap', 'Network exploration and scanning', Radar),
+  app('rsync', 'rsync', 'Fast file synchronisation', Network),
+];
