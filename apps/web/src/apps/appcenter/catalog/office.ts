@@ -1,5 +1,6 @@
 /** App Center's Productivity category. */
 import {
+  AlarmClock,
   Book,
   BookOpen,
   Briefcase,
@@ -46,4 +47,5 @@ export const OFFICE: CatalogEntry[] = [
   app('korganizer', 'KOrganizer', 'Calendar, to-dos and journal', CalendarCheck),
   app('kontact', 'Kontact', 'Mail, calendar and contacts together', Users),
   app('osmo', 'Osmo', 'A handy personal organiser', CalendarDays),
+  app('kalarm', 'KAlarm', 'Reminders and alarm messages', AlarmClock),
 ];
