@@ -30,6 +30,8 @@ export async function start(): Promise<void> {
   const container = document.getElementById('workbench');
   if (!container) throw new Error('No #workbench element');
   const host = getHost();
+  // Painted until the workbench draws, in the desktop's light or dark.
+  document.documentElement.style.background = host.isDark() ? '#1f1f1f' : '#ffffff';
 
   // The machine's files, in place of the browser-only default.
   registerFileSystemOverlay(1, new NimbusFileSystemProvider(host));
