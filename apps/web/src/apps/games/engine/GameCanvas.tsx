@@ -107,6 +107,8 @@ export function GameCanvas({
       latestDraw.current();
       return;
     }
+    // Keys pressed while it was stopped (e.g. on a title screen) don't count.
+    input.endStep();
     return startLoop(game.step ?? 1 / 60, {
       update: (dt) => {
         game.update(dt, input);
@@ -133,7 +135,11 @@ export function GameCanvas({
       (event.target as HTMLElement | null)?.closest('input, textarea, [contenteditable]');
     const onDown = (event: KeyboardEvent) => {
       if (ignored(event)) return;
-      if (CAPTURED.has(event.code)) event.preventDefault();
+      // A focused button (an overlay's Play) still takes Enter and Space.
+      const button =
+        (event.code === 'Enter' || event.code === 'Space') &&
+        (event.target as HTMLElement | null)?.closest('button');
+      if (CAPTURED.has(event.code) && !button) event.preventDefault();
       if (!event.repeat) input.keyDown(event.code);
     };
     const onUp = (event: KeyboardEvent) => input.keyUp(event.code);
