@@ -1,0 +1,30 @@
+/* The cast of chasers on the title screen. */
+.cast {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 6px 22px;
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.cast li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50% 50% 2px 2px;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.role {
+  font-weight: 500;
+  font-size: 11px;
+  opacity: 0.7;
+}

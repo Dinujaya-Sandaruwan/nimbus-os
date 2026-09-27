@@ -3,6 +3,7 @@ import { AsteroidsIcon } from './asteroids/AsteroidsIcon';
 import { BlockDropIcon } from './blockdrop/BlockDropIcon';
 import { BrickBreakerIcon } from './brickbreaker/BrickBreakerIcon';
 import { InvadersIcon } from './invaders/InvadersIcon';
+import { MazeChaseIcon } from './mazechase/MazeChaseIcon';
 import { MinesweeperIcon } from './minesweeper/MinesweeperIcon';
 import { SnakeIcon } from './snake/SnakeIcon';
 import { SolitaireIcon } from './solitaire/SolitaireIcon';
@@ -72,6 +73,15 @@ export const GAMES: AppManifest[] = (
       keywords: ['game', 'arcade', 'classic', 'shooter', 'space', 'aliens'],
       load: () => import('./invaders/InvadersApp'),
       window: { width: 560, height: 670, minWidth: 300, minHeight: 360, titlebar: 'overlay' },
+    },
+    {
+      id: 'mazechase',
+      name: 'Maze Muncher',
+      icon: MazeChaseIcon,
+      description: 'Eat every pellet in the maze before the chasers catch you',
+      keywords: ['game', 'arcade', 'classic', 'maze', 'pellets', 'ghosts', 'chase', 'retro'],
+      load: () => import('./mazechase/MazeChaseApp'),
+      window: { width: 500, height: 604, minWidth: 320, minHeight: 400, titlebar: 'overlay' },
     },
   ] satisfies Omit<AppManifest, 'group'>[]
 ).map((game) => ({ ...game, group: 'Games' }));
