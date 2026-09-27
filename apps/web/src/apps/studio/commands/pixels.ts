@@ -56,16 +56,20 @@ export function limitToSelection(
 /** The target and `op` over it, limited to the selection; null if it can't be edited. */
 export function processTarget(
   api: ToolApi,
-  op: (pixels: Pixels) => Pixels,
+  op: (pixels: Pixels, target: PaintTarget) => Pixels,
 ): { target: PaintTarget; result: Pixels } | null {
   const target = paintTarget(api);
   if (!target) return null;
   const { selection } = api.store.getState().doc;
-  return { target, result: limitToSelection(target, op(target.pixels), selection) };
+  return { target, result: limitToSelection(target, op(target.pixels, target), selection) };
 }
 
 /** Runs `op` over the target as one history step. */
-export function applyToTarget(api: ToolApi, label: string, op: (pixels: Pixels) => Pixels): void {
+export function applyToTarget(
+  api: ToolApi,
+  label: string,
+  op: (pixels: Pixels, target: PaintTarget) => Pixels,
+): void {
   const done = processTarget(api, op);
   if (done) done.target.finish(done.result, label);
 }

@@ -2,10 +2,10 @@
  * The menu bar while a Studio window is focused. Each menu lives in its
  * own module; this puts them together.
  */
-import { canRedo, canUndo } from '../engine/history';
 import { activeLayer, type Studio } from '../state/store';
 import type { ToolApi } from '../tools/types';
 import { openFile, revertFile, saveFile, saveFileAs } from './file';
+import { editMenu } from './edit';
 import { filterMenu } from './filter';
 import { imageMenu } from './image';
 import { layerMenu } from './layer';
@@ -61,30 +61,6 @@ function fileMenu(api: ToolApi, state: Studio): StudioMenu {
   };
 }
 
-function editMenu(state: Studio): StudioMenu {
-  const { history } = state;
-  const undoLabel = history.entries[history.index]?.label;
-  const redoLabel = history.entries[history.index + 1]?.label;
-  return {
-    label: 'Edit',
-    replace: true,
-    entries: [
-      {
-        label: canUndo(history) ? `Undo ${undoLabel ?? ''}`.trim() : 'Undo',
-        keys: ['Ctrl+Z'],
-        disabled: !canUndo(history),
-        onSelect: () => state.undo(),
-      },
-      {
-        label: canRedo(history) ? `Redo ${redoLabel ?? ''}`.trim() : 'Redo',
-        keys: ['Ctrl+Shift+Z', 'Ctrl+Y'],
-        disabled: !canRedo(history),
-        onSelect: () => state.redo(),
-      },
-    ],
-  };
-}
-
 function viewMenu(api: ToolApi, state: Studio): StudioMenu {
   return {
     label: 'View',
@@ -113,7 +89,7 @@ function viewMenu(api: ToolApi, state: Studio): StudioMenu {
 
 export function buildMenus(api: ToolApi): StudioMenu[] {
   const state = api.store.getState();
-  return [fileMenu(api, state), editMenu(state), imageMenu(api, state), layerMenu(api, state),
+  return [fileMenu(api, state), editMenu(api, state), imageMenu(api, state), layerMenu(api, state),
     selectMenu(api, state),
     filterMenu(api, state), viewMenu(api, state)];
 }
