@@ -70,4 +70,5 @@ export const INTERNET: CatalogEntry[] = [
   app('transmission-gtk', 'Transmission', 'A simple BitTorrent client', CloudDownload),
   app('qbittorrent', 'qBittorrent', 'A feature-rich BitTorrent client', CloudDownload),
   app('deluge', 'Deluge', 'A lightweight BitTorrent client', CloudDownload),
+  app('fragments', 'Fragments', 'Easy BitTorrent for GNOME', CloudDownload),
 ];
