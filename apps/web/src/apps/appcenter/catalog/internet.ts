@@ -58,4 +58,5 @@ export const INTERNET: CatalogEntry[] = [
   app('pidgin', 'Pidgin', 'Chat on many networks at once', MessageCircle),
   app('dino', 'Dino', 'Modern, encrypted XMPP chat', MessageCircle),
   app('gajim', 'Gajim', 'A fully featured XMPP client', MessageCircle),
+  app('profanity', 'Profanity', 'XMPP chat in the terminal', MessageCircle),
 ];
