@@ -9,6 +9,7 @@ import {
   Drum,
   Film,
   ImageIcon,
+  Info,
   ListMusic,
   Mic,
   MonitorPlay,
@@ -70,4 +71,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('picard', 'MusicBrainz Picard', 'Tag your music collection', Tags),
   app('easytag', 'EasyTAG', 'Edit the tags of audio files', Tag),
   app('kid3', 'Kid3', 'Tag editor for audio files', Tag),
+  app('mediainfo-gui', 'MediaInfo', 'See what is inside a media file', Info),
 ];
