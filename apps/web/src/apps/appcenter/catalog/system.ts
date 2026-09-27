@@ -1,5 +1,14 @@
 /** App Center's System category. */
-import { Activity, ChartPie, Cpu, FileSearch, Gauge, HardDrive, Sparkles } from 'lucide-react';
+import {
+  Activity,
+  ChartPie,
+  Cpu,
+  FileSearch,
+  Gauge,
+  HardDrive,
+  Settings2,
+  Sparkles,
+} from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -24,4 +33,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('gparted', 'GParted', 'Edit disk partitions', HardDrive),
   app('baobab', 'Disk Usage Analyzer', 'See what fills your disk', ChartPie),
   app('filelight', 'Filelight', 'Disk usage as rings', ChartPie),
+  app('dconf-editor', 'dconf Editor', 'Browse low-level app settings', Settings2),
 ];
