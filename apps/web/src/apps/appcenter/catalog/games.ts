@@ -32,6 +32,7 @@ import {
   Sparkles,
   SquareTerminal,
   Swords,
+  Tent,
   TrainFront,
 } from 'lucide-react';
 
@@ -87,4 +88,5 @@ export const GAMES: CatalogEntry[] = [
   app('wesnoth', 'Battle for Wesnoth', 'Turn-based fantasy strategy', Swords),
   app('freeciv', 'Freeciv', 'Build a civilisation from scratch', Landmark),
   app('openttd', 'OpenTTD', 'Run a transport empire', TrainFront),
+  app('widelands', 'Widelands', 'Build a thriving economy of settlers', Tent),
 ];
