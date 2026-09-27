@@ -10,6 +10,7 @@ import { CalendarIcon } from '@/icons/apps/CalendarIcon';
 import { MusicIcon } from '@/icons/apps/MusicIcon';
 import { WebIcon } from '@/icons/apps/WebIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
+import { StudioIcon } from '@/icons/apps/StudioIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
 
@@ -64,6 +65,16 @@ export const APPS: AppManifest[] = [
     load: () => import('./viewer/ViewerApp'),
     window: { width: 820, height: 600, minWidth: 420, minHeight: 300, titlebar: 'overlay' },
     opens: ['image', 'pdf'],
+  },
+  {
+    id: 'studio',
+    name: 'Studio',
+    icon: StudioIcon,
+    description: 'Edit pictures with layers, selections, adjustments and filters',
+    keywords: ['photoshop', 'image', 'photo', 'paint', 'edit', 'layers', 'retouch', 'draw'],
+    load: () => import('./studio/StudioApp'),
+    window: { width: 1200, height: 780, minWidth: 760, minHeight: 480, titlebar: 'overlay' },
+    opens: ['design', 'image'],
   },
   {
     id: 'notes',

@@ -1,6 +1,7 @@
 /**
  * Every tool, by id.
  */
+import type { Studio } from '../state/store';
 import type { ToolId } from '../state/tools';
 import { eyedropper, hand, zoom } from './navigate';
 import { PAINT_TOOLS } from './paint';
@@ -17,4 +18,9 @@ const TOOL_HANDLERS: Partial<Record<ToolId, Tool>> = {
 
 export function toolFor(id: ToolId): Tool {
   return TOOL_HANDLERS[id] ?? IDLE;
+}
+
+/** The tool that gets pointer events now. */
+export function activeTool(state: Pick<Studio, 'tool'>): Tool {
+  return toolFor(state.tool);
 }

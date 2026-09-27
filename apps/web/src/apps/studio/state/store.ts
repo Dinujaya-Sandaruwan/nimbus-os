@@ -21,6 +21,7 @@ import {
   type History,
 } from '../engine/history';
 import type { Point, Rect } from '../engine/pixels';
+import type { StudioDialog } from './dialogs';
 import type { Interaction } from './interaction';
 import { defaultSettings, type Settings, type ToolId } from './tools';
 import type { View } from './view';
@@ -60,6 +61,10 @@ export interface StudioState {
   showGuides: boolean;
   showSelection: boolean;
   status: string | null;
+  /** Where the pointer is over the document, for the status bar. */
+  pointer: Point | null;
+  /** A Studio dialog on screen, if any. */
+  dialog: StudioDialog | null;
 }
 
 export interface CommitOptions {
@@ -126,6 +131,8 @@ export function createStudioStore(doc: Doc, path: string | null, name: string): 
       showGuides: true,
       showSelection: true,
       status: null,
+      pointer: null,
+      dialog: null,
 
       commit: (label, next, options = {}) => {
         const { history } = get();
