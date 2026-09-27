@@ -23,4 +23,5 @@ export const FILES: CatalogEntry[] = [
   app('broot', 'broot', 'Navigate big folder trees quickly', FolderTree),
   app('file-roller', 'Archive Manager', 'Open and create zip and tar files', Archive),
   app('engrampa', 'Engrampa', 'An archive manager for MATE', Archive),
+  app('xarchiver', 'Xarchiver', 'A light archive manager', Archive),
 ];
