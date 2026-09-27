@@ -35,8 +35,26 @@ const vscodeCssAsString: Plugin = {
   },
 };
 
+/**
+ * Lets extensions open terminals. VS Code's browser extension hosts refuse
+ * unless a remote server provides shells; here the machine does.
+ */
+const extensionTerminals: Plugin = {
+  name: 'nimbus:extension-terminals',
+  transform: {
+    filter: { id: /extHostTerminalService\.js(\?|$)/ },
+    handler(code) {
+      const check = 'this._hasRemoteAuthority = !!initData.remote.authority;';
+      if (!code.includes(check)) {
+        this.error('extHostTerminalService.js changed; update nimbus:extension-terminals');
+      }
+      return code.replace(check, 'this._hasRemoteAuthority = true;');
+    },
+  },
+};
+
 export default defineConfig({
-  plugins: [vscodeCssAsString, react()],
+  plugins: [vscodeCssAsString, extensionTerminals, react()],
   // One page with no client-side routes, so no index.html fallback: missing
   // files (an image that was never built) must be 404s, not HTML.
   appType: 'mpa',
@@ -74,9 +92,14 @@ export default defineConfig({
       '@codingame/monaco-vscode-language-detection-worker-service-override > @vscode/vscode-languagedetection',
       '@codingame/monaco-vscode-api > marked',
     ],
+    // The local extension host is pre-bundled, so it is patched here too.
+    rolldownOptions: {
+      plugins: [extensionTerminals],
+    },
   },
   worker: {
     format: 'es',
+    plugins: () => [extensionTerminals],
   },
   build: {
     target: 'es2023',
