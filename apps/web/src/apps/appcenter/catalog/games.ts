@@ -11,6 +11,7 @@ import {
   Crown,
   Diamond,
   Gamepad2,
+  Ghost,
   Grid2x2,
   Grid3x3,
   Lightbulb,
@@ -46,4 +47,5 @@ export const GAMES: CatalogEntry[] = [
   app('klines', 'Kolor Lines', 'Line up five balls of one colour', Circle),
   app('granatier', 'Granatier', 'Blow up your friends in the arena', Bomb),
   app('killbots', 'Killbots', 'Outwit a room full of robots', Bot),
+  app('kapman', 'Kapman', 'Eat the dots and flee the ghosts', Ghost),
 ];
