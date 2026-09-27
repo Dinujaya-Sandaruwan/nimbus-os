@@ -24,6 +24,7 @@ import {
   Ghost,
   Grid2x2,
   Grid3x3,
+  Joystick,
   Landmark,
   Lightbulb,
   Network,
@@ -93,4 +94,5 @@ export const GAMES: CatalogEntry[] = [
   app('widelands', 'Widelands', 'Build a thriving economy of settlers', Tent),
   app('luanti', 'Luanti', 'Build worlds out of voxels', Boxes),
   app('xonotic', 'Xonotic', 'Fast-paced arena shooter', Crosshair),
+  app('scummvm', 'ScummVM', 'Play classic point-and-click adventures', Joystick),
 ];
