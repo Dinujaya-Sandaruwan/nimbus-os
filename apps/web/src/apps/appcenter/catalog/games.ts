@@ -1,5 +1,6 @@
 /** App Center's Games category. */
 import {
+  Blocks,
   Bomb,
   Castle,
   Club,
@@ -33,4 +34,5 @@ export const GAMES: CatalogEntry[] = [
   app('gnome-taquin', 'Taquin', 'Slide the tiles back into order', Puzzle),
   app('kpat', 'KPatience', 'Klondike, Spider, FreeCell and more', Club),
   app('knights', 'Knights', 'Chess with a friendly face', Castle),
+  app('kblocks', 'KBlocks', 'The classic falling blocks game', Blocks),
 ];
