@@ -19,6 +19,7 @@ import {
   Podcast,
   SlidersVertical,
   TrafficCone,
+  Volume2,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -56,4 +57,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('musescore', 'MuseScore', 'Write and play sheet music', Music4),
   app('mixxx', 'Mixxx', 'DJ your own mixes', Disc3),
   app('qpwgraph', 'qpwgraph', 'Connect PipeWire audio and video', Cable),
+  app('pavucontrol', 'Volume Control', 'Set the volume of each app', Volume2),
 ];
