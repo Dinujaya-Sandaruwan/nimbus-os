@@ -12,6 +12,7 @@ import {
   Network,
   Radar,
   Sailboat,
+  Send,
   Shield,
 } from 'lucide-react';
 
@@ -45,4 +46,5 @@ export const INTERNET: CatalogEntry[] = [
   app('evolution', 'Evolution', 'Mail, calendar and contacts', Mail),
   app('geary', 'Geary', 'Modern email for GNOME', Mail),
   app('claws-mail', 'Claws Mail', 'A lightweight, fast email client', Mail),
+  app('sylpheed', 'Sylpheed', 'Simple and fast email', Send),
 ];
