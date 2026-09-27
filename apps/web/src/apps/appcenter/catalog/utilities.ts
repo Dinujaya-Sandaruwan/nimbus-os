@@ -15,6 +15,7 @@ import {
   LayoutPanelTop,
   Lock,
   MapPinned,
+  Scale,
   Search,
   ShieldCheck,
   Smile,
@@ -61,4 +62,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('kleopatra', 'Kleopatra', 'Certificates and encryption', ShieldCheck),
   app('kgpg', 'KGpg', 'A simple front end for GnuPG', Lock),
   app('libqalculate', 'qalc', 'Qalculate! in the terminal', Calculator, 'qalc'),
+  app('units', 'GNU Units', 'Convert between units of measure', Scale),
 ];
