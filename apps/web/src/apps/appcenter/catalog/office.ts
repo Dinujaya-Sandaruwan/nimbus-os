@@ -10,6 +10,7 @@ import {
   CalendarDays,
   Contact,
   Database,
+  FileSpreadsheet,
   FileText,
   ListTodo,
   NotebookTabs,
@@ -58,4 +59,5 @@ export const OFFICE: CatalogEntry[] = [
   app('ledger', 'Ledger', 'Double-entry accounting in plain text', Receipt),
   app('calcurse', 'calcurse', 'Calendar and to-do list for the terminal', CalendarClock),
   app('task', 'Taskwarrior', 'Manage your to-do list from the terminal', ListTodo),
+  app('sc-im', 'sc-im', 'A spreadsheet in the terminal', FileSpreadsheet),
 ];
