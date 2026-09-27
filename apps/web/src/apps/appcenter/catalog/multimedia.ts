@@ -9,6 +9,7 @@ import {
   MonitorPlay,
   Music,
   Music2,
+  Music4,
   Play,
   TrafficCone,
 } from 'lucide-react';
@@ -35,4 +36,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('lollypop', 'Lollypop', 'A modern music player', Candy),
   app('elisa', 'Elisa', 'A simple music player', Music2),
   app('gnome-music', 'Music', 'Play your music in GNOME', Music),
+  app('deadbeef', 'DeaDBeeF', 'A modular music player', Music4),
 ];
