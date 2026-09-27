@@ -18,6 +18,7 @@ import {
   SpellCheck,
   Triangle,
   Turtle,
+  Workflow,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -44,4 +45,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('kiten', 'Kiten', 'Japanese reference and study tool', Languages),
   app('minuet', 'Minuet', 'Ear training for musicians', Music2),
   app('step', 'Step', 'Play with a physics simulator', Orbit),
+  app('rocs', 'Rocs', 'Explore graph theory', Workflow),
 ];
