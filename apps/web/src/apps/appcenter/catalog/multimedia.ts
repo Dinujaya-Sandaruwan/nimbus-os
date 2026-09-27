@@ -20,6 +20,7 @@ import {
   Podcast,
   Radio,
   SlidersVertical,
+  Tag,
   Tags,
   TrafficCone,
   Video,
@@ -67,4 +68,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('simplescreenrecorder', 'SimpleScreenRecorder', 'Record your screen', Video),
   app('gnome-sound-recorder', 'Sound Recorder', 'Record voice memos', Mic),
   app('picard', 'MusicBrainz Picard', 'Tag your music collection', Tags),
+  app('easytag', 'EasyTAG', 'Edit the tags of audio files', Tag),
 ];
