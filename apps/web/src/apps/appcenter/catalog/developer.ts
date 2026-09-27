@@ -33,4 +33,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('kdiff3', 'KDiff3', 'Diff and merge up to three files', GitCompare),
   app('gitg', 'gitg', 'Browse the history of Git repositories', GitBranch),
   app('git-gui', 'Git GUI', 'Stage and commit with a window', GitBranch, 'git gui'),
+  app('tig', 'tig', 'Browse Git history in the terminal', GitBranch),
 ];
