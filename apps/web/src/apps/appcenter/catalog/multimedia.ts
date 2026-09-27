@@ -38,4 +38,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('gnome-music', 'Music', 'Play your music in GNOME', Music),
   app('deadbeef', 'DeaDBeeF', 'A modular music player', Music4),
   app('cmus', 'cmus', 'A fast music player for the terminal', Music),
+  app('moc', 'MOC', 'Music on Console', Music, 'mocp'),
 ];
