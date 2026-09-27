@@ -77,4 +77,5 @@ export const GAMES: CatalogEntry[] = [
   app('xboard', 'XBoard', 'A classic chess board for X', Crown),
   app('supertux', 'SuperTux', 'Jump and run with Tux the penguin', Bird),
   app('supertuxkart', 'SuperTuxKart', 'Kart racing with open-source mascots', Car),
+  app('pingus', 'Pingus', 'Guide the penguins safely home', Bird),
 ];
