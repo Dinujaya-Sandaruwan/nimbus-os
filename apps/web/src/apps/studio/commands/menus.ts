@@ -6,6 +6,7 @@ import { canRedo, canUndo } from '../engine/history';
 import { activeLayer, type Studio } from '../state/store';
 import type { ToolApi } from '../tools/types';
 import { openFile, revertFile, saveFile, saveFileAs } from './file';
+import { filterMenu } from './filter';
 import { imageMenu } from './image';
 import { layerMenu } from './layer';
 import { selectMenu } from './select';
@@ -34,6 +35,7 @@ export function menuKey(state: Studio): string {
     state.showSelection,
     state.editMask,
     state.interaction?.kind,
+    state.lastFilter?.id,
   ].join('|');
 }
 
@@ -112,5 +114,6 @@ function viewMenu(api: ToolApi, state: Studio): StudioMenu {
 export function buildMenus(api: ToolApi): StudioMenu[] {
   const state = api.store.getState();
   return [fileMenu(api, state), editMenu(state), imageMenu(api, state), layerMenu(api, state),
-    selectMenu(api, state), viewMenu(api, state)];
+    selectMenu(api, state),
+    filterMenu(api, state), viewMenu(api, state)];
 }

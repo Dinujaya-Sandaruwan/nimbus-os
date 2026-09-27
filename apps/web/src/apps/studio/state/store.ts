@@ -20,6 +20,7 @@ import {
   replaceCurrent,
   type History,
 } from '../engine/history';
+import type { FilterValues } from '../engine/filters';
 import type { Point, Rect } from '../engine/pixels';
 import type { StudioDialog } from './dialogs';
 import type { Interaction } from './interaction';
@@ -65,6 +66,8 @@ export interface StudioState {
   pointer: Point | null;
   /** A Studio dialog on screen, if any. */
   dialog: StudioDialog | null;
+  /** The last filter run and its settings, for Filter › Last Filter. */
+  lastFilter: { id: string; values: FilterValues } | null;
 }
 
 export interface CommitOptions {
@@ -133,6 +136,7 @@ export function createStudioStore(doc: Doc, path: string | null, name: string): 
       status: null,
       pointer: null,
       dialog: null,
+      lastFilter: null,
 
       commit: (label, next, options = {}) => {
         const { history } = get();
