@@ -29,7 +29,7 @@ interface GameCanvasProps {
   redraw?: unknown;
   /** Colour around the game when the window's shape differs from it. */
   background?: string;
-  /** Whole-number scaling, for crisp pixel art. */
+  /** Unsmoothed, whole-number scaling where it fits, for crisp pixel art. */
   pixelated?: boolean;
   cursor?: string;
   /** The game's Input, if the component around it needs it too. */
@@ -83,9 +83,11 @@ export function GameCanvas({
     if (!stage || !canvas) return;
     const fit = () => {
       const { width, height } = latestGame.current;
-      const box = stage.getBoundingClientRect();
-      let scale = Math.min(box.width / width, box.height / height);
-      if (pixelated && scale >= 1) scale = Math.floor(scale);
+      // Layout size: a bounding box would include the window's opening
+      // animation, and the observer isn't told when that ends.
+      let scale = Math.min(stage.clientWidth / width, stage.clientHeight / height);
+      // Whole pixels, unless rounding down would leave much of the window bare.
+      if (pixelated && scale >= 1 && Math.floor(scale) / scale > 0.8) scale = Math.floor(scale);
       if (!(scale > 0)) return;
       const ratio = globalThis.devicePixelRatio || 1;
       canvas.style.width = `${Math.round(width * scale)}px`;
