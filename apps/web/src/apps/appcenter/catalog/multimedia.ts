@@ -58,4 +58,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('mixxx', 'Mixxx', 'DJ your own mixes', Disc3),
   app('qpwgraph', 'qpwgraph', 'Connect PipeWire audio and video', Cable),
   app('pavucontrol', 'Volume Control', 'Set the volume of each app', Volume2),
+  app('kdenlive', 'Kdenlive', 'Edit videos on a timeline', Clapperboard),
 ];
