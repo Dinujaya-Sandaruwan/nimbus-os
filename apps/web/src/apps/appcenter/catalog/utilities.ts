@@ -7,6 +7,7 @@ import {
   Clock,
   CloudSun,
   FileSearch,
+  Hash,
   LayoutPanelTop,
   MapPinned,
   Search,
@@ -40,4 +41,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('gnome-weather', 'Weather', 'The forecast at a glance', CloudSun),
   app('gnome-maps', 'Maps', 'Find places around the world', MapPinned),
   app('gnome-characters', 'Characters', 'Find and copy emoji and symbols', Smile),
+  app('gucharmap', 'Character Map', 'Browse every Unicode character', Hash),
 ];
