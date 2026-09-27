@@ -11,4 +11,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('fastfetch', 'Fastfetch', 'Show system information in style', Sparkles),
   app('lsof', 'lsof', 'List open files', FileSearch),
   app('strace', 'strace', 'Trace system calls', Cpu),
+  app('gnome-system-monitor', 'System Monitor', 'See processes and resource use', Activity),
 ];
