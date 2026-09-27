@@ -7,6 +7,7 @@ import {
   Fish,
   Gem,
   GitBranch,
+  GitCompare,
   Hammer,
   Hexagon,
 } from 'lucide-react';
@@ -28,4 +29,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('codeblocks', 'Code::Blocks', 'An IDE for C, C++ and Fortran', Blocks),
   app('thonny', 'Thonny', 'Python IDE for beginners', Braces),
   app('bluefish', 'Bluefish', 'An editor for web developers', Fish),
+  app('meld', 'Meld', 'Compare and merge files and folders', GitCompare),
 ];
