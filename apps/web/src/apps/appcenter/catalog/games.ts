@@ -57,4 +57,5 @@ export const GAMES: CatalogEntry[] = [
   app('kjumpingcube', 'KJumpingCube', 'Take over the board, cube by cube', Box),
   app('knetwalk', 'KNetWalk', 'Connect every computer to the server', Network),
   app('kfourinline', 'Four in a Row', 'Drop discs to line up four', Circle),
+  app('kigo', 'Kigo', 'The ancient board game of Go', Grid3x3),
 ];
