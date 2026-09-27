@@ -2,6 +2,7 @@
 import {
   Blocks,
   Bomb,
+  Bot,
   Castle,
   Circle,
   CircleDot,
@@ -44,4 +45,5 @@ export const GAMES: CatalogEntry[] = [
   app('kgoldrunner', 'KGoldrunner', 'Grab the gold and dodge the guards', Coins),
   app('klines', 'Kolor Lines', 'Line up five balls of one colour', Circle),
   app('granatier', 'Granatier', 'Blow up your friends in the arena', Bomb),
+  app('killbots', 'Killbots', 'Outwit a room full of robots', Bot),
 ];
