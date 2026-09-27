@@ -26,4 +26,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('p7zip', '7-Zip', 'Pack and unpack archives', Archive, '7z'),
   app('gnome-calculator', 'Calculator', 'Everyday and scientific sums', Calculator),
   app('galculator', 'Galculator', 'A scientific calculator', Calculator),
+  app('qalculate-gtk', 'Qalculate!', 'A calculator that knows units', Calculator),
 ];
