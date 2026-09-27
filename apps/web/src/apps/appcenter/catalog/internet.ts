@@ -39,4 +39,5 @@ export const INTERNET: CatalogEntry[] = [
   app('links', 'Links', 'Text browser with a graphics mode', Globe),
   app('luakit', 'luakit', 'A browser you configure in Lua', Moon),
   app('badwolf', 'Badwolf', 'A minimalist, privacy-minded browser', Shield),
+  app('vimb', 'vimb', 'A browser with Vim key bindings', Keyboard),
 ];
