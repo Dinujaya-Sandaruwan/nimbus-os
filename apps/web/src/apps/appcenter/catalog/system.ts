@@ -1,5 +1,5 @@
 /** App Center's System category. */
-import { Activity, Cpu, FileSearch, Gauge, HardDrive, Sparkles } from 'lucide-react';
+import { Activity, ChartPie, Cpu, FileSearch, Gauge, HardDrive, Sparkles } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -22,4 +22,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('plasma-systemmonitor', 'Plasma System Monitor', 'Monitor your system with KDE', Gauge),
   app('gnome-disk-utility', 'Disks', 'Manage drives and disk images', HardDrive),
   app('gparted', 'GParted', 'Edit disk partitions', HardDrive),
+  app('baobab', 'Disk Usage Analyzer', 'See what fills your disk', ChartPie),
 ];
