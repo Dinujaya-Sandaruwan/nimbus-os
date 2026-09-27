@@ -6,6 +6,7 @@ import {
   Compass,
   Download,
   Feather,
+  Gauge,
   Globe,
   Keyboard,
   KeyRound,
@@ -84,4 +85,5 @@ export const INTERNET: CatalogEntry[] = [
   app('tigervnc', 'TigerVNC', 'A fast VNC viewer', Cast, 'vncviewer'),
   app('wireshark', 'Wireshark', 'Look inside network traffic', Radar),
   app('httpie', 'HTTPie', 'A friendly command-line HTTP client', Send, 'http'),
+  app('speedtest-cli', 'Speedtest', 'Measure your internet speed', Gauge),
 ];
