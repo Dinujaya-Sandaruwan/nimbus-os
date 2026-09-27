@@ -53,4 +53,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('terminator', 'Terminator', 'Many terminals in one window', LayoutGrid),
   app('cool-retro-term', 'cool-retro-term', 'A terminal that looks like an old CRT', Tv),
   app('glances', 'Glances', 'An at-a-glance system monitor', Gauge),
+  app('bottom', 'bottom', 'A graphical process and system monitor', Activity, 'btm'),
 ];
