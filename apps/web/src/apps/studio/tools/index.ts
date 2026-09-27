@@ -1,0 +1,20 @@
+/**
+ * Every tool, by id.
+ */
+import type { ToolId } from '../state/tools';
+import { eyedropper, hand, zoom } from './navigate';
+import { PAINT_TOOLS } from './paint';
+import type { Tool } from './types';
+
+const IDLE: Tool = { down: () => null };
+
+const TOOL_HANDLERS: Partial<Record<ToolId, Tool>> = {
+  ...PAINT_TOOLS,
+  hand,
+  zoom,
+  eyedropper,
+};
+
+export function toolFor(id: ToolId): Tool {
+  return TOOL_HANDLERS[id] ?? IDLE;
+}
