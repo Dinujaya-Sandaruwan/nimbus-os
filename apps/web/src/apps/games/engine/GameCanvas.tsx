@@ -45,6 +45,8 @@ const CAPTURED = new Set([
   'Space',
   'Tab',
   'Enter',
+  // Quick find in some browsers.
+  'Slash',
 ]);
 
 export function GameCanvas({
