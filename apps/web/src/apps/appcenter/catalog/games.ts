@@ -23,6 +23,7 @@ import {
   Network,
   Package,
   Puzzle,
+  Ship,
   Spade,
   Sparkles,
   SquareTerminal,
@@ -70,4 +71,5 @@ export const GAMES: CatalogEntry[] = [
   app('kollision', 'Kollision', 'Dodge the balls as long as you can', CircleDot),
   app('ksirk', 'KsirK', 'Conquer the world, one army at a time', Swords),
   app('skladnik', 'Skladnik', 'Push the boxes into the store room', Package),
+  app('knavalbattle', 'Naval Battle', 'Sink the enemy fleet', Ship),
 ];
