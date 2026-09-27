@@ -15,6 +15,7 @@ const BAND: Partial<Record<FileCategory, string>> = {
   archive: '#a16207',
   web: '#0ea5e9',
   image: '#10b981',
+  design: '#2f6fed',
   executable: '#111827',
   unknown: '#9ca3af',
 };
@@ -118,6 +119,13 @@ function Glyph({ category }: { category: FileCategory }) {
           <rect x="19" y="20" width="26" height="18" rx="2" fill="#dcfce7" />
           <path d="M19 34l7-7 5 5 4-3 10 8" stroke={BAND.image} {...stroke} />
           <circle cx="38" cy="25" r="2" fill="#f59e0b" />
+        </>
+      );
+    case 'design':
+      return (
+        <>
+          <path d="M32 21l12 6-12 6-12-6z" stroke={BAND.design} {...stroke} fill="#dbe7ff" />
+          <path d="M20 32l12 6 12-6" stroke={BAND.design} {...stroke} />
         </>
       );
     default:

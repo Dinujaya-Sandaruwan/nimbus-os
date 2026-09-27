@@ -11,6 +11,8 @@ export type FileCategory =
   | 'code'
   | 'markdown'
   | 'image'
+  /** Layered image documents (OpenRaster). */
+  | 'design'
   | 'pdf'
   | 'audio'
   | 'video'
@@ -67,6 +69,7 @@ const TYPES: Record<string, TypeInfo> = {
   avif: { category: 'image', kind: 'AVIF Image', mime: 'image/avif' },
   bmp: { category: 'image', kind: 'BMP Image', mime: 'image/bmp' },
   ico: { category: 'image', kind: 'Icon', mime: 'image/x-icon' },
+  ora: { category: 'design', kind: 'OpenRaster Image', mime: 'image/openraster' },
   pdf: { category: 'pdf', kind: 'PDF Document', mime: 'application/pdf' },
   mp3: { category: 'audio', kind: 'MP3 Audio', mime: 'audio/mpeg' },
   wav: { category: 'audio', kind: 'WAV Audio', mime: 'audio/wav' },
