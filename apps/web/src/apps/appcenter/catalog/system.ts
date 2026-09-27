@@ -13,6 +13,7 @@ import {
   Settings2,
   Sparkles,
   SquareTerminal,
+  Thermometer,
   Tv,
   Type,
 } from 'lucide-react';
@@ -58,4 +59,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('bottom', 'bottom', 'A graphical process and system monitor', Activity, 'btm'),
   app('procs', 'procs', 'A modern replacement for ps', List),
   app('bmon', 'bmon', 'Watch network bandwidth', Network),
+  app('s-tui', 's-tui', 'CPU frequency and temperature monitor', Thermometer),
 ];
