@@ -14,6 +14,7 @@ import {
   Piano,
   Play,
   Podcast,
+  SlidersVertical,
   TrafficCone,
 } from 'lucide-react';
 
@@ -47,4 +48,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('kasts', 'Kasts', 'A podcast player for KDE', Podcast),
   app('audacity', 'Audacity', 'Record and edit audio', AudioWaveform),
   app('lmms', 'LMMS', 'Make music with beats and synths', Piano),
+  app('ardour', 'Ardour', 'Record, mix and master', SlidersVertical),
 ];
