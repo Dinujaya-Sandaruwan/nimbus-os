@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { formatBytes } from '@/lib/format';
 import { upgradable, usePackagesStore } from '@/stores/packages';
 
-import { CATALOG, CATEGORIES, categoryById, type CategoryId } from './catalog';
+import { CATALOG, CATEGORIES, categoryById, FEATURED, type CategoryId } from './catalog';
 import styles from './AppCenter.module.css';
 import { ActionButton, PackageCard, PackageIcon, ProgressBar } from './components';
 import { listingFor, recentlyUpdated, searchPackages, type PackageLists } from './model';
@@ -91,6 +91,10 @@ export function CatalogState() {
 }
 
 export function DiscoverPage({ lists, navigate }: PageProps) {
+  const featured = useMemo(
+    () => FEATURED.filter((name) => name in lists.available),
+    [lists.available],
+  );
   const popular = useMemo(
     () => CATALOG.filter((item) => item.name in lists.available).map((item) => item.name),
     [lists.available],
@@ -109,6 +113,11 @@ export function DiscoverPage({ lists, navigate }: PageProps) {
         </p>
         <Download className={styles.heroArt} size={150} strokeWidth={1.2} aria-hidden />
       </div>
+      {featured.length > 0 && (
+        <Section title="Featured Apps" subtitle="Desktop apps that open in windows of their own">
+          <PackageGrid names={featured} lists={lists} navigate={navigate} />
+        </Section>
+      )}
       {popular.length > 0 && (
         <Section title="Popular" subtitle="Hand-picked tools worth trying">
           <PackageGrid names={popular.slice(0, 12)} lists={lists} navigate={navigate} />

@@ -19,6 +19,7 @@ import { UTILITIES } from './utilities';
 import type { CatalogEntry } from './types';
 
 export { CATEGORIES, categoryById } from './categories';
+export { FEATURED } from './featured';
 export type { CatalogEntry, Category, CategoryId } from './types';
 
 export const CATALOG: CatalogEntry[] = [
