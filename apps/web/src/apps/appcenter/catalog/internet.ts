@@ -34,4 +34,5 @@ export const INTERNET: CatalogEntry[] = [
   app('qutebrowser', 'qutebrowser', 'A keyboard-driven web browser', Keyboard),
   app('netsurf', 'NetSurf', 'A small browser with its own engine', Sailboat),
   app('dillo', 'Dillo', 'A tiny, very fast web browser', Feather),
+  app('links', 'Links', 'Text browser with a graphics mode', Globe),
 ];
