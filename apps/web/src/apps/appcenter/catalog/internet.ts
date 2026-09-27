@@ -68,4 +68,5 @@ export const INTERNET: CatalogEntry[] = [
   app('newsflash', 'NewsFlash', 'A feed reader that syncs', Rss),
   app('akregator', 'Akregator', 'KDE’s news feed reader', Newspaper),
   app('transmission-gtk', 'Transmission', 'A simple BitTorrent client', CloudDownload),
+  app('qbittorrent', 'qBittorrent', 'A feature-rich BitTorrent client', CloudDownload),
 ];
