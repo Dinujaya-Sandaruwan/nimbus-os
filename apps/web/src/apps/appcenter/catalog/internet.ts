@@ -1,5 +1,5 @@
 /** App Center's Internet category. */
-import { Download, Globe, KeyRound, MessagesSquare, Network, Radar } from 'lucide-react';
+import { Compass, Download, Globe, KeyRound, MessagesSquare, Network, Radar } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -17,4 +17,5 @@ export const INTERNET: CatalogEntry[] = [
   app('rsync', 'rsync', 'Fast file synchronisation', Network),
   app('firefox', 'Firefox', 'Fast, private web browsing', Globe),
   app('firefox-esr', 'Firefox ESR', 'Firefox’s extended support release', Globe),
+  app('epiphany', 'GNOME Web', 'A simple, clean web browser', Compass),
 ];
