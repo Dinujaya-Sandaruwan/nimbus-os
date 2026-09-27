@@ -19,6 +19,7 @@ import {
   Crown,
   Diamond,
   Dices,
+  Eye,
   Flag,
   Gamepad,
   Gamepad2,
@@ -98,4 +99,5 @@ export const GAMES: CatalogEntry[] = [
   app('scummvm', 'ScummVM', 'Play classic point-and-click adventures', Joystick),
   app('mednafen', 'Mednafen', 'Emulates many classic consoles', Joystick),
   app('mgba', 'mGBA', 'Game Boy Advance emulator', Gamepad),
+  app('xeyes', 'XEyes', 'A pair of eyes that follow the pointer', Eye),
 ];
