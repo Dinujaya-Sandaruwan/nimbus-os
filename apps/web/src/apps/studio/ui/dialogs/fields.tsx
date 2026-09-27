@@ -19,6 +19,7 @@ interface NumberFieldProps {
   unit?: string;
   /** Hides the slider, for sizes where only typing makes sense. */
   noSlider?: boolean;
+  disabled?: boolean;
 }
 
 const decimals = (step: number): number =>
@@ -33,6 +34,7 @@ export function NumberField({
   step = 1,
   unit,
   noSlider = false,
+  disabled = false,
 }: NumberFieldProps) {
   const shown = value.toFixed(decimals(step));
   // What's being typed; null shows the value itself.
@@ -53,6 +55,7 @@ export function NumberField({
             className={styles.number}
             aria-label={label}
             inputMode="decimal"
+            disabled={disabled}
             value={text}
             onChange={(event) => setDraft(event.target.value)}
             onBlur={commitText}
@@ -69,7 +72,15 @@ export function NumberField({
         </span>
       </div>
       {!noSlider && (
-        <Slider label={label} value={value} min={min} max={max} step={step} onChange={onChange} />
+        <Slider
+          label={label}
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          disabled={disabled}
+          onChange={onChange}
+        />
       )}
     </div>
   );

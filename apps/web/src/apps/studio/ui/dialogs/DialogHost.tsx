@@ -8,6 +8,7 @@ import { useStudio } from '../../state/store';
 import type { ToolApi } from '../../tools/types';
 import { AdjustmentDialog } from './AdjustmentDialog';
 import { FilterDialog } from './FilterDialog';
+import { CanvasSizeDialog, ImageSizeDialog, RotateDialog } from './size-dialogs';
 
 export function DialogHost({ api }: { api: ToolApi }) {
   const dialog = useStudio((s) => s.dialog);
@@ -25,6 +26,12 @@ export function DialogHost({ api }: { api: ToolApi }) {
       );
     case 'filter':
       return <FilterDialog key={dialog.id} api={api} id={dialog.id} onClose={close} />;
+    case 'image-size':
+      return <ImageSizeDialog api={api} onClose={close} />;
+    case 'canvas-size':
+      return <CanvasSizeDialog api={api} onClose={close} />;
+    case 'rotate':
+      return <RotateDialog api={api} onClose={close} />;
     default:
       return null;
   }

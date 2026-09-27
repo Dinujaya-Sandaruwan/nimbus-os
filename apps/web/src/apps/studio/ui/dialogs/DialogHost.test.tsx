@@ -53,4 +53,34 @@ describe('DialogHost', () => {
     expect(store.getState().lastFilter?.id).toBe('gaussian-blur');
     expect(store.getState().dialog).toBeNull();
   });
+
+  it('resizes the image keeping proportions', () => {
+    const store = setup();
+    open(store, { kind: 'image-size' });
+    const width = screen.getByRole('textbox', { name: 'Width' });
+    fireEvent.change(width, { target: { value: '8' } });
+    fireEvent.blur(width);
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    const { doc } = store.getState();
+    expect([doc.width, doc.height]).toEqual([8, 8]);
+  });
+
+  it('grows the canvas from the chosen anchor', () => {
+    const store = setup();
+    open(store, { kind: 'canvas-size' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Relative' }));
+    const width = screen.getByRole('textbox', { name: 'Width' });
+    fireEvent.change(width, { target: { value: '2' } });
+    fireEvent.blur(width);
+    fireEvent.click(screen.getByRole('radio', { name: 'left' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Canvas extension color' }), {
+      target: { value: 'black' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    const { doc } = store.getState();
+    expect([doc.width, doc.height]).toEqual([6, 4]);
+    const { pixels } = doc.layers[0] as PixelLayer;
+    // The old canvas stays on the left; the new columns are black.
+    expect([pixels.data[3 * 4], pixels.data[4 * 4], pixels.data[5 * 4]]).toEqual([255, 0, 0]);
+  });
 });
