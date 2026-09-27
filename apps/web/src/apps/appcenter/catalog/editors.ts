@@ -22,4 +22,5 @@ export const EDITORS: CatalogEntry[] = [
   app('kakoune', 'Kakoune', 'Modal editing, selection first', PenLine, 'kak'),
   app('vis', 'vis', 'Vim-like editor with structural regexes', PenLine),
   app('joe', 'JOE', 'Joe’s Own Editor', PenLine),
+  app('mg', 'mg', 'A tiny Emacs-like editor', PenLine),
 ];
