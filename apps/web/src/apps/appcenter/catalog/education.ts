@@ -1,5 +1,5 @@
 /** App Center's Education category. */
-import { GraduationCap, Keyboard, Paintbrush, Turtle } from 'lucide-react';
+import { Earth, GraduationCap, Keyboard, Paintbrush, Turtle } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -10,4 +10,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('gcompris-qt', 'GCompris', 'Over a hundred activities for children', GraduationCap),
   app('kturtle', 'KTurtle', 'Learn to program by steering a turtle', Turtle),
   app('ktouch', 'KTouch', 'Learn to type with ten fingers', Keyboard),
+  app('marble', 'Marble', 'A virtual globe and world atlas', Earth),
 ];
