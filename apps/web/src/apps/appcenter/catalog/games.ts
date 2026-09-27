@@ -20,6 +20,7 @@ import {
   Diamond,
   Dices,
   Flag,
+  Gamepad,
   Gamepad2,
   Ghost,
   Grid2x2,
@@ -96,4 +97,5 @@ export const GAMES: CatalogEntry[] = [
   app('xonotic', 'Xonotic', 'Fast-paced arena shooter', Crosshair),
   app('scummvm', 'ScummVM', 'Play classic point-and-click adventures', Joystick),
   app('mednafen', 'Mednafen', 'Emulates many classic consoles', Joystick),
+  app('mgba', 'mGBA', 'Game Boy Advance emulator', Gamepad),
 ];
