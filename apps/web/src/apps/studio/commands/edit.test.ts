@@ -55,12 +55,10 @@ describe('edit commands', () => {
     copy(api, false);
     await paste(api, true);
     const { doc } = store.getState();
-    store
-      .getState()
-      .commit('Select', {
-        ...doc,
-        selection: rectMask(10, 10, { x: 2, y: 2, width: 1, height: 3 }),
-      });
+    store.getState().commit('Select', {
+      ...doc,
+      selection: rectMask(10, 10, { x: 2, y: 2, width: 1, height: 3 }),
+    });
     cut(api);
     const after = store.getState().doc;
     const layer = findLayer(after.layers, after.activeId) as PixelLayer;

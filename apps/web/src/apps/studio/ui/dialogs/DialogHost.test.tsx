@@ -89,12 +89,10 @@ describe('DialogHost', () => {
     const store = setup();
     const { doc } = store.getState();
     act(() => {
-      store
-        .getState()
-        .commit('Select', {
-          ...doc,
-          selection: rectMask(4, 4, { x: 1, y: 1, width: 2, height: 2 }),
-        });
+      store.getState().commit('Select', {
+        ...doc,
+        selection: rectMask(4, 4, { x: 1, y: 1, width: 2, height: 2 }),
+      });
       store.getState().setColors({ foreground: { r: 0, g: 0, b: 0 } });
     });
     open(store, { kind: 'stroke' });
@@ -108,12 +106,10 @@ describe('DialogHost', () => {
     const store = setup();
     const { doc } = store.getState();
     act(() => {
-      store
-        .getState()
-        .commit('Select', {
-          ...doc,
-          selection: rectMask(4, 4, { x: 1, y: 1, width: 2, height: 2 }),
-        });
+      store.getState().commit('Select', {
+        ...doc,
+        selection: rectMask(4, 4, { x: 1, y: 1, width: 2, height: 2 }),
+      });
     });
     open(store, { kind: 'modify-selection', op: 'expand' });
     const amount = screen.getByRole('textbox', { name: 'Expand By' });
