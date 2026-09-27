@@ -1,5 +1,5 @@
 /** App Center's Editors category. */
-import { PenLine } from 'lucide-react';
+import { NotebookPen, PenLine } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -11,4 +11,5 @@ export const EDITORS: CatalogEntry[] = [
   app('nano', 'nano', 'A simple editor for beginners', PenLine),
   app('micro', 'micro', 'A modern terminal editor', PenLine),
   app('helix', 'Helix', 'A post-modern modal editor', PenLine, 'hx'),
+  app('gnome-text-editor', 'Text Editor', 'GNOME’s simple text editor', NotebookPen),
 ];
