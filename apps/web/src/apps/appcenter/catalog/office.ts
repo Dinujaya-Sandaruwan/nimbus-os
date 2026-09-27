@@ -1,5 +1,6 @@
 /** App Center's Productivity category. */
 import {
+  BookOpen,
   Briefcase,
   Database,
   FileText,
@@ -25,4 +26,5 @@ export const OFFICE: CatalogEntry[] = [
   app('abiword', 'AbiWord', 'A lightweight word processor', FileText),
   app('gnumeric', 'Gnumeric', 'Fast and accurate spreadsheets', Table),
   app('evince', 'Document Viewer', 'Read PDFs and other documents', FileText),
+  app('okular', 'Okular', 'View and annotate any document', BookOpen),
 ];
