@@ -21,4 +21,5 @@ export const SYSTEM: CatalogEntry[] = [
   ),
   app('plasma-systemmonitor', 'Plasma System Monitor', 'Monitor your system with KDE', Gauge),
   app('gnome-disk-utility', 'Disks', 'Manage drives and disk images', HardDrive),
+  app('gparted', 'GParted', 'Edit disk partitions', HardDrive),
 ];
