@@ -8,6 +8,7 @@ import {
   ListMusic,
   MonitorPlay,
   Music,
+  Music2,
   Play,
   TrafficCone,
 } from 'lucide-react';
@@ -32,4 +33,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('rhythmbox', 'Rhythmbox', 'Organise and play your music', ListMusic),
   app('strawberry', 'Strawberry', 'A music player for collectors', Cherry),
   app('lollypop', 'Lollypop', 'A modern music player', Candy),
+  app('elisa', 'Elisa', 'A simple music player', Music2),
 ];
