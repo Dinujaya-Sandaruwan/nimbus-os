@@ -8,6 +8,7 @@ import { fsEvents } from '@/system/fs';
 import { compareVersions } from '@/system/packages/apkindex';
 import { explainApkError } from '@/system/packages/apk-output';
 import {
+  addSoftwareGl,
   readAvailable,
   readInstalled,
   runApk,
@@ -152,6 +153,7 @@ export const usePackagesStore = create<PackagesState>()((set, get) => {
             : 'update';
     try {
       const result = await runApk(command, job.names, onLine);
+      if (job.kind !== 'refresh') await addSoftwareGl().catch(() => undefined);
       if (job.kind === 'refresh' || job.kind === 'upgrade') {
         await loadAvailable().catch(() => undefined);
         set({ refreshedAt: Date.now() });

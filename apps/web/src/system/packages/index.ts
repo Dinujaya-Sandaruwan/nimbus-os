@@ -57,6 +57,20 @@ export async function readInstalled(): Promise<{ packages: PackageInfo[]; world:
   return { packages: parseApkDatabase(installed), world: parseWorld(world) };
 }
 
+/**
+ * X brings Mesa, but its software renderer, the only one the emulated
+ * graphics card can use, is packaged apart; without it programs that draw
+ * with OpenGL crash. Images from before it was preinstalled get it with the
+ * next package change.
+ */
+const ADD_SOFTWARE_GL =
+  'apk info -e mesa >/dev/null && ! apk info -e mesa-dri-gallium >/dev/null && ' +
+  'apk add mesa-dri-gallium';
+
+export async function addSoftwareGl(): Promise<void> {
+  await machine.agent.exec(ADD_SOFTWARE_GL);
+}
+
 export interface ApkResult {
   ok: boolean;
   /** The first error apk reported, if it failed. */
