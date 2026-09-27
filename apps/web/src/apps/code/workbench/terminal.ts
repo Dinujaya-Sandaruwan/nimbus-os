@@ -39,14 +39,15 @@ class NimbusTerminalProcess extends SimpleTerminalProcess implements ITerminalCh
   }
 
   // The shell's directory as it started; the machine does not report changes.
-  override refreshProperty = <T extends ProcessPropertyType>(
+  // The base class types this as taking nothing, but VS Code passes the property.
+  override refreshProperty = (<T extends ProcessPropertyType>(
     type: T,
   ): Promise<IProcessPropertyMap[T]> =>
     Promise.resolve(
       (type === ProcessPropertyType.Cwd || type === ProcessPropertyType.InitialCwd
         ? this.cwd
         : undefined) as IProcessPropertyMap[T],
-    );
+    )) as SimpleTerminalProcess['refreshProperty'];
 
   start(): Promise<undefined> {
     const pty = this.host.openPty({ ...this.size, cwd: this.cwd });
