@@ -2,6 +2,7 @@
 import {
   Aperture,
   Brush,
+  Camera,
   Eye,
   FileImage,
   Highlighter,
@@ -53,4 +54,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('kcolorchooser', 'KColorChooser', 'Mix and pick colours', SwatchBook),
   app('kruler', 'KRuler', 'Measure things on screen', Ruler),
   app('gnome-font-viewer', 'Fonts', 'Preview the fonts on your system', Type),
+  app('flameshot', 'Flameshot', 'Screenshots with arrows and notes', Camera),
 ];
