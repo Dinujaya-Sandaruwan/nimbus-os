@@ -1,5 +1,5 @@
 /** App Center's Developer Tools category. */
-import { Braces, Code2, Database, Gem, GitBranch, Hammer, Hexagon } from 'lucide-react';
+import { Blocks, Braces, Code2, Database, Gem, GitBranch, Hammer, Hexagon } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -15,4 +15,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('build-base', 'Build Essentials', 'GCC, make and headers', Hammer, 'gcc'),
   app('sqlite', 'SQLite', 'A self-contained SQL database', Database, 'sqlite3'),
   app('geany', 'Geany', 'A fast, lightweight IDE', Code2),
+  app('codeblocks', 'Code::Blocks', 'An IDE for C, C++ and Fortran', Blocks),
 ];
