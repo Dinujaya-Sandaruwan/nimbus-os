@@ -2,7 +2,7 @@ import { lazy, useSyncExternalStore, type ComponentType, type LazyExoticComponen
 
 import { AppCenterIcon } from '@/icons/apps/AppCenterIcon';
 import { CalculatorIcon } from '@/icons/apps/CalculatorIcon';
-import { EditorIcon } from '@/icons/apps/EditorIcon';
+import { CodeIcon } from '@/icons/apps/CodeIcon';
 import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { MonitorIcon } from '@/icons/apps/MonitorIcon';
 import { NotesIcon } from '@/icons/apps/NotesIcon';
@@ -39,12 +39,12 @@ export const APPS: AppManifest[] = [
   },
   {
     id: 'editor',
-    name: 'Editor',
-    icon: EditorIcon,
-    description: 'Edit text and code',
-    keywords: ['text', 'code', 'notepad', 'ide', 'monaco', 'write'],
-    load: () => import('./editor/EditorApp'),
-    window: { width: 820, height: 560, minWidth: 380, minHeight: 240 },
+    name: 'Code',
+    icon: CodeIcon,
+    description: 'Edit, run and debug code, with extensions',
+    keywords: ['editor', 'text', 'ide', 'vscode', 'visual studio code', 'programming', 'notepad'],
+    load: () => import('./code/CodeApp'),
+    window: { width: 1100, height: 720, minWidth: 520, minHeight: 340 },
     opens: ['text', 'code', 'markdown', 'data', 'web'],
   },
   {
