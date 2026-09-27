@@ -112,4 +112,15 @@ describe('DialogHost', () => {
     fireEvent.click(screen.getByRole('button', { name: 'OK' }));
     expect(store.getState().doc.selection?.data[0]).toBeGreaterThan(128);
   });
+
+  it('sets the colour typed as hex', () => {
+    const store = setup();
+    open(store, { kind: 'color', target: 'background' });
+    const hex = screen.getByRole('textbox', { name: 'Hex' });
+    fireEvent.change(hex, { target: { value: '3366cc' } });
+    fireEvent.blur(hex);
+    expect(screen.getByRole('textbox', { name: 'R' })).toHaveProperty('value', '51');
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    expect(store.getState().background).toEqual({ r: 51, g: 102, b: 204 });
+  });
 });
