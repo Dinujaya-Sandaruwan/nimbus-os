@@ -50,4 +50,5 @@ export const INTERNET: CatalogEntry[] = [
   app('sylpheed', 'Sylpheed', 'Simple and fast email', Send),
   app('neomutt', 'NeoMutt', 'Email in the terminal', AtSign),
   app('hexchat', 'HexChat', 'A graphical IRC client', MessagesSquare),
+  app('polari', 'Polari', 'Chat on IRC from GNOME', MessagesSquare),
 ];
