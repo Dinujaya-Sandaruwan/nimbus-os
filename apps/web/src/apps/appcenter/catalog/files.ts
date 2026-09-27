@@ -15,4 +15,5 @@ export const FILES: CatalogEntry[] = [
   app('dolphin', 'Dolphin', 'KDE’s file manager', Folder),
   app('spacefm', 'SpaceFM', 'A multi-panel tabbed file manager', Columns2),
   app('xfe', 'Xfe', 'A classic Explorer-style file manager', FolderTree),
+  app('krusader', 'Krusader', 'A twin-panel commander for KDE', Columns2),
 ];
