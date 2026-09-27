@@ -26,7 +26,7 @@ function intersect(a: Mask | null, b: Mask | null): Mask | null {
  * Blends a document-sized `source` into the target's buffer, through a
  * document-sized mask, and commits it.
  */
-function paintDocSized(
+export function paintDocSized(
   target: PaintTarget,
   source: Pixels,
   mask: Mask | null,
@@ -41,6 +41,7 @@ function paintDocSized(
     mask: mask ? { mask, x: -target.x, y: -target.y, outside: 0 } : null,
     preserveAlpha: target.preserveAlpha,
   });
+  target.show(result, { x: 0, y: 0, width: result.width, height: result.height });
   target.finish(result, options.label);
 }
 
