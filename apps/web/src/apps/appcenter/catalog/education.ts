@@ -12,6 +12,7 @@ import {
   MapIcon,
   Mic,
   Music2,
+  Orbit,
   Paintbrush,
   Shuffle,
   SpellCheck,
@@ -42,4 +43,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('artikulate', 'Artikulate', 'Improve your pronunciation', Mic),
   app('kiten', 'Kiten', 'Japanese reference and study tool', Languages),
   app('minuet', 'Minuet', 'Ear training for musicians', Music2),
+  app('step', 'Step', 'Play with a physics simulator', Orbit),
 ];
