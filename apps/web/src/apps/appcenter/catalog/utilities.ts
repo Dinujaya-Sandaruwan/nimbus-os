@@ -13,6 +13,7 @@ import {
   Keyboard,
   KeyRound,
   LayoutPanelTop,
+  Lock,
   MapPinned,
   Search,
   Smile,
@@ -55,4 +56,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('kmag', 'KMag', 'Magnify part of the screen', ZoomIn),
   app('onboard', 'Onboard', 'An on-screen keyboard', Keyboard),
   app('keepassxc', 'KeePassXC', 'Keep your passwords safe', KeyRound),
+  app('seahorse', 'Passwords and Keys', 'Manage passwords and encryption keys', Lock),
 ];
