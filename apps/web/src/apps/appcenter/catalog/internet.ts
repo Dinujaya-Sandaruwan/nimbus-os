@@ -57,4 +57,5 @@ export const INTERNET: CatalogEntry[] = [
   app('weechat', 'WeeChat', 'An extensible chat client for the terminal', MessagesSquare),
   app('pidgin', 'Pidgin', 'Chat on many networks at once', MessageCircle),
   app('dino', 'Dino', 'Modern, encrypted XMPP chat', MessageCircle),
+  app('gajim', 'Gajim', 'A fully featured XMPP client', MessageCircle),
 ];
