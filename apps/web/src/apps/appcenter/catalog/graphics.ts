@@ -3,6 +3,7 @@ import {
   Aperture,
   Brush,
   Camera,
+  Crop,
   Eye,
   FileImage,
   Highlighter,
@@ -56,4 +57,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('gnome-font-viewer', 'Fonts', 'Preview the fonts on your system', Type),
   app('flameshot', 'Flameshot', 'Screenshots with arrows and notes', Camera),
   app('gnome-screenshot', 'Screenshot', 'Capture the screen or a window', Camera),
+  app('xfce4-screenshooter', 'Screenshooter', 'Grab and share screenshots', Crop),
 ];
