@@ -12,4 +12,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('lsof', 'lsof', 'List open files', FileSearch),
   app('strace', 'strace', 'Trace system calls', Cpu),
   app('gnome-system-monitor', 'System Monitor', 'See processes and resource use', Activity),
+  app('xfce4-taskmanager', 'Task Manager', 'A simple task manager', Activity),
 ];
