@@ -18,6 +18,7 @@ import {
   Grid2x2,
   Grid3x3,
   Lightbulb,
+  Network,
   Puzzle,
   Spade,
   Sparkles,
@@ -54,4 +55,5 @@ export const GAMES: CatalogEntry[] = [
   app('kolf', 'Kolf', 'Miniature golf on your desktop', Flag),
   app('kbreakout', 'KBreakout', 'Smash every brick with the ball', BrickWall),
   app('kjumpingcube', 'KJumpingCube', 'Take over the board, cube by cube', Box),
+  app('knetwalk', 'KNetWalk', 'Connect every computer to the server', Network),
 ];
