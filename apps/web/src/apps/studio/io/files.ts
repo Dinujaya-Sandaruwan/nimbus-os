@@ -6,6 +6,7 @@ import { renderDocument } from '../engine/composite';
 import { createPixelLayer, type Doc } from '../engine/document';
 import { readOra, writeOra } from '../engine/ora';
 import { createPixels, fillPixels, type Pixels } from '../engine/pixels';
+import { resizePixels } from '../engine/transform';
 import { decodeImage, encodeImage, pngCodec } from './codec';
 import { docToOra, oraToDoc } from './ora-doc';
 
@@ -110,9 +111,25 @@ export async function writeDocument(
   options: WriteOptions = {},
 ): Promise<Uint8Array> {
   if (format.layered) return writeOra(await docToOra(doc, pngCodec));
+  return encodeExport(exportPixels(doc, format, options), format, options.quality);
+}
+
+export interface ExportOptions extends WriteOptions {
+  /** Output size as a fraction of the document's. */
+  scale?: number;
+}
+
+/** The flattened, scaled and matted picture an export writes. */
+export function exportPixels(doc: Doc, format: SaveFormat, options: ExportOptions = {}): Pixels {
   let pixels = renderDocument(doc);
+  const scale = options.scale ?? 1;
+  if (scale !== 1) pixels = resizePixels(pixels, doc.width * scale, doc.height * scale);
   if (format.opaque) pixels = matte(pixels, options.matte ?? { r: 255, g: 255, b: 255 });
-  return encodeImage(pixels, format.mime, format.lossy ? (options.quality ?? 0.9) : undefined);
+  return pixels;
+}
+
+export function encodeExport(pixels: Pixels, format: SaveFormat, quality = 0.9): Promise<Uint8Array<ArrayBuffer>> {
+  return encodeImage(pixels, format.mime, format.lossy ? quality : undefined);
 }
 
 /** Pixels of the flattened image as an encoded file, e.g. for the clipboard. */

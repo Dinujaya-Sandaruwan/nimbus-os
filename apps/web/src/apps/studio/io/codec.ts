@@ -76,7 +76,7 @@ export async function encodeImage(
   pixels: Pixels,
   mime: string,
   quality?: number,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const canvas = toCanvas(pixels);
   const blob = await new Promise<Blob | null>((resolve) => {
     canvas.toBlob(resolve, mime, quality);

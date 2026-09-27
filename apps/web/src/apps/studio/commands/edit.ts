@@ -30,7 +30,7 @@ async function writeSystem(clip: Clip): Promise<void> {
   if (typeof ClipboardItem === 'undefined' || !board?.write) return;
   try {
     const bytes = await encodeImage(clip.pixels, 'image/png');
-    const blob = new Blob([bytes as BlobPart], { type: 'image/png' });
+    const blob = new Blob([bytes], { type: 'image/png' });
     await board.write([new ClipboardItem({ 'image/png': blob })]);
   } catch {
     // The Studio clipboard still has it.
