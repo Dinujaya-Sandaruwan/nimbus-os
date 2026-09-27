@@ -69,4 +69,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('gnome-sound-recorder', 'Sound Recorder', 'Record voice memos', Mic),
   app('picard', 'MusicBrainz Picard', 'Tag your music collection', Tags),
   app('easytag', 'EasyTAG', 'Edit the tags of audio files', Tag),
+  app('kid3', 'Kid3', 'Tag editor for audio files', Tag),
 ];
