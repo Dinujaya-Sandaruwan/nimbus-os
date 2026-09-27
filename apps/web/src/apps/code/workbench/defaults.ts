@@ -1,0 +1,19 @@
+/** Settings a new user starts with; they can change any of them. */
+export const DEFAULT_SETTINGS = {
+  'workbench.colorTheme': 'Default Dark Modern',
+  'workbench.iconTheme': 'vs-seti',
+  'workbench.startupEditor': 'none',
+  'editor.fontFamily': "'JetBrains Mono Variable', Menlo, Monaco, 'Courier New', monospace",
+  'editor.fontSize': 13,
+  'editor.bracketPairColorization.enabled': true,
+  'editor.guides.bracketPairs': 'active',
+  'editor.experimental.asyncTokenization': true,
+  'files.autoSave': 'off',
+  'terminal.integrated.fontFamily': "'JetBrains Mono Variable', monospace",
+  'window.menuBarVisibility': 'classic',
+  'extensions.ignoreRecommendations': true,
+  'telemetry.telemetryLevel': 'off',
+};
+
+/** Keybindings added on top of VS Code's own. */
+export const DEFAULT_KEYBINDINGS: object[] = [];

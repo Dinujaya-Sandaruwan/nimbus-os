@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from 'node:url';
 
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 import pkg from './package.json' with { type: 'json' };
 
@@ -16,8 +16,27 @@ const relayProxy = {
   },
 };
 
+/**
+ * The Code app's workbench (monaco-vscode-api) injects its own styles, so
+ * its CSS is imported as strings instead of being added to the page.
+ */
+const vscodeCssAsString: Plugin = {
+  name: 'nimbus:vscode-css-as-string',
+  enforce: 'pre',
+  async resolveId(source, importer, options) {
+    if (!source.endsWith('.css')) return undefined;
+    const resolved = await this.resolve(source, importer, options);
+    if (
+      resolved?.id.match(/node_modules\/(@codingame\/monaco-vscode|vscode|monaco-editor).*\.css$/)
+    ) {
+      return { ...resolved, id: `${resolved.id}?inline` };
+    }
+    return undefined;
+  },
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [vscodeCssAsString, react()],
   // One page with no client-side routes, so no index.html fallback: missing
   // files (an image that was never built) must be 404s, not HTML.
   appType: 'mpa',
@@ -28,6 +47,8 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
+    // The workbench and its extensions must share one copy of the API.
+    dedupe: ['vscode'],
   },
   server: {
     port: 5173,
@@ -39,12 +60,29 @@ export default defineConfig({
   optimizeDeps: {
     // Only imported from the emulator worker, which Vite discovers late;
     // pre-bundling it up front avoids a full page reload on first boot.
-    include: ['v86'],
+    // The workbench is thousands of modules; unbundled, the browser hangs.
+    // The last two stop a full reload when its first workers start.
+    include: [
+      'v86',
+      '@codingame/monaco-vscode-api',
+      '@codingame/monaco-vscode-api/extensions',
+      '@codingame/monaco-vscode-api/monaco',
+      'vscode/localExtensionHost',
+      '@codingame/monaco-vscode-language-detection-worker-service-override > @vscode/vscode-languagedetection',
+      '@codingame/monaco-vscode-api > marked',
+    ],
   },
   worker: {
     format: 'es',
   },
   build: {
     target: 'es2023',
+    rolldownOptions: {
+      // The Code app's workbench runs in its own page, one per window.
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        code: fileURLToPath(new URL('./code.html', import.meta.url)),
+      },
+    },
   },
 });
