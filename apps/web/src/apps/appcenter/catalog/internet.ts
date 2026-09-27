@@ -4,6 +4,7 @@ import {
   Cast,
   CloudDownload,
   Compass,
+  Dog,
   Download,
   Feather,
   Gauge,
@@ -86,4 +87,5 @@ export const INTERNET: CatalogEntry[] = [
   app('wireshark', 'Wireshark', 'Look inside network traffic', Radar),
   app('httpie', 'HTTPie', 'A friendly command-line HTTP client', Send, 'http'),
   app('speedtest-cli', 'Speedtest', 'Measure your internet speed', Gauge),
+  app('dog', 'dog', 'A friendly DNS lookup tool', Dog, 'dog example.com'),
 ];
