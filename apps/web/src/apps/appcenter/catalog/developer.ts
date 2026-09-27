@@ -5,6 +5,7 @@ import {
   BookMarked,
   Braces,
   Code2,
+  Cog,
   Database,
   Fish,
   Gem,
@@ -46,4 +47,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('glade', 'Glade', 'Design GTK user interfaces', LayoutTemplate),
   app('devhelp', 'Devhelp', 'Browse API documentation', BookMarked),
   app('zeal', 'Zeal', 'Offline documentation browser', LibraryBig),
+  app('rust', 'Rust', 'Fast, reliable systems programming', Cog, 'rustc --version'),
 ];
