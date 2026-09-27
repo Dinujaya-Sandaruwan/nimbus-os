@@ -1,6 +1,7 @@
 /** App Center's Education category. */
 import {
   Atom,
+  CaseSensitive,
   Divide,
   Earth,
   GraduationCap,
@@ -25,4 +26,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('kalzium', 'Kalzium', 'The periodic table, explained', Atom),
   app('kig', 'Kig', 'Interactive geometry constructions', Triangle),
   app('kbruch', 'KBruch', 'Practise working with fractions', Divide),
+  app('klettres', 'KLettres', 'Learn the alphabet and its sounds', CaseSensitive),
 ];
