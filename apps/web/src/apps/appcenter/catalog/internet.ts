@@ -13,6 +13,7 @@ import {
   Moon,
   Network,
   Radar,
+  Rss,
   Sailboat,
   Send,
   Shield,
@@ -61,4 +62,5 @@ export const INTERNET: CatalogEntry[] = [
   app('gajim', 'Gajim', 'A fully featured XMPP client', MessageCircle),
   app('profanity', 'Profanity', 'XMPP chat in the terminal', MessageCircle),
   app('tuba', 'Tuba', 'Browse the Fediverse', Users),
+  app('liferea', 'Liferea', 'Read your news feeds', Rss),
 ];
