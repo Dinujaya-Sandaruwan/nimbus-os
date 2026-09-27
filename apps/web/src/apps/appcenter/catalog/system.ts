@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   List,
   Network,
+  ScrollText,
   Settings2,
   Sparkles,
   SquareTerminal,
@@ -60,4 +61,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('procs', 'procs', 'A modern replacement for ps', List),
   app('bmon', 'bmon', 'Watch network bandwidth', Network),
   app('s-tui', 's-tui', 'CPU frequency and temperature monitor', Thermometer),
+  app('lnav', 'lnav', 'Browse and search log files', ScrollText, 'lnav /var/log'),
 ];
