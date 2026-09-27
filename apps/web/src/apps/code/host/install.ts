@@ -1,0 +1,33 @@
+/** Gives Code windows' workbenches access to the desktop's services. */
+import { fs, fsEvents } from '@/system/fs';
+import { moveToTrash } from '@/system/fs/trash';
+import { useSessionStore } from '@/stores/session';
+
+import type { CodeHost } from './types';
+
+function createHost(): CodeHost {
+  return {
+    fs: {
+      stat: fs.stat,
+      list: fs.list,
+      read: fs.read,
+      // The data comes from the workbench's realm and may be a view of a
+      // larger buffer it still uses; the write transfers its own copy.
+      write: (path, data) => fs.write(path, new Uint8Array(data)),
+      mkdir: fs.mkdir,
+      rename: fs.rename,
+      copy: fs.copy,
+      remove: fs.remove,
+      trash: moveToTrash,
+      watch: (listener) => fsEvents.on('change', listener),
+    },
+    who() {
+      const { uid, gids } = useSessionStore.getState();
+      return { uid, gids, home: fs.home() };
+    },
+  };
+}
+
+export function installCodeHost(): void {
+  window.nimbusCodeHost ??= createHost();
+}
