@@ -1,5 +1,5 @@
 /** App Center's Graphics & Photos category. */
-import { Brush, ImageIcon, PaintBucket, PencilLine, PenTool } from 'lucide-react';
+import { Brush, ImageIcon, NotebookPen, PaintBucket, PencilLine, PenTool } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -12,4 +12,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('mypaint', 'MyPaint', 'A paper-like canvas for sketching', Brush),
   app('kolourpaint', 'KolourPaint', 'A simple, friendly paint program', PaintBucket),
   app('drawing', 'Drawing', 'Quick sketches and simple edits', PencilLine),
+  app('rnote', 'Rnote', 'Sketch and take handwritten notes', NotebookPen),
 ];
