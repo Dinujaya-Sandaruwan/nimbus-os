@@ -46,4 +46,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('xfce4-terminal', 'Xfce Terminal', 'A modern terminal for Xfce', SquareTerminal),
   app('mate-terminal', 'MATE Terminal', 'The MATE terminal', SquareTerminal),
   app('gnome-terminal', 'GNOME Terminal', 'The classic GNOME terminal', SquareTerminal),
+  app('konsole', 'Konsole', 'KDE’s terminal', SquareTerminal),
 ];
