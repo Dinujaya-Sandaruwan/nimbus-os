@@ -8,6 +8,7 @@ import {
   CloudSun,
   FileSearch,
   LayoutPanelTop,
+  MapPinned,
   Search,
 } from 'lucide-react';
 
@@ -36,4 +37,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('gnome-clocks', 'Clocks', 'World clocks, alarms and timers', Clock),
   app('xclock', 'XClock', 'An analogue clock for your desktop', Clock),
   app('gnome-weather', 'Weather', 'The forecast at a glance', CloudSun),
+  app('gnome-maps', 'Maps', 'Find places around the world', MapPinned),
 ];
