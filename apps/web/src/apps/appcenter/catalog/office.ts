@@ -11,6 +11,7 @@ import {
   Database,
   FileText,
   NotebookTabs,
+  PiggyBank,
   Presentation,
   Shapes,
   Sheet,
@@ -50,4 +51,5 @@ export const OFFICE: CatalogEntry[] = [
   app('osmo', 'Osmo', 'A handy personal organiser', CalendarDays),
   app('kalarm', 'KAlarm', 'Reminders and alarm messages', AlarmClock),
   app('gnucash', 'GnuCash', 'Accounting for home and small business', Wallet),
+  app('kmymoney', 'KMyMoney', 'Track your personal finances', PiggyBank),
 ];
