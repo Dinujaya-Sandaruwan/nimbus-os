@@ -38,7 +38,7 @@ interface Context {
 const derivedMasks = new WeakMap<LayerMask, { mask: Mask; outside: number }>();
 
 /** A layer mask with its feather and density applied. */
-function effectiveMask(layerMask: LayerMask): { mask: Mask; outside: number } {
+export function effectiveMask(layerMask: LayerMask): { mask: Mask; outside: number } {
   const cached = derivedMasks.get(layerMask);
   if (cached) return cached;
   let mask =
