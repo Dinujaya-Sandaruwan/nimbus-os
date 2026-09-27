@@ -9,4 +9,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('gimp', 'GIMP', 'Retouch photos and edit images', ImageIcon),
   app('inkscape', 'Inkscape', 'Professional vector illustration', PenTool),
   app('krita', 'Krita', 'Digital painting for artists', Brush),
+  app('mypaint', 'MyPaint', 'A paper-like canvas for sketching', Brush),
 ];
