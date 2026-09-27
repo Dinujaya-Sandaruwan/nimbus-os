@@ -6,6 +6,7 @@
  */
 import { DEVELOPER } from './developer';
 import { EDITORS } from './editors';
+import { EDUCATION } from './education';
 import { GAMES } from './games';
 import { INTERNET } from './internet';
 import { MULTIMEDIA } from './multimedia';
@@ -24,6 +25,7 @@ export const CATALOG: CatalogEntry[] = [
   ...INTERNET,
   ...GAMES,
   ...MULTIMEDIA,
+  ...EDUCATION,
   ...SCIENCE,
   ...SYSTEM,
 ];
