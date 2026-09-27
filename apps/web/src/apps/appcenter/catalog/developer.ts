@@ -2,6 +2,7 @@
 import {
   Binary,
   Blocks,
+  BookMarked,
   Braces,
   Code2,
   Database,
@@ -42,4 +43,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('ghex', 'GHex', 'Edit files byte by byte', Binary),
   app('okteta', 'Okteta', 'Hex editor with structure views', Binary),
   app('glade', 'Glade', 'Design GTK user interfaces', LayoutTemplate),
+  app('devhelp', 'Devhelp', 'Browse API documentation', BookMarked),
 ];
