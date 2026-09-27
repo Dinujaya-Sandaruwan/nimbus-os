@@ -16,4 +16,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('sqlite', 'SQLite', 'A self-contained SQL database', Database, 'sqlite3'),
   app('geany', 'Geany', 'A fast, lightweight IDE', Code2),
   app('codeblocks', 'Code::Blocks', 'An IDE for C, C++ and Fortran', Blocks),
+  app('thonny', 'Thonny', 'Python IDE for beginners', Braces),
 ];
