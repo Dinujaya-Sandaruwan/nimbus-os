@@ -13,6 +13,7 @@ import {
   MapPinned,
   Search,
   Smile,
+  Timer,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -45,4 +46,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('gucharmap', 'Character Map', 'Browse every Unicode character', Hash),
   app('kcharselect', 'KCharSelect', 'Pick special characters', Hash),
   app('kteatime', 'KTeaTime', 'A timer for perfectly steeped tea', Coffee),
+  app('ktimer', 'KTimer', 'Run commands after a countdown', Timer),
 ];
