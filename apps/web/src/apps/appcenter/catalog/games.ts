@@ -10,6 +10,7 @@ import {
   Coins,
   Crown,
   Diamond,
+  Flag,
   Gamepad2,
   Ghost,
   Grid2x2,
@@ -48,4 +49,5 @@ export const GAMES: CatalogEntry[] = [
   app('granatier', 'Granatier', 'Blow up your friends in the arena', Bomb),
   app('killbots', 'Killbots', 'Outwit a room full of robots', Bot),
   app('kapman', 'Kapman', 'Eat the dots and flee the ghosts', Ghost),
+  app('kolf', 'Kolf', 'Miniature golf on your desktop', Flag),
 ];
