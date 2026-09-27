@@ -25,6 +25,7 @@ import {
   Spade,
   Sparkles,
   SquareTerminal,
+  Swords,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -66,4 +67,5 @@ export const GAMES: CatalogEntry[] = [
   app('bovo', 'Bovo', 'Five in a row on a paper grid', Grid2x2),
   app('katomic', 'KAtomic', 'Build molecules from sliding atoms', Atom),
   app('kollision', 'Kollision', 'Dodge the balls as long as you can', CircleDot),
+  app('ksirk', 'KsirK', 'Conquer the world, one army at a time', Swords),
 ];
