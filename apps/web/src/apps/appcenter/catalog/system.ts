@@ -7,6 +7,7 @@ import {
   Flower2,
   Gauge,
   HardDrive,
+  LayoutGrid,
   Settings2,
   Sparkles,
   SquareTerminal,
@@ -48,4 +49,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('gnome-terminal', 'GNOME Terminal', 'The classic GNOME terminal', SquareTerminal),
   app('konsole', 'Konsole', 'KDE’s terminal', SquareTerminal),
   app('qterminal', 'QTerminal', 'A light Qt terminal', SquareTerminal),
+  app('terminator', 'Terminator', 'Many terminals in one window', LayoutGrid),
 ];
