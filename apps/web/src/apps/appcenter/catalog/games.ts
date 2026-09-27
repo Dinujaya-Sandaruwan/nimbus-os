@@ -15,6 +15,7 @@ import {
   Club,
   Coins,
   Copy,
+  Crosshair,
   Crown,
   Diamond,
   Dices,
@@ -91,4 +92,5 @@ export const GAMES: CatalogEntry[] = [
   app('openttd', 'OpenTTD', 'Run a transport empire', TrainFront),
   app('widelands', 'Widelands', 'Build a thriving economy of settlers', Tent),
   app('luanti', 'Luanti', 'Build worlds out of voxels', Boxes),
+  app('xonotic', 'Xonotic', 'Fast-paced arena shooter', Crosshair),
 ];
