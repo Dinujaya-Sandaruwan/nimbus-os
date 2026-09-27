@@ -4,6 +4,7 @@ import {
   Candy,
   Cherry,
   Clapperboard,
+  Drum,
   Film,
   ImageIcon,
   ListMusic,
@@ -49,4 +50,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('audacity', 'Audacity', 'Record and edit audio', AudioWaveform),
   app('lmms', 'LMMS', 'Make music with beats and synths', Piano),
   app('ardour', 'Ardour', 'Record, mix and master', SlidersVertical),
+  app('hydrogen', 'Hydrogen', 'A pattern-based drum machine', Drum),
 ];
