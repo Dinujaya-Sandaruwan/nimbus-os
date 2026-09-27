@@ -16,6 +16,7 @@ import { initUserKeybindings } from '@codingame/monaco-vscode-keybindings-servic
 import * as vscode from 'vscode';
 
 import { exposeWorkbench } from './bridge';
+import { acceptDroppedPaths } from './drop';
 import { DEFAULT_KEYBINDINGS, DEFAULT_SETTINGS } from './defaults';
 import { NimbusFileSystemProvider } from './fs/provider';
 import { getHost } from './host';
@@ -70,5 +71,6 @@ export async function start(): Promise<void> {
     },
     { userHome: vscode.Uri.file(host.who().home) },
   );
+  acceptDroppedPaths(host);
   await Promise.all([exposeWorkbench(), registerRunButton(host)]);
 }

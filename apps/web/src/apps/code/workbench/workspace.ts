@@ -13,10 +13,19 @@ export interface WindowTarget {
   file?: URI;
 }
 
-export async function resolveTarget(host: CodeHost, path: string | null): Promise<WindowTarget> {
-  if (!path) return { workspace: undefined };
+/** Whether a path is a folder or a file, following links; undefined if neither. */
+export async function kindOf(
+  host: CodeHost,
+  path: string,
+): Promise<'directory' | 'file' | undefined> {
   const entry = await host.fs.stat(path).catch(() => null);
   const type = entry?.type === 'symlink' ? entry.targetType : entry?.type;
+  return type === 'directory' || type === 'file' ? type : undefined;
+}
+
+export async function resolveTarget(host: CodeHost, path: string | null): Promise<WindowTarget> {
+  if (!path) return { workspace: undefined };
+  const type = await kindOf(host, path);
   if (type === 'directory') return { workspace: { folderUri: URI.file(path) } };
   if (type === 'file') return { workspace: undefined, file: URI.file(path) };
   return { workspace: undefined };
