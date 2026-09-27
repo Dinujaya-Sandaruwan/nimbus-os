@@ -1,5 +1,6 @@
 /** App Center's Productivity category. */
 import {
+  Book,
   BookOpen,
   Briefcase,
   Database,
@@ -29,4 +30,5 @@ export const OFFICE: CatalogEntry[] = [
   app('okular', 'Okular', 'View and annotate any document', BookOpen),
   app('atril', 'Atril', 'A simple document viewer', BookOpen),
   app('mupdf-x11', 'MuPDF', 'A small, fast PDF viewer', FileText, 'mupdf'),
+  app('foliate', 'Foliate', 'Read e-books in comfort', Book),
 ];
