@@ -32,4 +32,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('shotwell', 'Shotwell', 'Organise your photo library', Images),
   app('gthumb', 'gThumb', 'Browse, tweak and share photos', Images),
   app('geeqie', 'Geeqie', 'Image manager for photographers', Images),
+  app('gwenview', 'Gwenview', 'Fast image viewer with simple edits', ImageIcon),
 ];
