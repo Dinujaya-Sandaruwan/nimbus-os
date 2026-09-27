@@ -8,6 +8,7 @@ import {
   Keyboard,
   KeyRound,
   Mail,
+  MessageCircle,
   MessagesSquare,
   Moon,
   Network,
@@ -54,4 +55,5 @@ export const INTERNET: CatalogEntry[] = [
   app('konversation', 'Konversation', 'A friendly IRC client for KDE', MessagesSquare),
   app('quassel-client', 'Quassel', 'IRC that stays connected', MessagesSquare),
   app('weechat', 'WeeChat', 'An extensible chat client for the terminal', MessagesSquare),
+  app('pidgin', 'Pidgin', 'Chat on many networks at once', MessageCircle),
 ];
