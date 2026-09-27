@@ -12,4 +12,5 @@ export const FILES: CatalogEntry[] = [
   app('nautilus', 'Files', 'GNOME’s file manager', Folder),
   app('nemo', 'Nemo', 'The Cinnamon file manager', Folder),
   app('caja', 'Caja', 'The MATE file manager', Folder),
+  app('dolphin', 'Dolphin', 'KDE’s file manager', Folder),
 ];
