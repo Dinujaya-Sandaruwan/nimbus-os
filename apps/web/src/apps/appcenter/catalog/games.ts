@@ -3,6 +3,7 @@ import {
   Blocks,
   Bomb,
   Castle,
+  CircleDot,
   Club,
   Crown,
   Gamepad2,
@@ -35,4 +36,5 @@ export const GAMES: CatalogEntry[] = [
   app('kpat', 'KPatience', 'Klondike, Spider, FreeCell and more', Club),
   app('knights', 'Knights', 'Chess with a friendly face', Castle),
   app('kblocks', 'KBlocks', 'The classic falling blocks game', Blocks),
+  app('kbounce', 'KBounce', 'Fence in the bouncing balls', CircleDot),
 ];
