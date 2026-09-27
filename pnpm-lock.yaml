@@ -255,6 +255,9 @@ importers:
       vscode:
         specifier: npm:@codingame/monaco-vscode-extension-api@37.1.0
         version: '@codingame/monaco-vscode-extension-api@37.1.0'
+      vscode-jsonrpc:
+        specifier: 9.0.3
+        version: 9.0.3
       vscode-languageclient:
         specifier: 10.1.2
         version: 10.1.2
