@@ -4,6 +4,7 @@ import {
   BookOpen,
   Briefcase,
   Calendar,
+  CalendarCheck,
   Contact,
   Database,
   FileText,
@@ -40,4 +41,5 @@ export const OFFICE: CatalogEntry[] = [
   app('xpad', 'Xpad', 'Sticky notes for your desktop', StickyNote),
   app('gnome-calendar', 'Calendar', 'Keep track of your events', Calendar),
   app('gnome-contacts', 'Contacts', 'Your address book', Contact),
+  app('korganizer', 'KOrganizer', 'Calendar, to-dos and journal', CalendarCheck),
 ];
