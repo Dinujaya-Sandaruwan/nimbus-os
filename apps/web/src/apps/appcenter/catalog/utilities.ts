@@ -28,4 +28,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('galculator', 'Galculator', 'A scientific calculator', Calculator),
   app('qalculate-gtk', 'Qalculate!', 'A calculator that knows units', Calculator),
   app('kcalc', 'KCalc', 'A scientific calculator from KDE', Calculator),
+  app('mate-calc', 'MATE Calculator', 'A simple desktop calculator', Calculator),
 ];
