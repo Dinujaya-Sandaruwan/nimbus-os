@@ -4,9 +4,13 @@ export type CategoryId =
   | 'developer'
   | 'editors'
   | 'utilities'
+  | 'files'
   | 'internet'
   | 'games'
   | 'multimedia'
+  | 'graphics'
+  | 'office'
+  | 'education'
   | 'science'
   | 'system';
 

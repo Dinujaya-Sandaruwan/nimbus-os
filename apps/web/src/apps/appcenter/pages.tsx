@@ -104,7 +104,8 @@ export function DiscoverPage({ lists, navigate }: PageProps) {
         <h1>Discover</h1>
         <p>
           {count.toLocaleString()} open-source packages from Alpine Linux, installed into your
-          system in seconds. Everything runs in the Terminal inside Nimbus.
+          system in seconds. Desktop apps open in windows of their own, and command-line tools run
+          in Terminal.
         </p>
         <Download className={styles.heroArt} size={150} strokeWidth={1.2} aria-hidden />
       </div>
