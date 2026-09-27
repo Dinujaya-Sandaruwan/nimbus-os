@@ -10,6 +10,7 @@ import {
   Newspaper,
   NotebookPen,
   PaintBucket,
+  Palette,
   PencilLine,
   PenTool,
   Pipette,
@@ -46,4 +47,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('nsxiv', 'nsxiv', 'Keyboard-driven image viewer', ImageIcon),
   app('imv', 'imv', 'Minimal image viewer', ImageIcon),
   app('gpick', 'Gpick', 'Pick colours from anywhere on screen', Pipette),
+  app('gcolor3', 'Gcolor3', 'A simple colour chooser', Palette),
 ];
