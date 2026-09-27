@@ -6,6 +6,7 @@ import {
   Earth,
   GraduationCap,
   Keyboard,
+  Layers,
   MapIcon,
   Paintbrush,
   Triangle,
@@ -27,4 +28,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('kig', 'Kig', 'Interactive geometry constructions', Triangle),
   app('kbruch', 'KBruch', 'Practise working with fractions', Divide),
   app('klettres', 'KLettres', 'Learn the alphabet and its sounds', CaseSensitive),
+  app('kwordquiz', 'KWordQuiz', 'Flash cards for learning words', Layers),
 ];
