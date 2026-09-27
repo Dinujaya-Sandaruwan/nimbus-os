@@ -58,4 +58,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('flameshot', 'Flameshot', 'Screenshots with arrows and notes', Camera),
   app('gnome-screenshot', 'Screenshot', 'Capture the screen or a window', Camera),
   app('xfce4-screenshooter', 'Screenshooter', 'Grab and share screenshots', Crop),
+  app('spectacle', 'Spectacle', 'Screenshots and screen recordings', Camera),
 ];
