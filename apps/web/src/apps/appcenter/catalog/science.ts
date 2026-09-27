@@ -13,4 +13,5 @@ export const SCIENCE: CatalogEntry[] = [
   app('kalgebra', 'KAlgebra', 'A graphing calculator', LineChart),
   app('kmplot', 'KmPlot', 'Plot mathematical functions', LineChart),
   app('cantor', 'Cantor', 'Worksheets for mathematical software', Sigma),
+  app('qalculate-qt', 'Qalculate! (Qt)', 'Unit-aware calculator for Qt desktops', Calculator),
 ];
