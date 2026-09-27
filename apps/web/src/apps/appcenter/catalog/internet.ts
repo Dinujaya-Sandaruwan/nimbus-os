@@ -42,4 +42,5 @@ export const INTERNET: CatalogEntry[] = [
   app('badwolf', 'Badwolf', 'A minimalist, privacy-minded browser', Shield),
   app('vimb', 'vimb', 'A browser with Vim key bindings', Keyboard),
   app('thunderbird', 'Thunderbird', 'Email, calendars and chat', Mail),
+  app('evolution', 'Evolution', 'Mail, calendar and contacts', Mail),
 ];
