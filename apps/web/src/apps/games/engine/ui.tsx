@@ -16,16 +16,13 @@ export function GameLayout({
   hud,
   children,
   background = '#000',
-  titlebarInset = false,
 }: {
   hud?: ReactNode;
   children: ReactNode;
   background?: string;
-  /** Room for an overlay title bar's buttons above the heads-up bar. */
-  titlebarInset?: boolean;
 }) {
   return (
-    <div className={styles.root} style={{ background }} data-inset={titlebarInset || undefined}>
+    <div className={styles.root} style={{ background }}>
       {hud && <div className={styles.hud}>{hud}</div>}
       <div className={styles.play}>{children}</div>
     </div>

@@ -92,7 +92,6 @@ export default function SolitaireApp(_props: AppProps) {
   return (
     <GameLayout
       background="#154a29"
-      titlebarInset
       hud={
         <>
           <HudItem label="Score" value={score.toLocaleString()} />

@@ -118,7 +118,6 @@ export default function MinesweeperApp(_props: AppProps) {
   return (
     <GameLayout
       background={BACKGROUND}
-      titlebarInset
       hud={
         <div className={styles.hud}>
           <div className={styles.side}>

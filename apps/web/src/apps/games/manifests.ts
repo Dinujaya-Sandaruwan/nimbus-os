@@ -20,7 +20,7 @@ export const GAMES: AppManifest[] = (
       description: 'Grow the snake by eating apples',
       keywords: ['game', 'arcade', 'classic', 'nokia', 'worm'],
       load: () => import('./snake/SnakeApp'),
-      window: { width: 620, height: 540, minWidth: 360, minHeight: 320, titlebar: 'overlay' },
+      window: { width: 620, height: 550, minWidth: 360, minHeight: 320 },
     },
     {
       id: 'minesweeper',
@@ -29,7 +29,7 @@ export const GAMES: AppManifest[] = (
       description: 'Clear the minefield using the numbers as clues',
       keywords: ['game', 'puzzle', 'classic', 'mines', 'logic', 'flags'],
       load: () => import('./minesweeper/MinesweeperApp'),
-      window: { width: 840, height: 560, minWidth: 480, minHeight: 380, titlebar: 'overlay' },
+      window: { width: 840, height: 570, minWidth: 480, minHeight: 380 },
     },
     {
       id: 'blockdrop',
@@ -38,7 +38,7 @@ export const GAMES: AppManifest[] = (
       description: 'Fit falling pieces together to clear rows',
       keywords: ['game', 'puzzle', 'blocks', 'falling', 'classic', 'lines', 'arcade'],
       load: () => import('./blockdrop/BlockDropApp'),
-      window: { width: 600, height: 690, minWidth: 380, minHeight: 460, titlebar: 'overlay' },
+      window: { width: 600, height: 700, minWidth: 380, minHeight: 460 },
     },
     {
       id: 'asteroids',
@@ -47,7 +47,7 @@ export const GAMES: AppManifest[] = (
       description: 'Blast drifting space rocks and dodge flying saucers',
       keywords: ['game', 'arcade', 'classic', 'asteroids', 'space', 'shooter', 'vector'],
       load: () => import('./asteroids/AsteroidsApp'),
-      window: { width: 844, height: 708, minWidth: 420, minHeight: 360, titlebar: 'overlay' },
+      window: { width: 844, height: 718, minWidth: 420, minHeight: 360 },
     },
     {
       id: 'solitaire',
@@ -56,7 +56,7 @@ export const GAMES: AppManifest[] = (
       description: 'Klondike patience: build the foundations from ace to king',
       keywords: ['game', 'cards', 'klondike', 'patience', 'classic'],
       load: () => import('./solitaire/SolitaireApp'),
-      window: { width: 720, height: 620, minWidth: 420, minHeight: 360, titlebar: 'overlay' },
+      window: { width: 720, height: 630, minWidth: 420, minHeight: 360 },
     },
     {
       id: 'brickbreaker',
@@ -65,7 +65,7 @@ export const GAMES: AppManifest[] = (
       description: 'Smash every brick with the ball and paddle',
       keywords: ['game', 'arcade', 'classic', 'breakout', 'bricks', 'paddle', 'ball'],
       load: () => import('./brickbreaker/BrickBreakerApp'),
-      window: { width: 660, height: 650, minWidth: 360, minHeight: 360, titlebar: 'overlay' },
+      window: { width: 660, height: 660, minWidth: 360, minHeight: 360 },
     },
     {
       id: 'invaders',
@@ -74,7 +74,7 @@ export const GAMES: AppManifest[] = (
       description: 'Hold off the marching alien invasion',
       keywords: ['game', 'arcade', 'classic', 'shooter', 'space', 'aliens'],
       load: () => import('./invaders/InvadersApp'),
-      window: { width: 560, height: 670, minWidth: 300, minHeight: 360, titlebar: 'overlay' },
+      window: { width: 560, height: 680, minWidth: 300, minHeight: 360 },
     },
     {
       id: 'mazechase',
@@ -83,7 +83,7 @@ export const GAMES: AppManifest[] = (
       description: 'Eat every pellet in the maze before the chasers catch you',
       keywords: ['game', 'arcade', 'classic', 'maze', 'pellets', 'ghosts', 'chase', 'retro'],
       load: () => import('./mazechase/MazeChaseApp'),
-      window: { width: 500, height: 604, minWidth: 320, minHeight: 400, titlebar: 'overlay' },
+      window: { width: 500, height: 614, minWidth: 320, minHeight: 400 },
     },
     {
       id: 'platformer',
@@ -92,7 +92,7 @@ export const GAMES: AppManifest[] = (
       description: 'Run and jump through four worlds',
       keywords: ['game', 'platformer', 'jump', 'retro', 'arcade', 'side-scroller'],
       load: () => import('./platformer/PlatformerApp'),
-      window: { width: 800, height: 530, minWidth: 420, minHeight: 320, titlebar: 'overlay' },
+      window: { width: 800, height: 540, minWidth: 420, minHeight: 320 },
     },
     {
       id: 'pinball',
@@ -101,7 +101,7 @@ export const GAMES: AppManifest[] = (
       description: 'Rise from Cadet to Admiral on a space-themed pinball table',
       keywords: ['game', 'pinball', 'arcade', 'space', 'flipper'],
       load: () => import('./pinball/PinballApp'),
-      window: { width: 400, height: 780, minWidth: 280, minHeight: 480, titlebar: 'overlay' },
+      window: { width: 400, height: 790, minWidth: 280, minHeight: 480 },
     },
   ] satisfies Omit<AppManifest, 'group'>[]
 ).map((game) => ({ ...game, group: 'Games' }));

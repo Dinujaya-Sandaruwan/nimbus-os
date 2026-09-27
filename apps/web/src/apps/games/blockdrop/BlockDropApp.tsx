@@ -83,7 +83,6 @@ export default function BlockDropApp(_props: AppProps) {
   return (
     <GameLayout
       background={BACKGROUND}
-      titlebarInset
       hud={
         <>
           <HudItem label="Score" value={score.toLocaleString()} />

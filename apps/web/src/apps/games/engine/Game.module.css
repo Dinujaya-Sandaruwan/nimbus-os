@@ -10,10 +10,6 @@
   overflow: hidden;
 }
 
-.root[data-inset] {
-  padding-top: 28px;
-}
-
 .hud {
   flex: none;
   display: flex;

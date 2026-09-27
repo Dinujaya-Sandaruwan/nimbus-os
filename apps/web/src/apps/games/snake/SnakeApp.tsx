@@ -79,7 +79,6 @@ export default function SnakeApp(_props: AppProps) {
   return (
     <GameLayout
       background="#1f3a12"
-      titlebarInset
       hud={
         <>
           <HudItem label="Score" value={score.toLocaleString()} />
