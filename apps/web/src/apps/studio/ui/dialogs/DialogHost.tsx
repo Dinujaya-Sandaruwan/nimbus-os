@@ -8,6 +8,7 @@ import { useStudio } from '../../state/store';
 import type { ToolApi } from '../../tools/types';
 import { AdjustmentDialog } from './AdjustmentDialog';
 import { FilterDialog } from './FilterDialog';
+import { LayerStyleDialog } from './LayerStyleDialog';
 import { FillDialog, StrokeDialog } from './paint-dialogs';
 import { ColorPickerDialog } from './ColorPickerDialog';
 import { ColorRangeDialog, ModifySelectionDialog } from './selection-dialogs';
@@ -45,6 +46,10 @@ export function DialogHost({ api }: { api: ToolApi }) {
       return <ColorRangeDialog api={api} onClose={close} />;
     case 'color':
       return <ColorPickerDialog key={dialog.target} api={api} target={dialog.target} onClose={close} />;
+    case 'layer-style':
+      return (
+        <LayerStyleDialog key={dialog.layerId} api={api} layerId={dialog.layerId} onClose={close} />
+      );
     default:
       return null;
   }

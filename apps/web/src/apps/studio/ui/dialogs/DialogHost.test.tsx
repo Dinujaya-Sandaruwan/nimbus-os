@@ -123,4 +123,19 @@ describe('DialogHost', () => {
     fireEvent.click(screen.getByRole('button', { name: 'OK' }));
     expect(store.getState().background).toEqual({ r: 51, g: 102, b: 204 });
   });
+
+  it('turns on a drop shadow as a layer style', () => {
+    const store = setup();
+    const [layer] = store.getState().doc.layers;
+    open(store, { kind: 'layer-style', layerId: layer!.id });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Drop Shadow' }));
+    const distance = screen.getByRole('textbox', { name: 'Distance' });
+    fireEvent.change(distance, { target: { value: '12' } });
+    fireEvent.blur(distance);
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    const shadow = store.getState().doc.layers[0]?.effects.dropShadow;
+    expect(shadow?.enabled).toBe(true);
+    expect(shadow?.distance).toBe(12);
+    expect(store.getState().history.entries.at(-1)?.label).toBe('Layer Style');
+  });
 });
