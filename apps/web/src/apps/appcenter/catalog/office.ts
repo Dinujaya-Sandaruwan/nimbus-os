@@ -6,6 +6,7 @@ import {
   Briefcase,
   Calendar,
   CalendarCheck,
+  CalendarClock,
   CalendarDays,
   Contact,
   Database,
@@ -54,4 +55,5 @@ export const OFFICE: CatalogEntry[] = [
   app('gnucash', 'GnuCash', 'Accounting for home and small business', Wallet),
   app('kmymoney', 'KMyMoney', 'Track your personal finances', PiggyBank),
   app('ledger', 'Ledger', 'Double-entry accounting in plain text', Receipt),
+  app('calcurse', 'calcurse', 'Calendar and to-do list for the terminal', CalendarClock),
 ];
