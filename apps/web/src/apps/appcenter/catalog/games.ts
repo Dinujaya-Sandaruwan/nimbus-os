@@ -82,4 +82,5 @@ export const GAMES: CatalogEntry[] = [
   app('lbreakout2', 'LBreakout2', 'Breakout with power-ups', BrickWall),
   app('lpairs2', 'LPairs', 'Find the matching pairs of cards', Copy),
   app('enigma', 'Enigma', 'Roll a marble through tricky puzzles', CircleDot),
+  app('wesnoth', 'Battle for Wesnoth', 'Turn-based fantasy strategy', Swords),
 ];
