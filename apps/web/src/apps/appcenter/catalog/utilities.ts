@@ -1,5 +1,13 @@
 /** App Center's Utilities category. */
-import { Archive, BookOpen, Braces, FileSearch, LayoutPanelTop, Search } from 'lucide-react';
+import {
+  Archive,
+  BookOpen,
+  Braces,
+  Calculator,
+  FileSearch,
+  LayoutPanelTop,
+  Search,
+} from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -16,4 +24,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('ncdu', 'ncdu', 'See what uses disk space', Archive),
   app('mc', 'Midnight Commander', 'Two-pane file manager', LayoutPanelTop),
   app('p7zip', '7-Zip', 'Pack and unpack archives', Archive, '7z'),
+  app('gnome-calculator', 'Calculator', 'Everyday and scientific sums', Calculator),
 ];
