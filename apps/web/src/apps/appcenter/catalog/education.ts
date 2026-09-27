@@ -1,6 +1,7 @@
 /** App Center's Education category. */
 import {
   Atom,
+  Divide,
   Earth,
   GraduationCap,
   Keyboard,
@@ -23,4 +24,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('kgeography', 'KGeography', 'Learn countries, capitals and flags', MapIcon),
   app('kalzium', 'Kalzium', 'The periodic table, explained', Atom),
   app('kig', 'Kig', 'Interactive geometry constructions', Triangle),
+  app('kbruch', 'KBruch', 'Practise working with fractions', Divide),
 ];
