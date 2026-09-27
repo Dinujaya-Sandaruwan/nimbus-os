@@ -8,6 +8,7 @@ import type { ToolApi } from '../tools/types';
 import { openFile, revertFile, saveFile, saveFileAs } from './file';
 import { imageMenu } from './image';
 import { layerMenu } from './layer';
+import { selectMenu } from './select';
 import type { StudioMenu } from './shortcuts';
 import { actualPixels, fitOnScreen, zoomStep } from './view';
 
@@ -110,5 +111,6 @@ function viewMenu(api: ToolApi, state: Studio): StudioMenu {
 
 export function buildMenus(api: ToolApi): StudioMenu[] {
   const state = api.store.getState();
-  return [fileMenu(api, state), editMenu(state), imageMenu(api, state), layerMenu(api, state), viewMenu(api, state)];
+  return [fileMenu(api, state), editMenu(state), imageMenu(api, state), layerMenu(api, state),
+    selectMenu(api, state), viewMenu(api, state)];
 }
