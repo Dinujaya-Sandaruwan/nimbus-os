@@ -20,6 +20,7 @@ import {
   Radio,
   SlidersVertical,
   TrafficCone,
+  Video,
   Volume2,
 } from 'lucide-react';
 
@@ -61,4 +62,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('pavucontrol', 'Volume Control', 'Set the volume of each app', Volume2),
   app('kdenlive', 'Kdenlive', 'Edit videos on a timeline', Clapperboard),
   app('obs-studio', 'OBS Studio', 'Record and live stream', Radio, 'obs'),
+  app('simplescreenrecorder', 'SimpleScreenRecorder', 'Record your screen', Video),
 ];
