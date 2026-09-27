@@ -18,6 +18,7 @@ import {
   StickyNote,
   Table,
   Users,
+  Wallet,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -48,4 +49,5 @@ export const OFFICE: CatalogEntry[] = [
   app('kontact', 'Kontact', 'Mail, calendar and contacts together', Users),
   app('osmo', 'Osmo', 'A handy personal organiser', CalendarDays),
   app('kalarm', 'KAlarm', 'Reminders and alarm messages', AlarmClock),
+  app('gnucash', 'GnuCash', 'Accounting for home and small business', Wallet),
 ];
