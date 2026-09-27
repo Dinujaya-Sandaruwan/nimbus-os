@@ -11,6 +11,7 @@ import {
   Settings2,
   Sparkles,
   SquareTerminal,
+  Tv,
   Type,
 } from 'lucide-react';
 
@@ -50,4 +51,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('konsole', 'Konsole', 'KDE’s terminal', SquareTerminal),
   app('qterminal', 'QTerminal', 'A light Qt terminal', SquareTerminal),
   app('terminator', 'Terminator', 'Many terminals in one window', LayoutGrid),
+  app('cool-retro-term', 'cool-retro-term', 'A terminal that looks like an old CRT', Tv),
 ];
