@@ -1,5 +1,5 @@
 /** App Center's Productivity category. */
-import { Briefcase, FileText, Presentation, Shapes, Sheet, Sigma } from 'lucide-react';
+import { Briefcase, Database, FileText, Presentation, Shapes, Sheet, Sigma } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -12,4 +12,5 @@ export const OFFICE: CatalogEntry[] = [
   app('libreoffice-impress', 'LibreOffice Impress', 'Make slide presentations', Presentation),
   app('libreoffice-draw', 'LibreOffice Draw', 'Diagrams, flowcharts and posters', Shapes),
   app('libreoffice-math', 'LibreOffice Math', 'Typeset mathematical formulas', Sigma),
+  app('libreoffice-base', 'LibreOffice Base', 'Desktop databases and forms', Database),
 ];
