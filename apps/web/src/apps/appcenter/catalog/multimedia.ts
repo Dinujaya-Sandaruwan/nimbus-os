@@ -13,4 +13,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('vlc', 'VLC', 'Plays almost any audio or video', TrafficCone),
   app('mpv', 'mpv', 'A minimal, powerful media player', Play),
   app('celluloid', 'Celluloid', 'A friendly front end for mpv', Film),
+  app('totem', 'Videos', 'Watch movies in GNOME', Film),
 ];
