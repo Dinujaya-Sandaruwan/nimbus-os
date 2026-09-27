@@ -188,7 +188,7 @@ export function stampVisible(doc: Doc): Doc {
  * Splits a pixel layer's pixels by the selection: what's inside, and
  * what's left when that is taken away.
  */
-function splitBySelection(layer: PixelLayer, selection: Doc['selection']): { inside: Pixels; outside: Pixels } {
+export function splitBySelection(layer: PixelLayer, selection: Doc['selection']): { inside: Pixels; outside: Pixels } {
   const { pixels } = layer;
   const inside = createPixels(pixels.width, pixels.height);
   const outside = createPixels(pixels.width, pixels.height);

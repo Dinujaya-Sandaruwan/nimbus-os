@@ -195,7 +195,7 @@ export function flipPixels(pixels: Pixels, horizontal: boolean): Pixels {
 export type Matrix3 = [number, number, number, number, number, number, number, number, number];
 
 /** Maps the unit square's corners (0,0) (1,0) (1,1) (0,1) onto a quad. */
-function squareToQuad([p0, p1, p2, p3]: [Point, Point, Point, Point]): Matrix3 {
+export function squareToQuad([p0, p1, p2, p3]: [Point, Point, Point, Point]): Matrix3 {
   const dx1 = p1.x - p2.x;
   const dx2 = p3.x - p2.x;
   const dy1 = p1.y - p2.y;
@@ -222,7 +222,7 @@ function squareToQuad([p0, p1, p2, p3]: [Point, Point, Point, Point]): Matrix3 {
   ];
 }
 
-function invert(m: Matrix3): Matrix3 {
+export function invertMatrix(m: Matrix3): Matrix3 {
   const [a, b, c, d, e, f, g, h, i] = m;
   const A = e * i - f * h;
   const B = -(d * i - f * g);
@@ -284,7 +284,7 @@ export function transformPixels(
     );
   }
   const values = toPremultiplied(source);
-  const inverse = invert(squareToQuad(quad));
+  const inverse = invertMatrix(squareToQuad(quad));
   const out = new Float32Array(width * height * 4);
   const sample = new Float32Array(4);
   for (let y = 0; y < height; y++) {
