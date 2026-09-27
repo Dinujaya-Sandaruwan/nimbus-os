@@ -41,4 +41,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('cmus', 'cmus', 'A fast music player for the terminal', Music),
   app('moc', 'MOC', 'Music on Console', Music, 'mocp'),
   app('gnome-podcasts', 'Podcasts', 'Listen to your favourite shows', Podcast),
+  app('gpodder', 'gPodder', 'Download and play podcasts', Podcast),
 ];
