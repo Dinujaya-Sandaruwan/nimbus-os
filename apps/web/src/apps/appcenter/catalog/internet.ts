@@ -2,6 +2,7 @@
 import {
   Compass,
   Download,
+  Feather,
   Globe,
   Keyboard,
   KeyRound,
@@ -32,4 +33,5 @@ export const INTERNET: CatalogEntry[] = [
   app('konqueror', 'Konqueror', 'KDE’s web browser and file viewer', Globe),
   app('qutebrowser', 'qutebrowser', 'A keyboard-driven web browser', Keyboard),
   app('netsurf', 'NetSurf', 'A small browser with its own engine', Sailboat),
+  app('dillo', 'Dillo', 'A tiny, very fast web browser', Feather),
 ];
