@@ -11,6 +11,7 @@ import { GAMES } from './games';
 import { GRAPHICS } from './graphics';
 import { INTERNET } from './internet';
 import { MULTIMEDIA } from './multimedia';
+import { OFFICE } from './office';
 import { SCIENCE } from './science';
 import { SYSTEM } from './system';
 import { UTILITIES } from './utilities';
@@ -27,6 +28,7 @@ export const CATALOG: CatalogEntry[] = [
   ...GAMES,
   ...MULTIMEDIA,
   ...GRAPHICS,
+  ...OFFICE,
   ...EDUCATION,
   ...SCIENCE,
   ...SYSTEM,
