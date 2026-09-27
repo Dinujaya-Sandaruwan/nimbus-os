@@ -25,4 +25,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('mc', 'Midnight Commander', 'Two-pane file manager', LayoutPanelTop),
   app('p7zip', '7-Zip', 'Pack and unpack archives', Archive, '7z'),
   app('gnome-calculator', 'Calculator', 'Everyday and scientific sums', Calculator),
+  app('galculator', 'Galculator', 'A scientific calculator', Calculator),
 ];
