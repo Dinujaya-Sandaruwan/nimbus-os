@@ -27,4 +27,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('gnome-calculator', 'Calculator', 'Everyday and scientific sums', Calculator),
   app('galculator', 'Galculator', 'A scientific calculator', Calculator),
   app('qalculate-gtk', 'Qalculate!', 'A calculator that knows units', Calculator),
+  app('kcalc', 'KCalc', 'A scientific calculator from KDE', Calculator),
 ];
