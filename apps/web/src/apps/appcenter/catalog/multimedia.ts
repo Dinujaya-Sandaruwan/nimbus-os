@@ -10,6 +10,7 @@ import {
   Film,
   ImageIcon,
   ListMusic,
+  Mic,
   MonitorPlay,
   Music,
   Music2,
@@ -63,4 +64,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('kdenlive', 'Kdenlive', 'Edit videos on a timeline', Clapperboard),
   app('obs-studio', 'OBS Studio', 'Record and live stream', Radio, 'obs'),
   app('simplescreenrecorder', 'SimpleScreenRecorder', 'Record your screen', Video),
+  app('gnome-sound-recorder', 'Sound Recorder', 'Record voice memos', Mic),
 ];
