@@ -52,4 +52,5 @@ export const INTERNET: CatalogEntry[] = [
   app('hexchat', 'HexChat', 'A graphical IRC client', MessagesSquare),
   app('polari', 'Polari', 'Chat on IRC from GNOME', MessagesSquare),
   app('konversation', 'Konversation', 'A friendly IRC client for KDE', MessagesSquare),
+  app('quassel-client', 'Quassel', 'IRC that stays connected', MessagesSquare),
 ];
