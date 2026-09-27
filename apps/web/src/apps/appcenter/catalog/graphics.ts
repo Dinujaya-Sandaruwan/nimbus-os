@@ -12,6 +12,7 @@ import {
   PencilLine,
   PenTool,
   Type,
+  ZoomIn,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -35,4 +36,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('geeqie', 'Geeqie', 'Image manager for photographers', Images),
   app('gwenview', 'Gwenview', 'Fast image viewer with simple edits', ImageIcon),
   app('eog', 'Eye of GNOME', 'Look at your pictures', Eye),
+  app('loupe', 'Loupe', 'A modern, touch-friendly image viewer', ZoomIn),
 ];
