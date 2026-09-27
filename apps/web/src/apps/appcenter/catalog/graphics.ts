@@ -43,4 +43,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('qimgv', 'qimgv', 'Quick image viewer with video support', FileImage),
   app('feh', 'feh', 'A no-nonsense image viewer', ImageIcon),
   app('nsxiv', 'nsxiv', 'Keyboard-driven image viewer', ImageIcon),
+  app('imv', 'imv', 'Minimal image viewer', ImageIcon),
 ];
