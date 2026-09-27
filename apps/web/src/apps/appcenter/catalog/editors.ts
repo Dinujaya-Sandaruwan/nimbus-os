@@ -20,4 +20,5 @@ export const EDITORS: CatalogEntry[] = [
   app('gvim', 'GVim', 'Vim in a window of its own', PenLine),
   app('emacs-x11', 'GNU Emacs', 'The extensible, self-documenting editor', Braces, 'emacs'),
   app('kakoune', 'Kakoune', 'Modal editing, selection first', PenLine, 'kak'),
+  app('vis', 'vis', 'Vim-like editor with structural regexes', PenLine),
 ];
