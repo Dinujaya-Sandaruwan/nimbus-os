@@ -9,6 +9,7 @@ import { moveTool } from './move';
 import { eyedropper, hand, zoom } from './navigate';
 import { PAINT_TOOLS } from './paint';
 import { SELECT_TOOLS } from './select';
+import { shapeTool } from './shape';
 import { transformTool } from './transform';
 import type { Tool } from './types';
 
@@ -19,6 +20,7 @@ const TOOL_HANDLERS: Partial<Record<ToolId, Tool>> = {
   ...SELECT_TOOLS,
   ...FILL_TOOLS,
   crop: cropTool,
+  shape: shapeTool,
   move: moveTool,
   hand,
   zoom,
