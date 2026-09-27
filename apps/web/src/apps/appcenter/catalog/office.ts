@@ -13,4 +13,5 @@ export const OFFICE: CatalogEntry[] = [
   app('libreoffice-draw', 'LibreOffice Draw', 'Diagrams, flowcharts and posters', Shapes),
   app('libreoffice-math', 'LibreOffice Math', 'Typeset mathematical formulas', Sigma),
   app('libreoffice-base', 'LibreOffice Base', 'Desktop databases and forms', Database),
+  app('abiword', 'AbiWord', 'A lightweight word processor', FileText),
 ];
