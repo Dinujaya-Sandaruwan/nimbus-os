@@ -99,3 +99,16 @@
 .number:disabled {
   color: var(--text-tertiary);
 }
+
+.text {
+  flex: 1;
+  min-width: 0;
+  max-width: 220px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}

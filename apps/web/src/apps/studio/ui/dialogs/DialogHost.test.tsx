@@ -138,4 +138,31 @@ describe('DialogHost', () => {
     expect(shadow?.distance).toBe(12);
     expect(store.getState().history.entries.at(-1)?.label).toBe('Layer Style');
   });
+
+  it('creates a document of the typed size', () => {
+    const store = setup();
+    open(store, { kind: 'new-document' });
+    const width = screen.getByRole('textbox', { name: 'Width' });
+    fireEvent.change(width, { target: { value: '640' } });
+    fireEvent.blur(width);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Background Contents' }), {
+      target: { value: 'transparent' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    const { doc } = store.getState();
+    expect([doc.width, doc.height]).toEqual([640, 800]);
+    expect(doc.layers[0]?.name).toBe('Layer 1');
+    expect(store.getState().dialog).toBeNull();
+  });
+
+  it('offers export settings for the chosen format', () => {
+    const store = setup();
+    open(store, { kind: 'export' });
+    expect(screen.queryByRole('textbox', { name: 'Quality' })).toBeNull();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Format' }), {
+      target: { value: 'jpg' },
+    });
+    expect(screen.getByRole('textbox', { name: 'Quality' })).toBeTruthy();
+    expect(screen.getByText(/4 × 4 px/)).toBeTruthy();
+  });
 });

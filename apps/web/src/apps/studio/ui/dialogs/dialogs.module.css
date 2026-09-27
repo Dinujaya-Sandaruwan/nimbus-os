@@ -45,3 +45,11 @@
   background: #000;
   cursor: crosshair;
 }
+
+.exportPreview {
+  align-self: center;
+  max-width: 100%;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-xs);
+  background: repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 0 0 / 12px 12px;
+}

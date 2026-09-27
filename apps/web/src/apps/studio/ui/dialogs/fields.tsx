@@ -1,6 +1,6 @@
 /**
- * Form rows for the dialogs: a number with a slider, a choice, a checkbox
- * and a colour well.
+ * Form rows for the dialogs: a number with a slider, a choice, a text, a
+ * checkbox and a colour well.
  */
 import { useState, type ReactNode } from 'react';
 
@@ -111,6 +111,29 @@ export function ChoiceField<T extends string>({
           </option>
         ))}
       </select>
+    </label>
+  );
+}
+
+export function TextField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className={styles.inline}>
+      <span className={styles.label}>{label}</span>
+      <input
+        className={styles.text}
+        aria-label={label}
+        value={value}
+        spellCheck={false}
+        onChange={(event) => onChange(event.target.value)}
+      />
     </label>
   );
 }

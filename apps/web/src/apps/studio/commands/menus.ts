@@ -44,6 +44,11 @@ function fileMenu(api: ToolApi, state: Studio): StudioMenu {
     label: 'File',
     replace: true,
     entries: [
+      {
+        label: 'New…',
+        keys: ['Alt+N', 'Ctrl+N'],
+        onSelect: () => state.set({ dialog: { kind: 'new-document' } }),
+      },
       { label: 'Open…', keys: ['Alt+O', 'Ctrl+O'], onSelect: () => void openFile(api) },
       { type: 'separator' },
       { label: 'Save', keys: ['Alt+S', 'Ctrl+S'], onSelect: () => void saveFile(api) },
@@ -51,6 +56,11 @@ function fileMenu(api: ToolApi, state: Studio): StudioMenu {
         label: 'Save As…',
         keys: ['Alt+Shift+S', 'Ctrl+Shift+S'],
         onSelect: () => void saveFileAs(api),
+      },
+      {
+        label: 'Export As…',
+        keys: ['Ctrl+Alt+Shift+W'],
+        onSelect: () => state.set({ dialog: { kind: 'export' } }),
       },
       {
         label: 'Revert',

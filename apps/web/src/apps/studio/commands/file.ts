@@ -1,5 +1,6 @@
 /**
- * New, Open, Save, Save As, Revert: moving documents in and out of files.
+ * New, Open, Save, Save As, Export, Revert: moving documents in and out of
+ * files.
  */
 import { showDialog } from '@/stores/dialogs';
 import { showOpenDialog, showSaveDialog } from '@/stores/file-dialogs';
@@ -10,7 +11,20 @@ import { basename, dirname, join } from '@/system/fs/paths';
 import { typeOfEntry } from '@/system/fs/types';
 import { launchApp } from '@/system/launch';
 
-import { formatFor, readDocument, SAVE_FORMATS, withExtension, writeDocument } from '../io/files';
+import type { RGB } from '../engine/color';
+import { createDocument, type Doc } from '../engine/document';
+import { MAX_SIDE } from '../io/codec';
+import {
+  encodeExport,
+  exportPixels,
+  formatFor,
+  readDocument,
+  SAVE_FORMATS,
+  withExtension,
+  writeDocument,
+  type ExportOptions,
+  type SaveFormat,
+} from '../io/files';
 import { isDirty, type StudioStore } from '../state/store';
 
 export interface CommandContext {
@@ -118,6 +132,41 @@ export async function saveFile(ctx: CommandContext): Promise<boolean> {
   return write(ctx, path);
 }
 
+/** Writes a flattened copy in `format`, leaving the document as it is. */
+export async function exportFile(
+  ctx: CommandContext,
+  format: SaveFormat,
+  options: ExportOptions,
+): Promise<boolean> {
+  const { path, name, doc, setStatus } = ctx.store.getState();
+  const chosen = await showSaveDialog({
+    windowId: ctx.windowId,
+    directory: path ? dirname(path) : picturesFolder(),
+    defaultName: withExtension(name, format),
+    title: 'Export As',
+  });
+  if (!chosen) return false;
+  // The export's format wins over whatever extension was typed.
+  const typed = formatFor(chosen);
+  const target =
+    typed === format
+      ? chosen
+      : typed
+        ? chosen.replace(/\.[^./]+$/, `.${format.extension}`)
+        : `${chosen}.${format.extension}`;
+  try {
+    setStatus(`Exporting ${basename(target)}…`);
+    const bytes = await encodeExport(exportPixels(doc, format, options), format, options.quality);
+    await fs.write(target, bytes);
+    setStatus(`Exported ${basename(target)}.`);
+    return true;
+  } catch (error) {
+    setStatus(null);
+    await alert(ctx, `“${basename(target)}” couldn’t be exported.`, error);
+    return false;
+  }
+}
+
 export async function revertFile(ctx: CommandContext): Promise<void> {
   const { path } = ctx.store.getState();
   if (!path) return;
@@ -125,6 +174,55 @@ export async function revertFile(ctx: CommandContext): Promise<void> {
     ctx.store.getState().load(await loadFile(path), path, basename(path));
   } catch (error) {
     await alert(ctx, `“${basename(path)}” couldn’t be reopened.`, error);
+  }
+}
+
+/** What File › New makes. */
+export interface NewDocumentSpec {
+  name: string;
+  width: number;
+  height: number;
+  resolution: number;
+  /** Null for a transparent first layer. */
+  background: RGB | null;
+}
+
+export const createFromSpec = (spec: NewDocumentSpec): Doc =>
+  createDocument(spec.width, spec.height, {
+    background: spec.background,
+    resolution: spec.resolution,
+  });
+
+const side = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAX_SIDE
+    ? value
+    : null;
+
+const channel = (value: unknown): value is number =>
+  typeof value === 'number' && value >= 0 && value <= 255;
+
+/** Reads a spec passed to a new window, which could hold anything. */
+export function readNewDocumentSpec(value: unknown): NewDocumentSpec | null {
+  if (!value || typeof value !== 'object') return null;
+  const spec = value as Record<string, unknown>;
+  const width = side(spec.width);
+  const height = side(spec.height);
+  if (!width || !height) return null;
+  const bg = spec.background as Record<string, unknown> | null | undefined;
+  const background =
+    bg && channel(bg.r) && channel(bg.g) && channel(bg.b) ? { r: bg.r, g: bg.g, b: bg.b } : null;
+  const resolution = typeof spec.resolution === 'number' && spec.resolution > 0 ? spec.resolution : 72;
+  const name = typeof spec.name === 'string' && spec.name.trim() ? spec.name.trim() : 'Untitled';
+  return { name, width, height, resolution, background };
+}
+
+/** Starts a document here if this window is untouched, else in a new one. */
+export function newDocument(ctx: CommandContext, spec: NewDocumentSpec): void {
+  const state = ctx.store.getState();
+  if (!state.path && !isDirty(state) && state.history.index === 0) {
+    state.load(createFromSpec(spec), null, spec.name);
+  } else {
+    launchApp('studio', { newDocument: spec });
   }
 }
 

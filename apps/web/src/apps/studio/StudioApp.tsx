@@ -1,6 +1,6 @@
 /**
  * Studio: a layered picture editor. Opens the file it was launched with,
- * or a blank canvas.
+ * a new document it was asked for, or a blank canvas.
  */
 import { useEffect, useMemo, useState } from 'react';
 
@@ -8,7 +8,13 @@ import type { AppProps } from '@/apps/types';
 import { useCloseGuard, useWindow } from '@/shell/window/WindowContext';
 import { basename } from '@/system/fs/paths';
 
-import { confirmDiscard, loadFile } from './commands/file';
+import {
+  confirmDiscard,
+  createFromSpec,
+  loadFile,
+  readNewDocumentSpec,
+  type NewDocumentSpec,
+} from './commands/file';
 import { createDocument, type Doc } from './engine/document';
 import { createStudioStore, isDirty, StudioContext, type StudioStore } from './state/store';
 import { Workspace } from './ui/Workspace';
@@ -19,19 +25,20 @@ const BLANK = { width: 1280, height: 800 };
 type Loaded =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
-  | { kind: 'ready'; doc: Doc; path: string | null };
+  | { kind: 'ready'; doc: Doc; path: string | null; name: string };
 
-function useInitialDocument(path: string | null): Loaded {
-  const [loaded, setLoaded] = useState<Loaded>(() =>
-    path
-      ? { kind: 'loading' }
-      : { kind: 'ready', doc: createDocument(BLANK.width, BLANK.height), path: null },
-  );
+function useInitialDocument(path: string | null, spec: NewDocumentSpec | null): Loaded {
+  const [loaded, setLoaded] = useState<Loaded>(() => {
+    if (path) return { kind: 'loading' };
+    if (spec) return { kind: 'ready', doc: createFromSpec(spec), path: null, name: spec.name };
+    const doc = createDocument(BLANK.width, BLANK.height);
+    return { kind: 'ready', doc, path: null, name: 'Untitled' };
+  });
   useEffect(() => {
     if (!path) return;
     let cancelled = false;
     loadFile(path)
-      .then((doc) => !cancelled && setLoaded({ kind: 'ready', doc, path }))
+      .then((doc) => !cancelled && setLoaded({ kind: 'ready', doc, path, name: basename(path) }))
       .catch((error: unknown) => {
         if (cancelled) return;
         setLoaded({
@@ -73,13 +80,12 @@ function Editor({ store }: { store: StudioStore }) {
 export default function StudioApp({ args }: AppProps) {
   const window = useWindow();
   const path = typeof args?.path === 'string' ? args.path : null;
-  const loaded = useInitialDocument(path);
+  const [spec] = useState(() => readNewDocumentSpec(args?.newDocument));
+  const loaded = useInitialDocument(path, spec);
   const [store, setStore] = useState<StudioStore | null>(null);
 
   if (loaded.kind === 'ready' && !store) {
-    setStore(
-      createStudioStore(loaded.doc, loaded.path, loaded.path ? basename(loaded.path) : 'Untitled'),
-    );
+    setStore(createStudioStore(loaded.doc, loaded.path, loaded.name));
   }
 
   if (store) return <Editor store={store} />;

@@ -9,6 +9,7 @@ import type { ToolApi } from '../../tools/types';
 import { AdjustmentDialog } from './AdjustmentDialog';
 import { FilterDialog } from './FilterDialog';
 import { LayerStyleDialog } from './LayerStyleDialog';
+import { ExportDialog, NewDocumentDialog } from './file-dialogs';
 import { FillDialog, StrokeDialog } from './paint-dialogs';
 import { ColorPickerDialog } from './ColorPickerDialog';
 import { ColorRangeDialog, ModifySelectionDialog } from './selection-dialogs';
@@ -30,6 +31,10 @@ export function DialogHost({ api }: { api: ToolApi }) {
       );
     case 'filter':
       return <FilterDialog key={dialog.id} api={api} id={dialog.id} onClose={close} />;
+    case 'new-document':
+      return <NewDocumentDialog api={api} onClose={close} />;
+    case 'export':
+      return <ExportDialog api={api} onClose={close} />;
     case 'image-size':
       return <ImageSizeDialog api={api} onClose={close} />;
     case 'canvas-size':
