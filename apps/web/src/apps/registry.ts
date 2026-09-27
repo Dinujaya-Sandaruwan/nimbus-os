@@ -45,7 +45,7 @@ export const APPS: AppManifest[] = [
     keywords: ['editor', 'text', 'ide', 'vscode', 'visual studio code', 'programming', 'notepad'],
     load: () => import('./code/CodeApp'),
     window: { width: 1100, height: 720, minWidth: 520, minHeight: 340 },
-    opens: ['text', 'code', 'markdown', 'data', 'web'],
+    opens: ['folder', 'text', 'code', 'markdown', 'data', 'web'],
   },
   {
     id: 'monitor',

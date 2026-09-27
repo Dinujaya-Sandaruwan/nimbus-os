@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'framer-motion';
 import {
   ClipboardPaste,
+  CodeXml,
   Copy,
   ExternalLink,
   FilePlus,
@@ -40,7 +41,7 @@ import {
 } from '@/system/fs/operations';
 import { basename, dirname, join } from '@/system/fs/paths';
 import { launchApp } from '@/system/launch';
-import { appsFor, openPath, openWith } from '@/system/open';
+import { appsFor, openInCode, openPath, openWith } from '@/system/open';
 
 import { openContextMenu } from '../menu/context-menu';
 import type { MenuEntry } from '../menu/types';
@@ -205,6 +206,15 @@ export function DesktopIcons() {
         label: 'Show in Files',
         onSelect: () => launchApp('files', { path: dirname(entry.path) }),
       },
+      ...(single
+        ? [
+            {
+              label: 'Open in Code',
+              icon: <CodeXml size={14} />,
+              onSelect: () => openInCode(entry.path),
+            },
+          ]
+        : []),
     ];
   };
 

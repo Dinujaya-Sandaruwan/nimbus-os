@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'framer-motion';
 import {
   ClipboardPaste,
+  CodeXml,
   Copy,
   Download,
   ExternalLink,
@@ -40,7 +41,7 @@ import {
 import { basename, dirname, displayPath, join } from '@/system/fs/paths';
 import { restoreFromTrash, trashFilesDir } from '@/system/fs/trash';
 import { launchApp } from '@/system/launch';
-import { appsFor, openPath, openWith } from '@/system/open';
+import { appsFor, openInCode, openPath, openWith } from '@/system/open';
 
 import styles from './Files.module.css';
 import { GetInfo } from './GetInfo';
@@ -255,6 +256,15 @@ export default function FilesApp({ args }: AppProps) {
             path: entry.type === 'directory' ? entry.path : dirname(entry.path),
           }),
       },
+      ...(trashed || !single
+        ? []
+        : [
+            {
+              label: 'Open in Code',
+              icon: <CodeXml size={14} />,
+              onSelect: () => openInCode(entry.path),
+            },
+          ]),
     ];
   };
 
@@ -292,6 +302,9 @@ export default function FilesApp({ args }: AppProps) {
       icon: <SquareTerminal size={14} />,
       onSelect: () => launchApp('terminal', { path }),
     },
+    ...(inTrash
+      ? []
+      : [{ label: 'Open in Code', icon: <CodeXml size={14} />, onSelect: () => openInCode(path) }]),
     {
       label: 'View',
       submenu: [
