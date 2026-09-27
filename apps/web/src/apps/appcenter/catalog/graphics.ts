@@ -37,4 +37,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('gwenview', 'Gwenview', 'Fast image viewer with simple edits', ImageIcon),
   app('eog', 'Eye of GNOME', 'Look at your pictures', Eye),
   app('loupe', 'Loupe', 'A modern, touch-friendly image viewer', ZoomIn),
+  app('ristretto', 'Ristretto', 'A quick image viewer', ImageIcon),
 ];
