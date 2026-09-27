@@ -82,4 +82,5 @@ export const INTERNET: CatalogEntry[] = [
   app('remmina', 'Remmina', 'Remote desktops over RDP and VNC', Monitor),
   app('gnome-connections', 'Connections', 'Remote desktops made easy', ScreenShare),
   app('tigervnc', 'TigerVNC', 'A fast VNC viewer', Cast, 'vncviewer'),
+  app('wireshark', 'Wireshark', 'Look inside network traffic', Radar),
 ];
