@@ -12,6 +12,7 @@ import {
   Coins,
   Crown,
   Diamond,
+  Dices,
   Flag,
   Gamepad2,
   Ghost,
@@ -59,4 +60,5 @@ export const GAMES: CatalogEntry[] = [
   app('kfourinline', 'Four in a Row', 'Drop discs to line up four', Circle),
   app('kigo', 'Kigo', 'The ancient board game of Go', Grid3x3),
   app('klickety', 'Klickety', 'Clear the board by colour', Blocks),
+  app('kiriki', 'Kiriki', 'Yahtzee-style dice game', Dices),
 ];
