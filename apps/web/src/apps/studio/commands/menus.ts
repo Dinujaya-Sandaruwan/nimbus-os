@@ -7,6 +7,7 @@ import { activeLayer, type Studio } from '../state/store';
 import type { ToolApi } from '../tools/types';
 import { openFile, revertFile, saveFile, saveFileAs } from './file';
 import { imageMenu } from './image';
+import { layerMenu } from './layer';
 import type { StudioMenu } from './shortcuts';
 import { actualPixels, fitOnScreen, zoomStep } from './view';
 
@@ -23,7 +24,9 @@ export function menuKey(state: Studio): string {
     layer?.id,
     layer?.kind,
     layer?.visible,
-    layer?.mask ? 1 : 0,
+    layer?.clipped,
+    layer?.mask ? `${layer.mask.enabled}${layer.mask.linked}` : 0,
+    layer ? Object.keys(layer.effects).length : 0,
     state.doc.layers.length,
     state.path,
     state.showGuides,
@@ -107,5 +110,5 @@ function viewMenu(api: ToolApi, state: Studio): StudioMenu {
 
 export function buildMenus(api: ToolApi): StudioMenu[] {
   const state = api.store.getState();
-  return [fileMenu(api, state), editMenu(state), imageMenu(api, state), viewMenu(api, state)];
+  return [fileMenu(api, state), editMenu(state), imageMenu(api, state), layerMenu(api, state), viewMenu(api, state)];
 }
