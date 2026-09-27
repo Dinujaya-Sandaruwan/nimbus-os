@@ -11,6 +11,7 @@ import {
   Network,
   Radar,
   Sailboat,
+  Shield,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -37,4 +38,5 @@ export const INTERNET: CatalogEntry[] = [
   app('dillo', 'Dillo', 'A tiny, very fast web browser', Feather),
   app('links', 'Links', 'Text browser with a graphics mode', Globe),
   app('luakit', 'luakit', 'A browser you configure in Lua', Moon),
+  app('badwolf', 'Badwolf', 'A minimalist, privacy-minded browser', Shield),
 ];
