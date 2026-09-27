@@ -61,4 +61,5 @@ export const GAMES: CatalogEntry[] = [
   app('kigo', 'Kigo', 'The ancient board game of Go', Grid3x3),
   app('klickety', 'Klickety', 'Clear the board by colour', Blocks),
   app('kiriki', 'Kiriki', 'Yahtzee-style dice game', Dices),
+  app('kajongg', 'Kajongg', 'Classic four-player Mah Jongg', Dices),
 ];
