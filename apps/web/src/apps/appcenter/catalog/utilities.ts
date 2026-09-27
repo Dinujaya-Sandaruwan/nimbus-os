@@ -7,6 +7,7 @@ import {
   Clock,
   CloudSun,
   Coffee,
+  Eye,
   FileSearch,
   Hash,
   LayoutPanelTop,
@@ -47,4 +48,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('kcharselect', 'KCharSelect', 'Pick special characters', Hash),
   app('kteatime', 'KTeaTime', 'A timer for perfectly steeped tea', Coffee),
   app('ktimer', 'KTimer', 'Run commands after a countdown', Timer),
+  app('safeeyes', 'Safe Eyes', 'Reminds you to rest your eyes', Eye),
 ];
