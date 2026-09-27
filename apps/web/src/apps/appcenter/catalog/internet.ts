@@ -15,4 +15,5 @@ export const INTERNET: CatalogEntry[] = [
   app('aria2', 'aria2', 'Multi-protocol download utility', Download, 'aria2c'),
   app('nmap', 'Nmap', 'Network exploration and scanning', Radar),
   app('rsync', 'rsync', 'Fast file synchronisation', Network),
+  app('firefox', 'Firefox', 'Fast, private web browsing', Globe),
 ];
