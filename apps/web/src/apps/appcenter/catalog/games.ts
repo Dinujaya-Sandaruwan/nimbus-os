@@ -7,6 +7,7 @@ import {
   Bot,
   Box,
   BrickWall,
+  Car,
   Castle,
   Circle,
   CircleDot,
@@ -75,4 +76,5 @@ export const GAMES: CatalogEntry[] = [
   app('knavalbattle', 'Naval Battle', 'Sink the enemy fleet', Ship),
   app('xboard', 'XBoard', 'A classic chess board for X', Crown),
   app('supertux', 'SuperTux', 'Jump and run with Tux the penguin', Bird),
+  app('supertuxkart', 'SuperTuxKart', 'Kart racing with open-source mascots', Car),
 ];
