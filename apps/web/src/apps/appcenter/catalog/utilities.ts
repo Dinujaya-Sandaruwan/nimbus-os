@@ -42,4 +42,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('gnome-maps', 'Maps', 'Find places around the world', MapPinned),
   app('gnome-characters', 'Characters', 'Find and copy emoji and symbols', Smile),
   app('gucharmap', 'Character Map', 'Browse every Unicode character', Hash),
+  app('kcharselect', 'KCharSelect', 'Pick special characters', Hash),
 ];
