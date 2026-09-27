@@ -34,4 +34,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('gitg', 'gitg', 'Browse the history of Git repositories', GitBranch),
   app('git-gui', 'Git GUI', 'Stage and commit with a window', GitBranch, 'git gui'),
   app('tig', 'tig', 'Browse Git history in the terminal', GitBranch),
+  app('lazygit', 'lazygit', 'A simple terminal UI for Git', GitBranch),
 ];
