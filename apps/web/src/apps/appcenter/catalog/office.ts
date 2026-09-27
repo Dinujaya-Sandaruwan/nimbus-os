@@ -11,6 +11,7 @@ import {
   Contact,
   Database,
   FileText,
+  ListTodo,
   NotebookTabs,
   PiggyBank,
   Presentation,
@@ -56,4 +57,5 @@ export const OFFICE: CatalogEntry[] = [
   app('kmymoney', 'KMyMoney', 'Track your personal finances', PiggyBank),
   app('ledger', 'Ledger', 'Double-entry accounting in plain text', Receipt),
   app('calcurse', 'calcurse', 'Calendar and to-do list for the terminal', CalendarClock),
+  app('task', 'Taskwarrior', 'Manage your to-do list from the terminal', ListTodo),
 ];
