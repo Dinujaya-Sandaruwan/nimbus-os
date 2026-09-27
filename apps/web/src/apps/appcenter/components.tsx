@@ -1,11 +1,11 @@
 import type { LucideIcon } from 'lucide-react';
 
 import { usePackagesStore } from '@/stores/packages';
-import { launchApp } from '@/system/launch';
 
 import styles from './AppCenter.module.css';
 import type { Listing } from './model';
 import { useJobFor } from './useJobFor';
+import { useOpenAction } from './useOpenAction';
 
 function hashHue(text: string): number {
   let hash = 0;
@@ -79,6 +79,7 @@ export function ActionButton({
 }) {
   const job = useJobFor(listing.name, listing.installed !== null);
   const install = usePackagesStore((s) => s.install);
+  const opener = useOpenAction(listing);
 
   if (job) {
     return (
@@ -92,20 +93,19 @@ export function ActionButton({
     );
   }
   if (listing.installed) {
-    const command = listing.command;
     return (
       <button
         type="button"
         className={styles.action}
         data-kind={primary ? 'primary' : undefined}
-        disabled={!command}
-        title={command ? `Run ${command} in Terminal` : 'Installed'}
+        disabled={!opener}
+        title={opener?.title ?? 'Installed'}
         onClick={(event) => {
           event.stopPropagation();
-          if (command) launchApp('terminal', { command });
+          opener?.open();
         }}
       >
-        {command ? 'Open' : 'Installed'}
+        {opener ? 'Open' : 'Installed'}
       </button>
     );
   }

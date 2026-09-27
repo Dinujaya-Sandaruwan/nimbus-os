@@ -16,6 +16,12 @@ export interface Listing {
   installed: PackageInfo | null;
   /** Installed because the user asked for it, not as a dependency. */
   explicit: boolean;
+  /**
+   * Linux apps that may open it in a window of its own, best first: its
+   * desktop entries, then its programs (for classic X programs, which have
+   * none). Only those Nimbus knows about can be launched.
+   */
+  apps: string[];
   /** What to run in Terminal to open it. */
   command: string | null;
   /** Part of the base system; removing it would break Nimbus. */
@@ -59,6 +65,7 @@ export function listingFor(name: string, lists: PackageLists): Listing {
   const installed = lists.installed[name] ?? null;
   const commands = installed?.commands ?? [];
   const system = SYSTEM_PACKAGES.has(name);
+  const apps = [...(installed?.apps ?? []), ...commands].map((id) => `linux:${id}`);
   const command =
     curated?.command ?? (commands.includes(name) ? name : (commands[0] ?? (curated ? name : null)));
   return {
@@ -70,6 +77,7 @@ export function listingFor(name: string, lists: PackageLists): Listing {
     available,
     installed,
     explicit: lists.world.includes(name),
+    apps: installed && !system ? apps : [],
     command: installed && !system ? command : null,
     system,
   };

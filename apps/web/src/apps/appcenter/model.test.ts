@@ -71,7 +71,20 @@ describe('listingFor', () => {
   });
 
   it('has no command until installed', () => {
-    expect(listingFor('htop', { available, installed: {}, world: [] }).command).toBeNull();
+    const listing = listingFor('htop', { available, installed: {}, world: [] });
+    expect(listing.command).toBeNull();
+    expect(listing.apps).toEqual([]);
+  });
+
+  it('offers desktop apps before programs', () => {
+    const listing = listingFor('gnome-mines', {
+      available: {},
+      installed: {
+        'gnome-mines': pkg('gnome-mines', { apps: ['org.gnome.Mines'], commands: ['gnome-mines'] }),
+      },
+      world: ['gnome-mines'],
+    });
+    expect(listing.apps).toEqual(['linux:org.gnome.Mines', 'linux:gnome-mines']);
   });
 });
 
