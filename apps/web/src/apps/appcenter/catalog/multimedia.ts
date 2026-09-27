@@ -4,6 +4,7 @@ import {
   Candy,
   Cherry,
   Clapperboard,
+  Disc3,
   Drum,
   Film,
   ImageIcon,
@@ -52,4 +53,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('ardour', 'Ardour', 'Record, mix and master', SlidersVertical),
   app('hydrogen', 'Hydrogen', 'A pattern-based drum machine', Drum),
   app('musescore', 'MuseScore', 'Write and play sheet music', Music4),
+  app('mixxx', 'Mixxx', 'DJ your own mixes', Disc3),
 ];
