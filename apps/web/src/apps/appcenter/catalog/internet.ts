@@ -71,4 +71,5 @@ export const INTERNET: CatalogEntry[] = [
   app('qbittorrent', 'qBittorrent', 'A feature-rich BitTorrent client', CloudDownload),
   app('deluge', 'Deluge', 'A lightweight BitTorrent client', CloudDownload),
   app('fragments', 'Fragments', 'Easy BitTorrent for GNOME', CloudDownload),
+  app('ktorrent', 'KTorrent', 'BitTorrent for KDE', CloudDownload),
 ];
