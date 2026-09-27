@@ -52,4 +52,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('cargo', 'Cargo', 'Rust’s package manager and build tool', Package),
   app('php83', 'PHP', 'A popular language for the web', Code2, 'php83 -a'),
   app('perl', 'Perl', 'The practical extraction and report language', Braces),
+  app('cmake', 'CMake', 'Cross-platform build system', Hammer, 'cmake --version'),
 ];
