@@ -5,6 +5,7 @@ import {
   Castle,
   CircleDot,
   Club,
+  Coins,
   Crown,
   Diamond,
   Gamepad2,
@@ -39,4 +40,5 @@ export const GAMES: CatalogEntry[] = [
   app('kblocks', 'KBlocks', 'The classic falling blocks game', Blocks),
   app('kbounce', 'KBounce', 'Fence in the bouncing balls', CircleDot),
   app('kdiamond', 'KDiamond', 'Line up three jewels in a row', Diamond),
+  app('kgoldrunner', 'KGoldrunner', 'Grab the gold and dodge the guards', Coins),
 ];
