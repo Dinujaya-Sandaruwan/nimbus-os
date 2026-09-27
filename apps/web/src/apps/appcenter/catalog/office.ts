@@ -35,4 +35,5 @@ export const OFFICE: CatalogEntry[] = [
   app('foliate', 'Foliate', 'Read e-books in comfort', Book),
   app('zim', 'Zim', 'A desktop wiki for your notes', NotebookTabs),
   app('gnote', 'Gnote', 'Simple notes that link together', StickyNote),
+  app('xpad', 'Xpad', 'Sticky notes for your desktop', StickyNote),
 ];
