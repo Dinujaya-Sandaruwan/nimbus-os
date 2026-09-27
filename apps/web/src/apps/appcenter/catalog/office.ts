@@ -28,4 +28,5 @@ export const OFFICE: CatalogEntry[] = [
   app('evince', 'Document Viewer', 'Read PDFs and other documents', FileText),
   app('okular', 'Okular', 'View and annotate any document', BookOpen),
   app('atril', 'Atril', 'A simple document viewer', BookOpen),
+  app('mupdf-x11', 'MuPDF', 'A small, fast PDF viewer', FileText, 'mupdf'),
 ];
