@@ -31,4 +31,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('rawtherapee', 'RawTherapee', 'Develop camera raw photos', Aperture),
   app('shotwell', 'Shotwell', 'Organise your photo library', Images),
   app('gthumb', 'gThumb', 'Browse, tweak and share photos', Images),
+  app('geeqie', 'Geeqie', 'Image manager for photographers', Images),
 ];
