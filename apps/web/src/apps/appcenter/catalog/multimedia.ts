@@ -1,5 +1,14 @@
 /** App Center's Multimedia category. */
-import { Clapperboard, Film, ImageIcon, MonitorPlay, Music, Play, TrafficCone } from 'lucide-react';
+import {
+  Clapperboard,
+  Film,
+  ImageIcon,
+  ListMusic,
+  MonitorPlay,
+  Music,
+  Play,
+  TrafficCone,
+} from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -18,4 +27,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('dragon', 'Dragon Player', 'A simple video player', MonitorPlay),
   app('parole', 'Parole', 'A modern media player for Xfce', Play),
   app('audacious', 'Audacious', 'A lightweight, Winamp-style music player', Music),
+  app('rhythmbox', 'Rhythmbox', 'Organise and play your music', ListMusic),
 ];
