@@ -8,6 +8,7 @@ import {
   MessagesSquare,
   Network,
   Radar,
+  Sailboat,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -30,4 +31,5 @@ export const INTERNET: CatalogEntry[] = [
   app('falkon', 'Falkon', 'A fast Qt web browser', Globe),
   app('konqueror', 'Konqueror', 'KDE’s web browser and file viewer', Globe),
   app('qutebrowser', 'qutebrowser', 'A keyboard-driven web browser', Keyboard),
+  app('netsurf', 'NetSurf', 'A small browser with its own engine', Sailboat),
 ];
