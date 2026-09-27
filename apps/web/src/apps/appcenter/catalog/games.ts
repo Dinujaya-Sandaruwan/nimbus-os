@@ -13,6 +13,7 @@ import {
   CircleDot,
   Club,
   Coins,
+  Copy,
   Crown,
   Diamond,
   Dices,
@@ -79,4 +80,5 @@ export const GAMES: CatalogEntry[] = [
   app('supertuxkart', 'SuperTuxKart', 'Kart racing with open-source mascots', Car),
   app('pingus', 'Pingus', 'Guide the penguins safely home', Bird),
   app('lbreakout2', 'LBreakout2', 'Breakout with power-ups', BrickWall),
+  app('lpairs2', 'LPairs', 'Find the matching pairs of cards', Copy),
 ];
