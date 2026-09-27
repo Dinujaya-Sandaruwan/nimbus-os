@@ -4,6 +4,7 @@ import {
   ChartPie,
   Cpu,
   FileSearch,
+  Flower2,
   Gauge,
   HardDrive,
   Settings2,
@@ -40,4 +41,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('xterm', 'XTerm', 'The standard X terminal', SquareTerminal),
   app('rxvt-unicode', 'rxvt-unicode', 'A light terminal with Unicode', SquareTerminal, 'urxvt'),
   app('st', 'st', 'The simple terminal', SquareTerminal),
+  app('sakura', 'Sakura', 'A terminal with tabs and little else', Flower2),
 ];
