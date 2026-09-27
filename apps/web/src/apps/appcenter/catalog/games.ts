@@ -1,5 +1,6 @@
 /** App Center's Games category. */
 import {
+  Atom,
   Blocks,
   Bomb,
   Bot,
@@ -63,4 +64,5 @@ export const GAMES: CatalogEntry[] = [
   app('kiriki', 'Kiriki', 'Yahtzee-style dice game', Dices),
   app('kajongg', 'Kajongg', 'Classic four-player Mah Jongg', Dices),
   app('bovo', 'Bovo', 'Five in a row on a paper grid', Grid2x2),
+  app('katomic', 'KAtomic', 'Build molecules from sliding atoms', Atom),
 ];
