@@ -3,6 +3,7 @@
  */
 import type { Studio } from '../state/store';
 import type { ToolId } from '../state/tools';
+import { FILL_TOOLS } from './fill';
 import { moveTool } from './move';
 import { eyedropper, hand, zoom } from './navigate';
 import { PAINT_TOOLS } from './paint';
@@ -15,6 +16,7 @@ const IDLE: Tool = { down: () => null };
 const TOOL_HANDLERS: Partial<Record<ToolId, Tool>> = {
   ...PAINT_TOOLS,
   ...SELECT_TOOLS,
+  ...FILL_TOOLS,
   move: moveTool,
   hand,
   zoom,
