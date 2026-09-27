@@ -75,4 +75,5 @@ export const INTERNET: CatalogEntry[] = [
   app('ktorrent', 'KTorrent', 'BitTorrent for KDE', CloudDownload),
   app('rtorrent', 'rTorrent', 'BitTorrent in the terminal', CloudDownload),
   app('filezilla', 'FileZilla', 'FTP, FTPS and SFTP client', Server),
+  app('lftp', 'lftp', 'A scriptable file transfer program', Server),
 ];
