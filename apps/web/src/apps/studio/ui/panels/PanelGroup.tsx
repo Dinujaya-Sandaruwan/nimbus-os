@@ -13,9 +13,17 @@ export interface PanelTab {
   render: () => ReactNode;
 }
 
-export function PanelGroup({ tabs, grow = false }: { tabs: PanelTab[]; grow?: boolean }) {
+interface Props {
+  tabs: PanelTab[];
+  /** Takes the dock's spare height. */
+  grow?: boolean;
+  /** Starts folded down to its tabs. */
+  folded?: boolean;
+}
+
+export function PanelGroup({ tabs, grow = false, folded = false }: Props) {
   const [current, setCurrent] = useState(tabs[0]?.id);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(!folded);
   const shown = tabs.find((tab) => tab.id === current) ?? tabs[0];
   return (
     <section
