@@ -6,6 +6,7 @@ import {
   Bomb,
   Bot,
   Box,
+  Boxes,
   BrickWall,
   Car,
   Castle,
@@ -89,4 +90,5 @@ export const GAMES: CatalogEntry[] = [
   app('freeciv', 'Freeciv', 'Build a civilisation from scratch', Landmark),
   app('openttd', 'OpenTTD', 'Run a transport empire', TrainFront),
   app('widelands', 'Widelands', 'Build a thriving economy of settlers', Tent),
+  app('luanti', 'Luanti', 'Build worlds out of voxels', Boxes),
 ];
