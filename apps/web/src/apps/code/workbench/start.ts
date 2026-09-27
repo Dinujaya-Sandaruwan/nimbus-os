@@ -19,6 +19,7 @@ import { exposeWorkbench } from './bridge';
 import { DEFAULT_KEYBINDINGS, DEFAULT_SETTINGS } from './defaults';
 import { NimbusFileSystemProvider } from './fs/provider';
 import { getHost } from './host';
+import { registerRunButton } from './run/extension';
 import { workbenchServices } from './services';
 import { reopenWith, resolveTarget, workspacePath } from './workspace';
 
@@ -69,5 +70,5 @@ export async function start(): Promise<void> {
     },
     { userHome: vscode.Uri.file(host.who().home) },
   );
-  await exposeWorkbench();
+  await Promise.all([exposeWorkbench(), registerRunButton(host)]);
 }
