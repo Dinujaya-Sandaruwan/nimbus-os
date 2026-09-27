@@ -15,6 +15,7 @@ import {
   Search,
   Smile,
   Timer,
+  ZoomIn,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -49,4 +50,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('kteatime', 'KTeaTime', 'A timer for perfectly steeped tea', Coffee),
   app('ktimer', 'KTimer', 'Run commands after a countdown', Timer),
   app('safeeyes', 'Safe Eyes', 'Reminds you to rest your eyes', Eye),
+  app('kmag', 'KMag', 'Magnify part of the screen', ZoomIn),
 ];
