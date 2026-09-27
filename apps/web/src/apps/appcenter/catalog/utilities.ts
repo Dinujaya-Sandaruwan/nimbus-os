@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Smile,
   Timer,
+  Video,
   ZoomIn,
 } from 'lucide-react';
 
@@ -63,4 +64,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('kgpg', 'KGpg', 'A simple front end for GnuPG', Lock),
   app('libqalculate', 'qalc', 'Qalculate! in the terminal', Calculator, 'qalc'),
   app('units', 'GNU Units', 'Convert between units of measure', Scale),
+  app('asciinema', 'asciinema', 'Record and share terminal sessions', Video, 'asciinema rec'),
 ];
