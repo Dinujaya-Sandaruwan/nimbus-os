@@ -3,6 +3,7 @@ import {
   Brush,
   Highlighter,
   ImageIcon,
+  Newspaper,
   NotebookPen,
   PaintBucket,
   PencilLine,
@@ -22,4 +23,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('drawing', 'Drawing', 'Quick sketches and simple edits', PencilLine),
   app('rnote', 'Rnote', 'Sketch and take handwritten notes', NotebookPen),
   app('xournalpp', 'Xournal++', 'Handwriting and PDF annotation', Highlighter),
+  app('scribus', 'Scribus', 'Desktop publishing for print', Newspaper),
 ];
