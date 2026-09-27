@@ -9,4 +9,5 @@ export const FILES: CatalogEntry[] = [
   app('thunar', 'Thunar', 'A fast file manager for Xfce', Folder),
   app('pcmanfm', 'PCManFM', 'A very light file manager', FolderOpen),
   app('pcmanfm-qt', 'PCManFM-Qt', 'The Qt edition of PCManFM', FolderOpen),
+  app('nautilus', 'Files', 'GNOME’s file manager', Folder),
 ];
