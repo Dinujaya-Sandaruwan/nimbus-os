@@ -1,4 +1,5 @@
 import type { AppManifest } from '../types';
+import { AsteroidsIcon } from './asteroids/AsteroidsIcon';
 import { BlockDropIcon } from './blockdrop/BlockDropIcon';
 import { MinesweeperIcon } from './minesweeper/MinesweeperIcon';
 import { SnakeIcon } from './snake/SnakeIcon';
@@ -32,6 +33,15 @@ export const GAMES: AppManifest[] = (
       keywords: ['game', 'puzzle', 'blocks', 'falling', 'classic', 'lines', 'arcade'],
       load: () => import('./blockdrop/BlockDropApp'),
       window: { width: 600, height: 690, minWidth: 380, minHeight: 460, titlebar: 'overlay' },
+    },
+    {
+      id: 'asteroids',
+      name: 'Space Rocks',
+      icon: AsteroidsIcon,
+      description: 'Blast drifting space rocks and dodge flying saucers',
+      keywords: ['game', 'arcade', 'classic', 'asteroids', 'space', 'shooter', 'vector'],
+      load: () => import('./asteroids/AsteroidsApp'),
+      window: { width: 844, height: 708, minWidth: 420, minHeight: 360, titlebar: 'overlay' },
     },
   ] satisfies Omit<AppManifest, 'group'>[]
 ).map((game) => ({ ...game, group: 'Games' }));
