@@ -11,10 +11,16 @@ import { launchApp } from '@/system/launch';
 import { usePanels } from '../panels';
 
 import styles from './Launcher.module.css';
+import { FolderPanel, FolderTile } from './LauncherFolder';
 
 const ICON_SIZE = 84;
 const CELL_WIDTH = 150;
 const CELL_HEIGHT = 136;
+
+/** An app, or a folder of apps that share a group. */
+type Item = { app: AppManifest; group?: undefined } | { group: string; apps: AppManifest[] };
+
+const itemName = (item: Item) => item.group ?? item.app.name;
 
 /** A full-screen grid of every app, with search and paging. */
 export function Launcher() {
@@ -28,6 +34,7 @@ function LauncherOverlay() {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState(0);
+  const [folder, setFolder] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const columns = Math.max(3, Math.min(7, Math.floor((viewport.width - 80) / CELL_WIDTH)));
@@ -35,21 +42,39 @@ function LauncherOverlay() {
   const perPage = columns * rows;
 
   const allApps = useApps();
-  const apps = useMemo(() => {
-    const visible = allApps.filter((app) => !app.hidden && !app.unlisted);
-    if (!query.trim()) return [...visible].sort((a, b) => a.name.localeCompare(b.name));
-    return visible
-      .map((app) => ({ app, score: bestScore(query, [app.name, ...(app.keywords ?? [])]) }))
-      .filter((entry) => entry.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map((entry) => entry.app);
-  }, [allApps, query]);
+  const visible = useMemo(
+    () =>
+      allApps
+        .filter((app) => !app.hidden && !app.unlisted)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [allApps],
+  );
+  // Grouped apps sit in folders, except in search results.
+  const items = useMemo<Item[]>(() => {
+    if (query.trim()) {
+      return visible
+        .map((app) => ({ app, score: bestScore(query, [app.name, ...(app.keywords ?? [])]) }))
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map((entry) => ({ app: entry.app }));
+    }
+    const groups = new Map<string, AppManifest[]>();
+    const result: Item[] = [];
+    for (const app of visible) {
+      if (!app.group) result.push({ app });
+      else if (groups.has(app.group)) groups.get(app.group)?.push(app);
+      else groups.set(app.group, [app]);
+    }
+    for (const [group, apps] of groups) result.push({ group, apps });
+    return result.sort((a, b) => itemName(a).localeCompare(itemName(b)));
+  }, [visible, query]);
+  const openFolder = items.find((item) => item.group === folder);
 
-  const pages = Math.max(1, Math.ceil(apps.length / perPage));
+  const pages = Math.max(1, Math.ceil(items.length / perPage));
   const currentPage = Math.min(page, pages - 1);
-  const pageApps = apps.slice(currentPage * perPage, (currentPage + 1) * perPage);
+  const pageItems = items.slice(currentPage * perPage, (currentPage + 1) * perPage);
   // A single short page is centred instead of hugging the left column.
-  const shownColumns = pages === 1 ? Math.min(columns, Math.max(1, apps.length)) : columns;
+  const shownColumns = pages === 1 ? Math.min(columns, Math.max(1, items.length)) : columns;
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -63,18 +88,22 @@ function LauncherOverlay() {
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.preventDefault();
-      if (query) setQuery('');
+      if (openFolder) setFolder(null);
+      else if (query) setQuery('');
       else close();
+    } else if (openFolder) {
+      return;
     } else if (event.key === 'Enter') {
-      const app = pageApps[selected] ?? pageApps[0];
-      if (app) launch(app);
+      const item = pageItems[selected] ?? pageItems[0];
+      if (item?.group !== undefined) setFolder(item.group);
+      else if (item) launch(item.app);
     } else if (event.key === 'ArrowRight' && !query) {
       setPage((p) => Math.min(pages - 1, p + 1));
     } else if (event.key === 'ArrowLeft' && !query) {
       setPage((p) => Math.max(0, p - 1));
     } else if (event.key === 'ArrowDown' || event.key === 'Tab') {
       event.preventDefault();
-      setSelected((s) => Math.min(pageApps.length - 1, s + 1));
+      setSelected((s) => Math.min(pageItems.length - 1, s + 1));
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       setSelected((s) => Math.max(0, s - 1));
@@ -117,6 +146,7 @@ function LauncherOverlay() {
               setQuery(event.target.value);
               setPage(0);
               setSelected(0);
+              setFolder(null);
             }}
           />
         </label>
@@ -132,31 +162,27 @@ function LauncherOverlay() {
           initial={{ opacity: 0.4 }}
           animate={{ opacity: 1 }}
         >
-          {pageApps.map((app, index) => (
-            <motion.button
-              key={app.id}
-              type="button"
-              className={styles.app}
-              data-selected={(query && index === selected) || undefined}
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{
-                delay: Math.min(index * 0.012, 0.2),
-                type: 'spring',
-                stiffness: 380,
-                damping: 28,
-              }}
-              whileTap={{ scale: 0.9 }}
-              onClick={(event) => {
-                event.stopPropagation();
-                launch(app);
-              }}
-            >
-              <app.icon size={ICON_SIZE} />
-              <span>{app.name}</span>
-            </motion.button>
-          ))}
-          {pageApps.length === 0 && <div className={styles.empty}>No Results</div>}
+          {pageItems.map((item, index) =>
+            item.group !== undefined ? (
+              <FolderTile
+                key={`group:${item.group}`}
+                name={item.group}
+                apps={item.apps}
+                size={ICON_SIZE}
+                selected={!!query && index === selected}
+                onOpen={() => setFolder(item.group)}
+              />
+            ) : (
+              <AppButton
+                key={item.app.id}
+                app={item.app}
+                index={index}
+                selected={!!query && index === selected}
+                onLaunch={launch}
+              />
+            ),
+          )}
+          {pageItems.length === 0 && <div className={styles.empty}>No Results</div>}
         </motion.div>
 
         {pages > 1 && (
@@ -174,6 +200,55 @@ function LauncherOverlay() {
           </div>
         )}
       </motion.div>
+
+      <AnimatePresence>
+        {openFolder?.group !== undefined && (
+          <FolderPanel
+            name={openFolder.group}
+            apps={openFolder.apps}
+            iconSize={ICON_SIZE}
+            cellWidth={CELL_WIDTH}
+            onLaunch={launch}
+            onClose={() => setFolder(null)}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
+  );
+}
+
+function AppButton({
+  app,
+  index,
+  selected,
+  onLaunch,
+}: {
+  app: AppManifest;
+  index: number;
+  selected: boolean;
+  onLaunch: (app: AppManifest) => void;
+}) {
+  return (
+    <motion.button
+      type="button"
+      className={styles.app}
+      data-selected={selected || undefined}
+      initial={{ opacity: 0, scale: 0.85 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{
+        delay: Math.min(index * 0.012, 0.2),
+        type: 'spring',
+        stiffness: 380,
+        damping: 28,
+      }}
+      whileTap={{ scale: 0.9 }}
+      onClick={(event) => {
+        event.stopPropagation();
+        onLaunch(app);
+      }}
+    >
+      <app.icon size={ICON_SIZE} />
+      <span>{app.name}</span>
+    </motion.button>
   );
 }

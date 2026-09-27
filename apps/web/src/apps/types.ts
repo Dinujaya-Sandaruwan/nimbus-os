@@ -34,6 +34,8 @@ export interface AppManifest {
   description: string;
   /** Extra words Search should match. */
   keywords?: string[];
+  /** The Launcher folder it sits in, e.g. "Games"; top level if unset. */
+  group?: string;
   load: () => Promise<{ default: ComponentType<AppProps> }>;
   window: AppWindowOptions;
   /** Launching again focuses the existing window instead of opening another. */
