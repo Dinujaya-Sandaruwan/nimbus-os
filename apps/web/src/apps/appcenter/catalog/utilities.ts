@@ -16,6 +16,7 @@ import {
   Lock,
   MapPinned,
   Search,
+  ShieldCheck,
   Smile,
   Timer,
   ZoomIn,
@@ -57,4 +58,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('onboard', 'Onboard', 'An on-screen keyboard', Keyboard),
   app('keepassxc', 'KeePassXC', 'Keep your passwords safe', KeyRound),
   app('seahorse', 'Passwords and Keys', 'Manage passwords and encryption keys', Lock),
+  app('kleopatra', 'Kleopatra', 'Certificates and encryption', ShieldCheck),
 ];
