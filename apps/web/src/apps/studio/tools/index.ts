@@ -3,6 +3,7 @@
  */
 import type { Studio } from '../state/store';
 import type { ToolId } from '../state/tools';
+import { cropTool } from './crop';
 import { FILL_TOOLS } from './fill';
 import { moveTool } from './move';
 import { eyedropper, hand, zoom } from './navigate';
@@ -17,6 +18,7 @@ const TOOL_HANDLERS: Partial<Record<ToolId, Tool>> = {
   ...PAINT_TOOLS,
   ...SELECT_TOOLS,
   ...FILL_TOOLS,
+  crop: cropTool,
   move: moveTool,
   hand,
   zoom,
