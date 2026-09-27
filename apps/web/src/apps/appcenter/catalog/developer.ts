@@ -13,6 +13,7 @@ import {
   Hammer,
   Hexagon,
   LayoutTemplate,
+  LibraryBig,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -44,4 +45,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('okteta', 'Okteta', 'Hex editor with structure views', Binary),
   app('glade', 'Glade', 'Design GTK user interfaces', LayoutTemplate),
   app('devhelp', 'Devhelp', 'Browse API documentation', BookMarked),
+  app('zeal', 'Zeal', 'Offline documentation browser', LibraryBig),
 ];
