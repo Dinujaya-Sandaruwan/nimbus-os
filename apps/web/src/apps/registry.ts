@@ -14,6 +14,7 @@ import { StudioIcon } from '@/icons/apps/StudioIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
 
+import { GAMES } from './games/manifests';
 import type { AppManifest, AppProps } from './types';
 
 /** Every app that ships with Nimbus. */
@@ -157,6 +158,7 @@ export const APPS: AppManifest[] = [
     single: true,
     hidden: true,
   },
+  ...GAMES,
 ];
 
 /** Apps added while Nimbus runs (e.g. installed Linux apps), by source. */
