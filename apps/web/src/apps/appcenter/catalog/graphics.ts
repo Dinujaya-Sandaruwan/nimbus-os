@@ -40,4 +40,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('loupe', 'Loupe', 'A modern, touch-friendly image viewer', ZoomIn),
   app('ristretto', 'Ristretto', 'A quick image viewer', ImageIcon),
   app('nomacs', 'nomacs', 'Image viewer with thumbnails and notes', FileImage),
+  app('qimgv', 'qimgv', 'Quick image viewer with video support', FileImage),
 ];
