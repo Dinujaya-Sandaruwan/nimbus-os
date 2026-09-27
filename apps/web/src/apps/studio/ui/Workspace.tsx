@@ -15,6 +15,7 @@ import type { Size } from '../state/view';
 import type { ToolApi } from '../tools/types';
 import { useStudioCommands } from './commands';
 import { DialogHost } from './dialogs/DialogHost';
+import { OptionsBar } from './options/OptionsBar';
 import { PanelDock } from './panels/PanelDock';
 import { StatusBar } from './StatusBar';
 import { Toolbox } from './Toolbox';
@@ -124,6 +125,7 @@ export function Workspace() {
   return (
     <div className={styles.workspace} onKeyDown={onKeyDown} tabIndex={-1}>
       <TitleBar api={api} />
+      <OptionsBar api={api} />
       <div className={styles.body}>
         <Toolbox
           onEditColor={(target) => store.getState().set({ dialog: { kind: 'color', target } })}
