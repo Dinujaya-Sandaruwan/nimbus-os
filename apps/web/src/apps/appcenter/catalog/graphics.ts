@@ -3,6 +3,7 @@ import {
   Aperture,
   Brush,
   Eye,
+  FileImage,
   Highlighter,
   ImageIcon,
   Images,
@@ -38,4 +39,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('eog', 'Eye of GNOME', 'Look at your pictures', Eye),
   app('loupe', 'Loupe', 'A modern, touch-friendly image viewer', ZoomIn),
   app('ristretto', 'Ristretto', 'A quick image viewer', ImageIcon),
+  app('nomacs', 'nomacs', 'Image viewer with thumbnails and notes', FileImage),
 ];
