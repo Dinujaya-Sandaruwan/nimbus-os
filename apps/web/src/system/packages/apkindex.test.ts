@@ -57,6 +57,15 @@ describe('parseApkDatabase', () => {
     expect(pkg?.repository).toBe('');
   });
 
+  it('finds the desktop apps a package installs', () => {
+    const [pkg] = parseApkDatabase(
+      'P:gnome-mines\nF:usr/bin\nR:gnome-mines\nF:usr/share/applications\n' +
+        'R:org.gnome.Mines.desktop\nR:mimeinfo.cache\nF:usr/share/icons\nR:mines.desktop\n',
+    );
+    expect(pkg?.apps).toEqual(['org.gnome.Mines']);
+    expect(pkg?.commands).toEqual(['gnome-mines']);
+  });
+
   it('ignores malformed lines and nameless records', () => {
     expect(parseApkDatabase('garbage\nV:1\n\nP:ok\n')).toHaveLength(1);
   });

@@ -27,9 +27,12 @@ export interface PackageInfo {
   files: number;
   /** Programs in bin/sbin folders, for installed packages. */
   commands: string[];
+  /** Desktop entry ids (file names without .desktop), for installed packages. */
+  apps: string[];
 }
 
 const BIN_DIRS = new Set(['bin', 'sbin', 'usr/bin', 'usr/sbin', 'usr/local/bin']);
+const APP_DIR = 'usr/share/applications';
 
 function emptyPackage(repository: string): PackageInfo {
   return {
@@ -49,6 +52,7 @@ function emptyPackage(repository: string): PackageInfo {
     repository,
     files: 0,
     commands: [],
+    apps: [],
   };
 }
 
@@ -140,6 +144,8 @@ export function parseApkDatabase(text: string, repository = ''): PackageInfo[] {
         if (current.name) {
           current.files++;
           if (BIN_DIRS.has(folder)) current.commands.push(value);
+          else if (folder === APP_DIR && value.endsWith('.desktop'))
+            current.apps.push(value.slice(0, -'.desktop'.length));
         } else {
           repo = value;
           current.repository = value;

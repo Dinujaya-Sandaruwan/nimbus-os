@@ -22,6 +22,7 @@ function pkg(name: string, patch: Partial<PackageInfo> = {}): PackageInfo {
     repository: '',
     files: 0,
     commands: [],
+    apps: [],
     ...patch,
   };
 }
