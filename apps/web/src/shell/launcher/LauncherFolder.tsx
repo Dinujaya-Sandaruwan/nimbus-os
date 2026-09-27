@@ -12,34 +12,49 @@ export function FolderTile({
   name,
   apps,
   size,
+  index,
   selected,
   onOpen,
 }: {
   name: string;
   apps: AppManifest[];
   size: number;
+  /** Position in the grid, for the staggered entrance. */
+  index: number;
   selected: boolean;
   onOpen: () => void;
 }) {
   const mini = Math.round(size * 0.22);
+  // Sized like an app icon's plate, which leaves a margin in its box.
+  const plate = Math.round(size * 0.88);
+  const margin = (size - plate) / 2;
   return (
-    <button
+    <motion.button
       type="button"
       className={styles.app}
       data-selected={selected || undefined}
       aria-label={`${name} folder, ${apps.length} apps`}
+      initial={{ opacity: 0, scale: 0.85 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{
+        delay: Math.min(index * 0.012, 0.2),
+        type: 'spring',
+        stiffness: 380,
+        damping: 28,
+      }}
+      whileTap={{ scale: 0.9 }}
       onClick={(event) => {
         event.stopPropagation();
         onOpen();
       }}
     >
-      <div className={styles.folderTile} style={{ width: size, height: size }}>
+      <div className={styles.folderTile} style={{ width: plate, height: plate, margin }}>
         {apps.slice(0, PREVIEW).map((app) => (
           <app.icon key={app.id} size={mini} />
         ))}
       </div>
       <span>{name}</span>
-    </button>
+    </motion.button>
   );
 }
 

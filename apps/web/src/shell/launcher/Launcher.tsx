@@ -130,6 +130,7 @@ function LauncherOverlay() {
     >
       <motion.div
         className={styles.content}
+        data-dimmed={openFolder ? true : undefined}
         initial={{ scale: 1.08 }}
         animate={{ scale: 1 }}
         exit={{ scale: 1.08 }}
@@ -169,6 +170,7 @@ function LauncherOverlay() {
                 name={item.group}
                 apps={item.apps}
                 size={ICON_SIZE}
+                index={index}
                 selected={!!query && index === selected}
                 onOpen={() => setFolder(item.group)}
               />
