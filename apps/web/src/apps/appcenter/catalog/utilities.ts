@@ -11,6 +11,7 @@ import {
   FileSearch,
   Hash,
   Keyboard,
+  KeyRound,
   LayoutPanelTop,
   MapPinned,
   Search,
@@ -53,4 +54,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('safeeyes', 'Safe Eyes', 'Reminds you to rest your eyes', Eye),
   app('kmag', 'KMag', 'Magnify part of the screen', ZoomIn),
   app('onboard', 'Onboard', 'An on-screen keyboard', Keyboard),
+  app('keepassxc', 'KeePassXC', 'Keep your passwords safe', KeyRound),
 ];
