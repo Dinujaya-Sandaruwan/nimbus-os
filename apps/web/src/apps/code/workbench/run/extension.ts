@@ -8,7 +8,8 @@ import type { ITerminalInstance } from '@codingame/monaco-vscode-api/vscode/vs/w
 import type * as vscode from 'vscode';
 
 import type { CodeHost } from '../../host/types';
-import { RUNNABLE, runLine, runnerFor, type Runner } from './runners';
+import { missingPackages } from '../packages';
+import { RUNNABLE, runLine, runnerFor } from './runners';
 
 const RUN = 'nimbus.runFile';
 const TERMINAL = 'Run';
@@ -58,7 +59,7 @@ async function run(api: typeof vscode, host: CodeHost, uri?: vscode.Uri): Promis
   const open = api.workspace.textDocuments.find((doc) => doc.uri.toString() === target.toString());
   if (open?.isDirty && !(await open.save())) return;
 
-  const install = await missing(host, runner);
+  const install = await missingPackages(host, runner.needs);
   if (install.length > 0) {
     const choice = await api.window.showInformationMessage(
       `${runner.name} isn't installed in the machine. Install ${install.join(', ')} to run the file?`,
@@ -97,11 +98,4 @@ function settled(instance: ITerminalInstance): Promise<void> {
       idle = setTimeout(done, 150);
     });
   });
-}
-
-/** The packages a runner needs that aren't installed. */
-async function missing(host: CodeHost, runner: Runner): Promise<string[]> {
-  const needs = Object.entries(runner.needs);
-  const found = await Promise.all(needs.map(([, file]) => host.fs.stat(file).catch(() => null)));
-  return needs.filter((_, i) => !found[i]).map(([pkg]) => pkg);
 }
