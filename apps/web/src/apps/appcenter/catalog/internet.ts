@@ -16,4 +16,5 @@ export const INTERNET: CatalogEntry[] = [
   app('nmap', 'Nmap', 'Network exploration and scanning', Radar),
   app('rsync', 'rsync', 'Fast file synchronisation', Network),
   app('firefox', 'Firefox', 'Fast, private web browsing', Globe),
+  app('firefox-esr', 'Firefox ESR', 'Firefox’s extended support release', Globe),
 ];
