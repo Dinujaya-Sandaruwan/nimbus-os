@@ -94,6 +94,8 @@ export class NimbusFileSystemProvider
       });
     });
     this._register({ dispose: stop });
+    // The desktop outlives this page, which never gets to dispose the provider.
+    window.addEventListener('pagehide', stop, { once: true });
   }
 
   // Every change is reported (see the tracker), so there is nothing to set up.
