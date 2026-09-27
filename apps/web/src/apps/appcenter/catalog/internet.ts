@@ -51,4 +51,5 @@ export const INTERNET: CatalogEntry[] = [
   app('neomutt', 'NeoMutt', 'Email in the terminal', AtSign),
   app('hexchat', 'HexChat', 'A graphical IRC client', MessagesSquare),
   app('polari', 'Polari', 'Chat on IRC from GNOME', MessagesSquare),
+  app('konversation', 'Konversation', 'A friendly IRC client for KDE', MessagesSquare),
 ];
