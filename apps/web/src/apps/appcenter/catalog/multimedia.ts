@@ -1,5 +1,5 @@
 /** App Center's Multimedia category. */
-import { Clapperboard, Film, ImageIcon, Music, Play, TrafficCone } from 'lucide-react';
+import { Clapperboard, Film, ImageIcon, MonitorPlay, Music, Play, TrafficCone } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -14,4 +14,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('mpv', 'mpv', 'A minimal, powerful media player', Play),
   app('celluloid', 'Celluloid', 'A friendly front end for mpv', Film),
   app('totem', 'Videos', 'Watch movies in GNOME', Film),
+  app('haruna', 'Haruna', 'A video player built on mpv', MonitorPlay),
 ];
