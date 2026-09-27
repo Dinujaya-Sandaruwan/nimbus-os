@@ -14,4 +14,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('lua5.4', 'Lua', 'Small embeddable scripting language', Code2, 'lua5.4'),
   app('build-base', 'Build Essentials', 'GCC, make and headers', Hammer, 'gcc'),
   app('sqlite', 'SQLite', 'A self-contained SQL database', Database, 'sqlite3'),
+  app('geany', 'Geany', 'A fast, lightweight IDE', Code2),
 ];
