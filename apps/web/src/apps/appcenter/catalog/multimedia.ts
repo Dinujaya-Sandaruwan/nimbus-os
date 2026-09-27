@@ -1,5 +1,5 @@
 /** App Center's Multimedia category. */
-import { Clapperboard, ImageIcon, Music } from 'lucide-react';
+import { Clapperboard, ImageIcon, Music, TrafficCone } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -10,4 +10,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('imagemagick', 'ImageMagick', 'Edit and convert images', ImageIcon, 'magick'),
   app('sox', 'SoX', 'The Swiss Army knife of audio', Music),
   app('mpg123', 'mpg123', 'Fast MP3 player', Music),
+  app('vlc', 'VLC', 'Plays almost any audio or video', TrafficCone),
 ];
