@@ -10,6 +10,7 @@ import {
   Layers,
   Lightbulb,
   MapIcon,
+  Mic,
   Paintbrush,
   Shuffle,
   SpellCheck,
@@ -37,4 +38,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('kanagram', 'Kanagram', 'Unscramble the letters to find the word', Shuffle),
   app('khangman', 'KHangMan', 'Guess the word one letter at a time', SpellCheck),
   app('blinken', 'Blinken', 'Remember the sequence of lights', Lightbulb),
+  app('artikulate', 'Artikulate', 'Improve your pronunciation', Mic),
 ];
