@@ -1,6 +1,7 @@
 /** App Center's Internet category. */
 import {
   AtSign,
+  Cast,
   CloudDownload,
   Compass,
   Download,
@@ -80,4 +81,5 @@ export const INTERNET: CatalogEntry[] = [
   app('lftp', 'lftp', 'A scriptable file transfer program', Server),
   app('remmina', 'Remmina', 'Remote desktops over RDP and VNC', Monitor),
   app('gnome-connections', 'Connections', 'Remote desktops made easy', ScreenShare),
+  app('tigervnc', 'TigerVNC', 'A fast VNC viewer', Cast, 'vncviewer'),
 ];
