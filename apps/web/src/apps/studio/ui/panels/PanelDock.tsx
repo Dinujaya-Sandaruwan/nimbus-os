@@ -9,6 +9,7 @@ import { LayersPanel } from './LayersPanel';
 import { NavigatorPanel } from './NavigatorPanel';
 import { PanelGroup } from './PanelGroup';
 import styles from './Panels.module.css';
+import { PropertiesPanel } from './PropertiesPanel';
 import { SwatchesPanel } from './SwatchesPanel';
 
 export function PanelDock({ api }: { api: ToolApi }) {
@@ -25,6 +26,11 @@ export function PanelDock({ api }: { api: ToolApi }) {
         tabs={[
           { id: 'color', label: 'Color', render: () => <ColorPanel api={api} /> },
           { id: 'swatches', label: 'Swatches', render: () => <SwatchesPanel api={api} /> },
+        ]}
+      />
+      <PanelGroup
+        tabs={[
+          { id: 'properties', label: 'Properties', render: () => <PropertiesPanel api={api} /> },
         ]}
       />
       <PanelGroup
