@@ -22,6 +22,7 @@ import { NimbusFileSystemProvider } from './fs/provider';
 import { getHost } from './host';
 import { registerRunButton } from './run/extension';
 import { workbenchServices } from './services';
+import { supportShellTasks } from './tasks';
 import { reopenWith, resolveTarget, workspacePath } from './workspace';
 
 const OPEN_VSX = 'https://open-vsx.org/vscode';
@@ -74,5 +75,5 @@ export async function start(): Promise<void> {
     { userHome: vscode.Uri.file(host.who().home) },
   );
   acceptDroppedPaths(host);
-  await Promise.all([exposeWorkbench(), registerRunButton(host)]);
+  await Promise.all([exposeWorkbench(), registerRunButton(host), supportShellTasks()]);
 }
