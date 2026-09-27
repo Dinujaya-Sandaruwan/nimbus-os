@@ -10,6 +10,7 @@ import type { Interaction, Quad } from '../state/interaction';
 import type { Studio } from '../state/store';
 import { sizeKey } from '../state/tools';
 import { toScreen, type View } from '../state/view';
+import { layerBox } from '../tools/move';
 
 export interface OverlayInput {
   state: Studio;
@@ -21,8 +22,6 @@ export interface OverlayInput {
   height: number;
   /** Device pixels per CSS pixel. */
   scale: number;
-  /** Tool-supplied handles to draw, e.g. a transform box. */
-  handles?: Point[];
 }
 
 const outlines = new WeakMap<Mask, Path2D>();
@@ -328,7 +327,10 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, input: OverlayInput):
   }
 
   if (interaction) drawInteraction(ctx, view, interaction, input);
-  for (const p of input.handles ?? []) drawHandle(ctx, p);
+  else if (state.tool === 'move' && state.settings.move.showTransform) {
+    const box = layerBox(state);
+    if (box) drawQuad(ctx, view, box);
+  }
 
   if (state.tool === 'clone' && state.cloneSource) {
     crosshair(ctx, toScreen(view, state.cloneSource), 8);

@@ -3,16 +3,24 @@
  * finished or cancelled.
  */
 import type { Doc } from '../engine/document';
+import type { Mask } from '../engine/mask';
 import type { Pixels, Point, Rect } from '../engine/pixels';
+import type { Quad } from '../engine/quad';
 
-export type Quad = [Point, Point, Point, Point];
+export type { Quad };
 
 export interface TransformState {
   kind: 'transform';
   /** The document before the pixels were lifted, to cancel back to. */
   before: Doc;
-  /** The layer being transformed, and what it looked like. */
+  /**
+   * What to draw under the pixels while transforming: `before`, or with a
+   * floating layer (id `layerId`) lifted out of the target layer.
+   */
+  base: Doc;
+  /** The layer whose pixels move, and the layer they go back into. */
   layerId: string;
+  targetId: string;
   source: Pixels;
   sourceRect: Rect;
   /** Where the corners are now: top-left, top-right, bottom-right, bottom-left. */
@@ -20,6 +28,8 @@ export interface TransformState {
   /** Pixels lifted from a selection sit on their own until committed. */
   floating: boolean;
   label: string;
+  /** The selection when the pixels were lifted; it follows the transform. */
+  selection: Mask | null;
 }
 
 export type Interaction =
