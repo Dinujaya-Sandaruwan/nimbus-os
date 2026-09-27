@@ -5,7 +5,7 @@
  * copies. Only types live here: both sides import it.
  */
 import type { FileEntry, FsChanges } from '@/system/fs';
-import type { PtySession } from '@/system/vm/agent';
+import type { ProcessSession, PtySession } from '@/system/vm/agent';
 
 export interface CodeHostFs {
   stat(path: string): Promise<FileEntry | null>;
@@ -30,6 +30,8 @@ export interface CodeHost {
   openWindow(path?: string): void;
   /** Starts the user's login shell in a new pseudo-terminal. */
   openPty(options: { cols: number; rows: number; cwd?: string }): PtySession;
+  /** Runs a command as the user, without a terminal; its standard error is discarded. */
+  spawn(command: string, options?: { cwd?: string }): ProcessSession;
   /** Whether the desktop is in dark mode. */
   isDark(): boolean;
   /** Calls `listener` when the desktop may have switched between light and dark; returns a function that stops it. */
