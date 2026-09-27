@@ -8,6 +8,7 @@ import {
   HardDrive,
   Settings2,
   Sparkles,
+  SquareTerminal,
   Type,
 } from 'lucide-react';
 
@@ -36,4 +37,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('filelight', 'Filelight', 'Disk usage as rings', ChartPie),
   app('dconf-editor', 'dconf Editor', 'Browse low-level app settings', Settings2),
   app('font-manager', 'Font Manager', 'Install and organise fonts', Type),
+  app('xterm', 'XTerm', 'The standard X terminal', SquareTerminal),
 ];
