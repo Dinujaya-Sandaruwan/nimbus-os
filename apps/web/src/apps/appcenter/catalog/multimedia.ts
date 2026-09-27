@@ -34,4 +34,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('strawberry', 'Strawberry', 'A music player for collectors', Cherry),
   app('lollypop', 'Lollypop', 'A modern music player', Candy),
   app('elisa', 'Elisa', 'A simple music player', Music2),
+  app('gnome-music', 'Music', 'Play your music in GNOME', Music),
 ];
