@@ -25,11 +25,23 @@ export interface CodeHost {
   fs: CodeHostFs;
   /** The signed-in user, for permission checks. */
   who(): { uid: number; gids: number[]; home: string };
+  /** Opens a new Code window, on a folder or file if given. */
+  openWindow(path?: string): void;
+}
+
+/** What a Code window's workbench offers the window around it. */
+export interface CodeWorkbench {
+  /** Editors with unsaved changes. */
+  dirtyCount(): number;
+  /** Saves everything; true if nothing is left unsaved. */
+  saveAll(): Promise<boolean>;
 }
 
 declare global {
   interface Window {
     /** Set by the desktop for Code windows' workbenches. */
     nimbusCodeHost?: CodeHost;
+    /** Set by a workbench, once it is running, for its window. */
+    nimbusCode?: CodeWorkbench;
   }
 }

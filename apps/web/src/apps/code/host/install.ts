@@ -1,6 +1,7 @@
 /** Gives Code windows' workbenches access to the desktop's services. */
 import { fs, fsEvents } from '@/system/fs';
 import { moveToTrash } from '@/system/fs/trash';
+import { launchApp } from '@/system/launch';
 import { useSessionStore } from '@/stores/session';
 
 import type { CodeHost } from './types';
@@ -24,6 +25,9 @@ function createHost(): CodeHost {
     who() {
       const { uid, gids } = useSessionStore.getState();
       return { uid, gids, home: fs.home() };
+    },
+    openWindow(path) {
+      launchApp('editor', path ? { path } : undefined);
     },
   };
 }

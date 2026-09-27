@@ -1,32 +1,41 @@
 /**
  * The Code app's workbench: VS Code (via monaco-vscode-api) in a page of its
- * own, which each Code window shows in an iframe.
+ * own, which each Code window shows in an iframe. The page's `path` says
+ * which folder or file it opens.
  */
 import './workers';
 import 'vscode/localExtensionHost';
 import '@codingame/monaco-vscode-all-default-extensions';
 
 import { initialize } from '@codingame/monaco-vscode-api';
-import { initUserConfiguration } from '@codingame/monaco-vscode-configuration-service-override';
-import { createIndexedDBProviders } from '@codingame/monaco-vscode-files-service-override';
+import {
+  createIndexedDBProviders,
+  registerFileSystemOverlay,
+} from '@codingame/monaco-vscode-files-service-override';
 import { initUserKeybindings } from '@codingame/monaco-vscode-keybindings-service-override';
 import * as vscode from 'vscode';
 
+import { exposeWorkbench } from './bridge';
 import { DEFAULT_KEYBINDINGS, DEFAULT_SETTINGS } from './defaults';
+import { NimbusFileSystemProvider } from './fs/provider';
+import { getHost } from './host';
 import { workbenchServices } from './services';
+import { reopenWith, resolveTarget, workspacePath } from './workspace';
 
 const OPEN_VSX = 'https://open-vsx.org/vscode';
 
-async function start() {
+export async function start(): Promise<void> {
   const container = document.getElementById('workbench');
   if (!container) throw new Error('No #workbench element');
+  const host = getHost();
 
-  // Settings, keybindings, snippets and the like, kept in IndexedDB.
+  // The machine's files, in place of the browser-only default.
+  registerFileSystemOverlay(1, new NimbusFileSystemProvider(host));
+  // The user's settings, keybindings, snippets and the like, in IndexedDB.
   await createIndexedDBProviders();
-  await Promise.all([
-    initUserConfiguration(JSON.stringify(DEFAULT_SETTINGS, null, 2)),
-    initUserKeybindings(JSON.stringify(DEFAULT_KEYBINDINGS, null, 2)),
-  ]);
+  await initUserKeybindings(JSON.stringify(DEFAULT_KEYBINDINGS, null, 2));
+
+  const target = await resolveTarget(host, new URL(location.href).searchParams.get('path'));
 
   await initialize(
     workbenchServices(),
@@ -34,12 +43,21 @@ async function start() {
     {
       workspaceProvider: {
         trusted: true,
-        workspace: undefined,
-        open: () => Promise.resolve(false),
+        workspace: target.workspace,
+        open(workspace, options) {
+          const path = workspacePath(workspace);
+          if (options?.reuse) reopenWith(path);
+          else host.openWindow(path);
+          return Promise.resolve(true);
+        },
       },
+      // Defaults rather than user settings, so updates to them reach everyone.
+      configurationDefaults: DEFAULT_SETTINGS,
+      defaultLayout: target.file ? { editors: [{ uri: target.file }], force: true } : undefined,
       productConfiguration: {
         nameShort: 'Code',
-        nameLong: 'Nimbus Code',
+        // Also an empty window's title, which the Nimbus window shows.
+        nameLong: 'Code',
         extensionsGallery: {
           serviceUrl: `${OPEN_VSX}/gallery`,
           resourceUrlTemplate: `${OPEN_VSX}/unpkg/{publisher}/{name}/{version}/{path}`,
@@ -49,9 +67,7 @@ async function start() {
         },
       },
     },
-    // Otherwise the first folder opened would count as the home folder.
-    { userHome: vscode.Uri.file('/') },
+    { userHome: vscode.Uri.file(host.who().home) },
   );
+  await exposeWorkbench();
 }
-
-void start();

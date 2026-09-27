@@ -1,4 +1,4 @@
-/** Settings a new user starts with; they can change any of them. */
+/** Nimbus's defaults for VS Code settings; the user's settings.json overrides any. */
 export const DEFAULT_SETTINGS = {
   'workbench.colorTheme': 'Default Dark Modern',
   'workbench.iconTheme': 'vs-seti',
@@ -11,6 +11,8 @@ export const DEFAULT_SETTINGS = {
   'files.autoSave': 'off',
   'terminal.integrated.fontFamily': "'JetBrains Mono Variable', monospace",
   'window.menuBarVisibility': 'classic',
+  // The Nimbus window's title.
+  'window.title': '${dirty}${activeEditorShort}${separator}${rootName}',
   'extensions.ignoreRecommendations': true,
   'telemetry.telemetryLevel': 'off',
 };
