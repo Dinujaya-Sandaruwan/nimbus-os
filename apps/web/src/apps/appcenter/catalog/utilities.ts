@@ -10,6 +10,7 @@ import {
   LayoutPanelTop,
   MapPinned,
   Search,
+  Smile,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -38,4 +39,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('xclock', 'XClock', 'An analogue clock for your desktop', Clock),
   app('gnome-weather', 'Weather', 'The forecast at a glance', CloudSun),
   app('gnome-maps', 'Maps', 'Find places around the world', MapPinned),
+  app('gnome-characters', 'Characters', 'Find and copy emoji and symbols', Smile),
 ];
