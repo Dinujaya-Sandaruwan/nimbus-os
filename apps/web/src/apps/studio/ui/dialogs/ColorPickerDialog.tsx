@@ -6,6 +6,7 @@
 import { useState, type PointerEvent } from 'react';
 
 import { hsvToRgb, parseHex, rgbToHsv, toCss, toHex, type HSV, type RGB } from '../../engine/color';
+import { useSwatches } from '../../state/swatches';
 import type { ToolApi } from '../../tools/types';
 import styles from './ColorPicker.module.css';
 import { Dialog } from './Dialog';
@@ -69,6 +70,7 @@ export function ColorPickerDialog({
       width={420}
       onOk={() => {
         api.store.getState().setColors({ [target]: rgb });
+        useSwatches.getState().used(rgb);
         onClose();
       }}
       onCancel={onClose}
