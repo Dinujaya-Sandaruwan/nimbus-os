@@ -8,6 +8,7 @@ import {
   Keyboard,
   Languages,
   Layers,
+  Lightbulb,
   MapIcon,
   Paintbrush,
   Shuffle,
@@ -35,4 +36,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('parley', 'Parley', 'Vocabulary trainer with spaced repetition', Languages),
   app('kanagram', 'Kanagram', 'Unscramble the letters to find the word', Shuffle),
   app('khangman', 'KHangMan', 'Guess the word one letter at a time', SpellCheck),
+  app('blinken', 'Blinken', 'Remember the sequence of lights', Lightbulb),
 ];
