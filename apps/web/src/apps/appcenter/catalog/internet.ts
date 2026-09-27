@@ -1,5 +1,14 @@
 /** App Center's Internet category. */
-import { Compass, Download, Globe, KeyRound, MessagesSquare, Network, Radar } from 'lucide-react';
+import {
+  Compass,
+  Download,
+  Globe,
+  Keyboard,
+  KeyRound,
+  MessagesSquare,
+  Network,
+  Radar,
+} from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -20,4 +29,5 @@ export const INTERNET: CatalogEntry[] = [
   app('epiphany', 'GNOME Web', 'A simple, clean web browser', Compass),
   app('falkon', 'Falkon', 'A fast Qt web browser', Globe),
   app('konqueror', 'Konqueror', 'KDE’s web browser and file viewer', Globe),
+  app('qutebrowser', 'qutebrowser', 'A keyboard-driven web browser', Keyboard),
 ];
