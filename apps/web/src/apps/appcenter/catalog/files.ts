@@ -16,4 +16,5 @@ export const FILES: CatalogEntry[] = [
   app('spacefm', 'SpaceFM', 'A multi-panel tabbed file manager', Columns2),
   app('xfe', 'Xfe', 'A classic Explorer-style file manager', FolderTree),
   app('krusader', 'Krusader', 'A twin-panel commander for KDE', Columns2),
+  app('ranger', 'ranger', 'A Vim-inspired file manager for the terminal', FolderTree),
 ];
