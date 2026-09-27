@@ -19,4 +19,5 @@ export const EDITORS: CatalogEntry[] = [
   app('kwrite', 'KWrite', 'A light text editor from KDE', FileText),
   app('gvim', 'GVim', 'Vim in a window of its own', PenLine),
   app('emacs-x11', 'GNU Emacs', 'The extensible, self-documenting editor', Braces, 'emacs'),
+  app('kakoune', 'Kakoune', 'Modal editing, selection first', PenLine, 'kak'),
 ];
