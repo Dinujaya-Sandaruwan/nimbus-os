@@ -10,6 +10,11 @@ export const DEFAULT_SETTINGS = {
   'editor.experimental.asyncTokenization': true,
   'files.autoSave': 'off',
   'terminal.integrated.fontFamily': "'JetBrains Mono Variable', monospace",
+  // Terminals run in the machine whatever the browser's OS; the backend's
+  // only profile is its shell. Without these VS Code guesses bash.
+  'terminal.integrated.defaultProfile.linux': 'sh',
+  'terminal.integrated.defaultProfile.osx': 'sh',
+  'terminal.integrated.defaultProfile.windows': 'sh',
   'window.menuBarVisibility': 'classic',
   // The Nimbus window's title.
   'window.title': '${dirty}${activeEditorShort}${separator}${rootName}',

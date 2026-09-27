@@ -38,7 +38,7 @@ export async function start(): Promise<void> {
   const target = await resolveTarget(host, new URL(location.href).searchParams.get('path'));
 
   await initialize(
-    workbenchServices(),
+    workbenchServices(host),
     container,
     {
       workspaceProvider: {

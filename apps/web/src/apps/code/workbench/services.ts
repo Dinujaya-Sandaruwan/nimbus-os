@@ -46,8 +46,11 @@ import getWorkbenchServiceOverride from '@codingame/monaco-vscode-workbench-serv
 import getWorkingCopyServiceOverride from '@codingame/monaco-vscode-working-copy-service-override';
 import getWorkspaceTrustOverride from '@codingame/monaco-vscode-workspace-trust-service-override';
 
+import type { CodeHost } from '../host/types';
+import { NimbusTerminalBackend } from './terminal';
+
 /** The workbench's services: every part of VS Code that works in a browser. */
-export function workbenchServices(): IEditorOverrideServices {
+export function workbenchServices(host: CodeHost): IEditorOverrideServices {
   return {
     ...getWorkbenchServiceOverride(),
     ...getQuickAccessServiceOverride({
@@ -77,7 +80,8 @@ export function workbenchServices(): IEditorOverrideServices {
     ...getTitleBarServiceOverride(),
     ...getSnippetServiceOverride(),
     ...getOutputServiceOverride(),
-    ...getTerminalServiceOverride(),
+    // Shells run in the Linux machine.
+    ...getTerminalServiceOverride(new NimbusTerminalBackend(host)),
     ...getSearchServiceOverride(),
     ...getMarkersServiceOverride(),
     ...getAccessibilityServiceOverride(),
