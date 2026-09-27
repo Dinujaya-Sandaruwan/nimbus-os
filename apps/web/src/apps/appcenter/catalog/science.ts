@@ -11,4 +11,5 @@ export const SCIENCE: CatalogEntry[] = [
   app('octave', 'GNU Octave', 'Numerical computing language', FlaskConical),
   app('maxima', 'Maxima', 'Computer algebra system', Calculator),
   app('kalgebra', 'KAlgebra', 'A graphing calculator', LineChart),
+  app('kmplot', 'KmPlot', 'Plot mathematical functions', LineChart),
 ];
