@@ -16,6 +16,7 @@ import {
   Sailboat,
   Send,
   Shield,
+  Users,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -59,4 +60,5 @@ export const INTERNET: CatalogEntry[] = [
   app('dino', 'Dino', 'Modern, encrypted XMPP chat', MessageCircle),
   app('gajim', 'Gajim', 'A fully featured XMPP client', MessageCircle),
   app('profanity', 'Profanity', 'XMPP chat in the terminal', MessageCircle),
+  app('tuba', 'Tuba', 'Browse the Fediverse', Users),
 ];
