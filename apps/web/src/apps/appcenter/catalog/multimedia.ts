@@ -42,4 +42,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('moc', 'MOC', 'Music on Console', Music, 'mocp'),
   app('gnome-podcasts', 'Podcasts', 'Listen to your favourite shows', Podcast),
   app('gpodder', 'gPodder', 'Download and play podcasts', Podcast),
+  app('kasts', 'Kasts', 'A podcast player for KDE', Podcast),
 ];
