@@ -1,6 +1,10 @@
 /** Nimbus's defaults for VS Code settings; the user's settings.json overrides any. */
 export const DEFAULT_SETTINGS = {
   'workbench.colorTheme': 'Default Dark Modern',
+  // Light or dark with the desktop (see colorScheme.ts).
+  'window.autoDetectColorScheme': true,
+  'workbench.preferredDarkColorTheme': 'Default Dark Modern',
+  'workbench.preferredLightColorTheme': 'Default Light Modern',
   'workbench.iconTheme': 'vs-seti',
   'workbench.startupEditor': 'none',
   'editor.fontFamily': "'JetBrains Mono Variable', Menlo, Monaco, 'Courier New', monospace",

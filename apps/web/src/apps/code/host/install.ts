@@ -33,6 +33,13 @@ function createHost(): CodeHost {
     openPty(options) {
       return machine.agent.openPty({ ...options, user: useSessionStore.getState().user });
     },
+    // What the desktop shows, as the theme controller applies it.
+    isDark: () => document.documentElement.dataset.theme === 'dark',
+    onAppearanceChange(listener) {
+      const observer = new MutationObserver(listener);
+      observer.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+      return () => observer.disconnect();
+    },
   };
 }
 

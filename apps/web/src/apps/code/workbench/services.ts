@@ -45,8 +45,11 @@ import getWelcomeServiceOverride from '@codingame/monaco-vscode-welcome-service-
 import getWorkbenchServiceOverride from '@codingame/monaco-vscode-workbench-service-override';
 import getWorkingCopyServiceOverride from '@codingame/monaco-vscode-working-copy-service-override';
 import getWorkspaceTrustOverride from '@codingame/monaco-vscode-workspace-trust-service-override';
+import { SyncDescriptor } from '@codingame/monaco-vscode-api/vscode/vs/platform/instantiation/common/descriptors';
+import { IHostColorSchemeService } from '@codingame/monaco-vscode-api/vscode/vs/workbench/services/themes/common/hostColorSchemeService.service';
 
 import type { CodeHost } from '../host/types';
+import { NimbusColorSchemeService } from './colorScheme';
 import { NimbusTerminalBackend } from './terminal';
 
 /** The workbench's services: every part of VS Code that works in a browser. */
@@ -106,5 +109,11 @@ export function workbenchServices(host: CodeHost): IEditorOverrideServices {
     ...getMultiDiffEditorServiceOverride(),
     ...getExplorerServiceOverride(),
     ...getSecretStorageServiceOverride(),
+    // Themes follow the desktop's appearance rather than the browser's.
+    [IHostColorSchemeService.toString()]: new SyncDescriptor(
+      NimbusColorSchemeService,
+      [host],
+      true,
+    ),
   };
 }

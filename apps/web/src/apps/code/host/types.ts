@@ -30,6 +30,10 @@ export interface CodeHost {
   openWindow(path?: string): void;
   /** Starts the user's login shell in a new pseudo-terminal. */
   openPty(options: { cols: number; rows: number; cwd?: string }): PtySession;
+  /** Whether the desktop is in dark mode. */
+  isDark(): boolean;
+  /** Calls `listener` when the desktop may have switched between light and dark; returns a function that stops it. */
+  onAppearanceChange(listener: () => void): () => void;
 }
 
 /** What a Code window's workbench offers the window around it. */
