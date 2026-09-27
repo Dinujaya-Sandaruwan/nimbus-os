@@ -21,6 +21,7 @@ import {
   Grid3x3,
   Lightbulb,
   Network,
+  Package,
   Puzzle,
   Spade,
   Sparkles,
@@ -68,4 +69,5 @@ export const GAMES: CatalogEntry[] = [
   app('katomic', 'KAtomic', 'Build molecules from sliding atoms', Atom),
   app('kollision', 'Kollision', 'Dodge the balls as long as you can', CircleDot),
   app('ksirk', 'KsirK', 'Conquer the world, one army at a time', Swords),
+  app('skladnik', 'Skladnik', 'Push the boxes into the store room', Package),
 ];
