@@ -11,6 +11,7 @@ import {
   Lightbulb,
   MapIcon,
   Mic,
+  Music2,
   Paintbrush,
   Shuffle,
   SpellCheck,
@@ -40,4 +41,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('blinken', 'Blinken', 'Remember the sequence of lights', Lightbulb),
   app('artikulate', 'Artikulate', 'Improve your pronunciation', Mic),
   app('kiten', 'Kiten', 'Japanese reference and study tool', Languages),
+  app('minuet', 'Minuet', 'Ear training for musicians', Music2),
 ];
