@@ -1,5 +1,6 @@
 /** App Center's Multimedia category. */
 import {
+  Candy,
   Cherry,
   Clapperboard,
   Film,
@@ -30,4 +31,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('audacious', 'Audacious', 'A lightweight, Winamp-style music player', Music),
   app('rhythmbox', 'Rhythmbox', 'Organise and play your music', ListMusic),
   app('strawberry', 'Strawberry', 'A music player for collectors', Cherry),
+  app('lollypop', 'Lollypop', 'A modern music player', Candy),
 ];
