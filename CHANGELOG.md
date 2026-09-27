@@ -56,6 +56,28 @@ All notable changes to this project are documented here. The format follows
   stop button. App Center downloads everything first and installs after,
   so a stopped download leaves nothing behind, and apps waiting their
   turn can be stopped too.
+- Ten classic 2D games, in a new Games folder in the Launcher, each with
+  original art, synthesised sound and saved high scores:
+  - **Snake:** grow the snake on a lawn, with golden apples and a choice
+    of solid or wrap-around walls.
+  - **Minesweeper:** three board sizes, a safe first click, flags,
+    chording and best times.
+  - **Block Drop:** falling blocks with hold, a next queue, a ghost piece
+    and spins.
+  - **Space Rocks:** a vector ship with thrust and hyperspace among
+    splitting rocks and saucers.
+  - **Solitaire:** Klondike, draw one or three, with drag or click to
+    move, undo and a winning cascade.
+  - **Brick Breaker:** hand-made levels of tough, metal and explosive
+    bricks, and power-up capsules.
+  - **Invaders:** a marching formation, wearing shields and a mystery
+    ship.
+  - **Maze Muncher:** pellets, power pellets and four chasers that each
+    hunt their own way.
+  - **Space Pinball:** a portrait table with bumpers, targets, an orbit,
+    a saucer, missions and a dot-matrix display.
+  - **Cloud Hopper:** a platformer across four worlds with springs,
+    moving platforms, checkpoints and hidden gems.
 
 ### Changed
 
