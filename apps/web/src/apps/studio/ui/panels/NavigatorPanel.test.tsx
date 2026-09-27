@@ -38,7 +38,11 @@ describe('navigator geometry', () => {
   });
 
   it('centres the view on an image point', () => {
-    expect(centreOn({ zoom: 2, x: 0, y: 0 }, VIEWPORT, 30, 40)).toEqual({ zoom: 2, x: -10, y: -30 });
+    expect(centreOn({ zoom: 2, x: 0, y: 0 }, VIEWPORT, 30, 40)).toEqual({
+      zoom: 2,
+      x: -10,
+      y: -30,
+    });
   });
 
   it('maps zoom to the slider by doublings', () => {
@@ -59,7 +63,11 @@ describe('NavigatorPanel', () => {
   it('pans to where the thumbnail is pressed', () => {
     const store = setup(2);
     // The 200×100 image fits the 240×150 box at 1.2×.
-    fireEvent.pointerDown(screen.getByLabelText('Navigator'), { clientX: 120, clientY: 60, pointerId: 1 });
+    fireEvent.pointerDown(screen.getByLabelText('Navigator'), {
+      clientX: 120,
+      clientY: 60,
+      pointerId: 1,
+    });
     expect(store.getState().view).toEqual({ zoom: 2, x: 50 - 200, y: 50 - 100 });
   });
 

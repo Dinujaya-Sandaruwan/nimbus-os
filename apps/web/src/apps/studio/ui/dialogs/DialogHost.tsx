@@ -50,7 +50,9 @@ export function DialogHost({ api }: { api: ToolApi }) {
     case 'color-range':
       return <ColorRangeDialog api={api} onClose={close} />;
     case 'color':
-      return <ColorPickerDialog key={dialog.target} api={api} target={dialog.target} onClose={close} />;
+      return (
+        <ColorPickerDialog key={dialog.target} api={api} target={dialog.target} onClose={close} />
+      );
     case 'layer-style':
       return (
         <LayerStyleDialog key={dialog.layerId} api={api} layerId={dialog.layerId} onClose={close} />

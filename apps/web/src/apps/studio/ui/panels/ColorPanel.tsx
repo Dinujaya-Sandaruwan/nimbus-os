@@ -65,7 +65,9 @@ function Spectrum({ onPick, onDone }: { onPick: (hsv: HSV) => void; onDone: () =
   const report = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     if (box.width === 0 || box.height === 0) return;
-    onPick(spectrumAt((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height));
+    onPick(
+      spectrumAt((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height),
+    );
   };
   return (
     <div className={styles.spectrumRow}>
@@ -133,7 +135,8 @@ export function ColorPanel({ api }: { api: ToolApi }) {
       title={`${label} (click again to open the Color Picker)`}
       style={{ background: toCss(value) }}
       onClick={() => {
-        if (target === which) api.store.getState().set({ dialog: { kind: 'color', target: which } });
+        if (target === which)
+          api.store.getState().set({ dialog: { kind: 'color', target: which } });
         else setTarget(which);
       }}
     />

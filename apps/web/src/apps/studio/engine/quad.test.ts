@@ -30,7 +30,12 @@ describe('transform boxes', () => {
   it('scales a turned box along its own edges', () => {
     const turned = rotateQuad(box, 90);
     // After a quarter turn the right-edge handle points down.
-    const longer = scaleQuad(turned, 5, { x: 5, y: 15 }, { proportional: false, fromCentre: false });
+    const longer = scaleQuad(
+      turned,
+      5,
+      { x: 5, y: 15 },
+      { proportional: false, fromCentre: false },
+    );
     const bounds = quadBounds(longer);
     close(bounds.height, 15);
     close(bounds.width, 10);

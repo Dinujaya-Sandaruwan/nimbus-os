@@ -31,7 +31,8 @@ function footprint(layer: Layer): Change {
 }
 
 /** How far a layer's style paints past its pixels. */
-const styleReach = (layer: Layer): number => (hasEffects(layer.effects) ? effectsMargin(layer.effects) : 0);
+const styleReach = (layer: Layer): number =>
+  hasEffects(layer.effects) ? effectsMargin(layer.effects) : 0;
 
 function grow(rect: Rect, margin: number): Rect {
   if (!margin) return rect;

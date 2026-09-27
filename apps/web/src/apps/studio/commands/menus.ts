@@ -99,7 +99,13 @@ function viewMenu(api: ToolApi, state: Studio): StudioMenu {
 
 export function buildMenus(api: ToolApi): StudioMenu[] {
   const state = api.store.getState();
-  return [fileMenu(api, state), editMenu(api, state), imageMenu(api, state), layerMenu(api, state),
+  return [
+    fileMenu(api, state),
+    editMenu(api, state),
+    imageMenu(api, state),
+    layerMenu(api, state),
     selectMenu(api, state),
-    filterMenu(api, state), viewMenu(api, state)];
+    filterMenu(api, state),
+    viewMenu(api, state),
+  ];
 }

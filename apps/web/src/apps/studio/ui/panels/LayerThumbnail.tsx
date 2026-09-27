@@ -120,14 +120,14 @@ export function MaskThumbnail({
   const { x: left, y: top, outside } = mask;
   const sample = useMemo(
     () => (x: number, y: number, out: Uint8ClampedArray, at: number) => {
-    const lx = x - left;
-    const ly = y - top;
-    const inside = lx >= 0 && ly >= 0 && lx < mw && ly < mh;
-    const v = inside ? (data[ly * mw + lx] ?? 0) : outside;
-    out[at] = v;
-    out[at + 1] = v;
-    out[at + 2] = v;
-    out[at + 3] = 255;
+      const lx = x - left;
+      const ly = y - top;
+      const inside = lx >= 0 && ly >= 0 && lx < mw && ly < mh;
+      const v = inside ? (data[ly * mw + lx] ?? 0) : outside;
+      out[at] = v;
+      out[at + 1] = v;
+      out[at + 2] = v;
+      out[at + 3] = 255;
     },
     [data, mw, mh, left, top, outside],
   );

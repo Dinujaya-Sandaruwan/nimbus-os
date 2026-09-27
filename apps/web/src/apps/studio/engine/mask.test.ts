@@ -124,9 +124,13 @@ describe('refining selections', () => {
 
   it('strokes inside, across or outside the edge', () => {
     const inside = strokeMask(square, 2, 'inside');
-    expect([maskAt(inside, 5, 10), maskAt(inside, 4, 10), maskAt(inside, 10, 10)]).toEqual([255, 0, 0]);
+    expect([maskAt(inside, 5, 10), maskAt(inside, 4, 10), maskAt(inside, 10, 10)]).toEqual([
+      255, 0, 0,
+    ]);
     const outside = strokeMask(square, 2, 'outside');
-    expect([maskAt(outside, 4, 10), maskAt(outside, 5, 10), maskAt(outside, 2, 10)]).toEqual([255, 0, 0]);
+    expect([maskAt(outside, 4, 10), maskAt(outside, 5, 10), maskAt(outside, 2, 10)]).toEqual([
+      255, 0, 0,
+    ]);
   });
 
   it('feathers the edge but keeps the middle', () => {

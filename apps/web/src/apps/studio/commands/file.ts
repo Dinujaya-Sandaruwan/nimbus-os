@@ -211,7 +211,8 @@ export function readNewDocumentSpec(value: unknown): NewDocumentSpec | null {
   const bg = spec.background as Record<string, unknown> | null | undefined;
   const background =
     bg && channel(bg.r) && channel(bg.g) && channel(bg.b) ? { r: bg.r, g: bg.g, b: bg.b } : null;
-  const resolution = typeof spec.resolution === 'number' && spec.resolution > 0 ? spec.resolution : 72;
+  const resolution =
+    typeof spec.resolution === 'number' && spec.resolution > 0 ? spec.resolution : 72;
   const name = typeof spec.name === 'string' && spec.name.trim() ? spec.name.trim() : 'Untitled';
   return { name, width, height, resolution, background };
 }

@@ -30,7 +30,11 @@ describe('growSelection', () => {
 describe('transparencySelection', () => {
   it('selects where the layer has pixels, at its offset', () => {
     const doc = createDocument(4, 4);
-    const layer = { ...createPixelLayer('Dot', fillPixels(createPixels(1, 1), 0, 0, 0)), x: 2, y: 1 };
+    const layer = {
+      ...createPixelLayer('Dot', fillPixels(createPixels(1, 1), 0, 0, 0)),
+      x: 2,
+      y: 1,
+    };
     const mask = transparencySelection(doc, layer);
     expect(mask.data[1 * 4 + 2]).toBe(255);
     expect(mask.data[0]).toBe(0);

@@ -101,7 +101,10 @@ export function ColorPickerDialog({
         <div className={styles.side}>
           <div className={styles.compare}>
             <div className={styles.caption}>new</div>
-            <div className={`${styles.swatch} ${styles.newSwatch}`} style={{ background: toCss(rgb) }} />
+            <div
+              className={`${styles.swatch} ${styles.newSwatch}`}
+              style={{ background: toCss(rgb) }}
+            />
             <button
               type="button"
               className={`${styles.swatch} ${styles.currentSwatch}`}

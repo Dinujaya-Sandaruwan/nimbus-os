@@ -24,13 +24,19 @@ describe('copyPixels', () => {
   });
 
   it('copies only inside the selection', () => {
-    const doc = { ...docWithDot(), selection: rectMask(10, 10, { x: 4, y: 4, width: 5, height: 5 }) };
+    const doc = {
+      ...docWithDot(),
+      selection: rectMask(10, 10, { x: 4, y: 4, width: 5, height: 5 }),
+    };
     const clip = copyPixels(doc, doc.layers[0] ?? null);
     expect(clip && [clip.pixels.width, clip.pixels.height, clip.x, clip.y]).toEqual([1, 2, 4, 4]);
   });
 
   it('returns null when nothing is selected there', () => {
-    const doc = { ...docWithDot(), selection: rectMask(10, 10, { x: 8, y: 8, width: 2, height: 2 }) };
+    const doc = {
+      ...docWithDot(),
+      selection: rectMask(10, 10, { x: 8, y: 8, width: 2, height: 2 }),
+    };
     expect(copyPixels(doc, doc.layers[0] ?? null)).toBeNull();
   });
 });
@@ -45,7 +51,10 @@ describe('pasteClip', () => {
   });
 
   it('centres on the selection unless pasting in place', () => {
-    const selected = { ...docWithDot(), selection: rectMask(10, 10, { x: 6, y: 6, width: 4, height: 4 }) };
+    const selected = {
+      ...docWithDot(),
+      selection: rectMask(10, 10, { x: 6, y: 6, width: 4, height: 4 }),
+    };
     const centred = pasteClip(selected, clip, false);
     const layer = findLayer(centred.layers, centred.activeId) as PixelLayer;
     expect([layer.x, layer.y]).toEqual([7, 7]);

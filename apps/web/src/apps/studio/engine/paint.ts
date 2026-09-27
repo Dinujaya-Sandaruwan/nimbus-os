@@ -95,7 +95,8 @@ export function applyStroke(
       const f = painter.pixels.data;
       for (let y = rect.y; y < rect.y + rect.height; y++) {
         for (let x = rect.x; x < rect.x + rect.width; x++) {
-          const k = ((coverage.data[(y - rect.y) * rect.width + x - rect.x] ?? 0) / 255) * options.opacity;
+          const k =
+            ((coverage.data[(y - rect.y) * rect.width + x - rect.x] ?? 0) / 255) * options.opacity;
           if (k <= 0) continue;
           const i = (y * width + x) * 4;
           const alpha = options.preserveAlpha ? 3 : 4;

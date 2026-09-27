@@ -59,7 +59,11 @@ describe('healing', () => {
     const target = fillPixels(createPixels(20, 20), 150, 150, 150);
     const source = fillPixels(createPixels(20, 20), 60, 60, 60);
     for (let y = 5; y < 15; y++) source.data.set([90, 90, 90], (y * 20 + 10) * 4);
-    const out = healWithSource(target, source, rectMask(20, 20, { x: 5, y: 5, width: 10, height: 10 }));
+    const out = healWithSource(
+      target,
+      source,
+      rectMask(20, 20, { x: 5, y: 5, width: 10, height: 10 }),
+    );
     expect(redAt(out, 7, 10)).toBe(150);
     expect(redAt(out, 10, 10)).toBe(180);
     expect(redAt(out, 0, 0)).toBe(150);

@@ -81,10 +81,13 @@ export const useSwatches = create<SwatchState>()(
             ? state
             : { swatches: [...state.swatches, { name: name ?? toHex(color), color }] },
         ),
-      remove: (index) => set((state) => ({ swatches: state.swatches.filter((_, i) => i !== index) })),
+      remove: (index) =>
+        set((state) => ({ swatches: state.swatches.filter((_, i) => i !== index) })),
       rename: (index, name) =>
         set((state) => ({
-          swatches: state.swatches.map((s, i) => (i === index && name.trim() ? { ...s, name: name.trim() } : s)),
+          swatches: state.swatches.map((s, i) =>
+            i === index && name.trim() ? { ...s, name: name.trim() } : s,
+          ),
         })),
       reset: () => set({ swatches: DEFAULT_SWATCHES }),
       used: (color) =>

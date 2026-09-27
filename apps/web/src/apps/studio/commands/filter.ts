@@ -20,7 +20,9 @@ export function applyFilter(api: ToolApi, id: string, values: FilterValues): voi
   if (!filter) return;
   const { foreground, background, set } = api.store.getState();
   const seed = Math.floor(Math.random() * 2 ** 31);
-  applyToTarget(api, filter.name, (p) => runFilter(id, p, values, { foreground, background, seed }));
+  applyToTarget(api, filter.name, (p) =>
+    runFilter(id, p, values, { foreground, background, seed }),
+  );
   set({ lastFilter: { id, values } });
 }
 

@@ -3,23 +3,11 @@
  * drags a copy). Ctrl-click, or Auto-Select, picks the layer under the
  * pointer; with Show Transform Controls the handles start Free Transform.
  */
-import {
-  isRaster,
-  opaqueBounds,
-  updateLayer,
-  type Doc,
-  type Layer,
-} from '../engine/document';
+import { isRaster, opaqueBounds, updateLayer, type Doc, type Layer } from '../engine/document';
 import type { Point } from '../engine/pixels';
 import { rectToQuad, translateQuad } from '../engine/quad';
 import { activeLayer, type Studio } from '../state/store';
-import {
-  beginTransform,
-  commitTransform,
-  constrain,
-  setQuad,
-  transformTool,
-} from './transform';
+import { beginTransform, commitTransform, constrain, setQuad, transformTool } from './transform';
 import { notify, type Tool, type ToolApi, type ToolPointer } from './types';
 
 /** A layer moved by whole pixels; groups move everything in them. */

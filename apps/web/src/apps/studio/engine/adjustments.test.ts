@@ -39,9 +39,15 @@ describe('adjustments', () => {
   const kinds = Object.keys(ADJUSTMENT_NAMES) as AdjustmentKind[];
   const neutralKinds = kinds.filter(
     (k) =>
-      !['invert', 'posterize', 'threshold', 'gradient-map', 'desaturate', 'black-white', 'photo-filter'].includes(
-        k,
-      ),
+      ![
+        'invert',
+        'posterize',
+        'threshold',
+        'gradient-map',
+        'desaturate',
+        'black-white',
+        'photo-filter',
+      ].includes(k),
   );
 
   it('changes nothing at their defaults', () => {

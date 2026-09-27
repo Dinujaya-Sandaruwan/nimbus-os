@@ -98,7 +98,12 @@ export function selectColorRange(
   },
 ): void {
   const { doc } = api.store.getState();
-  const range = colorRangeMask(renderDocument(doc), options.target, options.fuzziness, options.color);
+  const range = colorRangeMask(
+    renderDocument(doc),
+    options.target,
+    options.fuzziness,
+    options.color,
+  );
   const shape = options.invert ? invertMask(range) : range;
   select(api, 'Color Range', combineMasks(doc.selection, shape, options.mode));
 }

@@ -128,7 +128,11 @@ export function exportPixels(doc: Doc, format: SaveFormat, options: ExportOption
   return pixels;
 }
 
-export function encodeExport(pixels: Pixels, format: SaveFormat, quality = 0.9): Promise<Uint8Array<ArrayBuffer>> {
+export function encodeExport(
+  pixels: Pixels,
+  format: SaveFormat,
+  quality = 0.9,
+): Promise<Uint8Array<ArrayBuffer>> {
   return encodeImage(pixels, format.mime, format.lossy ? quality : undefined);
 }
 

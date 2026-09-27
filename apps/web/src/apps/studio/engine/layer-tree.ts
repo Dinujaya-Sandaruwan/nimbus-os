@@ -26,7 +26,12 @@ export function groupLayer(doc: Doc, id: string): Doc {
   const place = findPlace(doc.layers, id);
   if (!layer || !place) return doc;
   const group = createGroup(nextLayerName(doc.layers, 'Group'), [layer]);
-  const layers = insertLayer(removeLayer(doc.layers, id), group, place.parent?.id ?? null, place.index);
+  const layers = insertLayer(
+    removeLayer(doc.layers, id),
+    group,
+    place.parent?.id ?? null,
+    place.index,
+  );
   return { ...doc, layers, activeId: group.id };
 }
 

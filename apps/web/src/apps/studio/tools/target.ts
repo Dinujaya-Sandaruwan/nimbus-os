@@ -66,8 +66,7 @@ function layerTarget(api: ToolApi, doc: Doc, layer: RasterLayer): PaintTarget {
     finish: (result, label) => {
       const current = store.getState().doc;
       const layers = updateLayer(current.layers, layer.id, (l) =>
-        isRaster(l) ? { ...l, pixels: result, x: grown.x, y: grown.y }
-          : l,
+        isRaster(l) ? { ...l, pixels: result, x: grown.x, y: grown.y } : l,
       );
       store.getState().commit(label, { ...current, layers }, { drawn: true });
     },

@@ -13,9 +13,12 @@ function setup() {
 }
 
 const alphaAt = (layer: PixelLayer, x: number, y: number) =>
-  x < layer.x || y < layer.y || x >= layer.x + layer.pixels.width || y >= layer.y + layer.pixels.height
+  x < layer.x ||
+  y < layer.y ||
+  x >= layer.x + layer.pixels.width ||
+  y >= layer.y + layer.pixels.height
     ? 0
-    : layer.pixels.data[((y - layer.y) * layer.pixels.width + (x - layer.x)) * 4 + 3] ?? 0;
+    : (layer.pixels.data[((y - layer.y) * layer.pixels.width + (x - layer.x)) * 4 + 3] ?? 0);
 
 describe('transforming layers', () => {
   it('moves a whole layer', () => {

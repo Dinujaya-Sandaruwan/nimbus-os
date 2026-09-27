@@ -111,7 +111,6 @@ export function fillWith(
   paintDocSized(kept, pixels, doc.selection, { ...options, label: 'Fill' });
 }
 
-
 /** Edit › Stroke: paints a band along the selection’s edge. */
 export function strokeWith(
   api: ToolApi,
@@ -132,7 +131,11 @@ export function strokeWith(
   const pixels = fillPixels(createPixels(doc.width, doc.height), color.r, color.g, color.b);
   const band = strokeMask(doc.selection, options.width, options.location);
   const kept = options.preserveAlpha ? { ...target, preserveAlpha: true } : target;
-  paintDocSized(kept, pixels, band, { mode: options.mode, opacity: options.opacity, label: 'Stroke' });
+  paintDocSized(kept, pixels, band, {
+    mode: options.mode,
+    opacity: options.opacity,
+    label: 'Stroke',
+  });
 }
 
 /** Keeps a drag to multiples of 45°. */

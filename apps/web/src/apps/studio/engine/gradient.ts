@@ -101,8 +101,7 @@ export function gradientLut(input: GradientStop[], size = 256): Uint8ClampedArra
     const a = stops[k];
     const b = stops[Math.min(k + 1, stops.length - 1)];
     if (!a || !b) continue;
-    const f =
-      t <= a.offset ? 0 : t >= b.offset ? 1 : (t - a.offset) / (b.offset - a.offset || 1);
+    const f = t <= a.offset ? 0 : t >= b.offset ? 1 : (t - a.offset) / (b.offset - a.offset || 1);
     const o = i * 4;
     lut[o] = a.color.r + (b.color.r - a.color.r) * f;
     lut[o + 1] = a.color.g + (b.color.g - a.color.g) * f;

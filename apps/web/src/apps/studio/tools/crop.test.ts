@@ -39,7 +39,12 @@ describe('the crop tool', () => {
 
   it('resizes by a handle, keeping a ratio', () => {
     const rect = { x: 0, y: 0, width: 10, height: 10 };
-    expect(resizeCrop(rect, 2, { x: 20, y: 12 }, null)).toEqual({ x: 0, y: 0, width: 20, height: 12 });
+    expect(resizeCrop(rect, 2, { x: 20, y: 12 }, null)).toEqual({
+      x: 0,
+      y: 0,
+      width: 20,
+      height: 12,
+    });
     expect(resizeCrop(rect, 2, { x: 20, y: 12 }, 1)).toEqual({ x: 0, y: 0, width: 20, height: 20 });
   });
 });
