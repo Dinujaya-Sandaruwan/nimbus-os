@@ -1,5 +1,5 @@
 /** App Center's Editors category. */
-import { Feather, NotebookPen, PenLine } from 'lucide-react';
+import { Feather, FileCode, NotebookPen, PenLine } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -15,4 +15,5 @@ export const EDITORS: CatalogEntry[] = [
   app('gedit', 'gedit', 'An easy, general-purpose text editor', NotebookPen),
   app('mousepad', 'Mousepad', 'A simple text editor for Xfce', NotebookPen),
   app('pluma', 'Pluma', 'A small text editor for MATE', Feather),
+  app('kate', 'Kate', 'An advanced editor for many documents', FileCode),
 ];
