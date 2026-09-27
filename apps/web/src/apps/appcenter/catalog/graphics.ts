@@ -55,4 +55,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('kruler', 'KRuler', 'Measure things on screen', Ruler),
   app('gnome-font-viewer', 'Fonts', 'Preview the fonts on your system', Type),
   app('flameshot', 'Flameshot', 'Screenshots with arrows and notes', Camera),
+  app('gnome-screenshot', 'Screenshot', 'Capture the screen or a window', Camera),
 ];
