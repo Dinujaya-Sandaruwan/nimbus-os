@@ -59,4 +59,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('keepassxc', 'KeePassXC', 'Keep your passwords safe', KeyRound),
   app('seahorse', 'Passwords and Keys', 'Manage passwords and encryption keys', Lock),
   app('kleopatra', 'Kleopatra', 'Certificates and encryption', ShieldCheck),
+  app('kgpg', 'KGpg', 'A simple front end for GnuPG', Lock),
 ];
