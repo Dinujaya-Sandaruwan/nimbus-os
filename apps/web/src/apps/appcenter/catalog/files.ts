@@ -1,5 +1,5 @@
 /** App Center's Files category. */
-import { Columns2, Folder, FolderOpen } from 'lucide-react';
+import { Columns2, Folder, FolderOpen, FolderTree } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -14,4 +14,5 @@ export const FILES: CatalogEntry[] = [
   app('caja', 'Caja', 'The MATE file manager', Folder),
   app('dolphin', 'Dolphin', 'KDE’s file manager', Folder),
   app('spacefm', 'SpaceFM', 'A multi-panel tabbed file manager', Columns2),
+  app('xfe', 'Xfe', 'A classic Explorer-style file manager', FolderTree),
 ];
