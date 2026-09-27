@@ -19,4 +19,5 @@ export const INTERNET: CatalogEntry[] = [
   app('firefox-esr', 'Firefox ESR', 'Firefox’s extended support release', Globe),
   app('epiphany', 'GNOME Web', 'A simple, clean web browser', Compass),
   app('falkon', 'Falkon', 'A fast Qt web browser', Globe),
+  app('konqueror', 'Konqueror', 'KDE’s web browser and file viewer', Globe),
 ];
