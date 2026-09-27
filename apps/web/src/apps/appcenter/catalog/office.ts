@@ -1,5 +1,14 @@
 /** App Center's Productivity category. */
-import { Briefcase, Database, FileText, Presentation, Shapes, Sheet, Sigma } from 'lucide-react';
+import {
+  Briefcase,
+  Database,
+  FileText,
+  Presentation,
+  Shapes,
+  Sheet,
+  Sigma,
+  Table,
+} from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -14,4 +23,5 @@ export const OFFICE: CatalogEntry[] = [
   app('libreoffice-math', 'LibreOffice Math', 'Typeset mathematical formulas', Sigma),
   app('libreoffice-base', 'LibreOffice Base', 'Desktop databases and forms', Database),
   app('abiword', 'AbiWord', 'A lightweight word processor', FileText),
+  app('gnumeric', 'Gnumeric', 'Fast and accurate spreadsheets', Table),
 ];
