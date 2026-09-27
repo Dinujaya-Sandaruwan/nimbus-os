@@ -22,6 +22,7 @@ import {
   Ghost,
   Grid2x2,
   Grid3x3,
+  Landmark,
   Lightbulb,
   Network,
   Package,
@@ -83,4 +84,5 @@ export const GAMES: CatalogEntry[] = [
   app('lpairs2', 'LPairs', 'Find the matching pairs of cards', Copy),
   app('enigma', 'Enigma', 'Roll a marble through tricky puzzles', CircleDot),
   app('wesnoth', 'Battle for Wesnoth', 'Turn-based fantasy strategy', Swords),
+  app('freeciv', 'Freeciv', 'Build a civilisation from scratch', Landmark),
 ];
