@@ -20,6 +20,7 @@ import {
   Diamond,
   Dices,
   Eye,
+  Fish,
   Flag,
   Gamepad,
   Gamepad2,
@@ -109,4 +110,5 @@ export const GAMES: CatalogEntry[] = [
     'ttysolitaire',
   ),
   app('bsd-games', 'BSD Games', 'Hangman, worms, trek and friends', Dices, 'hangman'),
+  app('asciiquarium', 'Asciiquarium', 'An aquarium in your terminal', Fish),
 ];
