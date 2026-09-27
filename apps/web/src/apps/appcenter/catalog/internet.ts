@@ -44,4 +44,5 @@ export const INTERNET: CatalogEntry[] = [
   app('thunderbird', 'Thunderbird', 'Email, calendars and chat', Mail),
   app('evolution', 'Evolution', 'Mail, calendar and contacts', Mail),
   app('geary', 'Geary', 'Modern email for GNOME', Mail),
+  app('claws-mail', 'Claws Mail', 'A lightweight, fast email client', Mail),
 ];
