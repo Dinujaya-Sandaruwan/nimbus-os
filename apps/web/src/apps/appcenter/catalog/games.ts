@@ -1,5 +1,5 @@
 /** App Center's Games category. */
-import { Gamepad2, Sparkles, SquareTerminal } from 'lucide-react';
+import { Bomb, Gamepad2, Sparkles, SquareTerminal } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -11,4 +11,5 @@ export const GAMES: CatalogEntry[] = [
   app('figlet', 'FIGlet', 'Big letters from ordinary text', Sparkles, 'figlet Nimbus'),
   app('fortune', 'fortune', 'A random saying', Sparkles),
   app('sl', 'sl', 'A steam locomotive for typos', SquareTerminal),
+  app('gnome-mines', 'Mines', 'Clear the minefield without a bang', Bomb),
 ];
