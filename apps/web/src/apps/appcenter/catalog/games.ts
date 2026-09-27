@@ -72,4 +72,5 @@ export const GAMES: CatalogEntry[] = [
   app('ksirk', 'KsirK', 'Conquer the world, one army at a time', Swords),
   app('skladnik', 'Skladnik', 'Push the boxes into the store room', Package),
   app('knavalbattle', 'Naval Battle', 'Sink the enemy fleet', Ship),
+  app('xboard', 'XBoard', 'A classic chess board for X', Crown),
 ];
