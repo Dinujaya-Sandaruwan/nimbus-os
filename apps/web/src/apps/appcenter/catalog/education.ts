@@ -1,5 +1,5 @@
 /** App Center's Education category. */
-import { Earth, GraduationCap, Keyboard, MapIcon, Paintbrush, Turtle } from 'lucide-react';
+import { Atom, Earth, GraduationCap, Keyboard, MapIcon, Paintbrush, Turtle } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -12,4 +12,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('ktouch', 'KTouch', 'Learn to type with ten fingers', Keyboard),
   app('marble', 'Marble', 'A virtual globe and world atlas', Earth),
   app('kgeography', 'KGeography', 'Learn countries, capitals and flags', MapIcon),
+  app('kalzium', 'Kalzium', 'The periodic table, explained', Atom),
 ];
