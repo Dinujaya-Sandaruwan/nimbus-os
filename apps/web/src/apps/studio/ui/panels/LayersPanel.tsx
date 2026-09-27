@@ -13,9 +13,7 @@ import {
   SquarePlus,
   Trash2,
 } from 'lucide-react';
-import type { MouseEvent, ReactNode } from 'react';
-
-import { openContextMenu } from '@/shell/menu/context-menu';
+import type { ReactNode } from 'react';
 
 import {
   addMask,
@@ -25,7 +23,6 @@ import {
   newLayer,
 } from '../../commands/layer';
 import { adjustmentEntries } from '../../commands/image';
-import { toMenuBar, type StudioEntry } from '../../commands/shortcuts';
 import { BLEND_MODE_GROUPS, type BlendMode } from '../../engine/blend';
 import type { Layer, LayerLocks } from '../../engine/document';
 import { activeLayer, useStudio } from '../../state/store';
@@ -45,16 +42,12 @@ import {
   toggleExpanded,
 } from './layer-actions';
 import { LayerRow } from './LayerRow';
+import { menuAt } from './panel-menu';
 import styles from './Panels.module.css';
 
 const PASS_THROUGH = 'pass-through';
 const MODES = BLEND_MODE_GROUPS.flat().map(({ mode, label }) => ({ value: mode, label }));
 const GROUP_MODES = [{ value: PASS_THROUGH, label: 'Pass Through' }, ...MODES];
-
-function menuAt(event: MouseEvent, entries: StudioEntry[]): void {
-  const [menu] = toMenuBar([{ label: '', entries }]);
-  if (menu) openContextMenu(event, menu.entries);
-}
 
 const LOCKS: { key: keyof LayerLocks; label: string; icon: ReactNode }[] = [
   { key: 'transparency', label: 'Lock transparent pixels', icon: <Grid2x2 size={13} /> },
