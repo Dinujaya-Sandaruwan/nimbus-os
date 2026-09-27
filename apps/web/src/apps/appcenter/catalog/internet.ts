@@ -1,6 +1,7 @@
 /** App Center's Internet category. */
 import {
   AtSign,
+  CloudDownload,
   Compass,
   Download,
   Feather,
@@ -66,4 +67,5 @@ export const INTERNET: CatalogEntry[] = [
   app('liferea', 'Liferea', 'Read your news feeds', Rss),
   app('newsflash', 'NewsFlash', 'A feed reader that syncs', Rss),
   app('akregator', 'Akregator', 'KDE’s news feed reader', Newspaper),
+  app('transmission-gtk', 'Transmission', 'A simple BitTorrent client', CloudDownload),
 ];
