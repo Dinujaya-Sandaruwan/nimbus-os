@@ -12,4 +12,5 @@ export const EDITORS: CatalogEntry[] = [
   app('micro', 'micro', 'A modern terminal editor', PenLine),
   app('helix', 'Helix', 'A post-modern modal editor', PenLine, 'hx'),
   app('gnome-text-editor', 'Text Editor', 'GNOME’s simple text editor', NotebookPen),
+  app('gedit', 'gedit', 'An easy, general-purpose text editor', NotebookPen),
 ];
