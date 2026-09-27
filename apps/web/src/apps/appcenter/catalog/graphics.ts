@@ -4,6 +4,7 @@ import {
   Brush,
   Highlighter,
   ImageIcon,
+  Images,
   Newspaper,
   NotebookPen,
   PaintBucket,
@@ -28,4 +29,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('scribus', 'Scribus', 'Desktop publishing for print', Newspaper),
   app('fontforge-gui', 'FontForge', 'Design your own fonts', Type, 'fontforge'),
   app('rawtherapee', 'RawTherapee', 'Develop camera raw photos', Aperture),
+  app('shotwell', 'Shotwell', 'Organise your photo library', Images),
 ];
