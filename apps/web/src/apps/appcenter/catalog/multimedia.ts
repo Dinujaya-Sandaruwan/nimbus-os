@@ -51,4 +51,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('lmms', 'LMMS', 'Make music with beats and synths', Piano),
   app('ardour', 'Ardour', 'Record, mix and master', SlidersVertical),
   app('hydrogen', 'Hydrogen', 'A pattern-based drum machine', Drum),
+  app('musescore', 'MuseScore', 'Write and play sheet music', Music4),
 ];
