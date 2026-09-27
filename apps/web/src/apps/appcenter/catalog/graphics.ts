@@ -1,5 +1,5 @@
 /** App Center's Graphics & Photos category. */
-import { Brush, ImageIcon, PenTool } from 'lucide-react';
+import { Brush, ImageIcon, PaintBucket, PenTool } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -10,4 +10,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('inkscape', 'Inkscape', 'Professional vector illustration', PenTool),
   app('krita', 'Krita', 'Digital painting for artists', Brush),
   app('mypaint', 'MyPaint', 'A paper-like canvas for sketching', Brush),
+  app('kolourpaint', 'KolourPaint', 'A simple, friendly paint program', PaintBucket),
 ];
