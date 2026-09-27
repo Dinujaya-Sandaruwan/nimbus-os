@@ -13,4 +13,10 @@ export const SYSTEM: CatalogEntry[] = [
   app('strace', 'strace', 'Trace system calls', Cpu),
   app('gnome-system-monitor', 'System Monitor', 'See processes and resource use', Activity),
   app('xfce4-taskmanager', 'Task Manager', 'A simple task manager', Activity),
+  app(
+    'mate-system-monitor',
+    'MATE System Monitor',
+    'Processes, resources and file systems',
+    Activity,
+  ),
 ];
