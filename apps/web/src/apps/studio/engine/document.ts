@@ -38,7 +38,7 @@ export interface LayerMask {
   feather: number;
 }
 
-interface LayerBase {
+export interface LayerBase {
   id: string;
   name: string;
   visible: boolean;
