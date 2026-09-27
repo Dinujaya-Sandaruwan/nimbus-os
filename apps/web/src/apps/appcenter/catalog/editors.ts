@@ -17,4 +17,5 @@ export const EDITORS: CatalogEntry[] = [
   app('pluma', 'Pluma', 'A small text editor for MATE', Feather),
   app('kate', 'Kate', 'An advanced editor for many documents', FileCode),
   app('kwrite', 'KWrite', 'A light text editor from KDE', FileText),
+  app('gvim', 'GVim', 'Vim in a window of its own', PenLine),
 ];
