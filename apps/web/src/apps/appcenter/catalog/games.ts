@@ -40,6 +40,7 @@ import {
   Swords,
   Tent,
   TrainFront,
+  TreePine,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -111,4 +112,5 @@ export const GAMES: CatalogEntry[] = [
   ),
   app('bsd-games', 'BSD Games', 'Hangman, worms, trek and friends', Dices, 'hangman'),
   app('asciiquarium', 'Asciiquarium', 'An aquarium in your terminal', Fish),
+  app('cbonsai', 'cbonsai', 'Grow a bonsai tree in the terminal', TreePine, 'cbonsai -l'),
 ];
