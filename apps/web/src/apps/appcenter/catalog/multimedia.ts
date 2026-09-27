@@ -1,5 +1,6 @@
 /** App Center's Multimedia category. */
 import {
+  Cherry,
   Clapperboard,
   Film,
   ImageIcon,
@@ -28,4 +29,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('parole', 'Parole', 'A modern media player for Xfce', Play),
   app('audacious', 'Audacious', 'A lightweight, Winamp-style music player', Music),
   app('rhythmbox', 'Rhythmbox', 'Organise and play your music', ListMusic),
+  app('strawberry', 'Strawberry', 'A music player for collectors', Cherry),
 ];
