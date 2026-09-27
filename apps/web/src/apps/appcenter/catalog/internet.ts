@@ -18,6 +18,7 @@ import {
   Radar,
   Rss,
   Sailboat,
+  ScreenShare,
   Send,
   Server,
   Shield,
@@ -78,4 +79,5 @@ export const INTERNET: CatalogEntry[] = [
   app('filezilla', 'FileZilla', 'FTP, FTPS and SFTP client', Server),
   app('lftp', 'lftp', 'A scriptable file transfer program', Server),
   app('remmina', 'Remmina', 'Remote desktops over RDP and VNC', Monitor),
+  app('gnome-connections', 'Connections', 'Remote desktops made easy', ScreenShare),
 ];
