@@ -30,4 +30,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('fontforge-gui', 'FontForge', 'Design your own fonts', Type, 'fontforge'),
   app('rawtherapee', 'RawTherapee', 'Develop camera raw photos', Aperture),
   app('shotwell', 'Shotwell', 'Organise your photo library', Images),
+  app('gthumb', 'gThumb', 'Browse, tweak and share photos', Images),
 ];
