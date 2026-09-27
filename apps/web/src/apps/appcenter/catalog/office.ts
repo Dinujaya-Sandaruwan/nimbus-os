@@ -3,6 +3,7 @@ import {
   Book,
   BookOpen,
   Briefcase,
+  Calendar,
   Database,
   FileText,
   NotebookTabs,
@@ -36,4 +37,5 @@ export const OFFICE: CatalogEntry[] = [
   app('zim', 'Zim', 'A desktop wiki for your notes', NotebookTabs),
   app('gnote', 'Gnote', 'Simple notes that link together', StickyNote),
   app('xpad', 'Xpad', 'Sticky notes for your desktop', StickyNote),
+  app('gnome-calendar', 'Calendar', 'Keep track of your events', Calendar),
 ];
