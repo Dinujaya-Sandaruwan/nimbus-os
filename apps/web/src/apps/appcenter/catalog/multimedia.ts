@@ -1,6 +1,7 @@
 /** App Center's Multimedia category. */
 import {
   AudioWaveform,
+  Cable,
   Candy,
   Cherry,
   Clapperboard,
@@ -54,4 +55,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('hydrogen', 'Hydrogen', 'A pattern-based drum machine', Drum),
   app('musescore', 'MuseScore', 'Write and play sheet music', Music4),
   app('mixxx', 'Mixxx', 'DJ your own mixes', Disc3),
+  app('qpwgraph', 'qpwgraph', 'Connect PipeWire audio and video', Cable),
 ];
