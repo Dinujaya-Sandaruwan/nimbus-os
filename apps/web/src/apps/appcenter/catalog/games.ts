@@ -3,6 +3,7 @@ import {
   Blocks,
   Bomb,
   Bot,
+  Box,
   BrickWall,
   Castle,
   Circle,
@@ -52,4 +53,5 @@ export const GAMES: CatalogEntry[] = [
   app('kapman', 'Kapman', 'Eat the dots and flee the ghosts', Ghost),
   app('kolf', 'Kolf', 'Miniature golf on your desktop', Flag),
   app('kbreakout', 'KBreakout', 'Smash every brick with the ball', BrickWall),
+  app('kjumpingcube', 'KJumpingCube', 'Take over the board, cube by cube', Box),
 ];
