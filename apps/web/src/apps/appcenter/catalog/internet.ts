@@ -1,5 +1,6 @@
 /** App Center's Internet category. */
 import {
+  AtSign,
   Compass,
   Download,
   Feather,
@@ -47,4 +48,5 @@ export const INTERNET: CatalogEntry[] = [
   app('geary', 'Geary', 'Modern email for GNOME', Mail),
   app('claws-mail', 'Claws Mail', 'A lightweight, fast email client', Mail),
   app('sylpheed', 'Sylpheed', 'Simple and fast email', Send),
+  app('neomutt', 'NeoMutt', 'Email in the terminal', AtSign),
 ];
