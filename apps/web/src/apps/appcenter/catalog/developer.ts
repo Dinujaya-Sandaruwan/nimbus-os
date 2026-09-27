@@ -11,6 +11,7 @@ import {
   GitCompare,
   Hammer,
   Hexagon,
+  LayoutTemplate,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -40,4 +41,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('sqlitebrowser', 'DB Browser for SQLite', 'Create and edit SQLite databases', Database),
   app('ghex', 'GHex', 'Edit files byte by byte', Binary),
   app('okteta', 'Okteta', 'Hex editor with structure views', Binary),
+  app('glade', 'Glade', 'Design GTK user interfaces', LayoutTemplate),
 ];
