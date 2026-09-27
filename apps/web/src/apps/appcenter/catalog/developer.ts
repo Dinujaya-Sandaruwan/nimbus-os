@@ -39,4 +39,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('github-cli', 'GitHub CLI', 'GitHub from the command line', GitBranch, 'gh'),
   app('sqlitebrowser', 'DB Browser for SQLite', 'Create and edit SQLite databases', Database),
   app('ghex', 'GHex', 'Edit files byte by byte', Binary),
+  app('okteta', 'Okteta', 'Hex editor with structure views', Binary),
 ];
