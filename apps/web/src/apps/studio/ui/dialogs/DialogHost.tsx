@@ -8,6 +8,7 @@ import { useStudio } from '../../state/store';
 import type { ToolApi } from '../../tools/types';
 import { AdjustmentDialog } from './AdjustmentDialog';
 import { FilterDialog } from './FilterDialog';
+import { FillDialog, StrokeDialog } from './paint-dialogs';
 import { CanvasSizeDialog, ImageSizeDialog, RotateDialog } from './size-dialogs';
 
 export function DialogHost({ api }: { api: ToolApi }) {
@@ -32,6 +33,10 @@ export function DialogHost({ api }: { api: ToolApi }) {
       return <CanvasSizeDialog api={api} onClose={close} />;
     case 'rotate':
       return <RotateDialog api={api} onClose={close} />;
+    case 'fill':
+      return <FillDialog api={api} onClose={close} />;
+    case 'stroke':
+      return <StrokeDialog api={api} onClose={close} />;
     default:
       return null;
   }

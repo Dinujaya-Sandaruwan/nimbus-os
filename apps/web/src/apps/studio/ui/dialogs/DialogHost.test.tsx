@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { createDocument, type PixelLayer } from '../../engine/document';
+import { rectMask } from '../../engine/mask';
 import type { StudioDialog } from '../../state/dialogs';
 import { createStudioStore, StudioContext } from '../../state/store';
 import type { ToolApi } from '../../tools/types';
@@ -82,5 +83,19 @@ describe('DialogHost', () => {
     const { pixels } = doc.layers[0] as PixelLayer;
     // The old canvas stays on the left; the new columns are black.
     expect([pixels.data[3 * 4], pixels.data[4 * 4], pixels.data[5 * 4]]).toEqual([255, 0, 0]);
+  });
+
+  it('strokes the selection with the foreground colour', () => {
+    const store = setup();
+    const { doc } = store.getState();
+    act(() => {
+      store.getState().commit('Select', { ...doc, selection: rectMask(4, 4, { x: 1, y: 1, width: 2, height: 2 }) });
+      store.getState().setColors({ foreground: { r: 0, g: 0, b: 0 } });
+    });
+    open(store, { kind: 'stroke' });
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    expect(store.getState().history.entries.at(-1)?.label).toBe('Stroke');
+    const { pixels } = store.getState().doc.layers[0] as PixelLayer;
+    expect(pixels.data[(1 * 4 + 1) * 4]).toBeLessThan(128);
   });
 });

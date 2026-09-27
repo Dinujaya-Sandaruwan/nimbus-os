@@ -120,6 +120,20 @@ export function borderMask(mask: Mask, width: number): Mask {
   return out;
 }
 
+export type StrokeLocation = 'inside' | 'center' | 'outside';
+
+/** Edit › Stroke: a band `width` pixels wide inside, across or outside the edge. */
+export function strokeMask(mask: Mask, width: number, location: StrokeLocation): Mask {
+  if (location === 'center') return borderMask(mask, width);
+  const outer = location === 'outside' ? expandMask(mask, width) : mask;
+  const inner = location === 'outside' ? mask : contractMask(mask, width);
+  const out = createMask(mask.width, mask.height);
+  for (let i = 0; i < out.data.length; i++) {
+    out.data[i] = Math.max(0, (outer.data[i] ?? 0) - (inner.data[i] ?? 0));
+  }
+  return out;
+}
+
 /** Rounds off corners and removes specks smaller than `radius`. */
 export function smoothMask(mask: Mask, radius: number): Mask {
   if (radius <= 0) return cloneMask(mask);

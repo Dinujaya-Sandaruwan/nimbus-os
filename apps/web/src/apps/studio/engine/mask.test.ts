@@ -25,6 +25,7 @@ import {
   magicWand,
   maskFromAlpha,
   maskOutline,
+  strokeMask,
 } from './mask-ops';
 import { createPixels, fillPixels } from './pixels';
 
@@ -119,6 +120,13 @@ describe('refining selections', () => {
     expect(maskAt(border, 10, 10)).toBe(0);
     expect(maskAt(border, 5, 10)).toBeGreaterThan(128);
     expect(maskAt(border, 0, 0)).toBe(0);
+  });
+
+  it('strokes inside, across or outside the edge', () => {
+    const inside = strokeMask(square, 2, 'inside');
+    expect([maskAt(inside, 5, 10), maskAt(inside, 4, 10), maskAt(inside, 10, 10)]).toEqual([255, 0, 0]);
+    const outside = strokeMask(square, 2, 'outside');
+    expect([maskAt(outside, 4, 10), maskAt(outside, 5, 10), maskAt(outside, 2, 10)]).toEqual([255, 0, 0]);
   });
 
   it('feathers the edge but keeps the middle', () => {

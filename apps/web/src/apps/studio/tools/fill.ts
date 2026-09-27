@@ -3,11 +3,12 @@
  * the selection when there is one.
  */
 import { blendInto } from '../engine/blend';
+import type { RGB } from '../engine/color';
 import { renderDocument } from '../engine/composite';
 import type { Doc } from '../engine/document';
 import { renderGradient, twoColorStops, type GradientStop } from '../engine/gradient';
 import { createMask, type Mask } from '../engine/mask';
-import { magicWand } from '../engine/mask-ops';
+import { magicWand, strokeMask, type StrokeLocation } from '../engine/mask-ops';
 import { clonePixels, createPixels, fillPixels, type Pixels, type Point } from '../engine/pixels';
 import { maskGrey, paintTarget, type PaintTarget } from './target';
 import type { Tool, ToolApi } from './types';
@@ -85,7 +86,7 @@ export const bucket: Tool = {
 /** Fills the selection (or everything) with a colour, as Edit › Fill does. */
 export function fillWith(
   api: ToolApi,
-  source: 'foreground' | 'background' | 'black' | 'white' | 'gray',
+  source: 'foreground' | 'background' | 'black' | 'white' | 'gray' | RGB,
   options: {
     mode: Parameters<typeof blendInto>[2]['mode'];
     opacity: number;
@@ -102,12 +103,36 @@ export function fillWith(
     white: { r: 255, g: 255, b: 255 },
     gray: { r: 128, g: 128, b: 128 },
   };
-  const picked = colors[source];
+  const picked = typeof source === 'string' ? colors[source] : source;
   const color = target.isMask ? maskGrey(picked) : picked;
   const { doc } = state;
   const pixels = fillPixels(createPixels(doc.width, doc.height), color.r, color.g, color.b);
   const kept = options.preserveAlpha ? { ...target, preserveAlpha: true } : target;
   paintDocSized(kept, pixels, doc.selection, { ...options, label: 'Fill' });
+}
+
+
+/** Edit › Stroke: paints a band along the selection’s edge. */
+export function strokeWith(
+  api: ToolApi,
+  options: {
+    width: number;
+    color: RGB;
+    location: StrokeLocation;
+    mode: Parameters<typeof blendInto>[2]['mode'];
+    opacity: number;
+    preserveAlpha?: boolean;
+  },
+): void {
+  const { doc } = api.store.getState();
+  if (!doc.selection) return;
+  const target = paintTarget(api);
+  if (!target) return;
+  const color = target.isMask ? maskGrey(options.color) : options.color;
+  const pixels = fillPixels(createPixels(doc.width, doc.height), color.r, color.g, color.b);
+  const band = strokeMask(doc.selection, options.width, options.location);
+  const kept = options.preserveAlpha ? { ...target, preserveAlpha: true } : target;
+  paintDocSized(kept, pixels, band, { mode: options.mode, opacity: options.opacity, label: 'Stroke' });
 }
 
 /** Keeps a drag to multiples of 45°. */
