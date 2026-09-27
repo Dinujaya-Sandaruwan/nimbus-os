@@ -1,0 +1,23 @@
+.editor {
+  position: absolute;
+  z-index: 1;
+  box-sizing: content-box;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  resize: none;
+  border: none;
+  outline: 1px dashed rgb(0 0 0 / 0%);
+  background: transparent;
+  caret-color: currentcolor;
+  cursor: text;
+}
+
+.editor[data-box] {
+  outline-color: rgb(120 120 120 / 80%);
+  outline-offset: 2px;
+}
+
+.editor::selection {
+  background: rgb(0 120 255 / 35%);
+}

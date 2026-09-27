@@ -15,6 +15,7 @@ import { panSession } from '../tools/navigate';
 import type { ToolApi, ToolPointer, ToolSession } from '../tools/types';
 import { drawOverlay } from './overlay';
 import { CanvasRenderer } from './renderer';
+import { TextEditor } from './TextEditor';
 import styles from './Viewport.module.css';
 
 /** Interactions whose outline moves, so the overlay keeps redrawing. */
@@ -319,6 +320,7 @@ export function Viewport({ api, onResize }: { api: ToolApi; onResize: (size: Siz
         style={{ left, top, width: width * view.zoom, height: height * view.zoom }}
       />
       <canvas ref={overlayRef} className={styles.overlay} />
+      <TextEditor api={api} />
     </div>
   );
 }

@@ -2,7 +2,7 @@
  * What a tool is in the middle of, shown over the canvas until it is
  * finished or cancelled.
  */
-import type { Doc } from '../engine/document';
+import type { Doc, TextSpec } from '../engine/document';
 import type { Mask } from '../engine/mask';
 import type { Pixels, Point, Rect } from '../engine/pixels';
 import type { Quad } from '../engine/quad';
@@ -40,7 +40,7 @@ export type Interaction =
   | { kind: 'gradient'; from: Point; to: Point }
   | { kind: 'shape'; rect: Rect }
   | { kind: 'zoom-box'; rect: Rect }
-  | { kind: 'text'; layerId: string | null; at: Point }
+  | { kind: 'text'; layerId: string | null; spec: TextSpec }
   | TransformState;
 
 /** Interactions that wait for Enter or Escape once the pointer is up. */
