@@ -20,3 +20,6 @@ libx11
 libxfixes
 xterm
 font-dejavu
+# Mesa's software renderer. xorg-server already brings Mesa, but without
+# this X offers no OpenGL and programs that draw with it crash.
+mesa-dri-gallium
