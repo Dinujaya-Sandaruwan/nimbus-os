@@ -1,5 +1,5 @@
 /** App Center's Files category. */
-import { Columns2, Folder, FolderOpen, FolderTree } from 'lucide-react';
+import { Archive, Columns2, Folder, FolderOpen, FolderTree } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -21,4 +21,5 @@ export const FILES: CatalogEntry[] = [
   app('lf', 'lf', 'A terminal file manager written in Go', FolderTree),
   app('yazi', 'Yazi', 'A blazing fast terminal file manager', FolderTree),
   app('broot', 'broot', 'Navigate big folder trees quickly', FolderTree),
+  app('file-roller', 'Archive Manager', 'Open and create zip and tar files', Archive),
 ];
