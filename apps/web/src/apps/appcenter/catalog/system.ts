@@ -23,4 +23,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('gnome-disk-utility', 'Disks', 'Manage drives and disk images', HardDrive),
   app('gparted', 'GParted', 'Edit disk partitions', HardDrive),
   app('baobab', 'Disk Usage Analyzer', 'See what fills your disk', ChartPie),
+  app('filelight', 'Filelight', 'Disk usage as rings', ChartPie),
 ];
