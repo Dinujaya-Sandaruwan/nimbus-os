@@ -39,4 +39,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('khangman', 'KHangMan', 'Guess the word one letter at a time', SpellCheck),
   app('blinken', 'Blinken', 'Remember the sequence of lights', Lightbulb),
   app('artikulate', 'Artikulate', 'Improve your pronunciation', Mic),
+  app('kiten', 'Kiten', 'Japanese reference and study tool', Languages),
 ];
