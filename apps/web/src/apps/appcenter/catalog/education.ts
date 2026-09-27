@@ -10,6 +10,7 @@ import {
   Layers,
   MapIcon,
   Paintbrush,
+  Shuffle,
   Triangle,
   Turtle,
 } from 'lucide-react';
@@ -31,4 +32,5 @@ export const EDUCATION: CatalogEntry[] = [
   app('klettres', 'KLettres', 'Learn the alphabet and its sounds', CaseSensitive),
   app('kwordquiz', 'KWordQuiz', 'Flash cards for learning words', Layers),
   app('parley', 'Parley', 'Vocabulary trainer with spaced repetition', Languages),
+  app('kanagram', 'Kanagram', 'Unscramble the letters to find the word', Shuffle),
 ];
