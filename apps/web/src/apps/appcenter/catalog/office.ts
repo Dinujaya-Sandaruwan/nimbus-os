@@ -24,4 +24,5 @@ export const OFFICE: CatalogEntry[] = [
   app('libreoffice-base', 'LibreOffice Base', 'Desktop databases and forms', Database),
   app('abiword', 'AbiWord', 'A lightweight word processor', FileText),
   app('gnumeric', 'Gnumeric', 'Fast and accurate spreadsheets', Table),
+  app('evince', 'Document Viewer', 'Read PDFs and other documents', FileText),
 ];
