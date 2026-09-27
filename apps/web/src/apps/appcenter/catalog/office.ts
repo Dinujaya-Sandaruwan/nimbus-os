@@ -5,6 +5,7 @@ import {
   Briefcase,
   Calendar,
   CalendarCheck,
+  CalendarDays,
   Contact,
   Database,
   FileText,
@@ -44,4 +45,5 @@ export const OFFICE: CatalogEntry[] = [
   app('gnome-contacts', 'Contacts', 'Your address book', Contact),
   app('korganizer', 'KOrganizer', 'Calendar, to-dos and journal', CalendarCheck),
   app('kontact', 'Kontact', 'Mail, calendar and contacts together', Users),
+  app('osmo', 'Osmo', 'A handy personal organiser', CalendarDays),
 ];
