@@ -42,4 +42,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('rxvt-unicode', 'rxvt-unicode', 'A light terminal with Unicode', SquareTerminal, 'urxvt'),
   app('st', 'st', 'The simple terminal', SquareTerminal),
   app('sakura', 'Sakura', 'A terminal with tabs and little else', Flower2),
+  app('lxterminal', 'LXTerminal', 'A light terminal from LXDE', SquareTerminal),
 ];
