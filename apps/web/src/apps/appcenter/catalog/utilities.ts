@@ -60,4 +60,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('seahorse', 'Passwords and Keys', 'Manage passwords and encryption keys', Lock),
   app('kleopatra', 'Kleopatra', 'Certificates and encryption', ShieldCheck),
   app('kgpg', 'KGpg', 'A simple front end for GnuPG', Lock),
+  app('libqalculate', 'qalc', 'Qalculate! in the terminal', Calculator, 'qalc'),
 ];
