@@ -14,6 +14,7 @@ import {
   PencilLine,
   PenTool,
   Pipette,
+  Ruler,
   SwatchBook,
   Type,
   ZoomIn,
@@ -50,4 +51,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('gpick', 'Gpick', 'Pick colours from anywhere on screen', Pipette),
   app('gcolor3', 'Gcolor3', 'A simple colour chooser', Palette),
   app('kcolorchooser', 'KColorChooser', 'Mix and pick colours', SwatchBook),
+  app('kruler', 'KRuler', 'Measure things on screen', Ruler),
 ];
