@@ -6,6 +6,7 @@ import { canRedo, canUndo } from '../engine/history';
 import { activeLayer, type Studio } from '../state/store';
 import type { ToolApi } from '../tools/types';
 import { openFile, revertFile, saveFile, saveFileAs } from './file';
+import { imageMenu } from './image';
 import type { StudioMenu } from './shortcuts';
 import { actualPixels, fitOnScreen, zoomStep } from './view';
 
@@ -106,5 +107,5 @@ function viewMenu(api: ToolApi, state: Studio): StudioMenu {
 
 export function buildMenus(api: ToolApi): StudioMenu[] {
   const state = api.store.getState();
-  return [fileMenu(api, state), editMenu(state), viewMenu(api, state)];
+  return [fileMenu(api, state), editMenu(state), imageMenu(api, state), viewMenu(api, state)];
 }
