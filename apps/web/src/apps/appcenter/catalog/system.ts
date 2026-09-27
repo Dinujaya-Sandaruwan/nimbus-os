@@ -8,6 +8,7 @@ import {
   HardDrive,
   Settings2,
   Sparkles,
+  Type,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -34,4 +35,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('baobab', 'Disk Usage Analyzer', 'See what fills your disk', ChartPie),
   app('filelight', 'Filelight', 'Disk usage as rings', ChartPie),
   app('dconf-editor', 'dconf Editor', 'Browse low-level app settings', Settings2),
+  app('font-manager', 'Font Manager', 'Install and organise fonts', Type),
 ];
