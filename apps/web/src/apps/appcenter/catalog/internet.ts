@@ -43,4 +43,5 @@ export const INTERNET: CatalogEntry[] = [
   app('vimb', 'vimb', 'A browser with Vim key bindings', Keyboard),
   app('thunderbird', 'Thunderbird', 'Email, calendars and chat', Mail),
   app('evolution', 'Evolution', 'Mail, calendar and contacts', Mail),
+  app('geary', 'Geary', 'Modern email for GNOME', Mail),
 ];
