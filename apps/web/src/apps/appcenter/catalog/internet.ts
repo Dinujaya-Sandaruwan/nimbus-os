@@ -63,4 +63,5 @@ export const INTERNET: CatalogEntry[] = [
   app('profanity', 'Profanity', 'XMPP chat in the terminal', MessageCircle),
   app('tuba', 'Tuba', 'Browse the Fediverse', Users),
   app('liferea', 'Liferea', 'Read your news feeds', Rss),
+  app('newsflash', 'NewsFlash', 'A feed reader that syncs', Rss),
 ];
