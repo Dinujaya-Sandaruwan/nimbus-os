@@ -11,7 +11,7 @@ import type { Bounds } from '@/shell/window/geometry';
 import { machine } from '@/system/vm/machine';
 import type { ProcessSession } from '@/system/vm/agent';
 
-import { screenSizeFor, shareDisplay, startX, xRunning } from './display';
+import { screenSizeFor, shareDisplay, startX, stopX, xLacksGl, xRunning } from './display';
 import { rgbaToUrl } from './icons';
 import { matchApp, windowAppIdFor, type PendingLaunch } from './matching';
 import {
@@ -67,6 +67,21 @@ async function start(): Promise<boolean> {
     return false;
   }
   return connect();
+}
+
+/**
+ * Restarts X when it lacks the OpenGL renderer installed since it started,
+ * so programs that need GL can open, as long as no Linux windows would close.
+ */
+export async function refreshGl(): Promise<void> {
+  const { status, windows } = useLinuxStore.getState();
+  if (status !== 'running' || Object.keys(windows).length) return;
+  if (!(await xLacksGl().catch(() => false))) return;
+  const session = link;
+  link = null;
+  session?.kill();
+  await stopX();
+  useLinuxStore.setState({ status: 'stopped' });
 }
 
 /** Attaches to a window manager left running, e.g. before the page reloaded. */

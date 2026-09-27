@@ -11,7 +11,7 @@ import { machine } from '@/system/vm/machine';
 
 import { programOf, type DesktopEntry } from './desktop-entry';
 import { appIdFor } from './matching';
-import { ensureRunning, expectWindow } from './session';
+import { ensureRunning, expectWindow, refreshGl } from './session';
 import { useLinuxStore } from './store';
 
 function quote(value: string): string {
@@ -30,6 +30,7 @@ export async function launchEntry(entry: DesktopEntry): Promise<void> {
     launchApp('terminal', { command: entry.exec, path: entry.path });
     return;
   }
+  await refreshGl();
   if (!(await ensureRunning())) {
     failed(entry, useLinuxStore.getState().error ?? 'Linux apps could not start.');
     return;

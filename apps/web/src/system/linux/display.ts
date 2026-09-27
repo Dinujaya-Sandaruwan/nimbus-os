@@ -95,6 +95,27 @@ export async function xRunning(): Promise<boolean> {
   return code === 0 && stdout.trim() === 'running';
 }
 
+/** What X logged as it last started. */
+const X_LOG = '/run/nimbus-display/Xorg.log';
+/** Mesa's software renderer, which X loads for OpenGL as it starts. */
+const SOFTWARE_GL = '/usr/lib/dri/swrast_dri.so';
+
+/**
+ * Whether X started before the software renderer was installed, so it
+ * offers programs no OpenGL until it restarts.
+ */
+export async function xLacksGl(): Promise<boolean> {
+  const { stdout } = await machine.agent.exec(
+    `[ -e ${SOFTWARE_GL} ] && grep -q 'GLX: could not load software renderer' ${X_LOG} && echo stale`,
+  );
+  return stdout.trim() === 'stale';
+}
+
+/** Stops X, and every program in it. */
+export async function stopX(): Promise<void> {
+  await machine.agent.exec(`${COMMAND} stop`);
+}
+
 export async function resizeX(size: ScreenSize): Promise<void> {
   await machine.agent.exec(`${COMMAND} resize ${size.width} ${size.height}`);
 }
