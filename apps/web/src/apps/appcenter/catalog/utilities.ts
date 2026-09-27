@@ -4,6 +4,7 @@ import {
   BookOpen,
   Braces,
   Calculator,
+  Clock,
   FileSearch,
   LayoutPanelTop,
   Search,
@@ -31,4 +32,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('mate-calc', 'MATE Calculator', 'A simple desktop calculator', Calculator),
   app('kalk', 'Kalk', 'A calculator with history', Calculator),
   app('xcalc', 'XCalc', 'The classic X calculator', Calculator),
+  app('gnome-clocks', 'Clocks', 'World clocks, alarms and timers', Clock),
 ];
