@@ -78,4 +78,5 @@ export const GAMES: CatalogEntry[] = [
   app('supertux', 'SuperTux', 'Jump and run with Tux the penguin', Bird),
   app('supertuxkart', 'SuperTuxKart', 'Kart racing with open-source mascots', Car),
   app('pingus', 'Pingus', 'Guide the penguins safely home', Bird),
+  app('lbreakout2', 'LBreakout2', 'Breakout with power-ups', BrickWall),
 ];
