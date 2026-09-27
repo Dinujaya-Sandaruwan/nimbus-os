@@ -39,4 +39,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('font-manager', 'Font Manager', 'Install and organise fonts', Type),
   app('xterm', 'XTerm', 'The standard X terminal', SquareTerminal),
   app('rxvt-unicode', 'rxvt-unicode', 'A light terminal with Unicode', SquareTerminal, 'urxvt'),
+  app('st', 'st', 'The simple terminal', SquareTerminal),
 ];
