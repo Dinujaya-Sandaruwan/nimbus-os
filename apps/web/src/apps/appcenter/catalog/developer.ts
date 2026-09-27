@@ -31,4 +31,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('bluefish', 'Bluefish', 'An editor for web developers', Fish),
   app('meld', 'Meld', 'Compare and merge files and folders', GitCompare),
   app('kdiff3', 'KDiff3', 'Diff and merge up to three files', GitCompare),
+  app('gitg', 'gitg', 'Browse the history of Git repositories', GitBranch),
 ];
