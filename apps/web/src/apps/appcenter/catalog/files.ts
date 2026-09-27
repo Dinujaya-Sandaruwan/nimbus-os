@@ -1,5 +1,5 @@
 /** App Center's Files category. */
-import { Archive, Columns2, Folder, FolderOpen, FolderTree } from 'lucide-react';
+import { Archive, Columns2, Folder, FolderOpen, FolderTree, List } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -25,4 +25,5 @@ export const FILES: CatalogEntry[] = [
   app('engrampa', 'Engrampa', 'An archive manager for MATE', Archive),
   app('xarchiver', 'Xarchiver', 'A light archive manager', Archive),
   app('ark', 'Ark', 'Compress and extract archives', Archive),
+  app('eza', 'eza', 'A modern, colourful ls', List, 'eza -la'),
 ];
