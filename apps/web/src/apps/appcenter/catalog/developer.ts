@@ -32,4 +32,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('meld', 'Meld', 'Compare and merge files and folders', GitCompare),
   app('kdiff3', 'KDiff3', 'Diff and merge up to three files', GitCompare),
   app('gitg', 'gitg', 'Browse the history of Git repositories', GitBranch),
+  app('git-gui', 'Git GUI', 'Stage and commit with a window', GitBranch, 'git gui'),
 ];
