@@ -20,6 +20,7 @@ import {
   Podcast,
   Radio,
   SlidersVertical,
+  Tags,
   TrafficCone,
   Video,
   Volume2,
@@ -65,4 +66,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('obs-studio', 'OBS Studio', 'Record and live stream', Radio, 'obs'),
   app('simplescreenrecorder', 'SimpleScreenRecorder', 'Record your screen', Video),
   app('gnome-sound-recorder', 'Sound Recorder', 'Record voice memos', Mic),
+  app('picard', 'MusicBrainz Picard', 'Tag your music collection', Tags),
 ];
