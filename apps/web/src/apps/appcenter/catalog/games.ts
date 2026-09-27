@@ -1,6 +1,7 @@
 /** App Center's Games category. */
 import {
   Bomb,
+  Club,
   Crown,
   Gamepad2,
   Grid2x2,
@@ -29,4 +30,5 @@ export const GAMES: CatalogEntry[] = [
   app('lightsoff', 'Lights Off', 'Switch every light off to win', Lightbulb),
   app('gnome-2048', '2048', 'Slide and merge tiles to reach 2048', Grid2x2),
   app('gnome-taquin', 'Taquin', 'Slide the tiles back into order', Puzzle),
+  app('kpat', 'KPatience', 'Klondike, Spider, FreeCell and more', Club),
 ];
