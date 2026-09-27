@@ -1,0 +1,56 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { createDocument, type PixelLayer } from '../../engine/document';
+import type { StudioDialog } from '../../state/dialogs';
+import { createStudioStore, StudioContext } from '../../state/store';
+import type { ToolApi } from '../../tools/types';
+import { DialogHost } from './DialogHost';
+
+function setup() {
+  const store = createStudioStore(createDocument(4, 4), null, 'Untitled');
+  const api: ToolApi = { store, windowId: 'w', viewport: () => ({ width: 100, height: 100 }) };
+  render(
+    <StudioContext.Provider value={store}>
+      <DialogHost api={api} />
+    </StudioContext.Provider>,
+  );
+  return store;
+}
+
+const open = (store: ReturnType<typeof setup>, dialog: StudioDialog) =>
+  act(() => store.getState().set({ dialog }));
+
+const firstRed = (store: ReturnType<typeof setup>) =>
+  (store.getState().doc.layers[0] as PixelLayer).pixels.data[0];
+
+afterEach(cleanup);
+
+describe('DialogHost', () => {
+  it('applies an adjustment on OK and closes', () => {
+    const store = setup();
+    open(store, { kind: 'adjustment', adjustment: 'invert' });
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    expect(firstRed(store)).toBe(0);
+    expect(store.getState().history.entries.at(-1)?.label).toBe('Invert');
+    expect(store.getState().dialog).toBeNull();
+  });
+
+  it('leaves the layer alone on Cancel', () => {
+    const store = setup();
+    const before = store.getState().history.entries.length;
+    open(store, { kind: 'adjustment', adjustment: 'invert' });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(firstRed(store)).toBe(255);
+    expect(store.getState().history.entries).toHaveLength(before);
+    expect(store.getState().preview.doc).toBeNull();
+  });
+
+  it('remembers a filter’s settings for Last Filter', () => {
+    const store = setup();
+    open(store, { kind: 'filter', id: 'gaussian-blur' });
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Enter' });
+    expect(store.getState().lastFilter?.id).toBe('gaussian-blur');
+    expect(store.getState().dialog).toBeNull();
+  });
+});

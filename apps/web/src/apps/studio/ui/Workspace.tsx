@@ -14,6 +14,7 @@ import { isDirty, useStudio, useStudioStore } from '../state/store';
 import type { Size } from '../state/view';
 import type { ToolApi } from '../tools/types';
 import { useStudioCommands } from './commands';
+import { DialogHost } from './dialogs/DialogHost';
 import { StatusBar } from './StatusBar';
 import { Toolbox } from './Toolbox';
 import { Viewport } from './Viewport';
@@ -129,6 +130,7 @@ export function Workspace() {
         <Viewport api={api} onResize={onResize} />
       </div>
       <StatusBar onZoom={(zoom) => zoomTo(api, zoom)} />
+      <DialogHost api={api} />
     </div>
   );
 }
