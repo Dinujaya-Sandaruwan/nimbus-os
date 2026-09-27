@@ -7,8 +7,11 @@ export class Input {
   private readonly down = new Set<string>();
   private readonly hits = new Set<string>();
 
-  /** Pointer position in the game's own coordinates. */
-  readonly pointer = { x: 0, y: 0, down: false, inside: false };
+  /**
+   * Pointer position in the game's own coordinates, and the mouse button
+   * last pressed (0 main, 1 middle, 2 secondary).
+   */
+  readonly pointer = { x: 0, y: 0, down: false, inside: false, button: 0 };
   private pointerHit = false;
   private pointerRelease = false;
 
@@ -52,8 +55,9 @@ export class Input {
     this.pointer.inside = inside;
   }
 
-  pointerDown(x: number, y: number): void {
+  pointerDown(x: number, y: number, button = 0): void {
     this.pointerMove(x, y);
+    this.pointer.button = button;
     this.pointer.down = true;
     this.pointerHit = true;
   }

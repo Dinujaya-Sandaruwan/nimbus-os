@@ -168,7 +168,7 @@ export function GameCanvas({
         style={{ cursor }}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
-          input.pointerDown(...toGame(event));
+          input.pointerDown(...toGame(event), event.button);
         }}
         onPointerMove={(event) => input.pointerMove(...toGame(event))}
         onPointerUp={(event) => input.pointerUp(...toGame(event))}
