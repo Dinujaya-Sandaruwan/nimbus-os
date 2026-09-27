@@ -1,5 +1,6 @@
 /** App Center's Graphics & Photos category. */
 import {
+  Aperture,
   Brush,
   Highlighter,
   ImageIcon,
@@ -26,4 +27,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('xournalpp', 'Xournal++', 'Handwriting and PDF annotation', Highlighter),
   app('scribus', 'Scribus', 'Desktop publishing for print', Newspaper),
   app('fontforge-gui', 'FontForge', 'Design your own fonts', Type, 'fontforge'),
+  app('rawtherapee', 'RawTherapee', 'Develop camera raw photos', Aperture),
 ];
