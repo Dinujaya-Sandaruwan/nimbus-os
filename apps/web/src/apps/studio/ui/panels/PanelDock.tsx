@@ -3,6 +3,7 @@
  */
 import type { ToolApi } from '../../tools/types';
 import { ColorPanel } from './ColorPanel';
+import { HistogramPanel } from './HistogramPanel';
 import { HistoryPanel } from './HistoryPanel';
 import { LayersPanel } from './LayersPanel';
 import { NavigatorPanel } from './NavigatorPanel';
@@ -15,7 +16,10 @@ export function PanelDock({ api }: { api: ToolApi }) {
     <aside className={styles.dock} aria-label="Panels">
       <PanelGroup
         folded
-        tabs={[{ id: 'navigator', label: 'Navigator', render: () => <NavigatorPanel api={api} /> }]}
+        tabs={[
+          { id: 'navigator', label: 'Navigator', render: () => <NavigatorPanel api={api} /> },
+          { id: 'histogram', label: 'Histogram', render: () => <HistogramPanel /> },
+        ]}
       />
       <PanelGroup
         tabs={[
