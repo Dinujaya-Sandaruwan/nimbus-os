@@ -64,12 +64,18 @@ export function processTarget(
   return { target, result: limitToSelection(target, op(target.pixels, target), selection) };
 }
 
-/** Runs `op` over the target as one history step. */
+/**
+ * Runs `op` over the target as one history step. The result is shown
+ * first: `finish` expects the view to have it, and repaints only that area.
+ */
 export function applyToTarget(
   api: ToolApi,
   label: string,
   op: (pixels: Pixels, target: PaintTarget) => Pixels,
 ): void {
   const done = processTarget(api, op);
-  if (done) done.target.finish(done.result, label);
+  if (!done) return;
+  const { target, result } = done;
+  target.show(result, { x: 0, y: 0, width: result.width, height: result.height });
+  target.finish(result, label);
 }
