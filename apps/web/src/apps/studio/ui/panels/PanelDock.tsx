@@ -2,14 +2,22 @@
  * The panels down the right of the Studio window.
  */
 import type { ToolApi } from '../../tools/types';
+import { ColorPanel } from './ColorPanel';
 import { HistoryPanel } from './HistoryPanel';
 import { LayersPanel } from './LayersPanel';
 import { PanelGroup } from './PanelGroup';
 import styles from './Panels.module.css';
+import { SwatchesPanel } from './SwatchesPanel';
 
 export function PanelDock({ api }: { api: ToolApi }) {
   return (
     <aside className={styles.dock} aria-label="Panels">
+      <PanelGroup
+        tabs={[
+          { id: 'color', label: 'Color', render: () => <ColorPanel api={api} /> },
+          { id: 'swatches', label: 'Swatches', render: () => <SwatchesPanel api={api} /> },
+        ]}
+      />
       <PanelGroup
         grow
         tabs={[
