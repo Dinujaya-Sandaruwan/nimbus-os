@@ -24,10 +24,16 @@ export function FolderTile({
   selected: boolean;
   onOpen: () => void;
 }) {
-  const mini = Math.round(size * 0.22);
   // Sized like an app icon's plate, which leaves a margin in its box.
   const plate = Math.round(size * 0.88);
   const margin = (size - plate) / 2;
+  // A 3 × 3 grid of cells, worked out in pixels so it always fits the plate.
+  const padding = Math.round(plate * 0.12);
+  const gap = Math.max(2, Math.round(plate * 0.04));
+  const cell = Math.floor((plate - 2 * padding - 2 * gap) / 3);
+  // Each icon's own plate fills its cell; its transparent margin overhangs.
+  const mini = Math.round(cell / 0.88);
+  const overhang = -(mini - cell) / 2;
   return (
     <motion.button
       type="button"
@@ -48,9 +54,21 @@ export function FolderTile({
         onOpen();
       }}
     >
-      <div className={styles.folderTile} style={{ width: plate, height: plate, margin }}>
+      <div
+        className={styles.folderTile}
+        style={{
+          width: plate,
+          height: plate,
+          margin,
+          gap,
+          gridTemplateColumns: `repeat(3, ${cell}px)`,
+          gridAutoRows: `${cell}px`,
+        }}
+      >
         {apps.slice(0, PREVIEW).map((app) => (
-          <app.icon key={app.id} size={mini} />
+          <div key={app.id} className={styles.folderMini} style={{ margin: overhang }}>
+            <app.icon size={mini} />
+          </div>
         ))}
       </div>
       <span>{name}</span>
