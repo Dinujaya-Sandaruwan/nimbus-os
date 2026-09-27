@@ -8,6 +8,7 @@ import {
   PaintBucket,
   PencilLine,
   PenTool,
+  Type,
 } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
@@ -24,4 +25,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('rnote', 'Rnote', 'Sketch and take handwritten notes', NotebookPen),
   app('xournalpp', 'Xournal++', 'Handwriting and PDF annotation', Highlighter),
   app('scribus', 'Scribus', 'Desktop publishing for print', Newspaper),
+  app('fontforge-gui', 'FontForge', 'Design your own fonts', Type, 'fontforge'),
 ];
