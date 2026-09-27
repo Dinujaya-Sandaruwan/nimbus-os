@@ -4,6 +4,7 @@ import {
   Blocks,
   BookMarked,
   Braces,
+  Bug,
   Code2,
   Cog,
   Database,
@@ -53,4 +54,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('php83', 'PHP', 'A popular language for the web', Code2, 'php83 -a'),
   app('perl', 'Perl', 'The practical extraction and report language', Braces),
   app('cmake', 'CMake', 'Cross-platform build system', Hammer, 'cmake --version'),
+  app('gdb', 'GDB', 'The GNU debugger', Bug),
 ];
