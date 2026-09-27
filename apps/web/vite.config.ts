@@ -58,6 +58,9 @@ export default defineConfig({
     proxy: relayProxy,
   },
   optimizeDeps: {
+    // Both pages are scanned at start-up; a dependency found later, e.g.
+    // when a Code window first loads, reloads the desktop with it.
+    entries: ['index.html', 'code.html'],
     // Only imported from the emulator worker, which Vite discovers late;
     // pre-bundling it up front avoids a full page reload on first boot.
     // The workbench is thousands of modules; unbundled, the browser hangs.
