@@ -6,6 +6,7 @@ import {
   Grid2x2,
   Grid3x3,
   Lightbulb,
+  Puzzle,
   Spade,
   Sparkles,
   SquareTerminal,
@@ -27,4 +28,5 @@ export const GAMES: CatalogEntry[] = [
   app('gnome-chess', 'Chess', 'Play chess against the computer', Crown),
   app('lightsoff', 'Lights Off', 'Switch every light off to win', Lightbulb),
   app('gnome-2048', '2048', 'Slide and merge tiles to reach 2048', Grid2x2),
+  app('gnome-taquin', 'Taquin', 'Slide the tiles back into order', Puzzle),
 ];
