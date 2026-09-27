@@ -9,6 +9,7 @@ import {
   HardDrive,
   LayoutGrid,
   List,
+  Network,
   Settings2,
   Sparkles,
   SquareTerminal,
@@ -56,4 +57,5 @@ export const SYSTEM: CatalogEntry[] = [
   app('glances', 'Glances', 'An at-a-glance system monitor', Gauge),
   app('bottom', 'bottom', 'A graphical process and system monitor', Activity, 'btm'),
   app('procs', 'procs', 'A modern replacement for ps', List),
+  app('bmon', 'bmon', 'Watch network bandwidth', Network),
 ];
