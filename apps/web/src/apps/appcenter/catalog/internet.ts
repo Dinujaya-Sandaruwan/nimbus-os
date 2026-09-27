@@ -11,6 +11,7 @@ import {
   Mail,
   MessageCircle,
   MessagesSquare,
+  Monitor,
   Moon,
   Network,
   Newspaper,
@@ -76,4 +77,5 @@ export const INTERNET: CatalogEntry[] = [
   app('rtorrent', 'rTorrent', 'BitTorrent in the terminal', CloudDownload),
   app('filezilla', 'FileZilla', 'FTP, FTPS and SFTP client', Server),
   app('lftp', 'lftp', 'A scriptable file transfer program', Server),
+  app('remmina', 'Remmina', 'Remote desktops over RDP and VNC', Monitor),
 ];
