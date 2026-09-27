@@ -11,6 +11,7 @@ import {
   Music2,
   Music4,
   Play,
+  Podcast,
   TrafficCone,
 } from 'lucide-react';
 
@@ -39,4 +40,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('deadbeef', 'DeaDBeeF', 'A modular music player', Music4),
   app('cmus', 'cmus', 'A fast music player for the terminal', Music),
   app('moc', 'MOC', 'Music on Console', Music, 'mocp'),
+  app('gnome-podcasts', 'Podcasts', 'Listen to your favourite shows', Podcast),
 ];
