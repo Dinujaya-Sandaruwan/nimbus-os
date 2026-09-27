@@ -6,6 +6,7 @@ import {
   Calculator,
   Clock,
   CloudSun,
+  Coffee,
   FileSearch,
   Hash,
   LayoutPanelTop,
@@ -43,4 +44,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('gnome-characters', 'Characters', 'Find and copy emoji and symbols', Smile),
   app('gucharmap', 'Character Map', 'Browse every Unicode character', Hash),
   app('kcharselect', 'KCharSelect', 'Pick special characters', Hash),
+  app('kteatime', 'KTeaTime', 'A timer for perfectly steeped tea', Coffee),
 ];
