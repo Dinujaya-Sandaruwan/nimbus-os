@@ -56,4 +56,5 @@ export const GAMES: CatalogEntry[] = [
   app('kbreakout', 'KBreakout', 'Smash every brick with the ball', BrickWall),
   app('kjumpingcube', 'KJumpingCube', 'Take over the board, cube by cube', Box),
   app('knetwalk', 'KNetWalk', 'Connect every computer to the server', Network),
+  app('kfourinline', 'Four in a Row', 'Drop discs to line up four', Circle),
 ];
