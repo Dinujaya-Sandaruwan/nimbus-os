@@ -6,6 +6,7 @@ import {
   Crop,
   Eye,
   FileImage,
+  Film,
   Highlighter,
   ImageIcon,
   Images,
@@ -59,4 +60,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('gnome-screenshot', 'Screenshot', 'Capture the screen or a window', Camera),
   app('xfce4-screenshooter', 'Screenshooter', 'Grab and share screenshots', Crop),
   app('spectacle', 'Spectacle', 'Screenshots and screen recordings', Camera),
+  app('peek', 'Peek', 'Record part of the screen as a GIF', Film),
 ];
