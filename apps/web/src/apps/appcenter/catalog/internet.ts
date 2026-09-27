@@ -18,6 +18,7 @@ import {
   Rss,
   Sailboat,
   Send,
+  Server,
   Shield,
   Users,
 } from 'lucide-react';
@@ -73,4 +74,5 @@ export const INTERNET: CatalogEntry[] = [
   app('fragments', 'Fragments', 'Easy BitTorrent for GNOME', CloudDownload),
   app('ktorrent', 'KTorrent', 'BitTorrent for KDE', CloudDownload),
   app('rtorrent', 'rTorrent', 'BitTorrent in the terminal', CloudDownload),
+  app('filezilla', 'FileZilla', 'FTP, FTPS and SFTP client', Server),
 ];
