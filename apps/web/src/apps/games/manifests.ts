@@ -3,6 +3,7 @@ import { AsteroidsIcon } from './asteroids/AsteroidsIcon';
 import { BlockDropIcon } from './blockdrop/BlockDropIcon';
 import { MinesweeperIcon } from './minesweeper/MinesweeperIcon';
 import { SnakeIcon } from './snake/SnakeIcon';
+import { SolitaireIcon } from './solitaire/SolitaireIcon';
 
 /** The games, all in the Launcher's Games folder. */
 export const GAMES: AppManifest[] = (
@@ -42,6 +43,15 @@ export const GAMES: AppManifest[] = (
       keywords: ['game', 'arcade', 'classic', 'asteroids', 'space', 'shooter', 'vector'],
       load: () => import('./asteroids/AsteroidsApp'),
       window: { width: 844, height: 708, minWidth: 420, minHeight: 360, titlebar: 'overlay' },
+    },
+    {
+      id: 'solitaire',
+      name: 'Solitaire',
+      icon: SolitaireIcon,
+      description: 'Klondike patience: build the foundations from ace to king',
+      keywords: ['game', 'cards', 'klondike', 'patience', 'classic'],
+      load: () => import('./solitaire/SolitaireApp'),
+      window: { width: 720, height: 620, minWidth: 420, minHeight: 360, titlebar: 'overlay' },
     },
   ] satisfies Omit<AppManifest, 'group'>[]
 ).map((game) => ({ ...game, group: 'Games' }));
