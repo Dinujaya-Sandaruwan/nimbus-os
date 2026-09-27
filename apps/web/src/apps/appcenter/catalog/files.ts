@@ -19,4 +19,5 @@ export const FILES: CatalogEntry[] = [
   app('ranger', 'ranger', 'A Vim-inspired file manager for the terminal', FolderTree),
   app('nnn', 'nnn', 'A tiny, fast terminal file manager', FolderTree),
   app('lf', 'lf', 'A terminal file manager written in Go', FolderTree),
+  app('yazi', 'Yazi', 'A blazing fast terminal file manager', FolderTree),
 ];
