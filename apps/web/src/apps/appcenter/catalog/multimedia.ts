@@ -16,4 +16,5 @@ export const MULTIMEDIA: CatalogEntry[] = [
   app('totem', 'Videos', 'Watch movies in GNOME', Film),
   app('haruna', 'Haruna', 'A video player built on mpv', MonitorPlay),
   app('dragon', 'Dragon Player', 'A simple video player', MonitorPlay),
+  app('parole', 'Parole', 'A modern media player for Xfce', Play),
 ];
