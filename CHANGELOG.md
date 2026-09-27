@@ -78,8 +78,26 @@ All notable changes to this project are documented here. The format follows
     a saucer, missions and a dot-matrix display.
   - **Cloud Hopper:** a platformer across four worlds with springs,
     moving platforms, checkpoints and hidden gems.
+- Code, a code editor built on Visual Studio Code's own workbench:
+  - **Files:** the Explorer, editors, search and Quick Open work on the
+    machine's real files, and changes made elsewhere show up at once.
+  - **Editing:** VS Code's languages, syntax highlighting, snippets,
+    formatting, themes, settings and keybindings, with the Command
+    Palette, split editors, minimap and outline.
+  - **Terminal:** the integrated terminal opens a shell in the machine.
+    Tasks from `tasks.json` run there too.
+  - **Running code:** a Run button runs the file in the editor in
+    JavaScript, TypeScript, Python, shell, C, C++, Go, Rust, Ruby, Perl,
+    PHP, Lua and more, offering to install the language first if need be.
+  - **Extensions:** search and install extensions from Open VSX. Web
+    extensions run in the browser and can open terminals in the machine.
+  - **Opening things:** Open in Code on folders and files in Files and on
+    the desktop, or drop them on Code in the dock or on a Code window.
+  - Code follows the desktop's light or dark appearance.
 
 ### Changed
+
+- Code replaces Editor, and opens the files Editor used to.
 
 - Commands from other systems' package and service managers (`apt`,
   `dnf`, `pacman`, `systemctl` and many more), their admin tools and
