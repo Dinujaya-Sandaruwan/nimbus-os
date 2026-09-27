@@ -44,6 +44,14 @@ All notable changes to this project are documented here. The format follows
   browser and Linux programs.
 - Machines are now saved with the emulator options they started with, so
   an image that changes them no longer discards saved machines.
+- App Center offers 331 more apps to install, 381 in all: desktop apps
+  such as GIMP, Inkscape, LibreOffice, VLC and SuperTuxKart, games and
+  toys, and terminal tools. They are grouped in 12 categories: Developer
+  Tools, Editors, Utilities, Files, Internet, Games, Multimedia, Graphics
+  & Photos, Productivity, Education, Science & Math and System. Discover
+  has a Featured Apps row of desktop apps.
+- Installed desktop apps open from App Center in Nimbus windows of their
+  own.
 
 ### Changed
 
@@ -60,6 +68,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Linux programs that draw with OpenGL, such as GNOME 2048, crashed
+  because Mesa's software renderer was missing. The image now includes
+  it, App Center adds it to older systems, and X restarts to load it.
 - A machine saved while Linux was waiting for a file to load no longer
   comes back with that program stuck for good. Saves now wait for pending
   file loads to finish.
