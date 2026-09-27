@@ -52,4 +52,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('gcolor3', 'Gcolor3', 'A simple colour chooser', Palette),
   app('kcolorchooser', 'KColorChooser', 'Mix and pick colours', SwatchBook),
   app('kruler', 'KRuler', 'Measure things on screen', Ruler),
+  app('gnome-font-viewer', 'Fonts', 'Preview the fonts on your system', Type),
 ];
