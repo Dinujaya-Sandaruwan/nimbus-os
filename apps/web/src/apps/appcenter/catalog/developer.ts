@@ -1,5 +1,6 @@
 /** App Center's Developer Tools category. */
 import {
+  Binary,
   Blocks,
   Braces,
   Code2,
@@ -37,4 +38,5 @@ export const DEVELOPER: CatalogEntry[] = [
   app('lazygit', 'lazygit', 'A simple terminal UI for Git', GitBranch),
   app('github-cli', 'GitHub CLI', 'GitHub from the command line', GitBranch, 'gh'),
   app('sqlitebrowser', 'DB Browser for SQLite', 'Create and edit SQLite databases', Database),
+  app('ghex', 'GHex', 'Edit files byte by byte', Binary),
 ];
