@@ -27,4 +27,5 @@ export const OFFICE: CatalogEntry[] = [
   app('gnumeric', 'Gnumeric', 'Fast and accurate spreadsheets', Table),
   app('evince', 'Document Viewer', 'Read PDFs and other documents', FileText),
   app('okular', 'Okular', 'View and annotate any document', BookOpen),
+  app('atril', 'Atril', 'A simple document viewer', BookOpen),
 ];
