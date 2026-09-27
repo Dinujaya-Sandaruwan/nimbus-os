@@ -6,6 +6,7 @@ import { InvadersIcon } from './invaders/InvadersIcon';
 import { MazeChaseIcon } from './mazechase/MazeChaseIcon';
 import { MinesweeperIcon } from './minesweeper/MinesweeperIcon';
 import { PinballIcon } from './pinball/PinballIcon';
+import { PlatformerIcon } from './platformer/PlatformerIcon';
 import { SnakeIcon } from './snake/SnakeIcon';
 import { SolitaireIcon } from './solitaire/SolitaireIcon';
 
@@ -83,6 +84,15 @@ export const GAMES: AppManifest[] = (
       keywords: ['game', 'arcade', 'classic', 'maze', 'pellets', 'ghosts', 'chase', 'retro'],
       load: () => import('./mazechase/MazeChaseApp'),
       window: { width: 500, height: 604, minWidth: 320, minHeight: 400, titlebar: 'overlay' },
+    },
+    {
+      id: 'platformer',
+      name: 'Cloud Hopper',
+      icon: PlatformerIcon,
+      description: 'Run and jump through four worlds',
+      keywords: ['game', 'platformer', 'jump', 'retro', 'arcade', 'side-scroller'],
+      load: () => import('./platformer/PlatformerApp'),
+      window: { width: 800, height: 530, minWidth: 420, minHeight: 320, titlebar: 'overlay' },
     },
     {
       id: 'pinball',
