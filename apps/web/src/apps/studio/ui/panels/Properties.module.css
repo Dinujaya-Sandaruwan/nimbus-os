@@ -1,0 +1,57 @@
+.properties {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 340px;
+  overflow: hidden auto;
+}
+
+.propertyTitle {
+  margin: 0;
+  padding: 8px 10px 4px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.propertySection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 10px 10px;
+}
+
+.propertyRow,
+.propertyButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.propertySpacer {
+  flex: 1;
+}
+
+.propertyNote {
+  margin: 0;
+  padding: 0 10px 8px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.propertyFacts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.propertyFacts dt {
+  color: var(--text-secondary);
+}
+
+.propertyFacts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

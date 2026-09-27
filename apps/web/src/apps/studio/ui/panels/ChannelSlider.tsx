@@ -4,7 +4,7 @@
  */
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 
-import styles from './Panels.module.css';
+import styles from './Color.module.css';
 
 interface Props {
   label: string;

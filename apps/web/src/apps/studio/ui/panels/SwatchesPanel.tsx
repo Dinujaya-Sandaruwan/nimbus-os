@@ -10,7 +10,8 @@ import { toCss, toHex, type RGB } from '../../engine/color';
 import { useSwatches } from '../../state/swatches';
 import type { ToolApi } from '../../tools/types';
 import { menuAt } from './panel-menu';
-import styles from './Panels.module.css';
+import styles from './Color.module.css';
+import panel from './Panels.module.css';
 
 function pick(api: ToolApi, color: RGB, event: MouseEvent): void {
   const background = event.altKey || event.metaKey || event.ctrlKey;
@@ -79,10 +80,10 @@ export function SwatchesPanel({ api }: { api: ToolApi }) {
           }}
         />
       )}
-      <div className={styles.panelFooter}>
+      <div className={panel.panelFooter}>
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label="Reset swatches"
           title="Reset swatches"
           onClick={reset}
@@ -91,7 +92,7 @@ export function SwatchesPanel({ api }: { api: ToolApi }) {
         </button>
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label="New swatch from the foreground colour"
           title="New swatch from the foreground colour"
           onClick={() => add(api.store.getState().foreground)}

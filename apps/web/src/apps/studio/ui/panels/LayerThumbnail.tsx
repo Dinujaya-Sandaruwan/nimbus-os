@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef } from 'react';
 
 import { toCss } from '../../engine/color';
 import type { Layer, LayerMask } from '../../engine/document';
-import styles from './Panels.module.css';
+import styles from './Layers.module.css';
 
 /** The longest side of a thumbnail. */
 const BOX = 32;

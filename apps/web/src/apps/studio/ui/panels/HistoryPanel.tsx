@@ -7,7 +7,7 @@ import { FileImage } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import { useStudio } from '../../state/store';
-import styles from './Panels.module.css';
+import styles from './History.module.css';
 
 export function HistoryPanel() {
   const entries = useStudio((s) => s.history.entries);

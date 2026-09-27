@@ -9,7 +9,7 @@ import type { Layer } from '../../engine/document';
 import { hasEffects } from '../../engine/effects';
 import { LayerThumbnail, MaskThumbnail } from './LayerThumbnail';
 import type { DropSpot } from './layer-actions';
-import styles from './Panels.module.css';
+import styles from './Layers.module.css';
 
 /** The drag data type, so other drags are ignored. */
 export const LAYER_DRAG = 'application/x-studio-layer';

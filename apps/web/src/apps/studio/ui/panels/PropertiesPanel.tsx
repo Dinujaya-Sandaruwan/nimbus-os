@@ -16,7 +16,7 @@ import {
   TextProperties,
   TransformProperties,
 } from './property-sections';
-import styles from './Panels.module.css';
+import styles from './Properties.module.css';
 
 function title(layer: Layer, mask: boolean): string {
   if (mask) return 'Layer Mask';

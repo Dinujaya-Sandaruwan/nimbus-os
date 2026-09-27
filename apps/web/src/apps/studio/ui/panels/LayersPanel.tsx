@@ -43,7 +43,8 @@ import {
 } from './layer-actions';
 import { LayerRow } from './LayerRow';
 import { menuAt } from './panel-menu';
-import styles from './Panels.module.css';
+import styles from './Layers.module.css';
+import panel from './Panels.module.css';
 
 const PASS_THROUGH = 'pass-through';
 const MODES = BLEND_MODE_GROUPS.flat().map(({ mode, label }) => ({ value: mode, label }));
@@ -115,7 +116,7 @@ function Blending({ api, layer }: { api: ToolApi; layer: Layer | null }) {
           <button
             key={key}
             type="button"
-            className={styles.iconButton}
+            className={panel.iconButton}
             aria-label={label}
             title={label}
             aria-pressed={layer?.locks[key] ?? false}
@@ -171,10 +172,10 @@ export function LayersPanel({ api }: { api: ToolApi }) {
           />
         ))}
       </div>
-      <div className={styles.panelFooter}>
+      <div className={panel.panelFooter}>
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label="Add a layer style"
           title="Add a layer style"
           disabled={!canStyle(layer)}
@@ -184,7 +185,7 @@ export function LayersPanel({ api }: { api: ToolApi }) {
         </button>
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label="Add a layer mask"
           title="Add a layer mask"
           disabled={!layer || !!layer.mask}
@@ -194,7 +195,7 @@ export function LayersPanel({ api }: { api: ToolApi }) {
         </button>
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label="New adjustment layer"
           title="New fill or adjustment layer"
           onClick={(event) =>
@@ -210,7 +211,7 @@ export function LayersPanel({ api }: { api: ToolApi }) {
         </button>
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label="New group"
           title="New group"
           onClick={() => newGroup(api)}
@@ -219,7 +220,7 @@ export function LayersPanel({ api }: { api: ToolApi }) {
         </button>
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label="New layer"
           title="New layer (⌃⇧N)"
           onClick={() => newLayer(api)}
@@ -228,7 +229,7 @@ export function LayersPanel({ api }: { api: ToolApi }) {
         </button>
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label="Delete layer"
           title="Delete layer"
           disabled={!layer}

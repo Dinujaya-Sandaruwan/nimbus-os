@@ -13,7 +13,8 @@ import { useStudio } from '../../state/store';
 import { formatZoom } from '../../state/view';
 import type { ToolApi } from '../../tools/types';
 import { centreOn, sliderToZoom, visibleRect, ZOOM_SLIDER, zoomToSlider } from './navigator';
-import styles from './Panels.module.css';
+import styles from './Navigator.module.css';
+import panel from './Panels.module.css';
 
 const BOX = { width: 240, height: 150 };
 /** How long edits settle before the thumbnail redraws. */
@@ -124,7 +125,7 @@ export function NavigatorPanel({ api }: { api: ToolApi }) {
         <ZoomField zoom={view.zoom} onZoom={(zoom) => zoomTo(api, zoom)} />
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label="Zoom out"
           onClick={() => zoomStep(api, -1)}
         >
@@ -143,7 +144,7 @@ export function NavigatorPanel({ api }: { api: ToolApi }) {
         </div>
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label="Zoom in"
           onClick={() => zoomStep(api, 1)}
         >

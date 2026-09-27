@@ -35,7 +35,8 @@ import {
   setText,
   toggleMaskLink,
 } from './properties-actions';
-import styles from './Panels.module.css';
+import styles from './Properties.module.css';
+import panel from './Panels.module.css';
 
 const SHAPES = GRADIENT_SHAPES.map(({ id, label }) => ({ value: id, label }));
 /** Histograms sample about this many pixels. */
@@ -60,7 +61,7 @@ export function AdjustmentProperties({ api, layer }: { api: ToolApi; layer: Adju
       />
       <button
         type="button"
-        className={styles.textButton}
+        className={panel.textButton}
         onClick={() => setAdjustment(api, layer.id, defaultAdjustment(layer.adjustment.kind))}
       >
         Reset to Defaults
@@ -200,7 +201,7 @@ export function TextProperties({ api, layer }: { api: ToolApi; layer: TextLayer 
           <button
             key={value}
             type="button"
-            className={styles.iconButton}
+            className={panel.iconButton}
             aria-label={label}
             title={label}
             aria-pressed={text.align === value}
@@ -307,21 +308,21 @@ export function MaskProperties({
       <div className={styles.propertyButtons}>
         <button
           type="button"
-          className={styles.textButton}
+          className={panel.textButton}
           onClick={() => invertMask(api, layer.id)}
         >
           Invert
         </button>
         <button
           type="button"
-          className={styles.textButton}
+          className={panel.textButton}
           onClick={() => maskToSelection(api, layer.id)}
         >
           Load Selection
         </button>
         <button
           type="button"
-          className={styles.textButton}
+          className={panel.textButton}
           onClick={() =>
             setMask(api, layer.id, mask.enabled ? 'Disable Layer Mask' : 'Enable Layer Mask', {
               enabled: !mask.enabled,
@@ -332,7 +333,7 @@ export function MaskProperties({
         </button>
         <button
           type="button"
-          className={styles.iconButton}
+          className={panel.iconButton}
           aria-label={mask.linked ? 'Unlink mask from layer' : 'Link mask to layer'}
           title={mask.linked ? 'Unlink mask from layer' : 'Link mask to layer'}
           aria-pressed={mask.linked}
@@ -345,7 +346,7 @@ export function MaskProperties({
         {layer.kind === 'pixel' && (
           <button
             type="button"
-            className={styles.textButton}
+            className={panel.textButton}
             onClick={() => applyMask(api, layer.id)}
           >
             Apply Mask
@@ -353,7 +354,7 @@ export function MaskProperties({
         )}
         <button
           type="button"
-          className={styles.textButton}
+          className={panel.textButton}
           onClick={() => deleteMask(api, layer.id)}
         >
           Delete Mask
@@ -379,10 +380,10 @@ export function DocumentProperties({ api, doc }: { api: ToolApi; doc: Doc }) {
         <dd>{doc.layers.length}</dd>
       </dl>
       <div className={styles.propertyButtons}>
-        <button type="button" className={styles.textButton} onClick={() => open('canvas-size')}>
+        <button type="button" className={panel.textButton} onClick={() => open('canvas-size')}>
           Canvas Size…
         </button>
-        <button type="button" className={styles.textButton} onClick={() => open('image-size')}>
+        <button type="button" className={panel.textButton} onClick={() => open('image-size')}>
           Image Size…
         </button>
       </div>

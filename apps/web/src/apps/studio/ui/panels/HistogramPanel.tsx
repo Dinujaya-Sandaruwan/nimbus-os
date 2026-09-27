@@ -10,7 +10,7 @@ import { findLayer } from '../../engine/document';
 import { histogram, histogramStats, type Histogram } from '../../engine/histogram';
 import { useStudio } from '../../state/store';
 import { GRAPH_COLORS, histogramPath } from '../dialogs/graph-paths';
-import styles from './Panels.module.css';
+import styles from './Histogram.module.css';
 
 type Channel = 'colors' | 'luminosity' | 'r' | 'g' | 'b';
 type Source = 'image' | 'layer';

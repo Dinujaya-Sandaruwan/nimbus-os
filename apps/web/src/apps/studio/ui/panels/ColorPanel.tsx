@@ -27,7 +27,7 @@ import {
   spectrumAt,
   type ColorMode,
 } from './color-tracks';
-import styles from './Panels.module.css';
+import styles from './Color.module.css';
 
 type Target = 'foreground' | 'background';
 
