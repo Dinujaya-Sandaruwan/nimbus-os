@@ -1,6 +1,7 @@
 /** App Center's Games category. */
 import {
   Bomb,
+  Castle,
   Club,
   Crown,
   Gamepad2,
@@ -31,4 +32,5 @@ export const GAMES: CatalogEntry[] = [
   app('gnome-2048', '2048', 'Slide and merge tiles to reach 2048', Grid2x2),
   app('gnome-taquin', 'Taquin', 'Slide the tiles back into order', Puzzle),
   app('kpat', 'KPatience', 'Klondike, Spider, FreeCell and more', Club),
+  app('knights', 'Knights', 'Chess with a friendly face', Castle),
 ];
