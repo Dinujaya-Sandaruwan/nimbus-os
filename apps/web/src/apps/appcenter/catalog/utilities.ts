@@ -33,4 +33,5 @@ export const UTILITIES: CatalogEntry[] = [
   app('kalk', 'Kalk', 'A calculator with history', Calculator),
   app('xcalc', 'XCalc', 'The classic X calculator', Calculator),
   app('gnome-clocks', 'Clocks', 'World clocks, alarms and timers', Clock),
+  app('xclock', 'XClock', 'An analogue clock for your desktop', Clock),
 ];
