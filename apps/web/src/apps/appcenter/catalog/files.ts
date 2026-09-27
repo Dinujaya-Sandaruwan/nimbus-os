@@ -11,4 +11,5 @@ export const FILES: CatalogEntry[] = [
   app('pcmanfm-qt', 'PCManFM-Qt', 'The Qt edition of PCManFM', FolderOpen),
   app('nautilus', 'Files', 'GNOME’s file manager', Folder),
   app('nemo', 'Nemo', 'The Cinnamon file manager', Folder),
+  app('caja', 'Caja', 'The MATE file manager', Folder),
 ];
