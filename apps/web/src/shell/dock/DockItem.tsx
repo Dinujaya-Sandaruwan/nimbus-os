@@ -4,6 +4,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { registerDockTarget } from './targets';
 import styles from './Dock.module.css';
 
+/** How a dock item takes drops, e.g. files dragged onto the Trash. */
+export interface DockDrop {
+  active: boolean;
+  onDragOver: (event: React.DragEvent) => void;
+  onDragLeave: () => void;
+  onDrop: (event: React.DragEvent) => void;
+}
+
 interface DockItemProps {
   id: string;
   label: string;
@@ -17,13 +25,7 @@ interface DockItemProps {
   bouncing?: boolean;
   onClick?: () => void;
   onContextMenu?: (event: React.MouseEvent) => void;
-  /** Accepts drops, e.g. files dragged onto the Trash. */
-  drop?: {
-    active: boolean;
-    onDragOver: (event: React.DragEvent) => void;
-    onDragLeave: () => void;
-    onDrop: (event: React.DragEvent) => void;
-  };
+  drop?: DockDrop;
 }
 
 /** How far from the pointer (in px) icons are still magnified. */

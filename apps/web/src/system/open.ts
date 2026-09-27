@@ -50,6 +50,30 @@ export function openInCode(path: string): void {
   launchApp('editor', { path });
 }
 
+/** Whether an app opens files or folders, and so takes them dropped on its icon. */
+export function opensPaths(app: AppManifest): boolean {
+  return app.id === 'files' || app.id === 'terminal' || (app.opens?.length ?? 0) > 0;
+}
+
+/** Opens each of `paths` the app can open with it, telling the user if it can open none. */
+export async function openAllWith(app: AppManifest, paths: string[]): Promise<void> {
+  const entries = await Promise.all(paths.map((path) => fs.stat(path).catch(() => null)));
+  const opened = entries.filter(
+    (entry): entry is FileEntry => !!entry && appsFor(entry).some((a) => a.id === app.id),
+  );
+  for (const entry of opened) openWith(app.id, entry.path);
+  if (opened.length === 0 && entries.some(Boolean)) {
+    notify({
+      appId: app.id,
+      title: `${app.name} can't open this`,
+      body:
+        paths.length === 1
+          ? `“${basename(paths[0] ?? '')}” isn't something ${app.name} opens.`
+          : `None of these items are something ${app.name} opens.`,
+    });
+  }
+}
+
 export async function openPath(path: string): Promise<void> {
   const entry = await fs.stat(path);
   if (!entry) {

@@ -5,14 +5,12 @@ import { getApp, useApps } from '@/apps/registry';
 import { LauncherIcon } from '@/icons/apps/LauncherIcon';
 import { useSettingsStore } from '@/stores/settings';
 import { runningAppIds, useWindowsStore } from '@/stores/windows';
-import { activateApp, useLaunching } from '@/system/launch';
+import { useLaunching } from '@/system/launch';
 
-import { openContextMenu } from '../menu/context-menu';
 import { usePanels } from '../panels';
 
-import { dockMenu } from './dock-menu';
-
 import styles from './Dock.module.css';
+import { DockApp } from './DockApp';
 import { DockItem } from './DockItem';
 import { DockTrash } from './DockTrash';
 
@@ -123,7 +121,6 @@ export function Dock() {
             }
             const app = apps.get(id);
             if (!app) return null;
-            const Icon = app.icon;
             return (
               <motion.div
                 key={id}
@@ -133,18 +130,14 @@ export function Dock() {
                 exit={{ opacity: 0, scale: 0.4 }}
                 className={styles.slot}
               >
-                <DockItem
-                  id={id}
-                  label={app.name}
-                  icon={<Icon size={maxSize} />}
+                <DockApp
+                  app={app}
                   pointer={pointer}
                   vertical={vertical}
                   baseSize={baseSize}
                   maxSize={maxSize}
                   running={running.includes(id)}
                   bouncing={launching.includes(id)}
-                  onClick={() => activateApp(id)}
-                  onContextMenu={(event) => openContextMenu(event, dockMenu(id))}
                 />
               </motion.div>
             );
