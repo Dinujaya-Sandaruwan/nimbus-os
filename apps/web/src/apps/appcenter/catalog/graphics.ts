@@ -14,6 +14,7 @@ import {
   PencilLine,
   PenTool,
   Pipette,
+  SwatchBook,
   Type,
   ZoomIn,
 } from 'lucide-react';
@@ -48,4 +49,5 @@ export const GRAPHICS: CatalogEntry[] = [
   app('imv', 'imv', 'Minimal image viewer', ImageIcon),
   app('gpick', 'Gpick', 'Pick colours from anywhere on screen', Pipette),
   app('gcolor3', 'Gcolor3', 'A simple colour chooser', Palette),
+  app('kcolorchooser', 'KColorChooser', 'Mix and pick colours', SwatchBook),
 ];
