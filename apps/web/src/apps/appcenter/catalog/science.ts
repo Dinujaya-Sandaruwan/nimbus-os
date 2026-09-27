@@ -1,5 +1,5 @@
 /** App Center's Science & Math category. */
-import { Calculator, FlaskConical, LineChart } from 'lucide-react';
+import { Calculator, FlaskConical, LineChart, Sigma } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -12,4 +12,5 @@ export const SCIENCE: CatalogEntry[] = [
   app('maxima', 'Maxima', 'Computer algebra system', Calculator),
   app('kalgebra', 'KAlgebra', 'A graphing calculator', LineChart),
   app('kmplot', 'KmPlot', 'Plot mathematical functions', LineChart),
+  app('cantor', 'Cantor', 'Worksheets for mathematical software', Sigma),
 ];
