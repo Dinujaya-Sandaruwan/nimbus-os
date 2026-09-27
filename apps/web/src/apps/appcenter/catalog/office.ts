@@ -1,5 +1,5 @@
 /** App Center's Productivity category. */
-import { Briefcase, FileText } from 'lucide-react';
+import { Briefcase, FileText, Sheet } from 'lucide-react';
 
 import { entriesIn, type CatalogEntry } from './types';
 
@@ -8,4 +8,5 @@ const app = entriesIn('office');
 export const OFFICE: CatalogEntry[] = [
   app('libreoffice', 'LibreOffice', 'The complete office suite', Briefcase),
   app('libreoffice-writer', 'LibreOffice Writer', 'Write letters, reports and books', FileText),
+  app('libreoffice-calc', 'LibreOffice Calc', 'Spreadsheets and charts', Sheet),
 ];
