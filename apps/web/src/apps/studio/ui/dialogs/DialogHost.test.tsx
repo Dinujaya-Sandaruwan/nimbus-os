@@ -98,4 +98,18 @@ describe('DialogHost', () => {
     const { pixels } = store.getState().doc.layers[0] as PixelLayer;
     expect(pixels.data[(1 * 4 + 1) * 4]).toBeLessThan(128);
   });
+
+  it('expands the selection by the typed amount', () => {
+    const store = setup();
+    const { doc } = store.getState();
+    act(() => {
+      store.getState().commit('Select', { ...doc, selection: rectMask(4, 4, { x: 1, y: 1, width: 2, height: 2 }) });
+    });
+    open(store, { kind: 'modify-selection', op: 'expand' });
+    const amount = screen.getByRole('textbox', { name: 'Expand By' });
+    fireEvent.change(amount, { target: { value: '1' } });
+    fireEvent.blur(amount);
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    expect(store.getState().doc.selection?.data[0]).toBeGreaterThan(128);
+  });
 });

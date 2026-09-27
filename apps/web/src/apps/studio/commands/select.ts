@@ -3,10 +3,26 @@
  * by colour, the Modify dialogs, and loading layers and masks as
  * selections.
  */
+import type { RGB } from '../engine/color';
 import { renderDocument, renderLayer } from '../engine/composite';
-import { borderMask, contractMask, expandMask, featherMask, smoothMask } from '../engine/mask-ops';
+import {
+  borderMask,
+  colorRangeMask,
+  contractMask,
+  expandMask,
+  featherMask,
+  smoothMask,
+  type ColorRangeTarget,
+} from '../engine/mask-ops';
 import { maskSelection } from '../engine/layer-masks';
-import { invertMask, isMaskEmpty, rectMask, type Mask } from '../engine/mask';
+import {
+  combineMasks,
+  invertMask,
+  isMaskEmpty,
+  rectMask,
+  type CombineMode,
+  type Mask,
+} from '../engine/mask';
 import { growSelection, lastSelection, transparencySelection } from '../engine/select-ops';
 import type { SelectionModify } from '../state/dialogs';
 import { activeLayer, type Studio } from '../state/store';
@@ -68,6 +84,23 @@ export function modifySelection(api: ToolApi, op: SelectionModify, amount: numbe
   };
   const label = `${op.charAt(0).toUpperCase()}${op.slice(1)}`;
   select(api, label, ops[op](selection, amount));
+}
+
+/** Select › Color Range, combined with the current selection. */
+export function selectColorRange(
+  api: ToolApi,
+  options: {
+    target: ColorRangeTarget;
+    fuzziness: number;
+    color: RGB;
+    invert: boolean;
+    mode: CombineMode;
+  },
+): void {
+  const { doc } = api.store.getState();
+  const range = colorRangeMask(renderDocument(doc), options.target, options.fuzziness, options.color);
+  const shape = options.invert ? invertMask(range) : range;
+  select(api, 'Color Range', combineMasks(doc.selection, shape, options.mode));
 }
 
 export function loadTransparency(api: ToolApi): void {

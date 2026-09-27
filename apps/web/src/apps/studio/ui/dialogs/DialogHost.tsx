@@ -9,6 +9,7 @@ import type { ToolApi } from '../../tools/types';
 import { AdjustmentDialog } from './AdjustmentDialog';
 import { FilterDialog } from './FilterDialog';
 import { FillDialog, StrokeDialog } from './paint-dialogs';
+import { ColorRangeDialog, ModifySelectionDialog } from './selection-dialogs';
 import { CanvasSizeDialog, ImageSizeDialog, RotateDialog } from './size-dialogs';
 
 export function DialogHost({ api }: { api: ToolApi }) {
@@ -37,6 +38,10 @@ export function DialogHost({ api }: { api: ToolApi }) {
       return <FillDialog api={api} onClose={close} />;
     case 'stroke':
       return <StrokeDialog api={api} onClose={close} />;
+    case 'modify-selection':
+      return <ModifySelectionDialog key={dialog.op} api={api} op={dialog.op} onClose={close} />;
+    case 'color-range':
+      return <ColorRangeDialog api={api} onClose={close} />;
     default:
       return null;
   }
