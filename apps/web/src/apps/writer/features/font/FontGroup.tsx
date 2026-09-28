@@ -25,6 +25,7 @@ import { FontColorButton, HighlightButton } from './ColorButtons';
 import { changeCase, growFont, shrinkFont, type CaseKind } from './commands';
 import { FontNameBox, FontSizeBox } from './FontBoxes';
 import { FONT_DIALOG, FONT_KEYS } from './keymap';
+import { TextEffectsButton } from './TextEffectsButton';
 
 const UNDERLINES: [UnderlineStyle, string][] = [
   ['single', 'Underline'],
@@ -159,6 +160,7 @@ export function FontGroup() {
             pressed={current.vertAlign === 'superscript'}
             onClick={() => run(toggleRun('vertAlign', 'superscript'))}
           />
+          <TextEffectsButton run={current} />
           <HighlightButton run={current} />
           <FontColorButton run={current} />
         </Row>
