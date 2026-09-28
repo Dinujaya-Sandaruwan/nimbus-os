@@ -1,6 +1,6 @@
 /**
  * A small zip reader and writer (stored and deflated entries), enough for
- * OpenRaster documents. Compression uses the platform's streams.
+ * OpenRaster and Office documents. Compression uses the platform's streams.
  */
 
 export interface ZipEntry {
