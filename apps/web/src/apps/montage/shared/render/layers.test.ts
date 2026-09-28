@@ -23,6 +23,30 @@ const withMotion = (clip: Clip, params: Record<string, number | boolean | number
 });
 
 describe('videoLayersAt', () => {
+  it('mixes clips through a transition, holding the last frame past the media', () => {
+    const { project, clip, build } = fixture();
+    const fade = {
+      id: 't',
+      type: 'cross-dissolve',
+      duration: 20,
+      offset: 10,
+      reversed: false,
+      params: {},
+    };
+    // A ends 10 s into its 10 s file, so its handle past the cut has no media.
+    const sequence = build([
+      [clip('A', 0, 30, { sourceIn: 9 }), clip('B', 30, 30, { transitionIn: fade })],
+    ]);
+    const [layer] = videoLayersAt(project, sequence, 35);
+    const picture = layer?.picture;
+    if (picture?.kind !== 'transition') throw new Error('expected a transition layer');
+    expect(picture.progress).toBeCloseTo(0.775);
+    expect(picture.from?.clip.name).toBe('A');
+    expect(picture.to?.clip.name).toBe('B');
+    expect(picture.from?.picture).toMatchObject({ kind: 'media', time: 9.999 });
+    expect(videoLayersAt(project, sequence, 41)[0]?.picture.kind).toBe('media');
+  });
+
   it('stacks the clips under the playhead from V1 up', () => {
     const { project, clip, build } = fixture();
     const sequence = build([[clip('low', 0, 30)], [clip('high', 10, 30)]]);

@@ -4,8 +4,18 @@
  * blends. The compositor draws the stack; nothing here touches pixels.
  */
 import { sourceSize } from '../model/create';
-import { clipAt, getSource, sourceTime } from '../model/lookup';
-import type { Clip, Effect, GeneratedItem, Id, Mask, Project, Sequence } from '../model/types';
+import { clipAt, getSource, sourceDuration, sourceStart, sourceTime } from '../model/lookup';
+import { transitionAt, transitionProgress } from '../model/transitions';
+import type {
+  Clip,
+  Effect,
+  GeneratedItem,
+  Id,
+  Mask,
+  Project,
+  Sequence,
+  Transition,
+} from '../model/types';
 import { secondsToFrames } from '../time';
 import { boolAt, effectOf, numberAt, pointAt, stringAt } from './params';
 
@@ -21,7 +31,18 @@ export type LayerPicture =
   /** A nested sequence, drawn from its own stack of layers. */
   | { kind: 'sequence'; sequence: Sequence; frame: number; layers: VideoLayer[] }
   /** An adjustment layer: its effects apply to everything under it. */
-  | { kind: 'adjustment' };
+  | { kind: 'adjustment' }
+  /**
+   * A transition part way (`progress`, 0 to 1) from one clip's layer to
+   * the next; either side is missing on a one-sided transition.
+   */
+  | {
+      kind: 'transition';
+      transition: Transition;
+      progress: number;
+      from: VideoLayer | null;
+      to: VideoLayer | null;
+    };
 
 export interface VideoLayer {
   clip: Clip;
@@ -113,7 +134,10 @@ function layerFor(
   let picture: LayerPicture;
   if (item.kind === 'media') {
     if (!item.info.hasVideo) return null;
-    picture = { kind: 'media', path: item.path, time, still: item.info.still };
+    // Transitions show clips past their ends; without media there, the last frame holds.
+    const first = sourceStart(item);
+    const shown = Math.max(first, Math.min(first + sourceDuration(item) - 0.001, time));
+    picture = { kind: 'media', path: item.path, time: shown, still: item.info.still };
   } else if (item.kind === 'generated') {
     if (item.generator === 'transparent-video') return null;
     picture =
@@ -158,6 +182,36 @@ export function videoLayersAt(
   const layers: VideoLayer[] = [];
   for (const track of sequence.videoTracks) {
     if (!track.output) continue;
+    const span = transitionAt(track, frame);
+    if (span) {
+      const side = (clip: Clip | null) =>
+        clip?.enabled ? layerFor(project, sequence, clip, track.id, frame, depth) : null;
+      const from = side(span.from);
+      const to = side(span.to);
+      const clip = span.to ?? span.from;
+      if ((from || to) && clip) {
+        layers.push({
+          clip,
+          trackId: track.id,
+          picture: {
+            kind: 'transition',
+            transition: span.transition,
+            progress: transitionProgress(span, frame),
+            from,
+            to,
+          },
+          width: sequence.width,
+          height: sequence.height,
+          matrix: IDENTITY,
+          opacity: 1,
+          blendMode: 'normal',
+          time: 0,
+          effects: [],
+          masks: [],
+        });
+      }
+      continue;
+    }
     const clip = clipAt(track, frame);
     if (!clip?.enabled) continue;
     const layer = layerFor(project, sequence, clip, track.id, frame, depth);
@@ -173,6 +227,8 @@ export function layerPaths(layers: VideoLayer[]): string[] {
     for (const { picture } of list) {
       if (picture.kind === 'media') paths.add(picture.path);
       if (picture.kind === 'sequence') visit(picture.layers);
+      if (picture.kind === 'transition')
+        visit([picture.from, picture.to].filter((side) => side !== null));
     }
   };
   visit(layers);

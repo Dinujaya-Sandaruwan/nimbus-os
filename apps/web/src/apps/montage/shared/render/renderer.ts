@@ -12,6 +12,7 @@ import { applyEffects, hasEffects, type EffectFrame } from './effects';
 import { generatedFrame } from './generated';
 import { multiply, videoLayersAt, type Matrix, type VideoLayer } from './layers';
 import { cutByMask, maskTexture } from './masks';
+import { transitionPass } from './transition';
 
 /** A layer with its picture fetched. */
 interface Loaded {
@@ -57,11 +58,11 @@ function decodeWidth(layer: VideoLayer, scale: number): number {
 
 async function load(
   compositor: Compositor,
-  project: Project,
+  frame: Frame,
   layer: VideoLayer,
-  scale: number,
   key: string,
 ): Promise<Picture | Target | null> {
+  const { project, scale } = frame;
   const { picture } = layer;
   const route = `${key}/${layer.clip.id}`;
   try {
@@ -80,6 +81,13 @@ async function load(
         );
       case 'adjustment':
         return null;
+      case 'transition': {
+        // Each side is drawn on its own the size of the sequence, then the two are mixed.
+        const side = (layer: VideoLayer | null) =>
+          layer ? composite(compositor, frame, [layer], key) : Promise.resolve(null);
+        const [from, to] = await Promise.all([side(picture.from), side(picture.to)]);
+        return transitionPass(compositor, frame.sequence, picture, from, to, scale);
+      }
     }
   } catch {
     return picture.kind === 'media' ? offlinePicture(layer.width, layer.height) : null;
@@ -243,9 +251,7 @@ async function composite(
   layers: VideoLayer[],
   key: string,
 ): Promise<Target> {
-  const pictures = await Promise.all(
-    layers.map((layer) => load(compositor, frame.project, layer, frame.scale, key)),
-  );
+  const pictures = await Promise.all(layers.map((layer) => load(compositor, frame, layer, key)));
   return draw(
     compositor,
     frame,
