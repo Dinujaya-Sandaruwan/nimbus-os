@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 
+import { shownCaptionTrack } from '../../shared/edit/captions';
 import { exportSequence, pickCodecs, type Codecs } from '../../shared/export/encode';
 import {
   defaultSettings,
@@ -117,6 +118,7 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
   const video = codecs?.video ? (CODEC_NAMES[codecs.video] ?? codecs.video) : null;
   const audio = codecs?.audio ? (CODEC_NAMES[codecs.audio] ?? codecs.audio) : null;
   const wantsAudio = settings.audio || audioOnly;
+  const captioned = Boolean(shownCaptionTrack(sequence)?.captions.length);
   const missing = codecs && ((!audioOnly && !video) || (wantsAudio && !audio));
 
   const start = async () => {
@@ -250,6 +252,18 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
             />
             Export Audio
           </label>
+          {captioned && (
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={settings.captions}
+                onChange={(event) => {
+                  change({ captions: event.target.checked });
+                }}
+              />
+              Burn In Captions
+            </label>
+          )}
         </DialogSection>
       )}
       <DialogSection title="Source Range">

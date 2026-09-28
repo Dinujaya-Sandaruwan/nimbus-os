@@ -157,7 +157,15 @@ export async function exportSequence(
         const time = index / fps(settings.rate);
         await hear(time + AUDIO_LEAD);
         const frame = sequenceFrameAt(index, frames.from, sequence.rate, settings.rate);
-        const picture = await renderFrame(compositor, project, sequence, frame, scale, 'export');
+        const picture = await renderFrame(
+          compositor,
+          project,
+          sequence,
+          frame,
+          scale,
+          'export',
+          settings.captions,
+        );
         compositor.present(picture);
         compositor.release(picture);
         await video.add(time, 1 / fps(settings.rate));

@@ -65,6 +65,8 @@ export interface ExportSettings {
   quality: ExportQuality;
   /** Whether sound goes in too; a WAV is only sound. */
   audio: boolean;
+  /** Whether the shown caption track's captions are drawn onto the picture. */
+  captions: boolean;
   range: ExportRange;
 }
 
@@ -83,6 +85,7 @@ export function defaultSettings(sequence: Sequence): ExportSettings {
     rate: sequence.rate,
     quality: 'high',
     audio: true,
+    captions: false,
     range: sequence.inPoint !== null || sequence.outPoint !== null ? 'in-out' : 'entire',
   };
 }

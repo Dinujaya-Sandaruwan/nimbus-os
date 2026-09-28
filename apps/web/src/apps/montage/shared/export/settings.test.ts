@@ -37,7 +37,12 @@ describe('export settings', () => {
     expect(exportFrames(cut, 'in-out')).toEqual({ from: 0, to: 150 });
     expect(exportFrames(sequence, 'entire')).toBeNull();
     expect(defaultSettings(marked).range).toBe('in-out');
-    expect(defaultSettings(cut)).toMatchObject({ format: 'mp4', width: 1920, range: 'entire' });
+    expect(defaultSettings(cut)).toMatchObject({
+      format: 'mp4',
+      width: 1920,
+      range: 'entire',
+      captions: false,
+    });
   });
 
   it('picks the sequence frame for each export frame at another rate', () => {
