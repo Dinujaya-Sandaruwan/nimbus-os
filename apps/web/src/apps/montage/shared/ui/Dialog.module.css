@@ -127,3 +127,23 @@
   width: 52px;
   color: var(--text-tertiary);
 }
+
+.select {
+  width: 190px;
+  height: 24px;
+  padding: 0 4px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.select:disabled {
+  opacity: 0.5;
+}

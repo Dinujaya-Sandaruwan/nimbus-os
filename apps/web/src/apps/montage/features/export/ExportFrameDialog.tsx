@@ -10,10 +10,10 @@ import { getSequence } from '../../shared/model/lookup';
 import { useMontageStore } from '../../shared/store/store';
 import { formatTimecode } from '../../shared/time';
 import { Dialog, DialogSection } from '../../shared/ui/Dialog';
+import { Select } from '../../shared/ui/Select';
 import { chooseExportPath, reportExportError, writeExport } from '../../shared/export/files';
 import styles from './Export.module.css';
 import { stillName } from './paths';
-import { Select } from './Select';
 
 const STILL_FORMATS: readonly { id: StillFormat; label: string; extension: string }[] = [
   { id: 'png', label: 'PNG', extension: 'png' },

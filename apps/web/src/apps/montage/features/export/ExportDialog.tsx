@@ -25,9 +25,9 @@ import { getSequence } from '../../shared/model/lookup';
 import { useMontageStore } from '../../shared/store/store';
 import { formatClock, FRAME_RATES, frameRateLabel, framesToSeconds } from '../../shared/time';
 import { Dialog, DialogSection } from '../../shared/ui/Dialog';
+import { Select } from '../../shared/ui/Select';
 import { chooseExportPath, reportExportError, writeExport } from '../../shared/export/files';
 import styles from './Export.module.css';
-import { Select } from './Select';
 
 const CODEC_NAMES: Record<string, string> = {
   avc: 'H.264',

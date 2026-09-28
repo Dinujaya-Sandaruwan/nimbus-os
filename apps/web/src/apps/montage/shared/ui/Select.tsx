@@ -1,8 +1,7 @@
-/** A labelled dropdown for the export dialogs, one row of a Dialog section. */
+/** A labelled dropdown, one row of a Dialog section. */
 import { useId } from 'react';
 
-import dialogStyles from '../../shared/ui/Dialog.module.css';
-import styles from './Export.module.css';
+import styles from './Dialog.module.css';
 
 interface SelectProps<T extends string> {
   label: string;
@@ -21,8 +20,8 @@ export function Select<T extends string>({
 }: SelectProps<T>) {
   const id = useId();
   return (
-    <div className={dialogStyles.row}>
-      <label htmlFor={id} className={dialogStyles.label}>
+    <div className={styles.row}>
+      <label htmlFor={id} className={styles.label}>
         {label}
       </label>
       <select
