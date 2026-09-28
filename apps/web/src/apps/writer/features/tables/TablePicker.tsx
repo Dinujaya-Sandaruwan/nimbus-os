@@ -1,4 +1,4 @@
-import { Table } from 'lucide-react';
+import { Table, TableProperties } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 
 import styles from './TablePicker.module.css';
@@ -21,14 +21,19 @@ const MOVES: Record<string, [rows: number, columns: number]> = {
 
 /**
  * Insert ▸ Table's dropdown: a grid to sweep out a table's size, named
- * above it as Word does ("3x2 Table"), and Insert Table… for the rest.
+ * above it as Word does ("3x2 Table"), Insert Table… for the rest, and
+ * Convert Text to Table… while text is selected.
  */
 export function TablePicker({
   onInsert,
   onDialog,
+  canConvert,
+  onConvert,
 }: {
   onInsert: (rows: number, columns: number) => void;
   onDialog: () => void;
+  canConvert: boolean;
+  onConvert: () => void;
 }) {
   const [size, setSize] = useState<Size | null>(null);
 
@@ -80,6 +85,10 @@ export function TablePicker({
       <button type="button" className={styles.row} onClick={onDialog}>
         <Table size={14} />
         Insert Table…
+      </button>
+      <button type="button" className={styles.row} disabled={!canConvert} onClick={onConvert}>
+        <TableProperties size={14} />
+        Convert Text to Table…
       </button>
     </div>
   );

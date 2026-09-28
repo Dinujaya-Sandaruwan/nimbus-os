@@ -21,8 +21,10 @@ import { STYLE_DIALOG } from '../features/styles/define';
 import { DELETE_STYLE_DIALOG, DeleteStyleDialog } from '../features/styles/DeleteStyleDialog';
 import { RENAME_STYLE_DIALOG, RenameStyleDialog } from '../features/styles/RenameStyleDialog';
 import { StyleDialog } from '../features/styles/StyleDialog';
+import { ConvertTextDialog } from '../features/tables/ConvertTextDialog';
 import { INSERT_TABLE_DIALOG } from '../features/tables/insertTable';
 import { InsertTableDialog } from '../features/tables/InsertTableDialog';
+import { TEXT_TO_TABLE_DIALOG } from '../features/tables/textToTable';
 import { useWriter, useWriterStore } from '../shared/editor/store';
 
 /** Every dialog a feature can open, by the name it opens it with. */
@@ -38,6 +40,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [SET_VALUE_DIALOG]: SetValueDialog,
   [RENAME_STYLE_DIALOG]: RenameStyleDialog,
   [SORT_DIALOG]: SortDialog,
+  [TEXT_TO_TABLE_DIALOG]: ConvertTextDialog,
   [STYLE_DIALOG]: StyleDialog,
   [TABS_DIALOG]: TabsDialog,
 };

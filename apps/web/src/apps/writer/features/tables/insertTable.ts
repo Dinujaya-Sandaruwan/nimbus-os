@@ -34,7 +34,7 @@ function roomAt(state: EditorState): number | null {
 }
 
 /** The column width a table's fit gives, in the pixels prosemirror-tables keeps, or null to fit the contents. */
-function columnWidth(state: EditorState, columns: number, fit: TableFit): number | null {
+export function columnWidth(state: EditorState, columns: number, fit: TableFit): number | null {
   if (fit.kind === 'contents') return null;
   if (fit.kind === 'fixed' && fit.width) return Math.round(fit.width * PX_PER_PT);
   const room = roomAt(state);

@@ -6,8 +6,9 @@ import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { INSERT_TABLE_DIALOG, insertTable } from './insertTable';
 import { TablePicker } from './TablePicker';
+import { selectedParagraphs, TEXT_TO_TABLE_DIALOG } from './textToTable';
 
-/** Insert ▸ Tables: a table swept out on the grid, or sized in Insert Table…. */
+/** Insert ▸ Tables: a table swept out on the grid, sized in Insert Table…, or made from text. */
 export function TablesGroup() {
   const run = useWriter((state) => state.run);
   const editor = useWriter((state) => state.editor);
@@ -29,6 +30,11 @@ export function TablesGroup() {
             onDialog={() => {
               close();
               run(openDialog(INSERT_TABLE_DIALOG), false);
+            }}
+            canConvert={!!selectedParagraphs(editor)}
+            onConvert={() => {
+              close();
+              run(openDialog(TEXT_TO_TABLE_DIALOG), false);
             }}
           />
         )}

@@ -21,6 +21,7 @@ export function SpinField({
   min,
   max,
   disabled,
+  readOnly,
   onChange,
 }: {
   label: string;
@@ -33,12 +34,15 @@ export function SpinField({
   min: number;
   max: number;
   disabled?: boolean;
+  /** Greyed like a disabled field, but still showing its value. */
+  readOnly?: boolean;
   onChange: (value: number) => void;
 }) {
   const id = useId();
   // What is typed, while it is being typed; null shows the value.
   const [text, setText] = useState<string | null>(null);
   const shown = text ?? (value === undefined || disabled ? '' : format(value));
+  const off = disabled || readOnly;
 
   const spin = (direction: 1 | -1) => {
     setText(null);
@@ -54,12 +58,12 @@ export function SpinField({
 
   return (
     <Field label={label} htmlFor={id}>
-      <div className={styles.spin} data-disabled={disabled || undefined}>
+      <div className={styles.spin} data-disabled={off || undefined}>
         <input
           id={id}
           className={styles.input}
           value={shown}
-          disabled={disabled}
+          disabled={off}
           spellCheck={false}
           onChange={(event) => {
             setText(event.target.value);
@@ -77,7 +81,7 @@ export function SpinField({
               type="button"
               tabIndex={-1}
               aria-label={`${direction > 0 ? 'Increase' : 'Decrease'} ${label.replace(/:$/, '')}`}
-              disabled={disabled}
+              disabled={off}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => spin(direction)}
             >
