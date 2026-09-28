@@ -31,3 +31,10 @@
 .body {
   position: absolute;
 }
+
+/* A page border; Automatic colour is black, as on paper. */
+.border {
+  position: absolute;
+  color: #000;
+  pointer-events: none;
+}

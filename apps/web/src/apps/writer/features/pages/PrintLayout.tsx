@@ -11,6 +11,7 @@ import { wheelZoom } from '../../shared/editor/zoom';
 import '../../shared/editor/document.css';
 import '../../shared/editor/fonts';
 
+import { pageBorderStyle } from './pageBorder';
 import { PAGE_GAP, PX_PER_PT, pagination } from './pagination';
 import styles from './PrintLayout.module.css';
 
@@ -114,6 +115,7 @@ export function PrintLayout() {
   const pageHeight = page.height * PX_PER_PT;
   const pitch = pageHeight + PAGE_GAP;
   const background = colorCss(attrs.background ?? undefined) ?? '#fff';
+  const border = pageBorderStyle(page.borders);
 
   return (
     <div ref={desk} className={styles.desk}>
@@ -130,7 +132,9 @@ export function PrintLayout() {
               key={index}
               className={styles.page}
               style={{ top: index * pitch, height: pageHeight, background }}
-            />
+            >
+              {border && <div className={styles.border} style={border} />}
+            </div>
           ))}
           <div
             className={styles.body}
