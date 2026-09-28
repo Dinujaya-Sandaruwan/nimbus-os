@@ -9,6 +9,7 @@ import { useWindow } from '@/shell/window/WindowContext';
 import { basename } from '@/system/fs/paths';
 
 import { fontKeymap } from '../features/font/keymap';
+import { listMarkersPlugin } from '../features/lists/listMarkers';
 import { borderGroups } from '../features/paragraph/borderGroups';
 import { formattingMarks } from '../features/paragraph/formattingMarks';
 import { paragraphKeymap } from '../features/paragraph/keymap';
@@ -31,6 +32,7 @@ const writerPlugins = () => [
   ...basePlugins(),
   borderGroups(),
   formattingMarks(),
+  listMarkersPlugin(),
 ];
 
 function Editor({ store }: { store: WriterStore }) {

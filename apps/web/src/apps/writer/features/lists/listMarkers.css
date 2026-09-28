@@ -1,0 +1,31 @@
+/*
+ * A list paragraph's bullet or number, at the start of its hanging first
+ * line. Right and centred numbers hang from the number position, as
+ * Word's roman numerals do, in a box of no width they overflow.
+ */
+.w-list-marker {
+  display: inline-flex;
+  text-indent: 0;
+  white-space: pre;
+  text-decoration: none;
+  user-select: none;
+  cursor: default;
+}
+
+.w-list-marker[data-suffix='space'] {
+  padding-right: 0.25em;
+}
+
+.w-list-marker[data-align='right'] > .w-list-number,
+.w-list-marker[data-align='center'] > .w-list-number {
+  display: inline-flex;
+  width: 0;
+}
+
+.w-list-marker[data-align='right'] > .w-list-number {
+  justify-content: flex-end;
+}
+
+.w-list-marker[data-align='center'] > .w-list-number {
+  justify-content: center;
+}
