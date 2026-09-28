@@ -1,0 +1,17 @@
+.numbering {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  margin: 10px 0 0;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+}
+
+.numbering legend {
+  padding: 0 4px;
+  color: var(--text-secondary);
+}
+
+.indent {
+  padding-left: 20px;
+}

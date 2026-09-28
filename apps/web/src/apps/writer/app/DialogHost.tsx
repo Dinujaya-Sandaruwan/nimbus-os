@@ -4,6 +4,7 @@ import { FIND_DIALOG } from '../features/find/findDialog';
 import { FindReplaceDialog } from '../features/find/FindReplaceDialog';
 import { FontDialog } from '../features/font/FontDialog';
 import { FONT_DIALOG } from '../features/font/keymap';
+import { PAGE_NUMBER_DIALOG, PageNumberDialog } from '../features/headers/PageNumberDialog';
 import { BOOKMARK_DIALOG } from '../features/links/bookmark';
 import { BookmarkDialog } from '../features/links/BookmarkDialog';
 import { CROSS_REFERENCE_DIALOG } from '../features/links/crossReference';
@@ -45,6 +46,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [INSERT_TABLE_DIALOG]: InsertTableDialog,
   [LINK_DIALOG]: LinkDialog,
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,
+  [PAGE_NUMBER_DIALOG]: PageNumberDialog,
   [PARAGRAPH_DIALOG]: ParagraphDialog,
   [SET_VALUE_DIALOG]: SetValueDialog,
   [RENAME_STYLE_DIALOG]: RenameStyleDialog,

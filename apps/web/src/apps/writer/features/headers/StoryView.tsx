@@ -95,12 +95,15 @@ export function StoryEditor({ attrs, part, kind, page, count }: StoryProps) {
   const mount = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const plugins = useContext(StoryPlugins);
+  // The story as this editor last wrote it into the body, to tell its own edits from others'.
+  const written = useRef<unknown>(null);
 
   useLayoutEffect(() => {
     const host = mount.current;
     if (!host) return;
     const writer = store.getState();
     const before = docAttrs(writer.editor.doc)[part];
+    written.current = before[kind];
     const escape = keymap({
       Escape: () => {
         store.getState().set({ storyName: null });
@@ -116,7 +119,10 @@ export function StoryEditor({ attrs, part, kind, page, count }: StoryProps) {
       dispatchTransaction: (tr) => {
         const current = store.getState();
         current.applyStory(tr);
-        if (tr.docChanged) current.apply(syncStory(current.editor, part, kind, editor.state.doc));
+        if (!tr.docChanged) return;
+        const sync = syncStory(current.editor, part, kind, editor.state.doc);
+        written.current = docAttrs(sync.doc)[part][kind];
+        current.apply(sync);
       },
     });
     view.current = editor;
@@ -143,6 +149,19 @@ export function StoryEditor({ attrs, part, kind, page, count }: StoryProps) {
     const tr = editor.state.tr.setDocAttribute('styles', styles).setMeta('addToHistory', false);
     store.getState().applyStory(tr);
   }, [store, styles]);
+
+  // A design put in from the ribbon, or page numbers taken out, replace what's shown.
+  const stored = attrs[part][kind];
+  useLayoutEffect(() => {
+    const editor = view.current;
+    if (!editor || stored === written.current) return;
+    written.current = stored;
+    const { content } = storyDoc(attrs, part, kind);
+    const tr = editor.state.tr.replaceWith(0, editor.state.doc.content.size, content);
+    store.getState().applyStory(tr.setMeta('addToHistory', false));
+    // Only the story's content is compared: attrs changing alone mustn't re-run this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store, stored, part, kind]);
 
   useLayoutEffect(() => {
     view.current?.setProps({ nodeViews: fieldViews(page, count) });

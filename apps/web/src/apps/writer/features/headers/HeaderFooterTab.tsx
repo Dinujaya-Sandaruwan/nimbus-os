@@ -16,6 +16,7 @@ import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonCheck, RibbonSpin } from '../../shared/ui/RibbonFields';
 import { RibbonGroup, Rows } from '../../shared/ui/RibbonGroup';
 
+import { HeaderFooterGroup } from './HeaderFooterGroup';
 import { parseStoryName, storyName } from './stories';
 
 const STEP: Record<MeasureUnit, number> = {
@@ -56,6 +57,7 @@ export function HeaderFooterTab() {
 
   return (
     <>
+      <HeaderFooterGroup />
       <RibbonGroup label="Navigation">
         <RibbonButton
           label="Go to Header"

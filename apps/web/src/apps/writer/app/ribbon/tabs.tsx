@@ -5,6 +5,7 @@ import { FormatPainterButton } from '../../features/formatPainter/FormatPainterB
 import { CommentsGroup } from '../../features/comments/CommentsGroup';
 import { LinksGroup } from '../../features/links/LinksGroup';
 import { ListButtons } from '../../features/lists/ListButtons';
+import { HeaderFooterGroup } from '../../features/headers/HeaderFooterGroup';
 import { HeaderFooterTab } from '../../features/headers/HeaderFooterTab';
 import { PagesGroup } from '../../features/pages/PagesGroup';
 import { PicturesGroup } from '../../features/pictures/PicturesGroup';
@@ -45,6 +46,7 @@ export function ribbonTabs(storyOpen: boolean): TabDef[] {
           <PicturesGroup />
           <LinksGroup />
           <CommentsGroup />
+          <HeaderFooterGroup />
         </>
       ),
     },
