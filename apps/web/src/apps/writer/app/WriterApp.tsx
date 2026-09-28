@@ -8,6 +8,7 @@ import type { AppProps } from '@/apps/types';
 import { useWindow } from '@/shell/window/WindowContext';
 import { basename } from '@/system/fs/paths';
 
+import { pastePlugin } from '../features/clipboard/paste';
 import { fontKeymap } from '../features/font/keymap';
 import { listAutoFormat } from '../features/lists/autoFormat';
 import { listKeymap } from '../features/lists/keymap';
@@ -36,6 +37,7 @@ const writerPlugins = () => [
   ...listAutoFormat(),
   listKeymap(),
   ...basePlugins(),
+  pastePlugin(),
   borderGroups(),
   tabLayout(),
   formattingMarks(),
