@@ -94,6 +94,19 @@ All notable changes to this project are documented here. The format follows
   - **Opening things:** Open in Code on folders and files in Files and on
     the desktop, or drop them on Code in the dock or on a Code window.
   - Code follows the desktop's light or dark appearance.
+- Podcasts, a podcast player in the spirit of Google Podcasts:
+  - **Finding shows:** Apple's top charts by genre, search, or any RSS
+    feed address (Anchor, Spotify for Podcasters and the rest) pasted in.
+  - **Following:** followed shows are checked for new episodes while
+    Podcasts is open, with a notification and, if chosen, a download.
+    Subscriptions can be imported from and exported to OPML.
+  - **Listening:** episodes pick up where they left off and carry on
+    through Up Next, with chapters, transcripts, speeds from 0.5× to 3×,
+    skip back and forward, and a sleep timer.
+  - **Downloads:** episodes download to `~/Podcasts/<Show>/` to play
+    without a connection, and can be removed once played.
+  - Saved episodes and listening history, with keyboard shortcuts and the
+    menu bar for playback.
 
 ### Changed
 
