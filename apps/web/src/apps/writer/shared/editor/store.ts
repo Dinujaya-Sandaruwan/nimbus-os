@@ -20,7 +20,8 @@ export type RibbonTab =
   | 'view'
   | 'help'
   | 'header-footer'
-  | 'shape-format';
+  | 'shape-format'
+  | 'equation';
 
 export type ViewMode = 'print' | 'read' | 'web' | 'outline' | 'draft';
 

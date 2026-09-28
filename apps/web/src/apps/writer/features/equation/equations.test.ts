@@ -47,8 +47,11 @@ describe('equations', () => {
     expect(empty && equationAt(empty)?.pos).toBe(1);
   });
 
-  it('doesn’t go inside an equation', () => {
-    const state = apply(withText('Text'), insertEquation());
-    expect(state && insertEquation()(state)).toBe(false);
+  it('goes after the equation selected, not inside it', () => {
+    const first = apply(withText('Text', 5), insertEquation('x'));
+    const second = first && apply(first, insertEquation());
+    expect(second?.doc.firstChild?.childCount).toBe(3);
+    expect(second?.doc.firstChild?.child(1).attrs.latex).toBe('x');
+    expect(second && equationAt(second)).toMatchObject({ pos: 6, node: { attrs: { latex: '' } } });
   });
 });

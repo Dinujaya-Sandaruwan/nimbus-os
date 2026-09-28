@@ -77,11 +77,18 @@ function selectedText(state: EditorState): string {
 export function insertEquation(latex?: string): Command {
   return (state, dispatch) => {
     const { $from } = state.selection;
-    if (!$from.parent.inlineContent || state.selection instanceof NodeSelection) return false;
+    // With an equation selected, as on the Equation tab, the new one goes after it.
+    const after = equationAt(state);
+    if (!$from.parent.inlineContent) return false;
+    if (state.selection instanceof NodeSelection && !after) return false;
     if (dispatch) {
-      const node = schema.nodes.equation.create({ latex: latex ?? selectedText(state) });
-      const tr = state.tr.replaceSelectionWith(node, false);
-      const pos = tr.mapping.map(state.selection.from, -1);
+      const node = schema.nodes.equation.create({
+        latex: latex ?? (after ? '' : selectedText(state)),
+      });
+      const tr = after
+        ? state.tr.insert(state.selection.to, node)
+        : state.tr.replaceSelectionWith(node, false);
+      const pos = after ? state.selection.to : tr.mapping.map(state.selection.from, -1);
       dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)).scrollIntoView());
     }
     return true;

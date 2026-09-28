@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { useEquationTab } from '../features/equation/useEquationTab';
 import { PageStories } from '../features/headers/PageStories';
 import { PrintLayout } from '../features/pages/PrintLayout';
 import { StatusBar } from '../features/status/StatusBar';
@@ -16,7 +17,11 @@ import styles from './Workspace.module.css';
 export function Workspace() {
   const storyOpen = useWriter((state) => state.storyName !== null);
   const boxOpen = useShapeFormat();
-  const tabs = useMemo(() => ribbonTabs(storyOpen, boxOpen), [storyOpen, boxOpen]);
+  const equationOpen = useEquationTab();
+  const tabs = useMemo(
+    () => ribbonTabs(storyOpen, boxOpen, equationOpen),
+    [storyOpen, boxOpen, equationOpen],
+  );
   return (
     <div className={styles.workspace}>
       <TitleBar />

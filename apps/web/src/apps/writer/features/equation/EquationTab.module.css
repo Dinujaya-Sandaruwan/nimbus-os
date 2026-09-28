@@ -1,0 +1,164 @@
+/*
+ * The Equation tab: symbols and structures drawn black on white, as Word
+ * draws math in its galleries, whatever the ribbon's own light or dark.
+ */
+
+.gallery {
+  display: flex;
+  height: 66px;
+  align-self: center;
+  border: 1px solid var(--wr-field-border, rgb(0 0 0 / 0.22));
+  border-radius: 3px;
+  background: #fff;
+  color: #000;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(9, 22px);
+  grid-auto-rows: 21px;
+  align-content: start;
+  padding: 1px;
+}
+
+.symbol {
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: #000;
+  font-family: 'Cambria Math', 'Writer Math', math;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.symbol:hover,
+.symbol:focus-visible {
+  outline: none;
+  border-color: #c55a11;
+  background: #fbe5d6;
+}
+
+.scroll {
+  display: flex;
+  width: 16px;
+  flex-direction: column;
+  border-left: 1px solid rgb(0 0 0 / 0.12);
+}
+
+.scroll button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #333;
+}
+
+.scroll button:hover:not(:disabled) {
+  background: rgb(43 87 154 / 0.12);
+}
+
+.scroll button:disabled {
+  opacity: 0.35;
+}
+
+.scroll button + button {
+  border-top: 1px solid rgb(0 0 0 / 0.08);
+}
+
+/* More: a chevron under a bar, as Word draws it. */
+.more svg {
+  border-top: 1.5px solid currentColor;
+}
+
+.symbolPanel {
+  width: calc(12 * 26px + 10px);
+  padding: 4px;
+}
+
+.setPicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 6px;
+}
+
+.setPicker select {
+  flex: 1;
+  font: inherit;
+}
+
+.symbolGrid {
+  display: grid;
+  grid-template-columns: repeat(12, 26px);
+  grid-auto-rows: 26px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 1px;
+  background: #fff;
+}
+
+.symbolGrid .symbol {
+  font-size: 16px;
+}
+
+/* A structure's button: its sample drawn as math above the name. */
+.icon {
+  display: grid;
+  height: 30px;
+  place-items: center;
+  color: inherit;
+  font-size: 13px;
+}
+
+.icon math,
+.tile math {
+  font-family: 'Cambria Math', 'Writer Math', math;
+}
+
+.structures {
+  width: 360px;
+  max-height: 480px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.heading {
+  padding: 4px 6px;
+  background: var(--hover);
+  font-weight: 600;
+}
+
+.templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px 0;
+  background: #fff;
+  color: #000;
+}
+
+.template {
+  display: grid;
+  min-width: 56px;
+  height: 56px;
+  place-items: center;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+
+.template:hover,
+.template:focus-visible {
+  outline: none;
+  border-color: #c55a11;
+  background: #fbe5d6;
+}
+
+.tile {
+  font-size: 15px;
+}

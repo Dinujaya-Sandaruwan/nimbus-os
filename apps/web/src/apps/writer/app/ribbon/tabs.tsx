@@ -2,6 +2,7 @@ import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
 import { EditingGroup } from '../../features/find/EditingGroup';
 import { DropCapButton } from '../../features/dropcap/DropCapButton';
 import { EquationButton } from '../../features/equation/EquationButton';
+import { EquationTab } from '../../features/equation/EquationTab';
 import { FontGroup } from '../../features/font/FontGroup';
 import { WordArtStylesGroup } from '../../features/font/WordArtStylesGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
@@ -31,7 +32,7 @@ import type { TabDef } from './Ribbon';
  * The ribbon's tabs in Word's order; each composes its features' groups.
  * Contextual tabs come last, while what they're for is open.
  */
-export function ribbonTabs(storyOpen: boolean, boxOpen: boolean): TabDef[] {
+export function ribbonTabs(storyOpen: boolean, boxOpen: boolean, equationOpen: boolean): TabDef[] {
   return [
     {
       id: 'home',
@@ -105,6 +106,9 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean): TabDef[] {
             contextual: true,
           },
         ]
+      : []),
+    ...(equationOpen
+      ? [{ id: 'equation', label: 'Equation', content: <EquationTab />, contextual: true }]
       : []),
   ];
 }
