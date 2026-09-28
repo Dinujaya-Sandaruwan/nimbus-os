@@ -16,7 +16,8 @@ import { isImportable, probeMedia } from '../../shared/media/probe';
 import { addItems } from '../../shared/model/items';
 import type { Id, MediaInfo } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
-import { canSubclip, makeSubclip, sequenceFromClip, sequenceSources } from './derive';
+import { sequenceFromClip } from '../../shared/edit/new-sequence';
+import { canSubclip, makeSubclip, sequenceSources } from './derive';
 import { importPaths, type ImportFailure } from './import';
 import { countUses, deleteItems, moveItems, newBin, withContents } from './items';
 import { relinkPath, siblingGuesses } from './relink';
@@ -205,7 +206,9 @@ export async function linkMedia(
 /** The selected item, if exactly one is selected. */
 function selectedOne(store: MontageStore) {
   const { project, selectedItems } = store.getState();
-  return selectedItems.length === 1 && selectedItems[0] ? project.items[selectedItems[0]] : undefined;
+  return selectedItems.length === 1 && selectedItems[0]
+    ? project.items[selectedItems[0]]
+    : undefined;
 }
 
 export function canMakeSubclip(store: MontageStore): boolean {
