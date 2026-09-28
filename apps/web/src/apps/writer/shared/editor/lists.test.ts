@@ -79,6 +79,11 @@ describe('lists', () => {
     expect(levels[0]?.format).toBe('decimal');
     expect(levels[1]?.format).toBe('bullet');
     expect(Object.keys(docAttrs(numbered.doc).numbering.abstracts)).toEqual(['1']);
+    const every = run(
+      deeper.apply(deeper.tr.setSelection(TextSelection.create(deeper.doc, 2))),
+      applyList(numberLevels(), true),
+    );
+    expect(selectionList(every)?.levels[1]?.format).toBe('lowerLetter');
   });
 
   it('toggles a list of the same kind off and switches the other kind', () => {

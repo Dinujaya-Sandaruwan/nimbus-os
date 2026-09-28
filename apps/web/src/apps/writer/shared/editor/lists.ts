@@ -76,8 +76,10 @@ function withoutIndents(props: ParaProps): ParaProps {
  * are all in one list already, that list takes the new look at their
  * levels; otherwise they carry on the list just before them if it looks
  * the same, or start a new one. Paragraphs keep the level they had.
+ * With `every`, a list the selection is in takes the new look at all its
+ * levels, as it does when switching between bullets and numbers.
  */
-export function applyList(levels: NumLevel[]): Command {
+export function applyList(levels: NumLevel[], every = false): Command {
   return (state, dispatch) => {
     const paragraphs = selectedParagraphs(state);
     if (!paragraphs.length) return false;
@@ -96,7 +98,9 @@ export function applyList(levels: NumLevel[]): Command {
           ...numbering.abstracts,
           [abstract.id]: {
             ...abstract,
-            levels: abstract.levels.map((lvl, i) => (used.has(i) ? (levels[i] ?? lvl) : lvl)),
+            levels: abstract.levels.map((lvl, i) =>
+              every || used.has(i) ? (levels[i] ?? lvl) : lvl,
+            ),
           },
         },
       };
