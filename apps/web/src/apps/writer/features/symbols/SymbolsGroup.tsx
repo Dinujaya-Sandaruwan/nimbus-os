@@ -1,0 +1,64 @@
+import { Omega } from 'lucide-react';
+
+import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
+import { RibbonButton } from '../../shared/ui/RibbonButton';
+import { RibbonGroup } from '../../shared/ui/RibbonGroup';
+
+import { useRecentSymbols } from './recent';
+import { SYMBOL_DIALOG } from './SymbolDialog';
+import styles from './SymbolsGroup.module.css';
+import { hexCode, insertSymbol } from './symbols';
+
+/** Insert ▸ Symbols: the symbols used most recently, or any in More Symbols. */
+export function SymbolsGroup() {
+  const run = useWriter((state) => state.run);
+  const editor = useWriter(activeEditor);
+  const recent = useRecentSymbols((state) => state.symbols);
+  const used = useRecentSymbols((state) => state.used);
+  return (
+    <RibbonGroup label="Symbols">
+      <RibbonButton
+        label="Symbol"
+        icon={<Omega size={26} />}
+        size="large"
+        tip="Add symbols that aren't on your keyboard, such as copyright, trademark and currency signs."
+        disabled={!insertSymbol('Ω')(editor)}
+        panel={(close) => (
+          <div className={styles.panel}>
+            <div className={styles.grid}>
+              {recent.map((symbol) => (
+                <button
+                  key={symbol}
+                  type="button"
+                  className={styles.symbol}
+                  title={`U+${hexCode(symbol.codePointAt(0) ?? 0)}`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    close();
+                    run(insertSymbol(symbol));
+                    used(symbol);
+                  }}
+                >
+                  {symbol}
+                </button>
+              ))}
+            </div>
+            <div className={styles.separator} />
+            <button
+              type="button"
+              className={styles.more}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                close();
+                run(openDialog(SYMBOL_DIALOG), false);
+              }}
+            >
+              <Omega size={14} />
+              More Symbols…
+            </button>
+          </div>
+        )}
+      />
+    </RibbonGroup>
+  );
+}

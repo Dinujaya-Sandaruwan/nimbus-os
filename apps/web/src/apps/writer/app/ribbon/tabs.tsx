@@ -12,6 +12,7 @@ import { PicturesGroup } from '../../features/pictures/PicturesGroup';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
 import { SelectMenu } from '../../features/select/SelectMenu';
 import { SortButton } from '../../features/sort/SortButton';
+import { SymbolsGroup } from '../../features/symbols/SymbolsGroup';
 import { StylesGroup } from '../../features/styles/StylesGroup';
 import { TablesGroup } from '../../features/tables/TablesGroup';
 
@@ -47,6 +48,7 @@ export function ribbonTabs(storyOpen: boolean): TabDef[] {
           <LinksGroup />
           <CommentsGroup />
           <HeaderFooterGroup />
+          <SymbolsGroup />
         </>
       ),
     },

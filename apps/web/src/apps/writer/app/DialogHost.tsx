@@ -28,6 +28,7 @@ import { STYLE_DIALOG } from '../features/styles/define';
 import { DELETE_STYLE_DIALOG, DeleteStyleDialog } from '../features/styles/DeleteStyleDialog';
 import { RENAME_STYLE_DIALOG, RenameStyleDialog } from '../features/styles/RenameStyleDialog';
 import { StyleDialog } from '../features/styles/StyleDialog';
+import { SYMBOL_DIALOG, SymbolDialog } from '../features/symbols/SymbolDialog';
 import { ConvertTextDialog } from '../features/tables/ConvertTextDialog';
 import { INSERT_TABLE_DIALOG } from '../features/tables/insertTable';
 import { InsertTableDialog } from '../features/tables/InsertTableDialog';
@@ -47,6 +48,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [LINK_DIALOG]: LinkDialog,
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,
   [PAGE_NUMBER_DIALOG]: PageNumberDialog,
+  [SYMBOL_DIALOG]: SymbolDialog,
   [PARAGRAPH_DIALOG]: ParagraphDialog,
   [SET_VALUE_DIALOG]: SetValueDialog,
   [RENAME_STYLE_DIALOG]: RenameStyleDialog,

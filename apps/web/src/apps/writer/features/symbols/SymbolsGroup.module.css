@@ -1,0 +1,58 @@
+.panel {
+  width: 214px;
+  padding: 4px;
+}
+
+/* Word draws the symbols black on white, whatever the theme. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 2px;
+  border: 0.5px solid var(--separator);
+  background: #fff;
+}
+
+.symbol {
+  height: 36px;
+  padding: 0;
+  border: 0.5px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: #000;
+  font-size: 18px;
+}
+
+.symbol:hover,
+.symbol:focus-visible {
+  outline: none;
+  border-color: #c55a11;
+  background: #fbe5d6;
+}
+
+.separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--separator);
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.more:hover,
+.more:focus-visible {
+  outline: none;
+  background: var(--hover);
+}
