@@ -36,6 +36,17 @@
   white-space: pre;
 }
 
+/* Pushes the lines after a page break inside a paragraph onto the next page. */
+.w-page-gap {
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.w-measuring .w-page-gap {
+  display: none;
+}
+
 .w-page-break {
   position: relative;
   height: 1lh;

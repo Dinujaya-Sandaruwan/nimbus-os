@@ -1,0 +1,138 @@
+/**
+ * Word's page flow, free of the DOM. The document is laid out once as one
+ * endless column (its "natural" layout); this decides where that column is
+ * cut into pages, honouring keep-with-next, keep-lines-together, page break
+ * before, manual page breaks and widow and orphan control. Lengths are CSS
+ * pixels at 100% zoom, measured down from the top of the first page's text.
+ */
+
+export interface FlowLine {
+  top: number;
+  bottom: number;
+}
+
+export interface FlowBlock {
+  top: number;
+  bottom: number;
+  /**
+   * The block's line boxes, asked for only when it crosses the foot of a
+   * page. Absent for blocks that never split (tables, for now).
+   */
+  lines?: () => FlowLine[];
+  keepNext?: boolean;
+  keepLines?: boolean;
+  pageBreakBefore?: boolean;
+  widowControl?: boolean;
+  /** A manual page break: what follows starts a page. */
+  breakAfter?: boolean;
+}
+
+export interface PageGeometry {
+  /** Height of the text area between the top and bottom margins. */
+  contentHeight: number;
+  /** From the top of one page to the top of the next, gap included. */
+  pitch: number;
+}
+
+export interface PageBreak {
+  block: number;
+  /** The line that starts the new page, or 0 for the whole block. */
+  line: number;
+  /** Natural y where the new page's text begins. */
+  top: number;
+  /** The index of the page this break starts. */
+  page: number;
+  /** How far this break pushes what follows it down, past earlier breaks. */
+  shift: number;
+}
+
+const EPSILON = 0.5;
+
+export function paginate(blocks: FlowBlock[], { contentHeight, pitch }: PageGeometry): PageBreak[] {
+  const breaks: PageBreak[] = [];
+  let page = 0;
+  let pageTop = 0;
+  let offset = 0;
+
+  const atPageTop = (top: number) => top <= pageTop + EPSILON;
+  const topOf = (i: number) => blocks[i]?.top ?? 0;
+  const keepsNext = (i: number) => blocks[i]?.keepNext === true;
+  const breakAt = (block: number, line: number, top: number) => {
+    page += 1;
+    pageTop = top;
+    const next = page * pitch - top;
+    breaks.push({ block, line, top, page, shift: next - offset });
+    offset = next;
+  };
+
+  /**
+   * Starts a page before block `i`, or before the paragraphs kept with it.
+   * Returns the block to carry on from, or -1 when the block already opens
+   * the page and cannot move.
+   */
+  const breakBefore = (i: number): number => {
+    let start = i;
+    while (start > 0 && keepsNext(start - 1) && !atPageTop(topOf(start - 1))) start -= 1;
+    // A chain running back to the top of the page cannot be kept together.
+    if (start < i && start > 0 && keepsNext(start - 1)) start = i;
+    if (start < i && atPageTop(topOf(start))) start = i;
+    if (atPageTop(topOf(start))) return -1;
+    breakAt(start, 0, topOf(start));
+    return start;
+  };
+
+  /** Cuts a block that runs past the foot between lines. */
+  const split = (i: number, lines: FlowLine[], widowControl: boolean): number => {
+    let first = 0;
+    for (;;) {
+      const foot = pageTop + contentHeight + EPSILON;
+      let k = lines.findIndex((line, index) => index >= first && line.bottom > foot);
+      if (k === -1) return i + 1;
+      if (k === first) {
+        if (first === 0) {
+          const resume = breakBefore(i);
+          if (resume !== -1) return resume;
+        }
+        // A line taller than the page: it stays and overflows.
+        k = first + 1;
+        if (k >= lines.length) return i + 1;
+      }
+      if (widowControl) {
+        // Never leave the last line alone at the top of a page...
+        if (lines.length - k === 1 && k - first > 1) k -= 1;
+        // ...nor the first line alone at the foot of one.
+        if (first === 0 && k === 1 && lines.length > 1) {
+          const resume = breakBefore(i);
+          if (resume !== -1) return resume;
+        }
+      }
+      const line = lines[k];
+      if (!line) return i + 1;
+      breakAt(i, k, line.top);
+      first = k;
+    }
+  };
+
+  let i = 0;
+  for (let block = blocks[0]; block; block = blocks[i]) {
+    const forced = block.pageBreakBefore === true || blocks[i - 1]?.breakAfter === true;
+    if (forced && !atPageTop(block.top)) breakAt(i, 0, block.top);
+
+    if (block.bottom <= pageTop + contentHeight + EPSILON) {
+      i += 1;
+      continue;
+    }
+
+    const lines = block.lines?.() ?? [];
+    const whole =
+      lines.length < 2 || (block.keepLines === true && block.bottom - block.top <= contentHeight);
+    if (whole) {
+      // Lay out again from the block that now opens a page.
+      const resume = breakBefore(i);
+      i = resume === -1 ? i + 1 : resume;
+      continue;
+    }
+    i = split(i, lines, block.widowControl === true);
+  }
+  return breaks;
+}

@@ -1,0 +1,159 @@
+import type { Node as PMNode } from 'prosemirror-model';
+import type { EditorView } from 'prosemirror-view';
+
+import { docAttrs } from '../../shared/model/document';
+import { mergePara, resolveParagraphStyle } from '../../shared/model/resolve';
+import type { ParaProps } from '../../shared/model/types';
+
+import type { FlowBlock, FlowLine } from './paginate';
+
+/**
+ * Reads the natural layout of a Print Layout view: where each top-level
+ * block and, on demand, each of its lines would sit if the document were
+ * one endless page. Page breaks already in the DOM are taken back out: gaps
+ * inside paragraphs are hidden while measuring, and blocks pushed down by a
+ * margin say by how much in `data-page-shift`.
+ */
+
+/** Hides the gaps inside paragraphs while the view is measured. */
+export const MEASURING_CLASS = 'w-measuring';
+export const GAP_CLASS = 'w-page-gap';
+
+export interface MeasuredBlock extends FlowBlock {
+  /** Document position before the block. */
+  pos: number;
+  node: PMNode;
+  /** The document position where line `index` begins. */
+  lineStart: (index: number) => number;
+}
+
+interface Line extends FlowLine {
+  /** Client y of the line's text, to find its first position. */
+  clientTop: number;
+}
+
+function paraProps(doc: PMNode, node: PMNode): ParaProps {
+  const { styles } = docAttrs(doc);
+  const attrs = node.attrs as { style: string; props: ParaProps };
+  return mergePara(resolveParagraphStyle(styles, attrs.style).para, attrs.props);
+}
+
+/** Line boxes from the client rects of a paragraph's content. */
+function lineBoxes(
+  el: HTMLElement,
+  toLocal: (clientY: number) => number,
+  contentTop: number,
+  contentBottom: number,
+): Line[] {
+  const rects: DOMRect[] = [];
+  const range = document.createRange();
+  const walk = (parent: Node) => {
+    for (const child of parent.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        range.selectNodeContents(child);
+        for (const rect of range.getClientRects()) if (rect.height > 0) rects.push(rect);
+      } else if (child instanceof HTMLElement) {
+        if (child.classList.contains(GAP_CLASS)) continue;
+        if (child.tagName === 'BR' || child.tagName === 'IMG' || !child.isContentEditable) {
+          const rect = child.getBoundingClientRect();
+          if (rect.height > 0) rects.push(rect);
+        } else walk(child);
+      }
+    }
+  };
+  walk(el);
+  rects.sort((a, b) => a.top - b.top);
+
+  const lines: Line[] = [];
+  for (const rect of rects) {
+    const last = lines.at(-1);
+    const top = toLocal(rect.top);
+    const bottom = toLocal(rect.bottom);
+    // A rect overlapping the line so far belongs to it.
+    if (last && top < last.bottom - 1) {
+      last.top = Math.min(last.top, top);
+      last.bottom = Math.max(last.bottom, bottom);
+      last.clientTop = Math.min(last.clientTop, rect.top);
+    } else lines.push({ top, bottom, clientTop: rect.top });
+  }
+  // Line boxes meet halfway between one line's text and the next.
+  return lines.map((line, k) => ({
+    clientTop: line.clientTop,
+    top: k === 0 ? contentTop : ((lines[k - 1]?.bottom ?? line.top) + line.top) / 2,
+    bottom:
+      k === lines.length - 1
+        ? contentBottom
+        : (line.bottom + (lines[k + 1]?.top ?? line.bottom)) / 2,
+  }));
+}
+
+/** The smallest position in the paragraph whose caret sits on or below `clientTop`. */
+function firstPosAtOrBelow(view: EditorView, from: number, to: number, clientTop: number): number {
+  let low = from;
+  let high = to;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (view.coordsAtPos(mid, 1).top >= clientTop - 1) high = mid;
+    else low = mid + 1;
+  }
+  return low;
+}
+
+/** Runs `measure` with the gaps inside paragraphs taken out of the layout. */
+export function whileMeasuring<T>(view: EditorView, measure: () => T): T {
+  view.dom.classList.add(MEASURING_CLASS);
+  try {
+    return measure();
+  } finally {
+    view.dom.classList.remove(MEASURING_CLASS);
+  }
+}
+
+/**
+ * Measures the document's top-level blocks, inside `whileMeasuring`; their
+ * lines are measured when first asked for. `scale` is the zoom the view is
+ * drawn at, to turn client pixels back into CSS pixels.
+ */
+export function measureBlocks(view: EditorView, scale: number): MeasuredBlock[] {
+  const { doc } = view.state;
+  const origin = view.dom.getBoundingClientRect().top;
+  let shifted = 0;
+  const blocks: MeasuredBlock[] = [];
+  doc.forEach((node, pos) => {
+    const el = view.nodeDOM(pos);
+    if (!(el instanceof HTMLElement)) return;
+    shifted += Number(el.dataset.pageShift ?? 0);
+    const base = shifted;
+    const toLocal = (clientY: number) => (clientY - origin) / scale - base;
+    const rect = el.getBoundingClientRect();
+    const top = toLocal(rect.top);
+    const bottom = toLocal(rect.bottom);
+    const block: MeasuredBlock = { pos, node, top, bottom, lineStart: () => pos + 1 };
+
+    if (node.type.name === 'page_break') block.breakAfter = true;
+    if (node.type.name === 'paragraph') {
+      const props = paraProps(doc, node);
+      block.keepNext = props.keepNext;
+      block.keepLines = props.keepLines;
+      block.pageBreakBefore = props.pageBreakBefore;
+      block.widowControl = props.widowControl;
+      let lines: Line[] | undefined;
+      const measureLines = () => {
+        if (lines) return lines;
+        const style = getComputedStyle(el);
+        const inset = (side: 'Top' | 'Bottom') =>
+          parseFloat(style[`border${side}Width`]) + parseFloat(style[`padding${side}`]);
+        lines = lineBoxes(el, toLocal, top + inset('Top'), bottom - inset('Bottom'));
+        return lines;
+      };
+      block.lines = measureLines;
+      block.lineStart = (index) => {
+        const line = measureLines()[index];
+        if (index === 0 || !line) return pos + 1;
+        return firstPosAtOrBelow(view, pos + 1, pos + 1 + node.content.size, line.clientTop);
+      };
+    }
+    blocks.push(block);
+  });
+  return blocks;
+}

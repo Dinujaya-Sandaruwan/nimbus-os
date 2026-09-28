@@ -7,21 +7,27 @@
 }
 
 .pages {
-  display: flex;
   width: max-content;
   min-width: 100%;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
   padding: 24px 32px 48px;
   box-sizing: border-box;
 }
 
-.page {
+/* The stack of sheets, with the body of text laid over them. */
+.sheets {
   position: relative;
-  box-sizing: border-box;
-  flex: none;
+  margin: 0 auto;
+}
+
+.page {
+  position: absolute;
+  right: 0;
+  left: 0;
   box-shadow:
     0 0 0 0.5px rgb(0 0 0 / 0.12),
     0 1px 4px rgb(0 0 0 / 0.16);
+}
+
+.body {
+  position: absolute;
 }
