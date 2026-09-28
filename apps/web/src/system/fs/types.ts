@@ -16,6 +16,8 @@ export type FileCategory =
   | 'pdf'
   | 'audio'
   | 'video'
+  /** Video editing projects (Montage). */
+  | 'video-project'
   | 'archive'
   | 'executable'
   | 'web'
@@ -82,6 +84,13 @@ const TYPES: Record<string, TypeInfo> = {
   webm: { category: 'video', kind: 'WebM Video', mime: 'video/webm' },
   mov: { category: 'video', kind: 'QuickTime Video', mime: 'video/quicktime' },
   mkv: { category: 'video', kind: 'Matroska Video', mime: 'video/x-matroska' },
+  m4v: { category: 'video', kind: 'MPEG-4 Video', mime: 'video/mp4' },
+  ogv: { category: 'video', kind: 'Ogg Video', mime: 'video/ogg' },
+  montage: {
+    category: 'video-project',
+    kind: 'Montage Project',
+    mime: 'application/x-montage+json',
+  },
   zip: { category: 'archive', kind: 'ZIP Archive', mime: 'application/zip' },
   tar: { category: 'archive', kind: 'Tar Archive', mime: 'application/x-tar' },
   gz: { category: 'archive', kind: 'Gzip Archive', mime: 'application/gzip' },

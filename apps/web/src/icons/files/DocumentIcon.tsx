@@ -12,6 +12,7 @@ const BAND: Partial<Record<FileCategory, string>> = {
   pdf: '#ef4444',
   audio: '#ec4899',
   video: '#f97316',
+  'video-project': '#7c3aed',
   archive: '#a16207',
   web: '#0ea5e9',
   image: '#10b981',
@@ -95,6 +96,26 @@ function Glyph({ category }: { category: FileCategory }) {
       );
     case 'video':
       return <path d="M21 22h14v14H21zm14 5 7-4v12l-7-4" stroke={BAND.video} {...stroke} />;
+    case 'video-project':
+      return (
+        <>
+          <rect
+            x="19"
+            y="20"
+            width="26"
+            height="12"
+            rx="1.5"
+            stroke={BAND['video-project']}
+            {...stroke}
+          />
+          <path
+            d="M24 32l-2 4m8-4-2 4m8-4-2 4m8-4-2 4"
+            stroke={BAND['video-project']}
+            {...stroke}
+          />
+          <path d="M20 40h10m3 0h11" stroke={BAND['video-project']} {...stroke} />
+        </>
+      );
     case 'archive':
       return <path d="M32 12v4m0 3v4m0 3v4m-3 2h6v5h-6z" stroke={BAND.archive} {...stroke} />;
     case 'executable':
