@@ -17,7 +17,7 @@ import { chooseImport, deleteSelected, dropOnBin, makeBin } from './actions';
 import { IconView } from './IconView';
 import { ListView } from './ListView';
 import { backgroundMenu, itemMenu } from './menu';
-import { useOfflineItems } from './offline';
+import { useOfflineItems } from '../../shared/media/offline';
 import { ICON_SIZES, useProjectPrefs } from './prefs';
 import styles from './Project.module.css';
 import { clickSelect, listRows, stepSelect, type Selection } from './rows';
