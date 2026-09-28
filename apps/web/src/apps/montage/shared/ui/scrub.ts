@@ -1,5 +1,5 @@
-/** How Effect Controls' number fields show, scrub and clamp their values. */
-import type { ParamDef } from '../../shared/effects/types';
+/** How the number fields of Effect Controls and Essential Graphics show, scrub and clamp values. */
+import type { ParamDef } from '../effects/types';
 
 /** Decimal places a value shows, from its step (one place without a step). */
 export function decimals(step: number | undefined): number {

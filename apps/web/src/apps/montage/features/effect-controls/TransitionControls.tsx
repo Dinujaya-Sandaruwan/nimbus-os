@@ -20,7 +20,7 @@ import { useMontage, useMontageStore } from '../../shared/store/store';
 import { formatTimecode, parseTimecode } from '../../shared/time';
 import { transitionDef, transitionValues } from '../../shared/transitions/registry';
 import { dragEdit } from '../../shared/commands/sequence';
-import { ValueControl } from './controls';
+import { ValueControl } from '../../shared/ui/ValueControl';
 import styles from './EffectControls.module.css';
 
 const ALIGNMENTS: { value: Exclude<Alignment, 'custom'>; label: string }[] = [

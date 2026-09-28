@@ -15,7 +15,7 @@ import { isAnimatable, type ParamDef } from '../../shared/effects/types';
 import type { Clip, Keyframe, Param, ParamValue, Sequence } from '../../shared/model/types';
 import { useMontageStore } from '../../shared/store/store';
 import * as act from './actions';
-import { ValueControl } from './controls';
+import { ValueControl } from '../../shared/ui/ValueControl';
 import styles from './EffectControls.module.css';
 import { frameOfTime, laneFraction, secondsPerFrame } from './lane';
 

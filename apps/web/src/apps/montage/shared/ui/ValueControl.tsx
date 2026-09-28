@@ -1,13 +1,13 @@
 /**
- * Effect Controls' value fields, one per kind of setting. Numbers scrub:
- * drag left or right to change them (Shift for bigger steps, Ctrl for
- * finer ones), or click to type one.
+ * The value fields of Effect Controls and Essential Graphics, one per kind
+ * of setting. Numbers scrub: drag left or right to change them (Shift for
+ * bigger steps, Ctrl for finer ones), or click to type one.
  */
 import { useRef, useState } from 'react';
 
-import type { ParamDef } from '../../shared/effects/types';
-import type { ParamValue } from '../../shared/model/types';
-import styles from './EffectControls.module.css';
+import type { ParamDef } from '../effects/types';
+import type { ParamValue } from '../model/types';
+import styles from './ValueControl.module.css';
 import { clampValue, decimals, scrubStep } from './scrub';
 
 interface NumberProps {
