@@ -24,6 +24,8 @@ export interface RibbonButtonProps {
   /** A sentence for the ScreenTip under the name. */
   tip?: string;
   onClick?: () => void;
+  /** For buttons a double-click does more on, as the Format Painter. */
+  onDoubleClick?: () => void;
   /** A dropdown: a menu, or a panel given a function that closes it. */
   menu?: () => MenuEntry[];
   panel?: (close: () => void) => ReactNode;
@@ -45,6 +47,7 @@ export function RibbonButton({
   keys,
   tip,
   onClick,
+  onDoubleClick,
   menu,
   panel,
   split = false,
@@ -79,6 +82,7 @@ export function RibbonButton({
       disabled={disabled}
       onMouseDown={(event) => event.preventDefault()}
       onClick={dropdown && !split ? openDropdown : onClick}
+      onDoubleClick={onDoubleClick}
     >
       {icon && <span className={styles.icon}>{icon}</span>}
       {showLabel && (

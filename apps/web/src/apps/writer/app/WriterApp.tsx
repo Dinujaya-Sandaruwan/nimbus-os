@@ -10,6 +10,7 @@ import { basename } from '@/system/fs/paths';
 
 import { pastePlugin } from '../features/clipboard/paste';
 import { fontKeymap } from '../features/font/keymap';
+import { formatPainter, painterKeymap } from '../features/formatPainter/painter';
 import { listAutoFormat } from '../features/lists/autoFormat';
 import { listKeymap } from '../features/lists/keymap';
 import { listMarkersPlugin } from '../features/lists/listMarkers';
@@ -32,12 +33,14 @@ import styles from './Workspace.module.css';
 /** Features' keymaps come before the base editing ones, so they win. */
 const writerPlugins = () => [
   fontKeymap(),
+  painterKeymap(),
   paragraphKeymap(),
   // Ahead of the list keys, so Backspace takes back an AutoFormat first.
   ...listAutoFormat(),
   listKeymap(),
   ...basePlugins(),
   pastePlugin(),
+  formatPainter(),
   borderGroups(),
   tabLayout(),
   formattingMarks(),

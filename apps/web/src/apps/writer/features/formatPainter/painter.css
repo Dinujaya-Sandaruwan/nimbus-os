@@ -1,0 +1,8 @@
+/* The Format Painter's pointer while the brush is out: Word's I-beam with a brush beside it. */
+.w-painting,
+.w-painting * {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23fff' stroke-width='3'%3E%3Cpath d='M3 3h4M5 3v18M3 21h4M15 3v6M11 9h8v4h-8zM12 13v5l3 2 3-2v-5'/%3E%3C/g%3E%3Cg stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M3 3h4M5 3v18M3 21h4M15 3v6M11 9h8v4h-8zM12 13v5l3 2 3-2v-5'/%3E%3C/g%3E%3C/svg%3E")
+      5 12,
+    text;
+}

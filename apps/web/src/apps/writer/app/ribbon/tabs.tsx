@@ -1,5 +1,6 @@
 import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
 import { FontGroup } from '../../features/font/FontGroup';
+import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
 import { ListButtons } from '../../features/lists/ListButtons';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
 import { SortButton } from '../../features/sort/SortButton';
@@ -14,7 +15,7 @@ export function ribbonTabs(): TabDef[] {
       label: 'Home',
       content: (
         <>
-          <ClipboardGroup />
+          <ClipboardGroup painter={<FormatPainterButton />} />
           <FontGroup />
           <ParagraphGroup lists={<ListButtons />} sort={<SortButton />} />
         </>
