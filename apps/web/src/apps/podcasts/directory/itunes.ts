@@ -6,6 +6,8 @@
  */
 import { fetchRemote, RemoteError } from '@/system/network/remote';
 
+import { untilAborted } from '../shared-request';
+
 /** A show as the directory lists it. */
 export interface DirectoryShow {
   /** Apple's id for the show. */
@@ -67,18 +69,19 @@ export function artworkAt(url: string | undefined, size: number): string | undef
 
 async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
   const hit = cache.get(url);
-  if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
+  if (hit && Date.now() - hit.at < TTL_MS) return untilAborted(hit.value, signal);
+  // Shared, so one caller giving up does not cancel it for the others.
   const value = (async () => {
-    const { response } = await fetchRemote(url, { signal });
+    const { response } = await fetchRemote(url);
     if (!response.ok) {
       throw new RemoteError(`The podcast directory answered ${response.status}.`, response.status);
     }
     return (await response.json()) as unknown;
   })();
   cache.set(url, { at: Date.now(), value });
-  // Failures and cancelled requests are not remembered.
+  // Failures are not remembered.
   value.catch(() => cache.delete(url));
-  return value;
+  return untilAborted(value, signal);
 }
 
 interface SearchResult {

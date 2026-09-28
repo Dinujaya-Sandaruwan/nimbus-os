@@ -8,6 +8,7 @@ import { fetchRemote, RemoteError } from '@/system/network/remote';
 
 import { parseFeed } from '../feeds/parse';
 import type { Feed } from '../feeds/types';
+import { untilAborted } from '../shared-request';
 
 export interface CachedFeed {
   feed: Feed;
@@ -54,9 +55,8 @@ export function decodeFeed(bytes: ArrayBuffer, contentType: string | null): stri
   }
 }
 
-async function download(url: string, signal?: AbortSignal): Promise<CachedFeed> {
+async function download(url: string): Promise<CachedFeed> {
   const { response } = await fetchRemote(url, {
-    signal,
     headers: { accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8' },
   });
   if (!response.ok) {
@@ -88,10 +88,11 @@ export async function loadFeed(
   }
   let pending = loading.get(url);
   if (!pending) {
-    pending = download(url, options.signal).finally(() => loading.delete(url));
+    // Shared, so one caller giving up does not cancel it for the others.
+    pending = download(url).finally(() => loading.delete(url));
     loading.set(url, pending);
   }
-  return (await pending).feed;
+  return (await untilAborted(pending, options.signal)).feed;
 }
 
 /** Forgets the saved copy of a feed (when a show is unfollowed). */

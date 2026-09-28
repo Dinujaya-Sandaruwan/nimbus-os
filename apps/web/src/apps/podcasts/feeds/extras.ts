@@ -5,6 +5,8 @@
  */
 import { fetchRemote, RemoteError } from '@/system/network/remote';
 
+import { untilAborted } from '../shared-request';
+
 import type { Transcript } from './types';
 
 export interface Chapter {
@@ -169,37 +171,44 @@ export function bestTranscript(
     .sort((a, b) => rank(a) - rank(b))[0];
 }
 
-async function read(url: string, signal?: AbortSignal): Promise<Response> {
-  const { response } = await fetchRemote(url, { signal });
+async function read(url: string): Promise<Response> {
+  const { response } = await fetchRemote(url);
   if (!response.ok) throw new RemoteError(`The site answered ${response.status}.`, response.status);
   return response;
 }
 
 const cache = new Map<string, Promise<unknown>>();
 
-function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
+/** One shared read per key; `signal` only stops this caller waiting for it. */
+function remember<T>(key: string, load: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   let pending = cache.get(key) as Promise<T> | undefined;
   if (!pending) {
     pending = load();
     cache.set(key, pending);
     pending.catch(() => cache.delete(key));
   }
-  return pending;
+  return untilAborted(pending, signal);
 }
 
 export function loadChapters(url: string, signal?: AbortSignal): Promise<Chapter[]> {
-  return remember(`chapters:${url}`, async () =>
-    parseChapters(await (await read(url, signal)).json()),
+  return remember(
+    `chapters:${url}`,
+    async () => parseChapters(await (await read(url)).json()),
+    signal,
   );
 }
 
 export function loadTranscript(transcript: Transcript, signal?: AbortSignal): Promise<Cue[]> {
-  return remember(`transcript:${transcript.url}`, async () => {
-    const response = await read(transcript.url, signal);
-    return transcript.type.includes('json')
-      ? parseJsonTranscript(await response.json())
-      : parseCaptions(await response.text());
-  });
+  return remember(
+    `transcript:${transcript.url}`,
+    async () => {
+      const response = await read(transcript.url);
+      return transcript.type.includes('json')
+        ? parseJsonTranscript(await response.json())
+        : parseCaptions(await response.text());
+    },
+    signal,
+  );
 }
 
 /** Forgets chapters and transcripts read so far (for tests). */
