@@ -4,12 +4,20 @@
  * ellipse, on the selected graphic if one is showing or on a new graphic
  * at the playhead. Clicking text edits it, and dragging a layer moves it.
  */
-import { removeEffects, setParam } from '../edit/effects';
+import { moveEffect, removeEffects, setEffectEnabled, setParam } from '../edit/effects';
 import { addGraphic, addLayer, graphicName, type LayerSpec } from '../edit/graphics';
 import { updateClips } from '../edit/sequence';
-import { graphicsAt, selectedGraphic, toGraphic, type LayerRef } from '../graphics/scene';
-import { findClip, getSequence } from '../model/lookup';
-import type { ParamValue } from '../model/types';
+import {
+  alignedPosition,
+  clipLayers,
+  graphicsAt,
+  selectedGraphic,
+  toGraphic,
+  type Alignment,
+  type LayerRef,
+} from '../graphics/scene';
+import { findClip, getSequence, getSource } from '../model/lookup';
+import type { Id, ParamValue } from '../model/types';
 import type { MontageStore } from '../store/store';
 import { clipTime } from './effects';
 import { active, commitEdit, commitSequence, dragEdit } from './sequence';
@@ -18,6 +26,7 @@ export const NEW_TEXT = 'New Text Layer';
 export const EDIT_TEXT = 'Edit Text';
 export const NEW_SHAPE = 'New Shape Layer';
 export const DELETE_LAYER = 'Delete Layer';
+export const MOVE_LAYER = 'Move Layer';
 
 /** A point to a tenth of a pixel, as Effect Controls shows it. */
 const tidy = (point: [number, number]): [number, number] => [
@@ -158,4 +167,74 @@ export function typeText(
     },
     options.amend,
   );
+}
+
+/** A layer's settings at the playhead, and the clip time they're set at; null if it's gone. */
+function layerNow(store: MontageStore, ref: LayerRef) {
+  const context = active(store);
+  const found = context && findClip(context.sequence, ref.clipId);
+  if (!context || !found) return null;
+  const time = clipTime(found.clip, context.sequence, context.view.playhead);
+  const layers = clipLayers(context.state.project, context.sequence, found.clip, time);
+  const layer = layers.find((l) => l.effect.id === ref.effectId);
+  const item = getSource(context.state.project, found.clip.sourceId);
+  const frame = item?.kind === 'generated' ? item : context.sequence;
+  return layer ? { layer, layers, time, frame } : null;
+}
+
+/** Sets one of a layer's settings at the playhead, keyframing it there if it's animated. */
+export function setLayer(
+  store: MontageStore,
+  ref: LayerRef,
+  key: string,
+  name: string,
+  value: ParamValue,
+): void {
+  const now = layerNow(store, ref);
+  if (!now) return;
+  commitEdit(store, `Change ${name}`, (s) =>
+    setParam(s, ref.clipId, ref.effectId, key, value, now.time),
+  );
+}
+
+/** Lines a layer up with an edge or the middle of its graphic, as Align and Transform does. */
+export function alignLayer(store: MontageStore, ref: LayerRef, how: Alignment): void {
+  const now = layerNow(store, ref);
+  if (!now) return;
+  const position = tidy(alignedPosition(now.layer.type, now.layer.values, now.frame, how));
+  setLayer(store, ref, 'position', 'Position', position);
+}
+
+/** Shows or hides a layer, as the eye beside it does. */
+export function showLayer(store: MontageStore, ref: LayerRef, shown: boolean): void {
+  commitEdit(store, shown ? 'Show Layer' : 'Hide Layer', (s) =>
+    setEffectEnabled(s, ref.clipId, ref.effectId, shown),
+  );
+}
+
+/** Moves a layer one place up (in front) or down (behind) among its graphic's layers. */
+export function moveLayer(store: MontageStore, ref: LayerRef, by: 1 | -1): void {
+  const now = layerNow(store, ref);
+  const context = active(store);
+  const clip = context && findClip(context.sequence, ref.clipId)?.clip;
+  if (!now || !clip) return;
+  const at = now.layers.findIndex((l) => l.effect.id === ref.effectId);
+  const past = now.layers[at + by];
+  if (!past) return;
+  // Layers are among the clip's applied effects, which may hold others too.
+  const applied = clip.effects.filter((e) => !e.intrinsic);
+  const index = applied.findIndex((e) => e.id === past.effect.id);
+  commitEdit(store, MOVE_LAYER, (s) => moveEffect(s, ref.clipId, ref.effectId, index));
+}
+
+/** Adds a layer on top of a graphic clip and picks it, as the New Layer buttons do. */
+export function addLayerTo(store: MontageStore, clipId: Id, spec: LayerSpec): LayerRef | null {
+  const context = active(store);
+  if (!context) return null;
+  const added = addLayer(context.state.project, context.sequence, clipId, spec);
+  if (!added) return null;
+  const ref = { clipId, effectId: added.effectId };
+  const label = spec.type === 'graphic-text' ? NEW_TEXT : NEW_SHAPE;
+  commitSequence(store, label, added.sequence, { selectedClips: [clipId], selectedLayer: ref });
+  return ref;
 }

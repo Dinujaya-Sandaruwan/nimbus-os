@@ -4,6 +4,7 @@ import { AudioClipMixerPanel } from '../features/audio-mixer/AudioClipMixerPanel
 import { AudioTrackMixerPanel } from '../features/audio-mixer/AudioTrackMixerPanel';
 import { EffectControlsPanel } from '../features/effect-controls/EffectControlsPanel';
 import { EffectsPanel } from '../features/effects/EffectsPanel';
+import { EssentialGraphicsPanel } from '../features/essential-graphics/EssentialGraphicsPanel';
 import { EssentialSoundPanel } from '../features/essential-sound/EssentialSoundPanel';
 import { HistoryPanel } from '../features/history/HistoryPanel';
 import { LumetriColorPanel } from '../features/lumetri/LumetriColorPanel';
@@ -44,6 +45,8 @@ export function PanelContent({ panel }: { panel: PanelId }) {
       return <AudioTrackMixerPanel />;
     case 'audio-clip-mixer':
       return <AudioClipMixerPanel />;
+    case 'essential-graphics':
+      return <EssentialGraphicsPanel />;
     case 'essential-sound':
       return <EssentialSoundPanel />;
     case 'lumetri-color':

@@ -3,17 +3,24 @@ import { describe, expect, it } from 'vitest';
 import { putSequence } from '../edit/sequence';
 import { fixture } from '../edit/testing';
 import { findClip, getSequence } from '../model/lookup';
+import type { Sequence } from '../model/types';
 import { createMontageStore } from '../store/store';
 import {
+  addLayerTo,
+  alignLayer,
   DELETE_LAYER,
   deleteSelectedLayer,
   dragLayer,
   EDIT_TEXT,
+  MOVE_LAYER,
+  moveLayer,
   NEW_SHAPE,
   NEW_TEXT,
   newShapeLayer,
   newTextLayer,
   selectedLayerRef,
+  setLayer,
+  showLayer,
   typeText,
 } from './graphics';
 
@@ -102,5 +109,48 @@ describe('deleting layers', () => {
     store.getState().set({ selectedLayer: text });
     store.getState().set({ selectedClips: [text.clipId] });
     expect(selectedLayerRef(store)).toBeNull();
+  });
+});
+
+describe('editing layers from Essential Graphics', () => {
+  const ids = (now: () => Sequence, clipId: string) =>
+    findClip(now(), clipId)
+      ?.clip.effects.filter((e) => e.type.startsWith('graphic'))
+      .map((e) => [e.id, e.enabled]);
+
+  it('adds, reorders and hides layers, each as one step', () => {
+    const { store, now, history } = setup();
+    const a = newShapeLayer(store, 'rectangle', [0, 0], [100, 50])!;
+    const b = addLayerTo(store, a.clipId, { type: 'graphic-text', values: { text: 'B' } })!;
+    expect(store.getState().selectedLayer).toEqual(b);
+    moveLayer(store, b, -1);
+    expect(ids(now, a.clipId)).toEqual([
+      [b.effectId, true],
+      [a.effectId, true],
+    ]);
+    // Already at the bottom.
+    moveLayer(store, b, -1);
+    showLayer(store, a, false);
+    expect(ids(now, a.clipId)?.[1]).toEqual([a.effectId, false]);
+    expect(history().slice(1)).toEqual([NEW_SHAPE, NEW_TEXT, MOVE_LAYER, 'Hide Layer']);
+  });
+
+  it('lines a layer up with its graphic’s edges', () => {
+    const { store, now } = setup();
+    const ref = newShapeLayer(store, 'rectangle', [100, 100], [300, 200])!;
+    const position = () =>
+      findClip(now(), ref.clipId)?.clip.effects.find((e) => e.id === ref.effectId)?.params.position
+        ?.value;
+    alignLayer(store, ref, 'right');
+    expect(position()).toEqual([1820, 150]);
+    alignLayer(store, ref, 'bottom');
+    expect(position()).toEqual([1820, 1030]);
+    alignLayer(store, ref, 'center');
+    alignLayer(store, ref, 'middle');
+    expect(position()).toEqual([960, 540]);
+    setLayer(store, ref, 'rotation', 'Rotation', 90);
+    alignLayer(store, ref, 'top');
+    // Turned a quarter, the 200×100 box stands 200 tall.
+    expect(position()).toEqual([960, 100]);
   });
 });

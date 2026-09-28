@@ -2,8 +2,10 @@
  * The graphics on screen at a frame, and where each of their layers lies
  * in the sequence, so the Program monitor can box, pick and edit them.
  */
+import { effectContext } from '../edit/effects';
 import { newEffect, valuesAt } from '../effects/registry';
-import type { Values } from '../effects/types';
+import { vec, type Values } from '../effects/types';
+import { getSource } from '../model/lookup';
 import type { Clip, Effect, Id, Project, Sequence } from '../model/types';
 import { apply, IDENTITY, invert, multiply, videoLayersAt, type Matrix } from '../render/layers';
 import { anchorAt, layerCorners, travelProgress } from './draw';
@@ -190,4 +192,67 @@ export function textPreview(
   const values = { ...valuesAt(effect, 0, context), text: '', position };
   const layer = layerMatrix('graphic-text', values, size, 0);
   return { values, matrix: multiply(graphic?.matrix ?? IDENTITY, layer) };
+}
+
+/** Whether a clip is a graphic, whose layers the Essential Graphics panel edits. */
+export function isGraphicClip(project: Project, clip: Clip): boolean {
+  const item = getSource(project, clip.sourceId);
+  return item?.kind === 'generated' && item.generator === 'graphic';
+}
+
+export interface GraphicLayer {
+  effect: Effect;
+  type: GraphicLayerType;
+  /** Its settings at `time`. */
+  values: Values;
+}
+
+/** A graphic clip's layers, hidden ones too, bottom first, with their settings at `time` (source seconds). */
+export function clipLayers(
+  project: Project,
+  sequence: Sequence,
+  clip: Clip,
+  time: number,
+): GraphicLayer[] {
+  const context = effectContext(project, sequence, clip);
+  return clip.effects.flatMap((effect) =>
+    isGraphicLayer(effect.type)
+      ? [{ effect, type: effect.type, values: valuesAt(effect, time, context) }]
+      : [],
+  );
+}
+
+export type Alignment = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
+
+/** The Position that lines a layer's box up with an edge or the middle of its graphic, `frame`. */
+export function alignedPosition(
+  type: GraphicLayerType,
+  values: Values,
+  frame: { width: number; height: number },
+  how: Alignment,
+): [number, number] {
+  const corners = layerCorners(type, { ...values, travel: 'none' }, frame, 0);
+  const xs = corners.map((c) => c[0]);
+  const ys = corners.map((c) => c[1]);
+  const [left, right, top, bottom] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
+  const [x = 0, y = 0] = vec(values, 'position', [frame.width / 2, frame.height / 2]);
+  switch (how) {
+    case 'left':
+      return [x - left, y];
+    case 'center':
+      return [x + frame.width / 2 - (left + right) / 2, y];
+    case 'right':
+      return [x + frame.width - right, y];
+    case 'top':
+      return [x, y - top];
+    case 'middle':
+      return [x, y + frame.height / 2 - (top + bottom) / 2];
+    case 'bottom':
+      return [x, y + frame.height - bottom];
+  }
 }
