@@ -169,3 +169,66 @@ export const HIGHLIGHTS: Record<string, string> = {
   lightGray: '#c0c0c0',
   black: '#000000',
 };
+
+/** The row of Standard Colors under the theme colours in Word's palette. */
+export const STANDARD_COLORS: readonly [hex: string, name: string][] = [
+  ['#c00000', 'Dark Red'],
+  ['#ff0000', 'Red'],
+  ['#ffc000', 'Orange'],
+  ['#ffff00', 'Yellow'],
+  ['#92d050', 'Light Green'],
+  ['#00b050', 'Green'],
+  ['#00b0f0', 'Light Blue'],
+  ['#0070c0', 'Blue'],
+  ['#002060', 'Dark Blue'],
+  ['#7030a0', 'Purple'],
+];
+
+const SLOT_NAMES: Record<ThemeSlot, string> = {
+  background1: 'Background 1',
+  text1: 'Text 1',
+  background2: 'Background 2',
+  text2: 'Text 2',
+  accent1: 'Accent 1',
+  accent2: 'Accent 2',
+  accent3: 'Accent 3',
+  accent4: 'Accent 4',
+  accent5: 'Accent 5',
+  accent6: 'Accent 6',
+  hyperlink: 'Hyperlink',
+  followedHyperlink: 'Followed Hyperlink',
+};
+
+const HIGHLIGHT_NAMES: Record<string, string> = {
+  darkBlue: 'Dark Blue',
+  darkCyan: 'Teal',
+  darkGreen: 'Green',
+  darkMagenta: 'Violet',
+  darkRed: 'Dark Red',
+  darkYellow: 'Dark Yellow',
+  darkGray: 'Gray 50%',
+  lightGray: 'Gray 25%',
+  green: 'Bright Green',
+  cyan: 'Turquoise',
+  magenta: 'Pink',
+};
+
+/** A highlighter colour's name as Word's Text Highlight Color menu gives it. */
+export function highlightLabel(name: string): string {
+  return HIGHLIGHT_NAMES[name] ?? name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** A colour's name as the palette's ScreenTips give it: "Accent 1, Lighter 40%". */
+export function colorLabel(color: string): string {
+  if (color === 'auto') return 'Automatic';
+  const hex = normalizeHex(color);
+  if (hex) {
+    const standard = STANDARD_COLORS.find(([value]) => value === hex);
+    return standard ? standard[1] : `RGB(${toRgb(hex).join(', ')})`;
+  }
+  const ref = parseThemeColor(color);
+  if (!ref) return color;
+  const name = SLOT_NAMES[ref.slot];
+  if (ref.shade === 0) return name;
+  return `${name}, ${ref.shade > 0 ? 'Lighter' : 'Darker'} ${Math.abs(ref.shade)}%`;
+}
