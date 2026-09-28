@@ -306,3 +306,55 @@
   background: rgb(0 0 0 / 0.08);
   color: #808080;
 }
+
+/* An equation alone in its paragraph, centred on the line as Word sets display math. */
+.w-eq.w-eq-display {
+  display: block;
+  text-align: center;
+}
+
+/* The equation being typed in: its LaTeX, and what it makes drawn beneath. */
+.w-eq.ProseMirror-selectednode {
+  position: relative;
+  outline: none;
+}
+
+/* Its field has the focus, so the document's selection isn't shaded round it. */
+.w-eq.ProseMirror-selectednode.w-inactive-selection {
+  background: none;
+}
+
+.w-eq-input {
+  box-sizing: content-box;
+  min-width: 4ch;
+  padding: 0 2px;
+  border: 0;
+  outline: 1px solid #0078d7;
+  background: rgb(0 120 215 / 0.06);
+  color: inherit;
+  font: inherit;
+  font-family: 'Cambria Math', 'Writer Math', math;
+}
+
+.w-eq-preview {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 3;
+  min-width: max-content;
+  padding: 4px 8px;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  color: #000;
+}
+
+.w-eq-display > .w-eq-preview {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.w-eq-preview:empty {
+  display: none;
+}

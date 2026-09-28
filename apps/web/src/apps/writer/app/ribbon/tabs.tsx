@@ -1,6 +1,7 @@
 import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
 import { EditingGroup } from '../../features/find/EditingGroup';
 import { DropCapButton } from '../../features/dropcap/DropCapButton';
+import { EquationButton } from '../../features/equation/EquationButton';
 import { FontGroup } from '../../features/font/FontGroup';
 import { WordArtStylesGroup } from '../../features/font/WordArtStylesGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
@@ -75,7 +76,7 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean): TabDef[] {
               </Row>
             </Rows>
           </RibbonGroup>
-          <SymbolsGroup />
+          <SymbolsGroup equation={<EquationButton />} />
         </>
       ),
     },
