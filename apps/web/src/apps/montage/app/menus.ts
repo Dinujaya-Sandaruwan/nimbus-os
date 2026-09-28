@@ -7,7 +7,7 @@ import { fileEntries } from '../features/file/menu';
 import { historyEntries } from '../features/history/menu';
 import { viewMenu } from '../features/monitors/menu';
 import { projectFileEntries } from '../features/project/menu';
-import { settingsFileEntries } from '../features/settings/menu';
+import { preferencesEditEntries, settingsFileEntries } from '../features/settings/menu';
 import { clipMenu, markerMenu, sequenceMenu, timelineEditEntries } from '../features/timeline/menu';
 import { windowMenu, type WindowMenuContext } from '../features/workspace/menu';
 import type { WorkspaceState } from '../features/workspace/store';
@@ -59,7 +59,13 @@ export function buildMenus(
     },
     {
       label: 'Edit',
-      entries: [...historyEntries(state), { type: 'separator' }, ...timelineEditEntries(store)],
+      entries: [
+        ...historyEntries(state),
+        { type: 'separator' },
+        ...timelineEditEntries(store),
+        { type: 'separator' },
+        ...preferencesEditEntries(store),
+      ],
     },
     clipMenu(store),
     sequenceMenu(store),

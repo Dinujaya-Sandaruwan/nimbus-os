@@ -10,12 +10,15 @@ import { useCloseGuard, useWindow } from '@/shell/window/WindowContext';
 import { confirmDiscard, loadProject } from '../features/file/actions';
 import { createProject } from '../shared/model/create';
 import { disposePlayer } from '../shared/playback/player';
+import { usePreferences } from '../shared/preferences';
 import { createMontageStore, isDirty, MontageContext } from '../shared/store/store';
 import { Workspace } from './Workspace';
 
 export default function MontageApp({ windowId, args }: AppProps) {
   const window = useWindow();
-  const [store] = useState(() => createMontageStore(createProject(), null, 'Untitled'));
+  const [store] = useState(() =>
+    createMontageStore(createProject(usePreferences.getState().newProject), null, 'Untitled'),
+  );
   const path = typeof args?.path === 'string' ? args.path : null;
 
   // Opened with a .montage file: read it into the new window, once.

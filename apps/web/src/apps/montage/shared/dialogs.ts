@@ -7,6 +7,11 @@ interface ProjectSettingsDialog {
   kind: 'project-settings';
 }
 
+/** Edit › Preferences, for every Montage window. */
+interface PreferencesDialog {
+  kind: 'preferences';
+}
+
 /** Clip › Audio Gain, for the selected clips. */
 interface AudioGainDialog {
   kind: 'audio-gain';
@@ -30,6 +35,7 @@ interface ExportFrameDialog {
 
 export type MontageDialog =
   | ProjectSettingsDialog
+  | PreferencesDialog
   | AudioGainDialog
   | SpeedDurationDialog
   | ExportMediaDialog

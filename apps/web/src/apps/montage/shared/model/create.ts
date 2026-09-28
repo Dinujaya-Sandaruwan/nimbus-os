@@ -11,6 +11,7 @@ import type {
   Param,
   ParamValue,
   Project,
+  ProjectSettings,
   Sequence,
   SourceItem,
   Track,
@@ -23,12 +24,14 @@ export function newId(): Id {
   return Array.from(bytes, (b) => (b % 36).toString(36)).join('');
 }
 
-export function createProject(): Project {
-  return {
-    version: 1,
-    items: {},
-    settings: { stillDuration: 5, videoTransitionDuration: 1, audioTransitionDuration: 1 },
-  };
+export const DEFAULT_PROJECT_SETTINGS: ProjectSettings = {
+  stillDuration: 5,
+  videoTransitionDuration: 1,
+  audioTransitionDuration: 1,
+};
+
+export function createProject(settings: ProjectSettings = DEFAULT_PROJECT_SETTINGS): Project {
+  return { version: 1, items: {}, settings: { ...settings } };
 }
 
 export function createBin(name: string, binId: Id | null = null): Bin {

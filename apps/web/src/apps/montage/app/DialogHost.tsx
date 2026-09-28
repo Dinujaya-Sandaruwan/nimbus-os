@@ -4,6 +4,7 @@ import { useCallback, type ComponentType } from 'react';
 import { AudioGainDialog } from '../features/audio-gain/AudioGainDialog';
 import { ExportDialog } from '../features/export/ExportDialog';
 import { ExportFrameDialog } from '../features/export/ExportFrameDialog';
+import { PreferencesDialog } from '../features/settings/PreferencesDialog';
 import { ProjectSettingsDialog } from '../features/settings/ProjectSettingsDialog';
 import { SpeedDurationDialog } from '../features/speed/SpeedDurationDialog';
 import type { MontageDialog } from '../shared/dialogs';
@@ -17,6 +18,7 @@ interface DialogProps {
 
 const DIALOGS: Record<MontageDialog['kind'], ComponentType<DialogProps>> = {
   'project-settings': ProjectSettingsDialog,
+  preferences: PreferencesDialog,
   'audio-gain': AudioGainDialog,
   'speed-duration': SpeedDurationDialog,
   'export-media': ExportDialog,
