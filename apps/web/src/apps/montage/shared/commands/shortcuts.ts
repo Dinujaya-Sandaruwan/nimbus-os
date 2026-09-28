@@ -82,19 +82,36 @@ export function matches(spec: KeySpec, event: KeyboardEvent): boolean {
 
 /** The enabled entry whose shortcut the event is, searching submenus too. */
 export function findShortcut(menus: MontageMenu[], event: KeyboardEvent): MontageAction | null {
-  const search = (entries: MontageEntry[]): MontageAction | null => {
+  return search(menus, event, false);
+}
+
+/**
+ * Whether the keys belong to a Montage entry, even one that's off right
+ * now, so they can be kept from the browser (Ctrl+R would reload the page).
+ */
+export function ownsShortcut(menus: MontageMenu[], event: KeyboardEvent): boolean {
+  return search(menus, event, true) !== null;
+}
+
+function search(
+  menus: MontageMenu[],
+  event: KeyboardEvent,
+  disabledToo: boolean,
+): MontageAction | null {
+  const find = (entries: MontageEntry[]): MontageAction | null => {
     for (const entry of entries) {
       if (entry.type === 'separator' || entry.type === 'header') continue;
       if (entry.submenu) {
-        const found = search(entry.submenu);
+        const found = find(entry.submenu);
         if (found) return found;
       }
-      if (!entry.disabled && entry.keys?.some((spec) => matches(spec, event))) return entry;
+      const usable = disabledToo || !entry.disabled;
+      if (usable && entry.keys?.some((spec) => matches(spec, event))) return entry;
     }
     return null;
   };
   for (const menu of menus) {
-    const found = search(menu.entries);
+    const found = find(menu.entries);
     if (found) return found;
   }
   return null;

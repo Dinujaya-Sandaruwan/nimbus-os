@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { findShortcut, formatKeys, matches, toMenuBar, type MontageMenu } from './shortcuts';
+import {
+  findShortcut,
+  formatKeys,
+  matches,
+  ownsShortcut,
+  toMenuBar,
+  type MontageMenu,
+} from './shortcuts';
 
 const key = (code: string, mods: Partial<KeyboardEventInit> = {}) =>
   new KeyboardEvent('keydown', { code, ...mods });
@@ -32,6 +39,8 @@ describe('shortcuts', () => {
       },
     ];
     expect(findShortcut(menus, key('KeyZ', { ctrlKey: true }))).toBeNull();
+    expect(ownsShortcut(menus, key('KeyZ', { ctrlKey: true }))).toBe(true);
+    expect(ownsShortcut(menus, key('KeyY', { ctrlKey: true }))).toBe(false);
     expect(findShortcut(menus, key('KeyZ', { ctrlKey: true, shiftKey: true }))?.label).toBe('Redo');
     const bar = toMenuBar(menus);
     expect(bar[0]?.entries[0]).toEqual({ label: 'Undo', disabled: true, shortcut: '⌃Z' });
