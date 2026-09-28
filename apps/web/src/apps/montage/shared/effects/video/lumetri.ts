@@ -1,12 +1,14 @@
 /**
- * Lumetri Color, Premiere's one-stop grade: Basic Correction, Creative,
+ * Lumetri Color, Premiere's one-stop grade: Basic Correction, Creative
+ * (a look LUT, then the finishing touches),
  * Curves, Color Wheels, HSL Secondary and Vignette, in that order, in one
  * pass.
  * White balance and exposure work in linear light; the rest on display
  * values, as a colourist's controls do.
  */
-import type { EffectDef, ParamDef, Values } from '../types';
-import { bool, num, vec } from '../types';
+import type { EffectDef, FxContext, ParamDef, Values } from '../types';
+import { bool, num, str, vec } from '../types';
+import { lutTable } from './cube';
 import { curvesInUse, curveTable, STRAIGHT, TABLE_SIZE } from './curves';
 import { shader } from './glsl';
 
@@ -58,6 +60,9 @@ export const LUMETRI_SECTIONS: readonly { title: string; params: readonly ParamD
   {
     title: 'Creative',
     params: [
+      // The look, a .cube LUT kept as text (see cube.ts); the panel chooses it.
+      { key: 'look', name: 'Look', kind: 'text', default: '', hidden: true },
+      slider('lookIntensity', 'Intensity', 0, 200, 100),
       slider('faded', 'Faded Film', 0, 100),
       slider('sharpen', 'Sharpen'),
       color('shadowTint', 'Shadow Tint'),
@@ -133,6 +138,7 @@ export function hueOf(c: readonly number[]): number {
 
 /** What the settings mean to the shader. */
 export function lumetriUniforms(v: Values, aspect: number) {
+  const look = lutTable(str(v, 'look'));
   const temperature = (num(v, 'temperature') / 100) * 0.35;
   const tint = (num(v, 'tint') / 100) * 0.3;
   // Warmer adds red and takes blue; positive tint leans magenta. Kept at the same brightness.
@@ -152,6 +158,9 @@ export function lumetriUniforms(v: Values, aspect: number) {
     u_black: -(num(v, 'blacks') / 100) * 0.15,
     u_saturation: num(v, 'saturation', 100) / 100,
     u_vibrance: num(v, 'vibrance') / 100,
+    u_look: look !== null,
+    u_lookSize: look?.size ?? 2,
+    u_lookIntensity: num(v, 'lookIntensity', 100) / 100,
     u_faded: num(v, 'faded') / 100,
     u_sharpen: (num(v, 'sharpen') / 100) * 1.5,
     u_shadowTint: lean(vec(v, 'shadowTint', WHITE), 0.35),
@@ -194,9 +203,20 @@ uniform float u_hslHue; uniform float u_hslSaturation; uniform float u_hslBright
 uniform float u_vignette; uniform float u_vignetteMid; uniform float u_vignetteRound;
 uniform float u_vignetteFeather; uniform float u_aspect;
 uniform bool u_curves; uniform sampler2D u_input1;
+uniform bool u_look; uniform float u_lookSize; uniform float u_lookIntensity; uniform sampler2D u_input2;
 /** A baked curve's texel at level x (0 to 1) of row 0 (tone) or 1 (hue). */
 vec4 curve(float x, float row) {
   return texture(u_input1, vec2((clamp(x, 0.0, 1.0) * ${String(TABLE_SIZE - 1)}.0 + 0.5) / ${String(TABLE_SIZE)}.0, (row + 0.5) / 2.0));
+}
+/** The look LUT's output for c: blue slices side by side, red across and green down each. */
+vec3 look(vec3 c) {
+  float n = u_lookSize;
+  vec3 at = clamp(c, 0.0, 1.0) * (n - 1.0);
+  float b0 = min(floor(at.b), n - 2.0);
+  vec2 inSlice = vec2(at.r + 0.5, at.g + 0.5);
+  vec3 lo = texture(u_input2, vec2(inSlice.x + b0 * n, inSlice.y) / vec2(n * n, n)).rgb;
+  vec3 hi = texture(u_input2, vec2(inSlice.x + (b0 + 1.0) * n, inSlice.y) / vec2(n * n, n)).rgb;
+  return mix(lo, hi, at.b - b0);
 }
 vec3 rgb2hsv(vec3 c) {
   vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
@@ -230,7 +250,8 @@ vec3 hsv2rgb(vec3 c) {
   float spread = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
   c = mix(vec3(l), c, 1.0 + u_vibrance * (1.0 - clamp(spread, 0.0, 1.0)));
   c = mix(vec3(luma(c)), c, u_saturation);
-  // Creative.
+  // Creative: the look, then the finishing touches.
+  if (u_look) c = mix(c, look(c), u_lookIntensity);
   c = mix(c, 0.12 + c * 0.8, u_faded);
   l = clamp(luma(c), 0.0, 1.0);
   float lows = 1.0 - smoothstep(u_tintSplit - 0.3, u_tintSplit + 0.3, l);
@@ -276,6 +297,14 @@ vec3 hsv2rgb(vec3 c) {
   outColor = premul(c, a);`,
 );
 
+/** A 1 × 1 stand-in while there's no look, so the shader always has a texture to bind. */
+const NO_LOOK = new Float32Array([0, 0, 0, 1]);
+
+function lookTable(fx: FxContext, encoded: string) {
+  const look = lutTable(encoded);
+  return look ? fx.table(look.data, look.size * look.size, look.size) : fx.table(NO_LOOK, 1, 1);
+}
+
 export const LUMETRI_EFFECTS: EffectDef[] = [
   {
     type: 'lumetri',
@@ -286,7 +315,7 @@ export const LUMETRI_EFFECTS: EffectDef[] = [
     render: (fx, input, v) =>
       fx.run(
         LUMETRI,
-        [input, fx.table(curveTable(v), TABLE_SIZE, 2)],
+        [input, fx.table(curveTable(v), TABLE_SIZE, 2), lookTable(fx, str(v, 'look'))],
         lumetriUniforms(v, fx.width / fx.height),
       ),
   },
