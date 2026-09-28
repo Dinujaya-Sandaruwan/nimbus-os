@@ -4,14 +4,13 @@
  * name Premiere gives it, so History reads the same.
  */
 import {
-  addClipMarker,
-  addSequenceMarker,
-  createMarker,
-  markClip,
-  removeSequenceMarkers,
-  setInPoint,
-  setOutPoint,
-} from '../../shared/edit/markers';
+  active,
+  commitSequence as apply,
+  editSequence as edit,
+  selectedClipIds as selection,
+  type Active,
+} from '../../shared/commands/sequence';
+import { markClip, removeSequenceMarkers } from '../../shared/edit/markers';
 import {
   copyClips,
   pasteAttributes,
@@ -30,18 +29,14 @@ import {
 } from '../../shared/edit/clips';
 import { moveClips } from '../../shared/edit/move';
 import { nestClips } from '../../shared/edit/nest';
-import { extract, lift } from '../../shared/edit/place';
 import {
   extendEdit,
-  nextEdit,
-  previousEdit,
   rippleTrimToPlayhead,
   splitClipsAt,
   splitTracksAt,
 } from '../../shared/edit/points';
 import { closeGap, gapAt, rippleDelete } from '../../shared/edit/remove';
-import { putSequence, removeClips } from '../../shared/edit/sequence';
-import { sourceEdit } from '../../shared/edit/source';
+import { removeClips } from '../../shared/edit/sequence';
 import { addTracks, deleteTracks, emptyTracks } from '../../shared/edit/tracks';
 import {
   allClips,
@@ -49,70 +44,16 @@ import {
   clipEnd,
   findClip,
   findTrack,
-  getSequence,
-  getSource,
   sequenceDuration,
   sourceTime,
 } from '../../shared/model/lookup';
 import type { LabelColor } from '../../shared/model/labels';
-import type { Id, Sequence, TrackKind } from '../../shared/model/types';
-import {
-  sequenceView,
-  type Montage,
-  type MontageState,
-  type MontageStore,
-  type SequenceView,
-} from '../../shared/store/store';
-import { sourcePatchOf, targetedTracks } from '../../shared/store/targets';
+import type { Id, TrackKind } from '../../shared/model/types';
+import type { MontageStore } from '../../shared/store/store';
+import { targetedTracks } from '../../shared/store/targets';
 import { secondsToFrames } from '../../shared/time';
 import { fitZoom, zoomAround } from './geometry';
 import { expandSelection } from './selection';
-
-interface Active {
-  state: Montage;
-  sequence: Sequence;
-  view: SequenceView;
-}
-
-/** The active sequence and how it's viewed, or null with none open. */
-export function active(store: MontageStore): Active | null {
-  const state = store.getState();
-  const sequence = getSequence(state.project, state.activeSequenceId);
-  if (!sequence) return null;
-  return { state, sequence, view: sequenceView(state, sequence.id) };
-}
-
-/** Commits `next` as the active sequence, if it changed. */
-function apply(
-  store: MontageStore,
-  label: string,
-  next: Sequence,
-  extra: Partial<MontageState> = {},
-): void {
-  const state = store.getState();
-  const project = putSequence(state.project, next);
-  if (project !== state.project) state.commit(label, project);
-  if (Object.keys(extra).length) state.set(extra);
-}
-
-/** Runs `edit` on the active sequence and commits what it returns. */
-function edit(store: MontageStore, label: string, run: (context: Active) => Sequence | null): void {
-  const context = active(store);
-  if (!context) return;
-  const next = run(context);
-  if (next) apply(store, label, next);
-}
-
-export function setPlayhead(store: MontageStore, frame: number): void {
-  const context = active(store);
-  if (!context) return;
-  context.state.updateView(context.sequence.id, { playhead: Math.max(0, Math.round(frame)) });
-}
-
-/** Clips that are selected, including the rest of their links and groups. */
-function selection(context: Active): Id[] {
-  return context.state.selectedClips.filter((id) => findClip(context.sequence, id));
-}
 
 // Clearing and deleting
 
@@ -144,29 +85,6 @@ export function addEdit(store: MontageStore, all: boolean): void {
   });
 }
 
-/** The sequence's in to out, with a missing mark at the start or end. */
-function marked(sequence: Sequence): { from: number; to: number } | null {
-  const { inPoint, outPoint } = sequence;
-  if (inPoint === null && outPoint === null) return null;
-  const from = inPoint ?? 0;
-  const to = outPoint ?? sequenceDuration(sequence);
-  return to > from ? { from, to } : null;
-}
-
-/** Lift (;) leaves a gap where the marked part was; Extract (') closes it. */
-export function liftOrExtract(store: MontageStore, which: 'lift' | 'extract'): void {
-  const c = active(store);
-  const range = c && marked(c.sequence);
-  if (!c || !range) return;
-  const targets = targetedTracks(c.view, c.sequence);
-  const next =
-    which === 'lift'
-      ? lift(c.sequence, range.from, range.to, targets)
-      : extract(c.sequence, range.from, range.to, targets);
-  apply(store, which === 'lift' ? 'Lift' : 'Extract', { ...next, inPoint: null, outPoint: null });
-  c.state.updateView(c.sequence.id, { playhead: range.from });
-}
-
 export function rippleTrimTo(store: MontageStore, which: 'previous' | 'next'): void {
   const c = active(store);
   if (!c) return;
@@ -186,37 +104,7 @@ export function extendSelectedEdit(store: MontageStore): void {
   );
 }
 
-export function goToEdit(store: MontageStore, which: 'previous' | 'next'): void {
-  const c = active(store);
-  if (!c) return;
-  const targets = targetedTracks(c.view, c.sequence);
-  const frame =
-    which === 'previous'
-      ? previousEdit(c.sequence, c.view.playhead, targets)
-      : nextEdit(c.sequence, c.view.playhead, targets);
-  if (frame !== null) setPlayhead(store, frame);
-}
-
-export function step(store: MontageStore, frames: number): void {
-  const c = active(store);
-  if (c) setPlayhead(store, c.view.playhead + frames);
-}
-
-export function goToEnd(store: MontageStore, end: 'start' | 'end'): void {
-  const c = active(store);
-  if (c) setPlayhead(store, end === 'start' ? 0 : sequenceDuration(c.sequence));
-}
-
 // Marks and markers
-
-export function markIn(store: MontageStore): void {
-  edit(store, 'Mark In', (c) => setInPoint(c.sequence, c.view.playhead));
-}
-
-export function markOut(store: MontageStore): void {
-  // The out point is after the frame showing, so marking it includes that frame.
-  edit(store, 'Mark Out', (c) => setOutPoint(c.sequence, c.view.playhead + 1));
-}
 
 export function markSelection(store: MontageStore): void {
   edit(store, 'Mark Clip', (c) => {
@@ -230,50 +118,6 @@ export function markSelection(store: MontageStore): void {
     }
     return markClip(c.sequence, c.view.playhead, targetedTracks(c.view, c.sequence));
   });
-}
-
-export function clearMarks(store: MontageStore, which: 'in' | 'out' | 'both'): void {
-  const labels = { in: 'Clear In', out: 'Clear Out', both: 'Clear In and Out' };
-  edit(store, labels[which], (c) => ({
-    ...c.sequence,
-    inPoint: which === 'out' ? c.sequence.inPoint : null,
-    outPoint: which === 'in' ? c.sequence.outPoint : null,
-  }));
-}
-
-export function goToMark(store: MontageStore, which: 'in' | 'out'): void {
-  const c = active(store);
-  if (!c) return;
-  const frame = which === 'in' ? c.sequence.inPoint : c.sequence.outPoint;
-  if (frame !== null) setPlayhead(store, which === 'out' ? Math.max(0, frame - 1) : frame);
-}
-
-/** Add Marker (M): on the selected clip if one is under the playhead, else on the sequence. */
-export function addMarker(store: MontageStore): void {
-  const c = active(store);
-  if (!c) return;
-  const { playhead } = c.view;
-  const clip = selection(c)
-    .map((id) => findClip(c.sequence, id))
-    .find((ref) => ref && ref.clip.start <= playhead && playhead < clipEnd(ref.clip));
-  if (clip) {
-    const time = sourceTime(clip.clip, c.sequence, playhead);
-    apply(store, 'Add Marker', addClipMarker(c.sequence, clip.clip.id, createMarker(time)));
-    return;
-  }
-  if (c.sequence.markers.some((m) => m.time === playhead)) return;
-  apply(store, 'Add Marker', addSequenceMarker(c.sequence, createMarker(playhead)));
-}
-
-export function goToMarker(store: MontageStore, which: 'previous' | 'next'): void {
-  const c = active(store);
-  if (!c) return;
-  const times = c.sequence.markers.map((m) => m.time);
-  const frame =
-    which === 'next'
-      ? times.find((t) => t > c.view.playhead)
-      : times.findLast((t) => t < c.view.playhead);
-  if (frame !== undefined) setPlayhead(store, frame);
 }
 
 export function clearMarkerAtPlayhead(store: MontageStore): void {
@@ -424,21 +268,6 @@ export function nudge(store: MontageStore, frames: number): void {
 }
 
 // Source monitor edits
-
-/** Insert (,) and Overwrite (.): the Source monitor's marked part onto the patched tracks. */
-export function editFromSource(store: MontageStore, mode: 'insert' | 'overwrite'): void {
-  const c = active(store);
-  if (!c) return;
-  const item = getSource(c.state.project, c.state.source.itemId);
-  if (!item || item.id === c.sequence.id) return;
-  const patch = sourcePatchOf(c.view, c.sequence);
-  const result = sourceEdit(c.state.project, c.sequence, item, patch, c.view.playhead, mode);
-  if (!result) return;
-  apply(store, mode === 'insert' ? 'Insert' : 'Overwrite', result.sequence, {
-    selectedClips: result.ids,
-  });
-  c.state.updateView(c.sequence.id, { playhead: result.playhead });
-}
 
 // Tracks
 

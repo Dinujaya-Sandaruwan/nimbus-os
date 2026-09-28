@@ -4,11 +4,11 @@
  */
 import { useEffect, useRef } from 'react';
 
+import { setPlayhead } from '../../shared/commands/sequence';
 import { markerColor } from '../../shared/model/labels';
 import type { Sequence } from '../../shared/model/types';
 import { useMontageStore } from '../../shared/store/store';
 import { formatTimecode } from '../../shared/time';
-import { setPlayhead } from './actions';
 import { frameUnderX, rulerSteps, xOfFrame, type Viewport } from './geometry';
 import styles from './Timeline.module.css';
 

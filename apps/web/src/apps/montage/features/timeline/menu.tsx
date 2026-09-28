@@ -6,6 +6,7 @@
  */
 import type { MenuEntry } from '@/shell/menu/types';
 
+import * as seq from '../../shared/commands/sequence';
 import type { MontageAction, MontageEntry, MontageMenu } from '../../shared/commands/shortcuts';
 import { LABELS, type LabelColor } from '../../shared/model/labels';
 import { findClip, getSequence, getSource } from '../../shared/model/lookup';
@@ -280,7 +281,7 @@ export function sequenceMenu(store: MontageStore): MontageMenu {
         keys: [','],
         disabled: !source,
         run: () => {
-          act.editFromSource(store, 'insert');
+          seq.editFromSource(store, 'insert');
         },
       }),
       e({
@@ -288,21 +289,21 @@ export function sequenceMenu(store: MontageStore): MontageMenu {
         keys: ['.'],
         disabled: !source,
         run: () => {
-          act.editFromSource(store, 'overwrite');
+          seq.editFromSource(store, 'overwrite');
         },
       }),
       e({
         label: 'Lift',
         keys: [';'],
         run: () => {
-          act.liftOrExtract(store, 'lift');
+          seq.liftOrExtract(store, 'lift');
         },
       }),
       e({
         label: 'Extract',
         keys: ["'"],
         run: () => {
-          act.liftOrExtract(store, 'extract');
+          seq.liftOrExtract(store, 'extract');
         },
       }),
       { type: 'separator' },
@@ -310,56 +311,56 @@ export function sequenceMenu(store: MontageStore): MontageMenu {
         label: 'Go to Previous Edit Point',
         keys: ['Up'],
         run: () => {
-          act.goToEdit(store, 'previous');
+          seq.goToEdit(store, 'previous');
         },
       }),
       e({
         label: 'Go to Next Edit Point',
         keys: ['Down'],
         run: () => {
-          act.goToEdit(store, 'next');
+          seq.goToEdit(store, 'next');
         },
       }),
       e({
         label: 'Step Back One Frame',
         keys: ['Left'],
         run: () => {
-          act.step(store, -1);
+          seq.step(store, -1);
         },
       }),
       e({
         label: 'Step Forward One Frame',
         keys: ['Right'],
         run: () => {
-          act.step(store, 1);
+          seq.step(store, 1);
         },
       }),
       e({
         label: 'Step Back Five Frames',
         keys: ['Shift+Left'],
         run: () => {
-          act.step(store, -5);
+          seq.step(store, -5);
         },
       }),
       e({
         label: 'Step Forward Five Frames',
         keys: ['Shift+Right'],
         run: () => {
-          act.step(store, 5);
+          seq.step(store, 5);
         },
       }),
       e({
         label: 'Go to Start',
         keys: ['Home'],
         run: () => {
-          act.goToEnd(store, 'start');
+          seq.goToEnd(store, 'start');
         },
       }),
       e({
         label: 'Go to End',
         keys: ['End'],
         run: () => {
-          act.goToEnd(store, 'end');
+          seq.goToEnd(store, 'end');
         },
       }),
       { type: 'separator' },
@@ -445,14 +446,14 @@ export function markerMenu(store: MontageStore): MontageMenu {
         label: 'Mark In',
         keys: ['I'],
         run: () => {
-          act.markIn(store);
+          seq.markIn(store);
         },
       }),
       e({
         label: 'Mark Out',
         keys: ['O'],
         run: () => {
-          act.markOut(store);
+          seq.markOut(store);
         },
       }),
       e({
@@ -467,14 +468,14 @@ export function markerMenu(store: MontageStore): MontageMenu {
         label: 'Go to In',
         keys: ['Shift+I'],
         run: () => {
-          act.goToMark(store, 'in');
+          seq.goToMark(store, 'in');
         },
       }),
       e({
         label: 'Go to Out',
         keys: ['Shift+O'],
         run: () => {
-          act.goToMark(store, 'out');
+          seq.goToMark(store, 'out');
         },
       }),
       { type: 'separator' },
@@ -482,21 +483,21 @@ export function markerMenu(store: MontageStore): MontageMenu {
         label: 'Clear In',
         keys: ['Ctrl+Shift+I'],
         run: () => {
-          act.clearMarks(store, 'in');
+          seq.clearMarks(store, 'in');
         },
       }),
       e({
         label: 'Clear Out',
         keys: ['Ctrl+Shift+O'],
         run: () => {
-          act.clearMarks(store, 'out');
+          seq.clearMarks(store, 'out');
         },
       }),
       e({
         label: 'Clear In and Out',
         keys: ['Ctrl+Shift+X'],
         run: () => {
-          act.clearMarks(store, 'both');
+          seq.clearMarks(store, 'both');
         },
       }),
       { type: 'separator' },
@@ -504,21 +505,21 @@ export function markerMenu(store: MontageStore): MontageMenu {
         label: 'Add Marker',
         keys: ['M'],
         run: () => {
-          act.addMarker(store);
+          seq.addMarker(store);
         },
       }),
       e({
         label: 'Go to Next Marker',
         keys: ['Shift+M'],
         run: () => {
-          act.goToMarker(store, 'next');
+          seq.goToMarker(store, 'next');
         },
       }),
       e({
         label: 'Go to Previous Marker',
         keys: ['Ctrl+Shift+M'],
         run: () => {
-          act.goToMarker(store, 'previous');
+          seq.goToMarker(store, 'previous');
         },
       }),
       e({

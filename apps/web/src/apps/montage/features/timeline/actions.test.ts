@@ -5,17 +5,8 @@ import { fixture, layout } from '../../shared/edit/testing';
 import { getSequence } from '../../shared/model/lookup';
 import type { Sequence } from '../../shared/model/types';
 import { createMontageStore, sequenceView } from '../../shared/store/store';
-import {
-  addEdit,
-  copy,
-  liftOrExtract,
-  markIn,
-  markOut,
-  paste,
-  rippleDeleteSelected,
-  selectClips,
-  setPlayhead,
-} from './actions';
+import { liftOrExtract, markIn, markOut, setPlayhead } from '../../shared/commands/sequence';
+import { addEdit, copy, paste, rippleDeleteSelected, selectClips } from './actions';
 
 /** A store with `sequence` open in the Timeline. */
 function open(build: (f: ReturnType<typeof fixture>) => Sequence) {

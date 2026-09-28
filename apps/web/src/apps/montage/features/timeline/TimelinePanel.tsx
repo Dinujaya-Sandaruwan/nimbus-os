@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { openContextMenu } from '@/shell/menu/context-menu';
 
+import { addMarker, setPlayhead } from '../../shared/commands/sequence';
 import { useOfflineItems } from '../../shared/media/offline';
 import { getSequence, sequenceDuration } from '../../shared/model/lookup';
 import type { Id, Sequence } from '../../shared/model/types';
@@ -18,7 +19,7 @@ import {
   type SequenceView,
 } from '../../shared/store/store';
 import { formatTimecode, parseTimecode } from '../../shared/time';
-import { addMarker, selectClips, setLaneWidth, setPlayhead } from './actions';
+import { selectClips, setLaneWidth } from './actions';
 import { EmptyTimeline } from './EmptyTimeline';
 import { frameAtX, zoomAround } from './geometry';
 import { Lanes } from './Lanes';
