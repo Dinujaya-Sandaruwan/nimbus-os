@@ -276,10 +276,13 @@ export function formatNumber(n: number, format: NumFormat): string {
 export class ListCounter {
   private counters = new Map<string, (number | undefined)[]>();
   private started = new Set<string>();
+  /** The number the last item counted has at its own level. */
+  value: number | null = null;
 
   constructor(private readonly numbering: Numbering) {}
 
   next(ref: NumRef | null | undefined): string | null {
+    this.value = null;
     if (!ref) return null;
     const num = this.numbering.nums[ref.numId];
     const abstract = num ? this.numbering.abstracts[num.abstractId] : undefined;
@@ -298,7 +301,8 @@ export class ListCounter {
         counts.fill(undefined, at + 1);
       }
     }
-    counts[ref.level] = (counts[ref.level] ?? lvl.start - 1) + 1;
+    this.value = (counts[ref.level] ?? lvl.start - 1) + 1;
+    counts[ref.level] = this.value;
     counts.fill(undefined, ref.level + 1);
     if (lvl.format === 'bullet') return lvl.text;
     return lvl.text.replace(/%([1-9])/g, (_, digit: string) => {
