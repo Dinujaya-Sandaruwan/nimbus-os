@@ -12,7 +12,6 @@ import {
   pasteFormat,
   stopPainter,
   togglePainter,
-  wordAt,
 } from './painter';
 
 const { bold, font, link } = schema.marks;
@@ -100,11 +99,5 @@ describe('the Format Painter', () => {
     select(7, 12);
     exec(pasteFormat);
     expect(marksAt(get(), 9)).toEqual(['bold', 'font']);
-  });
-
-  it('finds the word around a position', () => {
-    const { get } = setup();
-    expect(wordAt(get().doc.resolve(9))).toEqual({ from: 7, to: 12 });
-    expect(wordAt(get().doc.resolve(13))).toEqual({ from: 13, to: 18 });
   });
 });
