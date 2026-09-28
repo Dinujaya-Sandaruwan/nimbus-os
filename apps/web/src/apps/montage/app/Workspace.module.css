@@ -1,0 +1,79 @@
+.workspace {
+  --montage-panel: var(--surface);
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  user-select: none;
+}
+
+.titleBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 12px 0 84px;
+  border-bottom: 0.5px solid var(--separator);
+  background: var(--glass-bg-strong);
+}
+
+.titleBlock {
+  flex: 1;
+  min-width: 80px;
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edited {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.button {
+  display: grid;
+  width: 30px;
+  height: 26px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.button:disabled {
+  opacity: 0.35;
+}
+
+.placeholder {
+  display: grid;
+  flex: 1;
+  padding: 16px;
+  place-items: center;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  text-align: center;
+}
