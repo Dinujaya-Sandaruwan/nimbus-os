@@ -291,11 +291,11 @@
 }
 
 /*
- * An equation, in Word's Cambria Math where the system has it, else the
- * browser's own math font. Empty, it shows its placeholder shaded.
+ * An equation, in Word's Cambria Math where the system has it, else STIX
+ * Two Math. Empty, it shows its placeholder shaded.
  */
 .w-eq math {
-  font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', math;
+  font-family: 'Cambria Math', 'Writer Math', math;
   font-style: normal;
   font-weight: normal;
   letter-spacing: normal;
