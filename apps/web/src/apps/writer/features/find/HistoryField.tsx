@@ -8,8 +8,10 @@ import styles from './FindReplaceDialog.module.css';
 interface Props {
   label: string;
   value: string;
-  /** What was searched for or put in before, newest first. */
-  history: readonly string[];
+  /** What was searched for or put in before, newest first; without it the box has no list. */
+  history?: readonly string[];
+  /** The list button's name, when it lists something other than history. */
+  listLabel?: string;
   inputRef: RefObject<HTMLInputElement | null>;
   autoFocus?: boolean;
   onChange: (value: string) => void;
@@ -21,6 +23,7 @@ export function HistoryField({
   label,
   value,
   history,
+  listLabel = `${label.replace(/:$/, '')} history`,
   inputRef,
   autoFocus,
   onChange,
@@ -43,28 +46,30 @@ export function HistoryField({
           }}
           onChange={(event) => onChange(event.target.value)}
         />
-        <button
-          type="button"
-          aria-label={`${label.replace(/:$/, '')} history`}
-          tabIndex={-1}
-          disabled={!history.length}
-          onClick={(event) => {
-            const box = event.currentTarget.parentElement?.getBoundingClientRect();
-            if (!box) return;
-            useContextMenu.getState().open(
-              { x: box.left, y: box.bottom + 2 },
-              history.map((text) => ({
-                label: text,
-                onSelect: () => {
-                  onChange(text);
-                  inputRef.current?.focus();
-                },
-              })),
-            );
-          }}
-        >
-          <ChevronDown size={12} />
-        </button>
+        {history && (
+          <button
+            type="button"
+            aria-label={listLabel}
+            tabIndex={-1}
+            disabled={!history.length}
+            onClick={(event) => {
+              const box = event.currentTarget.parentElement?.getBoundingClientRect();
+              if (!box) return;
+              useContextMenu.getState().open(
+                { x: box.left, y: box.bottom + 2 },
+                history.map((text) => ({
+                  label: text,
+                  onSelect: () => {
+                    onChange(text);
+                    inputRef.current?.focus();
+                  },
+                })),
+              );
+            }}
+          >
+            <ChevronDown size={12} />
+          </button>
+        )}
       </div>
     </>
   );

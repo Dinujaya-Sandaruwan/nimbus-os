@@ -1,9 +1,10 @@
+import type { GoToWhat } from './goTo';
 import type { FindOptions } from './search';
 
 /** The Find and Replace dialog's name in the store; its target is the tab it opens on. */
 export const FIND_DIALOG = 'find-replace';
 
-export type FindTab = 'find' | 'replace';
+export type FindTab = 'find' | 'replace' | 'goto';
 
 /** Word's Search: All goes round the document, Down and Up stop at its end. */
 export type SearchDirection = 'all' | 'down' | 'up';
@@ -17,7 +18,13 @@ export const findMemory = {
   replaces: [] as string[],
   more: false,
   direction: 'all' as SearchDirection,
+  goTo: 'page' as GoToWhat,
 };
+
+/** Remembers what Go To last went to, for the next showing. */
+export function rememberGoTo(what: GoToWhat): void {
+  findMemory.goTo = what;
+}
 
 /** Puts text at the top of a history list, once, dropping the oldest past the limit. */
 export function remember(list: string[], text: string): void {

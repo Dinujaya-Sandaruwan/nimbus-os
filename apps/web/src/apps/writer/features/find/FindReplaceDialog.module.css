@@ -86,3 +86,47 @@
   flex-direction: column;
   gap: 6px;
 }
+
+.row[data-end] {
+  justify-content: flex-end;
+}
+
+.row[data-end] > :first-child {
+  margin-right: 0;
+}
+
+.goToPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.goTo {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 16px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kinds {
+  height: 150px;
+  overflow-y: auto;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--surface);
+}
+
+.kinds:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.stack .note {
+  margin: 0;
+}

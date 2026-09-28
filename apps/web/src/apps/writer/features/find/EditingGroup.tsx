@@ -1,4 +1,4 @@
-import { Replace, Search } from 'lucide-react';
+import { ArrowRight, Replace, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { keyLabel } from '../../shared/editor/keys';
@@ -8,7 +8,7 @@ import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { findInPane } from './commands';
 import { FIND_DIALOG } from './findDialog';
-import { FIND_KEY, REPLACE_KEY } from './keymap';
+import { FIND_KEY, GO_TO_KEY, REPLACE_KEY } from './keymap';
 
 /** Home ▸ Editing: Find and Replace, then the Select menu another feature brings. */
 export function EditingGroup({ select }: { select?: ReactNode }) {
@@ -35,6 +35,12 @@ export function EditingGroup({ select }: { select?: ReactNode }) {
               {
                 label: 'Advanced Find…',
                 onSelect: () => run(openDialog(FIND_DIALOG, 'find'), false),
+              },
+              {
+                label: 'Go To…',
+                icon: <ArrowRight size={14} />,
+                shortcut: keyLabel(GO_TO_KEY),
+                onSelect: () => run(openDialog(FIND_DIALOG, 'goto'), false),
               },
             ]}
           />

@@ -21,6 +21,7 @@ import {
   type SearchDirection,
 } from './findDialog';
 import styles from './FindReplaceDialog.module.css';
+import { GoToPanel } from './GoToPanel';
 import { searchOf, setSearch } from './highlight';
 import { HistoryField } from './HistoryField';
 import { findNext, replaceAll, replaceNext, type FindResult } from './replace';
@@ -30,7 +31,11 @@ import { SearchOptions } from './SearchOptions';
 const TABS = [
   { id: 'find', label: 'Find' },
   { id: 'replace', label: 'Replace' },
+  { id: 'goto', label: 'Go To' },
 ] as const;
+
+const openingTab = (target: string | null): FindTab =>
+  target === 'replace' || target === 'goto' ? target : 'find';
 
 /** A message box over the dialog; with `onYes` it asks, with Yes and No. */
 interface Message {
@@ -41,7 +46,8 @@ interface Message {
 /**
  * Word's Find and Replace (Ctrl+H, or Advanced Find): it stays open
  * beside the document, stepping through matches, replacing them one at a
- * time or all at once, with More's options for how to match.
+ * time or all at once, with More's options for how to match. Its Go To
+ * tab (Ctrl+G) moves to a page, heading, table and the like.
  */
 export function FindReplaceDialog({ onClose }: { onClose: () => void }) {
   const store = useWriterStore();
@@ -51,7 +57,7 @@ export function FindReplaceDialog({ onClose }: { onClose: () => void }) {
     const { view, editor } = store.getState();
     return view?.state ?? editor;
   };
-  const [tab, setTab] = useState<FindTab>(target === 'replace' ? 'replace' : 'find');
+  const [tab, setTab] = useState<FindTab>(() => openingTab(target));
   const [query, setQuery] = useState(() => {
     const state = editorState();
     return selectedQuery(state) ?? (searchOf(state).query || (findMemory.finds[0] ?? ''));
@@ -66,7 +72,7 @@ export function FindReplaceDialog({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState<Message | null>(null);
   const findInput = useRef<HTMLInputElement>(null);
   const replaceInput = useRef<HTMLInputElement>(null);
-  const [lastField, setLastField] = useState<FindTab>('find');
+  const [lastField, setLastField] = useState<'find' | 'replace'>('find');
 
   const backwards = direction === 'up';
   const wrap = direction === 'all';
@@ -183,96 +189,102 @@ export function FindReplaceDialog({ onClose }: { onClose: () => void }) {
           requestAnimationFrame(() => findInput.current?.focus());
         }}
         onOk={() => {
-          if (query) onFindNext();
+          if (query && tab !== 'goto') onFindNext();
         }}
         onCancel={onClose}
         buttons={null}
       >
-        <div className={styles.fields}>
-          <HistoryField
-            label="Find what:"
-            value={query}
-            history={findMemory.finds}
-            inputRef={findInput}
-            autoFocus
-            onChange={setQuery}
-            onFocus={() => setLastField('find')}
-          />
-          {summary && (
-            <>
-              <span>Options:</span>
-              <span className={styles.summary}>{summary}</span>
-            </>
-          )}
-          {tab === 'replace' && (
-            <HistoryField
-              label="Replace with:"
-              value={replacement}
-              history={findMemory.replaces}
-              inputRef={replaceInput}
-              onChange={setReplacement}
-              onFocus={() => setLastField('replace')}
-            />
-          )}
-        </div>
-        {note && (
-          <div className={styles.note} role="status">
-            {note}
-          </div>
-        )}
-        <div className={styles.row}>
-          <DialogButton
-            onClick={() => {
-              findMemory.more = !more;
-              setMore(!more);
-            }}
-          >
-            {more ? '<< Less' : 'More >>'}
-          </DialogButton>
-          {tab === 'find' ? (
-            <button
-              type="button"
-              className={dialogStyles.button}
-              aria-haspopup="menu"
-              onClick={(event) => {
-                const box = event.currentTarget.getBoundingClientRect();
-                highlightMenu(box.left, box.bottom + 2);
-              }}
-            >
-              Reading Highlight <ChevronDown size={10} />
-            </button>
-          ) : (
-            <>
-              <DialogButton disabled={!query} onClick={onReplace}>
-                Replace
+        {tab === 'goto' ? (
+          <GoToPanel onClose={onClose} />
+        ) : (
+          <>
+            <div className={styles.fields}>
+              <HistoryField
+                label="Find what:"
+                value={query}
+                history={findMemory.finds}
+                inputRef={findInput}
+                autoFocus
+                onChange={setQuery}
+                onFocus={() => setLastField('find')}
+              />
+              {summary && (
+                <>
+                  <span>Options:</span>
+                  <span className={styles.summary}>{summary}</span>
+                </>
+              )}
+              {tab === 'replace' && (
+                <HistoryField
+                  label="Replace with:"
+                  value={replacement}
+                  history={findMemory.replaces}
+                  inputRef={replaceInput}
+                  onChange={setReplacement}
+                  onFocus={() => setLastField('replace')}
+                />
+              )}
+            </div>
+            {note && (
+              <div className={styles.note} role="status">
+                {note}
+              </div>
+            )}
+            <div className={styles.row}>
+              <DialogButton
+                onClick={() => {
+                  findMemory.more = !more;
+                  setMore(!more);
+                }}
+              >
+                {more ? '<< Less' : 'More >>'}
               </DialogButton>
-              <DialogButton disabled={!query} onClick={onReplaceAll}>
-                Replace All
+              {tab === 'find' ? (
+                <button
+                  type="button"
+                  className={dialogStyles.button}
+                  aria-haspopup="menu"
+                  onClick={(event) => {
+                    const box = event.currentTarget.getBoundingClientRect();
+                    highlightMenu(box.left, box.bottom + 2);
+                  }}
+                >
+                  Reading Highlight <ChevronDown size={10} />
+                </button>
+              ) : (
+                <>
+                  <DialogButton disabled={!query} onClick={onReplace}>
+                    Replace
+                  </DialogButton>
+                  <DialogButton disabled={!query} onClick={onReplaceAll}>
+                    Replace All
+                  </DialogButton>
+                </>
+              )}
+              <DialogButton primary disabled={!query} onClick={onFindNext}>
+                Find Next
               </DialogButton>
-            </>
-          )}
-          <DialogButton primary disabled={!query} onClick={onFindNext}>
-            Find Next
-          </DialogButton>
-          <DialogButton onClick={onClose}>{acted ? 'Close' : 'Cancel'}</DialogButton>
-        </div>
-        {more && (
-          <SearchOptions
-            title={tab === 'find' ? 'Find' : 'Replace'}
-            options={options}
-            direction={direction}
-            specials={
-              tab === 'replace' && lastField === 'replace'
-                ? replaceSpecials(options.wildcards)
-                : findSpecials(options.wildcards)
-            }
-            onOptions={setOptions}
-            onDirection={(value: SearchDirection) => {
-              findMemory.direction = value;
-              setDirection(value);
-            }}
-            onSpecial={onSpecial}
-          />
+              <DialogButton onClick={onClose}>{acted ? 'Close' : 'Cancel'}</DialogButton>
+            </div>
+            {more && (
+              <SearchOptions
+                title={tab === 'find' ? 'Find' : 'Replace'}
+                options={options}
+                direction={direction}
+                specials={
+                  tab === 'replace' && lastField === 'replace'
+                    ? replaceSpecials(options.wildcards)
+                    : findSpecials(options.wildcards)
+                }
+                onOptions={setOptions}
+                onDirection={(value: SearchDirection) => {
+                  findMemory.direction = value;
+                  setDirection(value);
+                }}
+                onSpecial={onSpecial}
+              />
+            )}
+          </>
         )}
       </Dialog>
       {message && (

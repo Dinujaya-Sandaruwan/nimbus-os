@@ -25,3 +25,8 @@ export function pageAt(state: EditorState, pos = state.selection.head): number {
 export function pageCount(state: EditorState): number {
   return 1 + pageBreaks(state).length;
 }
+
+/** Where each page starts, the first at the document's start. */
+export function pageStarts(state: EditorState): PageStart[] {
+  return [{ pos: 0, kind: 'block' }, ...pageBreaks(state)];
+}

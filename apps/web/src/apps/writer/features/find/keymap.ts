@@ -11,12 +11,16 @@ import { FIND_DIALOG } from './findDialog';
 export const FIND_KEY = 'Mod-f';
 /** Opens Find and Replace on its Replace tab. */
 export const REPLACE_KEY = 'Mod-h';
+/** Opens Find and Replace on its Go To tab; F5 does too. */
+export const GO_TO_KEY = 'Mod-g';
 
 export function findKeymap(): Plugin {
   return keymap(
     withCtrl({
       [FIND_KEY]: findInPane,
       [REPLACE_KEY]: openDialog(FIND_DIALOG, 'replace'),
+      [GO_TO_KEY]: openDialog(FIND_DIALOG, 'goto'),
+      F5: openDialog(FIND_DIALOG, 'goto'),
     }),
   );
 }
