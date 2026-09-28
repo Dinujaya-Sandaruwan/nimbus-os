@@ -1,10 +1,10 @@
-/** File › Export. */
+/** File › Export; `more` adds other features' exports to its submenu. */
 import { active } from '../../shared/commands/sequence';
 import type { MontageEntry } from '../../shared/commands/shortcuts';
 import { getSequence } from '../../shared/model/lookup';
 import type { MontageStore } from '../../shared/store/store';
 
-export function exportFileEntries(store: MontageStore): MontageEntry[] {
+export function exportFileEntries(store: MontageStore, more: MontageEntry[] = []): MontageEntry[] {
   const { project, activeSequenceId } = store.getState();
   const open = getSequence(project, activeSequenceId) !== null;
   return [
@@ -31,6 +31,7 @@ export function exportFileEntries(store: MontageStore): MontageEntry[] {
               });
           },
         },
+        ...more,
       ],
     },
   ];
