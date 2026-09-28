@@ -1,7 +1,7 @@
 /** The Program monitor: the active sequence, as the Timeline plays it. */
-import { ArrowUpFromLine, ArrowUpToLine } from 'lucide-react';
+import { ArrowUpFromLine, ArrowUpToLine, Camera } from 'lucide-react';
 
-import { liftOrExtract } from '../../shared/commands/sequence';
+import { active, liftOrExtract } from '../../shared/commands/sequence';
 import { getSequence } from '../../shared/model/lookup';
 import { useMontage, useMontageStore } from '../../shared/store/store';
 import { Monitor, MonitorButton } from './Monitor';
@@ -34,6 +34,19 @@ export function ProgramMonitor() {
             }}
           >
             <ArrowUpToLine size={14} />
+          </MonitorButton>
+          <MonitorButton
+            label="Export Frame (Ctrl+Shift+E)"
+            disabled={!sequence}
+            onClick={() => {
+              const current = active(store);
+              if (current)
+                store.getState().set({
+                  dialog: { kind: 'export-frame', frame: current.view.playhead },
+                });
+            }}
+          >
+            <Camera size={14} />
           </MonitorButton>
         </>
       }

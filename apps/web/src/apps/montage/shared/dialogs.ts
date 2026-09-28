@@ -22,5 +22,15 @@ interface ExportMediaDialog {
   kind: 'export-media';
 }
 
+/** File › Export › Frame, for the Program monitor's frame when it opened. */
+interface ExportFrameDialog {
+  kind: 'export-frame';
+  frame: number;
+}
+
 export type MontageDialog =
-  ProjectSettingsDialog | AudioGainDialog | SpeedDurationDialog | ExportMediaDialog;
+  | ProjectSettingsDialog
+  | AudioGainDialog
+  | SpeedDurationDialog
+  | ExportMediaDialog
+  | ExportFrameDialog;

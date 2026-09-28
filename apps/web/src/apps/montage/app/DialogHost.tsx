@@ -3,6 +3,7 @@ import { useCallback, type ComponentType } from 'react';
 
 import { AudioGainDialog } from '../features/audio-gain/AudioGainDialog';
 import { ExportDialog } from '../features/export/ExportDialog';
+import { ExportFrameDialog } from '../features/export/ExportFrameDialog';
 import { ProjectSettingsDialog } from '../features/settings/ProjectSettingsDialog';
 import { SpeedDurationDialog } from '../features/speed/SpeedDurationDialog';
 import type { MontageDialog } from '../shared/dialogs';
@@ -19,6 +20,7 @@ const DIALOGS: Record<MontageDialog['kind'], ComponentType<DialogProps>> = {
   'audio-gain': AudioGainDialog,
   'speed-duration': SpeedDurationDialog,
   'export-media': ExportDialog,
+  'export-frame': ExportFrameDialog,
 };
 
 export function DialogHost({ windowId }: { windowId: string }) {
