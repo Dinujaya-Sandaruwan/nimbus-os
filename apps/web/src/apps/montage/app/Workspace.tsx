@@ -129,7 +129,7 @@ export function Workspace() {
         maximized={maximized}
         onMaximize={setMaximized}
       />
-      <DialogHost windowId={window.id} />
+      <DialogHost windowId={window.id} menus={menus} />
     </div>
   );
 }

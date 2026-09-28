@@ -12,6 +12,11 @@ interface PreferencesDialog {
   kind: 'preferences';
 }
 
+/** Help › Keyboard Shortcuts. */
+interface KeyboardShortcutsDialog {
+  kind: 'keyboard-shortcuts';
+}
+
 /** Clip › Audio Gain, for the selected clips. */
 interface AudioGainDialog {
   kind: 'audio-gain';
@@ -36,6 +41,7 @@ interface ExportFrameDialog {
 export type MontageDialog =
   | ProjectSettingsDialog
   | PreferencesDialog
+  | KeyboardShortcutsDialog
   | AudioGainDialog
   | SpeedDurationDialog
   | ExportMediaDialog

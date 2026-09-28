@@ -5,6 +5,7 @@ import {
   formatKeys,
   matches,
   ownsShortcut,
+  shortcutGroups,
   toMenuBar,
   type MontageMenu,
 } from './shortcuts';
@@ -44,5 +45,28 @@ describe('shortcuts', () => {
     expect(findShortcut(menus, key('KeyZ', { ctrlKey: true, shiftKey: true }))?.label).toBe('Redo');
     const bar = toMenuBar(menus);
     expect(bar[0]?.entries[0]).toEqual({ label: 'Undo', disabled: true, shortcut: '⌃Z' });
+  });
+
+  it('lists every shortcut by menu, keys disabled right now too', () => {
+    const menus: MontageMenu[] = [
+      { label: 'File', entries: [{ label: 'Close' }] },
+      {
+        label: 'Sequence',
+        entries: [
+          { label: 'Razor', keys: ['Ctrl+K'], disabled: true },
+          { type: 'separator' },
+          { label: 'Tools', submenu: [{ label: 'Ripple Edit', keys: ['B', 'Shift+B'] }] },
+        ],
+      },
+    ];
+    expect(shortcutGroups(menus)).toEqual([
+      {
+        menu: 'Sequence',
+        rows: [
+          { command: 'Razor', keys: ['⌃K'] },
+          { command: 'Tools › Ripple Edit', keys: ['B', '⇧B'] },
+        ],
+      },
+    ]);
   });
 });

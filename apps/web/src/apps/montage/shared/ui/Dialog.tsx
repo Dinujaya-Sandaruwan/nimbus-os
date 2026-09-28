@@ -14,6 +14,8 @@ interface DialogProps {
   onCancel: () => void;
   okLabel?: string;
   okDisabled?: boolean;
+  /** For a dialog that only shows something, with one button to close it. */
+  noCancel?: boolean;
   width?: number;
 }
 
@@ -24,6 +26,7 @@ export function Dialog({
   onCancel,
   okLabel = 'OK',
   okDisabled = false,
+  noCancel = false,
   width = 400,
 }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -66,9 +69,11 @@ export function Dialog({
         <div className={styles.title}>{title}</div>
         <div className={styles.body}>{children}</div>
         <div className={styles.footer}>
-          <button type="button" className={styles.button} onClick={onCancel}>
-            Cancel
-          </button>
+          {!noCancel && (
+            <button type="button" className={styles.button} onClick={onCancel}>
+              Cancel
+            </button>
+          )}
           <button
             type="button"
             className={styles.button}

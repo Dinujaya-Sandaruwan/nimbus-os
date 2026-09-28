@@ -4,9 +4,11 @@ import { useCallback, type ComponentType } from 'react';
 import { AudioGainDialog } from '../features/audio-gain/AudioGainDialog';
 import { ExportDialog } from '../features/export/ExportDialog';
 import { ExportFrameDialog } from '../features/export/ExportFrameDialog';
+import { KeyboardShortcutsDialog } from '../features/help/KeyboardShortcutsDialog';
 import { PreferencesDialog } from '../features/settings/PreferencesDialog';
 import { ProjectSettingsDialog } from '../features/settings/ProjectSettingsDialog';
 import { SpeedDurationDialog } from '../features/speed/SpeedDurationDialog';
+import type { MontageMenu } from '../shared/commands/shortcuts';
 import type { MontageDialog } from '../shared/dialogs';
 import { useMontage, useMontageStore } from '../shared/store/store';
 
@@ -14,6 +16,8 @@ interface DialogProps {
   onClose: () => void;
   /** The Montage window, for save panels and alerts shown on it. */
   windowId: string;
+  /** The window's menus, which Keyboard Shortcuts lists. */
+  menus: MontageMenu[];
 }
 
 const DIALOGS: Record<MontageDialog['kind'], ComponentType<DialogProps>> = {
@@ -23,9 +27,10 @@ const DIALOGS: Record<MontageDialog['kind'], ComponentType<DialogProps>> = {
   'speed-duration': SpeedDurationDialog,
   'export-media': ExportDialog,
   'export-frame': ExportFrameDialog,
+  'keyboard-shortcuts': KeyboardShortcutsDialog,
 };
 
-export function DialogHost({ windowId }: { windowId: string }) {
+export function DialogHost({ windowId, menus }: Omit<DialogProps, 'onClose'>) {
   const store = useMontageStore();
   const dialog = useMontage((s) => s.dialog);
   const close = useCallback(() => {
@@ -33,5 +38,5 @@ export function DialogHost({ windowId }: { windowId: string }) {
   }, [store]);
   if (!dialog) return null;
   const Dialog = DIALOGS[dialog.kind];
-  return <Dialog onClose={close} windowId={windowId} />;
+  return <Dialog onClose={close} windowId={windowId} menus={menus} />;
 }

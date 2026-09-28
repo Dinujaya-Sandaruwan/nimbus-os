@@ -117,6 +117,33 @@ function search(
   return null;
 }
 
+export interface ShortcutRow {
+  /** The entry's label, after its submenus': "Tools › Razor". */
+  command: string;
+  keys: string[];
+}
+
+export interface ShortcutGroup {
+  menu: string;
+  rows: ShortcutRow[];
+}
+
+/** Every entry that has keys, by menu, with the keys written out. */
+export function shortcutGroups(menus: MontageMenu[]): ShortcutGroup[] {
+  const rows = (entries: MontageEntry[], path: string): ShortcutRow[] =>
+    entries.flatMap((entry) => {
+      if (entry.type === 'separator' || entry.type === 'header') return [];
+      const command = path + entry.label;
+      return [
+        ...(entry.keys?.length ? [{ command, keys: entry.keys.map(formatKeys) }] : []),
+        ...(entry.submenu ? rows(entry.submenu, `${command} › `) : []),
+      ];
+    });
+  return menus
+    .map((menu) => ({ menu: menu.label, rows: rows(menu.entries, '') }))
+    .filter((group) => group.rows.length > 0);
+}
+
 /** Plain menu bar menus, with the shortcuts written out. */
 export function toMenuBar(menus: MontageMenu[]): MenuBarMenu[] {
   const convert = (entries: MontageEntry[]): MenuEntry[] =>
