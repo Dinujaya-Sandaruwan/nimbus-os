@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type { MenuEntry } from '@/shell/menu/types';
 import { notify } from '@/stores/notifications';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, activeView, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
@@ -29,8 +29,8 @@ function clipboardCommand(command: 'cut' | 'copy') {
  * `painter` is the Format Painter, which lives in its own feature.
  */
 export function ClipboardGroup({ painter }: { painter?: ReactNode }) {
-  const view = useWriter((state) => state.view);
-  const empty = useWriter((state) => state.editor.selection.empty);
+  const view = useWriter(activeView);
+  const empty = useWriter((state) => activeEditor(state).selection.empty);
 
   const paste = (mode: PasteMode) => {
     if (!view) return;

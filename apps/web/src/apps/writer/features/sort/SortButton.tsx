@@ -1,14 +1,14 @@
 import { ArrowDownAZ } from 'lucide-react';
 import { useMemo } from 'react';
 
-import { openDialog, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { SORT_DIALOG, sortTarget } from './sort';
 
 /** Home ▸ Paragraph ▸ Sort: open the Sort dialog, when there's something it can sort. */
 export function SortButton() {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const sortable = useMemo(() => sortTarget(editor) !== null, [editor]);
   return (

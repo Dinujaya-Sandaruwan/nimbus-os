@@ -16,7 +16,7 @@ import type { MenuEntry } from '@/shell/menu/types';
 
 import { clearFormatting, selectionRun, setRun, toggleRun } from '../../shared/editor/format';
 import { keyLabel } from '../../shared/editor/keys';
-import { openDialog, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import type { UnderlineStyle } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
@@ -48,7 +48,7 @@ const CASES: [CaseKind, string][] = [
 
 /** Home ▸ Font: the character formatting of the selection. */
 export function FontGroup() {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const current = useMemo(() => selectionRun(editor), [editor]);
   const underline = current.underline && current.underline !== 'none' ? current.underline : null;

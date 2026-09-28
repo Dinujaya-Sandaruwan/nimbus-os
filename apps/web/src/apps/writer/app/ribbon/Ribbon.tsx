@@ -2,7 +2,7 @@ import { ChevronUp, Pin } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import type { RibbonTab } from '../../shared/editor/store';
-import { useWriter } from '../../shared/editor/store';
+import { activeView, useWriter } from '../../shared/editor/store';
 import { useDragHandle } from '../drag';
 
 import styles from './Ribbon.module.css';
@@ -32,7 +32,7 @@ export function Ribbon({ tabs, start, end }: Props) {
   const tab = useWriter((state) => state.tab);
   const collapsed = useWriter((state) => state.ribbonCollapsed);
   const set = useWriter((state) => state.set);
-  const view = useWriter((state) => state.view);
+  const view = useWriter(activeView);
   const [peek, setPeek] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const drag = useDragHandle();

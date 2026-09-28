@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { displayName } from '../../shared/model/resolve';
 import { Dialog } from '../../shared/ui/Dialog';
@@ -12,7 +12,7 @@ export const DELETE_STYLE_DIALOG = 'delete-style';
 
 /** The Styles pane's Delete…: Word asks first, as the style's text changes with it. */
 export function DeleteStyleDialog({ onClose }: { onClose: () => void }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const target = useWriter((state) => state.dialogTarget);
   const run = useWriter((state) => state.run);
   const style = target ? owner(docAttrs(editor.doc).styles, target) : undefined;

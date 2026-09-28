@@ -50,12 +50,21 @@ export interface WriterState {
   pane: string | null;
   /** Counts each time a pane is shown, so a pane shown again can take the focus again. */
   paneShown: number;
+  /**
+   * The header or footer being typed in, when one is. Commands, dialogs
+   * and the ribbon act on it instead of the body until it's closed.
+   */
+  story: EditorView | null;
+  /** The story's state, kept here so the ribbon redraws as it changes. */
+  storyState: EditorState | null;
 }
 
 export interface WriterActions {
   attach: (view: EditorView | null) => void;
   /** Applies a transaction from the view or a command. */
   apply: (tr: Transaction) => void;
+  /** Applies a transaction to the story being typed in. */
+  applyStory: (tr: Transaction) => void;
   /** Runs a command against the editor and returns focus to the text. */
   run: (command: Command, focus?: boolean) => boolean;
   /** Replaces the whole document, as opening a file does. */
@@ -97,29 +106,29 @@ export function createWriterStore(
     dialogShown: 0,
     pane: null,
     paneShown: 0,
+    story: null,
+    storyState: null,
 
     attach: (view) => set({ view }),
     apply: (tr) => {
       const { view, editor } = get();
       const next = (view?.state ?? editor).apply(tr);
       view?.updateState(next);
-      const dialog = tr.getMeta(DIALOG) as { name: string; target: string | null } | undefined;
-      const pane = tr.getMeta(PANE) as { name: string; toggle: boolean } | undefined;
-      const hide = pane?.toggle && get().pane === pane.name;
-      set({
-        editor: next,
-        ...(dialog && {
-          dialog: dialog.name,
-          dialogTarget: dialog.target,
-          dialogShown: get().dialogShown + 1,
-        }),
-        ...(pane && (hide ? { pane: null } : { pane: pane.name, paneShown: get().paneShown + 1 })),
-      });
+      set({ editor: next, ...opened(tr, get()) });
+    },
+    applyStory: (tr) => {
+      const { story } = get();
+      if (!story) return;
+      const next = story.state.apply(tr);
+      story.updateState(next);
+      set({ storyState: next, ...opened(tr, get()) });
     },
     run: (command, focus = true) => {
-      const { view, editor, apply } = get();
-      const done = command(view?.state ?? editor, apply, view ?? undefined);
-      if (focus) view?.focus();
+      const { view, editor, apply, story } = get();
+      const done = story
+        ? command(story.state, (tr) => story.dispatch(tr), story)
+        : command(view?.state ?? editor, apply, view ?? undefined);
+      if (focus) (story ?? view)?.focus();
       return done;
     },
     load: (next, nextPath, nextName) => {
@@ -134,6 +143,22 @@ export function createWriterStore(
 }
 
 const DIALOG = 'writer-dialog';
+const PANE = 'writer-pane';
+
+/** The dialog or pane a transaction opens, if it carries one. */
+function opened(tr: Transaction, state: WriterState): Partial<WriterState> {
+  const dialog = tr.getMeta(DIALOG) as { name: string; target: string | null } | undefined;
+  const pane = tr.getMeta(PANE) as { name: string; toggle: boolean } | undefined;
+  const hide = pane?.toggle && state.pane === pane.name;
+  return {
+    ...(dialog && {
+      dialog: dialog.name,
+      dialogTarget: dialog.target,
+      dialogShown: state.dialogShown + 1,
+    }),
+    ...(pane && (hide ? { pane: null } : { pane: pane.name, paneShown: state.paneShown + 1 })),
+  };
+}
 
 /**
  * Opens a dialog from a command, so a keymap can bind one as Word binds
@@ -146,8 +171,6 @@ export const openDialog =
     dispatch?.(state.tr.setMeta(DIALOG, { name, target }).setMeta('addToHistory', false));
     return true;
   };
-
-const PANE = 'writer-pane';
 
 /** Shows a task pane, or closes it when it is showing, as Word's pane shortcuts do. */
 export const togglePane =
@@ -164,6 +187,12 @@ export const showPane =
     dispatch?.(state.tr.setMeta(PANE, { name, toggle: false }).setMeta('addToHistory', false));
     return true;
   };
+
+/** The state commands act on: the story being typed in, else the body. */
+export const activeEditor = (state: Writer): EditorState => state.storyState ?? state.editor;
+
+/** The view typing goes to: the story being typed in, else the body. */
+export const activeView = (state: Writer): EditorView | null => state.story ?? state.view;
 
 export const isDirty = (state: Pick<WriterState, 'editor' | 'saved'>): boolean =>
   !state.editor.doc.eq(state.saved);

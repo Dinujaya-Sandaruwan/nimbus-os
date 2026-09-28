@@ -8,7 +8,7 @@ import { STYLES_PANE } from '../features/styles/pane';
 import { NAVIGATION_PANE } from '../features/find/commands';
 import { NavigationPane } from '../features/find/NavigationPane';
 import { StylesPane } from '../features/styles/StylesPane';
-import { useWriter, useWriterStore } from '../shared/editor/store';
+import { activeView, useWriter, useWriterStore } from '../shared/editor/store';
 
 /** Every task pane a feature can show, by the name it toggles it with. */
 const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {
@@ -23,9 +23,9 @@ export function PaneHost() {
   const store = useWriterStore();
   const name = useWriter((state) => state.pane);
   const close = useCallback(() => {
-    const { set, view } = store.getState();
+    const { set } = store.getState();
     set({ pane: null });
-    view?.focus();
+    activeView(store.getState())?.focus();
   }, [store]);
   const Shown = name ? PANES[name] : undefined;
   return Shown ? <Shown key={name} onClose={close} /> : null;

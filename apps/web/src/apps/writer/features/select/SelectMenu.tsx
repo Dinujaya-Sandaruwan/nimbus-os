@@ -2,7 +2,7 @@ import { MousePointer2, TextSelect } from 'lucide-react';
 import { selectAll } from 'prosemirror-commands';
 
 import { keyLabel } from '../../shared/editor/keys';
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { selectSimilarText } from './similar';
@@ -10,7 +10,7 @@ import { selectSimilarText } from './similar';
 /** Home ▸ Editing ▸ Select: the whole document, or all text formatted like the selection's. */
 export function SelectMenu() {
   const run = useWriter((state) => state.run);
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   return (
     <RibbonButton
       label="Select"

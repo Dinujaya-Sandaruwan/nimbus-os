@@ -5,7 +5,7 @@ import { openContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { clearFormatting } from '../../shared/editor/format';
-import { openDialog, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import { runDeclarations, themeVars } from '../../shared/model/css';
 import { docAttrs } from '../../shared/model/document';
 import {
@@ -97,7 +97,7 @@ function Tile({ all, style, current, onApply, menu }: TileProps) {
 
 /** Home ▸ Styles: Word's gallery of quick styles, a row at a time, and all of them under More. */
 export function StyleGallery() {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const root = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);

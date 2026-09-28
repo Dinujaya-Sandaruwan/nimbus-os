@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { formatNumber } from '../../shared/model/numbering';
 import { Dialog } from '../../shared/ui/Dialog';
 import { Check, Field, Radio } from '../../shared/ui/DialogFields';
@@ -25,7 +25,7 @@ function parseValue(text: string): number | null {
  * the item, or carry on the list before it, skipping ahead if asked.
  */
 export function SetValueDialog({ onClose }: { onClose: () => void }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const item = useMemo(() => numberedItem(editor), [editor]);
   const [choice, setChoice] = useState<ValueChoice>({

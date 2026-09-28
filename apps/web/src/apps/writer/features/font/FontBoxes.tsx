@@ -1,5 +1,5 @@
 import { setRun } from '../../shared/editor/format';
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, activeView, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import {
   completeFont,
@@ -15,8 +15,8 @@ import { ComboBox, type ComboSection } from '../../shared/ui/ComboBox';
 
 /** Home ▸ Font's font box: theme fonts first, then every font drawn in itself. */
 export function FontNameBox({ run: current }: { run: RunProps }) {
-  const editor = useWriter((state) => state.editor);
-  const view = useWriter((state) => state.view);
+  const editor = useWriter(activeEditor);
+  const view = useWriter(activeView);
   const run = useWriter((state) => state.run);
   const { theme } = docAttrs(editor.doc);
 
@@ -65,7 +65,7 @@ export function FontNameBox({ run: current }: { run: RunProps }) {
 
 /** Home ▸ Font's size box: Word's sizes, or any half point typed in. */
 export function FontSizeBox({ run: current }: { run: RunProps }) {
-  const view = useWriter((state) => state.view);
+  const view = useWriter(activeView);
   const run = useWriter((state) => state.run);
 
   const sections = (): ComboSection[] => [

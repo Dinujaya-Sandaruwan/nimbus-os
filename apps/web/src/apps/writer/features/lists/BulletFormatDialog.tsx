@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 
 import { listKind, selectionList } from '../../shared/editor/lists';
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { bulletLevels } from '../../shared/model/numbering';
 import type { NumLevel } from '../../shared/model/types';
 import { Dialog } from '../../shared/ui/Dialog';
@@ -19,7 +19,7 @@ import { choiceCommand, currentFirst, firstOf } from './library';
  */
 export function BulletFormatDialog({ onClose }: { onClose: () => void }) {
   const id = useId();
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const [base] = useState(() => {
     const first = currentFirst(selectionList(editor));

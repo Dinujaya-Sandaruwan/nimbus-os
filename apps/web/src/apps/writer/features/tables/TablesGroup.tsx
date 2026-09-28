@@ -1,6 +1,6 @@
 import { Table } from 'lucide-react';
 
-import { openDialog, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
@@ -11,7 +11,7 @@ import { selectedParagraphs, TEXT_TO_TABLE_DIALOG } from './textToTable';
 /** Insert ▸ Tables: a table swept out on the grid, sized in Insert Table…, or made from text. */
 export function TablesGroup() {
   const run = useWriter((state) => state.run);
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const fits = insertTable(1, 1, { kind: 'window' })(editor);
   return (
     <RibbonGroup label="Tables">

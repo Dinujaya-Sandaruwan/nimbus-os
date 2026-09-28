@@ -7,7 +7,7 @@ import {
   setListLevel,
   type SelectionList,
 } from '../../shared/editor/lists';
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import type { NumLevel } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 
@@ -113,7 +113,7 @@ export function MultilevelLibrary({ current, onPick, onCurrent, onLevel }: Props
 
 /** Home ▸ Paragraph ▸ Multilevel List: whole lists, nine levels at a time. */
 export function MultilevelButton() {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const current = useMemo(() => selectionList(editor), [editor]);
 

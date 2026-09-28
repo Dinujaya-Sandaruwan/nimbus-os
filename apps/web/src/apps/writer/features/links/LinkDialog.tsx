@@ -5,7 +5,7 @@ import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useWindow } from '@/shell/window/WindowContext';
 import { showOpenDialog } from '@/stores/file-dialogs';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { schema } from '../../shared/model/schema';
 import { Dialog, DialogButton } from '../../shared/ui/Dialog';
 import fieldStyles from '../../shared/ui/Dialog.module.css';
@@ -60,7 +60,7 @@ function placeOf(state: EditorState, link: LinkRun | null): string {
 export function LinkDialog({ onClose }: { onClose: () => void }) {
   const window = useWindow();
   const id = useId();
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const [initial] = useState(
     (): {

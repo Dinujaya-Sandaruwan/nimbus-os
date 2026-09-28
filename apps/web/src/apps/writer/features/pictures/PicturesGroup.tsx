@@ -5,7 +5,7 @@ import { showOpenDialog } from '@/stores/file-dialogs';
 import { notify } from '@/stores/notifications';
 import { typeOfEntry } from '@/system/fs/types';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
@@ -16,7 +16,7 @@ import { readPicture } from './readPicture';
 export function PicturesGroup() {
   const window = useWindow();
   const run = useWriter((state) => state.run);
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
 
   const fromDevice = async () => {
     const path = await showOpenDialog({

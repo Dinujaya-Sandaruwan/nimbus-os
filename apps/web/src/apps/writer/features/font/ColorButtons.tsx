@@ -1,7 +1,7 @@
 import { Baseline, Highlighter } from 'lucide-react';
 
 import { setRun } from '../../shared/editor/format';
-import { useSwatch, useWriter } from '../../shared/editor/store';
+import { activeEditor, useSwatch, useWriter } from '../../shared/editor/store';
 import { colorLabel, HIGHLIGHTS, resolveColor } from '../../shared/model/color';
 import { docAttrs } from '../../shared/model/document';
 import type { RunProps } from '../../shared/model/types';
@@ -13,7 +13,7 @@ const HIGHLIGHT = HIGHLIGHTS.yellow ?? '#ffff00';
 
 /** Home ▸ Font ▸ Font Color: the palette, and the last colour picked on a click. */
 export function FontColorButton({ run: current }: { run: RunProps }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const [pen, setPen] = useSwatch('fontColor', FONT_COLOR);
   const { theme } = docAttrs(editor.doc);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { Dialog, DialogButton } from '../../shared/ui/Dialog';
 import { Check, ListPicker, Radio } from '../../shared/ui/DialogFields';
 
@@ -16,7 +16,7 @@ import styles from './LinkDialog.module.css';
 
 /** Insert ▸ Links ▸ Bookmark: name a place to link and go to, or go to or delete one. */
 export function BookmarkDialog({ onClose }: { onClose: () => void }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const [name, setName] = useState(() => bookmarkAtCursor(editor.doc, editor.selection.from) ?? '');
   const [sort, setSort] = useState<'name' | 'location'>('name');

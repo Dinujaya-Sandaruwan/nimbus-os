@@ -6,7 +6,7 @@ import {
   type ParaKey,
   type ParaPatch,
 } from '../../shared/editor/paragraph';
-import { openDialog, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import type { Align, ParaProps } from '../../shared/model/types';
 import {
   defaultUnit,
@@ -75,7 +75,7 @@ const parseLines = (text: string) => {
 
 /** Home ▸ Paragraph ▸ Paragraph Settings: every paragraph setting at once. */
 export function ParagraphDialog({ onClose }: { onClose: () => void }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const current = useMemo(() => selectionPara(editor, true), [editor]);
   const [unit] = useState(() => defaultUnit());

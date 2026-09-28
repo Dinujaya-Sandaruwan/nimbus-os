@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { Dialog } from '../../shared/ui/Dialog';
 import { Radio, Section } from '../../shared/ui/DialogFields';
 import { SpinField } from '../../shared/ui/SpinField';
@@ -31,7 +31,7 @@ const SEPARATORS: [SeparatorKind, string][] = [
  */
 export function ConvertTextDialog({ onClose }: { onClose: () => void }) {
   const run = useWriter((state) => state.run);
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const [kind, setKind] = useState<SeparatorKind>(() => {
     const guess = guessSeparator(editor);
     return typeof guess === 'string' ? guess : 'other';

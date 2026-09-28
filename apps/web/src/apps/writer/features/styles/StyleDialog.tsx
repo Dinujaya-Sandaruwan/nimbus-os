@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { displayName } from '../../shared/model/resolve';
 import type { StyleDef } from '../../shared/model/types';
@@ -37,7 +37,7 @@ const KINDS: [StyleKind, string][] = [
  */
 export function StyleDialog({ onClose }: { onClose: () => void }) {
   const id = useId();
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const target = useWriter((state) => state.dialogTarget);
   const run = useWriter((state) => state.run);
   const { styles: all, theme } = docAttrs(editor.doc);

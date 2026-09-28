@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { Dialog, DialogButton } from '../../shared/ui/Dialog';
 import fieldStyles from '../../shared/ui/Dialog.module.css';
 import { Check, Field, Select } from '../../shared/ui/DialogFields';
@@ -20,7 +20,7 @@ const KINDS: readonly (readonly [RefTarget['kind'], string])[] = [
  * is, put in the text. It stays open to insert more, as Word's does.
  */
 export function CrossReferenceDialog({ onClose }: { onClose: () => void }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const [kind, setKind] = useState<RefTarget['kind']>('heading');
   const [shows, setShows] = useState<RefShows>('text');

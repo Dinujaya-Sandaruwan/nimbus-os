@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 
 import { selectionRun, setRun } from '../../shared/editor/format';
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { themeVars, runDeclarations } from '../../shared/model/css';
 import { docAttrs } from '../../shared/model/document';
 import { FONT_NAMES, parseFont, parseSize, sizeLabel } from '../../shared/model/fontBoxes';
@@ -73,7 +73,7 @@ const styleText = (run: RunProps) =>
 
 /** Home ▸ Font ▸ Font Settings (Ctrl+D): every character setting at once. */
 export function FontDialog({ onClose }: { onClose: () => void }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const { theme } = docAttrs(editor.doc);
   const current = useMemo(() => selectionRun(editor), [editor]);

@@ -12,7 +12,7 @@ import { useMemo, type ReactNode } from 'react';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { selectionPara, setPara } from '../../shared/editor/paragraph';
-import { openDialog, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import type { Align } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
@@ -89,7 +89,7 @@ const spacingLabel = (line: number) => (Number.isInteger(line) ? line.toFixed(1)
  * `sort` the Sort button after the indents.
  */
 export function ParagraphGroup({ lists, sort }: { lists?: ReactNode; sort?: ReactNode }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const current = useMemo(() => selectionPara(editor), [editor]);
   // A paragraph no style aligns is aligned left.

@@ -31,7 +31,7 @@ import { ConvertTextDialog } from '../features/tables/ConvertTextDialog';
 import { INSERT_TABLE_DIALOG } from '../features/tables/insertTable';
 import { InsertTableDialog } from '../features/tables/InsertTableDialog';
 import { TEXT_TO_TABLE_DIALOG } from '../features/tables/textToTable';
-import { useWriter, useWriterStore } from '../shared/editor/store';
+import { activeView, useWriter, useWriterStore } from '../shared/editor/store';
 
 /** Every dialog a feature can open, by the name it opens it with. */
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
@@ -60,9 +60,9 @@ export function DialogHost() {
   const name = useWriter((state) => state.dialog);
   const shown = useWriter((state) => state.dialogShown);
   const close = useCallback(() => {
-    const { set, view } = store.getState();
+    const { set } = store.getState();
     set({ dialog: null, dialogTarget: null });
-    view?.focus();
+    activeView(store.getState())?.focus();
   }, [store]);
   const Shown = name ? DIALOGS[name] : undefined;
   // A modeless dialog opened again while it shows starts afresh, from the new selection.

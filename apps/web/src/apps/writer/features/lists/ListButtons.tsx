@@ -8,7 +8,7 @@ import {
   setListLevel,
   type ListKind,
 } from '../../shared/editor/lists';
-import { openDialog, useSwatch, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, useSwatch, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import type { NumLevel } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
@@ -41,7 +41,7 @@ const BUTTONS: Record<
 
 /** Home ▸ Paragraph ▸ Bullets or Numbering: a split button over its library. */
 function ListButton({ kind }: { kind: ListKind }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const { label, icon: Icon, tip, swatch, fallback } = BUTTONS[kind];
   const [pen, setPen] = useSwatch(swatch, fallback);

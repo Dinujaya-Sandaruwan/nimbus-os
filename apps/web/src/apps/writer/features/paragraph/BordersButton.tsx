@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { selectionPara } from '../../shared/editor/paragraph';
-import { openDialog, useSwatch, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, useSwatch, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { BorderIcon } from './BorderIcon';
@@ -30,7 +30,7 @@ const MENU: (BorderChoice | 'separator')[] = [
 
 /** Home ▸ Paragraph ▸ Borders: the button draws the last choice made in its menu. */
 export function BordersButton() {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   // Remembered with the colour buttons' swatches, as the split button's last pick.
   const [last, setLast] = useSwatch('borders', 'bottom');

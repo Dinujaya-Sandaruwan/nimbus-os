@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { displayName } from '../../shared/model/resolve';
 import { Dialog } from '../../shared/ui/Dialog';
@@ -15,7 +15,7 @@ export const RENAME_STYLE_DIALOG = 'rename-style';
 /** The gallery's Rename…: a new name for the style, checked against the others. */
 export function RenameStyleDialog({ onClose }: { onClose: () => void }) {
   const id = useId();
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const target = useWriter((state) => state.dialogTarget);
   const run = useWriter((state) => state.run);
   const { styles: all } = docAttrs(editor.doc);

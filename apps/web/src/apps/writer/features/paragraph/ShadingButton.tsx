@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 
 import { selectionRun } from '../../shared/editor/format';
 import { selectionPara } from '../../shared/editor/paragraph';
-import { useSwatch, useWriter } from '../../shared/editor/store';
+import { activeEditor, useSwatch, useWriter } from '../../shared/editor/store';
 import { colorLabel, resolveColor } from '../../shared/model/color';
 import { docAttrs } from '../../shared/model/document';
 import { ColorIcon, ColorPalette } from '../../shared/ui/ColorPalette';
@@ -16,7 +16,7 @@ const SHADING = 'background1-15';
 
 /** Home ▸ Paragraph ▸ Shading: behind the paragraphs, or the selected text. */
 export function ShadingButton() {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const [pen, setPen] = useSwatch('shading', SHADING);
   const { theme } = docAttrs(editor.doc);

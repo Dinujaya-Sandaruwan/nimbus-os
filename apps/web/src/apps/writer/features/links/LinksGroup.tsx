@@ -1,6 +1,6 @@
 import { Bookmark, Link, SquareArrowOutUpRight } from 'lucide-react';
 
-import { openDialog, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
@@ -12,7 +12,7 @@ import { LINK_DIALOG, linkAt } from './link';
 /** Insert ▸ Links: links to web pages, files, e-mail and places in the document. */
 export function LinksGroup() {
   const run = useWriter((state) => state.run);
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const { $from } = editor.selection;
 
   return (

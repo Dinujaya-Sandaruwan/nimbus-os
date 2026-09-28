@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { Dialog } from '../../shared/ui/Dialog';
 import { Check, Radio, Section, Select } from '../../shared/ui/DialogFields';
 
@@ -116,7 +116,7 @@ function KeyRow({
  * rows, in order by up to three keys.
  */
 export function SortDialog({ onClose }: { onClose: () => void }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const target = useMemo(() => sortTarget(editor), [editor]);
   const [choice, setChoice] = useState<Choice | null>(() => target && firstChoice(target));

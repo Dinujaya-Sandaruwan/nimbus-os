@@ -5,7 +5,7 @@ import { openContextMenu, useContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { clearFormatting } from '../../shared/editor/format';
-import { openDialog, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import { runDeclarations, themeVars } from '../../shared/model/css';
 import { docAttrs } from '../../shared/model/document';
 import {
@@ -50,7 +50,7 @@ function tip(all: Styles, theme: Theme, style: StyleDef): string {
  * applied by a click, with each one's menu on its arrow or a right-click.
  */
 export function StylesPane({ onClose }: { onClose: () => void }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const [preview, setPreview] = useState(false);
   const [linked, setLinked] = useState(true);

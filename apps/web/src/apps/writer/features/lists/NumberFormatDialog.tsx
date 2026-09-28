@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 
 import { listKind, selectionList } from '../../shared/editor/lists';
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { formatNumber, numberLevels } from '../../shared/model/numbering';
 import { Dialog } from '../../shared/ui/Dialog';
 import { Field, Section, Select } from '../../shared/ui/DialogFields';
@@ -26,7 +26,7 @@ const known = (format: string) => NUMBER_STYLES.some(([style]) => style === form
  */
 export function NumberFormatDialog({ onClose }: { onClose: () => void }) {
   const id = useId();
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const [base] = useState(() => {
     const first = currentFirst(selectionList(editor));

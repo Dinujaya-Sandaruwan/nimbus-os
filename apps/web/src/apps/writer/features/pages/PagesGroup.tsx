@@ -1,7 +1,7 @@
 import { FilePlus2, SeparatorHorizontal } from 'lucide-react';
 
 import { insertPageBreak } from '../../shared/editor/base';
-import { useWriter } from '../../shared/editor/store';
+import { activeEditor, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
@@ -10,7 +10,7 @@ import { insertBlankPage } from './blankPage';
 /** Insert ▸ Pages: a blank page, or a break to start the next page. */
 export function PagesGroup() {
   const run = useWriter((state) => state.run);
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const canBreak = insertPageBreak(editor);
   return (
     <RibbonGroup label="Pages">

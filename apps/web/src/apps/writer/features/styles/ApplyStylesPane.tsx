@@ -2,7 +2,7 @@ import { Pilcrow } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { keyLabel } from '../../shared/editor/keys';
-import { openDialog, showPane, useWriter } from '../../shared/editor/store';
+import { activeEditor, openDialog, showPane, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { displayName } from '../../shared/model/resolve';
 import { Check } from '../../shared/ui/DialogFields';
@@ -21,7 +21,7 @@ import { STYLES_PANE } from './pane';
  * style's name and pressing Enter applies it, and a new name makes one.
  */
 export function ApplyStylesPane({ onClose }: { onClose: () => void }) {
-  const editor = useWriter((state) => state.editor);
+  const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
