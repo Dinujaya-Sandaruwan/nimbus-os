@@ -4,6 +4,7 @@ import { FormatPainterButton } from '../../features/formatPainter/FormatPainterB
 import { ListButtons } from '../../features/lists/ListButtons';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
 import { SortButton } from '../../features/sort/SortButton';
+import { StylesGroup } from '../../features/styles/StylesGroup';
 
 import type { TabDef } from './Ribbon';
 
@@ -18,6 +19,7 @@ export function ribbonTabs(): TabDef[] {
           <ClipboardGroup painter={<FormatPainterButton />} />
           <FontGroup />
           <ParagraphGroup lists={<ListButtons />} sort={<SortButton />} />
+          <StylesGroup />
         </>
       ),
     },
