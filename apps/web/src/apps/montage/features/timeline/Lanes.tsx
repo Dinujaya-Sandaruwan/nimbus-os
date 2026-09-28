@@ -1,15 +1,27 @@
 /**
  * The timeline lanes: each track's clips, the playhead, and while
  * dragging the snap line, marquee and how far the drag has gone. Project
- * items dropped here are placed where they land (Ctrl inserts).
+ * items dropped here are placed where they land (Ctrl inserts); effects
+ * go on the clip they're dropped on, and transitions on its nearer end.
  */
 import { useState } from 'react';
 
 import { applyToClip } from '../../shared/commands/effects';
-import { carriesEffect, carriesItems, draggedEffect, draggedItems } from '../../shared/dnd';
+import { dropTransition } from '../../shared/commands/transitions';
+import {
+  carriedTransition,
+  carriesEffect,
+  carriesItems,
+  draggedEffect,
+  draggedItems,
+  draggedTransition,
+} from '../../shared/dnd';
 import { putSequence } from '../../shared/edit/sequence';
-import { clipEnd, getSource } from '../../shared/model/lookup';
+import type { Edge } from '../../shared/edit/transitions';
+import { clipEnd, findClip, getSource } from '../../shared/model/lookup';
+import { transitionSpans } from '../../shared/model/transitions';
 import type { Id, Sequence } from '../../shared/model/types';
+import { roundToFrames } from '../../shared/time';
 import { useMontage, useMontageStore, type SequenceView } from '../../shared/store/store';
 import { targetedTracks } from '../../shared/store/targets';
 import type { ToolId } from '../../shared/store/tools';
@@ -19,6 +31,7 @@ import { frameAtX, xOfFrame } from './geometry';
 import { DIVIDER, rowAt, trackRows } from './rows';
 import { SNAP_PIXELS, snapDelta, snapTargets } from './snap';
 import styles from './Timeline.module.css';
+import { TransitionView } from './TransitionView';
 import { useLaneGestures } from './useLaneGestures';
 
 const CURSORS: Partial<Record<ToolId, string>> = {
@@ -42,10 +55,12 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
   const store = useMontageStore();
   const project = useMontage((s) => s.project);
   const selected = useMontage((s) => s.selectedClips);
+  const selectedTransition = useMontage((s) => s.selectedTransition);
   const tool = useMontage((s) => s.tool);
   const layout = trackRows(sequence);
   const { overlay, handlers } = useLaneGestures({ sequence, view, layout, body });
   const [dropAt, setDropAt] = useState<number | null>(null);
+  const [edgeAt, setEdgeAt] = useState<{ edge: Edge; box: React.CSSProperties } | null>(null);
   const shown = overlay.preview ?? sequence;
   const shownLayout = overlay.preview ? trackRows(overlay.preview) : layout;
   const targets = targetedTracks(view, sequence);
@@ -63,8 +78,40 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
   const clipUnder = (event: React.DragEvent) =>
     (event.target as HTMLElement).closest<HTMLElement>('[data-clip]')?.dataset.clip ?? null;
 
+  /** The clip end a dragged transition would go on, and where to show it. */
+  const edgeUnder = (event: React.DragEvent<HTMLDivElement>) => {
+    const kind = carriedTransition(event.dataTransfer);
+    const id = clipUnder(event);
+    const ref = id ? findClip(sequence, id) : null;
+    if (!kind || ref?.track.kind !== kind || ref.track.locked) return null;
+    const { clip } = ref;
+    const x = event.clientX - event.currentTarget.getBoundingClientRect().left;
+    const side: Edge['side'] = frameAtX(x, view) < clip.start + clip.duration / 2 ? 'in' : 'out';
+    const { settings } = store.getState().project;
+    const seconds =
+      kind === 'video' ? settings.videoTransitionDuration : settings.audioTransitionDuration;
+    const length = Math.min(clip.duration / 2, roundToFrames(seconds, sequence.rate)) * view.zoom;
+    const row = layout.rows.find((r) => r.track === ref.track);
+    const at = xOfFrame(side === 'in' ? clip.start : clipEnd(clip), view);
+    const box = {
+      left: side === 'in' ? at : at - length,
+      width: length,
+      top: (row?.top ?? 0) + 1,
+      height: ref.track.height - 2,
+    };
+    return { edge: { clipId: clip.id, side }, box };
+  };
+
   const onDrop = (event: React.DragEvent<HTMLDivElement>) => {
     setDropAt(null);
+    setEdgeAt(null);
+    if (carriedTransition(event.dataTransfer)) {
+      const under = edgeUnder(event);
+      const type = draggedTransition(event.dataTransfer);
+      event.preventDefault();
+      if (under && type) dropTransition(store, under.edge, type);
+      return;
+    }
     if (carriesEffect(event.dataTransfer)) {
       const id = clipUnder(event);
       const type = draggedEffect(event.dataTransfer);
@@ -119,6 +166,14 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
         onClipMenu(event, id ?? null);
       }}
       onDragOver={(event) => {
+        if (carriedTransition(event.dataTransfer)) {
+          const under = edgeUnder(event);
+          setEdgeAt(under);
+          if (!under) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'copy';
+          return;
+        }
         if (carriesEffect(event.dataTransfer)) {
           if (!clipUnder(event)) return;
           event.preventDefault();
@@ -132,6 +187,7 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
       }}
       onDragLeave={() => {
         setDropAt(null);
+        setEdgeAt(null);
       }}
       onDrop={onDrop}
     >
@@ -168,6 +224,26 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
           );
         }),
       )}
+      {shownLayout.rows.flatMap(({ track, top }) =>
+        transitionSpans(track).map((span) => {
+          const left = xOfFrame(span.start, view);
+          const right = xOfFrame(span.end, view);
+          if (right < 0 || left > width) return null;
+          return (
+            <TransitionView
+              key={span.transition.id}
+              span={span}
+              selected={span.transition.id === selectedTransition}
+              zoom={view.zoom}
+              left={left}
+              top={top + 1}
+              width={right - left}
+              height={track.height - 2}
+            />
+          );
+        }),
+      )}
+      {edgeAt && <div className={styles.dropEdge} style={edgeAt.box} />}
       <div className={styles.playhead} style={{ left: xOfFrame(view.playhead, view) }} />
       {overlay.snapAt !== null && (
         <div className={styles.snapLine} style={{ left: xOfFrame(overlay.snapAt, view) }} />

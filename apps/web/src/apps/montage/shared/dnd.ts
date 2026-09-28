@@ -1,10 +1,10 @@
 /**
  * Dragging project items around Montage: from the Project panel into
  * bins, the Source monitor and the timeline; and effects from the Effects
- * panel onto clips. Ids travel in private MIME types so other apps ignore
+ * panel onto clips, and transitions onto clip edges. Ids travel in private MIME types so other apps ignore
  * them.
  */
-import type { Id } from './model/types';
+import type { Id, TrackKind } from './model/types';
 
 export const ITEMS_MIME = 'application/x-nimbus-montage-items';
 
@@ -43,4 +43,27 @@ export function carriesEffect(data: DataTransfer): boolean {
 /** The dragged effect's type, readable once dropped. */
 export function draggedEffect(data: DataTransfer): string | null {
   return data.getData(EFFECT_MIME) || null;
+}
+
+/** Transitions carry their kind in the MIME type, since only the types can be read before the drop. */
+const TRANSITION_MIME: Record<TrackKind, string> = {
+  video: 'application/x-nimbus-montage-video-transition',
+  audio: 'application/x-nimbus-montage-audio-transition',
+};
+
+export function setDraggedTransition(data: DataTransfer, type: string, kind: TrackKind): void {
+  data.setData(TRANSITION_MIME[kind], type);
+  data.effectAllowed = 'copy';
+}
+
+/** The kind of transition a drag carries, if any (checked during dragover). */
+export function carriedTransition(data: DataTransfer): TrackKind | null {
+  if (data.types.includes(TRANSITION_MIME.video)) return 'video';
+  if (data.types.includes(TRANSITION_MIME.audio)) return 'audio';
+  return null;
+}
+
+/** The dragged transition's type, readable once dropped. */
+export function draggedTransition(data: DataTransfer): string | null {
+  return data.getData(TRANSITION_MIME.video) || data.getData(TRANSITION_MIME.audio) || null;
 }

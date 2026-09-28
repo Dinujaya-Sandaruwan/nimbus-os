@@ -492,3 +492,85 @@
   height: 10px;
   border-radius: 2px;
 }
+
+/* Transitions */
+
+.transition {
+  --transition: #9a86d8;
+
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--transition) 60%, black);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--transition) 70%, transparent);
+  color: white;
+  cursor: default;
+}
+
+/* The diagonal Premiere draws: rising into a cut or fade in, falling for a fade out. */
+.transition::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.5px),
+    color-mix(in srgb, white 55%, transparent) 50%,
+    transparent calc(50% + 0.5px)
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.transition[data-shape='out']::before {
+  background: linear-gradient(
+    to bottom right,
+    transparent calc(50% - 0.5px),
+    color-mix(in srgb, white 55%, transparent) 50%,
+    transparent calc(50% + 0.5px)
+  );
+}
+
+.transition[data-selected] {
+  border-color: white;
+  box-shadow: inset 0 0 0 1px white;
+}
+
+.transitionName {
+  position: relative;
+  overflow: hidden;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.transitionEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: ew-resize;
+}
+
+.transitionEdge[data-end='start'] {
+  left: 0;
+}
+
+.transitionEdge[data-end='end'] {
+  right: 0;
+}
+
+.dropEdge {
+  position: absolute;
+  z-index: 4;
+  border: 2px solid #9a86d8;
+  border-radius: 3px;
+  background: color-mix(in srgb, #9a86d8 25%, transparent);
+  pointer-events: none;
+}
