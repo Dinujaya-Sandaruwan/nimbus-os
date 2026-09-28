@@ -43,7 +43,7 @@ export function FrameView({ frame }: { frame: Frame }) {
     <section
       className={styles.frame}
       data-frame-id={frame.id}
-      data-focused={focused === frame.active || undefined}
+      data-focused={(focused !== null && frame.panels.includes(focused)) || undefined}
       aria-label={PANEL_NAMES[frame.active]}
       onPointerDownCapture={() => {
         onFocus(frame.active);
