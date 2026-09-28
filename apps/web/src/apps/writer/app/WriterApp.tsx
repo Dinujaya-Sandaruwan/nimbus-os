@@ -2,7 +2,7 @@
  * Writer: a word processor modelled on Microsoft Word. Opens the file it
  * was launched with, or a blank document.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import type { AppProps } from '@/apps/types';
 import { useWindow } from '@/shell/window/WindowContext';
@@ -13,6 +13,8 @@ import { commentKeymap, commentsPlugin } from '../features/comments/plugin';
 import { fontKeymap } from '../features/font/keymap';
 import { searchPlugin } from '../features/find/highlight';
 import { findKeymap } from '../features/find/keymap';
+import type { FieldContext } from '../features/fields/fields';
+import { fieldKeymap } from '../features/fields/keymap';
 import { StoryPlugins } from '../features/headers/storyPlugins';
 import { formatPainter, painterKeymap } from '../features/formatPainter/painter';
 import { linkClicks, linkKeymap } from '../features/links/keymap';
@@ -37,17 +39,30 @@ import { createDocument } from '../shared/model/document';
 import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
 
+/** What fields read from outside the document: the time and the file's name. */
+const fieldContext = (store: WriterStore): FieldContext => ({
+  now: new Date(),
+  fileName: store.getState().name,
+});
+
 /**
  * Features' keymaps come before the base editing ones, so they win.
  * Headers and footers are edited with the same, less comments.
  */
-const writerPlugins = ({ comments = true } = {}) => [
+const writerPlugins = ({
+  comments = true,
+  fields,
+}: {
+  comments?: boolean;
+  fields: () => FieldContext;
+}) => [
   fontKeymap(),
   painterKeymap(),
   paragraphKeymap(),
   styleKeymap(),
   findKeymap(),
   symbolKeymap(),
+  fieldKeymap(fields),
   linkKeymap(),
   linkClicks(),
   ...(comments ? [commentKeymap(), commentsPlugin()] : []),
@@ -64,10 +79,12 @@ const writerPlugins = ({ comments = true } = {}) => [
   searchPlugin(),
 ];
 
-const storyPlugins = () => writerPlugins({ comments: false });
-
 function Editor({ store }: { store: WriterStore }) {
   const window = useWindow();
+  const storyPlugins = useCallback(
+    () => writerPlugins({ comments: false, fields: () => fieldContext(store) }),
+    [store],
+  );
 
   useEffect(() => {
     const title = () => {
@@ -92,9 +109,12 @@ function Editor({ store }: { store: WriterStore }) {
 export default function WriterApp({ args }: AppProps) {
   const window = useWindow();
   const path = typeof args?.path === 'string' ? args.path : null;
-  const [store] = useState<WriterStore | null>(() =>
-    path ? null : createWriterStore(createDocument(), writerPlugins(), null, 'Document1'),
-  );
+  const [store] = useState<WriterStore | null>(() => {
+    if (path) return null;
+    const plugins = writerPlugins({ fields: () => fieldContext(created) });
+    const created = createWriterStore(createDocument(), plugins, null, 'Document1');
+    return created;
+  });
 
   if (store) return <Editor store={store} />;
   return (
