@@ -244,27 +244,31 @@ export function EffectSection(props: SectionProps) {
           <MaskRows key={mask.id} mask={mask} props={{ ...props, def }} />
         ))}
       {open &&
-        def.params.map((p) => {
-          const fallback = paramDefault(p, context);
-          const scaleName =
-            effect.type === 'motion' && p.key === 'scale' && !uniform ? 'Scale Height' : undefined;
-          return (
-            <ParamRow
-              key={p.key}
-              def={p}
-              name={scaleName}
-              param={effect.params[p.key]}
-              value={values[p.key] ?? fallback}
-              fallback={fallback}
-              target={{ clipId: clip.id, effectId: effect.id, key: p.key }}
-              time={time}
-              clip={clip}
-              sequence={sequence}
-              depth={1}
-              disabled={effect.type === 'motion' && p.key === 'scaleWidth' && uniform}
-            />
-          );
-        })}
+        def.params
+          .filter((p) => !p.hidden)
+          .map((p) => {
+            const fallback = paramDefault(p, context);
+            const scaleName =
+              effect.type === 'motion' && p.key === 'scale' && !uniform
+                ? 'Scale Height'
+                : undefined;
+            return (
+              <ParamRow
+                key={p.key}
+                def={p}
+                name={scaleName}
+                param={effect.params[p.key]}
+                value={values[p.key] ?? fallback}
+                fallback={fallback}
+                target={{ clipId: clip.id, effectId: effect.id, key: p.key }}
+                time={time}
+                clip={clip}
+                sequence={sequence}
+                depth={1}
+                disabled={effect.type === 'motion' && p.key === 'scaleWidth' && uniform}
+              />
+            );
+          })}
     </div>
   );
 }

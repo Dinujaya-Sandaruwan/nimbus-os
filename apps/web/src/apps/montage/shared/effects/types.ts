@@ -18,7 +18,9 @@ export type ParamKind =
   | 'choice'
   /** [r, g, b], each 0 to 1. */
   | 'color'
-  | 'text';
+  | 'text'
+  /** A curve's points, [x0, y0, x1, y1, …], each 0 to 1. */
+  | 'curve';
 
 /** The picture an effect's defaults are measured against, e.g. to centre a point. */
 export interface DefaultContext {
@@ -44,6 +46,8 @@ export interface ParamDef {
   options?: readonly { value: string; label: string }[];
   /** Whether it can be keyframed; numbers, angles, points and colours can by default. */
   animatable?: boolean;
+  /** Set only from a panel of its own, e.g. Lumetri Color's curves, so Effect Controls leaves it out. */
+  hidden?: boolean;
 }
 
 export type Values = Record<string, ParamValue>;
@@ -72,6 +76,8 @@ export interface FxContext {
   ): Target;
   /** A texture of a 2D-canvas picture, e.g. text. */
   upload(image: OffscreenCanvas): WebGLTexture;
+  /** A texture of RGBA floats, e.g. a colour lookup table; keep the array to reuse it. */
+  table(data: Float32Array, width: number, height: number): WebGLTexture;
 }
 
 export type VideoRender = (fx: FxContext, input: Target, values: Values) => Target;
@@ -112,7 +118,9 @@ export interface EffectDef {
 
 export function isAnimatable(def: ParamDef): boolean {
   if (def.animatable !== undefined) return def.animatable;
-  return def.kind !== 'boolean' && def.kind !== 'choice' && def.kind !== 'text';
+  return (
+    def.kind !== 'boolean' && def.kind !== 'choice' && def.kind !== 'text' && def.kind !== 'curve'
+  );
 }
 
 export function num(values: Values, key: string, fallback = 0): number {

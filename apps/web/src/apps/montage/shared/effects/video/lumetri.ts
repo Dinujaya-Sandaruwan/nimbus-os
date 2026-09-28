@@ -1,11 +1,13 @@
 /**
  * Lumetri Color, Premiere's one-stop grade: Basic Correction, Creative,
- * Color Wheels, HSL Secondary and Vignette, in that order, in one pass.
+ * Curves, Color Wheels, HSL Secondary and Vignette, in that order, in one
+ * pass.
  * White balance and exposure work in linear light; the rest on display
  * values, as a colourist's controls do.
  */
 import type { EffectDef, ParamDef, Values } from '../types';
 import { bool, num, vec } from '../types';
+import { curvesInUse, curveTable, STRAIGHT, TABLE_SIZE } from './curves';
 import { shader } from './glsl';
 
 const WHITE = [1, 1, 1] as const;
@@ -26,6 +28,14 @@ const color = (key: string, name: string, fallback: readonly number[] = WHITE): 
   name,
   kind: 'color',
   default: fallback,
+});
+
+const curve = (key: string, name: string, fallback: readonly number[] = []): ParamDef => ({
+  key,
+  name,
+  kind: 'curve',
+  default: fallback,
+  hidden: true,
 });
 
 /** The settings in the order the Lumetri Color panel shows them, by section. */
@@ -53,6 +63,19 @@ export const LUMETRI_SECTIONS: readonly { title: string; params: readonly ParamD
       color('shadowTint', 'Shadow Tint'),
       color('highlightTint', 'Highlight Tint'),
       slider('tintBalance', 'Tint Balance'),
+    ],
+  },
+  {
+    title: 'Curves',
+    params: [
+      curve('curveMaster', 'Master Curve', STRAIGHT),
+      curve('curveRed', 'Red Curve', STRAIGHT),
+      curve('curveGreen', 'Green Curve', STRAIGHT),
+      curve('curveBlue', 'Blue Curve', STRAIGHT),
+      curve('hueSat', 'Hue vs Saturation'),
+      curve('hueHue', 'Hue vs Hue'),
+      curve('hueLuma', 'Hue vs Luma'),
+      curve('lumaSat', 'Luma vs Saturation'),
     ],
   },
   {
@@ -154,6 +177,7 @@ export function lumetriUniforms(v: Values, aspect: number) {
     u_vignetteRound: 0.5 + num(v, 'vignetteRoundness') / 200,
     u_vignetteFeather: 0.02 + (num(v, 'vignetteFeather', 50) / 100) * 0.9,
     u_aspect: aspect,
+    u_curves: curvesInUse(v),
   };
 }
 
@@ -169,6 +193,11 @@ uniform bool u_hsl; uniform float u_keyHue; uniform float u_keyRange; uniform fl
 uniform float u_hslHue; uniform float u_hslSaturation; uniform float u_hslBrightness;
 uniform float u_vignette; uniform float u_vignetteMid; uniform float u_vignetteRound;
 uniform float u_vignetteFeather; uniform float u_aspect;
+uniform bool u_curves; uniform sampler2D u_input1;
+/** A baked curve's texel at level x (0 to 1) of row 0 (tone) or 1 (hue). */
+vec4 curve(float x, float row) {
+  return texture(u_input1, vec2((clamp(x, 0.0, 1.0) * ${String(TABLE_SIZE - 1)}.0 + 0.5) / ${String(TABLE_SIZE)}.0, (row + 0.5) / 2.0));
+}
 vec3 rgb2hsv(vec3 c) {
   vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
   vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
@@ -206,6 +235,20 @@ vec3 hsv2rgb(vec3 c) {
   l = clamp(luma(c), 0.0, 1.0);
   float lows = 1.0 - smoothstep(u_tintSplit - 0.3, u_tintSplit + 0.3, l);
   c += u_shadowTint * lows + u_highlightTint * (1.0 - lows);
+  // Curves: master then each channel, then the hue curves by the colour's own hue.
+  if (u_curves) {
+    c = clamp(c, 0.0, 1.0);
+    c = vec3(curve(c.r, 0.0).a, curve(c.g, 0.0).a, curve(c.b, 0.0).a);
+    c = vec3(curve(c.r, 0.0).r, curve(c.g, 0.0).g, curve(c.b, 0.0).b);
+    vec3 hsv = rgb2hsv(c);
+    vec4 byHue = curve(hsv.x, 1.0);
+    float byLuma = curve(luma(c), 1.0).a;
+    // Greys have no hue, so the hue curves reach them only as far as they have colour.
+    float colourful = smoothstep(0.0, 0.2, hsv.y);
+    hsv.x = fract(hsv.x + (byHue.g - 0.5) * colourful);
+    hsv.y = clamp(hsv.y * byHue.r * 2.0 * byLuma * 2.0, 0.0, 1.0);
+    c = hsv2rgb(hsv) + (byHue.b - 0.5) * colourful;
+  }
   // Color Wheels: shadows, midtones and highlights, each a tint and a level.
   float ws = (1.0 - l) * (1.0 - l);
   float wh = l * l;
@@ -240,6 +283,11 @@ export const LUMETRI_EFFECTS: EffectDef[] = [
     category: 'video',
     group: 'Color Correction',
     params: LUMETRI_SECTIONS.flatMap((section) => section.params),
-    render: (fx, input, v) => fx.run(LUMETRI, [input], lumetriUniforms(v, fx.width / fx.height)),
+    render: (fx, input, v) =>
+      fx.run(
+        LUMETRI,
+        [input, fx.table(curveTable(v), TABLE_SIZE, 2)],
+        lumetriUniforms(v, fx.width / fx.height),
+      ),
   },
 ];

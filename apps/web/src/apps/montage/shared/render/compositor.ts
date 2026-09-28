@@ -76,6 +76,8 @@ export class Compositor {
   private readonly quad: WebGLVertexArrayObject;
   /** One texture per picture source; readers reuse canvases, so each draw uploads again. */
   private readonly pictures = new WeakMap<object, WebGLTexture>();
+  /** Lookup tables' textures, the most recently used last. */
+  private readonly tables = new Map<Float32Array, WebGLTexture>();
 
   constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas) {
     const options: WebGLContextAttributes = {
@@ -187,6 +189,32 @@ export class Compositor {
     }
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture.image);
+    return texture;
+  }
+
+  /**
+   * A texture of `width` × `height` RGBA floats, e.g. a colour lookup
+   * table. Each array is uploaded once, so callers keep it while it holds.
+   */
+  table(data: Float32Array, width: number, height: number): WebGLTexture {
+    const { gl } = this;
+    let texture = this.tables.get(data);
+    if (texture) {
+      this.tables.delete(data);
+      this.tables.set(data, texture);
+      return texture;
+    }
+    texture = this.newTexture();
+    // Tables aren't colours with alpha; premultiplying would change them.
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, width, height, 0, gl.RGBA, gl.FLOAT, data);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    this.tables.set(data, texture);
+    for (const [old, oldTexture] of this.tables) {
+      if (this.tables.size <= 16) break;
+      this.tables.delete(old);
+      gl.deleteTexture(oldTexture);
+    }
     return texture;
   }
 

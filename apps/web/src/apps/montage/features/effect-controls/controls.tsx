@@ -250,5 +250,8 @@ export function ValueControl({ def, value, disabled, onScrub, onSet }: ValueProp
           }}
         />
       );
+    case 'curve':
+      // Curves are drawn in their own panel, e.g. Lumetri Color's.
+      return null;
   }
 }

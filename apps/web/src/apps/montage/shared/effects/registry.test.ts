@@ -29,6 +29,7 @@ describe('effect registry', () => {
           text: 'string',
           point: 'object',
           color: 'object',
+          curve: 'object',
         }[p.kind];
         expect(typeof value, `${def.type}.${p.key}`).toBe(expected);
         if (p.kind === 'choice') expect(p.options?.some((o) => o.value === value)).toBe(true);

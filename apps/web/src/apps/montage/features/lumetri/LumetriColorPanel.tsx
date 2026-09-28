@@ -173,7 +173,7 @@ interface SectionProps {
 /** The settings in order, with runs of wheels side by side. */
 function SectionFields({ section, values, field }: SectionProps) {
   const groups: ParamDef[][] = [];
-  for (const def of section.params) {
+  for (const def of section.params.filter((p) => !p.hidden)) {
     const last = groups.at(-1);
     if (last && isWheel(def) && last.every(isWheel)) last.push(def);
     else groups.push([def]);
@@ -259,7 +259,7 @@ function Grade({ clip, sequence, playhead }: { clip: Clip; sequence: Sequence; p
           fx
         </label>
       </div>
-      {LUMETRI_SECTIONS.map((section) => {
+      {LUMETRI_SECTIONS.filter((s) => s.params.some((p) => !p.hidden)).map((section) => {
         const expanded = open.has(section.title);
         const Chevron = expanded ? ChevronDown : ChevronRight;
         return (

@@ -63,6 +63,7 @@ export function applyEffects(
         return out;
       },
       upload: (image) => compositor.upload({ image, width: image.width, height: image.height }),
+      table: (data, width, height) => compositor.table(data, width, height),
     };
     let result = def.render(fx, current, valuesAt(effect, frame.time, frame.size));
     if (effect.masks.length && result !== current) {
