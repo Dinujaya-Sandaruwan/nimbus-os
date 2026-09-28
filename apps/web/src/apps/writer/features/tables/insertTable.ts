@@ -110,3 +110,11 @@ export const DEFAULT_TABLE: TableChoice = {
 
 /** What Remember dimensions for new tables keeps, while Writer runs. */
 export const tableMemory = { choice: DEFAULT_TABLE, remember: false };
+
+/** A spin box for a number of columns or rows. */
+export const COUNT_FIELD = {
+  format: (value: number) => String(value),
+  parse: (text: string) => (/^\s*\d+\s*$/.test(text) ? Number(text) : null),
+  step: 1,
+  min: 1,
+};
