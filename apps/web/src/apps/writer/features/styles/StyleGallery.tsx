@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp, RemoveFormatting, SquarePlus } from 'lucide-react';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { openContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
@@ -26,6 +26,29 @@ import styles from './StyleGallery.module.css';
 
 /** Tiles a row of the ribbon's gallery shows; the arrows scroll a row at a time. */
 const COLUMNS = 5;
+/** A tile and the gap after it, as the strip lays them out. */
+const TILE = 77;
+
+/** The ribbon row the gallery sits in: the nearest ancestor that scrolls sideways. */
+function scroller(node: HTMLElement | null): HTMLElement | null {
+  for (let parent = node?.parentElement; parent; parent = parent.parentElement) {
+    if (getComputedStyle(parent).overflowX !== 'visible') return parent;
+  }
+  return null;
+}
+
+/**
+ * How many tiles fit a row once the ribbon's other groups have their room,
+ * so a narrow window narrows the gallery, as Word's does, before the
+ * ribbon has to scroll.
+ */
+function fitColumns(strip: HTMLElement, row: HTMLElement): number {
+  const groups = [...row.children].map((child) => child.getBoundingClientRect());
+  const content =
+    Math.max(...groups.map((box) => box.right)) - Math.min(...groups.map((box) => box.left));
+  const room = row.clientWidth - (content - strip.getBoundingClientRect().width);
+  return Math.min(COLUMNS, Math.max(1, Math.floor((room - 1) / TILE)));
+}
 
 /** Big styles are drawn smaller, as Word's tiles are, so a title still fits. */
 const tileSize = (size: number) => (size <= 11 ? size : 11 + (size - 11) / 2);
@@ -76,14 +99,26 @@ export function StyleGallery() {
   const editor = useWriter((state) => state.editor);
   const run = useWriter((state) => state.run);
   const root = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = useState(COLUMNS);
   const [row, setRow] = useState(0);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const { styles: all, theme } = docAttrs(editor.doc);
   const used = shownStyles(usedStyles(editor.doc));
   const list = quickStyles(all, used);
   const current = currentStyle(editor);
-  const rows = Math.max(1, Math.ceil(list.length / COLUMNS));
+  const rows = Math.max(1, Math.ceil(list.length / columns));
   const top = Math.min(row, rows - 1);
+
+  useLayoutEffect(() => {
+    const ribbon = scroller(root.current);
+    if (!ribbon || !strip.current) return;
+    const shown = strip.current;
+    // It fires once as it starts observing, then on every resize of the ribbon.
+    const observer = new ResizeObserver(() => setColumns(fitColumns(shown, ribbon)));
+    observer.observe(ribbon);
+    return () => observer.disconnect();
+  }, []);
 
   const apply = (id: string) => {
     setAnchor(null);
@@ -130,8 +165,8 @@ export function StyleGallery() {
 
   return (
     <div ref={root} className={styles.gallery} style={themeVars(theme)}>
-      <div className={styles.strip} role="group" aria-label="Styles">
-        {tiles(list.slice(top * COLUMNS, (top + 1) * COLUMNS))}
+      <div ref={strip} className={styles.strip} role="group" aria-label="Styles">
+        {tiles(list.slice(top * columns, (top + 1) * columns))}
       </div>
       <div className={styles.scroll}>
         <button
