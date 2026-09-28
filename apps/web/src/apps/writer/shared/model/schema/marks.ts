@@ -5,10 +5,11 @@ import {
   colorCss,
   fontCss,
   inlineStyle,
+  textBorderDeclarations,
   underlineDeclarations,
   vertAlignDeclarations,
 } from '../css';
-import type { UnderlineStyle } from '../types';
+import type { Border, UnderlineStyle } from '../types';
 
 /**
  * Run formatting, one mark per property of `w:rPr`, so formatting from a
@@ -130,6 +131,29 @@ export const marks = {
       { tag: 'span[data-cstyle]', getAttrs: (dom) => ({ id: dom.getAttribute('data-cstyle') }) },
     ],
     toDOM: (mark) => ['span', { 'data-cstyle': String(mark.attrs.id) }, 0],
+  },
+
+  // Ahead of the other formatting, so one box wraps text formatted in parts.
+  text_border: {
+    attrs: { style: {}, width: {}, color: {}, space: {} },
+    parseDOM: [
+      {
+        tag: 'span[data-border]',
+        getAttrs: (dom) => {
+          try {
+            return JSON.parse(dom.getAttribute('data-border') ?? '') as Record<string, unknown>;
+          } catch {
+            return false;
+          }
+        },
+      },
+    ],
+    toDOM: (mark) => {
+      const border = mark.attrs as Border;
+      return span(inlineStyle(textBorderDeclarations(border)), {
+        'data-border': JSON.stringify(border),
+      });
+    },
   },
 
   font: {

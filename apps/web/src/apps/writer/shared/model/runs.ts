@@ -1,7 +1,7 @@
 import type { Mark, MarkType } from 'prosemirror-model';
 
 import { schema } from './schema';
-import type { RunProps, UnderlineStyle, VertAlign } from './types';
+import type { Border, RunProps, UnderlineStyle, VertAlign } from './types';
 
 /**
  * Run formatting as marks and back. Each property of `RunProps` is one
@@ -44,6 +44,7 @@ const MARKS: Record<Exclude<RunKey, 'underlineColor'>, MarkType> = {
   color: schema.marks.color,
   highlight: schema.marks.highlight,
   shading: schema.marks.shading,
+  border: schema.marks.text_border,
   vertAlign: schema.marks.vert_align,
   caps: schema.marks.caps,
   smallCaps: schema.marks.small_caps,
@@ -91,6 +92,9 @@ export function directRun(marks: readonly Mark[]): RunProps {
       case 'shading':
         run.shading = String(attrs.value);
         break;
+      case 'text_border':
+        run.border = { ...(attrs as unknown as Border) };
+        break;
       case 'vert_align':
         run.vertAlign = attrs.value as VertAlign;
         break;
@@ -126,6 +130,11 @@ export function runValue(key: RunKey, value: unknown): unknown {
   return value ?? null;
 }
 
+/** Whether two `runValue`s are the same; a border is an object, compared by its parts. */
+const sameValue = (a: unknown, b: unknown): boolean =>
+  a === b ||
+  (typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b));
+
 function createMark(key: Exclude<RunKey, 'underlineColor'>, value: unknown, color: unknown) {
   const type = MARKS[key];
   switch (key) {
@@ -146,6 +155,8 @@ function createMark(key: Exclude<RunKey, 'underlineColor'>, value: unknown, colo
     case 'shading':
     case 'vertAlign':
       return typeof value === 'string' ? type.create({ value }) : null;
+    case 'border':
+      return value && typeof value === 'object' ? type.create(value) : null;
     default:
       return value === true ? type.create() : null;
   }
@@ -173,7 +184,7 @@ export function patchMarks(
     const type = MARKS[key];
     const color: unknown = type === schema.marks.underline ? type.isInSet(out)?.attrs.color : null;
     out = type.removeFromSet(out);
-    if (want !== runValue(key, inherited[key])) {
+    if (!sameValue(want, runValue(key, inherited[key]))) {
       const mark = createMark(key, want, color);
       if (mark) out = mark.addToSet(out);
     }
@@ -192,7 +203,11 @@ export function commonRun(runs: readonly RunProps[]): RunProps {
   const common: Record<string, unknown> = {};
   for (const key of keys) {
     const value = runValue(key, first[key]);
-    if (rest.every((run) => runValue(key, run[key]) === value) && value !== null && value !== false)
+    if (
+      rest.every((run) => sameValue(runValue(key, run[key]), value)) &&
+      value !== null &&
+      value !== false
+    )
       common[key] = first[key];
   }
   return common;

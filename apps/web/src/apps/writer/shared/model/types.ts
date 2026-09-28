@@ -103,6 +103,8 @@ export interface RunProps {
   /** One of Word's highlight colours, as a hex value. */
   highlight?: string;
   shading?: string;
+  /** A box drawn around the text. */
+  border?: Border;
   vertAlign?: VertAlign;
   caps?: boolean;
   smallCaps?: boolean;

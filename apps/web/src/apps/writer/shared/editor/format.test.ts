@@ -1,4 +1,4 @@
-import type { Node as PMNode } from 'prosemirror-model';
+import { DOMParser, DOMSerializer, type Node as PMNode } from 'prosemirror-model';
 import { EditorState, TextSelection, type Command } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 
@@ -116,6 +116,24 @@ describe('run formatting', () => {
     );
     const double = run(state, setRun({ underline: 'double' }));
     expect(markNames(double, 1)).toEqual(['underline:{"style":"double","color":"#ff0000"}']);
+  });
+
+  it('boxes text in one border that its other formatting runs inside', () => {
+    const box = { style: 'single', width: 0.5, color: 'auto', space: 0 } as const;
+    const text = [schema.text('Hi '), schema.text('there', [marks.bold.create({ value: true })])];
+    const boxed = run(stateOf([para('Normal', ...text)], 1, 9), setRun({ border: box }));
+    expect(selectionRun(boxed).border).toEqual(box);
+    // One span wraps the plain and bold text alike.
+    const host = document.createElement('div');
+    host.append(DOMSerializer.fromSchema(schema).serializeFragment(boxed.doc.content));
+    expect(host.querySelectorAll('span[data-border]')).toHaveLength(1);
+    expect(host.querySelector<HTMLElement>('span[data-border]')?.style.border).toMatch(
+      /^0\.5pt solid/,
+    );
+    const parsed = DOMParser.fromSchema(schema).parse(host);
+    expect(parsed.content.toJSON()).toEqual(boxed.doc.content.toJSON());
+    const plain = run(boxed, setRun({ border: null }));
+    expect(markNames(plain, 1)).toEqual([]);
   });
 
   it('formats the mark of an empty paragraph in the selection', () => {

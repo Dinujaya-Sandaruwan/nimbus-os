@@ -156,6 +156,18 @@ export function vertAlignDeclarations(value: 'superscript' | 'subscript'): Decla
   };
 }
 
+/** A box around text, which breaks with the line as Word's does. */
+export function textBorderDeclarations(border: Border): Declarations {
+  const css = borderCss(border);
+  if (!css) return {};
+  return {
+    border: css,
+    padding: `0 ${border.space}pt`,
+    'box-decoration-break': 'clone',
+    '-webkit-box-decoration-break': 'clone',
+  };
+}
+
 export function runDeclarations(props: RunProps): Declarations {
   const out: Declarations = {};
   if (props.font) out['font-family'] = fontCss(props.font);
@@ -174,6 +186,7 @@ export function runDeclarations(props: RunProps): Declarations {
   if (color) out.color = color;
   const background = colorCss(props.highlight) ?? colorCss(props.shading);
   if (background) out['background-color'] = background;
+  if (props.border) Object.assign(out, textBorderDeclarations(props.border));
   if (props.vertAlign) Object.assign(out, vertAlignDeclarations(props.vertAlign));
   if (props.caps) out['text-transform'] = 'uppercase';
   if (props.smallCaps) out['font-variant-caps'] = 'small-caps';
