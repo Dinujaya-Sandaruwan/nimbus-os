@@ -1,9 +1,13 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { STYLES_PANE } from '../features/styles/pane';
+import { StylesPane } from '../features/styles/StylesPane';
 import { useWriter, useWriterStore } from '../shared/editor/store';
 
 /** Every task pane a feature can show, by the name it toggles it with. */
-const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {};
+const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {
+  [STYLES_PANE]: StylesPane,
+};
 
 /** Docks the task pane the store names at the window's right. */
 export function PaneHost() {

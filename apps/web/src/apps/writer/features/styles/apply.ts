@@ -99,15 +99,18 @@ function partOfParagraph(state: EditorState): boolean {
   return $from.parentOffset > 0 || $to.parentOffset < $to.parent.content.size;
 }
 
-/** Applies a style by id to the selection. */
-export function applyStyle(id: string): Command {
+/**
+ * Applies a style by id to the selection. With `linked` off, as the Styles
+ * pane's Disable Linked Styles sets it, a linked style is only a paragraph style.
+ */
+export function applyStyle(id: string, linked = true): Command {
   return (state, dispatch) => {
     const style = docAttrs(state.doc).styles.byId[id];
     if (!style || (style.type !== 'paragraph' && style.type !== 'character')) return false;
     if (!dispatch) return true;
     const tr = state.tr;
     const { from, to, empty, $from } = state.selection;
-    if (style.type === 'paragraph' && !(style.link && partOfParagraph(state))) {
+    if (style.type === 'paragraph' && !(linked && style.link && partOfParagraph(state))) {
       setParagraphStyle(state, style, tr);
     } else {
       const character = style.type === 'character' ? style.id : (style.link ?? null);

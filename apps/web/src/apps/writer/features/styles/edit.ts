@@ -206,3 +206,41 @@ export function setInGallery(id: string, quick: boolean): Command {
     return true;
   };
 }
+
+/**
+ * Deletes a style the user made, as Word does: its text goes back to
+ * Normal (or loses the character style), and styles based on it or
+ * following it take what it was based on, or Normal.
+ */
+export function deleteStyle(id: string): Command {
+  return (state, dispatch) => {
+    const { styles } = docAttrs(state.doc);
+    const style = owner(styles, id);
+    if (!style?.custom) return false;
+    if (!dispatch) return true;
+    const gone = new Set([style.id, ...(style.link ? [style.link] : [])]);
+    const byId: Record<string, StyleDef> = {};
+    for (const other of Object.values(styles.byId)) {
+      if (gone.has(other.id)) continue;
+      const next = { ...other };
+      if (next.basedOn && gone.has(next.basedOn)) {
+        if (style.basedOn) next.basedOn = style.basedOn;
+        else delete next.basedOn;
+      }
+      if (next.next && gone.has(next.next)) next.next = 'Normal';
+      byId[next.id] = next;
+    }
+    const tr = state.tr.setDocAttribute('styles', { ...styles, byId });
+    const mark = schema.marks.char_style;
+    state.doc.descendants((node, pos) => {
+      if (node.type === schema.nodes.paragraph && gone.has(String(node.attrs.style)))
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, style: 'Normal' });
+      const used = mark.isInSet(node.marks);
+      if (node.isText && used && gone.has(String(used.attrs.id)))
+        tr.removeMark(pos, pos + node.nodeSize, mark);
+      return true;
+    });
+    dispatch(tr);
+    return true;
+  };
+}

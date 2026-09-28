@@ -8,7 +8,7 @@ import { characterStyle } from '../../shared/model/runs';
 import { schema } from '../../shared/model/schema';
 import type { NumRef } from '../../shared/model/types';
 
-import { applyStyle, currentStyle, usedStyles } from './apply';
+import { applyStyle, currentStyle, shownStyles, usedStyles } from './apply';
 
 const para = (text: string, attrs: Record<string, unknown> = {}) =>
   schema.nodes.paragraph.create({ style: 'Normal', ...attrs }, schema.text(text));
@@ -63,6 +63,19 @@ describe('applyStyle', () => {
     const next = run(state, applyStyle('Heading1'));
     expect(next.doc.child(0).attrs.style).toBe('Normal');
     expect(charStyles(next.doc.child(0))[0]).toBe('Heading1Char');
+  });
+
+  it('applies a linked style to the whole paragraph with linked styles disabled', () => {
+    const state = stateOf([para('plain words')], 1, 6);
+    const next = run(state, applyStyle('Heading1', false));
+    expect(next.doc.child(0).attrs.style).toBe('Heading1');
+    expect(charStyles(next.doc.child(0))[0]).toBeUndefined();
+  });
+
+  it('shows the heading after each one used', () => {
+    expect(shownStyles(new Set(['Normal', 'Heading2']))).toEqual(
+      new Set(['Normal', 'Heading2', 'Heading3']),
+    );
   });
 
   it('stores a character style at a cursor with no word under it', () => {

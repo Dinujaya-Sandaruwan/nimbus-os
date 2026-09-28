@@ -1,0 +1,91 @@
+/* Word's Styles pane: one row per style, its kind at the right. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 8px;
+}
+
+.entry {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border: 0.5px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.entry:hover {
+  background: var(--hover);
+}
+
+.entry[data-current] {
+  border-color: var(--wr-pressed-border);
+  background: var(--wr-pressed);
+}
+
+.apply {
+  display: flex;
+  min-width: 0;
+  min-height: 26px;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+}
+
+.name {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kind {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+/* The menu arrow shows on the entry under the pointer, as Word's does. */
+.more {
+  display: grid;
+  width: 22px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-left: 0.5px solid var(--separator);
+  background: none;
+  color: var(--text-secondary);
+  opacity: 0;
+}
+
+.entry:hover .more,
+.more:focus-visible,
+.more[aria-expanded='true'] {
+  opacity: 1;
+}
+
+.buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.button {
+  display: grid;
+  width: 28px;
+  height: 26px;
+  place-items: center;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.button:hover {
+  background: var(--hover);
+}

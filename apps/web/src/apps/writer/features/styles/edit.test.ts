@@ -6,7 +6,7 @@ import { createDocument, docAttrs } from '../../shared/model/document';
 import { characterStyle } from '../../shared/model/runs';
 import { schema } from '../../shared/model/schema';
 
-import { nameProblem, renameStyle, setInGallery, updateToMatch } from './edit';
+import { deleteStyle, nameProblem, renameStyle, setInGallery, updateToMatch } from './edit';
 
 const { bold, font, italic } = schema.marks;
 
@@ -101,5 +101,65 @@ describe('setInGallery', () => {
     expect(style(hidden, 'Heading1')?.quick).toBe(false);
     expect(setInGallery('Heading1', false)(hidden)).toBe(false);
     expect(style(run(hidden, setInGallery('Heading1', true)), 'Heading1')?.quick).toBe(true);
+  });
+});
+
+describe('deleteStyle', () => {
+  const custom = (state: EditorState) => {
+    const { styles } = docAttrs(state.doc);
+    const byId = {
+      ...styles.byId,
+      Loud: {
+        id: 'Loud',
+        name: 'Loud',
+        type: 'paragraph' as const,
+        basedOn: 'Heading1',
+        next: 'Loud',
+        link: 'LoudChar',
+        custom: true,
+      },
+      LoudChar: {
+        id: 'LoudChar',
+        name: 'Loud Char',
+        type: 'character' as const,
+        basedOn: 'DefaultParagraphFont',
+        link: 'Loud',
+        custom: true,
+      },
+      Louder: {
+        id: 'Louder',
+        name: 'Louder',
+        type: 'paragraph' as const,
+        basedOn: 'Loud',
+        next: 'Loud',
+        custom: true,
+      },
+    };
+    return state.apply(state.tr.setDocAttribute('styles', { ...styles, byId }));
+  };
+
+  it('puts the style’s text back in Normal and rebases the styles on it', () => {
+    const state = custom(
+      stateOf(
+        [
+          schema.nodes.paragraph.create({ style: 'Loud' }, schema.text('one')),
+          schema.nodes.paragraph.create(null, [
+            schema.text('two', [schema.marks.char_style.create({ id: 'LoudChar' })]),
+          ]),
+        ],
+        1,
+      ),
+    );
+    const next = run(state, deleteStyle('LoudChar'));
+    expect(style(next, 'Loud')).toBeUndefined();
+    expect(style(next, 'LoudChar')).toBeUndefined();
+    expect(style(next, 'Louder')).toMatchObject({ basedOn: 'Heading1', next: 'Normal' });
+    expect(next.doc.child(0).attrs.style).toBe('Normal');
+    expect(next.doc.child(1).firstChild?.marks).toEqual([]);
+  });
+
+  it('keeps the built-in styles', () => {
+    const state = stateOf([schema.nodes.paragraph.create(null, schema.text('text'))], 1);
+    expect(deleteStyle('Heading1')(state)).toBe(false);
   });
 });
