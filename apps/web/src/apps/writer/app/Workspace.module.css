@@ -25,32 +25,6 @@
   --wr-desk: #1b1b1d;
 }
 
-.titleBar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-  height: 52px;
-  padding: 0 12px 0 84px;
-  background: var(--wr-brand);
-  color: var(--wr-brand-text);
-}
-
-.title {
-  flex: 1;
-  overflow: hidden;
-  font-size: var(--text-md);
-  font-weight: 600;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.edited {
-  font-weight: 400;
-  opacity: 0.7;
-}
-
 .placeholder {
   display: grid;
   flex: 1;

@@ -10,6 +10,8 @@ import { docAttrs } from '../model/document';
 import { nextStyle } from '../model/resolve';
 import { schema } from '../model/schema';
 
+import { withCtrl } from './keys';
+
 /**
  * Editing every Word document has: undo, typing, Enter and the table
  * machinery. Features add their own keymaps and plugins in front.
@@ -49,13 +51,15 @@ export const insertLineBreak: Command = (state, dispatch) => {
 export function basePlugins(): Plugin[] {
   return [
     history({ depth: 500, newGroupDelay: 600 }),
-    keymap({
-      'Mod-z': undo,
-      'Mod-y': redo,
-      'Shift-Mod-z': redo,
-      Enter: splitParagraph,
-      'Shift-Enter': insertLineBreak,
-    }),
+    keymap(
+      withCtrl({
+        'Mod-z': undo,
+        'Mod-y': redo,
+        'Shift-Mod-z': redo,
+        Enter: splitParagraph,
+        'Shift-Enter': insertLineBreak,
+      }),
+    ),
     keymap(baseKeymap),
     dropCursor({ color: 'currentColor', width: 1.5 }),
     gapCursor(),
