@@ -28,6 +28,7 @@ import { paragraphKeymap } from '../features/paragraph/keymap';
 import { tabLayout } from '../features/paragraph/tabLayout';
 import { styleKeymap } from '../features/styles/keymap';
 import { symbolKeymap } from '../features/symbols/keymap';
+import { drawTextBoxPlugin } from '../features/textbox/draw';
 import { textBoxKeymap, textBoxPlugin } from '../features/textbox/plugin';
 import { basePlugins } from '../shared/editor/base';
 import {
@@ -81,6 +82,7 @@ const writerPlugins = ({
   listMarkersPlugin(),
   dropCapPlugin(),
   textBoxPlugin(),
+  drawTextBoxPlugin(),
   searchPlugin(),
 ];
 

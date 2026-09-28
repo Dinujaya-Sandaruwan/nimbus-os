@@ -1,8 +1,10 @@
+import { chainCommands } from 'prosemirror-commands';
 import { keymap } from 'prosemirror-keymap';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 
 import { TextBoxView } from './boxView';
+import { stopDrawing } from './draw';
 import { selectTextBox, textBoxAt } from './textBox';
 
 /** Draws text boxes, the one being typed in with its frame showing. */
@@ -22,4 +24,5 @@ export function textBoxPlugin(): Plugin {
   });
 }
 
-export const textBoxKeymap = () => keymap({ Escape: selectTextBox });
+/** Escape puts the pointer back from drawing, or selects the box being typed in. */
+export const textBoxKeymap = () => keymap({ Escape: chainCommands(stopDrawing, selectTextBox) });

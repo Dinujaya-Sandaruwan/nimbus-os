@@ -268,6 +268,20 @@
   cursor: nwse-resize;
 }
 
+/* Draw Text Box: a crosshair over the text, and the box as it's drawn. */
+.w-body.w-drawing,
+.w-body.w-drawing * {
+  cursor: crosshair;
+}
+
+.w-draw-ghost {
+  position: fixed;
+  z-index: 10000;
+  box-sizing: border-box;
+  border: 1px solid #5f5f5f;
+  pointer-events: none;
+}
+
 .w-body img {
   max-width: none;
 }
