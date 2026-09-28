@@ -1,0 +1,160 @@
+/**
+ * What a sequence plays through the speakers: every stretch of audio, when
+ * it starts and ends on the sequence, where it reads from, and how loud it
+ * is at each moment. Nested sequences are flattened into their parent.
+ * Track faders, pan, mute and solo of the top sequence are left to the
+ * mixer so they can change while playing.
+ */
+import { clipSourceSpan, getSource, sourceStart } from '../model/lookup';
+import type { Clip, Id, Project, Sequence, Track } from '../model/types';
+import { framesToSeconds } from '../time';
+import { boolAt, effectOf, numberAt } from '../render/params';
+
+export interface AudioMix {
+  /** Linear gain from clip gain and the Volume effect. */
+  gain: number;
+  /** Linear gains of Channel Volume's left and right. */
+  left: number;
+  right: number;
+  /** -1 (left) to 1 (right), from the Panner effect. */
+  balance: number;
+}
+
+export interface AudioSegment {
+  /** Unique per stretch, nested ones included. */
+  key: string;
+  /** The top-level audio track it plays through. */
+  trackId: Id;
+  source: { kind: 'media'; path: string } | { kind: 'tone'; frequency: number };
+  /** Seconds on the top sequence. */
+  start: number;
+  end: number;
+  /** Seconds into the file at `start` (for reversed clips, at `end`). */
+  sourceIn: number;
+  speed: number;
+  reversed: boolean;
+  /** The clip's mix at `time` seconds on the top sequence. */
+  mixAt: (time: number) => AudioMix;
+}
+
+export function dbToGain(db: number): number {
+  return db <= -96 ? 0 : 10 ** (db / 20);
+}
+
+export function gainToDb(gain: number): number {
+  return gain <= 1e-5 ? -Infinity : 20 * Math.log10(gain);
+}
+
+/** Tracks that are heard: all unmuted ones, or only the soloed ones when any are. */
+export function audibleTracks(tracks: Track[]): Track[] {
+  const soloed = tracks.filter((t) => t.solo);
+  return (soloed.length ? soloed : tracks).filter((t) => t.output);
+}
+
+const MAX_DEPTH = 8;
+
+interface Frame {
+  /** Top-sequence seconds at this sequence's time 0. */
+  offset: number;
+  /** Extra dB from nested track faders. */
+  trackDb: number;
+  key: string;
+  trackId: Id | null;
+}
+
+function clipMix(clip: Clip, sequence: Sequence, frame: Frame, trackDb: number) {
+  const volume = effectOf(clip, 'volume');
+  const channels = effectOf(clip, 'channel-volume');
+  const panner = effectOf(clip, 'panner');
+  const clipStart = frame.offset + framesToSeconds(clip.start, sequence.rate);
+  const span = clipSourceSpan(clip, sequence);
+  return (time: number): AudioMix => {
+    // Keyframes are in source seconds, so they stay with the sound.
+    const played = (time - clipStart) * clip.speed;
+    const source = clip.reversed ? clip.sourceIn + span - played : clip.sourceIn + played;
+    const level = boolAt(volume, 'bypass', false) ? 0 : numberAt(volume, 'level', source, 0);
+    return {
+      gain: dbToGain(clip.gain + level + trackDb),
+      left: dbToGain(numberAt(channels, 'left', source, 0)),
+      right: dbToGain(numberAt(channels, 'right', source, 0)),
+      balance: Math.max(-1, Math.min(1, numberAt(panner, 'balance', source, 0) / 100)),
+    };
+  };
+}
+
+function collect(
+  project: Project,
+  sequence: Sequence,
+  frame: Frame,
+  depth: number,
+  out: AudioSegment[],
+) {
+  const tracks = depth === 0 ? sequence.audioTracks : audibleTracks(sequence.audioTracks);
+  for (const track of tracks) {
+    const trackDb = frame.trackDb + (depth === 0 ? 0 : track.volume);
+    const trackId = frame.trackId ?? track.id;
+    for (const clip of track.clips) {
+      if (!clip.enabled) continue;
+      const item = getSource(project, clip.sourceId);
+      if (!item) continue;
+      const start = frame.offset + framesToSeconds(clip.start, sequence.rate);
+      const end = start + framesToSeconds(clip.duration, sequence.rate);
+      const key = `${frame.key}/${clip.id}`;
+      const base = { key, trackId, start, end, speed: clip.speed, reversed: clip.reversed };
+      if (item.kind === 'media') {
+        if (!item.info.hasAudio) continue;
+        out.push({
+          ...base,
+          source: { kind: 'media', path: item.path },
+          sourceIn: clip.sourceIn + sourceStart(item),
+          mixAt: clipMix(clip, sequence, frame, trackDb),
+        });
+      } else if (item.kind === 'generated') {
+        if (item.generator !== 'bars-and-tone') continue;
+        out.push({
+          ...base,
+          source: { kind: 'tone', frequency: 1000 },
+          sourceIn: 0,
+          // Bars and tone plays its 1 kHz reference at -20 dB.
+          mixAt: clipMix(clip, sequence, { ...frame, trackDb: trackDb - 20 }, 0),
+        });
+      } else if (depth < MAX_DEPTH && clip.speed === 1 && !clip.reversed) {
+        // Nested sequences play at normal speed forwards; their clips are cut to the nest.
+        const nested: AudioSegment[] = [];
+        const offset = start - clip.sourceIn;
+        collect(project, item, { offset, trackDb, key, trackId }, depth + 1, nested);
+        const outer = clipMix(clip, sequence, frame, 0);
+        for (const segment of nested) {
+          const from = Math.max(segment.start, start);
+          const to = Math.min(segment.end, end);
+          if (to <= from) continue;
+          const skipped = segment.reversed ? segment.end - to : from - segment.start;
+          out.push({
+            ...segment,
+            start: from,
+            end: to,
+            sourceIn: segment.sourceIn + skipped * segment.speed,
+            mixAt: (time) => {
+              const inner = segment.mixAt(time);
+              const nest = outer(time);
+              return { ...inner, gain: inner.gain * nest.gain };
+            },
+          });
+        }
+      }
+    }
+  }
+}
+
+/** Every stretch of audio in the sequence, in no particular order. */
+export function audioPlan(project: Project, sequence: Sequence): AudioSegment[] {
+  const out: AudioSegment[] = [];
+  collect(project, sequence, { offset: 0, trackDb: 0, key: sequence.id, trackId: null }, 0, out);
+  return out;
+}
+
+/** Seconds into the source a segment plays at `time` on the sequence. */
+export function segmentSourceAt(segment: AudioSegment, time: number): number {
+  if (segment.reversed) return segment.sourceIn + (segment.end - time) * segment.speed;
+  return segment.sourceIn + (time - segment.start) * segment.speed;
+}
