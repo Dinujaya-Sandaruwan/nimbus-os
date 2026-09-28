@@ -46,6 +46,10 @@ All notable changes to this project are documented here. The format follows
     music under dialogue.
   - **Speed/Duration:** Ctrl+R sets clip speed or length, reverses clips
     and ripples the clips after them.
+  - **Export:** Ctrl+M exports the sequence, or its In to Out, to MP4,
+    WebM or WAV at a chosen size, frame rate and quality, with a
+    progress bar and Cancel. Ctrl+Shift+E or the Program monitor's
+    camera button saves the frame at the playhead as a PNG or JPEG.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
