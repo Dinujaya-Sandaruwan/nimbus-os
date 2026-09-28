@@ -84,6 +84,36 @@ describe('audioPlan', () => {
     expect(segment!.mixAt(1).gain).toBeCloseTo(1);
   });
 
+  it('lists enabled audio effects with their keyframed values in source time', () => {
+    const { project, clip, build } = fixture();
+    const base = clip('fx', 30, 60, { kind: 'audio', sourceIn: 2 });
+    const gain = createEffect('gain', { gain: 0 });
+    const off = { ...createEffect('invert-audio', {}), enabled: false };
+    const withFx: Clip = {
+      ...base,
+      effects: [
+        ...base.effects,
+        {
+          ...gain,
+          params: {
+            gain: {
+              value: 0,
+              keyframes: [
+                { time: 2, value: -12, interpolation: 'linear', easeIn: 0, easeOut: 0 },
+                { time: 4, value: 0, interpolation: 'linear', easeIn: 0, easeOut: 0 },
+              ],
+            },
+          },
+        },
+        off,
+      ],
+    };
+    const [segment] = audioPlan(project, build([], [[withFx]]));
+    expect(segment!.effects.map((e) => e.type)).toEqual(['gain']);
+    // One second into the clip is three seconds into its source.
+    expect(segment!.effects[0]!.valuesAt(2).gain).toBeCloseTo(-6);
+  });
+
   it('flattens nested sequences, cut to the nest and through their track faders', () => {
     const { project, clip, build } = fixture();
     const inner = {

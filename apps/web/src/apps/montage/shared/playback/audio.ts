@@ -7,6 +7,8 @@
  */
 import { AudioBufferSink } from 'mediabunny';
 
+import { effectDef } from '../effects/registry';
+import type { AudioFx } from '../effects/types';
 import { getInput } from '../media/input';
 import type { Id, Sequence } from '../model/types';
 import { audibleTracks, dbToGain, gainToDb, segmentSourceAt, type AudioSegment } from './plan';
@@ -77,8 +79,11 @@ interface Strip {
   meter: StereoMeter;
 }
 
-/** One segment playing: its source nodes and the clip's mix. */
+/** One segment playing: its source nodes, the clip's effects and its mix. */
 class Voice {
+  /** Where its sound goes in: the first effect, or the gain. */
+  private readonly input: AudioNode;
+  private readonly effects: AudioFx[];
   readonly gain: GainNode;
   private readonly left: GainNode;
   private readonly right: GainNode;
@@ -117,8 +122,17 @@ class Voice {
     this.right.connect(merge, 0, 1);
     merge.connect(this.balance);
     this.balance.connect(output);
+    this.effects = segment.effects.flatMap((effect) => {
+      const fx = effectDef(effect.type)?.audio?.(context);
+      return fx ? [fx] : [];
+    });
+    this.effects.forEach((fx, index) => {
+      fx.output.connect(this.effects[index + 1]?.input ?? this.gain);
+    });
+    this.input = this.effects[0]?.input ?? this.gain;
     this.scheduled = Math.max(from, segment.start);
     this.automated = this.scheduled;
+    this.setEffects(this.scheduled, 0);
     const mix = segment.mixAt(this.scheduled);
     this.gain.gain.value = mix.gain;
     this.left.gain.value = mix.left;
@@ -157,15 +171,23 @@ class Voice {
       this.left.gain.linearRampToValueAtTime(mix.left, when);
       this.right.gain.linearRampToValueAtTime(mix.right, when);
       this.balance.pan.linearRampToValueAtTime(mix.balance, when);
+      this.setEffects(t, when);
       this.automated = t;
     }
+  }
+
+  private setEffects(time: number, when: number) {
+    this.effects.forEach((fx, index) => {
+      const effect = this.segment.effects[index];
+      if (effect) fx.set(effect.valuesAt(time), when);
+    });
   }
 
   private tone(frequency: number): Promise<void> {
     const { context } = this.engine;
     const oscillator = context.createOscillator();
     oscillator.frequency.value = frequency;
-    oscillator.connect(this.gain);
+    oscillator.connect(this.input);
     oscillator.start(this.engine.contextTime(this.scheduled));
     oscillator.stop(this.engine.contextTime(this.segment.end));
     this.nodes.push(oscillator);
@@ -191,7 +213,7 @@ class Voice {
     const node = context.createBufferSource();
     node.buffer = buffer;
     node.playbackRate.value = speed;
-    node.connect(this.gain);
+    node.connect(this.input);
     node.start(when, skip, length);
     node.onended = () => {
       const index = this.nodes.indexOf(node);
@@ -278,6 +300,7 @@ class Voice {
       }
     }
     this.nodes.length = 0;
+    for (const fx of this.effects) fx.dispose?.();
     this.balance.disconnect();
   }
 
@@ -447,6 +470,12 @@ function sameSegment(a: AudioSegment, b: AudioSegment) {
     a.sourceIn === b.sourceIn &&
     a.speed === b.speed &&
     a.reversed === b.reversed &&
-    a.trackId === b.trackId
+    a.trackId === b.trackId &&
+    effectChain(a) === effectChain(b)
   );
+}
+
+/** Which effects a segment runs, in order; a voice is rebuilt when they change. */
+function effectChain(segment: AudioSegment) {
+  return segment.effects.map((e) => `${e.id}:${e.type}`).join();
 }

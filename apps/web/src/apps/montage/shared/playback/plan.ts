@@ -7,6 +7,8 @@
  */
 import { clipSourceSpan, getSource, sourceDuration, sourceStart } from '../model/lookup';
 import { transitionSpans } from '../model/transitions';
+import { effectDef, valuesAt } from '../effects/registry';
+import type { Values } from '../effects/types';
 import type { Clip, Id, Project, Sequence, Track } from '../model/types';
 import { framesToSeconds } from '../time';
 import { boolAt, effectOf, numberAt } from '../render/params';
@@ -40,6 +42,16 @@ export interface AudioSegment {
   reversed: boolean;
   /** The clip's mix at `time` seconds on the top sequence. */
   mixAt: (time: number) => AudioMix;
+  /** Its audio effects in order: a nested clip's own, then the nest's. */
+  effects: AudioEffect[];
+}
+
+/** One audio effect a segment plays through. */
+export interface AudioEffect {
+  id: Id;
+  type: string;
+  /** Its settings at `time` seconds on the top sequence. */
+  valuesAt: (time: number) => Values;
 }
 
 /** Tracks that are heard: all unmuted ones, or only the soloed ones when any are. */
@@ -59,16 +71,24 @@ interface Frame {
   trackId: Id | null;
 }
 
+/** The clip's source second at `time` on the top sequence, where its keyframes sit. */
+function sourceClock(clip: Clip, sequence: Sequence, frame: Frame) {
+  const clipStart = frame.offset + framesToSeconds(clip.start, sequence.rate);
+  const span = clipSourceSpan(clip, sequence);
+  return (time: number) => {
+    const played = (time - clipStart) * clip.speed;
+    return clip.reversed ? clip.sourceIn + span - played : clip.sourceIn + played;
+  };
+}
+
 function clipMix(clip: Clip, sequence: Sequence, frame: Frame, trackDb: number) {
   const volume = effectOf(clip, 'volume');
   const channels = effectOf(clip, 'channel-volume');
   const panner = effectOf(clip, 'panner');
-  const clipStart = frame.offset + framesToSeconds(clip.start, sequence.rate);
-  const span = clipSourceSpan(clip, sequence);
+  const clock = sourceClock(clip, sequence, frame);
   return (time: number): AudioMix => {
     // Keyframes are in source seconds, so they stay with the sound.
-    const played = (time - clipStart) * clip.speed;
-    const source = clip.reversed ? clip.sourceIn + span - played : clip.sourceIn + played;
+    const source = clock(time);
     const level = boolAt(volume, 'bypass', false) ? 0 : numberAt(volume, 'level', source, 0);
     return {
       gain: dbToGain(clip.gain + level + trackDb),
@@ -77,6 +97,24 @@ function clipMix(clip: Clip, sequence: Sequence, frame: Frame, trackDb: number) 
       balance: Math.max(-1, Math.min(1, numberAt(panner, 'balance', source, 0) / 100)),
     };
   };
+}
+
+/** The clip's enabled audio effects that can play. */
+function clipEffects(clip: Clip, sequence: Sequence, frame: Frame): AudioEffect[] {
+  const clock = sourceClock(clip, sequence, frame);
+  const context = {
+    width: sequence.width,
+    height: sequence.height,
+    sequenceWidth: sequence.width,
+    sequenceHeight: sequence.height,
+  };
+  return clip.effects
+    .filter((e) => e.enabled && !e.intrinsic && effectDef(e.type)?.audio)
+    .map((effect) => ({
+      id: effect.id,
+      type: effect.type,
+      valuesAt: (time: number) => valuesAt(effect, clock(time), context),
+    }));
 }
 
 function collect(
@@ -117,6 +155,7 @@ function collect(
           }),
           source: { kind: 'media', path: item.path },
           mixAt: faded(clipMix(clip, sequence, frame, trackDb)),
+          effects: clipEffects(clip, sequence, frame),
         });
       } else if (item.kind === 'generated') {
         if (item.generator !== 'bars-and-tone') continue;
@@ -128,6 +167,7 @@ function collect(
           sourceIn: 0,
           // Bars and tone plays its 1 kHz reference at -20 dB.
           mixAt: faded(clipMix(clip, sequence, { ...frame, trackDb: trackDb - 20 }, 0)),
+          effects: clipEffects(clip, sequence, frame),
         });
       } else if (depth < MAX_DEPTH && clip.speed === 1 && !clip.reversed) {
         // Nested sequences play at normal speed forwards; their clips are cut to the nest.
@@ -135,6 +175,7 @@ function collect(
         const offset = start - clip.sourceIn;
         collect(project, item, { offset, trackDb, key, trackId }, depth + 1, nested);
         const outer = faded(clipMix(clip, sequence, frame, 0));
+        const outerEffects = clipEffects(clip, sequence, frame);
         for (const segment of nested) {
           const from = Math.max(segment.start, start);
           const to = Math.min(segment.end, end);
@@ -150,6 +191,7 @@ function collect(
               const nest = outer(time);
               return { ...inner, gain: inner.gain * nest.gain };
             },
+            effects: [...segment.effects, ...outerEffects],
           });
         }
       }

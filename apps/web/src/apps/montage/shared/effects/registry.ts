@@ -5,6 +5,7 @@
 import { createEffect } from '../model/create';
 import type { Effect, ParamValue } from '../model/types';
 import { paramAt } from '../render/params';
+import { AUDIO_EFFECTS } from './audio';
 import { INTRINSIC_EFFECTS } from './intrinsic';
 import type { DefaultContext, EffectDef, ParamDef, Values } from './types';
 import { BLUR_EFFECTS } from './video/blur';
@@ -37,6 +38,7 @@ export function registerEffects(defs: readonly EffectDef[]): void {
 
 registerEffects(INTRINSIC_EFFECTS);
 registerEffects(VIDEO_EFFECTS);
+registerEffects(AUDIO_EFFECTS);
 
 export function effectDef(type: string): EffectDef | undefined {
   return byType.get(type);

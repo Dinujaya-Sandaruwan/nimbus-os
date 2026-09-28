@@ -76,6 +76,22 @@ export interface FxContext {
 
 export type VideoRender = (fx: FxContext, input: Target, values: Values) => Target;
 
+/**
+ * An audio effect at work in a Web Audio graph: sound goes into `input`
+ * and comes out of `output`. `set` schedules its settings from context
+ * time `when` (0 for at once), so they follow keyframes while playing.
+ */
+export interface AudioFx {
+  input: AudioNode;
+  output: AudioNode;
+  set(values: Values, when: number): void;
+  /** Stops any sources of its own, e.g. a pitch shifter's modulators. */
+  dispose?(): void;
+}
+
+/** Builds an audio effect's nodes in a live or offline context. */
+export type AudioRender = (context: BaseAudioContext) => AudioFx;
+
 export interface EffectDef {
   type: string;
   name: string;
@@ -91,6 +107,7 @@ export interface EffectDef {
    */
   stage?: 'source' | 'layer';
   render?: VideoRender;
+  audio?: AudioRender;
 }
 
 export function isAnimatable(def: ParamDef): boolean {
