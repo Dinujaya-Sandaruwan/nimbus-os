@@ -50,6 +50,17 @@ All notable changes to this project are documented here. The format follows
     WebM or WAV at a chosen size, frame rate and quality, with a
     progress bar and Cancel. Ctrl+Shift+E or the Program monitor's
     camera button saves the frame at the playhead as a PNG or JPEG.
+  - **Projects:** Save, Save As, Open and Revert `.montage` files, which
+    reopen with the Timelines that were open and where each was left.
+    File › Open Recent lists the last ten projects, and closing a window
+    with unsaved changes asks first. Double-click a `.montage` file in
+    Files to open it.
+  - **Preferences and Auto Save:** Edit › Preferences sets new projects'
+    default still and transition durations, and how often unsaved
+    projects are copied to ~/Videos/Montage Auto-Save and how many copies
+    are kept.
+  - **Keyboard Shortcuts:** Help › Keyboard Shortcuts (Ctrl+Alt+K) lists
+    every shortcut by menu, with a search.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
