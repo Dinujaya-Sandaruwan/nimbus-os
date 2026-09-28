@@ -1,10 +1,11 @@
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useWriter, useWriterStore } from '../../shared/editor/store';
 import { TaskPane } from '../../shared/ui/TaskPane';
 
 import { findAgain, goToMatch } from './commands';
+import { HeadingsList } from './HeadingsList';
 import { currentMatch, searchOf, setSearch } from './highlight';
 import styles from './NavigationPane.module.css';
 import { resultContext } from './results';
@@ -17,9 +18,17 @@ function status(query: string, count: number, current: number): string {
   return count === 1 ? '1 result' : `${count} results`;
 }
 
+const TABS = [
+  { id: 'headings', label: 'Headings' },
+  { id: 'results', label: 'Results' },
+] as const;
+
+type PaneTab = (typeof TABS)[number]['id'];
+
 /**
  * Word's Navigation pane: a box that searches the document as it's typed
- * in, every match highlighted and listed amid its text.
+ * in, every match highlighted, with the document's headings on one tab
+ * and the matches amid their text on the other.
  */
 export function NavigationPane({ onClose }: { onClose: () => void }) {
   const store = useWriterStore();
@@ -29,6 +38,13 @@ export function NavigationPane({ onClose }: { onClose: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const { query, matches } = searchOf(editor);
   const current = currentMatch(editor);
+  const [tab, setTab] = useState<PaneTab>('results');
+  // Ctrl+F turns the pane to its results, as Word's does.
+  const [shownAt, setShownAt] = useState(shown);
+  if (shownAt !== shown) {
+    setShownAt(shown);
+    setTab('results');
+  }
 
   useEffect(() => {
     input.current?.select();
@@ -77,6 +93,20 @@ export function NavigationPane({ onClose }: { onClose: () => void }) {
           <Search className={styles.glass} size={14} aria-hidden />
         )}
       </div>
+      <div className={styles.tabs} role="tablist" aria-label="Navigation">
+        {TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            className={styles.tab}
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <div className={styles.status}>
         <span aria-live="polite">{status(query, matches.length, current)}</span>
         <span className={styles.steps}>
@@ -102,7 +132,9 @@ export function NavigationPane({ onClose }: { onClose: () => void }) {
           </button>
         </span>
       </div>
-      {query ? (
+      {tab === 'headings' ? (
+        <HeadingsList />
+      ) : query ? (
         <ul className={styles.results} aria-label="Results">
           {matches.map((match, index) => {
             const { before, text, after } = resultContext(editor.doc, match);
