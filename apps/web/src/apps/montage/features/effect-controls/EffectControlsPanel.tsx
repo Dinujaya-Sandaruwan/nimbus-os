@@ -2,13 +2,16 @@
  * The Effect Controls panel: the selected clip's effects, Motion and
  * Opacity first, with every setting at the playhead, and a lane spanning
  * the clip where keyframes sit. Click or drag in the lane's ruler to move
- * the playhead; Delete removes the chosen effect.
+ * the playhead; Delete removes the chosen effect. A transition selected in
+ * the Timeline shows its own settings instead.
  */
 import { useState } from 'react';
 
 import { clipTime, shownClips } from '../../shared/commands/effects';
 import { setPlayhead } from '../../shared/commands/sequence';
+import { removeSelectedTransition } from '../../shared/commands/transitions';
 import { effectContext } from '../../shared/edit/effects';
+import { findTransition } from '../../shared/edit/transitions';
 import { getSequence, getSource } from '../../shared/model/lookup';
 import type { Clip, Id, Sequence } from '../../shared/model/types';
 import { sequenceView, useMontage, useMontageStore } from '../../shared/store/store';
@@ -17,6 +20,7 @@ import * as act from './actions';
 import styles from './EffectControls.module.css';
 import { EffectSection } from './EffectSection';
 import { frameAtFraction, laneFraction } from './lane';
+import { TransitionControls } from './TransitionControls';
 
 function Ruler({ clip, sequence, playhead }: { clip: Clip; sequence: Sequence; playhead: number }) {
   const store = useMontageStore();
@@ -97,8 +101,30 @@ export function EffectControlsPanel() {
   const playhead = useMontage((s) => sequenceView(s, s.activeSequenceId).playhead);
   const [closed, setClosed] = useState<ReadonlySet<Id>>(new Set());
   const [selected, setSelected] = useState<Id | null>(null);
+  const transitionId = useMontage((s) => s.selectedTransition);
   const clips = shownClips({ selectedClips: shown }, sequence);
+  const transition = sequence && transitionId ? findTransition(sequence, transitionId) : null;
 
+  if (sequence && transition) {
+    return (
+      <div
+        className={styles.panel}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+          event.preventDefault();
+          removeSelectedTransition(store);
+        }}
+      >
+        <div className={styles.body}>
+          <div className={styles.content}>
+            <TransitionControls selected={transition} sequence={sequence} />
+          </div>
+        </div>
+        <div className={styles.footer}>{formatTimecode(playhead, sequence.rate)}</div>
+      </div>
+    );
+  }
   if (!sequence || !clips) {
     return <div className={styles.empty}>(no clips selected)</div>;
   }
