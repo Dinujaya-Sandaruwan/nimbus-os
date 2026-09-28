@@ -83,6 +83,13 @@ All notable changes to this project are documented here. The format follows
     Browse tab holds lower thirds, titles, a chapter card, a quote,
     rolling credits and a news crawl, fitted to the sequence, to click
     in at the playhead or drag onto a track.
+  - **Captions:** caption tracks above the video tracks hold timed
+    captions that show over the Program monitor. Add them at the
+    playhead, drag them to move them or their edges to retime them, and
+    type their words in the Text panel, which also sets the track's
+    font, size, colour, background and position. File › Import Captions
+    reads SubRip (`.srt`) and WebVTT (`.vtt`) files, File › Export ›
+    Captions writes them, and exports can burn captions into the video.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
