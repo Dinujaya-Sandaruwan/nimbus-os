@@ -8,7 +8,7 @@ import { formatNumber } from '../../shared/model/numbering';
 import { schema, type FieldType } from '../../shared/model/schema';
 import type { NumFormat } from '../../shared/model/types';
 
-import { formatDate } from './picture';
+import { formatDate, isTimePicture } from './picture';
 
 /** What a field's code says: its name, its `\@` picture and its `\*` formats. */
 export interface FieldCode {
@@ -171,6 +171,25 @@ export function insertField(instr: string, context: FieldContext): Command {
       const tr = state.tr.replaceSelectionWith(node, false);
       dispatch(tr.setStoredMarks(node.marks).scrollIntoView());
     }
+    return true;
+  };
+}
+
+/**
+ * Insert ▸ Date & Time: now in `picture`, as a DATE or TIME field when it
+ * updates automatically, or else as text in the formatting at the cursor.
+ */
+export function insertDateTime(
+  picture: string,
+  automatic: boolean,
+  context: FieldContext,
+): Command {
+  if (automatic)
+    return insertField(fieldCode(isTimePicture(picture) ? 'TIME' : 'DATE', picture), context);
+  return (state, dispatch) => {
+    if (!state.selection.$from.parent.inlineContent) return false;
+    const text = formatDate(context.now, picture, docAttrs(state.doc).settings.lang);
+    dispatch?.(state.tr.insertText(text).scrollIntoView());
     return true;
   };
 }

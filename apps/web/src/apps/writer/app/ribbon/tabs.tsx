@@ -3,6 +3,7 @@ import { EditingGroup } from '../../features/find/EditingGroup';
 import { FontGroup } from '../../features/font/FontGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
 import { CommentsGroup } from '../../features/comments/CommentsGroup';
+import { DateTimeButton } from '../../features/fields/DateTimeButton';
 import { LinksGroup } from '../../features/links/LinksGroup';
 import { ListButtons } from '../../features/lists/ListButtons';
 import { HeaderFooterGroup } from '../../features/headers/HeaderFooterGroup';
@@ -15,6 +16,7 @@ import { SortButton } from '../../features/sort/SortButton';
 import { SymbolsGroup } from '../../features/symbols/SymbolsGroup';
 import { StylesGroup } from '../../features/styles/StylesGroup';
 import { TablesGroup } from '../../features/tables/TablesGroup';
+import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import type { TabDef } from './Ribbon';
 
@@ -48,6 +50,13 @@ export function ribbonTabs(storyOpen: boolean): TabDef[] {
           <LinksGroup />
           <CommentsGroup />
           <HeaderFooterGroup />
+          <RibbonGroup label="Text">
+            <Rows>
+              <Row>
+                <DateTimeButton />
+              </Row>
+            </Rows>
+          </RibbonGroup>
           <SymbolsGroup />
         </>
       ),

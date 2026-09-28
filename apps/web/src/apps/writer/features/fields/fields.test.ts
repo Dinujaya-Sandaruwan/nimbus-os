@@ -8,6 +8,7 @@ import { schema } from '../../shared/model/schema';
 import {
   fieldCode,
   fieldResult,
+  insertDateTime,
   insertField,
   parseCode,
   unlinkFields,
@@ -86,6 +87,18 @@ describe('field commands', () => {
     const next = apply(stateWith(), insertField(fieldCode('DATE', 'd MMMM yyyy'), context));
     expect(results(next)).toEqual(['29 September 2026']);
     expect(next?.selection.from).toBe(5);
+  });
+
+  it('puts in the date as text, or the time as a field', () => {
+    const text = apply(stateWith(), insertDateTime('MMMM d, yyyy', false, context));
+    expect(results(text)).toEqual([]);
+    expect(text?.doc.textContent).toBe('Hi September 29, 2026');
+    const field = apply(stateWith(), insertDateTime('HH:mm', true, context));
+    expect(field?.doc.firstChild?.lastChild?.attrs).toMatchObject({
+      type: 'TIME',
+      instr: 'TIME \\@ "HH:mm"',
+      result: '13:05',
+    });
   });
 
   it('updates the field beside the cursor, and keeps what it can’t compute', () => {

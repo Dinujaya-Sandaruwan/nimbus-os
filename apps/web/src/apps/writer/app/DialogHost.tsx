@@ -1,5 +1,6 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { DATE_TIME_DIALOG, DateTimeDialog } from '../features/fields/DateTimeDialog';
 import { FIND_DIALOG } from '../features/find/findDialog';
 import { FindReplaceDialog } from '../features/find/FindReplaceDialog';
 import { FontDialog } from '../features/font/FontDialog';
@@ -42,6 +43,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [BORDERS_DIALOG]: BordersShadingDialog,
   [BULLET_FORMAT_DIALOG]: BulletFormatDialog,
   [CROSS_REFERENCE_DIALOG]: CrossReferenceDialog,
+  [DATE_TIME_DIALOG]: DateTimeDialog,
   [DELETE_STYLE_DIALOG]: DeleteStyleDialog,
   [FIND_DIALOG]: FindReplaceDialog,
   [INSERT_TABLE_DIALOG]: InsertTableDialog,

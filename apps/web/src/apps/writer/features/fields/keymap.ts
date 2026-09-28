@@ -4,8 +4,9 @@ import type { Plugin } from 'prosemirror-state';
 import { withCtrl } from '../../shared/editor/keys';
 
 import { fieldCode, insertField, unlinkFields, updateFields, type FieldContext } from './fields';
+import { useDateTimePrefs } from './prefs';
 
-/** Alt+Shift+D puts in today's date as a field that updates. */
+/** Alt+Shift+D puts in today's date as a field that updates, in the default picture. */
 export const DATE_KEY = 'Alt-Shift-d';
 /** Alt+Shift+T puts in the time. */
 export const TIME_KEY = 'Alt-Shift-t';
@@ -17,9 +18,15 @@ export function fieldKeymap(context: () => FieldContext): Plugin {
   return keymap(
     withCtrl({
       [DATE_KEY]: (state, dispatch) =>
-        insertField(fieldCode('DATE', 'M/d/yyyy'), context())(state, dispatch),
+        insertField(fieldCode('DATE', useDateTimePrefs.getState().datePicture), context())(
+          state,
+          dispatch,
+        ),
       [TIME_KEY]: (state, dispatch) =>
-        insertField(fieldCode('TIME', 'h:mm AM/PM'), context())(state, dispatch),
+        insertField(fieldCode('TIME', useDateTimePrefs.getState().timePicture), context())(
+          state,
+          dispatch,
+        ),
       'Alt-Shift-p': (state, dispatch) => insertField('PAGE', context())(state, dispatch),
       [UPDATE_KEY]: (state, dispatch) => updateFields(context())(state, dispatch),
       'Mod-Shift-F9': unlinkFields,
