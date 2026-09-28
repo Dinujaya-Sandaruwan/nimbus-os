@@ -4,6 +4,8 @@ import { FIND_DIALOG } from '../features/find/findDialog';
 import { FindReplaceDialog } from '../features/find/FindReplaceDialog';
 import { FontDialog } from '../features/font/FontDialog';
 import { FONT_DIALOG } from '../features/font/keymap';
+import { LINK_DIALOG } from '../features/links/link';
+import { LinkDialog } from '../features/links/LinkDialog';
 import { BulletFormatDialog } from '../features/lists/BulletFormatDialog';
 import { BULLET_FORMAT_DIALOG, NUMBER_FORMAT_DIALOG } from '../features/lists/formats';
 import { NumberFormatDialog } from '../features/lists/NumberFormatDialog';
@@ -35,6 +37,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [DELETE_STYLE_DIALOG]: DeleteStyleDialog,
   [FIND_DIALOG]: FindReplaceDialog,
   [INSERT_TABLE_DIALOG]: InsertTableDialog,
+  [LINK_DIALOG]: LinkDialog,
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,
   [PARAGRAPH_DIALOG]: ParagraphDialog,
   [SET_VALUE_DIALOG]: SetValueDialog,

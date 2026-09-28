@@ -13,6 +13,7 @@ import { fontKeymap } from '../features/font/keymap';
 import { searchPlugin } from '../features/find/highlight';
 import { findKeymap } from '../features/find/keymap';
 import { formatPainter, painterKeymap } from '../features/formatPainter/painter';
+import { linkClicks, linkKeymap } from '../features/links/keymap';
 import { listAutoFormat } from '../features/lists/autoFormat';
 import { listKeymap } from '../features/lists/keymap';
 import { listMarkersPlugin } from '../features/lists/listMarkers';
@@ -40,6 +41,8 @@ const writerPlugins = () => [
   paragraphKeymap(),
   styleKeymap(),
   findKeymap(),
+  linkKeymap(),
+  linkClicks(),
   // Ahead of the list keys, so Backspace takes back an AutoFormat first.
   ...listAutoFormat(),
   listKeymap(),
