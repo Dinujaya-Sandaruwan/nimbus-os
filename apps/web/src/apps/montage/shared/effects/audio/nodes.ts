@@ -84,7 +84,7 @@ export function dryWet(context: BaseAudioContext) {
     input,
     output,
     wet,
-    mix(amount: number, when: number) {
+    mix: (amount: number, when: number) => {
       const wetness = Math.max(0, Math.min(1, amount));
       ramp(dry.gain, 1 - wetness, when);
       ramp(wet.gain, wetness, when);
