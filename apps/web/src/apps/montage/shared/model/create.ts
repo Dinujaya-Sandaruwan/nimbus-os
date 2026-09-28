@@ -203,5 +203,7 @@ export function createClip(
     gain: 0,
     effects: kind === 'video' ? videoIntrinsics(sequence, item) : audioIntrinsics(),
     markers: [],
+    transitionIn: null,
+    transitionOut: null,
   };
 }

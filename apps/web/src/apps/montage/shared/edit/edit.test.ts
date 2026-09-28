@@ -38,6 +38,22 @@ describe('cutting clips', () => {
     expect(splitClip(v, 0, sequence, links)).toBeNull();
   });
 
+  it('keeps transitions on the outer ends of a split clip', () => {
+    const { clip, sequence } = fixture();
+    const fade = {
+      id: 't',
+      type: 'cross-dissolve',
+      duration: 10,
+      offset: 0,
+      reversed: false,
+      params: {},
+    };
+    const c = clip('c', 0, 60, { transitionIn: fade, transitionOut: { ...fade, id: 'u' } });
+    const [left, right] = splitClip(c, 20, sequence, idRemapper()) ?? [];
+    expect([left?.transitionIn?.id, left?.transitionOut]).toEqual(['t', null]);
+    expect([right?.transitionIn, right?.transitionOut?.id]).toEqual([null, 'u']);
+  });
+
   it('clears a stretch of a track', () => {
     const { clip, build } = fixture();
     const sequence = build([[clip('a', 0, 30), clip('b', 30, 30), clip('c', 60, 90)]]);

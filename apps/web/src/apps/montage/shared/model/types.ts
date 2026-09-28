@@ -139,6 +139,27 @@ export interface Effect {
   masks: Mask[];
 }
 
+/**
+ * A transition at one end of a clip. Where another clip ends right where
+ * this one starts, the transition at its start mixes the two; otherwise it
+ * fades the clip in (or out) on its own.
+ */
+export interface Transition {
+  id: Id;
+  /** The transition's kind, e.g. `cross-dissolve`. */
+  type: string;
+  /** Length in sequence frames. */
+  duration: number;
+  /**
+   * How many of its frames come before the cut: 0 starts at the cut, half
+   * its length centres on it, all of it ends at it.
+   */
+  offset: number;
+  /** Plays it backwards, e.g. an iris closing instead of opening. */
+  reversed: boolean;
+  params: Record<string, ParamValue>;
+}
+
 export interface Clip {
   id: Id;
   name: string;
@@ -162,6 +183,10 @@ export interface Clip {
   gain: number;
   effects: Effect[];
   markers: Marker[];
+  /** The transition at its first frame, into it from the clip before. */
+  transitionIn: Transition | null;
+  /** A transition out of it at its last frame, used when no clip follows with one of its own. */
+  transitionOut: Transition | null;
 }
 
 export type TrackKind = 'video' | 'audio';

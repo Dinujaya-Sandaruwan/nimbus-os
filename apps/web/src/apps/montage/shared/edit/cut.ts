@@ -54,7 +54,11 @@ export function splitClip(
   if (at <= clip.start || at >= clipEnd(clip)) return null;
   const left = trimTail(clip, clipEnd(clip) - at, sequence);
   const right = trimHead(clip, at - clip.start, sequence);
-  return [left, { ...right, id: newId(), linkId: links(clip.linkId) }];
+  // The cut between the halves has no transition; each keeps the one at its outer end.
+  return [
+    { ...left, transitionOut: null },
+    { ...right, id: newId(), linkId: links(clip.linkId), transitionIn: null },
+  ];
 }
 
 /** The track with any clip crossing `at` split there. */
