@@ -78,12 +78,17 @@ export class Compositor {
   private readonly pictures = new WeakMap<object, WebGLTexture>();
 
   constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas) {
-    const gl = canvas.getContext('webgl2', {
+    const options: WebGLContextAttributes = {
       alpha: false,
       antialias: false,
       premultipliedAlpha: true,
       preserveDrawingBuffer: true,
-    });
+    };
+    // Each canvas kind has its own getContext overload; the union has neither.
+    const gl =
+      canvas instanceof OffscreenCanvas
+        ? canvas.getContext('webgl2', options)
+        : canvas.getContext('webgl2', options);
     if (!gl) throw new Error('This browser has no WebGL2, which Montage needs to show video.');
     this.gl = gl;
     const quad = gl.createVertexArray();
