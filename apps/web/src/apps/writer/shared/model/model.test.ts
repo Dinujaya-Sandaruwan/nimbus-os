@@ -12,6 +12,7 @@ import {
 import { colorCss, paraDeclarations, runDeclarations, styleSheet } from './css';
 import { createDocument, docAttrs, paragraph } from './document';
 import { fontStack, resolveFont } from './fonts';
+import { mathMarkup } from './math';
 import {
   addList,
   bulletLevels,
@@ -398,6 +399,8 @@ describe('schema', () => {
     expect(host.querySelectorAll('.w-eq')[1]?.textContent).toBe('Type equation here.');
     expect(DOMParser.fromSchema(schema).parse(host).content.toJSON()).toEqual(doc.content.toJSON());
     expect(plainText(doc)).toBe('So x^2');
+    expect(mathMarkup('r^')).toContain('>r^</mtext>');
+    expect(mathMarkup('<b>^')).toContain('&lt;b&gt;^');
 
     const pasted = document.createElement('div');
     pasted.innerHTML =

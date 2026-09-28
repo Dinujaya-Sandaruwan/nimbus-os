@@ -15,7 +15,18 @@ export const EQUATION_PLACEHOLDER = 'Type equation here.';
  * as an annotation, so pasted MathML can be read back.
  */
 export function mathMarkup(latex: string, display = false): string {
-  return temml.renderToString(latex, { displayMode: display, throwOnError: false, annotate: true });
+  try {
+    return temml.renderToString(latex, {
+      displayMode: display,
+      throwOnError: false,
+      annotate: true,
+    });
+  } catch {
+    // Some unfinished input, as a trailing ^, trips temml up outright.
+    const text = document.createElement('mtext');
+    text.textContent = latex;
+    return `<math><mtext mathcolor="#b22222">${text.innerHTML}</mtext></math>`;
+  }
 }
 
 /** The LaTeX a MathML element carries, from Writer or any other program, or null. */
