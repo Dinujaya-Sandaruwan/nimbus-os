@@ -20,6 +20,7 @@ import {
 } from '../../shared/store/store';
 import { formatTimecode, parseTimecode } from '../../shared/time';
 import { selectClips, setLaneWidth } from './actions';
+import { CaptionTracks } from './CaptionTracks';
 import { EmptyTimeline } from './EmptyTimeline';
 import { frameAtX, zoomAround } from './geometry';
 import { Lanes } from './Lanes';
@@ -255,6 +256,7 @@ function SequenceTimeline({ sequence }: { sequence: Sequence }) {
         <div ref={measure} style={{ minWidth: 0 }}>
           <Ruler sequence={sequence} view={view} playhead={view.playhead} width={width} />
         </div>
+        <CaptionTracks sequence={sequence} view={view} width={width} />
       </div>
       <div ref={body} className={styles.body}>
         <div className={styles.grid} style={{ height: layout.height }}>

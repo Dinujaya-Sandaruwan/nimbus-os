@@ -6,6 +6,7 @@
  */
 import type { MenuEntry } from '@/shell/menu/types';
 
+import { clearSelectedCaptions, selectedCaptionIds } from '../../shared/commands/captions';
 import { deleteSelectedLayer, selectedLayerRef } from '../../shared/commands/graphics';
 import * as seq from '../../shared/commands/sequence';
 import * as tr from '../../shared/commands/transitions';
@@ -29,6 +30,11 @@ function selectedCount(store: MontageStore): number {
   const { project, activeSequenceId, selectedClips } = store.getState();
   const sequence = getSequence(project, activeSequenceId);
   return sequence ? selectedClips.filter((id) => findClip(sequence, id)).length : 0;
+}
+
+function selectedCaptions(store: MontageStore): boolean {
+  const context = seq.active(store);
+  return context !== null && selectedCaptionIds(context).length > 0;
 }
 
 type Entry = Omit<MontageAction, 'onSelect' | 'type'> & {
@@ -111,9 +117,13 @@ export function timelineEditEntries(store: MontageStore): MontageEntry[] {
       label: 'Clear',
       keys: ['Delete', 'Backspace'],
       disabled:
-        selectedCount(store) === 0 && !tr.selectedTransitionRef(store) && !selectedLayerRef(store),
+        selectedCount(store) === 0 &&
+        !tr.selectedTransitionRef(store) &&
+        !selectedLayerRef(store) &&
+        !selectedCaptions(store),
       run: () => {
         if (deleteSelectedLayer(store) || tr.removeSelectedTransition(store)) return;
+        if (clearSelectedCaptions(store)) return;
         act.clearSelected(store);
       },
     }),
