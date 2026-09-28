@@ -9,6 +9,8 @@ import { SET_VALUE_DIALOG } from '../features/lists/renumber';
 import { SetValueDialog } from '../features/lists/SetValueDialog';
 import { PARAGRAPH_DIALOG } from '../features/paragraph/dialog';
 import { ParagraphDialog } from '../features/paragraph/ParagraphDialog';
+import { SORT_DIALOG } from '../features/sort/sort';
+import { SortDialog } from '../features/sort/SortDialog';
 import { useWriter, useWriterStore } from '../shared/editor/store';
 
 /** Every dialog a feature can open, by the name it opens it with. */
@@ -18,6 +20,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,
   [PARAGRAPH_DIALOG]: ParagraphDialog,
   [SET_VALUE_DIALOG]: SetValueDialog,
+  [SORT_DIALOG]: SortDialog,
 };
 
 /** Shows the dialog the store names, and hands the document back its focus after. */

@@ -1,6 +1,7 @@
 import { FontGroup } from '../../features/font/FontGroup';
 import { ListButtons } from '../../features/lists/ListButtons';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
+import { SortButton } from '../../features/sort/SortButton';
 
 import type { TabDef } from './Ribbon';
 
@@ -13,7 +14,7 @@ export function ribbonTabs(): TabDef[] {
       content: (
         <>
           <FontGroup />
-          <ParagraphGroup lists={<ListButtons />} />
+          <ParagraphGroup lists={<ListButtons />} sort={<SortButton />} />
         </>
       ),
     },

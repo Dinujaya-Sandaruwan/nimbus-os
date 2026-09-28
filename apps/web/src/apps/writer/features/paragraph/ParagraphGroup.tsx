@@ -85,9 +85,10 @@ const spacingLabel = (line: number) => (Number.isInteger(line) ? line.toFixed(1)
 
 /**
  * Home ▸ Paragraph: alignment, indents and spacing of the selected
- * paragraphs. `lists` is the list buttons that lead its first row.
+ * paragraphs. `lists` is the list buttons that lead its first row, and
+ * `sort` the Sort button after the indents.
  */
-export function ParagraphGroup({ lists }: { lists?: ReactNode }) {
+export function ParagraphGroup({ lists, sort }: { lists?: ReactNode; sort?: ReactNode }) {
   const editor = useWriter((state) => state.editor);
   const run = useWriter((state) => state.run);
   const current = useMemo(() => selectionPara(editor), [editor]);
@@ -141,6 +142,7 @@ export function ParagraphGroup({ lists }: { lists?: ReactNode }) {
             tip="Move your paragraph farther away from the margin."
             onClick={() => run(stepIndent(1))}
           />
+          {sort}
           <RibbonButton
             label="Show/Hide ¶"
             icon={<Pilcrow size={16} />}
