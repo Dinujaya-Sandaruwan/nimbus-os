@@ -20,7 +20,7 @@ export type GainChange =
   /** Each clip's loudest peak reaches `db`. */
   | { mode: 'normalize-all'; db: number };
 
-const clampGain = (db: number) =>
+export const clampGain = (db: number) =>
   Math.round(Math.min(GAIN_MAX, Math.max(GAIN_MIN, db)) * 100) / 100;
 
 /** The loudest sample in `from` to `to` seconds of the peaks, in dBFS; -Infinity when silent. */

@@ -160,6 +160,9 @@ export interface Transition {
   params: Record<string, ParamValue>;
 }
 
+/** Essential Sound's kinds of audio. */
+export type SoundType = 'dialogue' | 'music' | 'sfx' | 'ambience';
+
 export interface Clip {
   id: Id;
   name: string;
@@ -181,6 +184,8 @@ export interface Clip {
   label: LabelColor;
   /** Audio clip gain in dB, applied before effects. */
   gain: number;
+  /** What Essential Sound treats the audio as; null until it's tagged. */
+  soundType: SoundType | null;
   effects: Effect[];
   markers: Marker[];
   /** The transition at its first frame, into it from the clip before. */

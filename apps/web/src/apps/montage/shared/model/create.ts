@@ -201,6 +201,7 @@ export function createClip(
     groupId: null,
     label: item.label,
     gain: 0,
+    soundType: null,
     effects: kind === 'video' ? videoIntrinsics(sequence, item) : audioIntrinsics(),
     markers: [],
     transitionIn: null,
