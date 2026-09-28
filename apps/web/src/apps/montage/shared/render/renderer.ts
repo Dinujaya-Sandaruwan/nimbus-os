@@ -183,9 +183,18 @@ export class FrameRenderer {
   private async run() {
     this.busy = true;
     for (let request = this.take(); request; request = this.take()) {
+      // A closed monitor's compositor has let its context go; nothing more to draw.
+      if (this.compositor.gl.isContextLost()) break;
       try {
         const { project, sequence, frame, scale } = request;
-        const target = await renderFrame(this.compositor, project, sequence, frame, scale, this.key);
+        const target = await renderFrame(
+          this.compositor,
+          project,
+          sequence,
+          frame,
+          scale,
+          this.key,
+        );
         this.compositor.present(target);
         this.onShown?.(target, request);
         this.compositor.release(target);
