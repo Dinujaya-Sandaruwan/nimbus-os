@@ -2,6 +2,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { Plugin, PluginKey, type EditorState } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 
+import { RELAYOUT } from '../../shared/editor/layout';
 import { docAttrs } from '../../shared/model/document';
 import type { PageSetup } from '../../shared/model/types';
 
@@ -41,6 +42,8 @@ export interface PlacedBreak {
 interface PaginationState {
   breaks: PlacedBreak[];
   decorations: DecorationSet;
+  /** Counts `RELAYOUT` transactions, so the view knows to measure again. */
+  layouts: number;
 }
 
 export const paginationKey = new PluginKey<PaginationState>('writerPagination');
@@ -134,17 +137,19 @@ export function pagination(onPages: (count: number, current: number) => void): P
   return new Plugin<PaginationState>({
     key: paginationKey,
     state: {
-      init: () => ({ breaks: [], decorations: DecorationSet.empty }),
+      init: () => ({ breaks: [], decorations: DecorationSet.empty, layouts: 0 }),
       apply(tr, value, _old, state) {
+        const layouts = value.layouts + (tr.getMeta(RELAYOUT) ? 1 : 0);
         const next = tr.getMeta(paginationKey) as PlacedBreak[] | undefined;
-        if (next) return { breaks: next, decorations: decorate(state.doc, next) };
-        if (!tr.docChanged) return value;
+        if (next) return { breaks: next, decorations: decorate(state.doc, next), layouts };
+        if (!tr.docChanged) return layouts === value.layouts ? value : { ...value, layouts };
         return {
           breaks: value.breaks.map((cut) => ({
             ...cut,
             pos: tr.mapping.map(cut.pos, cut.kind === 'line' ? -1 : 1),
           })),
           decorations: value.decorations.map(tr.mapping, tr.doc),
+          layouts,
         };
       },
     },
@@ -178,7 +183,10 @@ export function pagination(onPages: (count: number, current: number) => void): P
       report(view.state);
       return {
         update(next, previous) {
-          if (next.state.doc !== previous.doc) {
+          const relaid =
+            paginationKey.getState(next.state)?.layouts !==
+            paginationKey.getState(previous)?.layouts;
+          if (next.state.doc !== previous.doc || relaid) {
             passes = 0;
             schedule();
           } else if (paginationKey.getState(next.state) !== paginationKey.getState(previous)) {
