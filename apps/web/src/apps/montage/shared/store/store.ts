@@ -17,6 +17,8 @@ import {
   type History,
 } from '../history';
 import type { MontageDialog } from '../dialogs';
+import type { ClipBoard } from '../edit/clipboard';
+import type { SourcePatch } from '../edit/source';
 import type { Id, Project } from '../model/types';
 import type { PanelId } from '../panels';
 import type { ToolId } from './tools';
@@ -28,9 +30,19 @@ export interface SequenceView {
   zoom: number;
   /** Timeline scroll from the start, in pixels. */
   scroll: number;
+  /** Tracks targeted for edits at the playhead; null for all of them. */
+  targets: Id[] | null;
+  /** Tracks the Source monitor's video and audio go on; null for V1 and A1. */
+  patch: SourcePatch | null;
 }
 
-export const DEFAULT_VIEW: SequenceView = { playhead: 0, zoom: 2, scroll: 0 };
+export const DEFAULT_VIEW: SequenceView = {
+  playhead: 0,
+  zoom: 2,
+  scroll: 0,
+  targets: null,
+  patch: null,
+};
 
 export interface MontageState {
   project: Project;
@@ -60,6 +72,8 @@ export interface MontageState {
   tool: ToolId;
   snapping: boolean;
   linkedSelection: boolean;
+  /** Timeline clips last copied or cut. */
+  clipboard: ClipBoard | null;
   status: string | null;
 }
 
@@ -139,6 +153,7 @@ export function createMontageStore(
       tool: 'selection',
       snapping: true,
       linkedSelection: true,
+      clipboard: null,
       status: null,
 
       commit: (label, next, options = {}) => {
