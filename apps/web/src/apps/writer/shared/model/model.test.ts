@@ -250,6 +250,25 @@ describe('numbering', () => {
     expect(numbers[2]?.align).toBe('right');
     expect(new ListCounter(emptyNumbering()).next({ numId: '9', level: 0 })).toBeNull();
   });
+
+  it('shows the levels a legal level counts in Arabic, keeping its own format', () => {
+    const [article, section] = numberLevels();
+    const levels = [
+      { ...article!, format: 'upperRoman' as const, text: 'Article %1.' },
+      { ...section!, format: 'decimalZero' as const, text: 'Section %1.%2', legal: true },
+    ];
+    const list = addList(emptyNumbering(), levels);
+    const counter = new ListCounter(list.numbering);
+    const { numId } = list;
+    const markers = [0, 1, 1, 0, 1].map((level) => counter.next({ numId, level }));
+    expect(markers).toEqual([
+      'Article I.',
+      'Section 1.01',
+      'Section 1.02',
+      'Article II.',
+      'Section 2.01',
+    ]);
+  });
 });
 
 describe('page setup', () => {

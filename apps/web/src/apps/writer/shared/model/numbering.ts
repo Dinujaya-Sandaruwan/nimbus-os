@@ -306,7 +306,10 @@ export class ListCounter {
       const other = abstract.levels[at];
       if (!other) return '';
       const value = counts[at] ?? other.start;
-      const format = lvl.legal && other.format !== 'none' ? 'decimal' : other.format;
+      // Legal numbering shows the levels above in Arabic; the level's own
+      // number keeps its format, so Section 1.01 keeps its zero.
+      const arabic = lvl.legal && at !== ref.level && other.format !== 'none';
+      const format = arabic ? 'decimal' : other.format;
       return formatNumber(value, format);
     });
   }
