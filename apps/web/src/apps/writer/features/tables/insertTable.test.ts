@@ -1,4 +1,4 @@
-import { EditorState, TextSelection } from 'prosemirror-state';
+import { AllSelection, EditorState, TextSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 
 import { createDocument, docAttrs } from '../../shared/model/document';
@@ -37,6 +37,12 @@ describe('insertTable', () => {
     expect(table.child(0).childCount).toBe(3);
     expect(next.selection.$head.node(-1).type.name).toBe('table_cell');
     expect(next.selection.$head.index(0)).toBe(1);
+  });
+
+  it('takes the place of everything under Select All', () => {
+    const state = stateAt(['one', 'two'], 1);
+    const all = state.apply(state.tr.setSelection(new AllSelection(state.doc)));
+    expect(insert(all).blocks).toEqual(['#', '']);
   });
 
   it('goes before a paragraph the cursor starts, and after one it ends', () => {

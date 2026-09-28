@@ -1,5 +1,5 @@
 import type { Node as PMNode } from 'prosemirror-model';
-import { TextSelection, type Command, type EditorState } from 'prosemirror-state';
+import { Selection, TextSelection, type Command, type EditorState } from 'prosemirror-state';
 
 import { docAttrs } from '../../shared/model/document';
 import { textWidth } from '../../shared/model/page';
@@ -63,8 +63,9 @@ export function createTable(rows: number, columns: number, width: number | null)
  */
 export function insertTable(rows: number, columns: number, fit: TableFit): Command {
   return (state, dispatch) => {
-    const { $from } = state.selection;
-    if (!$from.parent.isTextblock) return false;
+    // Select All starts before the first paragraph; the table goes in its place.
+    const $from = Selection.findFrom(state.selection.$from, 1, true)?.$from;
+    if (!$from?.parent.isTextblock) return false;
     const container = $from.node($from.depth - 1);
     const index = $from.index($from.depth - 1);
     if (!container.canReplaceWith(index, index, schema.nodes.table)) return false;
