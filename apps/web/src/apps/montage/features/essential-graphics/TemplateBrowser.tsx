@@ -1,10 +1,11 @@
 /**
  * Essential Graphics' Browse tab: the title templates, each drawn as it
- * looks, to add at the playhead.
+ * looks, to add at the playhead or drag onto a track in the Timeline.
  */
 import { useEffect, useRef } from 'react';
 
 import { addTemplate } from '../../shared/commands/graphics';
+import { setDraggedTemplate } from '../../shared/dnd';
 import { drawLayer } from '../../shared/graphics/draw';
 import { TEMPLATE_SIZE, TEMPLATES, type GraphicTemplate } from '../../shared/graphics/templates';
 import { useMontageStore } from '../../shared/store/store';
@@ -62,7 +63,11 @@ export function TemplateBrowser({ onAdded }: Props) {
           <button
             type="button"
             className={styles.template}
-            title={`${template.description}. Click to add it at the playhead.`}
+            title={`${template.description}. Click to add it at the playhead, or drag it onto a track.`}
+            draggable
+            onDragStart={(event) => {
+              setDraggedTemplate(event.dataTransfer, template.id);
+            }}
             onClick={() => {
               add(template);
             }}

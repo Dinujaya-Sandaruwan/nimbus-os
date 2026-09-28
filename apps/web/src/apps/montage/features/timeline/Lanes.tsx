@@ -7,16 +7,20 @@
 import { useState } from 'react';
 
 import { applyToClip } from '../../shared/commands/effects';
+import { addTemplate } from '../../shared/commands/graphics';
 import { dropTransition } from '../../shared/commands/transitions';
 import {
   carriedTransition,
   carriesEffect,
   carriesItems,
+  carriesTemplate,
   draggedEffect,
   draggedItems,
+  draggedTemplate,
   draggedTransition,
 } from '../../shared/dnd';
 import { putSequence } from '../../shared/edit/sequence';
+import { TEMPLATES } from '../../shared/graphics/templates';
 import type { Edge } from '../../shared/edit/transitions';
 import { clipEnd, findClip, getSource } from '../../shared/model/lookup';
 import { transitionSpans } from '../../shared/model/transitions';
@@ -102,9 +106,25 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
     return { edge: { clipId: clip.id, side }, box };
   };
 
+  /** The unlocked video track under a drag, which a dragged template goes on. */
+  const videoTrackUnder = (event: React.DragEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const track = layout.rows[rowAt(layout, event.clientY - box.top)]?.track;
+    return track?.kind === 'video' && !track.locked ? track : null;
+  };
+
   const onDrop = (event: React.DragEvent<HTMLDivElement>) => {
     setDropAt(null);
     setEdgeAt(null);
+    if (carriesTemplate(event.dataTransfer)) {
+      const track = videoTrackUnder(event);
+      const template = TEMPLATES.find((t) => t.id === draggedTemplate(event.dataTransfer));
+      event.preventDefault();
+      if (!track || !template) return;
+      const x = event.clientX - event.currentTarget.getBoundingClientRect().left;
+      addTemplate(store, template, { start: Math.max(0, dropFrame(x)), trackId: track.id });
+      return;
+    }
     if (carriedTransition(event.dataTransfer)) {
       const under = edgeUnder(event);
       const type = draggedTransition(event.dataTransfer);
@@ -178,6 +198,16 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
           if (!clipUnder(event)) return;
           event.preventDefault();
           event.dataTransfer.dropEffect = 'copy';
+          return;
+        }
+        if (carriesTemplate(event.dataTransfer)) {
+          if (!videoTrackUnder(event)) {
+            setDropAt(null);
+            return;
+          }
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'copy';
+          setDropAt(dropFrame(event.clientX - event.currentTarget.getBoundingClientRect().left));
           return;
         }
         if (!carriesItems(event.dataTransfer)) return;

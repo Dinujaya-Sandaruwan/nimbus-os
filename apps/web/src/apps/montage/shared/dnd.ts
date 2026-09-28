@@ -1,8 +1,9 @@
 /**
  * Dragging project items around Montage: from the Project panel into
  * bins, the Source monitor and the timeline; and effects from the Effects
- * panel onto clips, and transitions onto clip edges. Ids travel in private MIME types so other apps ignore
- * them.
+ * panel onto clips, transitions onto clip edges, and title templates
+ * from Essential Graphics onto tracks. Ids travel in private MIME types so
+ * other apps ignore them.
  */
 import type { Id, TrackKind } from './model/types';
 
@@ -66,4 +67,21 @@ export function carriedTransition(data: DataTransfer): TrackKind | null {
 /** The dragged transition's type, readable once dropped. */
 export function draggedTransition(data: DataTransfer): string | null {
   return data.getData(TRANSITION_MIME.video) || data.getData(TRANSITION_MIME.audio) || null;
+}
+
+export const TEMPLATE_MIME = 'application/x-nimbus-montage-template';
+
+export function setDraggedTemplate(data: DataTransfer, id: string): void {
+  data.setData(TEMPLATE_MIME, id);
+  data.effectAllowed = 'copy';
+}
+
+/** Whether a drag carries a title template (checked during dragover). */
+export function carriesTemplate(data: DataTransfer): boolean {
+  return data.types.includes(TEMPLATE_MIME);
+}
+
+/** The dragged template's id, readable once dropped. */
+export function draggedTemplate(data: DataTransfer): string | null {
+  return data.getData(TEMPLATE_MIME) || null;
 }

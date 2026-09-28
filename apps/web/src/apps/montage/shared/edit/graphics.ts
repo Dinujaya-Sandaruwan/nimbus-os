@@ -62,7 +62,9 @@ export function graphicName(clip: Clip, fallback: string): string {
 
 /**
  * Adds a graphic the size of the sequence at `start`, lasting the still
- * duration, with `layers` on it. The graphic item goes in `binId`.
+ * duration, with `layers` on it. The graphic item goes in `binId`. It
+ * goes on `onTrack` when given, over what's there, or else on the first
+ * free track above the pictures; null if `onTrack` is locked or not video.
  */
 export function addGraphic(
   project: Project,
@@ -72,6 +74,7 @@ export function addGraphic(
   binId: Id | null,
   name = 'Graphic',
   seconds = project.settings.stillDuration,
+  onTrack?: Id,
 ): { project: Project; clipId: Id } | null {
   let sequence = getSequence(project, sequenceId);
   if (!sequence) return null;
@@ -88,7 +91,9 @@ export function addGraphic(
     binId,
   );
   const duration = Math.max(1, secondsToFrames(seconds, sequence.rate));
-  let trackId = graphicTrack(sequence, start, duration);
+  if (onTrack !== undefined && !sequence.videoTracks.some((t) => t.id === onTrack && !t.locked))
+    return null;
+  let trackId = onTrack ?? graphicTrack(sequence, start, duration);
   if (trackId === null) {
     const added = addTracks(sequence, 'video');
     sequence = added.sequence;

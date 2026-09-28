@@ -47,4 +47,21 @@ describe('addGraphic', () => {
     expect(layers[1]?.params.text?.value).toBe('Hello\nWorld');
     expect(layers[1]?.params.position?.value).toEqual([960, 540]);
   });
+
+  it('goes over what’s on a track it’s dropped on, unless the track is locked', () => {
+    const { project, sequence, clip, build } = fixture({ video: 2, audio: 1 });
+    const built = build([[clip('a', 0, 300)], []]);
+    const start = { ...project, items: { ...project.items, [sequence.id]: built } };
+    const v1 = built.videoTracks[0]!;
+    const added = addGraphic(start, sequence.id, 30, [], null, 'Graphic', 1, v1.id);
+    const next = added?.project.items[sequence.id] as Sequence;
+    expect(next.videoTracks[0]?.clips.map((c) => [c.start, c.duration])).toEqual([
+      [0, 30],
+      [30, 30],
+      [60, 240],
+    ]);
+    const locked = { ...built, videoTracks: [{ ...v1, locked: true }, built.videoTracks[1]!] };
+    const lockedProject = { ...project, items: { ...project.items, [sequence.id]: locked } };
+    expect(addGraphic(lockedProject, sequence.id, 30, [], null, 'Graphic', 1, v1.id)).toBeNull();
+  });
 });

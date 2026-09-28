@@ -242,21 +242,27 @@ export function addLayerTo(store: MontageStore, clipId: Id, spec: LayerSpec): La
 }
 
 /**
- * Adds a graphic made from `template` at the playhead, fitted to the
- * sequence, and selects it, as dragging a template from Browse does.
+ * Adds a graphic made from `template`, fitted to the sequence, and selects
+ * it: at the playhead above the pictures there, or `at` a frame on a
+ * track where it's dropped.
  */
-export function addTemplate(store: MontageStore, template: GraphicTemplate): Id | null {
+export function addTemplate(
+  store: MontageStore,
+  template: GraphicTemplate,
+  at?: { start: number; trackId: Id },
+): Id | null {
   const context = active(store);
   if (!context) return null;
   const { state, sequence, view } = context;
   const made = addGraphic(
     state.project,
     sequence.id,
-    view.playhead,
+    at?.start ?? view.playhead,
     templateLayers(template, sequence),
     state.currentBin,
     template.name,
     template.seconds,
+    at?.trackId,
   );
   if (!made) return null;
   state.commit(ADD_TEMPLATE, made.project);

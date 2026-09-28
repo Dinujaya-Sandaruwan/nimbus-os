@@ -174,4 +174,11 @@ describe('adding a template', () => {
     expect(store.getState()).toMatchObject({ selectedClips: [clipId], selectedLayer: null });
     expect(history().slice(1)).toEqual([ADD_TEMPLATE]);
   });
+
+  it('lays it where it’s dropped', () => {
+    const { store, now } = setup();
+    const trackId = now().videoTracks[0]!.id;
+    const clipId = addTemplate(store, TEMPLATES[0]!, { start: 60, trackId })!;
+    expect(findClip(now(), clipId)).toMatchObject({ clip: { start: 60 }, track: { id: trackId } });
+  });
 });
