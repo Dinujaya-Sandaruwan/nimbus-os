@@ -6,7 +6,7 @@ import { createClip, createSequence, newId } from '../model/create';
 import { addItems } from '../model/items';
 import { sourceFrames, sourceStart } from '../model/lookup';
 import { hasAudio, hasVideo, markedRange, settingsFor } from '../model/sources';
-import type { Project, Sequence, SourceItem, Track } from '../model/types';
+import type { Project, Sequence, SourceItem, Track, TrackKind } from '../model/types';
 import { secondsToFrames } from '../time';
 
 function withClip(track: Track, clip: Track['clips'][number]): Track {
@@ -15,11 +15,13 @@ function withClip(track: Track, clip: Track['clips'][number]): Track {
 
 /**
  * File › New › Sequence From Clip: a sequence named after the item, set up
- * to match it, with the item (between its marks) on V1 and A1.
+ * to match it, with the item (between its marks) on V1 and A1, or on
+ * just one of them when `only` names the part that was dragged in.
  */
 export function sequenceFromClip(
   project: Project,
   item: SourceItem,
+  only: TrackKind | null = null,
 ): { project: Project; sequence: Sequence } {
   let sequence = createSequence(item.name, settingsFor(item), item.binId);
   let sourceIn = sourceStart(item);
@@ -29,8 +31,8 @@ export function sequenceFromClip(
     sourceIn = start;
     duration = Math.max(1, secondsToFrames(end - start, sequence.rate));
   }
-  const video = hasVideo(item);
-  const audio = hasAudio(item);
+  const video = hasVideo(item) && only !== 'audio';
+  const audio = hasAudio(item) && only !== 'video';
   const linkId = video && audio ? newId() : null;
   const placement = { start: 0, duration: Math.max(1, duration), sourceIn, linkId };
   const [v1, ...videoRest] = sequence.videoTracks;

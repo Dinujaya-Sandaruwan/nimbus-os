@@ -45,6 +45,16 @@ describe('sequenceFromClip', () => {
     expect(video?.linkId).toBe(audio?.linkId);
   });
 
+  it('leaves out the audio or video when only the other was dragged', () => {
+    const clip = createMediaItem('/v/beach.mp4', INFO);
+    const video = sequenceFromClip(withItem(clip), clip, 'video').sequence;
+    expect(video.videoTracks[0]?.clips[0]?.linkId).toBeNull();
+    expect(video.audioTracks[0]?.clips).toEqual([]);
+    const audio = sequenceFromClip(withItem(clip), clip, 'audio').sequence;
+    expect(audio.videoTracks[0]?.clips).toEqual([]);
+    expect(audio.audioTracks[0]?.clips).toHaveLength(1);
+  });
+
   it('gives stills the default duration and audio a default picture size', () => {
     const still = createMediaItem('/v/a.png', {
       ...INFO,

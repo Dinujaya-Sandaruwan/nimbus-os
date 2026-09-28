@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createClip, createSequence } from '../../shared/model/create';
 import { fixture, layout } from '../../shared/edit/testing';
-import { dropItems, dropPatch } from './drop';
+import { dropItems, dropPatch, keepOnly } from './drop';
 import { frameAtX, rulerSteps, xOfFrame, zoomAround } from './geometry';
 import { rowAt, trackRows, tracksBetween } from './rows';
 import { clipsInRange, expandSelection, trackSelect } from './selection';
@@ -118,5 +118,14 @@ describe('dropping items', () => {
     ]);
     expect(result.end).toBe(615);
     expect(result.ids).toHaveLength(4);
+  });
+
+  it('puts only the video or audio when only that was dragged', () => {
+    const { project, media, sequence } = fixture();
+    const patch = keepOnly(dropPatch(sequence, 'video', 0), 'audio');
+    expect(patch.video).toBeNull();
+    const result = dropItems(project, sequence, [media], 0, patch, 'overwrite');
+    expect(layout(result.sequence)).toEqual([[], [], ['clip.mp4 0+300'], []]);
+    expect(keepOnly(patch, null)).toBe(patch);
   });
 });

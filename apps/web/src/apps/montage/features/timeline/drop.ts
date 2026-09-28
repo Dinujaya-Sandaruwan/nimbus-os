@@ -20,6 +20,13 @@ export function dropPatch(sequence: Sequence, kind: TrackKind, index: number): S
     : { video: pick(other), audio: dropped };
 }
 
+/** Leaves out the audio (or video) track when only the other part was dragged. */
+export function keepOnly(patch: SourcePatch, only: TrackKind | null): SourcePatch {
+  if (only === 'video') return { ...patch, audio: null };
+  if (only === 'audio') return { ...patch, video: null };
+  return patch;
+}
+
 export interface DropResult {
   sequence: Sequence;
   ids: Id[];

@@ -279,6 +279,25 @@
   opacity: 0.35;
 }
 
+.button[aria-disabled='true'] {
+  opacity: 0.35;
+}
+
+.button[data-drag] {
+  cursor: grab;
+}
+
+.button[data-drag]:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+/* The Source monitor's picture, dragged to put its clip on the Timeline. */
+.dragPicture {
+  position: absolute;
+  inset: 0;
+}
+
 .button[aria-pressed='true'] {
   color: var(--playhead);
 }

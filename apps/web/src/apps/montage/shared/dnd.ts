@@ -9,9 +9,13 @@ import type { Id, TrackKind } from './model/types';
 
 export const ITEMS_MIME = 'application/x-nimbus-montage-items';
 
-export function setDraggedItems(data: DataTransfer, ids: readonly Id[]): void {
+/** Set when only the picture or only the sound is dragged, as from the Source monitor's handles. */
+const ONLY_MIME = 'application/x-nimbus-montage-only';
+
+export function setDraggedItems(data: DataTransfer, ids: readonly Id[], only?: TrackKind): void {
   data.setData(ITEMS_MIME, JSON.stringify(ids));
-  data.effectAllowed = 'copyMove';
+  if (only) data.setData(ONLY_MIME, only);
+  data.effectAllowed = only ? 'copy' : 'copyMove';
 }
 
 /** Whether a drag carries project items (checked during dragover). */
@@ -27,6 +31,12 @@ export function draggedItems(data: DataTransfer): Id[] {
   } catch {
     return [];
   }
+}
+
+/** Whether the drop keeps only the items' video or only their audio. */
+export function draggedOnly(data: DataTransfer): TrackKind | null {
+  const only = data.getData(ONLY_MIME);
+  return only === 'video' || only === 'audio' ? only : null;
 }
 
 export const EFFECT_MIME = 'application/x-nimbus-montage-effect';

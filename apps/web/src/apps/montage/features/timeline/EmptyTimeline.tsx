@@ -5,12 +5,12 @@
 import { Film } from 'lucide-react';
 import { useState } from 'react';
 
-import { carriesItems, draggedItems } from '../../shared/dnd';
+import { carriesItems, draggedItems, draggedOnly } from '../../shared/dnd';
 import { sequenceFromClip } from '../../shared/edit/new-sequence';
 import { putSequence } from '../../shared/edit/sequence';
 import { getSource, sequenceDuration } from '../../shared/model/lookup';
 import { useMontageStore } from '../../shared/store/store';
-import { dropItems, dropPatch } from './drop';
+import { dropItems, dropPatch, keepOnly } from './drop';
 import styles from './Timeline.module.css';
 
 export function EmptyTimeline() {
@@ -26,7 +26,8 @@ export function EmptyTimeline() {
       .map((id) => getSource(state.project, id))
       .filter((item) => item !== null);
     if (!first) return;
-    const made = sequenceFromClip(state.project, first);
+    const only = draggedOnly(event.dataTransfer);
+    const made = sequenceFromClip(state.project, first, only);
     let { project } = made;
     let sequence = made.sequence;
     if (rest.length) {
@@ -36,7 +37,7 @@ export function EmptyTimeline() {
         sequence,
         rest,
         end,
-        dropPatch(sequence, 'video', 0),
+        keepOnly(dropPatch(sequence, 'video', 0), only),
         'overwrite',
       ).sequence;
       project = putSequence(project, sequence);

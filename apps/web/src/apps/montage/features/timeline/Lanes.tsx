@@ -16,6 +16,7 @@ import {
   carriesTemplate,
   draggedEffect,
   draggedItems,
+  draggedOnly,
   draggedTemplate,
   draggedTransition,
 } from '../../shared/dnd';
@@ -30,7 +31,7 @@ import { useMontage, useMontageStore, type SequenceView } from '../../shared/sto
 import { targetedTracks } from '../../shared/store/targets';
 import type { ToolId } from '../../shared/store/tools';
 import { ClipView } from './ClipView';
-import { dropItems, dropPatch } from './drop';
+import { dropItems, dropPatch, keepOnly } from './drop';
 import { frameAtX, xOfFrame } from './geometry';
 import { DIVIDER, rowAt, trackRows } from './rows';
 import { SNAP_PIXELS, snapDelta, snapTargets } from './snap';
@@ -149,7 +150,10 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
     const row = layout.rows[rowAt(layout, event.clientY - box.top)];
     if (!row || !items.length) return;
     const list = row.track.kind === 'video' ? sequence.videoTracks : sequence.audioTracks;
-    const patch = dropPatch(sequence, row.track.kind, list.indexOf(row.track));
+    const patch = keepOnly(
+      dropPatch(sequence, row.track.kind, list.indexOf(row.track)),
+      draggedOnly(event.dataTransfer),
+    );
     const mode = event.ctrlKey ? 'insert' : 'overwrite';
     const frame = dropFrame(event.clientX - box.left);
     const result = dropItems(state.project, sequence, items, frame, patch, mode);
