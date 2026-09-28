@@ -11,15 +11,15 @@ export const FONT_KEYS = {
   bold: 'Mod-b',
   italic: 'Mod-i',
   underline: 'Mod-u',
-  doubleUnderline: 'Shift-Mod-d',
-  wordUnderline: 'Shift-Mod-w',
+  doubleUnderline: 'Mod-Shift-d',
+  wordUnderline: 'Mod-Shift-w',
   subscript: 'Mod-=',
-  superscript: 'Shift-Mod-+',
-  caps: 'Shift-Mod-a',
-  smallCaps: 'Shift-Mod-k',
-  hidden: 'Shift-Mod-h',
-  grow: 'Shift-Mod->',
-  shrink: 'Shift-Mod-<',
+  superscript: 'Mod-Shift-+',
+  caps: 'Mod-Shift-a',
+  smallCaps: 'Mod-Shift-k',
+  hidden: 'Mod-Shift-h',
+  grow: 'Mod-Shift->',
+  shrink: 'Mod-Shift-<',
   growPoint: 'Mod-]',
   shrinkPoint: 'Mod-[',
   clear: 'Mod-Space',
@@ -29,15 +29,15 @@ export const FONT_KEYS = {
 /**
  * ProseMirror names a shifted punctuation key by the character it types,
  * so Ctrl+Shift+> is bound as "Mod->". Layouts where Shift+. types something
- * else fall back to the key's own name, so "Shift-Mod-." is bound too.
+ * else fall back to the key's own name, so "Mod-Shift-." is bound too.
  */
-const binding = (keys: string) => keys.replace(/^Shift-(Mod-[^a-z0-9])$/, '$1');
+const binding = (keys: string) => keys.replace(/^Mod-Shift-([^a-z0-9])$/, 'Mod-$1');
 
 const UNSHIFTED: Record<string, string> = { '>': '.', '<': ',', '+': '=' };
 
 function bindings(keys: string): string[] {
   const unshifted = UNSHIFTED[keys.slice(-1)];
-  return unshifted && keys.startsWith('Shift-')
+  return unshifted && keys.startsWith('Mod-Shift-')
     ? [binding(keys), keys.slice(0, -1) + unshifted]
     : [binding(keys)];
 }
