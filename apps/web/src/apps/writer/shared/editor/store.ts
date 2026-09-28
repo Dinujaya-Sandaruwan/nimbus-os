@@ -19,7 +19,8 @@ export type RibbonTab =
   | 'review'
   | 'view'
   | 'help'
-  | 'header-footer';
+  | 'header-footer'
+  | 'shape-format';
 
 export type ViewMode = 'print' | 'read' | 'web' | 'outline' | 'draft';
 

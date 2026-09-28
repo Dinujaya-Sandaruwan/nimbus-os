@@ -18,6 +18,7 @@ import { SortButton } from '../../features/sort/SortButton';
 import { SymbolsGroup } from '../../features/symbols/SymbolsGroup';
 import { StylesGroup } from '../../features/styles/StylesGroup';
 import { TablesGroup } from '../../features/tables/TablesGroup';
+import { ShapeFormatTab } from '../../features/textbox/ShapeFormatTab';
 import { TextBoxButton } from '../../features/textbox/TextBoxButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
@@ -27,7 +28,7 @@ import type { TabDef } from './Ribbon';
  * The ribbon's tabs in Word's order; each composes its features' groups.
  * Contextual tabs come last, while what they're for is open.
  */
-export function ribbonTabs(storyOpen: boolean): TabDef[] {
+export function ribbonTabs(storyOpen: boolean, boxOpen: boolean): TabDef[] {
   return [
     {
       id: 'home',
@@ -83,6 +84,16 @@ export function ribbonTabs(storyOpen: boolean): TabDef[] {
             id: 'header-footer',
             label: 'Header & Footer',
             content: <HeaderFooterTab />,
+            contextual: true,
+          },
+        ]
+      : []),
+    ...(boxOpen
+      ? [
+          {
+            id: 'shape-format',
+            label: 'Shape Format',
+            content: <ShapeFormatTab />,
             contextual: true,
           },
         ]

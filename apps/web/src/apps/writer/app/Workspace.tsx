@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { PageStories } from '../features/headers/PageStories';
 import { PrintLayout } from '../features/pages/PrintLayout';
 import { StatusBar } from '../features/status/StatusBar';
+import { useShapeFormat } from '../features/textbox/useShapeFormat';
 import { useWriter } from '../shared/editor/store';
 
 import { DialogHost } from './DialogHost';
@@ -14,7 +15,8 @@ import styles from './Workspace.module.css';
 
 export function Workspace() {
   const storyOpen = useWriter((state) => state.storyName !== null);
-  const tabs = useMemo(() => ribbonTabs(storyOpen), [storyOpen]);
+  const boxOpen = useShapeFormat();
+  const tabs = useMemo(() => ribbonTabs(storyOpen, boxOpen), [storyOpen, boxOpen]);
   return (
     <div className={styles.workspace}>
       <TitleBar />
