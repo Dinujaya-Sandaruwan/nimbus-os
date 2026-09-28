@@ -16,6 +16,7 @@ import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { choiceLevels, documentChoices, LIBRARIES } from './library';
 import { ListLibrary } from './ListLibrary';
+import { MultilevelButton } from './MultilevelButton';
 
 const BUTTONS: Record<
   ListKind,
@@ -92,6 +93,7 @@ export function ListButtons() {
     <>
       <ListButton kind="bullet" />
       <ListButton kind="number" />
+      <MultilevelButton />
     </>
   );
 }
