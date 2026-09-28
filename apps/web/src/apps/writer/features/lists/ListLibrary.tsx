@@ -1,11 +1,10 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 
 import { sameLevel, type ListKind, type SelectionList } from '../../shared/editor/lists';
-import { LEVELS } from '../../shared/model/numbering';
 import type { NumLevel } from '../../shared/model/types';
 
-import { LIBRARIES, markerText } from './library';
+import { ChangeLevelRow, LevelPicker, Marker } from './LevelPicker';
+import { LIBRARIES } from './library';
 import styles from './ListLibrary.module.css';
 
 const TITLES: Record<ListKind, { library: string; document: string }> = {
@@ -29,18 +28,6 @@ function activeFirst(current: SelectionList | null): NumLevel | undefined {
   const index = current?.level ?? null;
   const level = index === null ? undefined : current?.levels[index];
   return level && { ...level, text: level.text.replaceAll(`%${(index ?? 0) + 1}`, '%1') };
-}
-
-function Marker({ level, n = 1 }: { level: NumLevel; n?: number }) {
-  return (
-    <span
-      className={styles.marker}
-      data-align={level.align}
-      style={{ fontFamily: level.run?.font ? `"${level.run.font}", Calibri, Carlito` : undefined }}
-    >
-      {markerText(level, n)}
-    </span>
-  );
 }
 
 function Tile({
@@ -92,33 +79,7 @@ export function ListLibrary({ kind, current, used, onPick, onLevel }: Props) {
   const titles = TITLES[kind];
 
   if (view === 'levels' && current) {
-    return (
-      <div className={styles.library}>
-        <button type="button" className={styles.row} onClick={() => setView('library')}>
-          <ChevronLeft size={14} />
-          Change List Level
-        </button>
-        <div className={styles.separator} />
-        {Array.from({ length: LEVELS }, (_, index) => {
-          const level = current.levels[index];
-          return (
-            <button
-              key={index}
-              type="button"
-              className={styles.row}
-              aria-label={`Level ${index + 1}`}
-              aria-pressed={current.level === index}
-              onClick={() => onLevel(index)}
-            >
-              <span className={styles.levelLine} style={{ paddingLeft: index * 10 }}>
-                {level && <Marker level={level} />}
-                <span className={styles.rule} />
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    );
+    return <LevelPicker current={current} onBack={() => setView('library')} onLevel={onLevel} />;
   }
 
   const tile = (level: NumLevel, label: string) => (
@@ -154,15 +115,7 @@ export function ListLibrary({ kind, current, used, onPick, onLevel }: Props) {
         </>
       )}
       <div className={styles.separator} />
-      <button
-        type="button"
-        className={styles.row}
-        disabled={!current}
-        onClick={() => setView('levels')}
-      >
-        <span className={styles.grow}>Change List Level</span>
-        <ChevronRight size={14} />
-      </button>
+      <ChangeLevelRow disabled={!current} onOpen={() => setView('levels')} />
     </div>
   );
 }
