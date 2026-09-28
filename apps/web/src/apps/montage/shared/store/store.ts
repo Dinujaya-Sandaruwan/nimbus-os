@@ -36,6 +36,35 @@ export interface SequenceView {
   patch: SourcePatch | null;
 }
 
+export type MonitorId = 'source' | 'program';
+
+/** A monitor's view settings, from its wrench menu. */
+export interface MonitorSettings {
+  /** Playback resolution: 1 is full, 0.5 half, down to 0.125. */
+  resolution: number;
+  /** Resolution while paused. */
+  pausedResolution: number;
+  /** Start again from the beginning (or the in point) at the end. */
+  loop: boolean;
+  safeMargins: boolean;
+  /** Fit the frame in the monitor, or show it at a percentage of its size. */
+  zoom: 'fit' | number;
+}
+
+export const DEFAULT_MONITOR: MonitorSettings = {
+  resolution: 0.5,
+  pausedResolution: 1,
+  loop: false,
+  safeMargins: false,
+  zoom: 'fit',
+};
+
+/** What's playing: which monitor, and how fast (negative plays backwards). */
+export interface Playback {
+  monitor: MonitorId;
+  rate: number;
+}
+
 export const DEFAULT_VIEW: SequenceView = {
   playhead: 0,
   zoom: 2,
@@ -75,6 +104,8 @@ export interface MontageState {
   /** Timeline clips last copied or cut. */
   clipboard: ClipBoard | null;
   status: string | null;
+  playback: Playback | null;
+  monitors: Record<MonitorId, MonitorSettings>;
 }
 
 export interface CommitOptions {
@@ -155,6 +186,8 @@ export function createMontageStore(
       linkedSelection: true,
       clipboard: null,
       status: null,
+      playback: null,
+      monitors: { source: DEFAULT_MONITOR, program: DEFAULT_MONITOR },
 
       commit: (label, next, options = {}) => {
         const { history } = get();
