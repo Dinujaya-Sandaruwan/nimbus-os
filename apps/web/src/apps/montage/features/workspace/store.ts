@@ -10,7 +10,7 @@ import { idbStorage } from '@/lib/idb-storage';
 import type { LayoutNode } from './layout';
 import { presetLayout, type WorkspaceId } from './presets';
 
-interface WorkspaceState {
+export interface WorkspaceState {
   workspace: WorkspaceId;
   /** Arrangements the user has changed; the rest use their preset. */
   layouts: Partial<Record<WorkspaceId, LayoutNode>>;

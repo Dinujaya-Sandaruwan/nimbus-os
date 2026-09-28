@@ -1,0 +1,29 @@
+.bar {
+  display: flex;
+  min-width: 0;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.tab {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--accent);
+}
