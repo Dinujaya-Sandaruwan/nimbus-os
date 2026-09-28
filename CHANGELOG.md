@@ -118,6 +118,9 @@ All notable changes to this project are documented here. The format follows
 - A machine saved while Linux was waiting for a file to load no longer
   comes back with that program stuck for good. Saves now wait for pending
   file loads to finish.
+- Folders dragged in from the computer into Files or onto the desktop
+  failed to copy. They now arrive as folders with everything inside them,
+  ready to open in Code.
 
 ## [0.7.1] - 2026-09-25
 
