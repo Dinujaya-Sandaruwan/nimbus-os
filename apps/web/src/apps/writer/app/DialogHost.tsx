@@ -1,5 +1,6 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { DROP_CAP_DIALOG, DropCapDialog } from '../features/dropcap/DropCapDialog';
 import { DATE_TIME_DIALOG, DateTimeDialog } from '../features/fields/DateTimeDialog';
 import { FIELD_DIALOG, FieldDialog } from '../features/fields/FieldDialog';
 import { FIND_DIALOG } from '../features/find/findDialog';
@@ -46,6 +47,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [BULLET_FORMAT_DIALOG]: BulletFormatDialog,
   [CROSS_REFERENCE_DIALOG]: CrossReferenceDialog,
   [DATE_TIME_DIALOG]: DateTimeDialog,
+  [DROP_CAP_DIALOG]: DropCapDialog,
   [DELETE_STYLE_DIALOG]: DeleteStyleDialog,
   [FIND_DIALOG]: FindReplaceDialog,
   [INSERT_TABLE_DIALOG]: InsertTableDialog,

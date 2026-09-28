@@ -16,7 +16,7 @@ import { docAttrs } from '../model/document';
 import { listLevel } from '../model/numbering';
 import { nextStyle } from '../model/resolve';
 import { schema } from '../model/schema';
-import type { NumRef } from '../model/types';
+import type { NumRef, ParaProps } from '../model/types';
 
 import { inactiveSelectionPlugin } from './inactiveSelection';
 import { withCtrl } from './keys';
@@ -45,9 +45,12 @@ export const splitParagraph: Command = (state, dispatch) => {
     // A heading numbered by its style leaves the list with the style.
     const num = node.attrs.num as NumRef | null;
     const bound = num && style !== current && listLevel(numbering, num)?.style === current;
+    // The drop cap stays with the paragraph it begins.
+    const props: ParaProps = { ...(node.attrs.props as ParaProps) };
+    delete props.dropCap;
     return {
       type: node.type,
-      attrs: { ...(node.attrs as Record<string, unknown>), style, num: bound ? null : num },
+      attrs: { ...(node.attrs as Record<string, unknown>), style, num: bound ? null : num, props },
     };
   });
   return split(

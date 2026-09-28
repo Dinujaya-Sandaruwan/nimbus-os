@@ -10,6 +10,7 @@ import { basename } from '@/system/fs/paths';
 
 import { pastePlugin } from '../features/clipboard/paste';
 import { commentKeymap, commentsPlugin } from '../features/comments/plugin';
+import { dropCapPlugin } from '../features/dropcap/dropCap';
 import { fontKeymap } from '../features/font/keymap';
 import { searchPlugin } from '../features/find/highlight';
 import { findKeymap } from '../features/find/keymap';
@@ -76,6 +77,7 @@ const writerPlugins = ({
   tabLayout(),
   formattingMarks(),
   listMarkersPlugin(),
+  dropCapPlugin(),
   searchPlugin(),
 ];
 

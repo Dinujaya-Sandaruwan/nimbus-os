@@ -1,5 +1,6 @@
 import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
 import { EditingGroup } from '../../features/find/EditingGroup';
+import { DropCapButton } from '../../features/dropcap/DropCapButton';
 import { FontGroup } from '../../features/font/FontGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
 import { CommentsGroup } from '../../features/comments/CommentsGroup';
@@ -55,6 +56,9 @@ export function ribbonTabs(storyOpen: boolean): TabDef[] {
             <Rows>
               <Row>
                 <QuickPartsButton />
+              </Row>
+              <Row>
+                <DropCapButton />
               </Row>
               <Row>
                 <DateTimeButton />

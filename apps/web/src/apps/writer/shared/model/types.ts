@@ -46,6 +46,20 @@ export interface TabStop {
   clear?: boolean;
 }
 
+/**
+ * A paragraph's first letter made large, as Word's `w:framePr w:dropCap`:
+ * dropped into the text or standing in the left margin.
+ */
+export interface DropCap {
+  mode: 'drop' | 'margin';
+  /** How many lines the letter stands. */
+  lines: number;
+  /** Space between the letter and the text, in points. */
+  distance: number;
+  /** The letter's own font; the text's when left out. */
+  font?: string;
+}
+
 export interface ParaProps {
   align?: Align;
   indentLeft?: number;
@@ -68,6 +82,7 @@ export interface ParaProps {
   shading?: string;
   borders?: ParagraphBorders;
   tabs?: TabStop[];
+  dropCap?: DropCap;
 }
 
 export type UnderlineStyle =
