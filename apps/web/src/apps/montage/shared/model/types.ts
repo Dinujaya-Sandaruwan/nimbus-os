@@ -217,6 +217,45 @@ export interface Track {
   pan: number;
 }
 
+/** Words shown over the picture for a while, on a caption track. */
+export interface Caption {
+  id: Id;
+  /** Sequence frames. */
+  start: number;
+  duration: number;
+  text: string;
+}
+
+/** How a caption track's words look, as Premiere's track style sets them. */
+export interface CaptionStyle {
+  /** A CSS font stack, from the graphics fonts. */
+  font: string;
+  weight: string;
+  italic: boolean;
+  /** Font size in pixels on a picture 1080 tall; other sizes scale it. */
+  size: number;
+  color: readonly number[];
+  align: 'left' | 'center' | 'right';
+  background: boolean;
+  backgroundColor: readonly number[];
+  backgroundOpacity: number;
+  placement: 'top' | 'bottom';
+  /** Space between the words and the picture's edge, as a percentage of its height. */
+  margin: number;
+}
+
+/** Captions for a sequence, drawn over its picture while the track is shown. */
+export interface CaptionTrack {
+  id: Id;
+  name: string;
+  /** In time order, never overlapping. */
+  captions: Caption[];
+  /** Only one caption track shows at a time, as in Premiere. */
+  shown: boolean;
+  locked: boolean;
+  style: CaptionStyle;
+}
+
 export interface Sequence extends ItemBase {
   kind: 'sequence';
   width: number;
@@ -233,6 +272,8 @@ export interface Sequence extends ItemBase {
   inPoint: number | null;
   outPoint: number | null;
   markers: Marker[];
+  /** Top first, drawn above the video tracks. */
+  captionTracks: CaptionTrack[];
 }
 
 export type ProjectItem = Bin | MediaItem | GeneratedItem | Sequence;

@@ -68,6 +68,18 @@ describe('.montage files', () => {
     );
   });
 
+  it('gives sequences saved before captions no caption tracks', () => {
+    const { project, sequence } = setup();
+    const { captionTracks: _, ...old } = sequence;
+    const text = JSON.stringify({
+      format: 'nimbus-montage',
+      version: 1,
+      project: { ...project, items: { ...project.items, [sequence.id]: old } },
+    });
+    const read = parseProject(text).project.items[sequence.id];
+    expect(read?.kind === 'sequence' && read.captionTracks).toEqual([]);
+  });
+
   it('fills in settings and drops Timelines that point nowhere', () => {
     const { project, sequence, media } = setup();
     const read = parseProject(

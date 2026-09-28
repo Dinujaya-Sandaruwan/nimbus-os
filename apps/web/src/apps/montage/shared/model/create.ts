@@ -3,6 +3,9 @@ import { type FrameRate } from '../time';
 import { DEFAULT_LABELS } from './labels';
 import type {
   Bin,
+  Caption,
+  CaptionStyle,
+  CaptionTrack,
   Clip,
   Effect,
   GeneratedItem,
@@ -143,7 +146,37 @@ export function createSequence(
     inPoint: null,
     outPoint: null,
     markers: [],
+    captionTracks: [],
   };
+}
+
+export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
+  font: '"Inter Variable", Inter, system-ui, sans-serif',
+  weight: '500',
+  italic: false,
+  size: 54,
+  color: [1, 1, 1],
+  align: 'center',
+  background: true,
+  backgroundColor: [0, 0, 0],
+  backgroundOpacity: 60,
+  placement: 'bottom',
+  margin: 8,
+};
+
+export function createCaptionTrack(number: number): CaptionTrack {
+  return {
+    id: newId(),
+    name: `Subtitle ${String(number)}`,
+    captions: [],
+    shown: true,
+    locked: false,
+    style: DEFAULT_CAPTION_STYLE,
+  };
+}
+
+export function createCaption(start: number, duration: number, text: string): Caption {
+  return { id: newId(), start, duration, text };
 }
 
 export function param(value: ParamValue): Param {

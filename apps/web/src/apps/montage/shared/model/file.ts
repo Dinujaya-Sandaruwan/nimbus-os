@@ -50,6 +50,9 @@ function readItem(id: string, value: unknown): ProjectItem {
     (!Array.isArray(value.videoTracks) || !Array.isArray(value.audioTracks))
   )
     throw damaged();
+  // Projects saved before captions have no caption tracks.
+  if (value.kind === 'sequence' && !Array.isArray(value.captionTracks))
+    return { ...value, captionTracks: [] } as unknown as ProjectItem;
   return value as unknown as ProjectItem;
 }
 
