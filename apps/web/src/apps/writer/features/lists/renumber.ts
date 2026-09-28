@@ -143,6 +143,29 @@ export function setNumberingValue(value: number, mode: 'new' | 'continue'): Comm
   };
 }
 
+/** The Set Numbering Value dialog's name in the store. */
+export const SET_VALUE_DIALOG = 'setNumberingValue';
+
+/** What the Set Numbering Value dialog has chosen. */
+export interface ValueChoice {
+  mode: 'new' | 'continue';
+  /** Continuing, whether to skip ahead to `value`. */
+  advance: boolean;
+  value: number;
+}
+
+const unchanged: Command = () => true;
+
+/**
+ * What OK does with the dialog's choices. Continuing without advancing
+ * joins the list before, or leaves an item already carrying on alone.
+ */
+export function valueCommand(item: NumberedItem, choice: ValueChoice): Command {
+  if (choice.mode === 'new') return setNumberingValue(choice.value, 'new');
+  if (choice.advance) return setNumberingValue(choice.value, 'continue');
+  return item.first ? continueNumbering : unchanged;
+}
+
 /** The item as it would be after `command`, for the dialog's preview. */
 export function itemAfter(state: EditorState, command: Command): NumberedItem | null {
   const item = numberedItem(state);

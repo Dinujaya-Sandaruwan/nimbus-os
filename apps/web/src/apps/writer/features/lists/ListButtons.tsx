@@ -9,7 +9,7 @@ import {
   setListLevel,
   type ListKind,
 } from '../../shared/editor/lists';
-import { useSwatch, useWriter } from '../../shared/editor/store';
+import { openDialog, useSwatch, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import type { NumLevel } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
@@ -17,6 +17,7 @@ import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { choiceLevels, documentChoices, LIBRARIES } from './library';
 import { ListLibrary } from './ListLibrary';
 import { MultilevelButton } from './MultilevelButton';
+import { numberedItem, SET_VALUE_DIALOG } from './renumber';
 
 const BUTTONS: Record<
   ListKind,
@@ -45,6 +46,7 @@ function ListButton({ kind }: { kind: ListKind }) {
   const { label, icon: Icon, tip, swatch, fallback } = BUTTONS[kind];
   const [pen, setPen] = useSwatch(swatch, fallback);
   const current = useMemo(() => selectionList(editor), [editor]);
+  const numbered = useMemo(() => numberedItem(editor) !== null, [editor]);
   const { numbering } = docAttrs(editor.doc);
   const used = useMemo(() => documentChoices(numbering, kind), [numbering, kind]);
   const at = current?.levels[current.level ?? 0];
@@ -81,6 +83,16 @@ function ListButton({ kind }: { kind: ListKind }) {
             close();
             run(setListLevel(level));
           }}
+          onSetValue={
+            kind !== 'number'
+              ? undefined
+              : numbered
+                ? () => {
+                    close();
+                    run(openDialog(SET_VALUE_DIALOG), false);
+                  }
+                : null
+          }
         />
       )}
     />

@@ -2,6 +2,8 @@ import { useCallback, type ComponentType } from 'react';
 
 import { FontDialog } from '../features/font/FontDialog';
 import { FONT_DIALOG } from '../features/font/keymap';
+import { SET_VALUE_DIALOG } from '../features/lists/renumber';
+import { SetValueDialog } from '../features/lists/SetValueDialog';
 import { PARAGRAPH_DIALOG } from '../features/paragraph/dialog';
 import { ParagraphDialog } from '../features/paragraph/ParagraphDialog';
 import { useWriter, useWriterStore } from '../shared/editor/store';
@@ -10,6 +12,7 @@ import { useWriter, useWriterStore } from '../shared/editor/store';
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [FONT_DIALOG]: FontDialog,
   [PARAGRAPH_DIALOG]: ParagraphDialog,
+  [SET_VALUE_DIALOG]: SetValueDialog,
 };
 
 /** Shows the dialog the store names, and hands the document back its focus after. */

@@ -13,6 +13,7 @@ import {
   numberedItem,
   restartNumbering,
   setNumberingValue,
+  valueCommand,
 } from './renumber';
 
 const para = (text: string) => schema.nodes.paragraph.create(null, schema.text(text));
@@ -80,6 +81,41 @@ describe('renumbering', () => {
     const restarted = run(numbered(), restartNumbering(), at(2));
     const skipped = run(restarted, setNumberingValue(6, 'continue'), at(2));
     expect(markers(skipped)).toEqual(['1.', '2.', '6.', '7.', '8.']);
+  });
+
+  it("turns Set Numbering Value's choices into a command", () => {
+    const restarted = run(run(numbered(), restartNumbering(), at(2)), () => true, at(2));
+    const first = numberedItem(restarted)!;
+    const after = (choice: Parameters<typeof valueCommand>[1]) =>
+      markers(run(restarted, valueCommand(first, choice)));
+    expect(after({ mode: 'new', advance: false, value: 4 })).toEqual([
+      '1.',
+      '2.',
+      '4.',
+      '5.',
+      '6.',
+    ]);
+    expect(after({ mode: 'continue', advance: false, value: 9 })).toEqual([
+      '1.',
+      '2.',
+      '3.',
+      '4.',
+      '5.',
+    ]);
+    expect(after({ mode: 'continue', advance: true, value: 9 })).toEqual([
+      '1.',
+      '2.',
+      '9.',
+      '10.',
+      '11.',
+    ]);
+    const middle = run(restarted, () => true, at(3));
+    const carried = valueCommand(numberedItem(middle)!, {
+      mode: 'continue',
+      advance: false,
+      value: 9,
+    });
+    expect(markers(run(middle, carried))).toEqual(['1.', '2.', '1.', '2.', '3.']);
   });
 
   it('previews an item after a change, leaving the document alone', () => {

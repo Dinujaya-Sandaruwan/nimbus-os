@@ -228,6 +228,10 @@
   margin: 0;
 }
 
+.check[data-disabled] {
+  opacity: 0.5;
+}
+
 .colorField {
   display: flex;
   align-items: center;

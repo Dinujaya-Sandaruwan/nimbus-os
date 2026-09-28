@@ -175,10 +175,12 @@ export function Select({
 export function Check({
   label,
   checked,
+  disabled,
   onChange,
 }: {
   label: string;
   checked: boolean | undefined;
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   const ref = useCallback(
@@ -188,12 +190,41 @@ export function Check({
     [checked],
   );
   return (
-    <label className={styles.check}>
+    <label className={styles.check} data-disabled={disabled || undefined}>
       <input
         ref={ref}
         type="checkbox"
         checked={checked === true}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
+      />
+      {label}
+    </label>
+  );
+}
+
+/** One of a set of choices sharing a `name`, as Word's option buttons. */
+export function Radio({
+  label,
+  name,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  name: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <label className={styles.check} data-disabled={disabled || undefined}>
+      <input
+        type="radio"
+        name={name}
+        checked={checked}
+        disabled={disabled}
+        onChange={() => onChange()}
       />
       {label}
     </label>
