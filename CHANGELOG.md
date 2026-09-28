@@ -32,6 +32,12 @@ All notable changes to this project are documented here. The format follows
     clip's end, apply the defaults with Ctrl+D, Ctrl+Shift+D and
     Shift+D, resize it on the Timeline, and set its duration, alignment
     and settings in Effect Controls.
+  - **Audio:** Audio Meters with peak hold and clip lamps, an Audio
+    Track Mixer with a fader, pan knob, mute and solo per track and a
+    master fader, and 17 audio effects, among them Amplify, channel
+    swaps, bass, treble and pass filters, a Parametric Equalizer,
+    Dynamics with gate, compressor and limiter, Delay, Reverb and a
+    Pitch Shifter. They play live and follow keyframes.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
