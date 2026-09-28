@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest';
+
+import { fixture } from '../edit/testing';
+import { createEffect, createSequence } from '../model/create';
+import type { Clip, Effect } from '../model/types';
+import { apply, invert, motionMatrix, multiply, videoLayersAt } from './layers';
+
+const withMotion = (clip: Clip, params: Record<string, number | boolean | number[]>): Clip => ({
+  ...clip,
+  effects: clip.effects.map((e) =>
+    e.type === 'motion'
+      ? {
+          ...e,
+          params: {
+            ...e.params,
+            ...Object.fromEntries(
+              Object.entries(params).map(([k, value]) => [k, { value, keyframes: null }]),
+            ),
+          },
+        }
+      : e,
+  ),
+});
+
+describe('videoLayersAt', () => {
+  it('stacks the clips under the playhead from V1 up', () => {
+    const { project, clip, build } = fixture();
+    const sequence = build([[clip('low', 0, 30)], [clip('high', 10, 30)]]);
+    expect(videoLayersAt(project, sequence, 5).map((l) => l.clip.name)).toEqual(['low']);
+    expect(videoLayersAt(project, sequence, 15).map((l) => l.clip.name)).toEqual(['low', 'high']);
+    expect(videoLayersAt(project, sequence, 35).map((l) => l.clip.name)).toEqual(['high']);
+  });
+
+  it('leaves out disabled clips and tracks with output off', () => {
+    const { project, clip, build } = fixture();
+    let sequence = build([[clip('off', 0, 30, { enabled: false })], [clip('on', 0, 30)]]);
+    expect(videoLayersAt(project, sequence, 0).map((l) => l.clip.name)).toEqual(['on']);
+    sequence = {
+      ...sequence,
+      videoTracks: sequence.videoTracks.map((t, i) => (i === 1 ? { ...t, output: false } : t)),
+    };
+    expect(videoLayersAt(project, sequence, 0)).toEqual([]);
+  });
+
+  it('reads the source frame the clip shows, after speed', () => {
+    const { project, clip, build } = fixture();
+    const sequence = build([[clip('fast', 30, 30, { sourceIn: 2, speed: 2 })]]);
+    const [layer] = videoLayersAt(project, sequence, 45);
+    expect(layer?.picture).toMatchObject({ kind: 'media', time: 3 });
+  });
+
+  it('draws nested sequences from their own layers', () => {
+    const { project, clip, build, media } = fixture();
+    const inner = { ...build([[clip('inside', 0, 60)]]), id: 'inner', name: 'Inner' };
+    const outer = createSequence('Outer', undefined, null, { video: 1, audio: 0 });
+    const nest: Clip = { ...clip('nest', 0, 60), sourceId: inner.id };
+    const withNest = { ...outer, videoTracks: [{ ...outer.videoTracks[0]!, clips: [nest] }] };
+    const all = { ...project, items: { ...project.items, inner, [outer.id]: withNest } };
+    const [layer] = videoLayersAt(all, withNest, 10);
+    expect(layer?.picture.kind).toBe('sequence');
+    if (layer?.picture.kind === 'sequence') {
+      expect(layer.picture.frame).toBe(10);
+      expect(layer.picture.layers[0]?.picture).toMatchObject({ path: media.path });
+    }
+  });
+
+  it('reads opacity and blend mode', () => {
+    const { project, clip, build } = fixture();
+    const half = clip('half', 0, 30);
+    const faded: Clip = {
+      ...half,
+      effects: half.effects.map((e) =>
+        e.type === 'opacity'
+          ? createEffect('opacity', { opacity: 50, blendMode: 'screen' }, true)
+          : e,
+      ),
+    };
+    const [layer] = videoLayersAt(project, build([[faded]]), 0);
+    expect(layer).toMatchObject({ opacity: 0.5, blendMode: 'screen' });
+  });
+});
+
+describe('motionMatrix', () => {
+  const { sequence, clip } = fixture();
+  const motion = (params: Record<string, number | boolean | number[]>): Effect | undefined =>
+    withMotion(clip('m', 0, 1), params).effects.find((e) => e.type === 'motion');
+  const size = { width: 1920, height: 1080 };
+
+  it('fills the frame by default', () => {
+    const m = motionMatrix(motion({}), 0, sequence, size);
+    expect(apply(m, 0, 0)).toEqual([0, 0]);
+    expect(apply(m, 1920, 1080)).toEqual([1920, 1080]);
+  });
+
+  it('scales and turns around the anchor point', () => {
+    const m = motionMatrix(motion({ scale: 50, rotation: 90 }), 0, sequence, size);
+    const [x, y] = apply(m, 960, 540);
+    expect([x, y]).toEqual([960, 540]);
+    const [rx, ry] = apply(m, 1920, 540);
+    expect(rx).toBeCloseTo(960);
+    expect(ry).toBeCloseTo(540 + 480);
+  });
+
+  it('scales width on its own when not uniform', () => {
+    const m = motionMatrix(motion({ uniformScale: false, scaleWidth: 50 }), 0, sequence, size);
+    expect(apply(m, 0, 0)).toEqual([480, 0]);
+  });
+
+  it('inverts and multiplies', () => {
+    const m = motionMatrix(
+      motion({ scale: 200, rotation: 30, position: [100, 50] }),
+      0,
+      sequence,
+      size,
+    );
+    const back = invert(m);
+    expect(back).not.toBeNull();
+    const [x, y] = apply(multiply(back!, m), 12, 34);
+    expect(x).toBeCloseTo(12);
+    expect(y).toBeCloseTo(34);
+  });
+});
