@@ -42,6 +42,8 @@ export interface WriterState {
   swatches: Readonly<Record<string, string>>;
   /** The dialog showing over the window, by the name the app knows it by. */
   dialog: string | null;
+  /** What the dialog is about when it isn't the selection, such as the style Rename renames. */
+  dialogTarget: string | null;
 }
 
 export interface WriterActions {
@@ -85,14 +87,19 @@ export function createWriterStore(
     currentPage: 1,
     swatches: {},
     dialog: null,
+    dialogTarget: null,
 
     attach: (view) => set({ view }),
     apply: (tr) => {
       const { view, editor } = get();
       const next = (view?.state ?? editor).apply(tr);
       view?.updateState(next);
-      const dialog = tr.getMeta(DIALOG) as string | undefined;
-      set(dialog ? { editor: next, dialog } : { editor: next });
+      const dialog = tr.getMeta(DIALOG) as { name: string; target: string | null } | undefined;
+      set(
+        dialog
+          ? { editor: next, dialog: dialog.name, dialogTarget: dialog.target }
+          : { editor: next },
+      );
     },
     run: (command, focus = true) => {
       const { view, editor, apply } = get();
@@ -115,12 +122,13 @@ const DIALOG = 'writer-dialog';
 
 /**
  * Opens a dialog from a command, so a keymap can bind one as Word binds
- * Ctrl+D to Font. The transaction changes nothing but carries the name.
+ * Ctrl+D to Font. The transaction changes nothing but carries the name,
+ * and what the dialog is for when that isn't the selection.
  */
 export const openDialog =
-  (name: string): Command =>
+  (name: string, target: string | null = null): Command =>
   (state, dispatch) => {
-    dispatch?.(state.tr.setMeta(DIALOG, name).setMeta('addToHistory', false));
+    dispatch?.(state.tr.setMeta(DIALOG, { name, target }).setMeta('addToHistory', false));
     return true;
   };
 

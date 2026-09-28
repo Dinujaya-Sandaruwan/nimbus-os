@@ -1,8 +1,11 @@
 import { ChevronDown, ChevronUp, RemoveFormatting } from 'lucide-react';
 import { useRef, useState, type CSSProperties } from 'react';
 
+import { openContextMenu } from '@/shell/menu/context-menu';
+import type { MenuEntry } from '@/shell/menu/types';
+
 import { clearFormatting } from '../../shared/editor/format';
-import { useWriter } from '../../shared/editor/store';
+import { openDialog, useWriter } from '../../shared/editor/store';
 import { runDeclarations, themeVars } from '../../shared/model/css';
 import { docAttrs } from '../../shared/model/document';
 import {
@@ -16,6 +19,8 @@ import { declarationsStyle } from '../../shared/ui/declarations';
 import { Popover } from '../../shared/ui/Popover';
 
 import { applyStyle, currentStyle, usedStyles } from './apply';
+import { setInGallery, updateToMatch } from './edit';
+import { RENAME_STYLE_DIALOG } from './RenameStyleDialog';
 import styles from './StyleGallery.module.css';
 
 /** Tiles a row of the ribbon's gallery shows; the arrows scroll a row at a time. */
@@ -47,9 +52,10 @@ interface TileProps {
   style: StyleDef;
   current: boolean;
   onApply: (id: string) => void;
+  menu: (style: StyleDef) => MenuEntry[];
 }
 
-function Tile({ all, style, current, onApply }: TileProps) {
+function Tile({ all, style, current, onApply, menu }: TileProps) {
   const name = displayName(style);
   // Word marks paragraph styles with a ¶; character and linked styles go without.
   const paragraphOnly = style.type === 'paragraph' && !style.link;
@@ -61,6 +67,7 @@ function Tile({ all, style, current, onApply }: TileProps) {
       title={name}
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => onApply(style.id)}
+      onContextMenu={(event) => openContextMenu(event, menu(style))}
     >
       <span className={styles.sample} style={sampleStyle(all, style)}>
         AaBbCcDd
@@ -91,9 +98,36 @@ export function StyleGallery() {
     setAnchor(null);
     run(applyStyle(id));
   };
+  const menu = (style: StyleDef): MenuEntry[] => [
+    {
+      label: `Update ${displayName(style)} to Match Selection`,
+      onSelect: () => {
+        setAnchor(null);
+        run(updateToMatch(style.id));
+      },
+    },
+    {
+      label: 'Rename…',
+      onSelect: () => {
+        setAnchor(null);
+        run(openDialog(RENAME_STYLE_DIALOG, style.id), false);
+      },
+    },
+    {
+      label: 'Remove from Style Gallery',
+      onSelect: () => run(setInGallery(style.id, false)),
+    },
+  ];
   const tiles = (shown: StyleDef[]) =>
     shown.map((style) => (
-      <Tile key={style.id} all={all} style={style} current={style.id === current} onApply={apply} />
+      <Tile
+        key={style.id}
+        all={all}
+        style={style}
+        current={style.id === current}
+        onApply={apply}
+        menu={menu}
+      />
     ));
 
   return (

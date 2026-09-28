@@ -15,6 +15,7 @@ import { TabsDialog } from '../features/paragraph/TabsDialog';
 import { TABS_DIALOG } from '../features/paragraph/tabsDialog';
 import { SORT_DIALOG } from '../features/sort/sort';
 import { SortDialog } from '../features/sort/SortDialog';
+import { RENAME_STYLE_DIALOG, RenameStyleDialog } from '../features/styles/RenameStyleDialog';
 import { useWriter, useWriterStore } from '../shared/editor/store';
 
 /** Every dialog a feature can open, by the name it opens it with. */
@@ -25,6 +26,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,
   [PARAGRAPH_DIALOG]: ParagraphDialog,
   [SET_VALUE_DIALOG]: SetValueDialog,
+  [RENAME_STYLE_DIALOG]: RenameStyleDialog,
   [SORT_DIALOG]: SortDialog,
   [TABS_DIALOG]: TabsDialog,
 };
@@ -35,7 +37,7 @@ export function DialogHost() {
   const name = useWriter((state) => state.dialog);
   const close = useCallback(() => {
     const { set, view } = store.getState();
-    set({ dialog: null });
+    set({ dialog: null, dialogTarget: null });
     view?.focus();
   }, [store]);
   const Shown = name ? DIALOGS[name] : undefined;
