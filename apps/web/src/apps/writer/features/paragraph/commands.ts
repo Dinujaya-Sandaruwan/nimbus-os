@@ -1,6 +1,8 @@
+import { chainCommands } from 'prosemirror-commands';
 import type { Command, EditorState } from 'prosemirror-state';
 
 import { setRun } from '../../shared/editor/format';
+import { stepListLevel } from '../../shared/editor/lists';
 import { selectedParagraphs, setPara, updatePara } from '../../shared/editor/paragraph';
 import type { ParaProps } from '../../shared/model/types';
 
@@ -22,9 +24,15 @@ export function nextStop(value: number, direction: 1 | -1): number {
   return Math.max(0, next * INDENT_STEP);
 }
 
-/** Increase Indent (Ctrl+M) and Decrease Indent (Ctrl+Shift+M). */
+/**
+ * Increase Indent (Ctrl+M) and Decrease Indent (Ctrl+Shift+M). List items
+ * move a list level instead, as they do in Word.
+ */
 export const stepIndent = (direction: 1 | -1): Command =>
-  updatePara((para) => ({ indentLeft: nextStop(para.indentLeft ?? 0, direction) }));
+  chainCommands(
+    stepListLevel(direction),
+    updatePara((para) => ({ indentLeft: nextStop(para.indentLeft ?? 0, direction) })),
+  );
 
 /**
  * Ctrl+T hangs the paragraph one stop further: the text moves right while

@@ -1,8 +1,10 @@
 import { EditorState, TextSelection, type Command } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 
+import { applyList } from '../../shared/editor/lists';
 import { selectionPara } from '../../shared/editor/paragraph';
 import { createDocument } from '../../shared/model/document';
+import { bulletLevels } from '../../shared/model/numbering';
 import { schema } from '../../shared/model/schema';
 import type { ParaProps } from '../../shared/model/types';
 
@@ -48,6 +50,13 @@ describe('indents', () => {
     expect(props(twice).indentLeft).toBe(72);
     expect(props(run(twice, stepIndent(-1), stepIndent(-1)))).toEqual({});
     expect(stepIndent(-1)(stateOf())).toBe(false);
+  });
+
+  it('moves list items a level instead of indenting them', () => {
+    const listed = run(stateOf(), applyList(bulletLevels()), stepIndent(1));
+    expect(listed.doc.child(0).attrs.num).toMatchObject({ level: 1 });
+    expect(props(listed).indentLeft).toBeUndefined();
+    expect(run(listed, stepIndent(-1)).doc.child(0).attrs.num).toMatchObject({ level: 0 });
   });
 
   it('hangs the text while the first line stays at the margin, and back', () => {
