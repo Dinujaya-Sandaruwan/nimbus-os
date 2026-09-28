@@ -11,8 +11,8 @@ import { shader } from './glsl';
 const percent = { kind: 'number', min: 0, max: 100, hardMin: 0, hardMax: 100, unit: '%' } as const;
 
 const FLIP = shader(
-  'uniform vec2 u_flip;',
-  'outColor = texture(u_input, mix(v_uv, 1.0 - v_uv, u_flip));',
+  'uniform vec2 u_axis;',
+  'outColor = texture(u_input, mix(v_uv, 1.0 - v_uv, u_axis));',
 );
 
 const CROP = shader(
@@ -125,7 +125,7 @@ export const TRANSFORM_EFFECTS: EffectDef[] = [
     category: 'video',
     group: 'Transform',
     params: [],
-    render: (fx, input) => fx.run(FLIP, [input], { u_flip: [1, 0] }),
+    render: (fx, input) => fx.run(FLIP, [input], { u_axis: [1, 0] }),
   },
   {
     type: 'vertical-flip',
@@ -133,7 +133,7 @@ export const TRANSFORM_EFFECTS: EffectDef[] = [
     category: 'video',
     group: 'Transform',
     params: [],
-    render: (fx, input) => fx.run(FLIP, [input], { u_flip: [0, 1] }),
+    render: (fx, input) => fx.run(FLIP, [input], { u_axis: [0, 1] }),
   },
   {
     type: 'edge-feather',
