@@ -48,6 +48,8 @@ export interface MontageState {
   selectedItems: Id[];
   /** The Project panel's open bin. */
   currentBin: Id | null;
+  /** The Project panel item whose name is being edited. */
+  renamingItem: Id | null;
   /** What the Source monitor shows, and where, in seconds. */
   source: { itemId: Id | null; time: number };
   /** The panel keyboard shortcuts go to. */
@@ -91,6 +93,7 @@ function reconcile(state: MontageState, project: Project): Partial<MontageState>
       : (openSequences[0] ?? null);
   const selectedItems = state.selectedItems.filter(exists);
   const currentBin = state.currentBin && exists(state.currentBin) ? state.currentBin : null;
+  const renamingItem = state.renamingItem && exists(state.renamingItem) ? state.renamingItem : null;
   const itemId = state.source.itemId && exists(state.source.itemId) ? state.source.itemId : null;
   return {
     project,
@@ -98,6 +101,7 @@ function reconcile(state: MontageState, project: Project): Partial<MontageState>
     activeSequenceId,
     selectedItems,
     currentBin,
+    renamingItem,
     source: itemId === state.source.itemId ? state.source : { itemId, time: 0 },
   };
 }
@@ -125,6 +129,7 @@ export function createMontageStore(
       selectedClips: [],
       selectedItems: [],
       currentBin: null,
+      renamingItem: null,
       source: { itemId: null, time: 0 },
       focusedPanel: null,
       tool: 'selection',
