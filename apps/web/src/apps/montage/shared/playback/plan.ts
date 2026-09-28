@@ -11,6 +11,9 @@ import type { Clip, Id, Project, Sequence, Track } from '../model/types';
 import { framesToSeconds } from '../time';
 import { boolAt, effectOf, numberAt } from '../render/params';
 import { clipFade, extendIntoHandles } from './crossfade';
+import { dbToGain } from './gain';
+
+export { dbToGain, gainToDb } from './gain';
 
 export interface AudioMix {
   /** Linear gain from clip gain and the Volume effect. */
@@ -37,14 +40,6 @@ export interface AudioSegment {
   reversed: boolean;
   /** The clip's mix at `time` seconds on the top sequence. */
   mixAt: (time: number) => AudioMix;
-}
-
-export function dbToGain(db: number): number {
-  return db <= -96 ? 0 : 10 ** (db / 20);
-}
-
-export function gainToDb(gain: number): number {
-  return gain <= 1e-5 ? -Infinity : 20 * Math.log10(gain);
 }
 
 /** Tracks that are heard: all unmuted ones, or only the soloed ones when any are. */
