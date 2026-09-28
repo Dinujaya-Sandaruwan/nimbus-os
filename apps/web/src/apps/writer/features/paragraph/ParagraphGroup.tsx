@@ -16,6 +16,7 @@ import type { Align } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
+import { BordersButton } from './BordersButton';
 import { isLineSpacing, LINE_SPACINGS, setLineSpacing, stepIndent, toggleSpace } from './commands';
 import { PARA_KEYS } from './keymap';
 import { ShadingButton } from './ShadingButton';
@@ -148,6 +149,7 @@ export function ParagraphGroup() {
             menu={spacingMenu}
           />
           <ShadingButton />
+          <BordersButton />
         </Row>
       </Rows>
     </RibbonGroup>
