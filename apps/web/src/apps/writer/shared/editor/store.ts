@@ -44,6 +44,8 @@ export interface WriterState {
   dialog: string | null;
   /** What the dialog is about when it isn't the selection, such as the style Rename renames. */
   dialogTarget: string | null;
+  /** The task pane docked at the window's right, such as Styles, by name. */
+  pane: string | null;
 }
 
 export interface WriterActions {
@@ -88,6 +90,7 @@ export function createWriterStore(
     swatches: {},
     dialog: null,
     dialogTarget: null,
+    pane: null,
 
     attach: (view) => set({ view }),
     apply: (tr) => {
@@ -95,11 +98,12 @@ export function createWriterStore(
       const next = (view?.state ?? editor).apply(tr);
       view?.updateState(next);
       const dialog = tr.getMeta(DIALOG) as { name: string; target: string | null } | undefined;
-      set(
-        dialog
-          ? { editor: next, dialog: dialog.name, dialogTarget: dialog.target }
-          : { editor: next },
-      );
+      const pane = tr.getMeta(PANE) as string | undefined;
+      set({
+        editor: next,
+        ...(dialog && { dialog: dialog.name, dialogTarget: dialog.target }),
+        ...(pane && { pane: get().pane === pane ? null : pane }),
+      });
     },
     run: (command, focus = true) => {
       const { view, editor, apply } = get();
@@ -129,6 +133,16 @@ export const openDialog =
   (name: string, target: string | null = null): Command =>
   (state, dispatch) => {
     dispatch?.(state.tr.setMeta(DIALOG, { name, target }).setMeta('addToHistory', false));
+    return true;
+  };
+
+const PANE = 'writer-pane';
+
+/** Shows a task pane, or closes it when it is showing, as Word's pane shortcuts do. */
+export const togglePane =
+  (name: string): Command =>
+  (state, dispatch) => {
+    dispatch?.(state.tr.setMeta(PANE, name).setMeta('addToHistory', false));
     return true;
   };
 

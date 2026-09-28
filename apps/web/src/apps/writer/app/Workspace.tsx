@@ -4,6 +4,7 @@ import { PrintLayout } from '../features/pages/PrintLayout';
 import { StatusBar } from '../features/status/StatusBar';
 
 import { DialogHost } from './DialogHost';
+import { PaneHost } from './PaneHost';
 import { Ribbon } from './ribbon/Ribbon';
 import { ribbonTabs } from './ribbon/tabs';
 import { TitleBar } from './TitleBar';
@@ -15,7 +16,10 @@ export function Workspace() {
     <div className={styles.workspace}>
       <TitleBar />
       <Ribbon tabs={tabs} />
-      <PrintLayout />
+      <div className={styles.main}>
+        <PrintLayout />
+        <PaneHost />
+      </div>
       <StatusBar />
       <DialogHost />
     </div>

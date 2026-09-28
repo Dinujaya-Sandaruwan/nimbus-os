@@ -1,0 +1,55 @@
+/* Word's task panes: a column at the window's right, beside the pages. */
+
+.pane {
+  display: flex;
+  width: 272px;
+  min-height: 0;
+  flex: none;
+  flex-direction: column;
+  border-left: 0.5px solid var(--separator);
+  background: var(--wr-ribbon);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px 8px 14px;
+}
+
+.title {
+  font-size: var(--text-base, 14px);
+  font-weight: 600;
+}
+
+.close {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.close:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.body {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-top: 0.5px solid var(--separator);
+}

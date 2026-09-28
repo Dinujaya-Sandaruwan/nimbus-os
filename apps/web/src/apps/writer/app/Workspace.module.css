@@ -44,3 +44,14 @@
   color: var(--text-secondary);
   text-align: center;
 }
+
+/* The pages, with any task pane docked beside them. */
+.main {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.main > :first-child {
+  min-width: 0;
+}

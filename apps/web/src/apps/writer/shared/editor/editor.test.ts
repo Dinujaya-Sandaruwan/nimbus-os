@@ -7,7 +7,7 @@ import { schema } from '../model/schema';
 
 import { basePlugins, insertLineBreak, insertPageBreak, insertTab, splitParagraph } from './base';
 import { keyLabel, withCtrl } from './keys';
-import { createWriterStore, isDirty, openDialog } from './store';
+import { createWriterStore, isDirty, openDialog, togglePane } from './store';
 
 function store(text: string, style = 'Normal') {
   const doc = createDocument({ locale: 'en-US' });
@@ -110,6 +110,15 @@ describe('Writer editing', () => {
     expect(writer.getState().dialog).toBe('font');
     expect(isDirty(writer.getState())).toBe(false);
     expect(undo(writer.getState().editor)).toBe(false);
+  });
+
+  it('shows a task pane, and hides it when toggled again, without touching the undo', () => {
+    const writer = store('ab');
+    writer.getState().run(togglePane('styles'), false);
+    expect(writer.getState().pane).toBe('styles');
+    expect(undo(writer.getState().editor)).toBe(false);
+    writer.getState().run(togglePane('styles'), false);
+    expect(writer.getState().pane).toBeNull();
   });
 });
 
