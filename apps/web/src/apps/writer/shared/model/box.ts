@@ -29,6 +29,9 @@ export interface BoxAttrs {
   line: BoxLine | null;
 }
 
+/** Word's default outline, a ¾-point line in the text colour. */
+export const DEFAULT_LINE: BoxLine = { width: 0.75, color: 'text1' };
+
 export const DEFAULT_BOX: BoxAttrs = {
   name: '',
   width: 144,
@@ -37,7 +40,7 @@ export const DEFAULT_BOX: BoxAttrs = {
   x: 0,
   y: 0,
   fill: 'background1',
-  line: { width: 0.75, color: 'text1' },
+  line: DEFAULT_LINE,
 };
 
 /** Word's internal margins: a tenth of an inch either side, a twentieth above and below. */
