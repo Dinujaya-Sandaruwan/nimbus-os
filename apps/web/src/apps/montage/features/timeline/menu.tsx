@@ -180,6 +180,14 @@ export function clipMenu(store: MontageStore): MontageMenu {
       }),
       { type: 'separator' },
       e({
+        label: 'Speed/Duration…',
+        keys: ['Ctrl+R'],
+        needsClips: true,
+        run: () => {
+          store.getState().set({ dialog: { kind: 'speed-duration' } });
+        },
+      }),
+      e({
         label: 'Audio Gain…',
         keys: ['G'],
         needsClips: true,

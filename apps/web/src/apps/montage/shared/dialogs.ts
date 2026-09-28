@@ -12,4 +12,9 @@ interface AudioGainDialog {
   kind: 'audio-gain';
 }
 
-export type MontageDialog = ProjectSettingsDialog | AudioGainDialog;
+/** Clip › Speed/Duration, for the selected clips. */
+interface SpeedDurationDialog {
+  kind: 'speed-duration';
+}
+
+export type MontageDialog = ProjectSettingsDialog | AudioGainDialog | SpeedDurationDialog;

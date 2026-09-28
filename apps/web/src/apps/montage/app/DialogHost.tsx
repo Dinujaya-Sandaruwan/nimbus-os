@@ -3,12 +3,14 @@ import { useCallback, type ComponentType } from 'react';
 
 import { AudioGainDialog } from '../features/audio-gain/AudioGainDialog';
 import { ProjectSettingsDialog } from '../features/settings/ProjectSettingsDialog';
+import { SpeedDurationDialog } from '../features/speed/SpeedDurationDialog';
 import type { MontageDialog } from '../shared/dialogs';
 import { useMontage, useMontageStore } from '../shared/store/store';
 
 const DIALOGS: Record<MontageDialog['kind'], ComponentType<{ onClose: () => void }>> = {
   'project-settings': ProjectSettingsDialog,
   'audio-gain': AudioGainDialog,
+  'speed-duration': SpeedDurationDialog,
 };
 
 export function DialogHost() {
