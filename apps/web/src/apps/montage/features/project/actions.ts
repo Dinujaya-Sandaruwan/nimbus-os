@@ -240,3 +240,16 @@ export function newSequenceFromClip(store: MontageStore): void {
   state.set({ selectedItems: [sequence.id] });
   state.openSequence(sequence.id);
 }
+
+/**
+ * Opening a video from Files: imports it and cuts it into a sequence of
+ * its own, ready to edit.
+ */
+export async function openMedia(
+  store: MontageStore,
+  windowId: string,
+  path: string,
+): Promise<void> {
+  await importInto(store, [path], null, windowId);
+  if (canSequenceFromClip(store)) newSequenceFromClip(store);
+}

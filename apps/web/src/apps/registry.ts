@@ -87,7 +87,7 @@ export const APPS: AppManifest[] = [
     keywords: ['premiere', 'video', 'movie', 'film', 'edit', 'timeline', 'clip', 'nle'],
     load: () => import('./montage/app/MontageApp'),
     window: { width: 1280, height: 800, minWidth: 820, minHeight: 520, titlebar: 'overlay' },
-    opens: ['video-project'],
+    opens: ['video-project', 'video'],
   },
   {
     id: 'notes',

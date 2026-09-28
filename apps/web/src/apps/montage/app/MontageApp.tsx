@@ -9,6 +9,7 @@ import { useCloseGuard, useWindow } from '@/shell/window/WindowContext';
 
 import { useAutosave } from '../features/autosave/useAutosave';
 import { confirmDiscard, loadProject } from '../features/file/actions';
+import { openMedia } from '../features/project/actions';
 import { createProject } from '../shared/model/create';
 import { disposePlayer } from '../shared/playback/player';
 import { usePreferences } from '../shared/preferences';
@@ -22,12 +23,14 @@ export default function MontageApp({ windowId, args }: AppProps) {
   );
   const path = typeof args?.path === 'string' ? args.path : null;
 
-  // Opened with a .montage file: read it into the new window, once.
+  // Opened with a .montage file: read it into the new window, once. Opened
+  // with a video: import it into a new project with a sequence of it.
   const opened = useRef(false);
   useEffect(() => {
     if (!path || opened.current) return;
     opened.current = true;
-    void loadProject(store, windowId, path);
+    if (/\.montage$/i.test(path)) void loadProject(store, windowId, path);
+    else void openMedia(store, windowId, path);
   }, [store, windowId, path]);
 
   useEffect(() => {
