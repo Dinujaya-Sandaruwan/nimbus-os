@@ -8,16 +8,8 @@ import {
   createSequence,
 } from '../../shared/model/create';
 import type { MediaInfo, Project, Sequence } from '../../shared/model/types';
-import {
-  addItems,
-  countUses,
-  deleteItems,
-  moveItems,
-  newBin,
-  renameItem,
-  setLabel,
-  uniqueName,
-} from './items';
+import { addItems, uniqueName } from '../../shared/model/items';
+import { countUses, deleteItems, moveItems, newBin, renameItem, setLabel } from './items';
 
 const INFO: MediaInfo = {
   duration: 10,

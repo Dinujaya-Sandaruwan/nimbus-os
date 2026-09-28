@@ -13,11 +13,12 @@ import { basename, dirname, join } from '@/system/fs/paths';
 
 import { draggedItems } from '../../shared/dnd';
 import { isImportable, probeMedia } from '../../shared/media/probe';
+import { addItems } from '../../shared/model/items';
 import type { Id, MediaInfo } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
 import { canSubclip, makeSubclip, sequenceFromClip, sequenceSources } from './derive';
 import { importPaths, type ImportFailure } from './import';
-import { addItems, countUses, deleteItems, moveItems, newBin, withContents } from './items';
+import { countUses, deleteItems, moveItems, newBin, withContents } from './items';
 import { relinkPath, siblingGuesses } from './relink';
 
 /** Where files dropped in from the host computer are copied, since Montage links to files. */

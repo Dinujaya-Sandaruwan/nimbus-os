@@ -2,15 +2,10 @@
  * Items made from other items: subclips, which cover part of a media
  * file, and a sequence made to match a clip with the clip already on it.
  */
-import {
-  createClip,
-  createSequence,
-  DEFAULT_SEQUENCE,
-  newId,
-  sourceSize,
-  type SequenceSettings,
-} from '../../shared/model/create';
+import { createClip, createSequence, newId } from '../../shared/model/create';
+import { addItems, uniqueName } from '../../shared/model/items';
 import { sourceFrames, sourceStart } from '../../shared/model/lookup';
+import { hasAudio, hasVideo, markedRange, settingsFor } from '../../shared/model/sources';
 import type {
   Id,
   MediaItem,
@@ -21,19 +16,6 @@ import type {
   Track,
 } from '../../shared/model/types';
 import { secondsToFrames } from '../../shared/time';
-import { addItems, uniqueName } from './items';
-
-/** The part of a media item its in and out marks cover, in file seconds. */
-export function markedRange(item: MediaItem): { start: number; end: number } {
-  const start = item.range?.start ?? 0;
-  const end = item.range?.end ?? item.info.duration;
-  const inPoint = item.inPoint ?? start;
-  const outPoint = item.outPoint ?? end;
-  return {
-    start: Math.max(start, Math.min(inPoint, end)),
-    end: Math.min(end, Math.max(outPoint, start)),
-  };
-}
 
 /** Whether a subclip can be made of the item: a video or audio file with some length. */
 export function canSubclip(item: ProjectItem | undefined): item is MediaItem {
@@ -60,32 +42,6 @@ export function makeSubclip(
     markers: item.markers.map((marker) => ({ ...marker, id: newId() })),
   };
   return { project: addItems(project, [subclip]), subclip };
-}
-
-function hasVideo(item: SourceItem): boolean {
-  return item.kind !== 'media' || item.info.hasVideo;
-}
-
-function hasAudio(item: SourceItem): boolean {
-  if (item.kind === 'media') return item.info.hasAudio;
-  return item.kind === 'sequence' || item.generator === 'bars-and-tone';
-}
-
-/** Sequence settings matching a clip's picture size, frame rate and sample rate. */
-export function settingsFor(item: SourceItem): SequenceSettings {
-  const size = hasVideo(item) ? sourceSize(item) : DEFAULT_SEQUENCE;
-  let rate = DEFAULT_SEQUENCE.rate;
-  if (item.kind !== 'media') rate = item.rate;
-  else if (item.info.rate) rate = item.info.rate;
-  let sampleRate = DEFAULT_SEQUENCE.sampleRate;
-  if (item.kind === 'media' && item.info.sampleRate) sampleRate = item.info.sampleRate;
-  else if (item.kind === 'sequence') sampleRate = item.sampleRate;
-  return {
-    width: size.width || DEFAULT_SEQUENCE.width,
-    height: size.height || DEFAULT_SEQUENCE.height,
-    rate,
-    sampleRate,
-  };
 }
 
 function withClip(track: Track, clip: Track['clips'][number]): Track {

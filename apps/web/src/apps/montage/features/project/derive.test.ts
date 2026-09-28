@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { createMediaItem, createProject } from '../../shared/model/create';
 import type { MediaInfo, MediaItem } from '../../shared/model/types';
-import { canSubclip, makeSubclip, markedRange, sequenceFromClip } from './derive';
-import { addItems } from './items';
+import { addItems } from '../../shared/model/items';
+import { markedRange } from '../../shared/model/sources';
+import { canSubclip, makeSubclip, sequenceFromClip } from './derive';
 
 const INFO: MediaInfo = {
   duration: 10,

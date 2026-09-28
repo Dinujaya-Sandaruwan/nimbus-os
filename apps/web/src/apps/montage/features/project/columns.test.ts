@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createBin, createMediaItem, createProject } from '../../shared/model/create';
 import type { MediaInfo } from '../../shared/model/types';
 import { cellText, sortItems, visibleItems } from './columns';
-import { addItems } from './items';
+import { addItems } from '../../shared/model/items';
 
 const MOVIE: MediaInfo = {
   duration: 10,

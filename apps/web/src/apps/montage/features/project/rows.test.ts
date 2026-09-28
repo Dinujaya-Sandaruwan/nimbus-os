@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createBin, createProject, createSequence } from '../../shared/model/create';
-import { addItems } from './items';
+import { addItems } from '../../shared/model/items';
 import { clickSelect, listRows, stepSelect, type Selection } from './rows';
 
 const NAME = { column: 'name', descending: false } as const;
