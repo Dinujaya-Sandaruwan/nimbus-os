@@ -8,6 +8,25 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Montage, a video editor in the spirit of Premiere Pro:
+  - **Project:** import video, audio and stills into bins, make
+    sequences, subclips and holds, and undo any edit.
+  - **Monitors:** Source and Program monitors play at any shuttle
+    speed (J, K, L), set in and out points and loop, with safe margins
+    and playback resolution in a View menu.
+  - **Timeline:** video and audio tracks with insert and overwrite
+    edits, ripple, roll, slip, slide, razor and rate stretch tools,
+    snapping, linked clips, and track mute, solo and lock. Sequence
+    audio plays through clip, track and master levels.
+  - **Effects:** 42 video effects in an Effects panel, among them
+    colour corrections, blurs, Ultra, colour and luma keys, crops,
+    flips, distortions, gradients, shapes, drop shadows and timecode
+    burn-ins. Drag one onto a clip or double-click it to apply it.
+  - **Effect Controls:** set Motion, Opacity and every applied effect
+    at the playhead, animate any setting with keyframes and their
+    interpolation, draw ellipse, polygon and free masks, and reorder or
+    reset effects. Adjustment layers apply their effects to everything
+    below.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
