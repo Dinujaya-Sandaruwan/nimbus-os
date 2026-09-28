@@ -18,6 +18,7 @@ import { SortButton } from '../../features/sort/SortButton';
 import { SymbolsGroup } from '../../features/symbols/SymbolsGroup';
 import { StylesGroup } from '../../features/styles/StylesGroup';
 import { TablesGroup } from '../../features/tables/TablesGroup';
+import { TextBoxButton } from '../../features/textbox/TextBoxButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import type { TabDef } from './Ribbon';
@@ -53,6 +54,7 @@ export function ribbonTabs(storyOpen: boolean): TabDef[] {
           <CommentsGroup />
           <HeaderFooterGroup />
           <RibbonGroup label="Text">
+            <TextBoxButton />
             <Rows>
               <Row>
                 <QuickPartsButton />

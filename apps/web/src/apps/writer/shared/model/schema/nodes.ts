@@ -1,6 +1,7 @@
 import type { DOMOutputSpec, Node as PMNode, NodeSpec } from 'prosemirror-model';
 import { tableNodes, type CellAttributes } from 'prosemirror-tables';
 
+import { boxDeclarations, DEFAULT_BOX, type BoxAttrs } from '../box';
 import { colorCss, inlineStyle, paraDeclarations, runDeclarations } from '../css';
 import { emptyNumbering } from '../numbering';
 import { defaultPageSetup } from '../page';
@@ -135,6 +136,47 @@ const page_break: NodeSpec = {
     'div',
     { class: 'w-page-break', 'data-page-break': 'true', contenteditable: 'false' },
   ],
+};
+
+/**
+ * A text box: paragraphs in a frame, anchored before the block that
+ * follows it. Its own position, size and look are in its attributes.
+ */
+const text_box: NodeSpec = {
+  group: 'block',
+  content: '(paragraph | table)+',
+  isolating: true,
+  defining: true,
+  attrs: Object.fromEntries(
+    Object.entries(DEFAULT_BOX as unknown as Record<string, unknown>).map(([name, value]) => [
+      name,
+      { default: value },
+    ]),
+  ),
+  parseDOM: [
+    {
+      tag: 'div.w-textbox',
+      contentElement: '.w-textbox-body',
+      getAttrs: (dom) => ({
+        ...DEFAULT_BOX,
+        ...(readJson(dom.getAttribute('data-box')) as Partial<BoxAttrs> | null),
+      }),
+    },
+  ],
+  toDOM(node) {
+    const attrs = node.attrs as BoxAttrs;
+    const { frame, body } = boxDeclarations(attrs, null);
+    return [
+      'div',
+      {
+        class: 'w-textbox',
+        'data-wrap': attrs.wrap,
+        'data-box': JSON.stringify(attrs),
+        style: inlineStyle(frame),
+      },
+      ['div', { class: 'w-textbox-body', style: inlineStyle(body) }, 0],
+    ];
+  },
 };
 
 const toc: NodeSpec = {
@@ -547,6 +589,7 @@ export const nodes = {
   table_header: tables.table_header,
   page_break,
   toc,
+  text_box,
   text: { group: 'inline' },
   tab,
   hard_break,

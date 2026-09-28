@@ -28,6 +28,7 @@ import { paragraphKeymap } from '../features/paragraph/keymap';
 import { tabLayout } from '../features/paragraph/tabLayout';
 import { styleKeymap } from '../features/styles/keymap';
 import { symbolKeymap } from '../features/symbols/keymap';
+import { textBoxKeymap, textBoxPlugin } from '../features/textbox/plugin';
 import { basePlugins } from '../shared/editor/base';
 import {
   createWriterStore,
@@ -64,6 +65,7 @@ const writerPlugins = ({
   findKeymap(),
   symbolKeymap(),
   fieldKeymap(fields),
+  textBoxKeymap(),
   linkKeymap(),
   linkClicks(),
   ...(comments ? [commentKeymap(), commentsPlugin()] : []),
@@ -78,6 +80,7 @@ const writerPlugins = ({
   formattingMarks(),
   listMarkersPlugin(),
   dropCapPlugin(),
+  textBoxPlugin(),
   searchPlugin(),
 ];
 

@@ -122,6 +122,9 @@ export function measureBlocks(view: EditorView, scale: number): MeasuredBlock[] 
   doc.forEach((node, pos) => {
     const el = view.nodeDOM(pos);
     if (!(el instanceof HTMLElement)) return;
+    // A box floated or placed over the text takes no room in the column.
+    const { position, float } = getComputedStyle(el);
+    if (position === 'absolute' || float !== 'none') return;
     shifted += Number(el.dataset.pageShift ?? 0);
     const base = shifted;
     const toLocal = (clientY: number) => (clientY - origin) / scale - base;

@@ -9,6 +9,8 @@
   --w-single: var(--w-single-minor, 1.2207);
 
   position: relative;
+  /* Boxes behind the text stack beneath it but above the page. */
+  isolation: isolate;
   color: #000;
   font-family: var(--wf-minor, 'Calibri', 'Carlito', sans-serif);
   font-size: 11pt;
@@ -139,6 +141,28 @@
   background: rgb(0 120 215 / 0.2);
   content: '';
   pointer-events: none;
+}
+
+/*
+ * A text box: its frame placed by its own style, the text inside clipped
+ * to a fixed height (a percentage of a frame that grows with its text is
+ * no height at all).
+ */
+.w-textbox {
+  box-sizing: border-box;
+}
+
+.w-textbox-body {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  cursor: text;
+}
+
+/* The frame of the box being typed in, as Word shows it. */
+.w-textbox.w-box-active > .w-textbox-body {
+  outline: 1px dashed #0078d7;
+  outline-offset: 1px;
 }
 
 .w-body img {
