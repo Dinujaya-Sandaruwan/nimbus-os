@@ -9,6 +9,7 @@ import { useWindow } from '@/shell/window/WindowContext';
 import { basename } from '@/system/fs/paths';
 
 import { fontKeymap } from '../features/font/keymap';
+import { listAutoFormat } from '../features/lists/autoFormat';
 import { listKeymap } from '../features/lists/keymap';
 import { listMarkersPlugin } from '../features/lists/listMarkers';
 import { borderGroups } from '../features/paragraph/borderGroups';
@@ -30,6 +31,8 @@ import styles from './Workspace.module.css';
 const writerPlugins = () => [
   fontKeymap(),
   paragraphKeymap(),
+  // Ahead of the list keys, so Backspace takes back an AutoFormat first.
+  ...listAutoFormat(),
   listKeymap(),
   ...basePlugins(),
   borderGroups(),
