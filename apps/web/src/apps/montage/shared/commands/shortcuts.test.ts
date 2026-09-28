@@ -32,9 +32,7 @@ describe('shortcuts', () => {
       },
     ];
     expect(findShortcut(menus, key('KeyZ', { ctrlKey: true }))).toBeNull();
-    expect(findShortcut(menus, key('KeyZ', { ctrlKey: true, shiftKey: true }))?.label).toBe(
-      'Redo',
-    );
+    expect(findShortcut(menus, key('KeyZ', { ctrlKey: true, shiftKey: true }))?.label).toBe('Redo');
     const bar = toMenuBar(menus);
     expect(bar[0]?.entries[0]).toEqual({ label: 'Undo', disabled: true, shortcut: '⌃Z' });
   });
