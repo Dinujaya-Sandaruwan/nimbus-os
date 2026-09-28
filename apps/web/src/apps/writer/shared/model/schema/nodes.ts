@@ -288,6 +288,7 @@ export type FieldType =
   | 'SUBJECT'
   | 'KEYWORDS'
   | 'COMMENTS'
+  | 'DOCPROPERTY'
   | 'LASTSAVEDBY'
   | 'FILENAME'
   | 'NUMWORDS'

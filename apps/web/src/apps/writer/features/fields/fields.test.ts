@@ -15,6 +15,7 @@ import {
   updateFields,
   type FieldContext,
 } from './fields';
+import { buildCode } from './catalog';
 import { formatDate, isTimePicture } from './picture';
 
 const now = new Date(2026, 8, 29, 13, 5, 7);
@@ -63,10 +64,20 @@ describe('field codes', () => {
   it('reads the name, picture and formats', () => {
     expect(parseCode('DATE \\@ "MMMM d, yyyy" \\* MERGEFORMAT')).toEqual({
       name: 'DATE',
+      argument: null,
       picture: 'MMMM d, yyyy',
       formats: ['MERGEFORMAT'],
     });
     expect(fieldCode('TIME', 'HH:mm', 'Upper')).toBe('TIME \\@ "HH:mm" \\* Upper');
+    expect(parseCode('DOCPROPERTY "Company" \\* Upper').argument).toBe('Company');
+  });
+
+  it('writes the Field dialog’s choices as a code', () => {
+    expect(buildCode({ name: 'PAGE', format: 'ROMAN', preserve: true })).toBe(
+      'PAGE \\* ROMAN \\* MERGEFORMAT',
+    );
+    expect(buildCode({ name: 'DOCPROPERTY', property: 'Company' })).toBe('DOCPROPERTY Company');
+    expect(buildCode({ name: 'SAVEDATE', picture: 'yyyy' })).toBe('SAVEDATE \\@ "yyyy"');
   });
 
   it('works out document properties, counts and formats', () => {
@@ -78,6 +89,8 @@ describe('field codes', () => {
     expect(result('NUMWORDS \\* CardText')).toBe('One');
     expect(result('PAGE \\* ROMAN')).toBe('I');
     expect(result('CREATEDATE \\@ "yyyy-MM-dd"')).toBe('2026-09-29');
+    expect(result('DOCPROPERTY Company')).toBe('');
+    expect(result('DOCPROPERTY Colour')).toBe('Error! Unknown document property name.');
     expect(result('SEQ Figure')).toBeNull();
   });
 });
@@ -87,6 +100,11 @@ describe('field commands', () => {
     const next = apply(stateWith(), insertField(fieldCode('DATE', 'd MMMM yyyy'), context));
     expect(results(next)).toEqual(['29 September 2026']);
     expect(next?.selection.from).toBe(5);
+  });
+
+  it('shows a placeholder for a blank property', () => {
+    const next = apply(stateWith(), insertField('TITLE', context, '[Title]'));
+    expect(results(next)).toEqual(['[Title]']);
   });
 
   it('puts in the date as text, or the time as a field', () => {

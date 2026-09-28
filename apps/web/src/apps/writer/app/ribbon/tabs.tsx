@@ -4,6 +4,7 @@ import { FontGroup } from '../../features/font/FontGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
 import { CommentsGroup } from '../../features/comments/CommentsGroup';
 import { DateTimeButton } from '../../features/fields/DateTimeButton';
+import { QuickPartsButton } from '../../features/fields/QuickPartsButton';
 import { LinksGroup } from '../../features/links/LinksGroup';
 import { ListButtons } from '../../features/lists/ListButtons';
 import { HeaderFooterGroup } from '../../features/headers/HeaderFooterGroup';
@@ -52,6 +53,9 @@ export function ribbonTabs(storyOpen: boolean): TabDef[] {
           <HeaderFooterGroup />
           <RibbonGroup label="Text">
             <Rows>
+              <Row>
+                <QuickPartsButton />
+              </Row>
               <Row>
                 <DateTimeButton />
               </Row>

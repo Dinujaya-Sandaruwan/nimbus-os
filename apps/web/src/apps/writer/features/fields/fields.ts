@@ -6,13 +6,17 @@ import { pageAt, pageCount } from '../../shared/editor/pages';
 import { docAttrs } from '../../shared/model/document';
 import { formatNumber } from '../../shared/model/numbering';
 import { schema, type FieldType } from '../../shared/model/schema';
-import type { NumFormat } from '../../shared/model/types';
+import type { DocProperties, NumFormat } from '../../shared/model/types';
 
 import { formatDate, isTimePicture } from './picture';
 
-/** What a field's code says: its name, its `\@` picture and its `\*` formats. */
+/**
+ * What a field's code says: its name, what it names after that (the
+ * property of `DOCPROPERTY Company`), its `\@` picture and its `\*` formats.
+ */
 export interface FieldCode {
   name: string;
+  argument: string | null;
   picture: string | null;
   formats: string[];
 }
@@ -21,7 +25,13 @@ export function parseCode(instr: string): FieldCode {
   const name = /^\s*([A-Za-z]+)/.exec(instr)?.[1]?.toUpperCase() ?? '';
   const picture = /\\@\s*(?:"([^"]*)"|(\S+))/.exec(instr);
   const formats = [...instr.matchAll(/\\\*\s*(\w+)/g)].map((match) => match[1] ?? '');
-  return { name, picture: picture ? (picture[1] ?? picture[2] ?? null) : null, formats };
+  const argument = /^\s*[A-Za-z]+\s+(?:"([^"]*)"|([^\\\s]\S*))/.exec(instr);
+  return {
+    name,
+    argument: argument ? (argument[1] ?? argument[2] ?? null) : null,
+    picture: picture ? (picture[1] ?? picture[2] ?? null) : null,
+    formats,
+  };
 }
 
 /** A field's code as Word writes it, with the picture quoted. */
@@ -75,6 +85,23 @@ function applyFormats(text: string, formats: readonly string[]): string {
 
 const date = (stamp: string | undefined) => (stamp ? new Date(stamp) : null);
 
+/** DOCPROPERTY's names for the document properties Writer keeps. */
+const DOC_PROPERTY: Record<string, keyof DocProperties> = {
+  author: 'creator',
+  category: 'category',
+  comments: 'description',
+  company: 'company',
+  keywords: 'keywords',
+  lastsavedby: 'lastModifiedBy',
+  subject: 'subject',
+  title: 'title',
+};
+
+function docProperty(properties: DocProperties, name: string | null): string {
+  const key = DOC_PROPERTY[(name ?? '').toLowerCase()];
+  return key ? String(properties[key] ?? '') : 'Error! Unknown document property name.';
+}
+
 /**
  * The text a field shows, worked out afresh; null for fields Writer
  * doesn't compute, which keep the result they were saved with.
@@ -113,6 +140,8 @@ export function fieldResult(
         return properties.keywords ?? '';
       case 'COMMENTS':
         return properties.description ?? '';
+      case 'DOCPROPERTY':
+        return docProperty(properties, code.argument);
       case 'FILENAME':
         return context.fileName;
       case 'PAGE':
@@ -145,6 +174,7 @@ export function fieldType(name: string): FieldType {
     'SUBJECT',
     'KEYWORDS',
     'COMMENTS',
+    'DOCPROPERTY',
     'LASTSAVEDBY',
     'FILENAME',
     'NUMWORDS',
@@ -153,21 +183,30 @@ export function fieldType(name: string): FieldType {
   return known.find((type) => type === name) ?? 'OTHER';
 }
 
-/** A new field worked out at the cursor, in the formatting there. */
-export function newField(state: EditorState, instr: string, context: FieldContext): PMNode {
+/**
+ * A new field worked out at the cursor, in the formatting there; one that
+ * comes out empty shows `placeholder` until it is next updated.
+ */
+export function newField(
+  state: EditorState,
+  instr: string,
+  context: FieldContext,
+  placeholder = '',
+): PMNode {
   const { name } = parseCode(instr);
   const draft = schema.nodes.field.create({ type: fieldType(name), instr, result: '' });
-  const result = fieldResult(state, draft, state.selection.from, context) ?? '';
+  const worked = fieldResult(state, draft, state.selection.from, context);
+  const result = worked?.length ? worked : placeholder;
   const marks = state.storedMarks ?? state.selection.$from.marks();
   return schema.nodes.field.create({ type: fieldType(name), instr, result }, null, marks);
 }
 
 /** Puts a field over the selection, the cursor after it. */
-export function insertField(instr: string, context: FieldContext): Command {
+export function insertField(instr: string, context: FieldContext, placeholder?: string): Command {
   return (state, dispatch) => {
     if (!state.selection.$from.parent.inlineContent) return false;
     if (dispatch) {
-      const node = newField(state, instr, context);
+      const node = newField(state, instr, context, placeholder);
       const tr = state.tr.replaceSelectionWith(node, false);
       dispatch(tr.setStoredMarks(node.marks).scrollIntoView());
     }

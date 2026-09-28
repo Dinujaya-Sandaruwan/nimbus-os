@@ -1,6 +1,7 @@
 import { useCallback, type ComponentType } from 'react';
 
 import { DATE_TIME_DIALOG, DateTimeDialog } from '../features/fields/DateTimeDialog';
+import { FIELD_DIALOG, FieldDialog } from '../features/fields/FieldDialog';
 import { FIND_DIALOG } from '../features/find/findDialog';
 import { FindReplaceDialog } from '../features/find/FindReplaceDialog';
 import { FontDialog } from '../features/font/FontDialog';
@@ -39,6 +40,7 @@ import { activeView, useWriter, useWriterStore } from '../shared/editor/store';
 /** Every dialog a feature can open, by the name it opens it with. */
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [FONT_DIALOG]: FontDialog,
+  [FIELD_DIALOG]: FieldDialog,
   [BOOKMARK_DIALOG]: BookmarkDialog,
   [BORDERS_DIALOG]: BordersShadingDialog,
   [BULLET_FORMAT_DIALOG]: BulletFormatDialog,
