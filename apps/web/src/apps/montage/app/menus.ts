@@ -5,6 +5,7 @@
 import { historyEntries } from '../features/history/menu';
 import { projectFileEntries } from '../features/project/menu';
 import { settingsFileEntries } from '../features/settings/menu';
+import { clipMenu, markerMenu, sequenceMenu, timelineEditEntries } from '../features/timeline/menu';
 import { windowMenu, type WindowMenuContext } from '../features/workspace/menu';
 import type { WorkspaceState } from '../features/workspace/store';
 import type { MontageMenu } from '../shared/commands/shortcuts';
@@ -17,6 +18,13 @@ export function menuKey(state: Montage): string {
     state.history.entries.length,
     state.focusedPanel,
     state.selectedItems.join(','),
+    state.selectedClips.join(','),
+    state.clipboard !== null,
+    state.activeSequenceId,
+    state.snapping,
+    state.linkedSelection,
+    state.tool,
+    state.source.itemId,
   ].join('|');
 }
 
@@ -36,7 +44,13 @@ export function buildMenus(
         ...settingsFileEntries(store),
       ],
     },
-    { label: 'Edit', entries: historyEntries(state) },
+    {
+      label: 'Edit',
+      entries: [...historyEntries(state), { type: 'separator' }, ...timelineEditEntries(store)],
+    },
+    clipMenu(store),
+    sequenceMenu(store),
+    markerMenu(store),
     windowMenu(workspace, context),
   ];
 }
