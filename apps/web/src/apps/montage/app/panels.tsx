@@ -1,4 +1,5 @@
 /** What each panel of the dock shows. */
+import { AudioMetersPanel } from '../features/audio-meters/AudioMetersPanel';
 import { EffectControlsPanel } from '../features/effect-controls/EffectControlsPanel';
 import { EffectsPanel } from '../features/effects/EffectsPanel';
 import { HistoryPanel } from '../features/history/HistoryPanel';
@@ -32,6 +33,8 @@ export function PanelContent({ panel }: { panel: PanelId }) {
       return <EffectControlsPanel />;
     case 'effects':
       return <EffectsPanel />;
+    case 'audio-meters':
+      return <AudioMetersPanel />;
     default:
       return <Placeholder panel={panel} />;
   }
