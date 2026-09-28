@@ -231,6 +231,9 @@ importers:
       '@fontsource/cousine':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/stix-two-math':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@fontsource/tinos':
         specifier: ^5.3.0
         version: 5.3.0
@@ -1156,6 +1159,9 @@ packages:
 
   '@fontsource/cousine@5.3.0':
     resolution: {integrity: sha512-EhVes1KpHrmPwGVCoVxYpdiIi/L2LRGxbAuv07m3TdY76f9Vmwyhd/TNqi2RC0NOvMCNt2FtYPJcAfFfkK9DoQ==}
+
+  '@fontsource/stix-two-math@5.3.0':
+    resolution: {integrity: sha512-negoeozw6VSXjZMozwKRSm/dhCQT62csZcuea9I8KYqPaZq/8KbbBBrA02ZHF7AyuR5mVML/p+q0bwFuSIf2GQ==}
 
   '@fontsource/tinos@5.3.0':
     resolution: {integrity: sha512-VVDyyZdbcsLKxo/W7rClAvacD/7DsGc7J5xzzp51Tndib8kDkEe/0bqbb3Xb3iH6+IUjt07aRsvtQ9MGeGGi4w==}
@@ -4064,6 +4070,8 @@ snapshots:
   '@fontsource/carlito@5.3.0': {}
 
   '@fontsource/cousine@5.3.0': {}
+
+  '@fontsource/stix-two-math@5.3.0': {}
 
   '@fontsource/tinos@5.3.0': {}
 
