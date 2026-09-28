@@ -20,6 +20,7 @@ import type { MontageDialog } from '../dialogs';
 import type { ClipBoard } from '../edit/clipboard';
 import type { SourcePatch } from '../edit/source';
 import type { Id, Project } from '../model/types';
+import { DEFAULT_TRANSITION } from '../transitions/registry';
 import type { PanelId } from '../panels';
 import type { ToolId } from './tools';
 
@@ -86,6 +87,10 @@ export interface MontageState {
   views: Record<Id, SequenceView>;
   /** Selected timeline clips in the active sequence. */
   selectedClips: Id[];
+  /** The transition selected in the timeline; selecting clips drops it. */
+  selectedTransition: Id | null;
+  /** What Apply Default Transition puts in, by type. */
+  defaultTransitions: { video: string; audio: string };
   /** Selected items in the Project panel. */
   selectedItems: Id[];
   /** The Project panel's open bin. */
@@ -175,6 +180,8 @@ export function createMontageStore(
       activeSequenceId: null,
       views: {},
       selectedClips: [],
+      selectedTransition: null,
+      defaultTransitions: { ...DEFAULT_TRANSITION },
       selectedItems: [],
       currentBin: null,
       renamingItem: null,
@@ -214,6 +221,7 @@ export function createMontageStore(
             : [...state.openSequences, id],
           activeSequenceId: id,
           selectedClips: state.activeSequenceId === id ? state.selectedClips : [],
+          selectedTransition: state.activeSequenceId === id ? state.selectedTransition : null,
         }));
       },
       closeSequence: (id) => {
@@ -222,7 +230,12 @@ export function createMontageStore(
           const openSequences = state.openSequences.filter((s) => s !== id);
           if (state.activeSequenceId !== id) return { openSequences };
           const next = openSequences[Math.min(index, openSequences.length - 1)] ?? null;
-          return { openSequences, activeSequenceId: next, selectedClips: [] };
+          return {
+            openSequences,
+            activeSequenceId: next,
+            selectedClips: [],
+            selectedTransition: null,
+          };
         });
       },
       updateView: (sequenceId, patch) => {
@@ -237,7 +250,9 @@ export function createMontageStore(
         set({ tool });
       },
       set: (patch) => {
-        set(patch);
+        // A new clip selection replaces a selected transition, as in Premiere.
+        const drops = 'selectedClips' in patch && !('selectedTransition' in patch);
+        set(drops ? { ...patch, selectedTransition: null } : patch);
       },
     };
   });
