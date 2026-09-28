@@ -26,7 +26,12 @@ describe('audioPlan', () => {
     const all = { ...project, items: { ...project.items, [media.id]: sub } };
     const sequence = build(
       [],
-      [[clip('sub', 0, 30, { kind: 'audio', sourceIn: 4 }), clip('hold', 30, 30, { kind: 'audio', speed: 0 })]],
+      [
+        [
+          clip('sub', 0, 30, { kind: 'audio', sourceIn: 4 }),
+          clip('hold', 30, 30, { kind: 'audio', speed: 0 }),
+        ],
+      ],
     );
     const plan = audioPlan(all, sequence);
     expect(plan.map((s) => s.sourceIn)).toEqual([4]);
@@ -34,7 +39,10 @@ describe('audioPlan', () => {
 
   it('reads reversed clips backwards from their end', () => {
     const { project, clip, build } = fixture();
-    const sequence = build([], [[clip('r', 0, 60, { kind: 'audio', sourceIn: 1, reversed: true })]]);
+    const sequence = build(
+      [],
+      [[clip('r', 0, 60, { kind: 'audio', sourceIn: 1, reversed: true })]],
+    );
     const [segment] = audioPlan(project, sequence);
     expect(segmentSourceAt(segment!, 0)).toBe(3);
     expect(segmentSourceAt(segment!, 2)).toBe(1);
@@ -75,11 +83,19 @@ describe('audioPlan', () => {
     };
     inner.audioTracks = inner.audioTracks.map((t) => ({ ...t, volume: -6 }));
     const outer = createSequence('Outer', undefined, null, { video: 0, audio: 1 });
-    const nest: Clip = { ...clip('nest', 30, 60, { kind: 'audio', sourceIn: 4 }), sourceId: 'inner' };
+    const nest: Clip = {
+      ...clip('nest', 30, 60, { kind: 'audio', sourceIn: 4 }),
+      sourceId: 'inner',
+    };
     const top = { ...outer, audioTracks: [{ ...outer.audioTracks[0]!, clips: [nest] }] };
     const all = { ...project, items: { ...project.items, inner, [top.id]: top } };
     const [segment] = audioPlan(all, top);
-    expect(segment).toMatchObject({ start: 1, end: 3, sourceIn: 4, trackId: top.audioTracks[0]?.id });
+    expect(segment).toMatchObject({
+      start: 1,
+      end: 3,
+      sourceIn: 4,
+      trackId: top.audioTracks[0]?.id,
+    });
     expect(segment!.mixAt(2).gain).toBeCloseTo(dbToGain(-6));
   });
 });
