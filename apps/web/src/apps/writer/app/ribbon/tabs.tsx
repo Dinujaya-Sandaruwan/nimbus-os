@@ -1,3 +1,4 @@
+import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
 import { FontGroup } from '../../features/font/FontGroup';
 import { ListButtons } from '../../features/lists/ListButtons';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
@@ -13,6 +14,7 @@ export function ribbonTabs(): TabDef[] {
       label: 'Home',
       content: (
         <>
+          <ClipboardGroup />
           <FontGroup />
           <ParagraphGroup lists={<ListButtons />} sort={<SortButton />} />
         </>
