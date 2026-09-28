@@ -7,14 +7,18 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Compositor } from '../../shared/render/compositor';
+import { programFeed, SAMPLE_WIDTH } from '../../shared/render/program-feed';
 import { FrameRenderer } from '../../shared/render/renderer';
 import type { Sequence } from '../../shared/model/types';
-import { useMontage, type MonitorId } from '../../shared/store/store';
+import { useMontage, useMontageStore, type MonitorId } from '../../shared/store/store';
 import { frameBox, renderScale } from './geometry';
 import styles from './Monitor.module.css';
 
 /** Canvases bigger than this on a side are more than any GPU is asked to hold. */
 const MAX_CANVAS = 8192;
+
+/** While playing, the scopes follow a few times a second; reading back every frame would stall it. */
+const SAMPLE_INTERVAL = 100;
 
 interface Props {
   monitor: MonitorId;
@@ -30,6 +34,11 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
   const project = useMontage((s) => s.project);
   const settings = useMontage((s) => s.monitors[monitor]);
   const playing = useMontage((s) => s.playback?.monitor === monitor);
+  const store = useMontageStore();
+  const playingNow = useRef(playing);
+  useEffect(() => {
+    playingNow.current = playing;
+  }, [playing]);
   const viewport = useRef<HTMLDivElement>(null);
   const renderer = useRef<FrameRenderer | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -65,14 +74,27 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
         return;
       }
       element.prepend(canvas);
-      renderer.current = new FrameRenderer(compositor, monitor);
+      const frames = new FrameRenderer(compositor, monitor);
+      renderer.current = frames;
+      const feed = monitor === 'program' ? programFeed(store) : null;
+      if (feed) {
+        let sampledAt = -Infinity;
+        frames.onShown = (target) => {
+          if (!feed.wanted) return;
+          const now = performance.now();
+          if (playingNow.current && now - sampledAt < SAMPLE_INTERVAL) return;
+          sampledAt = now;
+          feed.publish(compositor.readScaled(target, SAMPLE_WIDTH));
+        };
+      }
       return () => {
+        feed?.publish(null);
         renderer.current = null;
         compositor.dispose();
         canvas.remove();
       };
     },
-    [monitor],
+    [monitor, store],
   );
 
   const picture = sequence ?? { width: 16, height: 9 };
@@ -90,9 +112,11 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
     const { canvas } = current.compositor;
     if (canvas.width !== pixels.width) canvas.width = pixels.width;
     if (canvas.height !== pixels.height) canvas.height = pixels.height;
-    if (!sequence || !box.width) current.blank();
-    else current.show({ project, sequence, frame, scale });
-  }, [project, sequence, frame, scale, pixels.width, pixels.height, box.width]);
+    if (!sequence || !box.width) {
+      current.blank();
+      if (monitor === 'program') programFeed(store).publish(null);
+    } else current.show({ project, sequence, frame, scale });
+  }, [project, sequence, frame, scale, pixels.width, pixels.height, box.width, monitor, store]);
 
   return (
     <div

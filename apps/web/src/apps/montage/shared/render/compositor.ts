@@ -256,6 +256,25 @@ export class Compositor {
     return pixels;
   }
 
+  /** The target's pixels shrunk to at most `maxWidth` across, for analysing rather than showing. */
+  readScaled(
+    target: Target,
+    maxWidth: number,
+  ): { pixels: Uint8ClampedArray; width: number; height: number } {
+    const k = Math.min(1, maxWidth / target.width);
+    if (k === 1) return { pixels: this.read(target), width: target.width, height: target.height };
+    const width = Math.max(1, Math.round(target.width * k));
+    const height = Math.max(1, Math.round(target.height * k));
+    const small = this.target(width, height);
+    try {
+      this.clear(small);
+      this.drawTransformed(target, target.width, target.height, [k, 0, 0, k, 0, 0], 1, small);
+      return { pixels: this.read(small), width, height };
+    } finally {
+      this.release(small);
+    }
+  }
+
   private drawQuad(
     fragment: string,
     inputs: (Target | WebGLTexture)[],
