@@ -41,6 +41,8 @@ export interface WriterState {
    * applies when clicked: the last one picked from it, by button.
    */
   swatches: Readonly<Record<string, string>>;
+  /** The dialog showing over the window, by the name the app knows it by. */
+  dialog: string | null;
 }
 
 export interface WriterActions {
@@ -84,13 +86,15 @@ export function createWriterStore(
     pageCount: 1,
     currentPage: 1,
     swatches: {},
+    dialog: null,
 
     attach: (view) => set({ view }),
     apply: (tr) => {
       const { view, editor } = get();
       const next = (view?.state ?? editor).apply(tr);
       view?.updateState(next);
-      set({ editor: next });
+      const dialog = tr.getMeta(DIALOG) as string | undefined;
+      set(dialog ? { editor: next, dialog } : { editor: next });
     },
     run: (command, focus = true) => {
       const { view, editor, apply } = get();
@@ -108,6 +112,19 @@ export function createWriterStore(
     set: (patch) => set(patch),
   }));
 }
+
+const DIALOG = 'writer-dialog';
+
+/**
+ * Opens a dialog from a command, so a keymap can bind one as Word binds
+ * Ctrl+D to Font. The transaction changes nothing but carries the name.
+ */
+export const openDialog =
+  (name: string): Command =>
+  (state, dispatch) => {
+    dispatch?.(state.tr.setMeta(DIALOG, name).setMeta('addToHistory', false));
+    return true;
+  };
 
 export const isDirty = (state: Pick<WriterState, 'editor' | 'saved'>): boolean =>
   !state.editor.doc.eq(state.saved);

@@ -7,7 +7,7 @@ import { schema } from '../model/schema';
 
 import { basePlugins, insertLineBreak, splitParagraph } from './base';
 import { keyLabel, withCtrl } from './keys';
-import { createWriterStore, isDirty } from './store';
+import { createWriterStore, isDirty, openDialog } from './store';
 
 function store(text: string, style = 'Normal') {
   const doc = createDocument({ locale: 'en-US' });
@@ -67,6 +67,14 @@ describe('Writer editing', () => {
     expect(isDirty(writer.getState())).toBe(false);
     writer.getState().markSaved('/home/user/a.docx', 'a.docx');
     expect(writer.getState().path).toBe('/home/user/a.docx');
+  });
+
+  it('opens dialogs from commands without touching the document or its undo', () => {
+    const writer = store('ab');
+    expect(writer.getState().run(openDialog('font'), false)).toBe(true);
+    expect(writer.getState().dialog).toBe('font');
+    expect(isDirty(writer.getState())).toBe(false);
+    expect(undo(writer.getState().editor)).toBe(false);
   });
 });
 

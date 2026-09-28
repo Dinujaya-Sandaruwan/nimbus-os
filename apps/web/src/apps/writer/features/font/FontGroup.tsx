@@ -15,7 +15,8 @@ import { useMemo } from 'react';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { clearFormatting, selectionRun, setRun, toggleRun } from '../../shared/editor/format';
-import { useWriter } from '../../shared/editor/store';
+import { keyLabel } from '../../shared/editor/keys';
+import { openDialog, useWriter } from '../../shared/editor/store';
 import type { UnderlineStyle } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
@@ -23,7 +24,7 @@ import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 import { FontColorButton, HighlightButton } from './ColorButtons';
 import { changeCase, growFont, shrinkFont, type CaseKind } from './commands';
 import { FontNameBox, FontSizeBox } from './FontBoxes';
-import { FONT_KEYS } from './keymap';
+import { FONT_DIALOG, FONT_KEYS } from './keymap';
 
 const UNDERLINES: [UnderlineStyle, string][] = [
   ['single', 'Underline'],
@@ -70,7 +71,13 @@ export function FontGroup() {
     CASES.map(([kind, label]) => ({ label, onSelect: () => run(changeCase(kind)) }));
 
   return (
-    <RibbonGroup label="Font">
+    <RibbonGroup
+      label="Font"
+      launcher={{
+        label: `Font Settings (${keyLabel(FONT_KEYS.dialog)})`,
+        onClick: () => run(openDialog(FONT_DIALOG), false),
+      }}
+    >
       <Rows>
         <Row>
           <FontNameBox run={current} />

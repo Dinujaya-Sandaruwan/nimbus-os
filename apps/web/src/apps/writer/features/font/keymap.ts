@@ -3,8 +3,12 @@ import type { Plugin } from 'prosemirror-state';
 
 import { clearCharacterFormatting, toggleRun } from '../../shared/editor/format';
 import { withCtrl } from '../../shared/editor/keys';
+import { openDialog } from '../../shared/editor/store';
 
 import { cycleCase, growFont, growFontPoint, shrinkFont, shrinkFontPoint } from './commands';
+
+/** The Font dialog's name in the store, which the app shows it by. */
+export const FONT_DIALOG = 'font';
 
 /** The shortcuts are Word's; ScreenTips name them as `FONT_KEYS` spells them. */
 export const FONT_KEYS = {
@@ -24,6 +28,7 @@ export const FONT_KEYS = {
   shrinkPoint: 'Mod-[',
   clear: 'Mod-Space',
   changeCase: 'Shift-F3',
+  dialog: 'Mod-d',
 } as const;
 
 /**
@@ -60,6 +65,7 @@ export function fontKeymap(): Plugin {
     shrinkPoint: shrinkFontPoint,
     clear: clearCharacterFormatting,
     changeCase: cycleCase,
+    dialog: openDialog(FONT_DIALOG),
   };
   return keymap(
     withCtrl(

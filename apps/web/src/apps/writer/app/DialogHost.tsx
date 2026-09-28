@@ -1,0 +1,23 @@
+import { useCallback, type ComponentType } from 'react';
+
+import { FontDialog } from '../features/font/FontDialog';
+import { FONT_DIALOG } from '../features/font/keymap';
+import { useWriter, useWriterStore } from '../shared/editor/store';
+
+/** Every dialog a feature can open, by the name it opens it with. */
+const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
+  [FONT_DIALOG]: FontDialog,
+};
+
+/** Shows the dialog the store names, and hands the document back its focus after. */
+export function DialogHost() {
+  const store = useWriterStore();
+  const name = useWriter((state) => state.dialog);
+  const close = useCallback(() => {
+    const { set, view } = store.getState();
+    set({ dialog: null });
+    view?.focus();
+  }, [store]);
+  const Shown = name ? DIALOGS[name] : undefined;
+  return Shown ? <Shown key={name} onClose={close} /> : null;
+}
