@@ -7,6 +7,7 @@ import { docAttrs } from '../../shared/model/document';
 import { fontStack, resolveFont } from '../../shared/model/fonts';
 import type { RunPatch } from '../../shared/model/runs';
 import type { RunProps, UnderlineStyle } from '../../shared/model/types';
+import { declarationsStyle } from '../../shared/ui/declarations';
 import { Dialog } from '../../shared/ui/Dialog';
 import styles from '../../shared/ui/Dialog.module.css';
 import {
@@ -62,9 +63,6 @@ const SPACINGS = [
   ['expanded', 'Expanded'],
   ['condensed', 'Condensed'],
 ] as const;
-
-const camel = (property: string) =>
-  property.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
 
 const fontText = (font: string | undefined) =>
   THEME_FONTS.find((entry) => entry.value === font)?.text ?? font ?? '';
@@ -131,11 +129,7 @@ export function FontDialog({ onClose }: { onClose: () => void }) {
   }
   const previewStyle: CSSProperties = {
     ...themeVars(theme),
-    ...Object.fromEntries(
-      Object.entries(runDeclarations({ ...shown, size: Math.min(shown.size ?? 11, 28) })).map(
-        ([property, css]) => [camel(property), css],
-      ),
-    ),
+    ...declarationsStyle(runDeclarations({ ...shown, size: Math.min(shown.size ?? 11, 28) })),
   };
 
   const fontOptions: PickerOption[] = [
