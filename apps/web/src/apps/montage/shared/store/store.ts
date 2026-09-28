@@ -16,6 +16,7 @@ import {
   record,
   type History,
 } from '../history';
+import type { MontageDialog } from '../dialogs';
 import type { Id, Project } from '../model/types';
 import type { PanelId } from '../panels';
 import type { ToolId } from './tools';
@@ -50,6 +51,8 @@ export interface MontageState {
   currentBin: Id | null;
   /** The Project panel item whose name is being edited. */
   renamingItem: Id | null;
+  /** The Montage dialog showing, if any. */
+  dialog: MontageDialog | null;
   /** What the Source monitor shows, and where, in seconds. */
   source: { itemId: Id | null; time: number };
   /** The panel keyboard shortcuts go to. */
@@ -130,6 +133,7 @@ export function createMontageStore(
       selectedItems: [],
       currentBin: null,
       renamingItem: null,
+      dialog: null,
       source: { itemId: null, time: 0 },
       focusedPanel: null,
       tool: 'selection',

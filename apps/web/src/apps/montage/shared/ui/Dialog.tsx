@@ -1,0 +1,132 @@
+/**
+ * The frame every Montage dialog shares: a sheet over the workspace with a
+ * title, the settings and OK/Cancel. Enter confirms and Escape cancels;
+ * keys don't reach the panels behind it.
+ */
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+
+import styles from './Dialog.module.css';
+
+interface DialogProps {
+  title: string;
+  children: ReactNode;
+  onOk: () => void;
+  onCancel: () => void;
+  okLabel?: string;
+  okDisabled?: boolean;
+  width?: number;
+}
+
+export function Dialog({
+  title,
+  children,
+  onOk,
+  onCancel,
+  okLabel = 'OK',
+  okDisabled = false,
+  width = 400,
+}: DialogProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Focus the first control, so keys go to the dialog and not the panels.
+    const first = ref.current?.querySelector<HTMLElement>('input, select, button');
+    (first ?? ref.current)?.focus({ preventScroll: true });
+    if (first instanceof HTMLInputElement) first.select();
+  }, []);
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    event.stopPropagation();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onCancel();
+    } else if (
+      event.key === 'Enter' &&
+      !(event.target instanceof HTMLTextAreaElement) &&
+      !(event.target instanceof HTMLButtonElement) &&
+      !okDisabled
+    ) {
+      event.preventDefault();
+      onOk();
+    }
+  };
+
+  return (
+    <div className={styles.backdrop} onPointerDown={(event) => event.stopPropagation()}>
+      <div
+        ref={ref}
+        className={styles.dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        style={{ width }}
+        onKeyDown={onKeyDown}
+      >
+        <div className={styles.title}>{title}</div>
+        <div className={styles.body}>{children}</div>
+        <div className={styles.footer}>
+          <button type="button" className={styles.button} onClick={onCancel}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={styles.button}
+            data-primary
+            disabled={okDisabled}
+            onClick={onOk}
+          >
+            {okLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A heading over a group of fields. */
+export function DialogSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className={styles.section}>
+      <legend className={styles.legend}>{title}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+interface NumberFieldProps {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  /** Shown after the box, e.g. "seconds". */
+  unit?: string;
+}
+
+/** A labelled number box. Only finite numbers reach `onChange`. */
+export function NumberField({ label, value, onChange, min, max, step, unit }: NumberFieldProps) {
+  const id = useId();
+  return (
+    <div className={styles.row}>
+      <label htmlFor={id} className={styles.label}>
+        {label}
+      </label>
+      <input
+        id={id}
+        className={styles.input}
+        type="number"
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        onChange={(event) => {
+          const next = event.target.valueAsNumber;
+          if (Number.isFinite(next)) onChange(next);
+        }}
+      />
+      {unit && <span className={styles.unit}>{unit}</span>}
+    </div>
+  );
+}
