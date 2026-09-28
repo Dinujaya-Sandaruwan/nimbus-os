@@ -1,34 +1,33 @@
 /**
  * What the Project panel and the File menu do with the project: import,
- * make bins, delete. These talk to the store, dialogs and filesystem;
- * the edits themselves are in items.ts and import.ts.
+ * make bins, delete, relink, make subclips and sequences. These talk to
+ * the store, dialogs and filesystem; the edits themselves are in items.ts,
+ * import.ts, relink.ts and derive.ts.
  */
 import { confirm, showDialog } from '@/stores/dialogs';
 import { showOpenDialog } from '@/stores/file-dialogs';
 import { fs } from '@/system/fs';
 import { carriesFiles, draggedPaths } from '@/system/fs/dnd';
 import { importEntries, importFiles } from '@/system/fs/operations';
-import { join } from '@/system/fs/paths';
+import { basename, dirname, join } from '@/system/fs/paths';
 
 import { draggedItems } from '../../shared/dnd';
-import { isImportable } from '../../shared/media/probe';
-import type { Id } from '../../shared/model/types';
+import { isImportable, probeMedia } from '../../shared/media/probe';
+import type { Id, MediaInfo } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
+import { canSubclip, makeSubclip, sequenceFromClip, sequenceSources } from './derive';
 import { importPaths, type ImportFailure } from './import';
 import { addItems, countUses, deleteItems, moveItems, newBin, withContents } from './items';
+import { relinkPath, siblingGuesses } from './relink';
 
 /** Where files dropped in from the host computer are copied, since Montage links to files. */
 export function hostImportFolder(): string {
   return join(fs.home(), 'Videos');
 }
 
-function basenameOf(path: string): string {
-  return path.slice(path.lastIndexOf('/') + 1);
-}
-
 async function reportFailures(failures: ImportFailure[], windowId: string): Promise<void> {
   if (!failures.length) return;
-  const shown = failures.slice(0, 6).map((f) => `${basenameOf(f.path)}: ${f.message}`);
+  const shown = failures.slice(0, 6).map((f) => `${basename(f.path)}: ${f.message}`);
   if (failures.length > shown.length)
     shown.push(`…and ${String(failures.length - shown.length)} more.`);
   await showDialog({
@@ -151,4 +150,89 @@ export async function deleteSelected(store: MontageStore, windowId: string): Pro
   const state = store.getState();
   state.commit('Clear', deleteItems(state.project, selectedItems));
   state.set({ selectedItems: [] });
+}
+
+async function probeOrNull(path: string): Promise<MediaInfo | null> {
+  if (!(await fs.stat(path).catch(() => null))) return null;
+  return probeMedia(path).catch(() => null);
+}
+
+/**
+ * Link Media: asks where an offline item's file is now and points it
+ * there, along with any other missing files from its folder that are
+ * beside the new one.
+ */
+export async function linkMedia(
+  store: MontageStore,
+  id: Id,
+  offline: ReadonlySet<Id>,
+  windowId: string,
+): Promise<void> {
+  const item = store.getState().project.items[id];
+  if (item?.kind !== 'media') return;
+  const from = item.path;
+  const folder = dirname(from);
+  const path = await showOpenDialog({
+    windowId,
+    title: `Where is “${basename(from)}”?`,
+    directory: (await fs.stat(folder).catch(() => null)) ? folder : undefined,
+    accept: (entry) => isImportable(entry.name),
+    acceptLabel: 'Link',
+  });
+  if (!path) return;
+  const info = await probeOrNull(path);
+  if (!info) {
+    await showDialog({
+      title: 'That file can’t be linked',
+      message: `Montage couldn’t read ${basename(path)} as media.`,
+      windowId,
+      buttons: [{ label: 'OK', value: undefined, role: 'default' }],
+    });
+    return;
+  }
+  const guesses = siblingGuesses(store.getState().project, offline, from, path);
+  const found = await Promise.all(guesses.map((guess) => probeOrNull(guess.to)));
+  const state = store.getState();
+  let project = relinkPath(state.project, from, path, info);
+  guesses.forEach((guess, i) => {
+    const guessInfo = found[i];
+    if (guessInfo) project = relinkPath(project, guess.from, guess.to, guessInfo);
+  });
+  if (project !== state.project) state.commit('Link Media', project);
+}
+
+/** The selected item, if exactly one is selected. */
+function selectedOne(store: MontageStore) {
+  const { project, selectedItems } = store.getState();
+  return selectedItems.length === 1 && selectedItems[0] ? project.items[selectedItems[0]] : undefined;
+}
+
+export function canMakeSubclip(store: MontageStore): boolean {
+  return canSubclip(selectedOne(store));
+}
+
+/** Makes a subclip of the selected clip's marked part, named ready to type over. */
+export function makeSubclipOf(store: MontageStore): void {
+  const item = selectedOne(store);
+  if (!canSubclip(item)) return;
+  const state = store.getState();
+  const { project, subclip } = makeSubclip(state.project, item);
+  state.commit('Make Subclip', project);
+  state.set({ selectedItems: [subclip.id], renamingItem: subclip.id });
+}
+
+export function canSequenceFromClip(store: MontageStore): boolean {
+  const { project, selectedItems } = store.getState();
+  return sequenceSources(project, selectedItems).length > 0;
+}
+
+/** File › New › Sequence From Clip: a sequence matching the first selected clip, opened. */
+export function newSequenceFromClip(store: MontageStore): void {
+  const state = store.getState();
+  const [item] = sequenceSources(state.project, state.selectedItems);
+  if (!item) return;
+  const { project, sequence } = sequenceFromClip(state.project, item);
+  state.commit('New Sequence From Clip', project);
+  state.set({ selectedItems: [sequence.id] });
+  state.openSequence(sequence.id);
 }

@@ -12,7 +12,12 @@ import type { Montage, MontageStore } from '../shared/store/store';
 
 /** What the menus show; they're rebuilt only when this changes. */
 export function menuKey(state: Montage): string {
-  return [state.history.index, state.history.entries.length, state.focusedPanel].join('|');
+  return [
+    state.history.index,
+    state.history.entries.length,
+    state.focusedPanel,
+    state.selectedItems.join(','),
+  ].join('|');
 }
 
 export function buildMenus(

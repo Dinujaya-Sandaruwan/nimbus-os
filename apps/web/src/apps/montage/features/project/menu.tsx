@@ -5,7 +5,16 @@ import type { MontageEntry } from '../../shared/commands/shortcuts';
 import { LABELS, type LabelColor } from '../../shared/model/labels';
 import type { Id } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
-import { chooseImport, deleteSelected, makeBin } from './actions';
+import {
+  canMakeSubclip,
+  canSequenceFromClip,
+  chooseImport,
+  deleteSelected,
+  linkMedia,
+  makeBin,
+  makeSubclipOf,
+  newSequenceFromClip,
+} from './actions';
 import { setLabel } from './items';
 import styles from './Project.module.css';
 
@@ -37,9 +46,14 @@ export function backgroundMenu(store: MontageStore, windowId: string): MenuEntry
   ];
 }
 
-/** Entries for right-clicking the selected items. */
-export function itemMenu(store: MontageStore, windowId: string): MenuEntry[] {
+/** Entries for right-clicking the selected items; `offline` is the items whose files are missing. */
+export function itemMenu(
+  store: MontageStore,
+  windowId: string,
+  offline: ReadonlySet<Id>,
+): MenuEntry[] {
   const { selectedItems } = store.getState();
+  const missing = selectedItems.filter((id) => offline.has(id));
   return [
     {
       label: 'Rename',
@@ -49,6 +63,29 @@ export function itemMenu(store: MontageStore, windowId: string): MenuEntry[] {
       },
     },
     { label: 'Label', submenu: labelEntries(store, selectedItems) },
+    { type: 'separator' },
+    {
+      label: 'Link Media…',
+      disabled: missing.length !== 1,
+      onSelect: () => {
+        const [id] = missing;
+        if (id) void linkMedia(store, id, offline, windowId);
+      },
+    },
+    {
+      label: 'Make Subclip',
+      disabled: !canMakeSubclip(store),
+      onSelect: () => {
+        makeSubclipOf(store);
+      },
+    },
+    {
+      label: 'New Sequence From Clip',
+      disabled: !canSequenceFromClip(store),
+      onSelect: () => {
+        newSequenceFromClip(store);
+      },
+    },
     { type: 'separator' },
     ...backgroundMenu(store, windowId),
     { type: 'separator' },
@@ -60,7 +97,7 @@ export function itemMenu(store: MontageStore, windowId: string): MenuEntry[] {
   ];
 }
 
-/** File menu entries for importing and making bins. */
+/** File menu entries for importing and making bins and sequences. */
 export function projectFileEntries(store: MontageStore, windowId: string): MontageEntry[] {
   return [
     {
@@ -71,6 +108,13 @@ export function projectFileEntries(store: MontageStore, windowId: string): Monta
           keys: ['Ctrl+/'],
           onSelect: () => {
             makeBin(store);
+          },
+        },
+        {
+          label: 'Sequence From Clip',
+          disabled: !canSequenceFromClip(store),
+          onSelect: () => {
+            newSequenceFromClip(store);
           },
         },
       ],

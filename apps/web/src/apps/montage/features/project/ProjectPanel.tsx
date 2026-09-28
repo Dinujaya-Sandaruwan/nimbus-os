@@ -109,7 +109,7 @@ export function ProjectPanel() {
     contextMenu: (event, id) => {
       if (!selected.has(id))
         select(clickSelect(selection(), order, id, { toggle: false, range: false }));
-      openContextMenu(event, itemMenu(store, windowId));
+      openContextMenu(event, itemMenu(store, windowId, offline));
     },
     dragStart: (event, id) => {
       setDraggedItems(event.dataTransfer, selected.has(id) ? selectedItems : [id]);
