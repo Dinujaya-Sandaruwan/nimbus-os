@@ -92,6 +92,7 @@
     "prosemirror-view": "^1.42.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "temml": "0.13.5",
     "v86": "0.5.462",
     "vscode": "npm:@codingame/monaco-vscode-extension-api@37.1.0",
     "vscode-jsonrpc": "9.0.3",
