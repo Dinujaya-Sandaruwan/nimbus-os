@@ -61,6 +61,15 @@ All notable changes to this project are documented here. The format follows
     are kept.
   - **Keyboard Shortcuts:** Help › Keyboard Shortcuts (Ctrl+Alt+K) lists
     every shortcut by menu, with a search.
+  - **New items:** File › New makes colour mattes, black video, bars and
+    tone, counting leaders, transparent video and adjustment layers.
+  - **Lumetri Color:** grade the selected clip from Basic Correction,
+    Creative, Curves, Color Wheels, HSL Secondary and Vignette sections.
+    Creative applies a built-in look or a `.cube` LUT at any intensity,
+    and Curves draws RGB, Hue vs Saturation, Hue vs Hue, Hue vs Luma and
+    Luma vs Saturation curves.
+  - **Lumetri Scopes:** a waveform (luma or RGB), RGB parade, vectorscope
+    and histogram of the Program picture.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
