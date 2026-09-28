@@ -22,6 +22,7 @@ import { inactiveSelectionPlugin } from './inactiveSelection';
 import { withCtrl } from './keys';
 import { multiSelectionPlugin } from './multiSelection';
 import { scrollUnfocusedPlugin } from './scrollUnfocused';
+import { WriterTableView } from './tableView';
 
 /**
  * Editing every Word document has: undo, typing, Enter and the table
@@ -128,7 +129,7 @@ export function basePlugins(): Plugin[] {
     keymap(baseKeymap),
     dropCursor({ color: 'currentColor', width: 1.5 }),
     gapCursor(),
-    columnResizing({ handleWidth: 5, cellMinWidth: 24 }),
+    columnResizing({ handleWidth: 5, cellMinWidth: 24, View: WriterTableView }),
     tableEditing(),
     inactiveSelectionPlugin(),
     multiSelectionPlugin(),

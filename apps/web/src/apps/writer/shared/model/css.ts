@@ -1,6 +1,6 @@
 import { paletteShades, parseThemeColor, resolveColor, THEME_SLOTS, type ThemeSlot } from './color';
 import { fontStack, singleLine } from './fonts';
-import { resolveCharacterStyle, resolveParagraphStyle } from './resolve';
+import { resolveCharacterStyle, resolveParagraphStyle, resolveTableStyle } from './resolve';
 import { OFFICE_THEME } from './theme';
 import type { Border, ParaProps, RunProps, Styles, Theme, UnderlineStyle } from './types';
 
@@ -240,9 +240,49 @@ export function styleSheet(styles: Styles, scope: string): string {
     } else if (style.type === 'character') {
       const run = resolveCharacterStyle(styles, style.id);
       rules.push(rule(`${scope} [data-cstyle=${literal(style.id)}]`, runDeclarations(run)));
+    } else {
+      rules.push(...tableRules(styles, style.id, scope));
     }
   }
   return rules.filter(Boolean).join('\n');
+}
+
+/** The border a side of a cell takes: the table's edge on the outside, the inside line between. */
+const CELL_SIDES = [
+  ['top', 'insideH', 'tr:first-child >'],
+  ['bottom', 'insideH', 'tr:last-child >'],
+  ['left', 'insideV', ''],
+  ['right', 'insideV', ''],
+] as const;
+
+/**
+ * A table style's rules: its borders on the cells, its shading, and its
+ * paragraph and run formatting on Normal paragraphs in them. Word lets a
+ * table style override Normal but not the styles a paragraph is given.
+ */
+function tableRules(styles: Styles, id: string, scope: string): string[] {
+  const { para, run, borders, shading } = resolveTableStyle(styles, id);
+  const table = `${scope} table[data-style=${literal(id)}]`;
+  const cell = `${table} > tbody > tr > :is(td, th)`;
+  const rules: string[] = [];
+  const inside: Declarations = {};
+  const background = colorCss(shading);
+  if (background) inside['background-color'] = background;
+  for (const [side, between] of CELL_SIDES)
+    inside[`border-${side}`] = borderCss(borders[between]) ?? 'none';
+  rules.push(rule(cell, inside));
+  for (const [side, , row] of CELL_SIDES) {
+    const edge = borderCss(borders[side]) ?? 'none';
+    const at =
+      side === 'top' || side === 'bottom'
+        ? `${table} > tbody > ${row} :is(td, th)`
+        : `${cell}:${side === 'left' ? 'first' : 'last'}-child`;
+    rules.push(rule(at, { [`border-${side}`]: edge }));
+  }
+  const font = run.font ?? resolveParagraphStyle(styles, 'Normal').run.font;
+  const text = { ...paraDeclarations(para, font), ...runDeclarations(run) };
+  rules.push(rule(`${table} .w-p[data-style="Normal"]`, text));
+  return rules;
 }
 
 /** CSS for the root of a document: theme variables. */

@@ -29,6 +29,7 @@ import {
   nextStyle,
   quickStyles,
   resolveParagraphStyle,
+  resolveTableStyle,
   resolveRun,
   displayName,
 } from './resolve';
@@ -209,6 +210,24 @@ describe('css', () => {
     expect(css).toContain('.doc .w-p[data-style="Heading1"] {');
     expect(css).toContain('.doc [data-cstyle="Strong"] { font-weight: 700; }');
     expect(css).toContain(':has(+ .w-p[data-style="ListParagraph"])');
+  });
+
+  it('draws a table style on its cells and Normal paragraphs', () => {
+    const css = styleSheet(defaultStyles(), '.doc');
+    const grid = '.doc table[data-style="TableGrid"]';
+    expect(css).toContain(`${grid} > tbody > tr > :is(td, th) { border-top: 0.5pt solid`);
+    expect(css).toContain(`${grid} > tbody > tr:first-child > :is(td, th) { border-top: 0.5pt`);
+    expect(css).toContain(`${grid} .w-p[data-style="Normal"] { margin-bottom: 0pt;`);
+    expect(css).toContain(
+      '.doc table[data-style="TableNormal"] > tbody > tr > :is(td, th) { border-top: none;',
+    );
+  });
+
+  it('resolves a table style through the styles it is based on', () => {
+    const grid = resolveTableStyle(defaultStyles(), 'TableGrid');
+    expect(grid.para.spaceAfter).toBe(0);
+    expect(grid.borders.insideV?.width).toBe(0.5);
+    expect(resolveTableStyle(defaultStyles(), 'TableNormal').borders).toEqual({});
   });
 });
 

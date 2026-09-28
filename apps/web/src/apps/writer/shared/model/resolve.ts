@@ -1,4 +1,4 @@
-import type { ParaProps, RunProps, StyleDef, Styles, TabStop } from './types';
+import type { ParaProps, RunProps, StyleDef, Styles, TableBorders, TabStop } from './types';
 
 /**
  * Works out the formatting a style gives, following `basedOn` back to the
@@ -74,6 +74,32 @@ export function resolveParagraphStyle(styles: Styles, id: string | undefined): R
     run = mergeRun(run, style.run);
   }
   return { para, run };
+}
+
+export interface ResolvedTable {
+  /** Formatting the style gives the paragraphs in its cells. */
+  para: ParaProps;
+  run: RunProps;
+  borders: TableBorders;
+  shading?: string;
+}
+
+/**
+ * The whole-table formatting of a table style and the styles it is based
+ * on: its own paragraph and run formatting with its whole-table region's
+ * on top, and the borders side by side.
+ */
+export function resolveTableStyle(styles: Styles, id: string): ResolvedTable {
+  const resolved: ResolvedTable = { para: {}, run: {}, borders: {} };
+  const chain = styleChain(styles, id).filter((style) => style.type === 'table');
+  for (const style of chain.reverse()) {
+    const whole = style.table?.wholeTable;
+    resolved.para = mergePara(mergePara(resolved.para, style.para), whole?.para);
+    resolved.run = mergeRun(mergeRun(resolved.run, style.run), whole?.run);
+    if (whole?.borders) resolved.borders = { ...resolved.borders, ...defined(whole.borders) };
+    if (whole?.shading) resolved.shading = whole.shading;
+  }
+  return resolved;
 }
 
 /** Run formatting a character style adds on top of its paragraph. */
