@@ -3,6 +3,7 @@
  * features' menus.
  */
 import { historyEntries } from '../features/history/menu';
+import { viewMenu } from '../features/monitors/menu';
 import { projectFileEntries } from '../features/project/menu';
 import { settingsFileEntries } from '../features/settings/menu';
 import { clipMenu, markerMenu, sequenceMenu, timelineEditEntries } from '../features/timeline/menu';
@@ -25,7 +26,12 @@ export function menuKey(state: Montage): string {
     state.linkedSelection,
     state.tool,
     state.source.itemId,
-  ].join('|');
+    state.playback?.monitor,
+    state.monitors.source,
+    state.monitors.program,
+  ]
+    .map((part) => (typeof part === 'object' ? JSON.stringify(part) : String(part)))
+    .join('|');
 }
 
 export function buildMenus(
@@ -51,6 +57,7 @@ export function buildMenus(
     clipMenu(store),
     sequenceMenu(store),
     markerMenu(store),
+    viewMenu(store),
     windowMenu(workspace, context),
   ];
 }
