@@ -37,7 +37,10 @@ All notable changes to this project are documented here. The format follows
     master fader, and 17 audio effects, among them Amplify, channel
     swaps, bass, treble and pass filters, a Parametric Equalizer,
     Dynamics with gate, compressor and limiter, Delay, Reverb and a
-    Pitch Shifter. They play live and follow keyframes.
+    Pitch Shifter. They play live and follow keyframes. Audio Gain (G)
+    sets, adjusts or normalizes the peaks of selected clips.
+  - **Speed/Duration:** Ctrl+R sets clip speed or length, reverses clips
+    and ripples the clips after them.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
