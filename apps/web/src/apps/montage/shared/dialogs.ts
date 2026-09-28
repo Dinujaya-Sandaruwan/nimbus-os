@@ -7,4 +7,9 @@ interface ProjectSettingsDialog {
   kind: 'project-settings';
 }
 
-export type MontageDialog = ProjectSettingsDialog;
+/** Clip › Audio Gain, for the selected clips. */
+interface AudioGainDialog {
+  kind: 'audio-gain';
+}
+
+export type MontageDialog = ProjectSettingsDialog | AudioGainDialog;

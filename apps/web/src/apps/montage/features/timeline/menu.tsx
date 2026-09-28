@@ -180,6 +180,15 @@ export function clipMenu(store: MontageStore): MontageMenu {
       }),
       { type: 'separator' },
       e({
+        label: 'Audio Gain…',
+        keys: ['G'],
+        needsClips: true,
+        run: () => {
+          store.getState().set({ dialog: { kind: 'audio-gain' } });
+        },
+      }),
+      { type: 'separator' },
+      e({
         label: 'Add Frame Hold',
         needsClips: true,
         run: () => {
