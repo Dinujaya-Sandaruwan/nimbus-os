@@ -12,13 +12,14 @@ import { useMemo } from 'react';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { selectionPara, setPara } from '../../shared/editor/paragraph';
-import { useWriter } from '../../shared/editor/store';
+import { openDialog, useWriter } from '../../shared/editor/store';
 import type { Align } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { BordersButton } from './BordersButton';
 import { isLineSpacing, LINE_SPACINGS, setLineSpacing, stepIndent, toggleSpace } from './commands';
+import { PARAGRAPH_DIALOG } from './dialog';
 import { marksShown, toggleMarks } from './formattingMarks';
 import { PARA_KEYS } from './keymap';
 import { ShadingButton } from './ShadingButton';
@@ -89,6 +90,7 @@ export function ParagraphGroup() {
   const current = useMemo(() => selectionPara(editor), [editor]);
   // A paragraph no style aligns is aligned left.
   const align = 'align' in current ? (current.align ?? 'left') : undefined;
+  const openSettings = () => run(openDialog(PARAGRAPH_DIALOG), false);
 
   const spacingMenu = (): MenuEntry[] => [
     ...LINE_SPACINGS.map((line) => ({
@@ -97,6 +99,7 @@ export function ParagraphGroup() {
       onSelect: () => run(setLineSpacing(line)),
     })),
     { type: 'separator' },
+    { label: 'Line Spacing Options…', onSelect: openSettings },
     {
       label:
         (current.spaceBefore ?? 0) > 0
@@ -114,7 +117,10 @@ export function ParagraphGroup() {
   ];
 
   return (
-    <RibbonGroup label="Paragraph">
+    <RibbonGroup
+      label="Paragraph"
+      launcher={{ label: 'Paragraph Settings', onClick: openSettings }}
+    >
       <Rows>
         <Row>
           <RibbonButton

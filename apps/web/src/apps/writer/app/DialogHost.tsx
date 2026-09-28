@@ -2,11 +2,14 @@ import { useCallback, type ComponentType } from 'react';
 
 import { FontDialog } from '../features/font/FontDialog';
 import { FONT_DIALOG } from '../features/font/keymap';
+import { PARAGRAPH_DIALOG } from '../features/paragraph/dialog';
+import { ParagraphDialog } from '../features/paragraph/ParagraphDialog';
 import { useWriter, useWriterStore } from '../shared/editor/store';
 
 /** Every dialog a feature can open, by the name it opens it with. */
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [FONT_DIALOG]: FontDialog,
+  [PARAGRAPH_DIALOG]: ParagraphDialog,
 };
 
 /** Shows the dialog the store names, and hands the document back its focus after. */

@@ -58,6 +58,8 @@ const UNSET: ParaProps = {
   indentFirst: 0,
   spaceBefore: 0,
   spaceAfter: 0,
+  line: 1,
+  lineRule: 'auto',
   contextualSpacing: false,
   keepNext: false,
   keepLines: false,
@@ -69,10 +71,14 @@ const UNSET: ParaProps = {
 /**
  * The formatting all the selected paragraphs share: properties that differ
  * between them are left out, so mixed alignment presses no align button.
+ * `filled` fills in what no style sets with Word's defaults first, so a
+ * property left out is always a mixed one, as a dialog needs.
  */
-export function selectionPara(state: EditorState): ParaProps {
+export function selectionPara(state: EditorState, filled = false): ParaProps {
   const { styles } = docAttrs(state.doc);
-  const [first, ...rest] = selectedParagraphs(state).map(({ node }) => paragraphPara(styles, node));
+  const [first, ...rest] = selectedParagraphs(state).map(({ node }) =>
+    filled ? { ...UNSET, ...paragraphPara(styles, node) } : paragraphPara(styles, node),
+  );
   if (!first) return {};
   const common: ParaProps = {};
   for (const key of Object.keys(first) as ParaKey[]) {

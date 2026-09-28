@@ -1,0 +1,49 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Both tabs take the taller one's height, so the dialog keeps its size. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 254px;
+}
+
+.checks {
+  display: grid;
+  gap: 6px;
+}
+
+.preview {
+  height: 118px;
+  padding: 8px 12px;
+  overflow: hidden;
+  border: 0.5px solid var(--separator);
+  background: #fff;
+  font-family: Calibri, Carlito, sans-serif;
+  font-size: 5px;
+  line-height: 6px;
+}
+
+.preview p {
+  margin: 0;
+}
+
+.ghost {
+  color: #a6a6a6;
+}
+
+.ghost:first-child {
+  margin-bottom: 4px;
+}
+
+.ghost:last-child {
+  margin-top: 4px;
+}
+
+.sample {
+  color: #000;
+}
