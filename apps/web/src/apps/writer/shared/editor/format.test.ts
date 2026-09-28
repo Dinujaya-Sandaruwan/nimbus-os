@@ -89,6 +89,19 @@ describe('run formatting', () => {
     expect(selectionRun(next).size).toBe(20);
   });
 
+  it('sets Automatic colour only where a style colours the text', () => {
+    const heading = stateOf([para('Heading1', schema.text('Title'))], 1, 6);
+    expect(markNames(run(heading, setRun({ color: 'auto' })), 1)).toEqual([
+      'color:{"value":"auto"}',
+    ]);
+    const red = stateOf(
+      [para('Normal', schema.text('Red', [marks.color.create({ value: '#ff0000' })]))],
+      1,
+      4,
+    );
+    expect(markNames(run(red, setRun({ color: 'auto' })), 1)).toEqual([]);
+  });
+
   it('keeps strikethrough and double strikethrough apart', () => {
     const state = stateOf([para('Normal', schema.text('Hello'))], 1, 6);
     const struck = run(run(state, setRun({ strike: true })), setRun({ dstrike: true }));

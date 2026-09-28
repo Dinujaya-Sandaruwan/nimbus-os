@@ -121,6 +121,7 @@ export function characterStyle(marks: readonly Mark[]): string | undefined {
 export function runValue(key: RunKey, value: unknown): unknown {
   if (BOOLEANS.has(key)) return value === true;
   if (key === 'underline' && value === 'none') return null;
+  if (key === 'color' && value === 'auto') return null;
   if (key === 'spacing' && value === 0) return null;
   return value ?? null;
 }
@@ -139,6 +140,8 @@ function createMark(key: Exclude<RunKey, 'underlineColor'>, value: unknown, colo
     case 'underline':
       return type.create({ style: value ?? 'none', color: color ?? null });
     case 'color':
+      // Off is Automatic, which has to be said to undo a style's colour.
+      return type.create({ value: typeof value === 'string' ? value : 'auto' });
     case 'highlight':
     case 'shading':
     case 'vertAlign':
