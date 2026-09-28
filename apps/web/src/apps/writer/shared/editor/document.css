@@ -27,6 +27,11 @@
   background: rgb(0 120 215 / 0.28);
 }
 
+/* The selection while a dialog or pane has the keyboard, grey as Word's. */
+.w-inactive-selection {
+  background: rgb(0 0 0 / 0.14);
+}
+
 .w-p {
   margin: 0;
   min-height: 1lh;

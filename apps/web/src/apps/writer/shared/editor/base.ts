@@ -18,6 +18,7 @@ import { nextStyle } from '../model/resolve';
 import { schema } from '../model/schema';
 import type { NumRef } from '../model/types';
 
+import { inactiveSelectionPlugin } from './inactiveSelection';
 import { withCtrl } from './keys';
 
 /**
@@ -127,5 +128,6 @@ export function basePlugins(): Plugin[] {
     gapCursor(),
     columnResizing({ handleWidth: 5, cellMinWidth: 24 }),
     tableEditing(),
+    inactiveSelectionPlugin(),
   ];
 }
