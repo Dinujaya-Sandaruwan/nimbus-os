@@ -1,0 +1,58 @@
+/**
+ * Every effect Montage knows, by type, and making new ones with their
+ * default settings.
+ */
+import { createEffect } from '../model/create';
+import type { Effect, ParamValue } from '../model/types';
+import { paramAt } from '../render/params';
+import { INTRINSIC_EFFECTS } from './intrinsic';
+import type { DefaultContext, EffectDef, ParamDef, Values } from './types';
+import { BLUR_EFFECTS } from './video/blur';
+import { COLOR_EFFECTS } from './video/color';
+
+/** The effects a clip can be given, as the Effects panel lists them. */
+export const VIDEO_EFFECTS: readonly EffectDef[] = [
+  ...COLOR_EFFECTS,
+  ...BLUR_EFFECTS,
+];
+
+const byType = new Map<string, EffectDef>();
+
+/** Adds definitions to the registry; audio effects and Lumetri register theirs too. */
+export function registerEffects(defs: readonly EffectDef[]): void {
+  for (const def of defs) byType.set(def.type, def);
+}
+
+registerEffects(INTRINSIC_EFFECTS);
+registerEffects(VIDEO_EFFECTS);
+
+export function effectDef(type: string): EffectDef | undefined {
+  return byType.get(type);
+}
+
+export function allEffects(): EffectDef[] {
+  return [...byType.values()];
+}
+
+export function paramDefault(def: ParamDef, context: DefaultContext): ParamValue {
+  return typeof def.default === 'function' ? def.default(context) : def.default;
+}
+
+/** A new effect of a type with its default settings, or null for an unknown type. */
+export function newEffect(type: string, context: DefaultContext): Effect | null {
+  const def = byType.get(type);
+  if (!def) return null;
+  const params = Object.fromEntries(def.params.map((p) => [p.key, paramDefault(p, context)]));
+  return createEffect(type, params, def.intrinsic ?? false);
+}
+
+/** Every setting's value at `time`; ones the effect lacks take their defaults. */
+export function valuesAt(effect: Effect, time: number, context: DefaultContext): Values {
+  const def = byType.get(effect.type);
+  const values: Values = {};
+  for (const p of def?.params ?? []) {
+    const stored = effect.params[p.key];
+    values[p.key] = stored ? paramAt(stored, time) : paramDefault(p, context);
+  }
+  return values;
+}
