@@ -5,7 +5,8 @@
  */
 import { useState } from 'react';
 
-import { carriesItems, draggedItems } from '../../shared/dnd';
+import { applyToClip } from '../../shared/commands/effects';
+import { carriesEffect, carriesItems, draggedEffect, draggedItems } from '../../shared/dnd';
 import { putSequence } from '../../shared/edit/sequence';
 import { clipEnd, getSource } from '../../shared/model/lookup';
 import type { Id, Sequence } from '../../shared/model/types';
@@ -58,8 +59,19 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
     return frame + snapDelta([frame], 0, targetFrames, SNAP_PIXELS / view.zoom).delta;
   };
 
+  /** The clip under a drag, which a dragged effect goes on. */
+  const clipUnder = (event: React.DragEvent) =>
+    (event.target as HTMLElement).closest<HTMLElement>('[data-clip]')?.dataset.clip ?? null;
+
   const onDrop = (event: React.DragEvent<HTMLDivElement>) => {
     setDropAt(null);
+    if (carriesEffect(event.dataTransfer)) {
+      const id = clipUnder(event);
+      const type = draggedEffect(event.dataTransfer);
+      event.preventDefault();
+      if (id && type) applyToClip(store, id, type);
+      return;
+    }
     if (!carriesItems(event.dataTransfer)) return;
     event.preventDefault();
     const box = event.currentTarget.getBoundingClientRect();
@@ -107,6 +119,12 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
         onClipMenu(event, id ?? null);
       }}
       onDragOver={(event) => {
+        if (carriesEffect(event.dataTransfer)) {
+          if (!clipUnder(event)) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'copy';
+          return;
+        }
         if (!carriesItems(event.dataTransfer)) return;
         event.preventDefault();
         event.dataTransfer.dropEffect = 'copy';

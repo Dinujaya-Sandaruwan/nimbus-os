@@ -1,0 +1,71 @@
+/**
+ * Effect commands on the active sequence that the Effects panel, the
+ * Timeline and the Effect Controls panel share: which clip's effects are
+ * shown, and applying effects to clips.
+ */
+import { applyEffect } from '../edit/effects';
+import { effectDef } from '../effects/registry';
+import { findClip, linkedClips, sourceTime, clipEnd } from '../model/lookup';
+import type { Clip, Id, Sequence } from '../model/types';
+import type { MontageState, MontageStore } from '../store/store';
+import { active, commitSequence, selectedClipIds } from './sequence';
+
+/** The clips the Effect Controls panel shows: a video clip, its linked audio, or both. */
+export interface ShownClips {
+  sequence: Sequence;
+  video: Clip | null;
+  audio: Clip | null;
+}
+
+/**
+ * Like Premiere, Effect Controls shows the first selected clip, together
+ * with the clip linked to it on a track of the other kind when that's
+ * selected too.
+ */
+export function shownClips(state: MontageState, sequence: Sequence | null): ShownClips | null {
+  if (!sequence) return null;
+  const refs = state.selectedClips
+    .map((id) => findClip(sequence, id))
+    .filter((ref) => ref !== null);
+  const first = refs.find((ref) => ref.track.kind === 'video') ?? refs[0];
+  if (!first) return null;
+  const selected = new Set(state.selectedClips);
+  const partner = linkedClips(sequence, first.clip).find(
+    (ref) => ref.track.kind !== first.track.kind && selected.has(ref.clip.id),
+  );
+  const pick = (kind: 'video' | 'audio') =>
+    first.track.kind === kind ? first.clip : partner?.track.kind === kind ? partner.clip : null;
+  return { sequence, video: pick('video'), audio: pick('audio') };
+}
+
+/**
+ * The playhead as a time in the clip's source, where Effect Controls sets
+ * and keyframes values. Off the clip it's taken from the nearer end.
+ */
+export function clipTime(clip: Clip, sequence: Sequence, playhead: number): number {
+  const frame = Math.min(clipEnd(clip) - 1, Math.max(clip.start, playhead));
+  return sourceTime(clip, sequence, frame);
+}
+
+/** Applies an effect to the selected clips that can take it. */
+export function applyToSelection(store: MontageStore, type: string): void {
+  const context = active(store);
+  const def = effectDef(type);
+  if (!context || !def) return;
+  const next = applyEffect(context.state.project, context.sequence, selectedClipIds(context), type);
+  commitSequence(store, `Apply ${def.name}`, next);
+}
+
+/**
+ * Applies an effect dropped on a clip: to every selected clip if it's one
+ * of them, otherwise to it alone, which then becomes the selection.
+ */
+export function applyToClip(store: MontageStore, clipId: Id, type: string): void {
+  const context = active(store);
+  const def = effectDef(type);
+  if (!context || !def) return;
+  const ids = context.state.selectedClips.includes(clipId) ? selectedClipIds(context) : [clipId];
+  const next = applyEffect(context.state.project, context.sequence, ids, type);
+  if (next === context.sequence) return;
+  commitSequence(store, `Apply ${def.name}`, next, { selectedClips: ids });
+}
