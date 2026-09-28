@@ -10,9 +10,11 @@ import {
   isLineSpacing,
   nextStop,
   setLineSpacing,
+  setShading,
   stepHanging,
   stepIndent,
   toggleSpace,
+  wholeParagraphs,
 } from './commands';
 
 function stateOf(props: ParaProps = {}, style = 'Normal'): EditorState {
@@ -55,6 +57,30 @@ describe('indents', () => {
     expect(props(back)).toEqual({ indentLeft: 36, indentFirst: -36 });
     expect(props(run(back, stepHanging(-1)))).toEqual({});
     expect(stepHanging(-1)(stateOf())).toBe(false);
+  });
+});
+
+describe('shading', () => {
+  const select = (state: EditorState, from: number, to: number) =>
+    state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to)));
+
+  it('shades the paragraph at a cursor or when it is all selected', () => {
+    const shaded = run(stateOf(), setShading('accent1'));
+    expect(props(shaded)).toEqual({ shading: 'accent1' });
+    const whole = run(select(stateOf(), 1, 5), setShading('#ff0000'));
+    expect(props(whole)).toEqual({ shading: '#ff0000' });
+    expect(props(run(shaded, setShading('auto')))).toEqual({});
+  });
+
+  it('shades only the selected text inside a paragraph', () => {
+    const state = select(stateOf(), 2, 4);
+    expect(wholeParagraphs(state)).toBe(false);
+    const shaded = run(state, setShading('accent2'));
+    expect(props(shaded)).toEqual({});
+    expect(shaded.doc.rangeHasMark(2, 4, schema.marks.shading)).toBe(true);
+    expect(shaded.doc.rangeHasMark(1, 2, schema.marks.shading)).toBe(false);
+    const cleared = run(shaded, setShading('auto'));
+    expect(cleared.doc.rangeHasMark(1, 5, schema.marks.shading)).toBe(false);
   });
 });
 

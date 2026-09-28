@@ -63,6 +63,7 @@ const UNSET: ParaProps = {
   keepLines: false,
   pageBreakBefore: false,
   widowControl: false,
+  shading: 'auto',
 };
 
 /**

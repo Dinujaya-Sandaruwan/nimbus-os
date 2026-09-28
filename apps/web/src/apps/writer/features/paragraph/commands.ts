@@ -1,6 +1,7 @@
-import type { Command } from 'prosemirror-state';
+import type { Command, EditorState } from 'prosemirror-state';
 
-import { setPara, updatePara } from '../../shared/editor/paragraph';
+import { setRun } from '../../shared/editor/format';
+import { selectedParagraphs, setPara, updatePara } from '../../shared/editor/paragraph';
 import type { ParaProps } from '../../shared/model/types';
 
 /** Indents step to the next half inch, Word's default tab stop. */
@@ -46,6 +47,29 @@ export const isLineSpacing = (para: ParaProps, line: number): boolean =>
   (para.lineRule ?? 'auto') === 'auto' &&
   para.line !== undefined &&
   Math.abs(para.line - line) < 0.005;
+
+/**
+ * Whether Shading and Borders go on the paragraphs rather than the text:
+ * at a cursor, or when the selection runs from the start of its first
+ * paragraph to the end of its last, as selecting the paragraph mark does.
+ */
+export function wholeParagraphs(state: EditorState): boolean {
+  const { from, to, empty } = state.selection;
+  if (empty) return true;
+  const paragraphs = selectedParagraphs(state);
+  const first = paragraphs[0];
+  const last = paragraphs.at(-1);
+  if (!first || !last) return true;
+  return from <= first.pos + 1 && to >= last.pos + last.node.nodeSize - 1;
+}
+
+/** Home ▸ Paragraph ▸ Shading; `auto` is No Color. */
+export const setShading =
+  (color: string): Command =>
+  (state, dispatch, view) =>
+    wholeParagraphs(state)
+      ? setPara({ shading: color })(state, dispatch, view)
+      : setRun({ shading: color === 'auto' ? null : color })(state, dispatch, view);
 
 /** Add Space Before/After Paragraph when there is none, Remove it when there is. */
 export const toggleSpace = (side: 'spaceBefore' | 'spaceAfter'): Command =>

@@ -18,6 +18,7 @@ import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { isLineSpacing, LINE_SPACINGS, setLineSpacing, stepIndent, toggleSpace } from './commands';
 import { PARA_KEYS } from './keymap';
+import { ShadingButton } from './ShadingButton';
 
 const ALIGNS: {
   align: Align;
@@ -146,6 +147,7 @@ export function ParagraphGroup() {
             tip="Choose how much space appears between lines of text or between paragraphs."
             menu={spacingMenu}
           />
+          <ShadingButton />
         </Row>
       </Rows>
     </RibbonGroup>
