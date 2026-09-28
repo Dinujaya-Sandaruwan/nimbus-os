@@ -1,5 +1,6 @@
 /** What each panel of the dock shows. */
 import { AudioMetersPanel } from '../features/audio-meters/AudioMetersPanel';
+import { AudioClipMixerPanel } from '../features/audio-mixer/AudioClipMixerPanel';
 import { AudioTrackMixerPanel } from '../features/audio-mixer/AudioTrackMixerPanel';
 import { EffectControlsPanel } from '../features/effect-controls/EffectControlsPanel';
 import { EffectsPanel } from '../features/effects/EffectsPanel';
@@ -38,6 +39,8 @@ export function PanelContent({ panel }: { panel: PanelId }) {
       return <AudioMetersPanel />;
     case 'audio-track-mixer':
       return <AudioTrackMixerPanel />;
+    case 'audio-clip-mixer':
+      return <AudioClipMixerPanel />;
     default:
       return <Placeholder panel={panel} />;
   }

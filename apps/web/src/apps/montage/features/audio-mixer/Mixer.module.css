@@ -57,6 +57,22 @@
   color: white;
 }
 
+.toggle[data-kind='keyframes'][aria-pressed='true'] {
+  border-color: #3d7fd9;
+  background: #3d7fd9;
+  color: white;
+}
+
+.toggle:disabled {
+  opacity: 0.4;
+}
+
+/* A Clip Mixer strip with no clip under the playhead. */
+.strip[data-empty] :is([role='slider']) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .toggle[data-kind='solo'][aria-pressed='true'] {
   border-color: #c9a227;
   background: #c9a227;
