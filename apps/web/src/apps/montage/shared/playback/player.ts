@@ -61,6 +61,21 @@ export function shuttleRate(current: number, direction: 1 | -1): number {
   return direction * Math.min(8, Math.abs(current) * 2);
 }
 
+/** The frame playing stops before: the out point when looping one, else the end. */
+export function playEnd(deck: Deck, loop: boolean): number {
+  // Out points are exclusive, like the end of a sequence.
+  if (loop && deck.outPoint !== null) return deck.outPoint;
+  return Math.max(1, sequenceDuration(deck.sequence));
+}
+
+/**
+ * Where the playhead rests once playing reaches `end`. The Program's may sit
+ * after the last frame, as in the Timeline; the Source's stays on its item.
+ */
+export function parkFrame(monitor: MonitorId, end: number): number {
+  return monitor === 'source' ? Math.max(0, end - 1) : end;
+}
+
 export interface PlayOptions {
   rate?: number;
   /** Start here instead of at the playhead. */
@@ -109,8 +124,7 @@ export class Player {
     if (!deck) return;
     const rate = options.rate ?? 1;
     const loop = state.monitors[monitor].loop;
-    const duration = Math.max(1, sequenceDuration(deck.sequence));
-    const end = options.to ?? (loop && deck.outPoint !== null ? deck.outPoint + 1 : duration);
+    const end = options.to ?? playEnd(deck, loop);
     const loopFrom = loop ? (deck.inPoint ?? 0) : null;
     let from = options.from ?? deck.frame;
     if (rate > 0 && from >= end - 1) from = loopFrom ?? deck.inPoint ?? 0;
@@ -200,8 +214,8 @@ export class Player {
         });
         return;
       }
-      session.last = session.end;
-      setDeckFrame(this.store, session.monitor, session.end);
+      session.last = parkFrame(session.monitor, session.end);
+      setDeckFrame(this.store, session.monitor, session.last);
       this.stop();
       return;
     }

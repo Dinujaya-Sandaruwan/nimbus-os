@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { fixture } from '../edit/testing';
+import { sequenceDuration } from '../model/lookup';
 import { createMontageStore } from '../store/store';
-import { deckFor, setDeckFrame, shuttleRate } from './player';
+import { deckFor, parkFrame, playEnd, setDeckFrame, shuttleRate } from './player';
 
 describe('shuttleRate', () => {
   it('doubles up to 8× in the same direction', () => {
@@ -43,5 +44,27 @@ describe('decks', () => {
     expect(deck?.inPoint).toBe(Math.round(fps));
     setDeckFrame(store, 'source', fps * 2);
     expect(store.getState().source.time).toBeCloseTo(6);
+  });
+});
+
+describe('playEnd', () => {
+  const { sequence } = fixture();
+  const deck = { sequence, frame: 0, inPoint: 10, outPoint: 20 };
+
+  it('stops a loop on its exclusive out point', () => {
+    expect(playEnd(deck, true)).toBe(20);
+  });
+
+  it('plays to the end when not looping or unmarked', () => {
+    const length = Math.max(1, sequenceDuration(sequence));
+    expect(playEnd({ ...deck, outPoint: null }, true)).toBe(length);
+    expect(playEnd(deck, false)).toBe(length);
+  });
+});
+
+describe('parkFrame', () => {
+  it('leaves the Program playhead after the last frame and the Source on it', () => {
+    expect(parkFrame('program', 120)).toBe(120);
+    expect(parkFrame('source', 120)).toBe(119);
   });
 });
