@@ -3,6 +3,8 @@ import { useCallback, type ComponentType } from 'react';
 import { APPLY_STYLES_PANE } from '../features/styles/applyStyles';
 import { ApplyStylesPane } from '../features/styles/ApplyStylesPane';
 import { STYLES_PANE } from '../features/styles/pane';
+import { NAVIGATION_PANE } from '../features/find/commands';
+import { NavigationPane } from '../features/find/NavigationPane';
 import { StylesPane } from '../features/styles/StylesPane';
 import { useWriter, useWriterStore } from '../shared/editor/store';
 
@@ -10,6 +12,7 @@ import { useWriter, useWriterStore } from '../shared/editor/store';
 const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {
   [STYLES_PANE]: StylesPane,
   [APPLY_STYLES_PANE]: ApplyStylesPane,
+  [NAVIGATION_PANE]: NavigationPane,
 };
 
 /** Docks the task pane the store names at the window's right. */

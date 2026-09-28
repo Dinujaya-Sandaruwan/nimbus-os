@@ -1,0 +1,115 @@
+/* Word's Navigation pane: its search box, the count with its arrows, and the results. */
+
+.search {
+  position: relative;
+  margin: 0 14px;
+}
+
+.box {
+  width: 100%;
+  height: 28px;
+  padding: 0 28px 0 8px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.box:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.glass,
+.clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+}
+
+.clear {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  right: 4px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+}
+
+.clear:hover {
+  background: var(--hover);
+}
+
+.status {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px 4px 14px;
+  color: var(--text-secondary);
+}
+
+.steps {
+  display: flex;
+}
+
+.step {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+}
+
+.step:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.step:disabled {
+  opacity: 0.4;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 8px 8px;
+  list-style: none;
+}
+
+.result {
+  width: 100%;
+  padding: 6px 8px;
+  border: 0.5px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.result:hover {
+  background: var(--hover);
+}
+
+.result[aria-current] {
+  border-color: var(--wr-pressed-border);
+  background: var(--wr-pressed);
+}
+
+.hint {
+  margin: 8px 14px;
+  color: var(--text-secondary);
+}

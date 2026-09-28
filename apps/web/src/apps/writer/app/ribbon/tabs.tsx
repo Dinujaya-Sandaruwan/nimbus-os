@@ -1,4 +1,5 @@
 import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
+import { EditingGroup } from '../../features/find/EditingGroup';
 import { FontGroup } from '../../features/font/FontGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
 import { ListButtons } from '../../features/lists/ListButtons';
@@ -20,6 +21,7 @@ export function ribbonTabs(): TabDef[] {
           <FontGroup />
           <ParagraphGroup lists={<ListButtons />} sort={<SortButton />} />
           <StylesGroup />
+          <EditingGroup />
         </>
       ),
     },

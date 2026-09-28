@@ -10,6 +10,8 @@ import { basename } from '@/system/fs/paths';
 
 import { pastePlugin } from '../features/clipboard/paste';
 import { fontKeymap } from '../features/font/keymap';
+import { searchPlugin } from '../features/find/highlight';
+import { findKeymap } from '../features/find/keymap';
 import { formatPainter, painterKeymap } from '../features/formatPainter/painter';
 import { listAutoFormat } from '../features/lists/autoFormat';
 import { listKeymap } from '../features/lists/keymap';
@@ -37,6 +39,7 @@ const writerPlugins = () => [
   painterKeymap(),
   paragraphKeymap(),
   styleKeymap(),
+  findKeymap(),
   // Ahead of the list keys, so Backspace takes back an AutoFormat first.
   ...listAutoFormat(),
   listKeymap(),
@@ -47,6 +50,7 @@ const writerPlugins = () => [
   tabLayout(),
   formattingMarks(),
   listMarkersPlugin(),
+  searchPlugin(),
 ];
 
 function Editor({ store }: { store: WriterStore }) {
