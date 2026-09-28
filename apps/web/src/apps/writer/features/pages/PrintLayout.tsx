@@ -1,5 +1,5 @@
 import { EditorView } from 'prosemirror-view';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { docAttrs } from '../../shared/model/document';
 import { colorCss } from '../../shared/model/css';
@@ -7,6 +7,7 @@ import { textWidth } from '../../shared/model/page';
 import { DocumentStyles } from '../../shared/editor/DocumentStyles';
 import { newScope } from '../../shared/editor/scope';
 import { useWriter, useWriterStore } from '../../shared/editor/store';
+import { wheelZoom } from '../../shared/editor/zoom';
 import '../../shared/editor/document.css';
 import '../../shared/editor/fonts';
 
@@ -18,9 +19,23 @@ import styles from './PrintLayout.module.css';
  * one editable body over a stack of sheets, with the pagination plugin
  * pushing each page's text down onto its sheet.
  */
+/** A point on the sheets, in unzoomed pixels, and where it was on screen. */
+interface ZoomAnchor {
+  x: number;
+  y: number;
+  clientX: number;
+  clientY: number;
+}
+
+/** How many screen pixels one pixel of the sheets takes up. */
+const scaleOf = (el: HTMLElement) => el.getBoundingClientRect().width / el.offsetWidth;
+
 export function PrintLayout() {
   const store = useWriterStore();
   const mount = useRef<HTMLDivElement>(null);
+  const desk = useRef<HTMLDivElement>(null);
+  const sheets = useRef<HTMLDivElement>(null);
+  const anchor = useRef<ZoomAnchor | null>(null);
   const [scope] = useState(newScope);
   const attrs = useWriter((state) => docAttrs(state.editor.doc));
   const zoom = useWriter((state) => state.zoom);
@@ -58,15 +73,54 @@ export function PrintLayout() {
     };
   }, [store]);
 
+  // Ctrl+wheel and pinching zoom about the pointer, not the browser page.
+  useEffect(() => {
+    const el = desk.current;
+    if (!el) return;
+    const onWheel = (event: WheelEvent) => {
+      const target = sheets.current;
+      if (!event.ctrlKey || !target) return;
+      event.preventDefault();
+      const writer = store.getState();
+      const zoom = wheelZoom(writer.zoom, event.deltaY, event.deltaMode);
+      if (zoom === writer.zoom) return;
+      const rect = target.getBoundingClientRect();
+      const scale = scaleOf(target);
+      anchor.current = {
+        x: (event.clientX - rect.left) / scale,
+        y: (event.clientY - rect.top) / scale,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      };
+      writer.set({ zoom });
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [store]);
+
+  // Scrolls the point under the pointer back under it after a zoom.
+  useLayoutEffect(() => {
+    const point = anchor.current;
+    anchor.current = null;
+    const el = desk.current;
+    const target = sheets.current;
+    if (!point || !el || !target) return;
+    const rect = target.getBoundingClientRect();
+    const scale = scaleOf(target);
+    el.scrollLeft += rect.left + point.x * scale - point.clientX;
+    el.scrollTop += rect.top + point.y * scale - point.clientY;
+  }, [zoom]);
+
   const pageHeight = page.height * PX_PER_PT;
   const pitch = pageHeight + PAGE_GAP;
   const background = colorCss(attrs.background ?? undefined) ?? '#fff';
 
   return (
-    <div className={styles.desk}>
+    <div ref={desk} className={styles.desk}>
       <DocumentStyles scope={scope} styles={attrs.styles} theme={theme} />
       <div className={styles.pages} style={{ zoom }}>
         <div
+          ref={sheets}
           className={`${styles.sheets} ${scope}`}
           lang={attrs.settings.lang}
           style={{ width: `${page.width}pt`, height: pageCount * pitch - PAGE_GAP }}

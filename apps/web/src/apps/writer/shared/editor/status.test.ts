@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { schema } from '../model/schema';
 
 import { countText } from './count';
-import { sliderToZoom, stepZoom, zoomToSlider } from './zoom';
+import { sliderToZoom, stepZoom, wheelZoom, zoomToSlider } from './zoom';
 
 const p = (...texts: string[]) =>
   schema.nodes.paragraph.create(
@@ -63,5 +63,14 @@ describe('zoom', () => {
     expect(stepZoom(1.23, -1)).toBe(1.2);
     expect(stepZoom(0.1, -1)).toBe(0.1);
     expect(stepZoom(5, 1)).toBe(5);
+  });
+
+  it('steps by a wheel notch and scales smoothly by a pinch', () => {
+    expect(wheelZoom(1.1, -100)).toBe(1.2);
+    expect(wheelZoom(1.1, 100)).toBe(1);
+    expect(wheelZoom(1, 3, 1)).toBe(0.9);
+    expect(wheelZoom(1, -5)).toBe(1.05);
+    expect(wheelZoom(1, 5)).toBe(0.95);
+    expect(wheelZoom(1, 0)).toBe(1);
   });
 });

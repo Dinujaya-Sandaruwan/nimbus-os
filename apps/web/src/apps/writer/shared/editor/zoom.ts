@@ -29,3 +29,17 @@ export function stepZoom(zoom: number, direction: 1 | -1): number {
   const next = direction > 0 ? Math.floor(tenths) + 1 : Math.ceil(tenths) - 1;
   return clampZoom(next / 10);
 }
+
+/** Pixel wheel deltas at least this large are a mouse wheel's notches. */
+const NOTCH = 50;
+
+/**
+ * The zoom after Ctrl+wheel: a mouse wheel steps by 10% as Word does, and a
+ * trackpad pinch, which arrives as many small Ctrl+wheel deltas in pixels,
+ * scales smoothly. Deltas in lines or pages only ever come from a wheel.
+ */
+export function wheelZoom(zoom: number, deltaY: number, deltaMode = 0): number {
+  if (deltaY === 0) return zoom;
+  if (deltaMode !== 0 || Math.abs(deltaY) >= NOTCH) return stepZoom(zoom, deltaY < 0 ? 1 : -1);
+  return clampZoom(zoom * Math.exp(-deltaY * 0.01));
+}
