@@ -18,6 +18,7 @@ import { borderGroups } from '../features/paragraph/borderGroups';
 import { formattingMarks } from '../features/paragraph/formattingMarks';
 import { paragraphKeymap } from '../features/paragraph/keymap';
 import { tabLayout } from '../features/paragraph/tabLayout';
+import { styleKeymap } from '../features/styles/keymap';
 import { basePlugins } from '../shared/editor/base';
 import {
   createWriterStore,
@@ -35,6 +36,7 @@ const writerPlugins = () => [
   fontKeymap(),
   painterKeymap(),
   paragraphKeymap(),
+  styleKeymap(),
   // Ahead of the list keys, so Backspace takes back an AutoFormat first.
   ...listAutoFormat(),
   listKeymap(),
