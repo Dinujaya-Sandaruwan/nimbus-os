@@ -8,6 +8,7 @@ import type { AppProps } from '@/apps/types';
 import { useWindow } from '@/shell/window/WindowContext';
 import { basename } from '@/system/fs/paths';
 
+import { fontKeymap } from '../features/font/keymap';
 import { basePlugins } from '../shared/editor/base';
 import {
   createWriterStore,
@@ -19,6 +20,9 @@ import { createDocument } from '../shared/model/document';
 
 import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
+
+/** Features' keymaps come before the base editing ones, so they win. */
+const writerPlugins = () => [fontKeymap(), ...basePlugins()];
 
 function Editor({ store }: { store: WriterStore }) {
   const window = useWindow();
@@ -45,7 +49,7 @@ export default function WriterApp({ args }: AppProps) {
   const window = useWindow();
   const path = typeof args?.path === 'string' ? args.path : null;
   const [store] = useState<WriterStore | null>(() =>
-    path ? null : createWriterStore(createDocument(), basePlugins(), null, 'Document1'),
+    path ? null : createWriterStore(createDocument(), writerPlugins(), null, 'Document1'),
   );
 
   if (store) return <Editor store={store} />;
