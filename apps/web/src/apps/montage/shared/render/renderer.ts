@@ -5,6 +5,7 @@
  * before Motion places it; adjustment layers run theirs on what's below. `FrameRenderer` shows frames on a monitor,
  * skipping ones the playhead has already left behind.
  */
+import { captionPicture } from '../captions/draw';
 import { stillFrame, videoFrame, type Picture } from '../media/frames';
 import type { Project, Sequence } from '../model/types';
 import type { Compositor, Target } from './compositor';
@@ -259,25 +260,38 @@ async function composite(
   );
 }
 
+/** Draws the caption showing at the frame, if any, over `picture`. */
+function drawCaption(compositor: Compositor, frame: Frame, picture: Target, key: string): Target {
+  const caption = captionPicture(frame.sequence, frame.frame, frame.scale, key);
+  if (!caption) return picture;
+  const layer = compositor.target(picture.width, picture.height);
+  const texture = compositor.upload(caption);
+  compositor.drawTransformed(texture, caption.width, caption.height, [1, 0, 0, 1, 0, 0], 1, layer);
+  const out = compositor.target(picture.width, picture.height);
+  compositor.blend(picture, layer, 'normal', 1, out);
+  compositor.release(layer);
+  compositor.release(picture);
+  return out;
+}
+
 /**
  * The frame of `sequence` at `frame`, `scale` times its size (1 for full
- * resolution, 0.5 for half). The caller releases the target.
+ * resolution, 0.5 for half), with the shown caption track's caption over
+ * it if `captions`. The caller releases the target.
  */
-export function renderFrame(
+export async function renderFrame(
   compositor: Compositor,
   project: Project,
   sequence: Sequence,
   frame: number,
   scale = 1,
   key = 'main',
+  captions = false,
 ): Promise<Target> {
   const layers = videoLayersAt(project, sequence, frame);
-  return composite(
-    compositor,
-    { project, sequence, frame, scale },
-    layers,
-    `${key}:${sequence.id}`,
-  );
+  const request = { project, sequence, frame, scale };
+  const picture = await composite(compositor, request, layers, `${key}:${sequence.id}`);
+  return captions ? drawCaption(compositor, request, picture, key) : picture;
 }
 
 export interface FrameRequest {
@@ -285,6 +299,8 @@ export interface FrameRequest {
   sequence: Sequence;
   frame: number;
   scale: number;
+  /** Draw the shown caption track's captions over the picture. */
+  captions?: boolean;
 }
 
 /**
@@ -320,7 +336,7 @@ export class FrameRenderer {
       // A closed monitor's compositor has let its context go; nothing more to draw.
       if (this.compositor.gl.isContextLost()) break;
       try {
-        const { project, sequence, frame, scale } = request;
+        const { project, sequence, frame, scale, captions = false } = request;
         const target = await renderFrame(
           this.compositor,
           project,
@@ -328,6 +344,7 @@ export class FrameRenderer {
           frame,
           scale,
           this.key,
+          captions,
         );
         this.compositor.present(target);
         this.onShown?.(target, request);

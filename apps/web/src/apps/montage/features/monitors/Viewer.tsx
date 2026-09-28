@@ -122,7 +122,8 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
       if (monitor === 'program') programFeed(store).publish(null);
       lastRequest.current = null;
     } else {
-      lastRequest.current = { project, sequence, frame, scale };
+      // Captions show over the Program monitor, as in Premiere.
+      lastRequest.current = { project, sequence, frame, scale, captions: monitor === 'program' };
       current.show(lastRequest.current);
     }
   }, [project, sequence, frame, scale, pixels.width, pixels.height, box.width, monitor, store]);
