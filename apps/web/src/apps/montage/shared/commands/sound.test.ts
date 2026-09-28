@@ -68,5 +68,8 @@ describe('essential sound commands', () => {
       [4, -18],
       [4.8, 0],
     ]);
+    const steps = store.getState().history.entries.length;
+    generateDucking(store, DEFAULT_DUCKING, levelFrom(new Map([[voice.sourceId, steady(-20)]])));
+    expect(store.getState().history.entries).toHaveLength(steps);
   });
 });

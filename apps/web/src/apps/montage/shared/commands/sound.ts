@@ -100,10 +100,11 @@ export function generateDucking(store: MontageStore, ducking: Ducking, levelAt: 
   let next = c.sequence;
   for (const clip of audioClips(c.sequence)) {
     const volume = targets.has(clip.id) ? effectOf(clip, 'volume') : undefined;
-    if (volume)
-      next = updateParam(next, clip.id, volume.id, 'level', 0, (level) =>
-        duckedLevel(clip, c.sequence, level, regions, ducking),
-      );
+    const level = volume?.params.level ?? { value: 0, keyframes: null };
+    const ducked = duckedLevel(clip, c.sequence, level, regions, ducking);
+    // Only clips whose level changes, so generating again with nothing new adds no History step.
+    if (volume && JSON.stringify(ducked) !== JSON.stringify(level))
+      next = updateParam(next, clip.id, volume.id, 'level', 0, () => ducked);
   }
   commitSequence(store, 'Generate Ducking Keyframes', next);
 }
