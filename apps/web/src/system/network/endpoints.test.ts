@@ -11,6 +11,7 @@ describe('relayEndpoints', () => {
       health: 'http://localhost:5173/relay/healthz',
       web: 'http://localhost:5173/relay/web',
       webToken: 'http://localhost:5173/relay/web/token',
+      files: 'http://localhost:5173/relay/web/fetch',
     });
   });
 

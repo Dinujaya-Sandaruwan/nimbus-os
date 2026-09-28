@@ -7,13 +7,14 @@ WebSocket, and this relay opens the real connections. It also answers the
 guest's DNS queries over HTTPS, and fetches pages for the Web app (most
 sites refuse to be shown in a frame on another site).
 
-| Endpoint         | Purpose                                           |
-| ---------------- | ------------------------------------------------- |
-| `GET /wisp/`     | WebSocket upgrade for Wisp clients                |
-| `/dns-query`     | DNS over HTTPS (RFC 8484, `GET ?dns=` and `POST`) |
-| `GET /healthz`   | `{ status, clients, streams }`                    |
-| `/web?url=`      | Web pages for the browser app (`GET`, `POST`)     |
-| `GET /web/token` | A token for `/web`, for allowed origins           |
+| Endpoint          | Purpose                                           |
+| ----------------- | ------------------------------------------------- |
+| `GET /wisp/`      | WebSocket upgrade for Wisp clients                |
+| `/dns-query`      | DNS over HTTPS (RFC 8484, `GET ?dns=` and `POST`) |
+| `GET /healthz`    | `{ status, clients, streams }`                    |
+| `/web?url=`       | Web pages for the browser app (`GET`, `POST`)     |
+| `GET /web/token`  | A token for `/web`, for allowed origins           |
+| `/web/fetch?url=` | Files for apps, as-is and readable by script      |
 
 ```sh
 pnpm --filter @nimbus/relay dev     # watch mode on http://0.0.0.0:8787
@@ -49,7 +50,7 @@ All settings are environment variables.
 | `RELAY_UPSTREAM_PROXY`  | _(none)_  | HTTP proxy (with `CONNECT`) to reach the internet through                |
 | `RELAY_MAX_CLIENTS`     | `64`      | Simultaneous WebSocket clients                                           |
 | `RELAY_MAX_STREAMS`     | `128`     | Open streams per client                                                  |
-| `RELAY_WEB`             | `1`       | Serve the web proxy at `/web` (`0` turns it off)                         |
+| `RELAY_WEB`             | `1`       | Serve the web proxy at `/web` and files at `/web/fetch` (`0`: off)       |
 | `RELAY_APP_DIR`         | _(none)_  | Also serve the built desktop from this folder (see below)                |
 
 ## Security
@@ -92,3 +93,13 @@ and serves it for the Web app's frame:
 
 Sites that depend on their own origin (sign-ins, most web apps) do not
 work this way. The Web app offers to open those in a new browser tab.
+
+### Files for apps
+
+`/web/fetch` fetches a file the same way (`GET` and `HEAD`, with `Range`)
+and passes it through unchanged, with CORS headers for allowed origins, so
+apps such as Podcasts can read feeds and download episodes from sites that
+send no CORS headers of their own. It takes the same token as `/web`, still
+serves everything sandboxed, reports the final address after redirects in
+`X-Nimbus-Url`, and answers errors with `{ error, message }` JSON. Files
+over 2 GB are refused.

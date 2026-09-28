@@ -1,7 +1,8 @@
 /**
- * The music player: one audio element shared by the Music app, Control
+ * The audio player: one audio element shared by Music, Podcasts, Control
  * Center and the browser's media keys (via the Media Session API).
- * Songs are read from the Linux file system into blob URLs as they play.
+ * Songs are read from the Linux file system into blob URLs as they play;
+ * tracks with a web address stream from it instead.
  */
 import { create } from 'zustand';
 
@@ -27,9 +28,29 @@ export interface Track {
   duration?: number;
   /** Object URL of the cover art. */
   artwork?: string;
+  /** Stream from this web address instead of reading `path`. */
+  url?: string;
+  /** Seconds to start from, to pick up where the listener left off. */
+  startAt?: number;
 }
 
 export type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused';
+
+/** How an app wants its tracks played. */
+export interface PlayOptions {
+  /** The app playing, whose name goes on errors; `stop(owner)` only stops its own. */
+  owner?: string;
+  /** What a track is called in messages ("song", "episode"). */
+  noun?: string;
+  /** Playback speed; songs play at 1×. */
+  rate?: number;
+  /** Plays the queue in order, ignoring shuffle and repeat. */
+  inOrder?: boolean;
+  /** Called when a track finishes, instead of moving on through the queue. */
+  onEnded?: (track: Track) => void;
+  /** Called for "next track", instead of moving on through the queue. */
+  onNext?: () => void;
+}
 
 interface PlayerState {
   queue: Track[];
@@ -43,6 +64,9 @@ interface PlayerState {
   volume: number;
   shuffle: boolean;
   repeat: Repeat;
+  /** The app whose tracks are loaded. */
+  owner: string;
+  rate: number;
 }
 
 const PREFS_KEY = 'nimbus.player';
@@ -69,6 +93,8 @@ export const usePlayerStore = create<PlayerState>()(() => ({
   status: 'idle',
   time: 0,
   duration: 0,
+  owner: 'music',
+  rate: 1,
   ...loadPrefs(),
 }));
 
@@ -102,6 +128,8 @@ let objectUrl: string | null = null;
 let loadToken = 0;
 /** Songs that failed in a row, so a queue of unplayable files stops. */
 let failures = 0;
+/** How the app that owns the queue wants it played. */
+let session: PlayOptions = {};
 
 function outputVolume(): number {
   const { volume, muted } = useSettingsStore.getState();
@@ -125,7 +153,11 @@ function element(): HTMLAudioElement {
     if (usePlayerStore.getState().status === 'playing')
       usePlayerStore.setState({ status: 'paused' });
   });
-  a.addEventListener('ended', () => advance(true));
+  a.addEventListener('ended', () => {
+    const track = currentTrack();
+    if (track && session.onEnded) session.onEnded(track);
+    else advance(true);
+  });
   a.addEventListener('error', () => {
     const track = currentTrack();
     if (!track || !a.src) return;
@@ -142,9 +174,11 @@ function element(): HTMLAudioElement {
 function failed(track: Track): void {
   failures++;
   notify({
-    appId: 'music',
-    title: 'Can’t play this song',
-    body: `“${track.title}” could not be played. It may be damaged or in an unsupported format.`,
+    appId: session.owner ?? 'music',
+    title: `Can’t play this ${session.noun ?? 'song'}`,
+    body: track.url
+      ? `“${track.title}” could not be loaded. Check your connection, or try again later.`
+      : `“${track.title}” could not be played. It may be damaged or in an unsupported format.`,
   });
   const { queue } = usePlayerStore.getState();
   if (failures < queue.length) advance(false);
@@ -156,19 +190,33 @@ async function load(autoplay: boolean): Promise<void> {
   const a = element();
   const token = ++loadToken;
   if (!track) return;
-  usePlayerStore.setState({ status: 'loading', time: 0, duration: track.duration ?? 0 });
+  usePlayerStore.setState({
+    status: 'loading',
+    time: track.startAt ?? 0,
+    duration: track.duration ?? 0,
+  });
   updateMediaSession(track);
-  let bytes: Uint8Array<ArrayBuffer>;
-  try {
-    bytes = await fs.read(track.path);
-  } catch {
-    if (token === loadToken) failed(track);
-    return;
+  if (track.url) {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    a.src = track.url;
+  } else {
+    let bytes: Uint8Array<ArrayBuffer>;
+    try {
+      bytes = await fs.read(track.path);
+    } catch {
+      if (token === loadToken) failed(track);
+      return;
+    }
+    if (token !== loadToken) return;
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(new Blob([bytes], { type: typeOfName(track.path).mime }));
+    a.src = objectUrl;
   }
-  if (token !== loadToken) return;
-  if (objectUrl) URL.revokeObjectURL(objectUrl);
-  objectUrl = URL.createObjectURL(new Blob([bytes], { type: typeOfName(track.path).mime }));
-  a.src = objectUrl;
+  // A new source resets the speed to the default one.
+  a.defaultPlaybackRate = a.playbackRate = usePlayerStore.getState().rate;
+  // Before the file has loaded this sets where playback begins.
+  if (track.startAt) a.currentTime = track.startAt;
   if (autoplay) {
     a.play().catch((error: unknown) => {
       // AbortError just means another song was chosen before this one started.
@@ -181,8 +229,12 @@ async function load(autoplay: boolean): Promise<void> {
   }
 }
 
+/** Repeat as it applies to the queue that is playing. */
+const repeatMode = (): Repeat => (session.inOrder ? 'off' : usePlayerStore.getState().repeat);
+
 function advance(ended: boolean): void {
-  const { position, order, repeat } = usePlayerStore.getState();
+  const { position, order } = usePlayerStore.getState();
+  const repeat = repeatMode();
   const next = nextPosition(position, order.length, repeat, ended);
   if (next === null) {
     // Back to the first song, ready to play again.
@@ -202,13 +254,16 @@ function advance(ended: boolean): void {
 /* ----------------------------------------------------------- actions */
 
 /** Replaces the queue with `tracks` and plays `tracks[start]`. */
-export function playTracks(tracks: Track[], start = 0): void {
-  const { shuffle } = usePlayerStore.getState();
+export function playTracks(tracks: Track[], start = 0, options: PlayOptions = {}): void {
+  const shuffle = !options.inOrder && usePlayerStore.getState().shuffle;
   failures = 0;
+  session = options;
   usePlayerStore.setState({
     queue: tracks,
     order: playOrder(tracks.length, start, shuffle),
     position: shuffle ? 0 : start,
+    owner: options.owner ?? 'music',
+    rate: clampRate(options.rate ?? 1),
   });
   void load(true);
 }
@@ -223,13 +278,15 @@ export function togglePlay(): void {
 }
 
 export function next(): void {
-  if (currentTrack()) advance(false);
+  if (!currentTrack()) return;
+  if (session.onNext) session.onNext();
+  else advance(false);
 }
 
 export function previous(): void {
-  const { position, order, repeat, time } = usePlayerStore.getState();
+  const { position, order, time } = usePlayerStore.getState();
   if (!currentTrack()) return;
-  const target = previousPosition(position, order.length, repeat, time);
+  const target = previousPosition(position, order.length, repeatMode(), time);
   if (target === 'restart') {
     seek(0);
     return;
@@ -242,6 +299,27 @@ export function seek(seconds: number): void {
   if (!audio?.src) return;
   audio.currentTime = Math.max(0, seconds);
   usePlayerStore.setState({ time: audio.currentTime });
+}
+
+/** Jumps `seconds` forward (or back, when negative), staying within the track. */
+export function skip(seconds: number): void {
+  if (!audio?.src) return;
+  const target = audio.currentTime + seconds;
+  seek(Number.isFinite(audio.duration) ? Math.min(target, audio.duration) : target);
+}
+
+export const MIN_RATE = 0.5;
+export const MAX_RATE = 3;
+
+function clampRate(rate: number): number {
+  return Number.isFinite(rate) ? Math.min(MAX_RATE, Math.max(MIN_RATE, rate)) : 1;
+}
+
+/** Sets the playback speed; the pitch stays the same. */
+export function setRate(rate: number): void {
+  const clamped = clampRate(rate);
+  usePlayerStore.setState({ rate: clamped });
+  if (audio) audio.defaultPlaybackRate = audio.playbackRate = clamped;
 }
 
 export function setVolume(volume: number): void {
@@ -269,9 +347,14 @@ export function cycleRepeat(): void {
   setRepeat(repeat === 'off' ? 'all' : repeat === 'all' ? 'one' : 'off');
 }
 
-/** Stops playback and forgets the queue (when Music quits). */
-export function stop(): void {
+/**
+ * Stops playback and forgets the queue. With an `owner` (an app quitting),
+ * only stops when that app's tracks are the ones loaded.
+ */
+export function stop(owner?: string): void {
+  if (owner !== undefined && owner !== usePlayerStore.getState().owner) return;
   loadToken++;
+  session = {};
   if (audio) {
     audio.pause();
     audio.removeAttribute('src');
@@ -316,6 +399,8 @@ if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
     ['previoustrack', () => previous()],
     ['nexttrack', () => next()],
     ['seekto', (details) => seek(details.seekTime ?? 0)],
+    ['seekbackward', (details) => skip(-(details.seekOffset ?? 10))],
+    ['seekforward', (details) => skip(details.seekOffset ?? 30)],
   ];
   for (const [action, handler] of handlers) {
     try {

@@ -1,11 +1,12 @@
 /**
- * How the Web app reaches sites: through the relay's web proxy when there
- * is one (pages are fetched server-side, so sites that refuse to be framed
- * still show), otherwise directly in the frame.
+ * How apps reach web sites: through the relay's web proxy when there is
+ * one (pages are fetched server-side, so sites that refuse to be framed
+ * still show in the Web app), otherwise directly.
  */
-import { currentRelay } from '@/system/network/endpoints';
+import { currentRelay } from './endpoints';
 
-export type Access = { mode: 'proxy'; web: string; token: string | null } | { mode: 'direct' };
+export type Access =
+  { mode: 'proxy'; web: string; files: string; token: string | null } | { mode: 'direct' };
 
 let cached: { access: Access; until: number } | null = null;
 let pending: Promise<Access> | null = null;
@@ -20,7 +21,7 @@ async function load(): Promise<Access> {
       token: string | null;
       expires: number | null;
     };
-    const access: Access = { mode: 'proxy', web: relay.web, token };
+    const access: Access = { mode: 'proxy', web: relay.web, files: relay.files, token };
     // Renew a minute early; an open relay's answer holds for an hour.
     cached = { access, until: (expires ?? Date.now() + 3_600_000) - 60_000 };
     return access;

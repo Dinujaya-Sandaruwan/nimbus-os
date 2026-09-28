@@ -15,6 +15,8 @@ export interface RelayEndpoints {
   /** Web proxy for the browser app, and where to get its token. */
   web: string;
   webToken: string;
+  /** Files for apps, passed through unchanged with CORS headers. */
+  files: string;
 }
 
 export function relayEndpoints(
@@ -38,6 +40,7 @@ export function relayEndpoints(
     health: new URL('healthz', base).href,
     web: new URL('web', base).href,
     webToken: new URL('web/token', base).href,
+    files: new URL('web/fetch', base).href,
   };
 }
 

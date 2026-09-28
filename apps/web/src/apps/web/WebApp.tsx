@@ -12,8 +12,8 @@ import { useSessionStore } from '@/stores/session';
 import { fs } from '@/system/fs';
 import { basename } from '@/system/fs/paths';
 import { typeOfName } from '@/system/fs/types';
+import { frameUrl, webAccess } from '@/system/network/web-access';
 
-import { frameUrl, webAccess } from './access';
 import { AddressBar } from './AddressBar';
 import { ErrorView, Favicon, HistoryPage, StartPage } from './pages';
 import styles from './Web.module.css';
