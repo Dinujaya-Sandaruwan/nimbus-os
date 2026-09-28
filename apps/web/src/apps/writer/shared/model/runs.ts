@@ -1,7 +1,15 @@
 import type { Mark, MarkType } from 'prosemirror-model';
 
 import { schema } from './schema';
-import type { Border, RunProps, UnderlineStyle, VertAlign } from './types';
+import type {
+  Border,
+  RunProps,
+  TextGlow,
+  TextOutline,
+  TextShadow,
+  UnderlineStyle,
+  VertAlign,
+} from './types';
 
 /**
  * Run formatting as marks and back. Each property of `RunProps` is one
@@ -50,6 +58,9 @@ const MARKS: Record<Exclude<RunKey, 'underlineColor'>, MarkType> = {
   smallCaps: schema.marks.small_caps,
   hidden: schema.marks.hidden,
   spacing: schema.marks.char_spacing,
+  textOutline: schema.marks.text_outline,
+  shadow: schema.marks.text_shadow,
+  glow: schema.marks.text_glow,
 };
 
 /** Mark types that are run formatting, rather than links, comments or revisions. */
@@ -110,6 +121,15 @@ export function directRun(marks: readonly Mark[]): RunProps {
       case 'char_spacing':
         run.spacing = Number(attrs.pt);
         break;
+      case 'text_outline':
+        run.textOutline = { ...(attrs as unknown as TextOutline) };
+        break;
+      case 'text_shadow':
+        run.shadow = { ...(attrs as unknown as TextShadow) };
+        break;
+      case 'text_glow':
+        run.glow = { ...(attrs as unknown as TextGlow) };
+        break;
     }
   }
   return run;
@@ -130,7 +150,7 @@ export function runValue(key: RunKey, value: unknown): unknown {
   return value ?? null;
 }
 
-/** Whether two `runValue`s are the same; a border is an object, compared by its parts. */
+/** Whether two `runValue`s are the same; a border or an effect is an object, compared by its parts. */
 const sameValue = (a: unknown, b: unknown): boolean =>
   a === b ||
   (typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b));
@@ -156,6 +176,9 @@ function createMark(key: Exclude<RunKey, 'underlineColor'>, value: unknown, colo
     case 'vertAlign':
       return typeof value === 'string' ? type.create({ value }) : null;
     case 'border':
+    case 'textOutline':
+    case 'shadow':
+    case 'glow':
       return value && typeof value === 'object' ? type.create(value) : null;
     default:
       return value === true ? type.create() : null;

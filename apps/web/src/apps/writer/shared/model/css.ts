@@ -2,7 +2,17 @@ import { paletteShades, parseThemeColor, resolveColor, THEME_SLOTS, type ThemeSl
 import { fontStack, singleLine } from './fonts';
 import { resolveCharacterStyle, resolveParagraphStyle, resolveTableStyle } from './resolve';
 import { OFFICE_THEME } from './theme';
-import type { Border, ParaProps, RunProps, Styles, Theme, UnderlineStyle } from './types';
+import type {
+  Border,
+  ParaProps,
+  RunProps,
+  Styles,
+  TextGlow,
+  TextOutline,
+  TextShadow,
+  Theme,
+  UnderlineStyle,
+} from './types';
 
 /**
  * Formatting to CSS. Theme colours and fonts become CSS variables, so the
@@ -168,6 +178,45 @@ export function textBorderDeclarations(border: Border): Declarations {
   };
 }
 
+/** A colour at `alpha`, theme colours included. */
+function withAlpha(color: string, alpha: number): string {
+  const css = colorCss(color) ?? '#000000';
+  return alpha >= 1 ? css : `color-mix(in srgb, ${css} ${Math.round(alpha * 100)}%, transparent)`;
+}
+
+/**
+ * Text effects. A shadow and a glow are both `text-shadow`, which a
+ * nested span would replace, so each sets its own variable and every
+ * effect draws both: text with a glow from its style and a direct shadow
+ * shows the two.
+ */
+const EFFECTS_SHADOW = 'var(--w-shadow, 0 0 transparent), var(--w-glow, 0 0 transparent)';
+
+export function textShadowDeclarations(shadow: TextShadow): Declarations {
+  const radians = (shadow.angle * Math.PI) / 180;
+  const pt = (value: number) => `${Math.round(value * 100) / 100}pt`;
+  const x = pt(shadow.distance * Math.cos(radians));
+  const y = pt(shadow.distance * Math.sin(radians));
+  return {
+    '--w-shadow': `${x} ${y} ${pt(shadow.blur)} ${withAlpha(shadow.color, shadow.alpha)}`,
+    'text-shadow': EFFECTS_SHADOW,
+  };
+}
+
+/** A glow: two soft shadows, the nearer one denser, as close as CSS comes to Word's. */
+export function textGlowDeclarations(glow: TextGlow): Declarations {
+  const color = withAlpha(glow.color, glow.alpha);
+  return {
+    '--w-glow': `0 0 ${glow.size / 2}pt ${color}, 0 0 ${glow.size}pt ${color}`,
+    'text-shadow': EFFECTS_SHADOW,
+  };
+}
+
+/** An outline over the letters' edges, drawn over the fill as Word draws it. */
+export function textOutlineDeclarations(outline: TextOutline): Declarations {
+  return { '-webkit-text-stroke': `${outline.width}pt ${colorCss(outline.color) ?? '#000000'}` };
+}
+
 export function runDeclarations(props: RunProps): Declarations {
   const out: Declarations = {};
   if (props.font) out['font-family'] = fontCss(props.font);
@@ -191,6 +240,9 @@ export function runDeclarations(props: RunProps): Declarations {
   if (props.caps) out['text-transform'] = 'uppercase';
   if (props.smallCaps) out['font-variant-caps'] = 'small-caps';
   if (props.spacing) out['letter-spacing'] = `${props.spacing}pt`;
+  if (props.textOutline) Object.assign(out, textOutlineDeclarations(props.textOutline));
+  if (props.shadow) Object.assign(out, textShadowDeclarations(props.shadow));
+  if (props.glow) Object.assign(out, textGlowDeclarations(props.glow));
   return out;
 }
 

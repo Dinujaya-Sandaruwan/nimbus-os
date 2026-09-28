@@ -34,6 +34,7 @@ import {
   displayName,
 } from './resolve';
 import { cssColorToHex, cssSizeToPt, plainText, schema } from './schema';
+import { directRun, patchMarks } from './runs';
 import { defaultStyles } from './styles';
 import { OFFICE_THEME } from './theme';
 import { formatLength, parseLength, ptToTwips, twipsToPt } from './units';
@@ -357,6 +358,33 @@ describe('schema', () => {
     const parsed = DOMParser.fromSchema(schema).parse(host);
     expect(parsed.content.toJSON()).toEqual(doc.content.toJSON());
     expect(plainText(parsed)).toBe('Bold\tplain3\ncell');
+  });
+
+  it('keeps text effects on runs and draws a shadow and a glow together', () => {
+    const shadow = { color: '#000000', alpha: 0.4, blur: 4, distance: 3, angle: 45 };
+    const glow = { color: 'accent1', alpha: 0.6, size: 8 };
+    const textOutline = { width: 0.5, color: 'accent2' };
+    const marks = patchMarks([], { shadow, glow, textOutline }, {});
+    expect(directRun(marks)).toEqual({ shadow, glow, textOutline });
+    expect(patchMarks(marks, { glow: null }, {}).length).toBe(2);
+    expect(patchMarks([], { shadow }, { shadow: { ...shadow } })).toEqual([]);
+
+    const doc = schema.nodes.doc.create(null, [
+      schema.nodes.paragraph.create(null, schema.text('Art', [...marks])),
+    ]);
+    const host = document.createElement('div');
+    host.appendChild(DOMSerializer.fromSchema(schema).serializeFragment(doc.content));
+    expect(DOMParser.fromSchema(schema).parse(host).content.toJSON()).toEqual(doc.content.toJSON());
+
+    const css = runDeclarations({ shadow, glow, textOutline });
+    expect(css['--w-shadow']).toBe(
+      '2.12pt 2.12pt 4pt color-mix(in srgb, #000000 40%, transparent)',
+    );
+    expect(css['--w-glow']).toMatch(/^0 0 4pt color-mix\(in srgb, var\(--wc-accent1/);
+    expect(css['text-shadow']).toBe(
+      'var(--w-shadow, 0 0 transparent), var(--w-glow, 0 0 transparent)',
+    );
+    expect(css['-webkit-text-stroke']).toMatch(/^0\.5pt var\(--wc-accent2/);
   });
 
   it('draws automatic colour as the page text colour, not the style colour', () => {

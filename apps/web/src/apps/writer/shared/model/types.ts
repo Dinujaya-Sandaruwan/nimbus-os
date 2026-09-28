@@ -104,6 +104,33 @@ export type UnderlineStyle =
 
 export type VertAlign = 'superscript' | 'subscript';
 
+/** A line drawn around each letter, as Word's Text Outline. */
+export interface TextOutline {
+  /** In points. */
+  width: number;
+  color: string;
+}
+
+/** A shadow cast by the letters, as Word's outer shadows. */
+export interface TextShadow {
+  color: string;
+  /** How much shows, 0 to 1: Word's transparency turned around. */
+  alpha: number;
+  /** How soft its edge is, in points. */
+  blur: number;
+  /** How far it falls from the letters, in points, and which way, clockwise from the right in degrees. */
+  distance: number;
+  angle: number;
+}
+
+/** A soft colour around the letters, as Word's Glow. */
+export interface TextGlow {
+  color: string;
+  alpha: number;
+  /** How far it reaches, in points. */
+  size: number;
+}
+
 export interface RunProps {
   font?: string;
   /** Font size in points. */
@@ -126,6 +153,9 @@ export interface RunProps {
   hidden?: boolean;
   /** Extra space between characters, in points (negative condenses). */
   spacing?: number;
+  textOutline?: TextOutline;
+  shadow?: TextShadow;
+  glow?: TextGlow;
 }
 
 export type StyleType = 'paragraph' | 'character' | 'table';

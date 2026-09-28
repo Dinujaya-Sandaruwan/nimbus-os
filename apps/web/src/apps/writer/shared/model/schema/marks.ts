@@ -6,10 +6,13 @@ import {
   fontCss,
   inlineStyle,
   textBorderDeclarations,
+  textGlowDeclarations,
+  textOutlineDeclarations,
+  textShadowDeclarations,
   underlineDeclarations,
   vertAlignDeclarations,
 } from '../css';
-import type { Border, UnderlineStyle } from '../types';
+import type { Border, TextGlow, TextOutline, TextShadow, UnderlineStyle } from '../types';
 
 /**
  * Run formatting, one mark per property of `w:rPr`, so formatting from a
@@ -20,6 +23,34 @@ import type { Border, UnderlineStyle } from '../types';
 
 const span = (style: string, attrs: Record<string, string> = {}) =>
   ['span', { ...attrs, style }, 0] as const;
+
+/**
+ * A mark whose attributes are an object, kept whole in a data attribute
+ * so it copies and pastes within Writer.
+ */
+function objectMark<T extends object>(
+  attr: string,
+  keys: (keyof T & string)[],
+  declarations: (value: T) => Record<string, string>,
+): MarkSpec {
+  return {
+    attrs: Object.fromEntries(keys.map((key) => [key, {}])),
+    parseDOM: [
+      {
+        tag: `span[${attr}]`,
+        getAttrs: (dom) => {
+          try {
+            return JSON.parse(dom.getAttribute(attr) ?? '') as Record<string, unknown>;
+          } catch {
+            return false;
+          }
+        },
+      },
+    ],
+    toDOM: (mark) =>
+      span(inlineStyle(declarations(mark.attrs as T)), { [attr]: JSON.stringify(mark.attrs) }),
+  };
+}
 
 /** `rgb()` and hex colours from pasted HTML, as `#rrggbb`. */
 export function cssColorToHex(value: string): string | null {
@@ -388,4 +419,18 @@ export const marks = {
     ],
     toDOM: (mark) => span(`letter-spacing: ${Number(mark.attrs.pt)}pt`),
   },
+
+  text_outline: objectMark<TextOutline>(
+    'data-outline',
+    ['width', 'color'],
+    textOutlineDeclarations,
+  ),
+
+  text_shadow: objectMark<TextShadow>(
+    'data-shadow',
+    ['color', 'alpha', 'blur', 'distance', 'angle'],
+    textShadowDeclarations,
+  ),
+
+  text_glow: objectMark<TextGlow>('data-glow', ['color', 'alpha', 'size'], textGlowDeclarations),
 } satisfies Record<string, MarkSpec>;
