@@ -52,6 +52,13 @@ export function selectionList(state: EditorState): SelectionList | null {
   return { numId: first.numId, level, levels: abstract.levels };
 }
 
+/**
+ * Word moves Normal paragraphs to List Paragraph as they join a list, for
+ * its closer spacing, and back as they leave.
+ */
+const NORMAL = 'Normal';
+const LIST_PARAGRAPH = 'ListParagraph';
+
 /** The list the paragraph just before `pos` is in, for a new list item to carry on. */
 function listBefore(doc: PMNode, pos: number): NumRef | null {
   const before = doc.resolve(pos).nodeBefore;
@@ -114,6 +121,7 @@ export function applyList(levels: NumLevel[]): Command {
     for (const { node, pos } of paragraphs) {
       const level = numOf(node)?.level ?? before?.level ?? 0;
       tr.setNodeAttribute(pos, 'num', { numId, level });
+      if (node.attrs.style === NORMAL) tr.setNodeAttribute(pos, 'style', LIST_PARAGRAPH);
       const props = node.attrs.props as ParaProps;
       const plain = withoutIndents(props);
       if (Object.keys(plain).length !== Object.keys(props).length)
@@ -130,7 +138,10 @@ export const removeList: Command = (state, dispatch) => {
   if (!listed.length) return false;
   if (dispatch) {
     const tr = state.tr;
-    for (const { pos } of listed) tr.setNodeAttribute(pos, 'num', null);
+    for (const { node, pos } of listed) {
+      tr.setNodeAttribute(pos, 'num', null);
+      if (node.attrs.style === LIST_PARAGRAPH) tr.setNodeAttribute(pos, 'style', NORMAL);
+    }
     dispatch(tr.scrollIntoView());
   }
   return true;

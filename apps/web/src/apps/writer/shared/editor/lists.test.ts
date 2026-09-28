@@ -45,6 +45,8 @@ describe('lists', () => {
     expect(num(listed, 1)).toEqual({ numId: '1', level: 0 });
     expect(num(listed, 2)).toBeNull();
     expect(listed.doc.child(0).attrs.props).toEqual({ align: 'center' });
+    expect(listed.doc.child(0).attrs.style).toBe('ListParagraph');
+    expect(listed.doc.child(2).attrs.style).toBe('Normal');
     expect(selectionList(listed)).toMatchObject({ numId: '1', level: 0 });
     expect(Object.keys(docAttrs(listed.doc).numbering.nums)).toEqual(['1']);
   });
@@ -85,7 +87,9 @@ describe('lists', () => {
     expect(num(run(bulleted, toggleList(bulletLevels([['❖']]))), 0)).toBeNull();
     const numbered = run(bulleted, toggleList(numberLevels()));
     expect(selectionList(numbered)?.levels[0]?.format).toBe('decimal');
-    expect(num(run(numbered, removeList), 0)).toBeNull();
+    const removed = run(numbered, removeList);
+    expect(num(removed, 0)).toBeNull();
+    expect(removed.doc.child(0).attrs.style).toBe('Normal');
   });
 
   it('moves list paragraphs between levels, and not paragraphs outside lists', () => {
