@@ -8,6 +8,7 @@ import type { AppProps } from '@/apps/types';
 import { useWindow } from '@/shell/window/WindowContext';
 
 import { createProject } from '../shared/model/create';
+import { disposePlayer } from '../shared/playback/player';
 import { createMontageStore, isDirty, MontageContext } from '../shared/store/store';
 import { Workspace } from './Workspace';
 
@@ -25,6 +26,14 @@ export default function MontageApp(_props: AppProps) {
       if (state.name !== previous.name || isDirty(state) !== isDirty(previous)) title();
     });
   }, [store, window]);
+
+  // Stops playing and lets go of the audio device when the window closes.
+  useEffect(
+    () => () => {
+      disposePlayer(store);
+    },
+    [store],
+  );
 
   return (
     <MontageContext.Provider value={store}>

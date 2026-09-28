@@ -1,5 +1,7 @@
 /** What each panel of the dock shows. */
 import { HistoryPanel } from '../features/history/HistoryPanel';
+import { ProgramMonitor } from '../features/monitors/ProgramMonitor';
+import { SourceMonitor } from '../features/monitors/SourceMonitor';
 import { ProjectPanel } from '../features/project/ProjectPanel';
 import { TimelinePanel } from '../features/timeline/TimelinePanel';
 import { PANEL_NAMES, type PanelId } from '../shared/panels';
@@ -17,6 +19,10 @@ export function PanelContent({ panel }: { panel: PanelId }) {
       return <HistoryPanel />;
     case 'timeline':
       return <TimelinePanel />;
+    case 'source':
+      return <SourceMonitor />;
+    case 'program':
+      return <ProgramMonitor />;
     default:
       return <Placeholder panel={panel} />;
   }
