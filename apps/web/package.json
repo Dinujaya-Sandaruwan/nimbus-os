@@ -74,6 +74,7 @@
     "lucide-react": "^1.48.0",
     "monaco-editor": "npm:@codingame/monaco-vscode-editor-api@37.1.0",
     "pdfjs-dist": "^6.3.289",
+    "prosemirror-model": "^1.25.12",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "v86": "0.5.462",
