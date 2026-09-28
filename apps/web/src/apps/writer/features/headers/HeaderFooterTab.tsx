@@ -7,10 +7,9 @@ import type { PageSetup } from '../../shared/model/types';
 import {
   defaultUnit,
   formatLength,
+  LENGTH_STEP,
   parseLength,
-  PT_PER_CM,
   PT_PER_INCH,
-  type MeasureUnit,
 } from '../../shared/model/units';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonCheck, RibbonSpin } from '../../shared/ui/RibbonFields';
@@ -18,14 +17,6 @@ import { RibbonGroup, Rows } from '../../shared/ui/RibbonGroup';
 
 import { HeaderFooterGroup } from './HeaderFooterGroup';
 import { parseStoryName, storyName } from './stories';
-
-const STEP: Record<MeasureUnit, number> = {
-  in: PT_PER_INCH / 10,
-  cm: PT_PER_CM / 10,
-  mm: PT_PER_CM / 10,
-  pt: 1,
-  pi: 12,
-};
 
 /**
  * Header & Footer, the tab Word shows while a header or footer is open:
@@ -40,7 +31,7 @@ export function HeaderFooterTab() {
   const length = {
     format: (pt: number) => formatLength(pt, unit),
     parse: (text: string) => parseLength(text, unit),
-    step: STEP[unit],
+    step: LENGTH_STEP[unit],
     min: 0,
     max: 22 * PT_PER_INCH,
   };

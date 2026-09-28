@@ -11,10 +11,9 @@ import type { Align, ParaProps } from '../../shared/model/types';
 import {
   defaultUnit,
   formatLength,
+  LENGTH_STEP,
   parseLength,
-  PT_PER_CM,
   PT_PER_INCH,
-  type MeasureUnit,
 } from '../../shared/model/units';
 import { Dialog, DialogButton } from '../../shared/ui/Dialog';
 import { Check, Section, Select } from '../../shared/ui/DialogFields';
@@ -46,15 +45,6 @@ const ALIGNMENTS: readonly (readonly [Align, string])[] = [
   ['right', 'Right'],
   ['justify', 'Justified'],
 ];
-
-/** How far one click of an indent's arrows moves it, in points. */
-const INDENT_STEP: Record<MeasureUnit, number> = {
-  in: PT_PER_INCH / 10,
-  cm: PT_PER_CM / 10,
-  mm: PT_PER_CM / 10,
-  pt: 1,
-  pi: 12,
-};
 
 /** Word's limits: indents from -11" to 22", spacing to 1584 pt. */
 const MAX_INDENT = 22 * PT_PER_INCH;
@@ -154,7 +144,7 @@ export function ParagraphDialog({ onClose }: { onClose: () => void }) {
                 label="Left:"
                 value={value('indentLeft')}
                 {...length}
-                step={INDENT_STEP[unit]}
+                step={LENGTH_STEP[unit]}
                 min={MIN_INDENT}
                 max={MAX_INDENT}
                 onChange={(indentLeft) => change({ indentLeft })}
@@ -163,7 +153,7 @@ export function ParagraphDialog({ onClose }: { onClose: () => void }) {
                 label="Right:"
                 value={value('indentRight')}
                 {...length}
-                step={INDENT_STEP[unit]}
+                step={LENGTH_STEP[unit]}
                 min={MIN_INDENT}
                 max={MAX_INDENT}
                 onChange={(indentRight) => change({ indentRight })}
@@ -178,7 +168,7 @@ export function ParagraphDialog({ onClose }: { onClose: () => void }) {
                 label="By:"
                 value={first === undefined ? undefined : Math.abs(first)}
                 {...length}
-                step={INDENT_STEP[unit]}
+                step={LENGTH_STEP[unit]}
                 min={0}
                 max={MAX_INDENT}
                 disabled={special === 'none' || special === ''}

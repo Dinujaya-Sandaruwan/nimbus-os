@@ -31,6 +31,15 @@ const PER_UNIT: Record<MeasureUnit, number> = {
   pi: 12,
 };
 
+/** How far one click of a length's spin arrows moves it, in points: a tenth of the unit, or a point. */
+export const LENGTH_STEP: Record<MeasureUnit, number> = {
+  in: PT_PER_INCH / 10,
+  cm: PT_PER_CM / 10,
+  mm: PT_PER_CM / 10,
+  pt: 1,
+  pi: 12,
+};
+
 const UNIT_LABELS: Record<MeasureUnit, string> = {
   in: '"',
   cm: ' cm',
