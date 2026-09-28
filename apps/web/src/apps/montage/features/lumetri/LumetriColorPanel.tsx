@@ -1,9 +1,9 @@
 /**
  * The Lumetri Color panel, as in Premiere: the selected video clip's grade
- * in sections (Basic Correction, Creative, Color Wheels, HSL Secondary and
- * Vignette), each opened with its heading. Settings change at the playhead,
- * keyframing it there when that setting is animated in Effect Controls.
- * Double-click a slider or wheel to put it back.
+ * in sections (Basic Correction, Creative, Curves, Color Wheels, HSL
+ * Secondary and Vignette), each opened with its heading. Settings change
+ * at the playhead, keyframing it there when that setting is animated in
+ * Effect Controls. Double-click a slider or wheel to put it back.
  */
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -18,6 +18,7 @@ import type { Clip, ParamValue, Sequence } from '../../shared/model/types';
 import { sequenceView, useMontage, useMontageStore } from '../../shared/store/store';
 import * as act from './actions';
 import { ColorWheel } from './ColorWheel';
+import { CurvesSection } from './CurvesSection';
 import { lumetriOf } from './grade';
 import styles from './LumetriColor.module.css';
 
@@ -259,7 +260,7 @@ function Grade({ clip, sequence, playhead }: { clip: Clip; sequence: Sequence; p
           fx
         </label>
       </div>
-      {LUMETRI_SECTIONS.filter((s) => s.params.some((p) => !p.hidden)).map((section) => {
+      {LUMETRI_SECTIONS.map((section) => {
         const expanded = open.has(section.title);
         const Chevron = expanded ? ChevronDown : ChevronRight;
         return (
@@ -290,7 +291,9 @@ function Grade({ clip, sequence, playhead }: { clip: Clip; sequence: Sequence; p
             </div>
             {expanded && (
               <div className={styles.fields}>
-                {section.title === 'Color Wheels' ? (
+                {section.title === 'Curves' ? (
+                  <CurvesSection params={section.params} values={values} field={field} />
+                ) : section.title === 'Color Wheels' ? (
                   <WheelGrid section={section} values={values} field={field} />
                 ) : (
                   <SectionFields section={section} values={values} field={field} />

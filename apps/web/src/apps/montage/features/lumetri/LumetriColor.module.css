@@ -211,3 +211,92 @@
 .wheelLabel {
   color: var(--text-secondary);
 }
+
+.curveGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.curveHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.chip {
+  padding: 1px 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--surface-sunken);
+}
+
+.curveBox {
+  display: flex;
+  justify-content: center;
+}
+
+.curve {
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: #1c1c1e;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.hue {
+  background:
+    linear-gradient(rgb(28 28 30 / 55%), rgb(28 28 30 / 55%)),
+    linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
+.level {
+  background:
+    linear-gradient(rgb(28 28 30 / 45%), rgb(28 28 30 / 45%)), linear-gradient(90deg, #000, #fff);
+}
+
+.curveGrid line {
+  stroke: rgb(255 255 255 / 12%);
+  stroke-width: 1;
+}
+
+.curveGuide {
+  stroke: rgb(255 255 255 / 30%);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+
+.curveLine {
+  fill: none;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.curvePoint {
+  fill: #1c1c1e;
+  stroke-width: 1.5;
+  cursor: grab;
+}
+
+.curvePoint:focus-visible,
+.curvePoint[aria-selected='true'] {
+  fill: currentcolor;
+  outline: none;
+}
