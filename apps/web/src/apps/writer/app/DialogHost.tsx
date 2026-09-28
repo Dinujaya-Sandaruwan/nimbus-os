@@ -2,6 +2,8 @@ import { useCallback, type ComponentType } from 'react';
 
 import { FontDialog } from '../features/font/FontDialog';
 import { FONT_DIALOG } from '../features/font/keymap';
+import { NUMBER_FORMAT_DIALOG } from '../features/lists/formats';
+import { NumberFormatDialog } from '../features/lists/NumberFormatDialog';
 import { SET_VALUE_DIALOG } from '../features/lists/renumber';
 import { SetValueDialog } from '../features/lists/SetValueDialog';
 import { PARAGRAPH_DIALOG } from '../features/paragraph/dialog';
@@ -11,6 +13,7 @@ import { useWriter, useWriterStore } from '../shared/editor/store';
 /** Every dialog a feature can open, by the name it opens it with. */
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [FONT_DIALOG]: FontDialog,
+  [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,
   [PARAGRAPH_DIALOG]: ParagraphDialog,
   [SET_VALUE_DIALOG]: SetValueDialog,
 };

@@ -22,7 +22,7 @@ export interface ListChoice {
   level: NumLevel;
 }
 
-function firstOf(levels: NumLevel[]): NumLevel {
+export function firstOf(levels: NumLevel[]): NumLevel {
   const [first] = levels;
   if (!first) throw new Error('A list has levels');
   return first;

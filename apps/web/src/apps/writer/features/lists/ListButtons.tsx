@@ -13,6 +13,7 @@ import { docAttrs } from '../../shared/model/document';
 import type { NumLevel } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 
+import { NUMBER_FORMAT_DIALOG } from './formats';
 import { choiceCommand, documentChoices, LIBRARIES } from './library';
 import { ListLibrary } from './ListLibrary';
 import { MultilevelButton } from './MultilevelButton';
@@ -67,31 +68,29 @@ function ListButton({ kind }: { kind: ListKind }) {
       pressed={!!at && listKind(at) === kind}
       split
       onClick={() => first && (at ? pick(listKind(at) === kind ? null : first) : pick(first))}
-      panel={(close) => (
-        <ListLibrary
-          kind={kind}
-          current={current}
-          used={used}
-          onPick={(level) => {
-            close();
-            pick(level);
-          }}
-          onLevel={(level) => {
-            close();
-            run(setListLevel(level));
-          }}
-          onSetValue={
-            kind !== 'number'
-              ? undefined
-              : numbered
-                ? () => {
-                    close();
-                    run(openDialog(SET_VALUE_DIALOG), false);
-                  }
-                : null
-          }
-        />
-      )}
+      panel={(close) => {
+        const open = (dialog: string) => () => {
+          close();
+          run(openDialog(dialog), false);
+        };
+        return (
+          <ListLibrary
+            kind={kind}
+            current={current}
+            used={used}
+            onPick={(level) => {
+              close();
+              pick(level);
+            }}
+            onLevel={(level) => {
+              close();
+              run(setListLevel(level));
+            }}
+            onDefine={kind === 'number' ? open(NUMBER_FORMAT_DIALOG) : undefined}
+            onSetValue={kind !== 'number' ? undefined : numbered ? open(SET_VALUE_DIALOG) : null}
+          />
+        );
+      }}
     />
   );
 }

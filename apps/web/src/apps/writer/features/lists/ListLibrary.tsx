@@ -7,9 +7,17 @@ import { ChangeLevelRow, LevelPicker, Marker } from './LevelPicker';
 import { currentFirst, LIBRARIES } from './library';
 import styles from './ListLibrary.module.css';
 
-const TITLES: Record<ListKind, { library: string; document: string }> = {
-  bullet: { library: 'Bullet Library', document: 'Document Bullets' },
-  number: { library: 'Numbering Library', document: 'Document Numbering Formats' },
+const TITLES: Record<ListKind, { library: string; document: string; define: string }> = {
+  bullet: {
+    library: 'Bullet Library',
+    document: 'Document Bullets',
+    define: 'Define New Bullet…',
+  },
+  number: {
+    library: 'Numbering Library',
+    document: 'Document Numbering Formats',
+    define: 'Define New Number Format…',
+  },
 };
 
 interface Props {
@@ -21,6 +29,8 @@ interface Props {
   /** A marker, or null for None. */
   onPick: (first: NumLevel | null) => void;
   onLevel: (level: number) => void;
+  /** Opens Define New Bullet or Define New Number Format. */
+  onDefine?: () => void;
   /** Opens Set Numbering Value, or null when the selection isn't in a numbered list. */
   onSetValue?: (() => void) | null;
 }
@@ -68,7 +78,7 @@ function Tile({
  * The Bullets and Numbering dropdowns: the library, the markers the
  * document already uses, and Change List Level.
  */
-export function ListLibrary({ kind, current, used, onPick, onLevel, onSetValue }: Props) {
+export function ListLibrary({ kind, current, used, onPick, onLevel, onDefine, onSetValue }: Props) {
   const [view, setView] = useState<'library' | 'levels'>('library');
   const active = currentFirst(current);
   const titles = TITLES[kind];
@@ -111,6 +121,11 @@ export function ListLibrary({ kind, current, used, onPick, onLevel, onSetValue }
       )}
       <div className={styles.separator} />
       <ChangeLevelRow disabled={!current} onOpen={() => setView('levels')} />
+      {onDefine && (
+        <button type="button" className={styles.row} onClick={onDefine}>
+          {titles.define}
+        </button>
+      )}
       {onSetValue !== undefined && (
         <button
           type="button"
