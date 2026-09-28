@@ -2,6 +2,7 @@
  * The menu bar while a Montage window is focused, put together from the
  * features' menus.
  */
+import { exportFileEntries } from '../features/export/menu';
 import { historyEntries } from '../features/history/menu';
 import { viewMenu } from '../features/monitors/menu';
 import { projectFileEntries } from '../features/project/menu';
@@ -47,6 +48,8 @@ export function buildMenus(
       label: 'File',
       entries: [
         ...projectFileEntries(store, windowId),
+        { type: 'separator' },
+        ...exportFileEntries(store),
         { type: 'separator' },
         ...settingsFileEntries(store),
       ],

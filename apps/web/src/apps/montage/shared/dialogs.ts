@@ -17,4 +17,10 @@ interface SpeedDurationDialog {
   kind: 'speed-duration';
 }
 
-export type MontageDialog = ProjectSettingsDialog | AudioGainDialog | SpeedDurationDialog;
+/** File › Export › Media, for the active sequence. */
+interface ExportMediaDialog {
+  kind: 'export-media';
+}
+
+export type MontageDialog =
+  ProjectSettingsDialog | AudioGainDialog | SpeedDurationDialog | ExportMediaDialog;
