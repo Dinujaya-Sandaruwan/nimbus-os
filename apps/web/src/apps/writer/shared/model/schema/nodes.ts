@@ -173,6 +173,8 @@ const tab: NodeSpec = {
   group: 'inline',
   inline: true,
   atom: true,
+  // A click on a tab puts the caret beside it, as in Word, not selects it.
+  selectable: false,
   parseDOM: [{ tag: 'span.w-tab' }],
   toDOM: () => ['span', { class: 'w-tab' }, '\t'],
   leafText: () => '\t',
