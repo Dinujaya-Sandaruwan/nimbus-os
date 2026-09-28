@@ -5,7 +5,7 @@
  * last on top. They're kept out of the Effects panel: the Type and shape
  * tools and the Essential Graphics panel add them.
  */
-import { drawLayer, FONTS, WEIGHTS } from '../../graphics/draw';
+import { drawLayer, FONTS, travelProgress, WEIGHTS } from '../../graphics/draw';
 import type { Target } from '../../render/compositor';
 import type { EffectDef, FxContext, ParamDef, Values } from '../types';
 import { OVER } from './glsl';
@@ -61,12 +61,6 @@ const travel: ParamDef = {
   ],
 };
 
-/** How far through its clip the frame being drawn is, 0 to 1. */
-function progress(fx: FxContext): number {
-  const { clip } = fx;
-  return clip.duration <= 1 ? 0 : (fx.frame - clip.start) / (clip.duration - 1);
-}
-
 function render(type: string) {
   return (fx: FxContext, input: Target, v: Values) => {
     const canvas = canvasFor(fx.width, fx.height);
@@ -74,7 +68,7 @@ function render(type: string) {
     if (!context) return input;
     context.clearRect(0, 0, fx.width, fx.height);
     const frame = { width: fx.width / fx.scale, height: fx.height / fx.scale };
-    drawLayer(context, type, v, fx.scale, frame, progress(fx));
+    drawLayer(context, type, v, fx.scale, frame, travelProgress(fx.clip, fx.frame));
     return fx.run(OVER, [input, fx.upload(canvas)], {});
   };
 }
@@ -189,7 +183,3 @@ export const GRAPHIC_EFFECTS: EffectDef[] = [
     render: render('graphic-shape'),
   },
 ];
-
-export function isGraphicLayer(type: string): boolean {
-  return type === 'graphic-text' || type === 'graphic-shape';
-}

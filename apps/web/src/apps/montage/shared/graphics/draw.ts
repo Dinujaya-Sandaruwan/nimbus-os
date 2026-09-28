@@ -91,6 +91,11 @@ export function localBox(type: string, values: Values) {
   return { left: -width / 2, top: -height / 2, width, height };
 }
 
+/** How far `frame` is through a clip, 0 to 1, which rolls and crawls move by. */
+export function travelProgress(clip: { start: number; duration: number }, frame: number): number {
+  return clip.duration <= 1 ? 0 : (frame - clip.start) / (clip.duration - 1);
+}
+
 /**
  * Where a layer's anchor is: its Position, moved along for a rolling or
  * crawling layer by `progress` (0 to 1 through its clip) so it enters from
