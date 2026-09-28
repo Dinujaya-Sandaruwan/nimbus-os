@@ -5,7 +5,7 @@ import type { StyleDef, Styles } from '../../shared/model/types';
 export const STYLES_PANE = 'styles';
 
 /** A linked paragraph style's character half, which Word lists under the paragraph style. */
-const isHalf = (styles: Styles, style: StyleDef) =>
+export const isHalf = (styles: Styles, style: StyleDef) =>
   style.type === 'character' &&
   style.link !== undefined &&
   styles.byId[style.link]?.type === 'paragraph';

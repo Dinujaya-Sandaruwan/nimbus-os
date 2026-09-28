@@ -1,5 +1,7 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { APPLY_STYLES_PANE } from '../features/styles/applyStyles';
+import { ApplyStylesPane } from '../features/styles/ApplyStylesPane';
 import { STYLES_PANE } from '../features/styles/pane';
 import { StylesPane } from '../features/styles/StylesPane';
 import { useWriter, useWriterStore } from '../shared/editor/store';
@@ -7,17 +9,19 @@ import { useWriter, useWriterStore } from '../shared/editor/store';
 /** Every task pane a feature can show, by the name it toggles it with. */
 const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {
   [STYLES_PANE]: StylesPane,
+  [APPLY_STYLES_PANE]: ApplyStylesPane,
 };
 
 /** Docks the task pane the store names at the window's right. */
 export function PaneHost() {
   const store = useWriterStore();
   const name = useWriter((state) => state.pane);
+  const shown = useWriter((state) => state.paneShown);
   const close = useCallback(() => {
     const { set, view } = store.getState();
     set({ pane: null });
     view?.focus();
   }, [store]);
   const Shown = name ? PANES[name] : undefined;
-  return Shown ? <Shown key={name} onClose={close} /> : null;
+  return Shown ? <Shown key={`${name}:${shown}`} onClose={close} /> : null;
 }

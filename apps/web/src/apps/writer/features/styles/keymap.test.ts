@@ -7,6 +7,7 @@ import { createDocument } from '../../shared/model/document';
 import { schema } from '../../shared/model/schema';
 
 import { styleKeymap } from './keymap';
+import { APPLY_STYLES_PANE } from './applyStyles';
 import { STYLES_PANE } from './pane';
 
 /** Presses a key on "Some text" through the style keymap; returns the paragraph's style. */
@@ -40,9 +41,9 @@ describe('style shortcuts', () => {
     ).toBe('Normal');
   });
 });
-
-describe('the Styles pane shortcut', () => {
-  it('shows and hides the pane with Ctrl+Alt+Shift+S', () => {
+describe('the style pane shortcuts', () => {
+  /** A store whose view the style keymap sees, and a press of Ctrl+Shift+S with more modifiers. */
+  function panes() {
     const store = createWriterStore(createDocument({ locale: 'en-US' }), [], null, 'Document1');
     const view = {
       get state() {
@@ -51,17 +52,37 @@ describe('the Styles pane shortcut', () => {
       dispatch: (tr: EditorState['tr']) => store.getState().apply(tr),
     } as unknown as EditorView;
     const plugin = styleKeymap();
-    const init = {
-      key: 'S',
-      code: 'KeyS',
-      keyCode: 83,
-      ctrlKey: true,
-      altKey: true,
-      shiftKey: true,
-    };
-    plugin.props.handleKeyDown?.call(plugin, view, new KeyboardEvent('keydown', init));
+    const press = (alt: boolean) =>
+      plugin.props.handleKeyDown?.call(
+        plugin,
+        view,
+        new KeyboardEvent('keydown', {
+          key: 'S',
+          code: 'KeyS',
+          keyCode: 83,
+          ctrlKey: true,
+          altKey: alt,
+          shiftKey: true,
+        }),
+      );
+    return { store, press };
+  }
+
+  it('shows and hides the Styles pane with Ctrl+Alt+Shift+S', () => {
+    const { store, press } = panes();
+    press(true);
     expect(store.getState().pane).toBe(STYLES_PANE);
-    plugin.props.handleKeyDown?.call(plugin, view, new KeyboardEvent('keydown', init));
+    press(true);
     expect(store.getState().pane).toBeNull();
+  });
+
+  it('shows Apply Styles afresh with each Ctrl+Shift+S', () => {
+    const { store, press } = panes();
+    press(false);
+    expect(store.getState().pane).toBe(APPLY_STYLES_PANE);
+    const shown = store.getState().paneShown;
+    press(false);
+    expect(store.getState().pane).toBe(APPLY_STYLES_PANE);
+    expect(store.getState().paneShown).toBe(shown + 1);
   });
 });

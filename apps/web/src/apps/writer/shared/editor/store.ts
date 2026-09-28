@@ -46,6 +46,8 @@ export interface WriterState {
   dialogTarget: string | null;
   /** The task pane docked at the window's right, such as Styles, by name. */
   pane: string | null;
+  /** Counts each time a pane is shown, so showing one again brings it fresh, focused. */
+  paneShown: number;
 }
 
 export interface WriterActions {
@@ -91,6 +93,7 @@ export function createWriterStore(
     dialog: null,
     dialogTarget: null,
     pane: null,
+    paneShown: 0,
 
     attach: (view) => set({ view }),
     apply: (tr) => {
@@ -98,11 +101,12 @@ export function createWriterStore(
       const next = (view?.state ?? editor).apply(tr);
       view?.updateState(next);
       const dialog = tr.getMeta(DIALOG) as { name: string; target: string | null } | undefined;
-      const pane = tr.getMeta(PANE) as string | undefined;
+      const pane = tr.getMeta(PANE) as { name: string; toggle: boolean } | undefined;
+      const hide = pane?.toggle && get().pane === pane.name;
       set({
         editor: next,
         ...(dialog && { dialog: dialog.name, dialogTarget: dialog.target }),
-        ...(pane && { pane: get().pane === pane ? null : pane }),
+        ...(pane && (hide ? { pane: null } : { pane: pane.name, paneShown: get().paneShown + 1 })),
       });
     },
     run: (command, focus = true) => {
@@ -142,7 +146,15 @@ const PANE = 'writer-pane';
 export const togglePane =
   (name: string): Command =>
   (state, dispatch) => {
-    dispatch?.(state.tr.setMeta(PANE, name).setMeta('addToHistory', false));
+    dispatch?.(state.tr.setMeta(PANE, { name, toggle: true }).setMeta('addToHistory', false));
+    return true;
+  };
+
+/** Shows a task pane afresh even when it is showing, as Apply Styles' shortcut does. */
+export const showPane =
+  (name: string): Command =>
+  (state, dispatch) => {
+    dispatch?.(state.tr.setMeta(PANE, { name, toggle: false }).setMeta('addToHistory', false));
     return true;
   };
 
