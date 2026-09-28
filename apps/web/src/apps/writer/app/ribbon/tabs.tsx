@@ -1,0 +1,15 @@
+import type { TabDef } from './Ribbon';
+
+/** The ribbon's tabs in Word's order; each composes its features' groups. */
+export function ribbonTabs(): TabDef[] {
+  return [
+    { id: 'home', label: 'Home', content: null },
+    { id: 'insert', label: 'Insert', content: null },
+    { id: 'design', label: 'Design', content: null },
+    { id: 'layout', label: 'Layout', content: null },
+    { id: 'references', label: 'References', content: null },
+    { id: 'review', label: 'Review', content: null },
+    { id: 'view', label: 'View', content: null },
+    { id: 'help', label: 'Help', content: null },
+  ];
+}

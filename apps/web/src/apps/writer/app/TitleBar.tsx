@@ -2,7 +2,7 @@ import { Redo2, Undo2 } from 'lucide-react';
 import { redo, redoDepth, undo, undoDepth } from 'prosemirror-history';
 import type { ReactNode } from 'react';
 
-import { keyLabel } from '../shared/editor/keys';
+import { screenTip } from '../shared/editor/keys';
 import { isDirty, useWriter } from '../shared/editor/store';
 
 import { useDragHandle } from './drag';
@@ -17,7 +17,7 @@ interface QuickButtonProps {
 }
 
 function QuickButton({ label, keys, disabled, onClick, children }: QuickButtonProps) {
-  const tip = keys ? `${label} (${keyLabel(keys)})` : label;
+  const tip = screenTip(label, keys);
   return (
     <button
       type="button"

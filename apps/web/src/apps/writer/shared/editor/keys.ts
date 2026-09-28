@@ -31,3 +31,9 @@ export function keyLabel(keys: string): string {
     .map((part) => NAMES[part] ?? (part.length === 1 ? part.toUpperCase() : part))
     .join('+');
 }
+
+/** A ScreenTip: the command, its shortcut and what it does. */
+export function screenTip(label: string, keys?: string, tip?: string): string {
+  const title = keys ? `${label} (${keyLabel(keys)})` : label;
+  return tip ? `${title}\n${tip}` : title;
+}

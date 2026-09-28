@@ -8,6 +8,12 @@
   --wr-brand-hover: rgb(255 255 255 / 0.14);
   --wr-brand-text: #fff;
   --wr-desk: #e6e6e6;
+  --wr-ribbon: var(--surface);
+  --wr-tab-current: #2b579a;
+  --wr-contextual: #a4373a;
+  --wr-pressed: rgb(43 87 154 / 0.16);
+  --wr-pressed-border: rgb(43 87 154 / 0.35);
+  --wr-control-border: rgb(0 0 0 / 0.08);
 
   position: absolute;
   inset: 0;
@@ -23,6 +29,11 @@
   --wr-brand: #1f3d6b;
   --wr-brand-strong: #183157;
   --wr-desk: #1b1b1d;
+  --wr-tab-current: #8ab4f8;
+  --wr-contextual: #f1a7a9;
+  --wr-pressed: rgb(138 180 248 / 0.2);
+  --wr-pressed-border: rgb(138 180 248 / 0.4);
+  --wr-control-border: rgb(255 255 255 / 0.1);
 }
 
 .placeholder {

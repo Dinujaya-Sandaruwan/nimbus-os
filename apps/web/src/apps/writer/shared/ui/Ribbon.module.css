@@ -1,0 +1,211 @@
+/*
+ * Ribbon controls, drawn as Word's: flat until hovered, a tinted fill
+ * when on, groups divided by hairlines with their names underneath.
+ */
+
+.group {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  padding: 4px 4px 0;
+  border-right: 1px solid var(--separator);
+}
+
+.groupBody {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 0;
+}
+
+.groupLabel {
+  position: relative;
+  display: flex;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.launcher {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  display: grid;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--text-secondary);
+}
+
+.launcher:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 1px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.row[data-joined] {
+  gap: 0;
+}
+
+.row[data-joined] + .row[data-joined] {
+  margin-left: 0;
+}
+
+/* Buttons */
+
+.button {
+  display: flex;
+  align-items: stretch;
+  border-radius: 3px;
+}
+
+.button[data-size='small'] {
+  height: 24px;
+}
+
+.button[data-size='large'] {
+  flex-direction: column;
+  min-width: 44px;
+}
+
+.main,
+.arrow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.button[data-size='large'] .main {
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 4px 4px 2px;
+}
+
+.button[data-size='large'] .label {
+  display: flex;
+  max-width: 72px;
+  flex-direction: column;
+  align-items: center;
+  font-size: var(--text-xs);
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+
+.button[data-split] .main {
+  border-radius: 3px 0 0 3px;
+}
+
+.button[data-split][data-size='large'] .main {
+  flex: none;
+  border-radius: 3px 3px 0 0;
+}
+
+.arrow {
+  justify-content: center;
+  padding: 0 2px;
+  border-radius: 0 3px 3px 0;
+}
+
+.button[data-size='large'] .arrow {
+  flex: 1;
+  border-radius: 0 0 3px 3px;
+}
+
+.main:hover:not(:disabled),
+.arrow:hover:not(:disabled),
+.button[data-open] .main,
+.button[data-open] .arrow {
+  border-color: var(--wr-control-border, rgb(0 0 0 / 0.08));
+  background: var(--hover);
+}
+
+.button[data-split]:hover .main,
+.button[data-split]:hover .arrow {
+  border-color: var(--wr-control-border, rgb(0 0 0 / 0.08));
+}
+
+.main:active:not(:disabled),
+.arrow:active:not(:disabled) {
+  background: var(--active);
+}
+
+.main[aria-pressed='true'] {
+  border-color: var(--wr-pressed-border, rgb(43 87 154 / 0.35));
+  background: var(--wr-pressed, rgb(43 87 154 / 0.16));
+}
+
+.main:disabled,
+.arrow:disabled {
+  opacity: 0.4;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  color: var(--wr-icon, var(--text-primary));
+}
+
+.button[data-size='small'] .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.button[data-size='large'] .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.chevron {
+  margin-left: -2px;
+  opacity: 0.7;
+}
+
+/* Dropdown panels */
+
+.popover {
+  position: fixed;
+  z-index: var(--z-popover);
+  overflow: auto;
+  max-height: calc(100vh - 12px);
+  padding: 4px;
+  border: 0.5px solid var(--glass-edge);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  user-select: none;
+}
