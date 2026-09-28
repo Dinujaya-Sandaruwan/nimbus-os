@@ -1,4 +1,4 @@
-import type { Mark } from 'prosemirror-model';
+import type { Mark, Node as PMNode } from 'prosemirror-model';
 import type { Command, EditorState, Transaction } from 'prosemirror-state';
 
 import { selectedParagraphs } from '../../shared/editor/paragraph';
@@ -125,9 +125,14 @@ export function updateToMatch(id: string): Command {
   };
 }
 
+/** The first paragraph the selection touches; Select All's starts outside any. */
+export function startParagraph(state: EditorState): PMNode {
+  return selectedParagraphs(state)[0]?.node ?? state.selection.$from.parent;
+}
+
 /** The formatting at the start of the selection: the paragraph's, and the text's over it. */
 export function selectionFormat(state: EditorState, styles: Styles) {
-  const paragraph = state.selection.$from.parent;
+  const paragraph = startParagraph(state);
   const marks = startMarks(state);
   const current = resolveParagraphStyle(styles, String(paragraph.attrs.style));
   const text = mergeRun(resolveCharacterStyle(styles, characterStyle(marks)), directRun(marks));

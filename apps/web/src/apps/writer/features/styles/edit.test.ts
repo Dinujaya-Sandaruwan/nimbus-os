@@ -1,5 +1,5 @@
 import type { Node as PMNode } from 'prosemirror-model';
-import { EditorState, TextSelection, type Command } from 'prosemirror-state';
+import { AllSelection, EditorState, TextSelection, type Command } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 
 import { createDocument, docAttrs } from '../../shared/model/document';
@@ -49,6 +49,18 @@ describe('updateToMatch', () => {
     expect(next.doc.child(0).attrs.style).toBe('Heading2');
     expect(style(next, 'Heading2')?.run?.bold).toBe(true);
     expect(next.doc.child(0).firstChild?.marks).toEqual([]);
+  });
+
+  it('reads the first paragraph’s formatting under Select All', () => {
+    const body = schema.nodes.paragraph.create(
+      { style: 'Normal', props: { align: 'center' } },
+      schema.text('Loud', [bold.create()]),
+    );
+    const before = stateOf([body], 1);
+    const all = before.apply(before.tr.setSelection(new AllSelection(before.doc)));
+    const next = run(all, updateToMatch('Heading2'));
+    expect(style(next, 'Heading2')?.para?.align).toBe('center');
+    expect(next.doc.child(0).attrs).toMatchObject({ style: 'Heading2', props: {} });
   });
 
   it('adds the selected text’s direct formatting to its character style', () => {
