@@ -6,6 +6,8 @@ import { FontDialog } from '../features/font/FontDialog';
 import { FONT_DIALOG } from '../features/font/keymap';
 import { BOOKMARK_DIALOG } from '../features/links/bookmark';
 import { BookmarkDialog } from '../features/links/BookmarkDialog';
+import { CROSS_REFERENCE_DIALOG } from '../features/links/crossReference';
+import { CrossReferenceDialog } from '../features/links/CrossReferenceDialog';
 import { LINK_DIALOG } from '../features/links/link';
 import { LinkDialog } from '../features/links/LinkDialog';
 import { BulletFormatDialog } from '../features/lists/BulletFormatDialog';
@@ -37,6 +39,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [BOOKMARK_DIALOG]: BookmarkDialog,
   [BORDERS_DIALOG]: BordersShadingDialog,
   [BULLET_FORMAT_DIALOG]: BulletFormatDialog,
+  [CROSS_REFERENCE_DIALOG]: CrossReferenceDialog,
   [DELETE_STYLE_DIALOG]: DeleteStyleDialog,
   [FIND_DIALOG]: FindReplaceDialog,
   [INSERT_TABLE_DIALOG]: InsertTableDialog,

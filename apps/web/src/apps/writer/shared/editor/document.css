@@ -89,8 +89,10 @@
   cursor: default;
 }
 
+/* A link looks as its text's style says: the Hyperlink style for links, plain for cross-references. */
 .w-body a[href] {
   color: inherit;
+  text-decoration: none;
   cursor: text;
 }
 

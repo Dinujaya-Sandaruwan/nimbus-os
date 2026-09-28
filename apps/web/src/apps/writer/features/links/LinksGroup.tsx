@@ -1,10 +1,11 @@
-import { Bookmark, Link } from 'lucide-react';
+import { Bookmark, Link, SquareArrowOutUpRight } from 'lucide-react';
 
 import { openDialog, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { BOOKMARK_DIALOG } from './bookmark';
+import { CROSS_REFERENCE_DIALOG } from './crossReference';
 import { LINK_KEY } from './keymap';
 import { LINK_DIALOG, linkAt } from './link';
 
@@ -32,6 +33,14 @@ export function LinksGroup() {
         tip="Add a bookmark to give a name to this point in your document. You can use it to link to or to go to this place."
         disabled={!$from.parent.inlineContent}
         onClick={() => run(openDialog(BOOKMARK_DIALOG), false)}
+      />
+      <RibbonButton
+        label="Cross-reference"
+        icon={<SquareArrowOutUpRight size={26} />}
+        size="large"
+        tip="Refer to specific places in your document, such as headings. A cross-reference is a link, so you can jump to what it refers to."
+        disabled={!$from.parent.inlineContent}
+        onClick={() => run(openDialog(CROSS_REFERENCE_DIALOG), false)}
       />
     </RibbonGroup>
   );
