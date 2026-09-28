@@ -1,24 +1,96 @@
 /**
- * The Effects panel: every effect in folders, with a search. Drag one onto
- * a clip in the Timeline, or double-click it (or press Enter) to apply it
- * to the selected clips.
+ * The Effects panel: every effect and transition in folders, with a
+ * search. Drag an effect onto a clip in the Timeline, or double-click it
+ * (or press Enter) to apply it to the selected clips. Drag a transition
+ * onto a clip's end; double-clicking one swaps the selected transition
+ * for it, and right-click makes it the default that Ctrl+D applies.
  */
-import { ChevronRight, Folder, Search, Sparkles } from 'lucide-react';
+import { ChevronRight, Folder, Search, Sparkles, SquareSplitHorizontal } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { openContextMenu } from '@/shell/menu/context-menu';
+
 import { applyToSelection } from '../../shared/commands/effects';
-import { setDraggedEffect } from '../../shared/dnd';
+import {
+  replaceTransition,
+  selectedTransitionRef,
+  setDefaultTransition,
+} from '../../shared/commands/transitions';
+import { setDraggedEffect, setDraggedTransition } from '../../shared/dnd';
 import { allEffects } from '../../shared/effects/registry';
-import { useMontageStore } from '../../shared/store/store';
+import { allTransitions } from '../../shared/transitions/registry';
+import { useMontage, useMontageStore } from '../../shared/store/store';
 import styles from './Effects.module.css';
-import { effectTree } from './tree';
+import { effectTree, type TreeEntry } from './tree';
+
+interface EntryProps {
+  entry: TreeEntry;
+  chosen: boolean;
+  isDefault: boolean;
+  onChoose: () => void;
+  onApply: () => void;
+}
+
+function EntryRow({ entry, chosen, isDefault, onChoose, onApply }: EntryProps) {
+  const store = useMontageStore();
+  const transition = entry.kind === 'transition';
+  return (
+    <button
+      type="button"
+      role="treeitem"
+      className={styles.row}
+      style={{ paddingLeft: 6 + 2 * 14 + 12 }}
+      aria-selected={chosen}
+      data-default={isDefault || undefined}
+      draggable
+      title={
+        transition
+          ? 'Drag onto the end of a clip, or double-click to replace the selected transition'
+          : 'Drag onto a clip, or double-click to apply to the selected clips'
+      }
+      onDragStart={(event) => {
+        if (transition) setDraggedTransition(event.dataTransfer, entry.type, entry.category);
+        else setDraggedEffect(event.dataTransfer, entry.type);
+      }}
+      onClick={onChoose}
+      onDoubleClick={onApply}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        onApply();
+      }}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        if (!transition) return;
+        onChoose();
+        openContextMenu(event, [
+          {
+            label: 'Set Selected as Default Transition',
+            disabled: isDefault,
+            onSelect: () => {
+              setDefaultTransition(store, entry.type);
+            },
+          },
+        ]);
+      }}
+    >
+      {transition ? (
+        <SquareSplitHorizontal size={12} className={styles.icon} />
+      ) : (
+        <Sparkles size={12} className={styles.icon} />
+      )}
+      {entry.name}
+    </button>
+  );
+}
 
 export function EffectsPanel() {
   const store = useMontageStore();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(['video']));
   const [chosen, setChosen] = useState<string | null>(null);
-  const tree = useMemo(() => effectTree(allEffects(), query), [query]);
+  const defaults = useMontage((s) => s.defaultTransitions);
+  const tree = useMemo(() => effectTree(allEffects(), allTransitions(), query), [query]);
   // While searching every folder with a match is open.
   const isOpen = (id: string) => Boolean(query.trim()) || open.has(id);
   const toggle = (id: string) => {
@@ -27,6 +99,15 @@ export function EffectsPanel() {
       if (!next.delete(id)) next.add(id);
       return next;
     });
+  };
+
+  const apply = (entry: TreeEntry) => {
+    if (entry.kind === 'effect') {
+      applyToSelection(store, entry.type);
+      return;
+    }
+    const selected = selectedTransitionRef(store);
+    if (selected) replaceTransition(store, selected.transition.id, entry.type);
   };
 
   const folder = (id: string, name: string, depth: number) => (
@@ -73,34 +154,19 @@ export function EffectsPanel() {
                 <div key={group.id} role="group">
                   {folder(group.id, group.name, 1)}
                   {isOpen(group.id) &&
-                    group.effects.map((def) => (
-                      <button
-                        key={def.type}
-                        type="button"
-                        role="treeitem"
-                        className={styles.row}
-                        style={{ paddingLeft: 6 + 2 * 14 + 12 }}
-                        aria-selected={chosen === def.type}
-                        draggable
-                        title="Drag onto a clip, or double-click to apply to the selected clips"
-                        onDragStart={(event) => {
-                          setDraggedEffect(event.dataTransfer, def.type);
+                    group.entries.map((entry) => (
+                      <EntryRow
+                        key={entry.type}
+                        entry={entry}
+                        chosen={chosen === entry.type}
+                        isDefault={defaults[entry.category] === entry.type}
+                        onChoose={() => {
+                          setChosen(entry.type);
                         }}
-                        onClick={() => {
-                          setChosen(def.type);
+                        onApply={() => {
+                          apply(entry);
                         }}
-                        onDoubleClick={() => {
-                          applyToSelection(store, def.type);
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.key !== 'Enter') return;
-                          event.preventDefault();
-                          applyToSelection(store, def.type);
-                        }}
-                      >
-                        <Sparkles size={12} className={styles.icon} />
-                        {def.name}
-                      </button>
+                      />
                     ))}
                 </div>
               ))}
