@@ -9,6 +9,7 @@ import { useWindow } from '@/shell/window/WindowContext';
 import { basename } from '@/system/fs/paths';
 
 import { fontKeymap } from '../features/font/keymap';
+import { listKeymap } from '../features/lists/keymap';
 import { listMarkersPlugin } from '../features/lists/listMarkers';
 import { borderGroups } from '../features/paragraph/borderGroups';
 import { formattingMarks } from '../features/paragraph/formattingMarks';
@@ -29,6 +30,7 @@ import styles from './Workspace.module.css';
 const writerPlugins = () => [
   fontKeymap(),
   paragraphKeymap(),
+  listKeymap(),
   ...basePlugins(),
   borderGroups(),
   formattingMarks(),
