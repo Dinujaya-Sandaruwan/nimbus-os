@@ -13,6 +13,7 @@ import { COLOR_EFFECTS } from './video/color';
 import { DISTORT_EFFECTS } from './video/distort';
 import { GENERATE_EFFECTS } from './video/generate';
 import { KEYING_EFFECTS } from './video/keying';
+import { LUMETRI_EFFECTS } from './video/lumetri';
 import { STYLIZE_EFFECTS } from './video/stylize';
 import { TEXT_EFFECTS } from './video/text';
 import { TRANSFORM_EFFECTS } from './video/transform';
@@ -20,6 +21,7 @@ import { TRANSFORM_EFFECTS } from './video/transform';
 /** The effects a clip can be given, as the Effects panel lists them. */
 export const VIDEO_EFFECTS: readonly EffectDef[] = [
   ...COLOR_EFFECTS,
+  ...LUMETRI_EFFECTS,
   ...BLUR_EFFECTS,
   ...STYLIZE_EFFECTS,
   ...TRANSFORM_EFFECTS,
@@ -31,7 +33,7 @@ export const VIDEO_EFFECTS: readonly EffectDef[] = [
 
 const byType = new Map<string, EffectDef>();
 
-/** Adds definitions to the registry; audio effects and Lumetri register theirs too. */
+/** Adds definitions to the registry. */
 export function registerEffects(defs: readonly EffectDef[]): void {
   for (const def of defs) byType.set(def.type, def);
 }
