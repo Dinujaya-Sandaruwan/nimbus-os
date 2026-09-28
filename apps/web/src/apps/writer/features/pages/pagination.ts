@@ -1,8 +1,9 @@
 import type { Node as PMNode } from 'prosemirror-model';
-import { Plugin, PluginKey, type EditorState } from 'prosemirror-state';
+import { Plugin, type EditorState, type PluginKey } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 
 import { RELAYOUT } from '../../shared/editor/layout';
+import { pageAt, pageCount, pagesKey, type PageStart } from '../../shared/editor/pages';
 import { docAttrs } from '../../shared/model/document';
 import type { PageSetup } from '../../shared/model/types';
 
@@ -29,10 +30,7 @@ export function pageGeometry(page: PageSetup): PageGeometry {
   };
 }
 
-export interface PlacedBreak {
-  /** Before the block for `block`, or where the line starts for `line`. */
-  pos: number;
-  kind: 'block' | 'line';
+export interface PlacedBreak extends PageStart {
   /** How far the break pushes what follows it down. */
   shift: number;
   /** For `block`: the top margin that puts it at the top of its page. */
@@ -46,7 +44,8 @@ interface PaginationState {
   layouts: number;
 }
 
-export const paginationKey = new PluginKey<PaginationState>('writerPagination');
+/** The shared key, typed with everything the plugin keeps. */
+const paginationKey = pagesKey as PluginKey<PaginationState>;
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
@@ -114,16 +113,6 @@ export function layoutBreaks(view: EditorView): PlacedBreak[] {
       ];
     });
   });
-}
-
-/** Where the selection's head is, as a page number from 1. */
-export function pageAt(state: EditorState, pos = state.selection.head): number {
-  const breaks = paginationKey.getState(state)?.breaks ?? [];
-  return 1 + breaks.filter((cut) => cut.pos <= pos).length;
-}
-
-export function pageCount(state: EditorState): number {
-  return 1 + (paginationKey.getState(state)?.breaks.length ?? 0);
 }
 
 /** How many measuring passes may follow one another without a document change. */
