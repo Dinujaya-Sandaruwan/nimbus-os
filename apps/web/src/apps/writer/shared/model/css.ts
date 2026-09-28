@@ -1,0 +1,235 @@
+import { paletteShades, parseThemeColor, resolveColor, THEME_SLOTS, type ThemeSlot } from './color';
+import { fontStack, singleLine } from './fonts';
+import { resolveCharacterStyle, resolveParagraphStyle } from './resolve';
+import { OFFICE_THEME } from './theme';
+import type { Border, ParaProps, RunProps, Styles, Theme, UnderlineStyle } from './types';
+
+/**
+ * Formatting to CSS. Theme colours and fonts become CSS variables, so the
+ * schema can render a document without knowing its theme and a theme
+ * change repaints without re-rendering. Lengths stay in points.
+ */
+
+const ALL_SLOTS: ThemeSlot[] = [...THEME_SLOTS, 'hyperlink', 'followedHyperlink'];
+const EXTRA_SHADES = [5, 10, 15, 25, 35, 50, -5, -10, -15, -25, -35, -50];
+
+function colorVar(slot: string, shade: number): string {
+  if (shade === 0) return `--wc-${slot}`;
+  return `--wc-${slot}-${shade > 0 ? 'l' : 'd'}${Math.abs(shade)}`;
+}
+
+/** A colour as CSS, or null for `auto`. */
+export function colorCss(color: string | undefined): string | null {
+  if (!color || color === 'auto') return null;
+  const ref = parseThemeColor(color);
+  if (!ref) return resolveColor(color, OFFICE_THEME);
+  const fallback = resolveColor(color, OFFICE_THEME) ?? '#000000';
+  return `var(${colorVar(ref.slot, ref.shade)}, ${fallback})`;
+}
+
+export function fontCss(name: string): string {
+  if (name === '+body') return 'var(--wf-minor)';
+  if (name === '+heading') return 'var(--wf-major)';
+  return fontStack(name);
+}
+
+/** The CSS variables a theme defines, set on the document's root. */
+export function themeVars(theme: Theme): Record<string, string> {
+  const vars: Record<string, string> = {
+    '--wf-minor': fontStack(theme.fonts.minor),
+    '--wf-major': fontStack(theme.fonts.major),
+    '--w-single-minor': String(singleLine(theme.fonts.minor)),
+    '--w-single-major': String(singleLine(theme.fonts.major)),
+  };
+  for (const slot of ALL_SLOTS) {
+    const shades = new Set([0, ...paletteShades(slot, theme), ...EXTRA_SHADES]);
+    for (const shade of shades) {
+      vars[colorVar(slot, shade)] =
+        resolveColor(`${slot}${shade > 0 ? '+' : ''}${shade || ''}`, theme) ?? '';
+    }
+  }
+  return vars;
+}
+
+function singleVar(font: string | undefined): string {
+  if (font === '+body' || font === undefined) return 'var(--w-single-minor)';
+  if (font === '+heading') return 'var(--w-single-major)';
+  return String(singleLine(font));
+}
+
+const BORDER_STYLES: Record<Border['style'], string> = {
+  single: 'solid',
+  thick: 'solid',
+  double: 'double',
+  dotted: 'dotted',
+  dashed: 'dashed',
+  dotDash: 'dashed',
+  triple: 'double',
+  wave: 'solid',
+  none: 'none',
+};
+
+export function borderCss(border: Border | undefined): string | null {
+  if (!border || border.style === 'none') return null;
+  const width =
+    border.style === 'double' || border.style === 'triple'
+      ? Math.max(border.width * 3, 2.25)
+      : border.width;
+  return `${width}pt ${BORDER_STYLES[border.style]} ${colorCss(border.color) ?? 'currentColor'}`;
+}
+
+export type Declarations = Record<string, string>;
+
+/**
+ * Paragraph formatting as declarations. `font` is the paragraph's font,
+ * whose single line height `auto` spacing multiplies.
+ */
+export function paraDeclarations(props: ParaProps, font?: string): Declarations {
+  const out: Declarations = {};
+  if (props.align) out['text-align'] = props.align;
+  if (props.align === 'justify') out['text-align-last'] = 'auto';
+  if (props.indentLeft !== undefined) out['margin-left'] = `${props.indentLeft}pt`;
+  if (props.indentRight !== undefined) out['margin-right'] = `${props.indentRight}pt`;
+  if (props.indentFirst !== undefined) out['text-indent'] = `${props.indentFirst}pt`;
+  if (props.spaceBefore !== undefined) out['margin-top'] = `${props.spaceBefore}pt`;
+  if (props.spaceAfter !== undefined) out['margin-bottom'] = `${props.spaceAfter}pt`;
+  if (props.line !== undefined) {
+    const rule = props.lineRule ?? 'auto';
+    if (rule === 'auto')
+      out['line-height'] = `calc(var(--w-single, ${singleVar(font)}) * ${props.line})`;
+    else if (rule === 'exact') out['line-height'] = `${props.line}pt`;
+    else
+      out['line-height'] = `max(${props.line}pt, calc(var(--w-single, ${singleVar(font)}) * 1em))`;
+  }
+  const shading = colorCss(props.shading);
+  if (shading) out['background-color'] = shading;
+  const borders = props.borders;
+  if (borders) {
+    for (const side of ['top', 'bottom', 'left', 'right'] as const) {
+      const css = borderCss(borders[side]);
+      if (!css) continue;
+      out[`border-${side}`] = css;
+      out[`padding-${side}`] = `${borders[side]?.space ?? 0}pt`;
+    }
+  }
+  if (props.pageBreakBefore) out['break-before'] = 'page';
+  return out;
+}
+
+const UNDERLINES: Partial<Record<UnderlineStyle, Declarations>> = {
+  double: { 'text-decoration-style': 'double' },
+  thick: { 'text-decoration-thickness': '0.12em' },
+  dotted: { 'text-decoration-style': 'dotted' },
+  dottedHeavy: { 'text-decoration-style': 'dotted', 'text-decoration-thickness': '0.12em' },
+  dash: { 'text-decoration-style': 'dashed' },
+  dashHeavy: { 'text-decoration-style': 'dashed', 'text-decoration-thickness': '0.12em' },
+  dashLong: { 'text-decoration-style': 'dashed' },
+  dotDash: { 'text-decoration-style': 'dashed' },
+  dotDotDash: { 'text-decoration-style': 'dotted' },
+  wave: { 'text-decoration-style': 'wavy' },
+  wavyDouble: { 'text-decoration-style': 'wavy' },
+  wavyHeavy: { 'text-decoration-style': 'wavy', 'text-decoration-thickness': '0.12em' },
+};
+
+export function underlineDeclarations(style: UnderlineStyle, color?: string): Declarations {
+  if (style === 'none') return { 'text-decoration-line': 'none' };
+  const out: Declarations = {
+    'text-decoration-line': 'underline',
+    'text-decoration-skip-ink': 'none',
+    ...UNDERLINES[style],
+  };
+  const css = colorCss(color);
+  if (css) out['text-decoration-color'] = css;
+  return out;
+}
+
+/** Superscript and subscript as Word draws them: two-thirds size, shifted without growing the line. */
+export function vertAlignDeclarations(value: 'superscript' | 'subscript'): Declarations {
+  return {
+    'font-size': '66%',
+    position: 'relative',
+    top: value === 'superscript' ? '-0.5em' : '0.21em',
+    'vertical-align': 'baseline',
+  };
+}
+
+export function runDeclarations(props: RunProps): Declarations {
+  const out: Declarations = {};
+  if (props.font) out['font-family'] = fontCss(props.font);
+  if (props.size !== undefined) out['font-size'] = `${props.size}pt`;
+  if (props.bold !== undefined) out['font-weight'] = props.bold ? '700' : '400';
+  if (props.italic !== undefined) out['font-style'] = props.italic ? 'italic' : 'normal';
+  const lines: string[] = [];
+  if (props.underline && props.underline !== 'none') {
+    Object.assign(out, underlineDeclarations(props.underline, props.underlineColor));
+    lines.push('underline');
+  }
+  if (props.strike || props.dstrike) lines.push('line-through');
+  if (lines.length) out['text-decoration-line'] = lines.join(' ');
+  if (props.dstrike && !props.underline) out['text-decoration-style'] = 'double';
+  const color = colorCss(props.color);
+  if (color) out.color = color;
+  const background = colorCss(props.highlight) ?? colorCss(props.shading);
+  if (background) out['background-color'] = background;
+  if (props.vertAlign) Object.assign(out, vertAlignDeclarations(props.vertAlign));
+  if (props.caps) out['text-transform'] = 'uppercase';
+  if (props.smallCaps) out['font-variant-caps'] = 'small-caps';
+  if (props.spacing) out['letter-spacing'] = `${props.spacing}pt`;
+  return out;
+}
+
+export function inlineStyle(declarations: Declarations): string {
+  return Object.entries(declarations)
+    .map(([property, value]) => `${property}: ${value}`)
+    .join('; ');
+}
+
+function rule(selector: string, declarations: Declarations): string {
+  const body = inlineStyle(declarations);
+  return body ? `${selector} { ${body}; }` : '';
+}
+
+/** A CSS string literal for an attribute selector. */
+const literal = (value: string) => JSON.stringify(value);
+
+/**
+ * A stylesheet for a document's styles, scoped under `scope`. Each
+ * paragraph style's rule carries its full resolved formatting, so a
+ * paragraph needs only its style attribute and its direct formatting.
+ */
+export function styleSheet(styles: Styles, scope: string): string {
+  const rules: string[] = [];
+  for (const style of Object.values(styles.byId)) {
+    if (style.type === 'paragraph') {
+      const { para, run } = resolveParagraphStyle(styles, style.id);
+      const declarations: Declarations = {
+        '--w-single': singleVar(run.font),
+        'margin-top': '0pt',
+        'margin-bottom': '0pt',
+        'margin-left': '0pt',
+        'margin-right': '0pt',
+        'text-indent': '0pt',
+        'text-align': 'left',
+        ...paraDeclarations(para, run.font),
+        ...runDeclarations(run),
+      };
+      declarations['font-weight'] ??= '400';
+      declarations['font-style'] ??= 'normal';
+      rules.push(rule(`${scope} .w-p[data-style=${literal(style.id)}]`, declarations));
+      if (para.contextualSpacing) {
+        const same = `.w-p[data-style=${literal(style.id)}]`;
+        rules.push(rule(`${scope} ${same}:has(+ ${same})`, { 'margin-bottom': '0pt' }));
+        rules.push(rule(`${scope} ${same} + ${same}`, { 'margin-top': '0pt' }));
+      }
+    } else if (style.type === 'character') {
+      const run = resolveCharacterStyle(styles, style.id);
+      rules.push(rule(`${scope} [data-cstyle=${literal(style.id)}]`, runDeclarations(run)));
+    }
+  }
+  return rules.filter(Boolean).join('\n');
+}
+
+/** CSS for the root of a document: theme variables. */
+export function themeCss(theme: Theme, scope: string): string {
+  return rule(scope, themeVars(theme));
+}
