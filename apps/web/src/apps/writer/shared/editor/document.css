@@ -9,8 +9,12 @@
   --w-single: var(--w-single-minor, 1.2207);
 
   position: relative;
-  /* Boxes behind the text stack beneath it but above the page. */
-  isolation: isolate;
+  /*
+   * Its own stack, so boxes behind the text stay above the page, over the
+   * header and footer zones, so a box reaching into the margins is drawn
+   * and clicked over them, as Word draws the body's shapes.
+   */
+  z-index: 2;
   color: #000;
   font-family: var(--wf-minor, 'Calibri', 'Carlito', sans-serif);
   font-size: 11pt;
