@@ -166,7 +166,7 @@ function collect(
           source: { kind: 'tone', frequency: 1000 },
           sourceIn: 0,
           // Bars and tone plays its 1 kHz reference at -20 dB.
-          mixAt: faded(clipMix(clip, sequence, { ...frame, trackDb: trackDb - 20 }, 0)),
+          mixAt: faded(clipMix(clip, sequence, frame, trackDb - 20)),
           effects: clipEffects(clip, sequence, frame),
         });
       } else if (depth < MAX_DEPTH && clip.speed === 1 && !clip.reversed) {

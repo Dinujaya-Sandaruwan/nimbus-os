@@ -15,6 +15,31 @@ const fadeOf = (type: string, duration: number, offset = 0): Transition => ({
 });
 
 describe('audioPlan', () => {
+  it('plays bars and tone as a 1 kHz reference at -20 dB', () => {
+    const { project, clip, build } = fixture();
+    const bars = {
+      id: 'bars',
+      kind: 'generated' as const,
+      generator: 'bars-and-tone' as const,
+      name: 'Bars and Tone',
+      binId: null,
+      width: 1920,
+      height: 1080,
+      rate: { num: 30, den: 1 },
+      duration: 10,
+      color: '#000',
+      label: 'violet' as const,
+      inPoint: null,
+      outPoint: null,
+      markers: [],
+    };
+    const sequence = build([], [[clip('bars', 0, 30, { kind: 'audio', sourceId: bars.id })]]);
+    const all = { ...project, items: { ...project.items, [bars.id]: bars } };
+    const [segment] = audioPlan(all, sequence);
+    expect(segment?.source).toEqual({ kind: 'tone', frequency: 1000 });
+    expect(segment?.mixAt(0.5).gain).toBeCloseTo(dbToGain(-20));
+  });
+
   it('places each audio clip in seconds with where it reads from', () => {
     const { project, clip, build, media } = fixture();
     const sequence = build([], [[clip('a', 30, 60, { kind: 'audio', sourceIn: 2 })]]);
