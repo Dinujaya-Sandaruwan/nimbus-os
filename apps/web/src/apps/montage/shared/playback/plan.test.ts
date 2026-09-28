@@ -20,6 +20,18 @@ describe('audioPlan', () => {
     expect(segmentSourceAt(segment!, 2)).toBe(3);
   });
 
+  it('reads subclips at file times and leaves frame holds silent', () => {
+    const { project, clip, build, media } = fixture();
+    const sub = { ...media, range: { start: 4, end: 8 } };
+    const all = { ...project, items: { ...project.items, [media.id]: sub } };
+    const sequence = build(
+      [],
+      [[clip('sub', 0, 30, { kind: 'audio', sourceIn: 4 }), clip('hold', 30, 30, { kind: 'audio', speed: 0 })]],
+    );
+    const plan = audioPlan(all, sequence);
+    expect(plan.map((s) => s.sourceIn)).toEqual([4]);
+  });
+
   it('reads reversed clips backwards from their end', () => {
     const { project, clip, build } = fixture();
     const sequence = build([], [[clip('r', 0, 60, { kind: 'audio', sourceIn: 1, reversed: true })]]);

@@ -5,7 +5,7 @@
  * Track faders, pan, mute and solo of the top sequence are left to the
  * mixer so they can change while playing.
  */
-import { clipSourceSpan, getSource, sourceStart } from '../model/lookup';
+import { clipSourceSpan, getSource } from '../model/lookup';
 import type { Clip, Id, Project, Sequence, Track } from '../model/types';
 import { framesToSeconds } from '../time';
 import { boolAt, effectOf, numberAt } from '../render/params';
@@ -94,7 +94,8 @@ function collect(
     const trackDb = frame.trackDb + (depth === 0 ? 0 : track.volume);
     const trackId = frame.trackId ?? track.id;
     for (const clip of track.clips) {
-      if (!clip.enabled) continue;
+      // Frame holds (speed 0) are silent, as in Premiere.
+      if (!clip.enabled || clip.speed <= 0) continue;
       const item = getSource(project, clip.sourceId);
       if (!item) continue;
       const start = frame.offset + framesToSeconds(clip.start, sequence.rate);
@@ -106,7 +107,7 @@ function collect(
         out.push({
           ...base,
           source: { kind: 'media', path: item.path },
-          sourceIn: clip.sourceIn + sourceStart(item),
+          sourceIn: clip.sourceIn,
           mixAt: clipMix(clip, sequence, frame, trackDb),
         });
       } else if (item.kind === 'generated') {

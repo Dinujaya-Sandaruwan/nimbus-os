@@ -4,7 +4,7 @@
  * blends. The compositor draws the stack; nothing here touches pixels.
  */
 import { sourceSize } from '../model/create';
-import { clipAt, getSource, sourceStart, sourceTime } from '../model/lookup';
+import { clipAt, getSource, sourceTime } from '../model/lookup';
 import type { Clip, Effect, GeneratedItem, Id, Project, Sequence } from '../model/types';
 import { secondsToFrames } from '../time';
 import { boolAt, effectOf, numberAt, pointAt, stringAt } from './params';
@@ -111,12 +111,7 @@ function layerFor(
   let picture: LayerPicture;
   if (item.kind === 'media') {
     if (!item.info.hasVideo) return null;
-    picture = {
-      kind: 'media',
-      path: item.path,
-      time: time + sourceStart(item),
-      still: item.info.still,
-    };
+    picture = { kind: 'media', path: item.path, time, still: item.info.still };
   } else if (item.kind === 'generated') {
     if (item.generator === 'transparent-video') return null;
     picture =

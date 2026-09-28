@@ -49,6 +49,14 @@ describe('videoLayersAt', () => {
     expect(layer?.picture).toMatchObject({ kind: 'media', time: 3 });
   });
 
+  it('reads subclips at file times, as their clips store them', () => {
+    const { project, clip, build, media } = fixture();
+    const sub = { ...media, range: { start: 4, end: 8 } };
+    const all = { ...project, items: { ...project.items, [media.id]: sub } };
+    const [layer] = videoLayersAt(all, build([[clip('sub', 0, 30, { sourceIn: 4 })]]), 15);
+    expect(layer?.picture).toMatchObject({ kind: 'media', time: 4.5 });
+  });
+
   it('draws nested sequences from their own layers', () => {
     const { project, clip, build, media } = fixture();
     const inner = { ...build([[clip('inside', 0, 60)]]), id: 'inner', name: 'Inner' };
