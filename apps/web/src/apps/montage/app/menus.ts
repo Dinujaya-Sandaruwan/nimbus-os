@@ -4,6 +4,7 @@
  */
 import { historyEntries } from '../features/history/menu';
 import { projectFileEntries } from '../features/project/menu';
+import { settingsFileEntries } from '../features/settings/menu';
 import { windowMenu, type WindowMenuContext } from '../features/workspace/menu';
 import type { WorkspaceState } from '../features/workspace/store';
 import type { MontageMenu } from '../shared/commands/shortcuts';
@@ -22,7 +23,14 @@ export function buildMenus(
 ): MontageMenu[] {
   const state = store.getState();
   return [
-    { label: 'File', entries: projectFileEntries(store, windowId) },
+    {
+      label: 'File',
+      entries: [
+        ...projectFileEntries(store, windowId),
+        { type: 'separator' },
+        ...settingsFileEntries(store),
+      ],
+    },
     { label: 'Edit', entries: historyEntries(state) },
     windowMenu(workspace, context),
   ];

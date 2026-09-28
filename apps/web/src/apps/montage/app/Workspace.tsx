@@ -14,6 +14,7 @@ import { WorkspaceBar } from '../features/workspace/WorkspaceBar';
 import { canRedo, canUndo } from '../shared/history';
 import { findShortcut, toMenuBar, typing } from '../shared/commands/shortcuts';
 import { isDirty, useMontage, useMontageStore } from '../shared/store/store';
+import { DialogHost } from './DialogHost';
 import { buildMenus, menuKey } from './menus';
 import { PanelContent } from './panels';
 import styles from './Workspace.module.css';
@@ -124,6 +125,7 @@ export function Workspace() {
         maximized={maximized}
         onMaximize={setMaximized}
       />
+      <DialogHost />
     </div>
   );
 }
