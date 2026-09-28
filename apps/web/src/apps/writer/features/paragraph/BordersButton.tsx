@@ -3,10 +3,11 @@ import { useMemo } from 'react';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { selectionPara } from '../../shared/editor/paragraph';
-import { useSwatch, useWriter } from '../../shared/editor/store';
+import { openDialog, useSwatch, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { BorderIcon } from './BorderIcon';
+import { BORDERS_DIALOG } from './bordersShading';
 import {
   applyBorders,
   BORDER_CHOICES,
@@ -36,8 +37,8 @@ export function BordersButton() {
   const choice: BorderChoice = isBorderChoice(last) ? last : 'bottom';
   const current = useMemo(() => selectionPara(editor), [editor]);
 
-  const menu = (): MenuEntry[] =>
-    MENU.map((entry) =>
+  const menu = (): MenuEntry[] => [
+    ...MENU.map((entry): MenuEntry =>
       entry === 'separator'
         ? { type: 'separator' }
         : {
@@ -49,7 +50,10 @@ export function BordersButton() {
               run(applyBorders(entry));
             },
           },
-    );
+    ),
+    { type: 'separator' },
+    { label: 'Borders and Shading…', onSelect: () => run(openDialog(BORDERS_DIALOG), false) },
+  ];
 
   return (
     <RibbonButton

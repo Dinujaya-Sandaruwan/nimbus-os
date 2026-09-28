@@ -72,6 +72,10 @@ function setBorders(next: (borders: ParagraphBorders) => ParagraphBorders): Comm
   };
 }
 
+/** Gives the selected paragraphs exactly these borders, as the Borders and Shading dialog does. */
+export const setParagraphBorders = (borders: ParagraphBorders): Command =>
+  setBorders(() => borders);
+
 /**
  * A Borders menu choice: No Border takes every side away; the others draw
  * their sides, or take them away when the selection has them all already.

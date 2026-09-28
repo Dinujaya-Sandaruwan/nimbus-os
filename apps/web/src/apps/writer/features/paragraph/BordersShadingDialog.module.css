@@ -1,0 +1,193 @@
+/* Setting, pen and preview side by side, as Word lays the dialog out. */
+.panel {
+  display: grid;
+  grid-template-columns: 84px 170px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 290px;
+}
+
+.panel:has(> :nth-child(2):last-child) {
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+
+.heading {
+  color: var(--text-secondary);
+}
+
+.hint {
+  color: var(--text-tertiary, var(--text-secondary));
+  font-size: var(--text-xs);
+}
+
+.settings,
+.pen,
+.previewColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pen {
+  gap: 10px;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border: 0.5px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+}
+
+.setting:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.setting[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--selected, var(--hover));
+}
+
+.setting:disabled {
+  opacity: 0.4;
+}
+
+.styles {
+  height: 132px;
+  overflow: auto;
+  border: 0.5px solid var(--separator);
+  background: #fff;
+}
+
+.style {
+  display: flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 8px;
+}
+
+.style[aria-selected='true'] {
+  background: #cde0f7;
+}
+
+.stroke {
+  flex: 1;
+  color: #000;
+}
+
+.previewGrid {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 6px;
+}
+
+.sideColumn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sideRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.side {
+  display: grid;
+  width: 28px;
+  height: 24px;
+  place-items: center;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.side[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--selected, var(--hover));
+}
+
+.side:disabled {
+  opacity: 0.4;
+}
+
+.preview {
+  display: grid;
+  height: 150px;
+  place-items: center;
+  border: 0.5px solid var(--separator);
+  background: #fff;
+  color: #000;
+}
+
+.sample {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 80%;
+}
+
+.line {
+  height: 3px;
+  background: #bfbfbf;
+}
+
+.paraBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 6px;
+}
+
+.between {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+  padding-top: 6px;
+}
+
+.textRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.word {
+  flex: 1;
+  height: 3px;
+  background: #bfbfbf;
+}
+
+.boxed {
+  display: flex;
+  flex: 1;
+  padding: 3px 4px;
+}
+
+/* A page, taller than wide, with the border inside its edge. */
+.sheet {
+  position: relative;
+  width: 96px;
+  height: 128px;
+  box-shadow: 0 0 0 0.5px #bfbfbf;
+}
+
+.pageBox {
+  position: absolute;
+  inset: 6px;
+}
+
+.pageText {
+  position: absolute;
+  inset: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
