@@ -1,4 +1,5 @@
 /** What each panel of the dock shows. */
+import { EffectControlsPanel } from '../features/effect-controls/EffectControlsPanel';
 import { EffectsPanel } from '../features/effects/EffectsPanel';
 import { HistoryPanel } from '../features/history/HistoryPanel';
 import { ProgramMonitor } from '../features/monitors/ProgramMonitor';
@@ -27,6 +28,8 @@ export function PanelContent({ panel }: { panel: PanelId }) {
       return <ProgramMonitor />;
     case 'tools':
       return <ToolsPanel />;
+    case 'effect-controls':
+      return <EffectControlsPanel />;
     case 'effects':
       return <EffectsPanel />;
     default:

@@ -22,7 +22,10 @@ export interface ShownClips {
  * with the clip linked to it on a track of the other kind when that's
  * selected too.
  */
-export function shownClips(state: MontageState, sequence: Sequence | null): ShownClips | null {
+export function shownClips(
+  state: Pick<MontageState, 'selectedClips'>,
+  sequence: Sequence | null,
+): ShownClips | null {
   if (!sequence) return null;
   const refs = state.selectedClips
     .map((id) => findClip(sequence, id))
