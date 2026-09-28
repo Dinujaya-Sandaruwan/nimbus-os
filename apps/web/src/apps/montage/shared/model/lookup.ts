@@ -122,7 +122,7 @@ export function sourceTime(clip: Clip, sequence: Sequence, frame: number): numbe
  * How long a source item plays, in seconds; Infinity for stills and
  * generated items, which stretch to any length.
  */
-export function sourceDuration(project: Project, item: SourceItem): number {
+export function sourceDuration(item: SourceItem): number {
   if (item.kind === 'media') {
     if (item.info.still) return Infinity;
     return item.range ? item.range.end - item.range.start : item.info.duration;
@@ -138,7 +138,7 @@ export function sourceStart(item: SourceItem): number {
 
 /** A source's length in frames of `sequence`, for placing it whole. */
 export function sourceFrames(project: Project, item: SourceItem, sequence: Sequence): number {
-  const seconds = sourceDuration(project, item);
+  const seconds = sourceDuration(item);
   const length = Number.isFinite(seconds) ? seconds : project.settings.stillDuration;
   return Math.max(1, secondsToFrames(length, sequence.rate));
 }
