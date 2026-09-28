@@ -7,6 +7,7 @@ import type { MontageMenu } from '../../shared/commands/shortcuts';
 import { deckFor, playerFor } from '../../shared/playback/player';
 import type { MontageStore } from '../../shared/store/store';
 import * as act from './actions';
+import { isFullScreen, toggleFullScreen } from './fullscreen';
 import { monitorSettingsEntries, zoomEntries } from './settings';
 
 export function viewMenu(store: MontageStore): MontageMenu {
@@ -71,6 +72,15 @@ export function viewMenu(store: MontageStore): MontageMenu {
       ...monitorSettingsEntries(store, monitor),
       { type: 'separator' },
       { label: 'Magnification', submenu: zoomEntries(store, monitor) },
+      {
+        label: 'Full Screen',
+        keys: ['Ctrl+`'],
+        checked: isFullScreen(store, monitor),
+        disabled: off,
+        onSelect: () => {
+          toggleFullScreen(store, monitor);
+        },
+      },
     ],
   };
 }

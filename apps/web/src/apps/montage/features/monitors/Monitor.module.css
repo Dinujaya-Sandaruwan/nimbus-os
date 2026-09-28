@@ -11,6 +11,10 @@
   font-size: var(--text-xs);
 }
 
+.panel:fullscreen {
+  background: #000;
+}
+
 .title {
   flex: none;
   overflow: hidden;

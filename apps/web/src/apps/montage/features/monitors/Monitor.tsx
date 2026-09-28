@@ -7,6 +7,7 @@ import {
   ArrowLeftToLine,
   ArrowRightToLine,
   Bookmark,
+  Fullscreen,
   Play,
   Repeat,
   Scan,
@@ -15,7 +16,7 @@ import {
   StepForward,
   Wrench,
 } from 'lucide-react';
-import { useMemo, type ReactNode } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
 
 import { openContextMenu } from '@/shell/menu/context-menu';
 
@@ -24,6 +25,7 @@ import type { Sequence } from '../../shared/model/types';
 import { useMontage, useMontageStore, type MonitorId } from '../../shared/store/store';
 import { formatTimecode, parseTimecode } from '../../shared/time';
 import * as act from './actions';
+import { registerMonitorPanel, toggleFullScreen } from './fullscreen';
 import { RESOLUTIONS, resolutionLabel, zoomLabel } from './geometry';
 import { MiniRuler } from './MiniRuler';
 import { monitorSettingsEntries, updateMonitor, zoomEntries } from './settings';
@@ -302,6 +304,15 @@ function Transport({
         >
           <Scan size={14} />
         </Button>
+        <Button
+          label="Toggle Full Screen (Ctrl+`)"
+          disabled={!ready}
+          onClick={() => {
+            toggleFullScreen(store, monitor);
+          }}
+        >
+          <Fullscreen size={14} />
+        </Button>
       </div>
     </div>
   );
@@ -319,9 +330,16 @@ interface Props {
 }
 
 export function Monitor({ monitor, sequence, title, empty, edits, onKeyDown, overlay }: Props) {
+  const store = useMontageStore();
   const frame = useMontage((s) => deckFor(s, monitor)?.frame ?? 0);
+  const panel = useCallback(
+    (element: HTMLDivElement | null) => {
+      registerMonitorPanel(store, monitor, element);
+    },
+    [store, monitor],
+  );
   return (
-    <div className={styles.panel} tabIndex={-1} onKeyDown={onKeyDown}>
+    <div className={styles.panel} ref={panel} tabIndex={-1} onKeyDown={onKeyDown}>
       {title !== undefined && <div className={styles.title}>{title}</div>}
       <Viewer monitor={monitor} sequence={sequence} frame={frame} empty={empty}>
         {overlay}
