@@ -5,6 +5,20 @@ import { active, liftOrExtract } from '../../shared/commands/sequence';
 import { getSequence } from '../../shared/model/lookup';
 import { useMontage, useMontageStore } from '../../shared/store/store';
 import { Monitor, MonitorButton } from './Monitor';
+import styles from './Monitor.module.css';
+
+/** Premiere's voice-over cues: the countdown, then a recording badge. */
+function RecordingCue({ sequenceId }: { sequenceId: string }) {
+  const recording = useMontage((s) => s.recording);
+  if (recording?.sequenceId !== sequenceId) return null;
+  return recording.countdown === null ? (
+    <div className={styles.recording}>Recording…</div>
+  ) : (
+    <div className={styles.countdown} aria-live="assertive">
+      {recording.countdown}
+    </div>
+  );
+}
 
 export function ProgramMonitor() {
   const store = useMontageStore();
@@ -15,6 +29,7 @@ export function ProgramMonitor() {
       monitor="program"
       sequence={sequence}
       empty="Open a sequence to see it here."
+      overlay={sequence && <RecordingCue sequenceId={sequence.id} />}
       edits={
         <>
           <MonitorButton
