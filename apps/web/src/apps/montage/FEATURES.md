@@ -14,14 +14,15 @@ Projects, Frame.io, VR/360 and HDR workflows.
 
 ## Phase 1 — Foundation
 
-- [ ] Mediabunny dependency
-- [ ] App registered in the Launcher and Dock, opens video and `.montage` files
-- [ ] Media reading straight from the Linux filesystem in byte ranges
-- [ ] Project model: media, bins, sequences, tracks, clips, markers
-- [ ] Undo and redo for every edit, with a History panel
-- [ ] Workspace layout: Project, Source, Program, Timeline, Effect Controls,
+- [x] Mediabunny dependency
+- [x] App registered in the Launcher and Dock
+- [ ] Opens video and `.montage` files from Files
+- [x] Media reading straight from the Linux filesystem in byte ranges
+- [x] Project model: media, bins, sequences, tracks, clips, markers
+- [x] Undo and redo for every edit, with a History panel
+- [x] Workspace layout: Project, Source, Program, Timeline, Effect Controls,
       Effects, Audio Meters, Tools, resizable panels, maximize a panel with `` ` ``
-- [ ] Workspaces: Editing, Assembly, Color, Effects, Audio, Captions and Graphics
+- [x] Workspaces: Editing, Assembly, Color, Effects, Audio, Captions and Graphics
 
 ## Phase 2 — Project panel and import
 
