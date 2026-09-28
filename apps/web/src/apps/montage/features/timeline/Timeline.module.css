@@ -399,6 +399,60 @@
   pointer-events: none;
 }
 
+/* The volume rubber band on audio clips */
+
+.band {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bandLine {
+  fill: none;
+  stroke: #f2d15c;
+  stroke-width: 1;
+}
+
+.bandHit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 7;
+}
+
+.bandKey {
+  fill: #f2d15c;
+  stroke: rgb(0 0 0 / 60%);
+  stroke-width: 0.5;
+}
+
+/* The line takes the pointer along its wide stroke only, not the area under it. */
+.band[data-editable] .bandHit {
+  pointer-events: stroke;
+  cursor: ns-resize;
+}
+
+.band[data-editable] .bandKey {
+  pointer-events: all;
+  cursor: move;
+}
+
+.band[data-editable][data-tool='pen'] .bandHit {
+  cursor: copy;
+}
+
+.bandReadout {
+  position: absolute;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 70%);
+  color: white;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* Overlays */
 
 .playhead,

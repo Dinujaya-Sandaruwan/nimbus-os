@@ -215,6 +215,7 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
               item={item}
               offline={offline.has(clip.sourceId)}
               selected={chosen.has(clip.id)}
+              locked={track.locked}
               left={left}
               top={top + 1}
               width={right - left}

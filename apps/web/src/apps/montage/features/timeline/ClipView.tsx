@@ -11,8 +11,10 @@ import { getPeaks } from '../../shared/media/waveform';
 import { labelColor, markerColor } from '../../shared/model/labels';
 import { sourceTime } from '../../shared/model/lookup';
 import type { Clip, Sequence, SourceItem, TrackKind } from '../../shared/model/types';
+import { effectOf } from '../../shared/render/params';
 import { framesToSeconds } from '../../shared/time';
 import styles from './Timeline.module.css';
+import { VolumeBand } from './VolumeBand';
 
 interface Props {
   clip: Clip;
@@ -21,6 +23,8 @@ interface Props {
   item: SourceItem | null;
   offline: boolean;
   selected: boolean;
+  /** On a locked track, which keeps its rubber band from being dragged. */
+  locked: boolean;
   /** Where the clip starts, in lane pixels. */
   left: number;
   top: number;
@@ -31,6 +35,8 @@ interface Props {
 }
 
 const TITLE = 14;
+/** Audio clips shorter than this show no rubber band. */
+const BAND_HEIGHT = 16;
 
 /** Tiles pictures of the clip's source across the canvas, each from the frame at its left. */
 function drawPictures(
@@ -58,6 +64,7 @@ export const ClipView = memo(function ClipView({
   item,
   offline,
   selected,
+  locked,
   left,
   top,
   width,
@@ -74,6 +81,7 @@ export const ClipView = memo(function ClipView({
   const scale = window.devicePixelRatio || 1;
   const hasEffects = clip.effects.some((e) => !e.intrinsic);
   const perFrame = width / Math.max(1, clip.duration);
+  const volume = kind === 'audio' ? effectOf(clip, 'volume') : undefined;
 
   useEffect(() => {
     const target = canvas.current;
@@ -139,6 +147,19 @@ export const ClipView = memo(function ClipView({
             {speed && ` [${clip.reversed ? '-' : ''}${String(Math.round(clip.speed * 100))}%]`}
           </span>
         </div>
+      )}
+      {volume && pictureHeight >= BAND_HEIGHT && shown > 0 && (
+        <VolumeBand
+          clip={clip}
+          volume={volume}
+          sequence={sequence}
+          width={width}
+          from={from}
+          to={from + shown}
+          top={height - pictureHeight}
+          height={pictureHeight}
+          locked={locked}
+        />
       )}
       {clip.markers.map((marker) => {
         const frames =

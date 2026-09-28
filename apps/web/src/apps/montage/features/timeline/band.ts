@@ -1,0 +1,136 @@
+/**
+ * The volume rubber band drawn across an audio clip: its Volume level at
+ * each moment, as a line from silence at the bottom to +6 dB at the top.
+ * Heights follow the square root of the gain, like a fader, so the usual
+ * range around 0 dB gets most of the room.
+ */
+import { paramAt } from '../../shared/render/params';
+import { dbToGain, gainToDb } from '../../shared/playback/gain';
+import { clipSourceSpan } from '../../shared/model/lookup';
+import type { Clip, Keyframe, Param, Sequence } from '../../shared/model/types';
+import { framesToSeconds } from '../../shared/time';
+
+/** The loudest the band reaches, as in Premiere. */
+export const BAND_MAX = 6;
+/** The quietest; below it is silence. */
+export const BAND_MIN = -96;
+
+const SAME = 1e-6;
+/** Pixels between points drawn along curved parts. */
+const SAMPLE = 3;
+
+export function clampBand(db: number): number {
+  return Math.round(Math.min(BAND_MAX, Math.max(BAND_MIN, db)) * 10) / 10;
+}
+
+/** How high `db` sits on the band, 0 at the bottom to 1 at the top. */
+export function bandFraction(db: number): number {
+  return Math.min(1, Math.sqrt(dbToGain(db) / dbToGain(BAND_MAX)));
+}
+
+/** The level at `fraction` of the way up the band. */
+export function bandDb(fraction: number): number {
+  const f = Math.min(1, Math.max(0, fraction));
+  return clampBand(Math.max(BAND_MIN, gainToDb(f * f * dbToGain(BAND_MAX))));
+}
+
+export function formatBand(db: number): string {
+  if (db <= BAND_MIN) return '-∞ dB';
+  return `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`;
+}
+
+/** Maps between pixels along a clip and seconds of its source, both ways. */
+export interface BandSpace {
+  /** Source seconds at `x` pixels from the clip's left. */
+  timeAt: (x: number) => number;
+  /** Pixels from the clip's left of source second `time`. */
+  xOf: (time: number) => number;
+}
+
+export function bandSpace(clip: Clip, sequence: Sequence, perFrame: number): BandSpace {
+  const frame = framesToSeconds(1, sequence.rate) * clip.speed;
+  // A reversed clip plays its source from the end; its first frame starts one frame in from there.
+  const origin = clip.reversed
+    ? clip.sourceIn + clipSourceSpan(clip, sequence) - frame
+    : clip.sourceIn;
+  const direction = clip.reversed ? -1 : 1;
+  return {
+    timeAt: (x) => origin + (direction * x * frame) / perFrame,
+    xOf: (time) => (frame ? ((time - origin) * direction * perFrame) / frame : 0),
+  };
+}
+
+/** The band's SVG path between `from` and `to` pixels, on a band `height` tall. */
+export function bandPath(
+  param: Param,
+  space: BandSpace,
+  from: number,
+  to: number,
+  height: number,
+): string {
+  const xs = new Set<number>();
+  const keys = param.keyframes ?? [];
+  if (keys.length > 1) {
+    for (let x = from; x < to; x += SAMPLE) xs.add(x);
+    for (const key of keys) {
+      const x = space.xOf(key.time);
+      // Hold keyframes step, so the line needs a point just before each one too.
+      if (x > from && x < to) xs.add(x - 0.01).add(x);
+    }
+  }
+  xs.add(from).add(to);
+  const y = (x: number) => {
+    const value = paramAt(param, space.timeAt(x));
+    return height * (1 - bandFraction(typeof value === 'number' ? value : 0));
+  };
+  return [...xs]
+    .sort((a, b) => a - b)
+    .map((x, i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y(x).toFixed(2)}`)
+    .join('');
+}
+
+/**
+ * The keyframes a drag of the band at `time` raises or lowers: the two
+ * either side of it, or the nearer end one outside them.
+ */
+export function segmentKeys(param: Param, time: number): number[] {
+  const keys = [...(param.keyframes ?? [])].sort((a, b) => a.time - b.time);
+  const after = keys.findIndex((k) => k.time > time + SAME);
+  if (after === -1) return keys.slice(-1).map((k) => k.time);
+  if (after === 0) return [keys[0]?.time ?? time];
+  return keys.slice(after - 1, after + 1).map((k) => k.time);
+}
+
+/** Moves the level up or down by `db`: the keyframes at `times`, or the whole still setting. */
+export function raise(param: Param, times: readonly number[], db: number): Param {
+  const shift = (value: Param['value']) => clampBand((typeof value === 'number' ? value : 0) + db);
+  if (!param.keyframes?.length) return { ...param, value: shift(param.value) };
+  const hit = (k: Keyframe) => times.some((t) => Math.abs(t - k.time) < SAME);
+  return {
+    ...param,
+    keyframes: param.keyframes.map((k) => (hit(k) ? { ...k, value: shift(k.value) } : k)),
+  };
+}
+
+/**
+ * Moves the keyframe at `time` to `to` seconds and `db`, kept between its
+ * neighbours and inside `bounds` so the keyframes keep their order.
+ */
+export function moveKey(
+  param: Param,
+  time: number,
+  to: number,
+  db: number,
+  bounds: readonly [number, number],
+): { param: Param; time: number } {
+  const keys = [...(param.keyframes ?? [])].sort((a, b) => a.time - b.time);
+  const index = keys.findIndex((k) => Math.abs(k.time - time) < SAME);
+  const key = keys[index];
+  if (!key) return { param, time };
+  const gap = 1e-3;
+  const low = Math.max(bounds[0], (keys[index - 1]?.time ?? -Infinity) + gap);
+  const high = Math.min(bounds[1], (keys[index + 1]?.time ?? Infinity) - gap);
+  const at = low > high ? key.time : Math.min(high, Math.max(low, to));
+  keys[index] = { ...key, time: at, value: clampBand(db) };
+  return { param: { ...param, keyframes: keys }, time: at };
+}
