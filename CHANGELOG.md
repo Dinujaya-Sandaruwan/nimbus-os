@@ -38,7 +38,12 @@ All notable changes to this project are documented here. The format follows
     swaps, bass, treble and pass filters, a Parametric Equalizer,
     Dynamics with gate, compressor and limiter, Delay, Reverb and a
     Pitch Shifter. They play live and follow keyframes. Audio Gain (G)
-    sets, adjusts or normalizes the peaks of selected clips.
+    sets, adjusts or normalizes the peaks of selected clips. Volume
+    rubber bands on audio clips can be dragged and keyframed, and an
+    Audio Clip Mixer mixes the clip under the playhead on each track.
+  - **Essential Sound:** tag audio as Dialogue, Music, SFX or Ambience,
+    Auto-Match its loudness in LUFS, and generate keyframes that duck
+    music under dialogue.
   - **Speed/Duration:** Ctrl+R sets clip speed or length, reverses clips
     and ripples the clips after them.
 - Studio, a layered image editor in the spirit of Photoshop:
