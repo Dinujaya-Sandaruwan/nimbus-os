@@ -8,6 +8,7 @@ import { MonitorIcon } from '@/icons/apps/MonitorIcon';
 import { NotesIcon } from '@/icons/apps/NotesIcon';
 import { CalendarIcon } from '@/icons/apps/CalendarIcon';
 import { MusicIcon } from '@/icons/apps/MusicIcon';
+import { PodcastsIcon } from '@/icons/apps/PodcastsIcon';
 import { WebIcon } from '@/icons/apps/WebIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { StudioIcon } from '@/icons/apps/StudioIcon';
@@ -106,6 +107,16 @@ export const APPS: AppManifest[] = [
     load: () => import('./music/MusicApp'),
     window: { width: 980, height: 620, minWidth: 380, minHeight: 360, titlebar: 'overlay' },
     opens: ['audio'],
+    single: true,
+  },
+  {
+    id: 'podcasts',
+    name: 'Podcasts',
+    icon: PodcastsIcon,
+    description: 'Follow, stream and download podcasts from any RSS feed',
+    keywords: ['podcast', 'rss', 'feed', 'episodes', 'shows', 'listen', 'anchor', 'audio'],
+    load: () => import('./podcasts/PodcastsApp'),
+    window: { width: 980, height: 620, minWidth: 380, minHeight: 360, titlebar: 'overlay' },
     single: true,
   },
   {
