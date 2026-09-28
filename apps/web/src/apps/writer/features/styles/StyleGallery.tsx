@@ -21,6 +21,7 @@ import { Popover } from '../../shared/ui/Popover';
 import { applyStyle, currentStyle, shownStyles, usedStyles } from './apply';
 import { STYLE_DIALOG } from './define';
 import { setInGallery, updateToMatch } from './edit';
+import { instanceEntries } from './instanceEntries';
 import { RENAME_STYLE_DIALOG } from './RenameStyleDialog';
 import styles from './StyleGallery.module.css';
 
@@ -139,6 +140,7 @@ export function StyleGallery() {
         run(openDialog(STYLE_DIALOG, style.id), false);
       },
     },
+    ...instanceEntries(editor, style.id, run),
     {
       label: 'Rename…',
       onSelect: () => {

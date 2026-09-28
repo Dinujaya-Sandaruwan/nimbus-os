@@ -22,6 +22,7 @@ import { applyStyle, currentStyle, shownStyles, usedStyles } from './apply';
 import { describeDraft, draftOf, STYLE_DIALOG } from './define';
 import { DELETE_STYLE_DIALOG } from './DeleteStyleDialog';
 import { owner, setInGallery, updateToMatch } from './edit';
+import { instanceEntries } from './instanceEntries';
 import { kindMark, paneStyles } from './pane';
 import styles from './StylesPane.module.css';
 
@@ -66,6 +67,7 @@ export function StylesPane({ onClose }: { onClose: () => void }) {
         onSelect: () => run(updateToMatch(style.id)),
       },
       { label: 'Modify…', onSelect: () => run(openDialog(STYLE_DIALOG, style.id), false) },
+      ...instanceEntries(editor, style.id, run),
       { type: 'separator' },
       ...(style.custom
         ? [
