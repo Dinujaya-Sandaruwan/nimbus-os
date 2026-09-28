@@ -55,6 +55,14 @@ describe('findNext', () => {
     const { tr } = findNext(state, 'x', FIND_DEFAULTS, true);
     expect(state.apply(tr ?? state.tr).selection.from).toBe(3);
   });
+
+  it('stops at the end searching down only, and at the start searching up', () => {
+    const state = stateOf(['x a x a'], 6);
+    expect(findNext(state, 'x', FIND_DEFAULTS, false, false).result).toBe('end');
+    expect(findNext(state, 'x', FIND_DEFAULTS, true, false).result).toBe('found');
+    expect(findNext(stateOf(['a x'], 1), 'x', FIND_DEFAULTS, true, false).result).toBe('end');
+    expect(findNext(state, 'zzz', FIND_DEFAULTS, false, false).result).toBe('none');
+  });
 });
 
 describe('replaceNext', () => {
@@ -68,6 +76,14 @@ describe('replaceNext', () => {
     const next = first.apply(replaced.tr ?? first.tr);
     expect(texts(next.doc)).toEqual(['dog cat']);
     expect(selected(next)).toBe('cat');
+  });
+
+  it('leaves the cursor after the last replacement searching down only', () => {
+    const state = stateOf(['cat cat'], 5, 8);
+    const { tr } = replaceNext(state, 'cat', 'dog', FIND_DEFAULTS, false, false);
+    const next = state.apply(tr ?? state.tr);
+    expect(texts(next.doc)).toEqual(['cat dog']);
+    expect(next.selection.empty && next.selection.from).toBe(8);
   });
 });
 

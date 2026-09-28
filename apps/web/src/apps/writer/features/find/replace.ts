@@ -35,20 +35,36 @@ export function selectMatch(tr: Transaction, match: Pick<Match, 'from' | 'to'>):
   return tr.setSelection(TextSelection.create(tr.doc, match.from, match.to)).scrollIntoView();
 }
 
-/** What Find Next or Replace did: found the next match, replaced one, or found nothing. */
-export type FindResult = 'found' | 'replaced' | 'none';
+/**
+ * What Find Next or Replace did: found the next match, replaced one,
+ * found nothing, or reached the end (or start) searching one way only.
+ */
+export type FindResult = 'found' | 'replaced' | 'none' | 'end';
 
-/** Find Next: selects the match after the selection, or before it going up, round the document. */
+/**
+ * The match after a position, or before it going up; searching one way
+ * only (Word's Search Down or Up) it stops at the end rather than going
+ * round the document.
+ */
+function matchFrom(matches: Match[], pos: number, backwards: boolean, wrap: boolean) {
+  const match = matches[nextMatch(matches, pos, backwards)];
+  const wrapped = match && (backwards ? match.to > pos : match.from < pos);
+  return wrapped && !wrap ? undefined : match;
+}
+
+/** Find Next: selects the match after the selection, or before it going up. */
 export function findNext(
   state: EditorState,
   query: string,
   options: FindOptions,
   backwards = false,
+  wrap = true,
 ): { result: FindResult; tr?: Transaction } {
   const matches = findAll(state.doc, query, options);
+  if (!matches.length) return { result: 'none' };
   const { from, to } = state.selection;
-  const match = matches[nextMatch(matches, backwards ? from : to, backwards)];
-  return match ? { result: 'found', tr: selectMatch(state.tr, match) } : { result: 'none' };
+  const match = matchFrom(matches, backwards ? from : to, backwards, wrap);
+  return match ? { result: 'found', tr: selectMatch(state.tr, match) } : { result: 'end' };
 }
 
 /**
@@ -60,15 +76,16 @@ export function replaceNext(
   query: string,
   replacement: string,
   options: FindOptions,
+  backwards = false,
+  wrap = true,
 ): { result: FindResult; tr?: Transaction } {
   const { from, to } = state.selection;
   const matches = findAll(state.doc, query, options);
   const current = matches.find((match) => match.from === from && match.to === to);
-  if (!current) return findNext(state, query, options);
+  if (!current) return findNext(state, query, options, backwards, wrap);
   const tr = state.tr;
   const end = replaceRange(tr, from, to, replacementText(replacement, current, options));
-  const after = findAll(tr.doc, query, options);
-  const next = after[nextMatch(after, end)];
+  const next = matchFrom(findAll(tr.doc, query, options), backwards ? from : end, backwards, wrap);
   if (next) selectMatch(tr, next);
   else tr.setSelection(TextSelection.create(tr.doc, end));
   return { result: 'replaced', tr: tr.scrollIntoView() };
