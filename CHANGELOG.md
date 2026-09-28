@@ -70,6 +70,9 @@ All notable changes to this project are documented here. The format follows
     Luma vs Saturation curves.
   - **Lumetri Scopes:** a waveform (luma or RGB), RGB parade, vectorscope
     and histogram of the Program picture.
+  - **Voice-over:** a mic button on each audio track counts down in the
+    Program monitor, records while the sequence plays and lays the take
+    over the track, saved as a WAV in ~/Videos/Voice-overs.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
