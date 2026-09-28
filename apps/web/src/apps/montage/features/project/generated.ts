@@ -18,7 +18,9 @@ export const GENERATORS: readonly { kind: GeneratorKind; name: string }[] = [
 ];
 
 export const generatorName = (kind: GeneratorKind): string =>
-  GENERATORS.find((g) => g.kind === kind)?.name ?? 'Generated Item';
+  kind === 'graphic'
+    ? 'Graphic'
+    : (GENERATORS.find((g) => g.kind === kind)?.name ?? 'Generated Item');
 
 /** The leader counts 8 to 2 a second at a time, then a second of black. */
 const LEADER_SECONDS = 8;

@@ -81,7 +81,9 @@ export type GeneratorKind =
   | 'black-video'
   | 'transparent-video'
   | 'adjustment-layer'
-  | 'counting-leader';
+  | 'counting-leader'
+  /** Text and shapes, drawn by its clip's graphic layers over transparency. */
+  | 'graphic';
 
 /** An item Montage makes itself (File › New): mattes, bars, leaders. */
 export interface GeneratedItem extends ItemBase {

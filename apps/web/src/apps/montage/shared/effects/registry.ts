@@ -11,6 +11,7 @@ import type { DefaultContext, EffectDef, ParamDef, Values } from './types';
 import { BLUR_EFFECTS } from './video/blur';
 import { COLOR_EFFECTS } from './video/color';
 import { DISTORT_EFFECTS } from './video/distort';
+import { GRAPHIC_EFFECTS } from './video/graphics';
 import { GENERATE_EFFECTS } from './video/generate';
 import { KEYING_EFFECTS } from './video/keying';
 import { LUMETRI_EFFECTS } from './video/lumetri';
@@ -41,6 +42,8 @@ export function registerEffects(defs: readonly EffectDef[]): void {
 registerEffects(INTRINSIC_EFFECTS);
 registerEffects(VIDEO_EFFECTS);
 registerEffects(AUDIO_EFFECTS);
+// Graphic layers aren't in the Effects panel; the Type and shape tools add them.
+registerEffects(GRAPHIC_EFFECTS);
 
 export function effectDef(type: string): EffectDef | undefined {
   return byType.get(type);

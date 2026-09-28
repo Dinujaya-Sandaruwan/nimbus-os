@@ -93,10 +93,24 @@ function drawLeader(
   context.fillText(String(count), cx, cy + height * 0.02);
 }
 
+/** Clear pictures for graphics to draw their layers on, one per size. */
+const clear = new Map<string, Picture>();
+
+function clearPicture(width: number, height: number): Picture {
+  const key = `${String(width)}x${String(height)}`;
+  let picture = clear.get(key);
+  if (!picture) {
+    picture = { image: canvas(width, height).surface, width, height };
+    clear.set(key, picture);
+  }
+  return picture;
+}
+
 /** The picture a generated item shows `time` seconds in; null for ones without a picture. */
 export function generatedFrame(item: GeneratedItem, time: number): Picture | null {
   const { width, height } = item;
   if (item.generator === 'transparent-video' || item.generator === 'adjustment-layer') return null;
+  if (item.generator === 'graphic') return clearPicture(width, height);
   const moving = item.generator === 'counting-leader';
   const key = moving ? null : `${item.generator}|${item.color}|${String(width)}x${String(height)}`;
   const known = key ? kept.get(key) : undefined;

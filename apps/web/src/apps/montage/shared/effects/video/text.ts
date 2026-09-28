@@ -8,10 +8,13 @@ import { OVER } from './glsl';
 
 const percent = { kind: 'number', min: 0, max: 100, hardMin: 0, hardMax: 100, unit: '%' } as const;
 
-/** One canvas per size, drawn afresh each frame, so textures aren't made per frame. */
+/**
+ * One canvas per size, drawn afresh each frame, so textures aren't made
+ * per frame. Graphic layers draw on them too.
+ */
 const canvases = new Map<string, OffscreenCanvas>();
 
-function canvasFor(width: number, height: number): OffscreenCanvas {
+export function canvasFor(width: number, height: number): OffscreenCanvas {
   const key = `${String(width)}x${String(height)}`;
   let canvas = canvases.get(key);
   if (!canvas) {
