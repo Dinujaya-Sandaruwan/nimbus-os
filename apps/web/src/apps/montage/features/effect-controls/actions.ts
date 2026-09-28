@@ -3,9 +3,8 @@
  * one History step named as Premiere names it; dragging a value or a
  * keyframe keeps changing the same step until the pointer lets go.
  */
-import { active } from '../../shared/commands/sequence';
+import { commitEdit, dragEdit } from '../../shared/commands/sequence';
 import * as fx from '../../shared/edit/effects';
-import { putSequence } from '../../shared/edit/sequence';
 import {
   moveKeyframes,
   removeKeyframes,
@@ -43,37 +42,6 @@ export function editParam(
   if (maskId === undefined) return fx.updateParam(sequence, clipId, effectId, key, fallback, fn);
   if (!isMaskKey(key)) return sequence;
   return fx.updateMask(sequence, clipId, effectId, maskId, (m) => ({ ...m, [key]: fn(m[key]) }));
-}
-
-/**
- * Commits an edit of the active sequence. `amend` continues the step
- * made by the last call with the same label, for drags.
- */
-export function commitEdit(
-  store: MontageStore,
-  label: string,
-  run: (sequence: Sequence) => Sequence,
-  amend = false,
-): void {
-  const context = active(store);
-  if (!context) return;
-  const next = run(context.sequence);
-  if (next === context.sequence) return;
-  context.state.commit(label, putSequence(context.state.project, next), { amend });
-}
-
-/**
- * A drag's edits all start from the sequence as it was when the drag
- * began, so each move replaces the last instead of adding to it.
- */
-export function dragEdit(store: MontageStore, label: string) {
-  const start = active(store)?.sequence;
-  let moved = false;
-  return (run: (sequence: Sequence) => Sequence) => {
-    if (!start) return;
-    commitEdit(store, label, () => run(start), moved);
-    moved = true;
-  };
 }
 
 /** Sets a setting at `time`, keyframing it there if it's animated. */

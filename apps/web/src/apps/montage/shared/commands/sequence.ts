@@ -73,6 +73,37 @@ export function editSequence(
   if (next) commitSequence(store, label, next);
 }
 
+/**
+ * Commits an edit of the active sequence. `amend` continues the step
+ * made by the last call with the same label, for drags.
+ */
+export function commitEdit(
+  store: MontageStore,
+  label: string,
+  run: (sequence: Sequence) => Sequence,
+  amend = false,
+): void {
+  const context = active(store);
+  if (!context) return;
+  const next = run(context.sequence);
+  if (next === context.sequence) return;
+  context.state.commit(label, putSequence(context.state.project, next), { amend });
+}
+
+/**
+ * A drag's edits all start from the sequence as it was when the drag
+ * began, so each move replaces the last instead of adding to it.
+ */
+export function dragEdit(store: MontageStore, label: string) {
+  const start = active(store)?.sequence;
+  let moved = false;
+  return (run: (sequence: Sequence) => Sequence) => {
+    if (!start) return;
+    commitEdit(store, label, () => run(start), moved);
+    moved = true;
+  };
+}
+
 export function setPlayhead(store: MontageStore, frame: number): void {
   const context = active(store);
   if (!context) return;

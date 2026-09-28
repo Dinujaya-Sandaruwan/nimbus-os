@@ -19,7 +19,7 @@ import type { Clip, ParamValue, Sequence } from '../../shared/model/types';
 import { useMontage, useMontageStore } from '../../shared/store/store';
 import { formatTimecode, parseTimecode } from '../../shared/time';
 import { transitionDef, transitionValues } from '../../shared/transitions/registry';
-import { dragEdit } from './actions';
+import { dragEdit } from '../../shared/commands/sequence';
 import { ValueControl } from './controls';
 import styles from './EffectControls.module.css';
 
