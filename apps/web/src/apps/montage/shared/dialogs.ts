@@ -35,6 +35,16 @@ interface SpeedDurationDialog {
   kind: 'speed-duration';
 }
 
+/** File › New › Sequence. */
+interface NewSequenceDialog {
+  kind: 'new-sequence';
+}
+
+/** Sequence › Sequence Settings, for the active sequence. */
+interface SequenceSettingsDialog {
+  kind: 'sequence-settings';
+}
+
 /** File › Export › Media, for the active sequence. */
 interface ExportMediaDialog {
   kind: 'export-media';
@@ -53,5 +63,7 @@ export type MontageDialog =
   | KeyboardShortcutsDialog
   | AudioGainDialog
   | SpeedDurationDialog
+  | NewSequenceDialog
+  | SequenceSettingsDialog
   | ExportMediaDialog
   | ExportFrameDialog;

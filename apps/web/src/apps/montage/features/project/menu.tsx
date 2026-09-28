@@ -109,12 +109,20 @@ export function itemMenu(
   ];
 }
 
-/** File menu entries for importing and making bins and sequences. */
-export function projectFileEntries(store: MontageStore, windowId: string): MontageEntry[] {
+/**
+ * File menu entries for importing and making bins and sequences; `more`
+ * goes first in the New submenu.
+ */
+export function projectFileEntries(
+  store: MontageStore,
+  windowId: string,
+  more: MontageEntry[] = [],
+): MontageEntry[] {
   return [
     {
       label: 'New',
       submenu: [
+        ...more,
         {
           label: 'Bin',
           keys: ['Ctrl+/'],

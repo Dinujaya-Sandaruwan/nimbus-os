@@ -8,6 +8,10 @@ import { KeyboardShortcutsDialog } from '../features/help/KeyboardShortcutsDialo
 import { NewItemDialog } from '../features/project/NewItemDialog';
 import { PreferencesDialog } from '../features/settings/PreferencesDialog';
 import { ProjectSettingsDialog } from '../features/settings/ProjectSettingsDialog';
+import {
+  NewSequenceDialog,
+  SequenceSettingsDialog,
+} from '../features/settings/SequenceSettingsDialog';
 import { SpeedDurationDialog } from '../features/speed/SpeedDurationDialog';
 import type { MontageMenu } from '../shared/commands/shortcuts';
 import type { MontageDialog } from '../shared/dialogs';
@@ -25,6 +29,8 @@ const DIALOGS: Record<MontageDialog['kind'], ComponentType<DialogProps>> = {
   'project-settings': ProjectSettingsDialog,
   preferences: PreferencesDialog,
   'new-item': NewItemDialog,
+  'new-sequence': NewSequenceDialog,
+  'sequence-settings': SequenceSettingsDialog,
   'audio-gain': AudioGainDialog,
   'speed-duration': SpeedDurationDialog,
   'export-media': ExportDialog,

@@ -13,7 +13,12 @@ import { helpMenu } from '../features/help/menu';
 import { historyEntries } from '../features/history/menu';
 import { viewMenu } from '../features/monitors/menu';
 import { projectFileEntries } from '../features/project/menu';
-import { preferencesEditEntries, settingsFileEntries } from '../features/settings/menu';
+import {
+  newSequenceEntries,
+  preferencesEditEntries,
+  sequenceSettingsEntries,
+  settingsFileEntries,
+} from '../features/settings/menu';
 import { clipMenu, markerMenu, sequenceMenu, timelineEditEntries } from '../features/timeline/menu';
 import { windowMenu, type WindowMenuContext } from '../features/workspace/menu';
 import type { WorkspaceState } from '../features/workspace/store';
@@ -44,9 +49,13 @@ export function menuKey(state: Montage): string {
     .join('|');
 }
 
-/** `menu` with `entries` added at the end. */
-function withEntries(menu: MontageMenu, entries: MontageEntry[]): MontageMenu {
-  return { ...menu, entries: [...menu.entries, ...entries] };
+/** `menu` with `entries` added at the end, and `first` at the start. */
+function withEntries(
+  menu: MontageMenu,
+  entries: MontageEntry[],
+  first: MontageEntry[] = [],
+): MontageMenu {
+  return { ...menu, entries: [...first, ...menu.entries, ...entries] };
 }
 
 export function buildMenus(
@@ -62,7 +71,7 @@ export function buildMenus(
       entries: [
         ...fileEntries(store, windowId),
         { type: 'separator' },
-        ...projectFileEntries(store, windowId),
+        ...projectFileEntries(store, windowId, newSequenceEntries(store)),
         ...captionImportEntries(store, windowId),
         { type: 'separator' },
         ...exportFileEntries(store, captionExportEntries(store, windowId)),
@@ -81,7 +90,11 @@ export function buildMenus(
       ],
     },
     clipMenu(store),
-    withEntries(sequenceMenu(store), [{ type: 'separator' }, ...captionSequenceEntries(store)]),
+    withEntries(
+      sequenceMenu(store),
+      [{ type: 'separator' }, ...captionSequenceEntries(store)],
+      [...sequenceSettingsEntries(store), { type: 'separator' }],
+    ),
     markerMenu(store),
     viewMenu(store),
     windowMenu(workspace, context),
