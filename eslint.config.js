@@ -1,6 +1,7 @@
 // @ts-check
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
+import boundaries from 'eslint-plugin-boundaries';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
@@ -60,6 +61,64 @@ export default tseslint.config(
     // Entry points render the root and never hot-reload as components.
     files: ['apps/web/src/main.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
+    // Writer: shared <- features <- app, and features never import each other.
+    // Everything outside the app (system, stores, shell, lib, components) is
+    // Nimbus's platform, open to all three.
+    files: ['apps/web/src/apps/writer/{shared,features,app}/**/*.{ts,tsx}'],
+    plugins: { boundaries },
+    settings: {
+      'import/resolver': { typescript: { project: 'apps/web/tsconfig.app.json' } },
+      'boundaries/elements': [
+        { type: 'shared', pattern: 'apps/web/src/apps/writer/shared' },
+        {
+          type: 'feature',
+          pattern: 'apps/web/src/apps/writer/features/*',
+          capture: ['feature'],
+        },
+        { type: 'app', pattern: 'apps/web/src/apps/writer/app' },
+        {
+          type: 'platform',
+          pattern: 'apps/web/src/{system,stores,shell,lib,hooks,components,icons,styles}',
+        },
+      ],
+    },
+    rules: {
+      'boundaries/dependencies': [
+        'error',
+        {
+          default: 'disallow',
+          policies: [
+            { allow: { to: { module: { origin: ['external', 'core'] } } } },
+            { allow: { to: { element: { type: 'platform' } } } },
+            {
+              from: { element: { type: 'shared' } },
+              allow: { to: { element: { type: 'shared' } } },
+            },
+            {
+              from: { element: { type: 'feature' } },
+              allow: { to: { element: { type: 'shared' } } },
+            },
+            {
+              from: { element: { type: 'feature' } },
+              allow: {
+                to: {
+                  element: {
+                    type: 'feature',
+                    captured: { feature: '{{ from.element.captured.feature }}' },
+                  },
+                },
+              },
+            },
+            {
+              from: { element: { type: 'app' } },
+              allow: { to: { element: { types: { anyOf: ['shared', 'feature', 'app'] } } } },
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     files: ['apps/relay/**/*.ts', 'apps/*/scripts/**', 'tools/**/*.{ts,js,mjs}', '*.js'],
