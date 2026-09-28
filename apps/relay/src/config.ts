@@ -21,7 +21,7 @@ export interface RelayConfig {
   maxStreamsPerClient: number;
   /** Simultaneous WebSocket clients. */
   maxClients: number;
-  /** Serve the web proxy used by the browser app at /web. */
+  /** Serve the web proxy used by the browser app at /web, and /web/fetch. */
   web: boolean;
   /**
    * The built desktop (apps/web/dist) to serve as well, so one process runs

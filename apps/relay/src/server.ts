@@ -8,6 +8,7 @@ import type { RelayConfig } from './config.js';
 import { DnsFormatError } from './dns/message.js';
 import { Resolver } from './dns/resolver.js';
 import { connectTcp } from './net/connect.js';
+import { createFileProxy } from './web/files.js';
 import { createWebProxy } from './web/proxy.js';
 import { createTokenIssuer } from './web/token.js';
 import { WispSession } from './wisp/session.js';
@@ -88,15 +89,10 @@ export function createRelayServer(config: RelayConfig, options: RelayOptions = {
       hostnameFor: (address) => resolver.hostnameFor(address),
     });
 
-  const web = config.web
-    ? createWebProxy({
-        connect,
-        // Only an open relay (no origin list) serves pages without a token.
-        tokens: config.allowedOrigins.length ? createTokenIssuer() : null,
-        originAllowed,
-        log,
-      })
-    : null;
+  // Only an open relay (no origin list) serves pages and files without a token.
+  const tokens = config.allowedOrigins.length ? createTokenIssuer() : null;
+  const web = config.web ? createWebProxy({ connect, tokens, originAllowed, log }) : null;
+  const files = config.web ? createFileProxy({ connect, tokens, originAllowed, log }) : null;
 
   const cors = (req: IncomingMessage, res: ServerResponse) => {
     const origin = req.headers.origin;
@@ -169,6 +165,7 @@ export function createRelayServer(config: RelayConfig, options: RelayOptions = {
       void handleDns(req, res, url);
       return;
     }
+    if (files?.handle(req, res, url)) return;
     if (web?.handle(req, res, url)) return;
     sendJson(res, 404, { error: 'not_found' });
   }
