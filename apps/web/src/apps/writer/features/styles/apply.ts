@@ -28,6 +28,16 @@ export function usedStyles(doc: PMNode): Set<string> {
   return used;
 }
 
+/** Styles the gallery and pane show: those used, and each heading after one used, as Word does. */
+export function shownStyles(used: ReadonlySet<string>): Set<string> {
+  const shown = new Set(used);
+  for (const id of used) {
+    const level = /^Heading(\d)$/.exec(id)?.[1];
+    if (level && Number(level) < 9) shown.add(`Heading${Number(level) + 1}`);
+  }
+  return shown;
+}
+
 /**
  * The style the selection is in, for the gallery to highlight: the
  * character style at the cursor when there is one, else the paragraph's.

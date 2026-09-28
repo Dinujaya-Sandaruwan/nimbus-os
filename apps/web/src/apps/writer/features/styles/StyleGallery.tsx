@@ -18,7 +18,7 @@ import type { StyleDef, Styles } from '../../shared/model/types';
 import { declarationsStyle } from '../../shared/ui/declarations';
 import { Popover } from '../../shared/ui/Popover';
 
-import { applyStyle, currentStyle, usedStyles } from './apply';
+import { applyStyle, currentStyle, shownStyles, usedStyles } from './apply';
 import { STYLE_DIALOG } from './define';
 import { setInGallery, updateToMatch } from './edit';
 import { RENAME_STYLE_DIALOG } from './RenameStyleDialog';
@@ -26,16 +26,6 @@ import styles from './StyleGallery.module.css';
 
 /** Tiles a row of the ribbon's gallery shows; the arrows scroll a row at a time. */
 const COLUMNS = 5;
-
-/** Word shows each heading once the one before it is used, not only once it is. */
-function shownStyles(used: ReadonlySet<string>): Set<string> {
-  const shown = new Set(used);
-  for (const id of used) {
-    const level = /^Heading(\d)$/.exec(id)?.[1];
-    if (level && Number(level) < 9) shown.add(`Heading${Number(level) + 1}`);
-  }
-  return shown;
-}
 
 /** Big styles are drawn smaller, as Word's tiles are, so a title still fits. */
 const tileSize = (size: number) => (size <= 11 ? size : 11 + (size - 11) / 2);
