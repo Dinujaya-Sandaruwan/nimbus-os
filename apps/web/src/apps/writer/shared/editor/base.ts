@@ -13,8 +13,10 @@ import {
 } from 'prosemirror-tables';
 
 import { docAttrs } from '../model/document';
+import { listLevel } from '../model/numbering';
 import { nextStyle } from '../model/resolve';
 import { schema } from '../model/schema';
+import type { NumRef } from '../model/types';
 
 import { withCtrl } from './keys';
 
@@ -31,12 +33,18 @@ import { withCtrl } from './keys';
 export const splitParagraph: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
   const marks = state.storedMarks ?? ($to.parentOffset ? $from.marks() : null);
-  const styles = docAttrs(state.doc).styles;
+  const { styles, numbering } = docAttrs(state.doc);
   const split = splitBlockAs((node, atEnd) => {
     if (node.type !== schema.nodes.paragraph) return null;
     const current = String(node.attrs.style);
     const style = atEnd ? nextStyle(styles, current) : current;
-    return { type: node.type, attrs: { ...(node.attrs as Record<string, unknown>), style } };
+    // A heading numbered by its style leaves the list with the style.
+    const num = node.attrs.num as NumRef | null;
+    const bound = num && style !== current && listLevel(numbering, num)?.style === current;
+    return {
+      type: node.type,
+      attrs: { ...(node.attrs as Record<string, unknown>), style, num: bound ? null : num },
+    };
   });
   return split(
     state,

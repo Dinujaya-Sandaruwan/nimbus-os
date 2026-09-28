@@ -136,6 +136,42 @@ export function applyList(levels: NumLevel[], every = false): Command {
   };
 }
 
+/** The level of `levels` bound to paragraph style `style`, or -1. */
+export const boundLevel = (levels: NumLevel[], style: unknown): number =>
+  levels.findIndex((level) => level.style !== undefined && level.style === style);
+
+/**
+ * Starts a list whose levels are bound to paragraph styles, as Word's
+ * heading lists are. Every paragraph in one of those styles joins it at
+ * its style's level, and the selected paragraphs take their level's style.
+ */
+export function applyStyleList(levels: NumLevel[]): Command {
+  return (state, dispatch) => {
+    const paragraphs = selectedParagraphs(state);
+    if (!paragraphs.length) return false;
+    if (!dispatch) return true;
+    const { numbering, numId } = addList(docAttrs(state.doc).numbering, levels);
+    const tr = state.tr.setDocAttribute('numbering', numbering);
+    const selected = new Set(paragraphs.map(({ pos }) => pos));
+    state.doc.descendants((node, pos) => {
+      if (node.type.name !== 'paragraph') return true;
+      const bound = boundLevel(levels, node.attrs.style);
+      if (selected.has(pos)) {
+        const level = bound >= 0 ? bound : (numOf(node)?.level ?? 0);
+        const style = levels[level]?.style;
+        if (style && style !== node.attrs.style) tr.setNodeAttribute(pos, 'style', style);
+        tr.setNodeAttribute(pos, 'num', { numId, level });
+        tr.setNodeAttribute(pos, 'props', withoutIndents(node.attrs.props as ParaProps));
+      } else if (bound >= 0) {
+        tr.setNodeAttribute(pos, 'num', { numId, level: bound });
+      }
+      return false;
+    });
+    dispatch(tr.scrollIntoView());
+    return true;
+  };
+}
+
 /** Takes the selected paragraphs out of their lists. */
 export const removeList: Command = (state, dispatch) => {
   const listed = selectedParagraphs(state).filter(({ node }) => numOf(node));

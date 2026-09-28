@@ -3,12 +3,14 @@ import { EditorState, TextSelection, type Command } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 
 import { createDocument, docAttrs } from '../model/document';
-import { bulletLevels, numberLevels } from '../model/numbering';
+import { bulletLevels, headingLevels, numberLevels } from '../model/numbering';
 import { schema } from '../model/schema';
 import type { NumRef, ParaProps } from '../model/types';
 
+import { splitParagraph } from './base';
 import {
   applyList,
+  applyStyleList,
   removeList,
   selectionList,
   setListLevel,
@@ -106,5 +108,31 @@ describe('lists', () => {
     const mixed = deeper.apply(deeper.tr.setSelection(TextSelection.create(deeper.doc, 2, 12)));
     expect(stepListLevel(1)(mixed)).toBe(false);
     expect(selectionList(mixed)).toBeNull();
+  });
+});
+
+describe('style lists', () => {
+  const styled = (text: string, style: string) =>
+    schema.nodes.paragraph.create({ style }, schema.text(text));
+
+  it('numbers every heading, and the selection as a heading', () => {
+    // "Intro" is 1–6, "body" 8–12, "Part" 14–18, "new" 20–23.
+    const state = stateOf(
+      [styled('Intro', 'Heading1'), para('body'), styled('Part', 'Heading2'), para('new')],
+      21,
+    );
+    const listed = run(state, applyStyleList(headingLevels()));
+    expect(num(listed, 0)).toEqual({ numId: '1', level: 0 });
+    expect(num(listed, 1)).toBeNull();
+    expect(num(listed, 2)).toEqual({ numId: '1', level: 1 });
+    expect(num(listed, 3)).toEqual({ numId: '1', level: 0 });
+    expect(listed.doc.child(3).attrs.style).toBe('Heading1');
+
+    const at = (pos: number) =>
+      listed.apply(listed.tr.setSelection(TextSelection.create(listed.doc, pos)));
+    const after = run(at(6), splitParagraph);
+    expect(after.doc.child(1).attrs.style).toBe('Normal');
+    expect(num(after, 1)).toBeNull();
+    expect(num(run(at(3), splitParagraph), 1)).toEqual({ numId: '1', level: 0 });
   });
 });
