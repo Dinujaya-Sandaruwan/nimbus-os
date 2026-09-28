@@ -153,6 +153,7 @@
  * no height at all).
  */
 .w-textbox {
+  position: relative;
   box-sizing: border-box;
 }
 
@@ -167,6 +168,104 @@
 .w-textbox.w-box-active > .w-textbox-body {
   outline: 1px dashed #0078d7;
   outline-offset: 1px;
+}
+
+/*
+ * Its edges, which move it, and its sizing handles, shown while it is
+ * selected or typed in.
+ */
+.w-box-grip,
+.w-box-handle {
+  position: absolute;
+  z-index: 3;
+  display: none;
+  user-select: none;
+}
+
+.w-textbox:is(.w-box-active, .ProseMirror-selectednode) > :is(.w-box-grip, .w-box-handle) {
+  display: block;
+}
+
+.w-box-grip {
+  cursor: move;
+}
+
+.w-box-grip:is([data-side='top'], [data-side='bottom']) {
+  right: 0;
+  left: 0;
+  height: 6px;
+}
+
+.w-box-grip:is([data-side='left'], [data-side='right']) {
+  top: 0;
+  bottom: 0;
+  width: 6px;
+}
+
+.w-box-grip[data-side='top'] {
+  top: -4px;
+}
+
+.w-box-grip[data-side='bottom'] {
+  bottom: -4px;
+}
+
+.w-box-grip[data-side='left'] {
+  left: -4px;
+}
+
+.w-box-grip[data-side='right'] {
+  right: -4px;
+}
+
+.w-box-handle {
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1px solid #5f5f5f;
+  border-radius: 50%;
+  background: #ffffff;
+  translate: -50% -50%;
+}
+
+.w-box-handle[data-dir*='n'] {
+  top: 0;
+}
+
+.w-box-handle:is([data-dir='e'], [data-dir='w']) {
+  top: 50%;
+}
+
+.w-box-handle[data-dir*='s'] {
+  top: 100%;
+}
+
+.w-box-handle[data-dir*='w'] {
+  left: 0;
+}
+
+.w-box-handle:is([data-dir='n'], [data-dir='s']) {
+  left: 50%;
+}
+
+.w-box-handle[data-dir*='e'] {
+  left: 100%;
+}
+
+.w-box-handle:is([data-dir='n'], [data-dir='s']) {
+  cursor: ns-resize;
+}
+
+.w-box-handle:is([data-dir='e'], [data-dir='w']) {
+  cursor: ew-resize;
+}
+
+.w-box-handle:is([data-dir='ne'], [data-dir='sw']) {
+  cursor: nesw-resize;
+}
+
+.w-box-handle:is([data-dir='nw'], [data-dir='se']) {
+  cursor: nwse-resize;
 }
 
 .w-body img {

@@ -9,7 +9,7 @@ import { selectTextBox, textBoxAt } from './textBox';
 export function textBoxPlugin(): Plugin {
   return new Plugin({
     props: {
-      nodeViews: { text_box: (node, view) => new TextBoxView(node, view) },
+      nodeViews: { text_box: (node, view, getPos) => new TextBoxView(node, view, getPos) },
       decorations(state) {
         const found = state.selection instanceof NodeSelection ? null : textBoxAt(state);
         if (!found) return null;
