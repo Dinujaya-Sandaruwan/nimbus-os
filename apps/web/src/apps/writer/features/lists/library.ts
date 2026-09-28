@@ -6,6 +6,7 @@ import {
   sameLevel,
   selectionList,
   type ListKind,
+  type SelectionList,
 } from '../../shared/editor/lists';
 import { bulletLevels, formatNumber, LEVELS, numberLevels } from '../../shared/model/numbering';
 import type { NumFormat, NumLevel, Numbering, RunProps } from '../../shared/model/types';
@@ -85,6 +86,13 @@ export function choiceLevels(first: NumLevel, inList: boolean): NumLevel[] {
   const levels = defaults(listKind(first));
   levels[0] = levelAt(first, 0);
   return levels;
+}
+
+/** The selection's level as a first level, to find it in a library or start from it. */
+export function currentFirst(current: SelectionList | null): NumLevel | undefined {
+  const index = current?.level ?? null;
+  const level = index === null ? undefined : current?.levels[index];
+  return level && { ...level, text: level.text.replaceAll(`%${(index ?? 0) + 1}`, '%1') };
 }
 
 /**

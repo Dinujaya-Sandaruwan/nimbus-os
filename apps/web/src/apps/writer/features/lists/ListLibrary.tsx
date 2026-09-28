@@ -4,7 +4,7 @@ import { sameLevel, type ListKind, type SelectionList } from '../../shared/edito
 import type { NumLevel } from '../../shared/model/types';
 
 import { ChangeLevelRow, LevelPicker, Marker } from './LevelPicker';
-import { LIBRARIES } from './library';
+import { currentFirst, LIBRARIES } from './library';
 import styles from './ListLibrary.module.css';
 
 const TITLES: Record<ListKind, { library: string; document: string }> = {
@@ -23,13 +23,6 @@ interface Props {
   onLevel: (level: number) => void;
   /** Opens Set Numbering Value, or null when the selection isn't in a numbered list. */
   onSetValue?: (() => void) | null;
-}
-
-/** The selection's level as a first level, to find it in the library. */
-function activeFirst(current: SelectionList | null): NumLevel | undefined {
-  const index = current?.level ?? null;
-  const level = index === null ? undefined : current?.levels[index];
-  return level && { ...level, text: level.text.replaceAll(`%${(index ?? 0) + 1}`, '%1') };
 }
 
 function Tile({
@@ -77,7 +70,7 @@ function Tile({
  */
 export function ListLibrary({ kind, current, used, onPick, onLevel, onSetValue }: Props) {
   const [view, setView] = useState<'library' | 'levels'>('library');
-  const active = activeFirst(current);
+  const active = currentFirst(current);
   const titles = TITLES[kind];
 
   if (view === 'levels' && current) {
