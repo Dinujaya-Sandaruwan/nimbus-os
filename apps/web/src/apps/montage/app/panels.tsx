@@ -10,6 +10,7 @@ import { EssentialSoundPanel } from '../features/essential-sound/EssentialSoundP
 import { HistoryPanel } from '../features/history/HistoryPanel';
 import { LumetriColorPanel } from '../features/lumetri/LumetriColorPanel';
 import { LumetriScopesPanel } from '../features/lumetri-scopes/LumetriScopesPanel';
+import { MarkersPanel } from '../features/markers/MarkersPanel';
 import { ProgramMonitor } from '../features/monitors/ProgramMonitor';
 import { SourceMonitor } from '../features/monitors/SourceMonitor';
 import { ProjectPanel } from '../features/project/ProjectPanel';
@@ -56,6 +57,8 @@ export function PanelContent({ panel }: { panel: PanelId }) {
       return <LumetriScopesPanel />;
     case 'text':
       return <TextPanel />;
+    case 'markers':
+      return <MarkersPanel />;
     default:
       return <Placeholder panel={panel} />;
   }
