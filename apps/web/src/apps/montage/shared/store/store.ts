@@ -296,9 +296,14 @@ export function createMontageStore(
         set({ tool });
       },
       set: (patch) => {
-        // A new clip selection replaces a selected transition, as in Premiere.
-        const drops = 'selectedClips' in patch && !('selectedTransition' in patch);
-        set(drops ? { ...patch, selectedTransition: null } : patch);
+        // A new clip selection replaces a selected transition, as in
+        // Premiere, and a graphic layer picked in the Program monitor.
+        const clips = 'selectedClips' in patch;
+        set({
+          ...patch,
+          ...(clips && !('selectedTransition' in patch) && { selectedTransition: null }),
+          ...(clips && !('selectedLayer' in patch) && { selectedLayer: null }),
+        });
       },
     };
   });

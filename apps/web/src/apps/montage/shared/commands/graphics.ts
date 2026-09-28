@@ -4,7 +4,7 @@
  * ellipse, on the selected graphic if one is showing or on a new graphic
  * at the playhead. Clicking text edits it, and dragging a layer moves it.
  */
-import { setParam } from '../edit/effects';
+import { removeEffects, setParam } from '../edit/effects';
 import { addGraphic, addLayer, graphicName, type LayerSpec } from '../edit/graphics';
 import { updateClips } from '../edit/sequence';
 import { graphicsAt, selectedGraphic, toGraphic, type LayerRef } from '../graphics/scene';
@@ -17,6 +17,7 @@ import { active, commitEdit, commitSequence, dragEdit } from './sequence';
 export const NEW_TEXT = 'New Text Layer';
 export const EDIT_TEXT = 'Edit Text';
 export const NEW_SHAPE = 'New Shape Layer';
+export const DELETE_LAYER = 'Delete Layer';
 
 /** A point to a tenth of a pixel, as Effect Controls shows it. */
 const tidy = (point: [number, number]): [number, number] => [
@@ -109,6 +110,26 @@ export function dragLayer(store: MontageStore, ref: LayerRef, key: string, name:
   return (value: ParamValue) => {
     edit((s) => setParam(s, ref.clipId, ref.effectId, key, value, time));
   };
+}
+
+/** The picked graphic layer, while its clip is selected. */
+export function selectedLayerRef(store: MontageStore): LayerRef | null {
+  const { selectedLayer, selectedClips } = store.getState();
+  return selectedLayer && selectedClips.includes(selectedLayer.clipId) ? selectedLayer : null;
+}
+
+/** Takes a layer off its graphic; the graphic stays, as in Premiere. */
+export function deleteLayer(store: MontageStore, ref: LayerRef): void {
+  commitEdit(store, DELETE_LAYER, (s) => removeEffects(s, ref.clipId, [ref.effectId]));
+  store.getState().set({ selectedLayer: null });
+}
+
+/** Deletes the picked layer, which Clear does before the clips; false if none is picked. */
+export function deleteSelectedLayer(store: MontageStore): boolean {
+  const ref = selectedLayerRef(store);
+  if (!ref) return false;
+  deleteLayer(store, ref);
+  return true;
 }
 
 /**

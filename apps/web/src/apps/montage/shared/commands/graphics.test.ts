@@ -5,12 +5,15 @@ import { fixture } from '../edit/testing';
 import { findClip, getSequence } from '../model/lookup';
 import { createMontageStore } from '../store/store';
 import {
+  DELETE_LAYER,
+  deleteSelectedLayer,
   dragLayer,
   EDIT_TEXT,
   NEW_SHAPE,
   NEW_TEXT,
   newShapeLayer,
   newTextLayer,
+  selectedLayerRef,
   typeText,
 } from './graphics';
 
@@ -79,5 +82,25 @@ describe('the shape tools and dragging layers', () => {
     const layer = findClip(now(), ref.clipId)?.clip.effects.find((e) => e.id === ref.effectId);
     expect(layer?.params.position?.value).toEqual([70, 40]);
     expect(history().slice(1)).toEqual([NEW_SHAPE, 'Change Position']);
+  });
+});
+
+describe('deleting layers', () => {
+  it('takes the picked layer off its graphic, and a new clip selection unpicks it', () => {
+    const { store, now, history } = setup();
+    const text = newTextLayer(store, [960, 540], 'Title')!;
+    const shape = newShapeLayer(store, 'rectangle', [0, 0], [100, 50])!;
+    expect(selectedLayerRef(store)).toEqual(shape);
+    expect(deleteSelectedLayer(store)).toBe(true);
+    const layers = findClip(now(), text.clipId)?.clip.effects.filter((e) =>
+      e.type.startsWith('graphic'),
+    );
+    expect(layers?.map((e) => e.id)).toEqual([text.effectId]);
+    expect(history().at(-1)).toBe(DELETE_LAYER);
+    expect(deleteSelectedLayer(store)).toBe(false);
+
+    store.getState().set({ selectedLayer: text });
+    store.getState().set({ selectedClips: [text.clipId] });
+    expect(selectedLayerRef(store)).toBeNull();
   });
 });

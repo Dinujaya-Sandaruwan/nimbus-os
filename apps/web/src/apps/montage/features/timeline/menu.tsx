@@ -6,6 +6,7 @@
  */
 import type { MenuEntry } from '@/shell/menu/types';
 
+import { deleteSelectedLayer, selectedLayerRef } from '../../shared/commands/graphics';
 import * as seq from '../../shared/commands/sequence';
 import * as tr from '../../shared/commands/transitions';
 import type { MontageAction, MontageEntry, MontageMenu } from '../../shared/commands/shortcuts';
@@ -109,9 +110,11 @@ export function timelineEditEntries(store: MontageStore): MontageEntry[] {
     e({
       label: 'Clear',
       keys: ['Delete', 'Backspace'],
-      disabled: selectedCount(store) === 0 && !tr.selectedTransitionRef(store),
+      disabled:
+        selectedCount(store) === 0 && !tr.selectedTransitionRef(store) && !selectedLayerRef(store),
       run: () => {
-        if (!tr.removeSelectedTransition(store)) act.clearSelected(store);
+        if (deleteSelectedLayer(store) || tr.removeSelectedTransition(store)) return;
+        act.clearSelected(store);
       },
     }),
     e({
