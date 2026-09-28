@@ -1,9 +1,9 @@
 /**
- * How the Web app reaches sites: through the relay's web proxy when there
- * is one (pages are fetched server-side, so sites that refuse to be framed
- * still show), otherwise directly in the frame.
+ * How apps reach web sites: through the relay's web proxy when there is
+ * one (pages are fetched server-side, so sites that refuse to be framed
+ * still show in the Web app), otherwise directly.
  */
-import { currentRelay } from '@/system/network/endpoints';
+import { currentRelay } from './endpoints';
 
 export type Access = { mode: 'proxy'; web: string; token: string | null } | { mode: 'direct' };
 
