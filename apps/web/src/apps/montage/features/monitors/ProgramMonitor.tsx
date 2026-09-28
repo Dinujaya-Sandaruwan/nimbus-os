@@ -4,6 +4,7 @@ import { ArrowUpFromLine, ArrowUpToLine, Camera } from 'lucide-react';
 import { active, liftOrExtract } from '../../shared/commands/sequence';
 import { getSequence } from '../../shared/model/lookup';
 import { useMontage, useMontageStore } from '../../shared/store/store';
+import { GraphicsOverlay } from './GraphicsOverlay';
 import { Monitor, MonitorButton } from './Monitor';
 import styles from './Monitor.module.css';
 
@@ -29,7 +30,14 @@ export function ProgramMonitor() {
       monitor="program"
       sequence={sequence}
       empty="Open a sequence to see it here."
-      overlay={sequence && <RecordingCue sequenceId={sequence.id} />}
+      overlay={
+        sequence && (
+          <>
+            <GraphicsOverlay sequence={sequence} />
+            <RecordingCue sequenceId={sequence.id} />
+          </>
+        )
+      }
       edits={
         <>
           <MonitorButton

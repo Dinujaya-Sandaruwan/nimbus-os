@@ -206,7 +206,11 @@ function drawText(context: OffscreenCanvasRenderingContext2D, values: Values, pi
     }),
   )}px`;
   context.textAlign = 'left';
-  context.textBaseline = 'middle';
+  // The baseline where CSS puts it, with the font's ascent and descent
+  // centred in the line, so the Type tool's field lies over the text drawn.
+  context.textBaseline = 'alphabetic';
+  const metrics = context.measureText('M');
+  const baseline = (metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
   const stroke = bool(values, 'stroke') && num(values, 'strokeWidth', 4) > 0;
   const fill = values.fill !== false;
   castShadow(context, values, pixels);
@@ -215,12 +219,12 @@ function drawText(context: OffscreenCanvasRenderingContext2D, values: Values, pi
     context.lineWidth = num(values, 'strokeWidth', 4) * 2;
     context.lineJoin = 'round';
     context.strokeStyle = cssColor(values, 'strokeColor', [0, 0, 0]);
-    for (const line of block.lines) context.strokeText(line.text, line.x, line.y);
+    for (const line of block.lines) context.strokeText(line.text, line.x, line.y + baseline);
     clearShadow(context);
   }
   if (fill) {
     context.fillStyle = cssColor(values, 'fillColor', [1, 1, 1]);
-    for (const line of block.lines) context.fillText(line.text, line.x, line.y);
+    for (const line of block.lines) context.fillText(line.text, line.x, line.y + baseline);
   }
   clearShadow(context);
 }

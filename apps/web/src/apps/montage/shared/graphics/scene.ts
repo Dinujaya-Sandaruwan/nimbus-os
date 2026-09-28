@@ -1,0 +1,175 @@
+/**
+ * The graphics on screen at a frame, and where each of their layers lies
+ * in the sequence, so the Program monitor can box, pick and edit them.
+ */
+import { newEffect, valuesAt } from '../effects/registry';
+import type { Values } from '../effects/types';
+import type { Clip, Effect, Id, Project, Sequence } from '../model/types';
+import { apply, IDENTITY, invert, multiply, videoLayersAt, type Matrix } from '../render/layers';
+import { anchorAt, layerCorners, travelProgress } from './draw';
+
+export type GraphicLayerType = 'graphic-text' | 'graphic-shape';
+
+export function isGraphicLayer(type: string): type is GraphicLayerType {
+  return type === 'graphic-text' || type === 'graphic-shape';
+}
+
+export interface PlacedLayer {
+  effect: Effect;
+  type: GraphicLayerType;
+  /** Its settings at this frame. */
+  values: Values;
+  /** The layer's own pixels, whose origin is its anchor, to graphic pixels. */
+  matrix: Matrix;
+  /** Its box's corners in sequence pixels, clockwise from top left. */
+  corners: [number, number][];
+}
+
+export interface PlacedGraphic {
+  clip: Clip;
+  trackId: Id;
+  /** The graphic's size, which its layers are placed in. */
+  width: number;
+  height: number;
+  /** Graphic pixels to sequence pixels, as Motion places it. */
+  matrix: Matrix;
+  /** The clip's source seconds at this frame, where its settings are read and set. */
+  time: number;
+  /** Bottom first, as they're drawn. */
+  layers: PlacedLayer[];
+}
+
+/** A layer's placing: its anchor, then its Rotation and Scale about it. */
+export function layerMatrix(
+  type: string,
+  values: Values,
+  frame: { width: number; height: number },
+  progress: number,
+): Matrix {
+  const [x, y] = anchorAt(type, values, frame, progress);
+  const scale = (typeof values.scale === 'number' ? values.scale : 100) / 100;
+  const angle = ((typeof values.rotation === 'number' ? values.rotation : 0) * Math.PI) / 180;
+  const cos = Math.cos(angle) * scale;
+  const sin = Math.sin(angle) * scale;
+  return [cos, sin, -sin, cos, x, y];
+}
+
+/** The graphic clips showing at `frame`, top track first. */
+export function graphicsAt(project: Project, sequence: Sequence, frame: number): PlacedGraphic[] {
+  const graphics: PlacedGraphic[] = [];
+  for (const layer of videoLayersAt(project, sequence, frame)) {
+    const { picture, clip } = layer;
+    if (picture.kind !== 'generated' || picture.item.generator !== 'graphic') continue;
+    const size = { width: layer.width, height: layer.height };
+    const context = { ...size, sequenceWidth: sequence.width, sequenceHeight: sequence.height };
+    const progress = travelProgress(clip, frame);
+    const layers: PlacedLayer[] = [];
+    for (const effect of layer.effects) {
+      if (!isGraphicLayer(effect.type)) continue;
+      const values = valuesAt(effect, layer.time, context);
+      layers.push({
+        effect,
+        type: effect.type,
+        values,
+        matrix: layerMatrix(effect.type, values, size, progress),
+        corners: layerCorners(effect.type, values, size, progress).map(([x, y]) =>
+          apply(layer.matrix, x, y),
+        ),
+      });
+    }
+    graphics.unshift({
+      clip,
+      trackId: layer.trackId,
+      ...size,
+      matrix: layer.matrix,
+      time: layer.time,
+      layers,
+    });
+  }
+  return graphics;
+}
+
+/** Whether `point` is inside the convex polygon `corners`. */
+export function insideCorners(corners: readonly [number, number][], point: [number, number]) {
+  let sign = 0;
+  for (let i = 0; i < corners.length; i++) {
+    const [ax, ay] = corners[i] ?? [0, 0];
+    const [bx, by] = corners[(i + 1) % corners.length] ?? [0, 0];
+    const cross = (bx - ax) * (point[1] - ay) - (by - ay) * (point[0] - ax);
+    if (cross === 0) continue;
+    if (sign === 0) sign = Math.sign(cross);
+    else if (Math.sign(cross) !== sign) return false;
+  }
+  return sign !== 0;
+}
+
+export interface LayerRef {
+  clipId: Id;
+  effectId: Id;
+}
+
+/** The topmost layer at `point` (sequence pixels), of `type` if given. */
+export function layerAt(
+  graphics: readonly PlacedGraphic[],
+  point: [number, number],
+  type?: GraphicLayerType,
+): LayerRef | null {
+  for (const graphic of graphics)
+    for (const layer of [...graphic.layers].reverse())
+      if ((!type || layer.type === type) && insideCorners(layer.corners, point))
+        return { clipId: graphic.clip.id, effectId: layer.effect.id };
+  return null;
+}
+
+export function findLayer(graphics: readonly PlacedGraphic[], ref: LayerRef | null) {
+  const graphic = graphics.find((g) => g.clip.id === ref?.clipId);
+  const layer = graphic?.layers.find((l) => l.effect.id === ref?.effectId);
+  return graphic && layer ? { graphic, layer } : null;
+}
+
+/** A point in sequence pixels as graphic pixels, or null if Motion flattens the graphic. */
+export function toGraphic(
+  graphic: PlacedGraphic,
+  point: [number, number],
+): [number, number] | null {
+  const back = invert(graphic.matrix);
+  return back ? apply(back, point[0], point[1]) : null;
+}
+
+/** A layer's own pixels to sequence pixels, for lining an editor up with it. */
+export function layerToSequence(graphic: PlacedGraphic, layer: PlacedLayer): Matrix {
+  return multiply(graphic.matrix, layer.matrix);
+}
+
+/** The graphic among `graphics` that's selected, which new layers go on. */
+export function selectedGraphic(
+  graphics: readonly PlacedGraphic[],
+  selectedClips: readonly Id[],
+): PlacedGraphic | undefined {
+  return graphics.find((g) => selectedClips.includes(g.clip.id));
+}
+
+/**
+ * How a text layer about to be typed at `at` (sequence pixels) would lie:
+ * its settings, and its own pixels to sequence pixels. It goes on
+ * `graphic`, or on a new graphic the size of the sequence.
+ */
+export function textPreview(
+  graphic: PlacedGraphic | undefined,
+  sequence: Sequence,
+  at: [number, number],
+): { values: Values; matrix: Matrix } | null {
+  const size = graphic ?? sequence;
+  const context = {
+    width: size.width,
+    height: size.height,
+    sequenceWidth: sequence.width,
+    sequenceHeight: sequence.height,
+  };
+  const effect = newEffect('graphic-text', context);
+  const position = graphic ? toGraphic(graphic, at) : at;
+  if (!effect || !position) return null;
+  const values = { ...valuesAt(effect, 0, context), text: '', position };
+  const layer = layerMatrix('graphic-text', values, size, 0);
+  return { values, matrix: multiply(graphic?.matrix ?? IDENTITY, layer) };
+}

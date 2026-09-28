@@ -278,3 +278,56 @@
 .button[aria-pressed='true'] {
   color: var(--playhead);
 }
+
+/* Graphics: layer boxes and the Type tool's field, over the picture. */
+.graphics {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.graphics[data-typing] {
+  cursor: text;
+  pointer-events: auto;
+}
+
+.layerBoxes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.layerBoxes polygon {
+  fill: none;
+  stroke: rgb(255 255 255 / 55%);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.layerBoxes polygon[data-picked] {
+  stroke: #4c9aff;
+  stroke-width: 1.5;
+}
+
+.typeField {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  outline: none;
+  overflow: hidden;
+  resize: none;
+  white-space: pre;
+  color: transparent;
+  background: transparent;
+  transform-origin: 0 0;
+  pointer-events: auto;
+}
+
+.typeField::selection {
+  background: rgb(76 154 255 / 45%);
+}

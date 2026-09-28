@@ -100,6 +100,11 @@ export interface MontageState {
   selectedClips: Id[];
   /** The transition selected in the timeline; selecting clips drops it. */
   selectedTransition: Id | null;
+  /**
+   * The graphic layer picked in the Program monitor or Essential Graphics:
+   * an effect on a graphic clip. It counts only while that clip is selected.
+   */
+  selectedLayer: { clipId: Id; effectId: Id } | null;
   /** What Apply Default Transition puts in, by type. */
   defaultTransitions: { video: string; audio: string };
   /** Selected items in the Project panel. */
@@ -186,6 +191,7 @@ function initialState(project: Project, path: string | null, name: string): Mont
     views: {},
     selectedClips: [],
     selectedTransition: null,
+    selectedLayer: null,
     defaultTransitions: { ...DEFAULT_TRANSITION },
     selectedItems: [],
     currentBin: null,

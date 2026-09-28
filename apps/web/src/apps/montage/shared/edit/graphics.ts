@@ -4,17 +4,16 @@
  * pictures at the playhead, and its text and shapes are layers on it.
  */
 import { effectDef, paramDefault } from '../effects/registry';
+import type { GraphicLayerType } from '../graphics/scene';
 import { createClip, createEffect, createGenerated } from '../model/create';
 import { addItems, uniqueName } from '../model/items';
-import { clipAt, clipEnd, getSequence } from '../model/lookup';
+import { clipAt, clipEnd, findClip, getSequence } from '../model/lookup';
 import type { Clip, Effect, Id, ParamValue, Project, Sequence } from '../model/types';
 import { secondsToFrames } from '../time';
 import { effectContext } from './effects';
 import { placeClips } from './place';
-import { putSequence } from './sequence';
+import { putSequence, updateClips } from './sequence';
 import { addTracks } from './tracks';
-
-export type GraphicLayerType = 'graphic-text' | 'graphic-shape';
 
 export interface LayerSpec {
   type: GraphicLayerType;
@@ -109,5 +108,22 @@ export function addGraphic(
       placeClips(sequence, [{ trackId, clip: named }], 'overwrite'),
     ),
     clipId: clip.id,
+  };
+}
+
+/** Puts a layer on top of a graphic clip's; null if it's gone or on a locked track. */
+export function addLayer(
+  project: Project,
+  sequence: Sequence,
+  clipId: Id,
+  spec: LayerSpec,
+): { sequence: Sequence; effectId: Id } | null {
+  const found = findClip(sequence, clipId);
+  if (!found || found.track.locked) return null;
+  const layer = graphicLayer(spec, effectContext(project, sequence, found.clip));
+  if (!layer) return null;
+  return {
+    sequence: updateClips(sequence, [clipId], (c) => ({ ...c, effects: [...c.effects, layer] })),
+    effectId: layer.id,
   };
 }
