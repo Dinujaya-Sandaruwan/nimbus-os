@@ -119,7 +119,7 @@ export default function MusicApp({ args }: AppProps) {
   }, [request, library.loading, library.tracks, albums]);
 
   // Quitting Music stops the music.
-  useEffect(() => () => stop(), []);
+  useEffect(() => () => stop('music'), []);
 
   useEffect(() => {
     window.setTitle('Music');
