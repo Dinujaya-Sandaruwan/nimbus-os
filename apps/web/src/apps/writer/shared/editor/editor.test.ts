@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { createDocument } from '../model/document';
 import { schema } from '../model/schema';
 
-import { basePlugins, insertLineBreak, splitParagraph } from './base';
+import { basePlugins, insertLineBreak, insertPageBreak, insertTab, splitParagraph } from './base';
 import { keyLabel, withCtrl } from './keys';
 import { createWriterStore, isDirty, openDialog } from './store';
 
@@ -55,6 +55,41 @@ describe('Writer editing', () => {
     cursorAt(writer, 2);
     writer.getState().run(insertLineBreak, false);
     expect(writer.getState().editor.doc.child(0).childCount).toBe(3);
+  });
+
+  it('types tabs as tab characters', () => {
+    const writer = store('ab');
+    cursorAt(writer, 2);
+    writer.getState().run(insertTab, false);
+    const paragraph = writer.getState().editor.doc.child(0);
+    expect(paragraph.child(1).type.name).toBe('tab');
+    expect(paragraph.textBetween(0, paragraph.content.size, '', (leaf) => leaf.type.name)).toBe(
+      'atabb',
+    );
+  });
+
+  it('splits the paragraph around a page break, keeping its formatting', () => {
+    const writer = store('Before after');
+    cursorAt(writer, 7);
+    writer.getState().run(insertPageBreak, false);
+    const { doc, selection } = writer.getState().editor;
+    expect(doc.childCount).toBe(3);
+    expect(doc.child(0).textContent).toBe('Before');
+    expect(doc.child(1).type.name).toBe('page_break');
+    expect(doc.child(2).textContent).toBe(' after');
+    expect(doc.child(2).attrs.props).toEqual({ align: 'center' });
+    expect(selection.$from.parent).toBe(doc.child(2));
+    expect(selection.$from.parentOffset).toBe(0);
+  });
+
+  it('moves a whole paragraph down with a page break at its start', () => {
+    const writer = store('Moved');
+    cursorAt(writer, 1);
+    writer.getState().run(insertPageBreak, false);
+    const { doc } = writer.getState().editor;
+    expect(doc.childCount).toBe(2);
+    expect(doc.child(0).type.name).toBe('page_break');
+    expect(doc.child(1).textContent).toBe('Moved');
   });
 
   it('tracks unsaved changes and undoes them', () => {
