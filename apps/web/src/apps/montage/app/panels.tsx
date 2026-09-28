@@ -7,6 +7,7 @@ import { EffectsPanel } from '../features/effects/EffectsPanel';
 import { EssentialSoundPanel } from '../features/essential-sound/EssentialSoundPanel';
 import { HistoryPanel } from '../features/history/HistoryPanel';
 import { LumetriColorPanel } from '../features/lumetri/LumetriColorPanel';
+import { LumetriScopesPanel } from '../features/lumetri-scopes/LumetriScopesPanel';
 import { ProgramMonitor } from '../features/monitors/ProgramMonitor';
 import { SourceMonitor } from '../features/monitors/SourceMonitor';
 import { ProjectPanel } from '../features/project/ProjectPanel';
@@ -47,6 +48,8 @@ export function PanelContent({ panel }: { panel: PanelId }) {
       return <EssentialSoundPanel />;
     case 'lumetri-color':
       return <LumetriColorPanel />;
+    case 'lumetri-scopes':
+      return <LumetriScopesPanel />;
     default:
       return <Placeholder panel={panel} />;
   }
