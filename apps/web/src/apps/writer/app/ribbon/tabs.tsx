@@ -3,6 +3,7 @@ import { EditingGroup } from '../../features/find/EditingGroup';
 import { FontGroup } from '../../features/font/FontGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
 import { ListButtons } from '../../features/lists/ListButtons';
+import { PagesGroup } from '../../features/pages/PagesGroup';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
 import { SelectMenu } from '../../features/select/SelectMenu';
 import { SortButton } from '../../features/sort/SortButton';
@@ -26,7 +27,15 @@ export function ribbonTabs(): TabDef[] {
         </>
       ),
     },
-    { id: 'insert', label: 'Insert', content: null },
+    {
+      id: 'insert',
+      label: 'Insert',
+      content: (
+        <>
+          <PagesGroup />
+        </>
+      ),
+    },
     { id: 'design', label: 'Design', content: null },
     { id: 'layout', label: 'Layout', content: null },
     { id: 'references', label: 'References', content: null },
