@@ -108,24 +108,33 @@ export function clearRange(
 }
 
 /**
- * How many frames each end of a clip can be dragged outwards before it
- * runs out of source. Stills, generated items and frozen frames never do.
+ * How many frames of unused source sit before and after the part a clip
+ * shows. Stills, generated items and frozen frames never run out.
  */
+export function sourceRoom(
+  project: Project,
+  sequence: Sequence,
+  clip: Clip,
+): { before: number; after: number } {
+  const item = getSource(project, clip.sourceId);
+  const step = perFrame(clip, sequence);
+  if (!item || step <= 0) return { before: Infinity, after: Infinity };
+  const start = sourceStart(item);
+  const end = start + sourceDuration(item);
+  const frames = (seconds: number) =>
+    Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds / step + 1e-6)) : Infinity;
+  return {
+    before: frames(clip.sourceIn - start),
+    after: frames(end - (clip.sourceIn + clipSourceSpan(clip, sequence))),
+  };
+}
+
+/** How many frames each end of a clip can be dragged outwards before it runs out of source. */
 export function trimRoom(
   project: Project,
   sequence: Sequence,
   clip: Clip,
 ): { head: number; tail: number } {
-  const item = getSource(project, clip.sourceId);
-  const step = perFrame(clip, sequence);
-  if (!item || step <= 0) return { head: Infinity, tail: Infinity };
-  const start = sourceStart(item);
-  const end = start + sourceDuration(item);
-  const before = clip.sourceIn - start;
-  const after = end - (clip.sourceIn + clipSourceSpan(clip, sequence));
-  const frames = (seconds: number) =>
-    Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds / step + 1e-6)) : Infinity;
-  return clip.reversed
-    ? { head: frames(after), tail: frames(before) }
-    : { head: frames(before), tail: frames(after) };
+  const { before, after } = sourceRoom(project, sequence, clip);
+  return clip.reversed ? { head: after, tail: before } : { head: before, tail: after };
 }
