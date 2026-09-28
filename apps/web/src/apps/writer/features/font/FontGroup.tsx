@@ -21,6 +21,7 @@ import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { changeCase, growFont, shrinkFont, type CaseKind } from './commands';
+import { FontNameBox, FontSizeBox } from './FontBoxes';
 import { FONT_KEYS } from './keymap';
 
 const UNDERLINES: [UnderlineStyle, string][] = [
@@ -71,6 +72,8 @@ export function FontGroup() {
     <RibbonGroup label="Font">
       <Rows>
         <Row>
+          <FontNameBox run={current} />
+          <FontSizeBox run={current} />
           <RibbonButton
             label="Increase Font Size"
             icon={<AArrowUp size={16} />}
