@@ -2,6 +2,7 @@ import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
 import { EditingGroup } from '../../features/find/EditingGroup';
 import { FontGroup } from '../../features/font/FontGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
+import { CommentsGroup } from '../../features/comments/CommentsGroup';
 import { LinksGroup } from '../../features/links/LinksGroup';
 import { ListButtons } from '../../features/lists/ListButtons';
 import { PagesGroup } from '../../features/pages/PagesGroup';
@@ -39,6 +40,7 @@ export function ribbonTabs(): TabDef[] {
           <TablesGroup />
           <PicturesGroup />
           <LinksGroup />
+          <CommentsGroup />
         </>
       ),
     },

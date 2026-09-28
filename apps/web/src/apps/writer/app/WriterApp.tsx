@@ -9,6 +9,7 @@ import { useWindow } from '@/shell/window/WindowContext';
 import { basename } from '@/system/fs/paths';
 
 import { pastePlugin } from '../features/clipboard/paste';
+import { commentKeymap, commentsPlugin } from '../features/comments/plugin';
 import { fontKeymap } from '../features/font/keymap';
 import { searchPlugin } from '../features/find/highlight';
 import { findKeymap } from '../features/find/keymap';
@@ -43,6 +44,8 @@ const writerPlugins = () => [
   findKeymap(),
   linkKeymap(),
   linkClicks(),
+  commentKeymap(),
+  commentsPlugin(),
   // Ahead of the list keys, so Backspace takes back an AutoFormat first.
   ...listAutoFormat(),
   listKeymap(),

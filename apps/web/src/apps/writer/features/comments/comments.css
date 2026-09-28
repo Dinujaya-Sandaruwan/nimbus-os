@@ -1,0 +1,9 @@
+/* Commented text: a pale wash, deeper on the comment the cursor is in. */
+
+.w-body .w-comment-open {
+  background: rgb(255 200 60 / 28%);
+}
+
+.w-body .w-comment-open.w-comment-active {
+  background: rgb(255 180 0 / 55%);
+}

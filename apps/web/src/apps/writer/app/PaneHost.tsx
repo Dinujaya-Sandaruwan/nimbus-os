@@ -1,5 +1,7 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { COMMENTS_PANE } from '../features/comments/comments';
+import { CommentsPane } from '../features/comments/CommentsPane';
 import { APPLY_STYLES_PANE } from '../features/styles/applyStyles';
 import { ApplyStylesPane } from '../features/styles/ApplyStylesPane';
 import { STYLES_PANE } from '../features/styles/pane';
@@ -13,6 +15,7 @@ const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {
   [STYLES_PANE]: StylesPane,
   [APPLY_STYLES_PANE]: ApplyStylesPane,
   [NAVIGATION_PANE]: NavigationPane,
+  [COMMENTS_PANE]: CommentsPane,
 };
 
 /** Docks the task pane the store names at the window's right. */
