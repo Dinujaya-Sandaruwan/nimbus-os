@@ -8,6 +8,7 @@ import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
 import { SelectMenu } from '../../features/select/SelectMenu';
 import { SortButton } from '../../features/sort/SortButton';
 import { StylesGroup } from '../../features/styles/StylesGroup';
+import { TablesGroup } from '../../features/tables/TablesGroup';
 
 import type { TabDef } from './Ribbon';
 
@@ -33,6 +34,7 @@ export function ribbonTabs(): TabDef[] {
       content: (
         <>
           <PagesGroup />
+          <TablesGroup />
         </>
       ),
     },

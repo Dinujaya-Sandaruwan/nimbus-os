@@ -21,6 +21,8 @@ import { STYLE_DIALOG } from '../features/styles/define';
 import { DELETE_STYLE_DIALOG, DeleteStyleDialog } from '../features/styles/DeleteStyleDialog';
 import { RENAME_STYLE_DIALOG, RenameStyleDialog } from '../features/styles/RenameStyleDialog';
 import { StyleDialog } from '../features/styles/StyleDialog';
+import { INSERT_TABLE_DIALOG } from '../features/tables/insertTable';
+import { InsertTableDialog } from '../features/tables/InsertTableDialog';
 import { useWriter, useWriterStore } from '../shared/editor/store';
 
 /** Every dialog a feature can open, by the name it opens it with. */
@@ -30,6 +32,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [BULLET_FORMAT_DIALOG]: BulletFormatDialog,
   [DELETE_STYLE_DIALOG]: DeleteStyleDialog,
   [FIND_DIALOG]: FindReplaceDialog,
+  [INSERT_TABLE_DIALOG]: InsertTableDialog,
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,
   [PARAGRAPH_DIALOG]: ParagraphDialog,
   [SET_VALUE_DIALOG]: SetValueDialog,
