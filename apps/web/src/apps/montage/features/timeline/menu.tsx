@@ -59,6 +59,22 @@ function labelEntries(store: MontageStore): MenuEntry[] {
   }));
 }
 
+const REPLACE_FROM: readonly [act.ReplaceFrom, string][] = [
+  ['source', 'From Source Monitor'],
+  ['match', 'From Source Monitor, Match Frame'],
+  ['bin', 'From Bin'],
+];
+
+function replaceEntries(store: MontageStore): MenuEntry[] {
+  return REPLACE_FROM.map(([from, label]) => ({
+    label,
+    disabled: act.replacementFor(store, from) === null,
+    onSelect: () => {
+      act.replaceSelected(store, from);
+    },
+  }));
+}
+
 /** Cut, copy, paste, clear and select, added to the Edit menu. */
 export function timelineEditEntries(store: MontageStore): MontageEntry[] {
   const e = (item: Entry) => entry(store, item);
@@ -230,6 +246,11 @@ export function clipMenu(store: MontageStore): MontageMenu {
           act.nestSelected(store);
         },
       }),
+      {
+        label: 'Replace With Clip',
+        disabled: !sequenceFocused(store) || selectedCount(store) === 0,
+        submenu: replaceEntries(store),
+      },
       { type: 'separator' },
       e({
         label: 'Nudge Left',

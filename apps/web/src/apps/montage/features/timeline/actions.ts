@@ -22,6 +22,7 @@ import {
   groupClips,
   insertFrameHold,
   linkClips,
+  replaceClip,
   setClipLabel,
   toggleEnabled,
   ungroupClips,
@@ -37,6 +38,7 @@ import {
 } from '../../shared/edit/points';
 import { closeGap, gapAt, rippleDelete } from '../../shared/edit/remove';
 import { removeClips } from '../../shared/edit/sequence';
+import { sourceSpan } from '../../shared/edit/source';
 import { addTracks, deleteTracks, emptyTracks } from '../../shared/edit/tracks';
 import {
   allClips,
@@ -44,14 +46,17 @@ import {
   clipEnd,
   findClip,
   findTrack,
+  getSource,
   sequenceDuration,
+  sourceStart,
   sourceTime,
 } from '../../shared/model/lookup';
 import type { LabelColor } from '../../shared/model/labels';
-import type { Id, TrackKind } from '../../shared/model/types';
+import { hasAudio, hasVideo } from '../../shared/model/sources';
+import type { Id, SourceItem, TrackKind } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
 import { targetedTracks } from '../../shared/store/targets';
-import { secondsToFrames } from '../../shared/time';
+import { framesToSeconds, secondsToFrames } from '../../shared/time';
 import { fitZoom, zoomAround } from './geometry';
 import { expandSelection } from './selection';
 
@@ -257,6 +262,47 @@ export function nestSelected(store: MontageStore): void {
   if (!result) return;
   c.state.commit('Nest', result.project);
   c.state.set({ selectedClips: result.ids });
+}
+
+/**
+ * Where Replace With Clip takes the new source from: the Source monitor's
+ * item from its In point, the same with its current frame lined up with
+ * the playhead (Match Frame), or the one item selected in the Project panel.
+ */
+export type ReplaceFrom = 'source' | 'match' | 'bin';
+
+/** The item Replace With Clip would put in the selected clips, if it can. */
+export function replacementFor(store: MontageStore, from: ReplaceFrom): SourceItem | null {
+  const c = active(store);
+  if (!c || selection(c).length === 0) return null;
+  const { project, source, selectedItems } = c.state;
+  const id =
+    from === 'bin' ? (selectedItems.length === 1 ? selectedItems[0] : null) : source.itemId;
+  const item = getSource(project, id);
+  // A sequence can't play inside itself.
+  return item && item.id !== c.sequence.id ? item : null;
+}
+
+export function replaceSelected(store: MontageStore, from: ReplaceFrom): void {
+  const item = replacementFor(store, from);
+  if (!item) return;
+  edit(store, 'Replace With Clip', (c) => {
+    const { sourceIn } = sourceSpan(c.state.project, item, c.sequence);
+    let next = c.sequence;
+    for (const id of selection(c)) {
+      const ref = findClip(next, id);
+      if (!ref || ref.track.locked) continue;
+      // Video clips need a picture to show and audio clips a sound to play.
+      if (!(ref.track.kind === 'video' ? hasVideo(item) : hasAudio(item))) continue;
+      const lead = framesToSeconds(c.view.playhead - ref.clip.start, c.sequence.rate);
+      const start =
+        from === 'match'
+          ? Math.max(sourceStart(item), c.state.source.time - lead * ref.clip.speed)
+          : sourceIn;
+      next = replaceClip(next, id, item, start);
+    }
+    return next === c.sequence ? null : next;
+  });
 }
 
 /** Nudge (Alt+Left/Right): moves the selected clips by frames, overwriting. */
