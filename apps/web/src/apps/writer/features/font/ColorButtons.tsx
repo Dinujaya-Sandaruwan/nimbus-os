@@ -12,7 +12,14 @@ const FONT_COLOR = '#ff0000';
 const HIGHLIGHT = HIGHLIGHTS.yellow ?? '#ffff00';
 
 /** Home ▸ Font ▸ Font Color: the palette, and the last colour picked on a click. */
-export function FontColorButton({ run: current }: { run: RunProps }) {
+export function FontColorButton({
+  run: current,
+  label = 'Font Color',
+}: {
+  run: RunProps;
+  /** Shape Format calls it Text Fill, with its name beside it. */
+  label?: string;
+}) {
   const editor = useWriter(activeEditor);
   const run = useWriter((state) => state.run);
   const [pen, setPen] = useSwatch('fontColor', FONT_COLOR);
@@ -25,7 +32,8 @@ export function FontColorButton({ run: current }: { run: RunProps }) {
 
   return (
     <RibbonButton
-      label="Font Color"
+      label={label}
+      showLabel={label !== 'Font Color'}
       icon={
         <ColorIcon icon={<Baseline size={16} />} color={resolveColor(pen, theme) ?? '#000000'} />
       }

@@ -2,6 +2,7 @@ import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
 import { EditingGroup } from '../../features/find/EditingGroup';
 import { DropCapButton } from '../../features/dropcap/DropCapButton';
 import { FontGroup } from '../../features/font/FontGroup';
+import { WordArtStylesGroup } from '../../features/font/WordArtStylesGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
 import { CommentsGroup } from '../../features/comments/CommentsGroup';
 import { DateTimeButton } from '../../features/fields/DateTimeButton';
@@ -99,7 +100,7 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean): TabDef[] {
           {
             id: 'shape-format',
             label: 'Shape Format',
-            content: <ShapeFormatTab />,
+            content: <ShapeFormatTab wordArt={<WordArtStylesGroup />} />,
             contextual: true,
           },
         ]

@@ -31,7 +31,14 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
  * Home ▸ Font ▸ Text Effects and Typography: a WordArt style for the
  * selected text, or its outline, shadow and glow one at a time.
  */
-export function TextEffectsButton({ run: current }: { run: RunProps }) {
+export function TextEffectsButton({
+  run: current,
+  label,
+}: {
+  run: RunProps;
+  /** Shape Format's shorter name, shown beside the button. */
+  label?: string;
+}) {
   const run = useWriter((state) => state.run);
   const { theme } = docAttrs(useWriter(activeEditor).doc);
   const swatch = (color: string) => (
@@ -105,7 +112,8 @@ export function TextEffectsButton({ run: current }: { run: RunProps }) {
 
   return (
     <RibbonButton
-      label="Text Effects and Typography"
+      label={label ?? 'Text Effects and Typography'}
+      showLabel={label !== undefined}
       icon={<Sparkles size={16} />}
       tip="Add a visual effect to the selected text, such as a shadow or glow."
       panel={(close) => (

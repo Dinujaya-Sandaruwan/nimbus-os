@@ -1,5 +1,5 @@
 import { MoveHorizontal, MoveVertical, PaintBucket, PenLine, TextWrap } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import type { MenuEntry } from '@/shell/menu/types';
 
@@ -40,7 +40,7 @@ function drawnHeight(state: Parameters<typeof activeView>[0]): number | null {
  * Shape Format, the tab Word shows while a text box is selected or typed
  * in: its fill and outline, how the text wraps around it, and its size.
  */
-export function ShapeFormatTab() {
+export function ShapeFormatTab({ wordArt }: { wordArt?: ReactNode }) {
   const box = useWriter(
     (state) => textBoxAt(activeEditor(state))?.node.attrs as BoxAttrs | undefined,
   );
@@ -132,6 +132,7 @@ export function ShapeFormatTab() {
           </Row>
         </Rows>
       </RibbonGroup>
+      {wordArt}
       <RibbonGroup label="Arrange">
         <RibbonButton
           label="Wrap Text"
