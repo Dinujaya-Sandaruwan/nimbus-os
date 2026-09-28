@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AppProps } from '@/apps/types';
 import { useCloseGuard, useWindow } from '@/shell/window/WindowContext';
 
+import { useAutosave } from '../features/autosave/useAutosave';
 import { confirmDiscard, loadProject } from '../features/file/actions';
 import { createProject } from '../shared/model/create';
 import { disposePlayer } from '../shared/playback/player';
@@ -41,6 +42,7 @@ export default function MontageApp({ windowId, args }: AppProps) {
   }, [store, window]);
 
   useCloseGuard(() => confirmDiscard(store, windowId));
+  useAutosave(store);
 
   // Stops playing and lets go of the audio device when the window closes.
   useEffect(
