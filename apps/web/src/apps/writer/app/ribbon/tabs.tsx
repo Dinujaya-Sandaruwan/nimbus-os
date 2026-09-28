@@ -20,6 +20,7 @@ import { StylesGroup } from '../../features/styles/StylesGroup';
 import { TablesGroup } from '../../features/tables/TablesGroup';
 import { ShapeFormatTab } from '../../features/textbox/ShapeFormatTab';
 import { TextBoxButton } from '../../features/textbox/TextBoxButton';
+import { WordArtButton } from '../../features/textbox/WordArtButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import type { TabDef } from './Ribbon';
@@ -61,8 +62,13 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean): TabDef[] {
                 <QuickPartsButton />
               </Row>
               <Row>
+                <WordArtButton />
+              </Row>
+              <Row>
                 <DropCapButton />
               </Row>
+            </Rows>
+            <Rows>
               <Row>
                 <DateTimeButton />
               </Row>
