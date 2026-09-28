@@ -96,7 +96,7 @@ export function extensionFor(url: string, type: string | null): string {
 }
 
 /** Makes `path` and any missing folders above it, one level at a time. */
-async function ensureFolder(path: string): Promise<void> {
+export async function ensureFolder(path: string): Promise<void> {
   let current = '';
   for (const part of path.split('/').filter(Boolean)) {
     current += `/${part}`;
@@ -106,10 +106,14 @@ async function ensureFolder(path: string): Promise<void> {
   }
 }
 
+/** The folder downloads go into, in the home folder. */
+export function podcastsFolder(): string {
+  return join(fs.home(), useLibrary.getState().settings.downloadFolder || 'Podcasts');
+}
+
 /** The folder a show's downloads go into. */
 export function showFolder(showTitle: string): string {
-  const folder = useLibrary.getState().settings.downloadFolder || 'Podcasts';
-  return join(fs.home(), folder, safeName(showTitle, 'Podcast'));
+  return join(podcastsFolder(), safeName(showTitle, 'Podcast'));
 }
 
 async function readAll(key: string, response: Response): Promise<Uint8Array> {

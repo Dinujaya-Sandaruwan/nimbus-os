@@ -12,6 +12,11 @@ import { useLibrary, type EpisodeRef } from './store';
 
 export const APP_ID = 'podcasts';
 
+/** Tells the listener something went wrong, as a Podcasts notification. */
+export function reportProblem(title: string, error: unknown): void {
+  notify({ appId: APP_ID, title, body: error instanceof Error ? error.message : String(error) });
+}
+
 let running: Promise<RefreshResult> | null = null;
 
 /** Whether some followed show hasn't been checked for `refreshMinutes`. */
