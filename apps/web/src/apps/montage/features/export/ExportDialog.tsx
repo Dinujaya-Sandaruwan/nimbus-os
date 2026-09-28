@@ -4,7 +4,7 @@
  * which part of the sequence; then a save panel, and the export runs here
  * with its progress and a Cancel.
  */
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { exportSequence, pickCodecs, type Codecs } from '../../shared/export/encode';
 import {
@@ -24,9 +24,9 @@ import { getSequence } from '../../shared/model/lookup';
 import { useMontageStore } from '../../shared/store/store';
 import { formatClock, FRAME_RATES, frameRateLabel, framesToSeconds } from '../../shared/time';
 import { Dialog, DialogSection } from '../../shared/ui/Dialog';
-import dialogStyles from '../../shared/ui/Dialog.module.css';
 import { chooseExportPath, reportExportError, writeExport } from './actions';
 import styles from './Export.module.css';
+import { Select } from './Select';
 
 const CODEC_NAMES: Record<string, string> = {
   avc: 'H.264',
@@ -38,41 +38,6 @@ const CODEC_NAMES: Record<string, string> = {
   opus: 'Opus',
   'pcm-s16': '16-bit PCM',
 };
-
-interface SelectProps<T extends string> {
-  label: string;
-  value: T;
-  options: readonly { id: T; label: string }[];
-  onChange: (value: T) => void;
-  disabled?: boolean;
-}
-
-function Select<T extends string>({ label, value, options, onChange, disabled }: SelectProps<T>) {
-  const id = useId();
-  return (
-    <div className={dialogStyles.row}>
-      <label htmlFor={id} className={dialogStyles.label}>
-        {label}
-      </label>
-      <select
-        id={id}
-        className={styles.select}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => {
-          const next = options.find((o) => o.id === event.target.value);
-          if (next) onChange(next.id);
-        }}
-      >
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
 
 const FORMAT_OPTIONS = (Object.keys(FORMATS) as ExportFormat[]).map((id) => ({
   id,
