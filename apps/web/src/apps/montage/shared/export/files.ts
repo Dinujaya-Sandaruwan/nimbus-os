@@ -2,9 +2,20 @@
 import { showDialog } from '@/stores/dialogs';
 import { showSaveDialog } from '@/stores/file-dialogs';
 import { fs } from '@/system/fs';
-import { basename } from '@/system/fs/paths';
+import { basename, join } from '@/system/fs/paths';
 
-import { exportFolder, withExtension } from './paths';
+/** Exports start out in ~/Videos, beside imported footage. */
+export function exportFolder(): string {
+  return join(fs.home(), 'Videos');
+}
+
+/** `path` ending in `.extension`, whatever was typed. */
+export function withExtension(path: string, extension: string): string {
+  const dot = path.lastIndexOf('.');
+  const slash = path.lastIndexOf('/');
+  const stem = dot > slash + 1 ? path.slice(0, dot) : path;
+  return `${stem}.${extension}`;
+}
 
 /** Asks where to save; null when cancelled. */
 export async function chooseExportPath(

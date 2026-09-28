@@ -24,7 +24,7 @@ import { getSequence } from '../../shared/model/lookup';
 import { useMontageStore } from '../../shared/store/store';
 import { formatClock, FRAME_RATES, frameRateLabel, framesToSeconds } from '../../shared/time';
 import { Dialog, DialogSection } from '../../shared/ui/Dialog';
-import { chooseExportPath, reportExportError, writeExport } from './actions';
+import { chooseExportPath, reportExportError, writeExport } from '../../shared/export/files';
 import styles from './Export.module.css';
 import { Select } from './Select';
 
