@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { createSequence } from '../../shared/model/create';
+import { createClip, createSequence } from '../../shared/model/create';
 import { frameAtX, rulerSteps, xOfFrame, zoomAround } from './geometry';
+import { clipsInRange, expandSelection, trackSelect } from './selection';
 import { snapDelta, snapTargets } from './snap';
 
 describe('geometry', () => {
@@ -35,5 +36,46 @@ describe('snapping', () => {
   it('snaps to the playhead, markers and marks but not the dragged clips', () => {
     const sequence = { ...createSequence('S'), inPoint: 12, markers: [] };
     expect(snapTargets(sequence, 50, new Set())).toEqual([0, 12, 50]);
+  });
+});
+
+describe('selection', () => {
+  const fixtureSequence = () => {
+    const sequence = createSequence('S');
+    const clip = (id: string, start: number, extra = {}) => ({
+      ...createClip('video', sequence, sequence, { start, duration: 10 }),
+      id,
+      ...extra,
+    });
+    return {
+      ...sequence,
+      videoTracks: [
+        { ...sequence.videoTracks[0]!, clips: [clip('a', 0, { linkId: 'L' }), clip('b', 20)] },
+        ...sequence.videoTracks.slice(1),
+      ],
+      audioTracks: [
+        { ...sequence.audioTracks[0]!, clips: [clip('m', 0, { linkId: 'L' })] },
+        ...sequence.audioTracks.slice(1),
+      ],
+    };
+  };
+
+  it('adds linked clips when linked selection is on', () => {
+    const sequence = fixtureSequence();
+    expect(expandSelection(sequence, ['a'], true)).toEqual(['a', 'm']);
+    expect(expandSelection(sequence, ['a'], false)).toEqual(['a']);
+  });
+
+  it('selects forward and backward along tracks', () => {
+    const sequence = fixtureSequence();
+    expect(trackSelect(sequence, 5, sequence.videoTracks[0]!.id, 'forward')).toEqual(['a', 'b']);
+    expect(trackSelect(sequence, 15, null, 'forward')).toEqual(['b']);
+    expect(trackSelect(sequence, 15, null, 'backward')).toEqual(['a', 'm']);
+  });
+
+  it('marquees clips that overlap the range on the tracks', () => {
+    const sequence = fixtureSequence();
+    const v1 = new Set([sequence.videoTracks[0]!.id]);
+    expect(clipsInRange(sequence, 5, 25, v1)).toEqual(['a', 'b']);
   });
 });
