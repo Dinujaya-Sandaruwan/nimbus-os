@@ -2,19 +2,29 @@
  * Montage: a video editor modelled on Premiere Pro. Each window edits one
  * project.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { AppProps } from '@/apps/types';
-import { useWindow } from '@/shell/window/WindowContext';
+import { useCloseGuard, useWindow } from '@/shell/window/WindowContext';
 
+import { confirmDiscard, loadProject } from '../features/file/actions';
 import { createProject } from '../shared/model/create';
 import { disposePlayer } from '../shared/playback/player';
 import { createMontageStore, isDirty, MontageContext } from '../shared/store/store';
 import { Workspace } from './Workspace';
 
-export default function MontageApp(_props: AppProps) {
+export default function MontageApp({ windowId, args }: AppProps) {
   const window = useWindow();
   const [store] = useState(() => createMontageStore(createProject(), null, 'Untitled'));
+  const path = typeof args?.path === 'string' ? args.path : null;
+
+  // Opened with a .montage file: read it into the new window, once.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!path || opened.current) return;
+    opened.current = true;
+    void loadProject(store, windowId, path);
+  }, [store, windowId, path]);
 
   useEffect(() => {
     const title = () => {
@@ -26,6 +36,8 @@ export default function MontageApp(_props: AppProps) {
       if (state.name !== previous.name || isDirty(state) !== isDirty(previous)) title();
     });
   }, [store, window]);
+
+  useCloseGuard(() => confirmDiscard(store, windowId));
 
   // Stops playing and lets go of the audio device when the window closes.
   useEffect(

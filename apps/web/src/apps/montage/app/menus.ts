@@ -3,6 +3,7 @@
  * features' menus.
  */
 import { exportFileEntries } from '../features/export/menu';
+import { fileEntries } from '../features/file/menu';
 import { historyEntries } from '../features/history/menu';
 import { viewMenu } from '../features/monitors/menu';
 import { projectFileEntries } from '../features/project/menu';
@@ -47,6 +48,8 @@ export function buildMenus(
     {
       label: 'File',
       entries: [
+        ...fileEntries(store, windowId),
+        { type: 'separator' },
         ...projectFileEntries(store, windowId),
         { type: 'separator' },
         ...exportFileEntries(store),
