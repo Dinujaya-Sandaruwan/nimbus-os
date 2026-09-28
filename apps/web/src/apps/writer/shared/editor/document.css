@@ -36,6 +36,22 @@
   white-space: pre;
 }
 
+/* A tab laid out at its stop: as wide as it takes to get there. */
+.w-tab[data-laid] {
+  position: relative;
+  display: inline-block;
+  tab-size: 1;
+}
+
+.w-tab[data-leader]::after {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  content: attr(data-leader);
+  text-align: right;
+  pointer-events: none;
+}
+
 /* Hidden text shows only with formatting marks. */
 .w-hidden {
   display: none;

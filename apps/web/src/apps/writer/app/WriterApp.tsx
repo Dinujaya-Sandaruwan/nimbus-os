@@ -15,6 +15,7 @@ import { listMarkersPlugin } from '../features/lists/listMarkers';
 import { borderGroups } from '../features/paragraph/borderGroups';
 import { formattingMarks } from '../features/paragraph/formattingMarks';
 import { paragraphKeymap } from '../features/paragraph/keymap';
+import { tabLayout } from '../features/paragraph/tabLayout';
 import { basePlugins } from '../shared/editor/base';
 import {
   createWriterStore,
@@ -36,6 +37,7 @@ const writerPlugins = () => [
   listKeymap(),
   ...basePlugins(),
   borderGroups(),
+  tabLayout(),
   formattingMarks(),
   listMarkersPlugin(),
 ];
