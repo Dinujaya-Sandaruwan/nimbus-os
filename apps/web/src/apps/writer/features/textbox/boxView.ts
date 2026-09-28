@@ -5,9 +5,8 @@ import type { EditorView, NodeView, ViewMutationRecord } from 'prosemirror-view'
 import { boxDeclarations, type BoxAttrs } from '../../shared/model/box';
 import { docAttrs } from '../../shared/model/document';
 import { textWidth } from '../../shared/model/page';
-import { schema } from '../../shared/model/schema';
-import { PX_PER_PT } from '../../shared/model/units';
 
+import { blockAt, blockOrigin, pxToPoints, settleBox, topBlocks, viewScale } from './landing';
 import { HANDLES, placeBox, resized, type HandleDir } from './placeBox';
 
 /** How far the pointer goes before a press on the frame becomes a drag, in pixels. */
@@ -111,8 +110,8 @@ export class TextBoxView implements NodeView {
     view.focus();
 
     const dir = target.dataset.dir as HandleDir | undefined;
-    const scale = view.dom.getBoundingClientRect().width / view.dom.offsetWidth || 1;
-    const toPt = (px: number) => px / scale / PX_PER_PT;
+    const scale = viewScale(view);
+    const toPt = (px: number) => pxToPoints(px, scale);
     const rect = this.dom.getBoundingClientRect();
     const height = toPt(rect.height);
     const start = { x: event.clientX, y: event.clientY };
@@ -158,41 +157,22 @@ export class TextBoxView implements NodeView {
    * Moves the box by `dx` and `dy` pixels. Dropped beside the block it's
    * anchored to, it only changes its offsets; dropped by another block, it
    * is anchored to that one. The text it leaves and joins reflows, so its
-   * place there is measured once it's moved and its offset put right, in
-   * the same undo step.
+   * place there is measured once it's moved and its offset put right.
    */
   private move(pos: number, rect: DOMRect, dx: number, dy: number, scale: number): void {
     const { view } = this;
-    const toPt = (px: number) => px / scale / PX_PER_PT;
-    const x = round(this.attrs.x + toPt(dx));
+    const x = round(this.attrs.x + pxToPoints(dx, scale));
     const top = rect.top + dy;
-    const blocks: { pos: number; el: HTMLElement }[] = [];
-    view.state.doc.forEach((child, offset) => {
-      if (child.type === schema.nodes.text_box) return;
-      const el = view.nodeDOM(offset);
-      if (!(el instanceof HTMLElement)) return;
-      blocks.push({ pos: offset, el });
-    });
+    const blocks = topBlocks(view);
     const current = blocks.find((block) => block.pos > pos)?.pos;
-    const target =
-      blocks.find(({ el }) => el.getBoundingClientRect().bottom > top) ?? blocks.at(-1);
+    const target = blockAt(blocks, top);
     if (!target || target.pos === current) {
-      placeBox(pos, { x, y: round(this.attrs.y + toPt(dy)) }, null)(view.state, view.dispatch);
+      const y = round(this.attrs.y + pxToPoints(dy, scale));
+      placeBox(pos, { x, y }, null)(view.state, view.dispatch);
       return;
     }
-    const origin =
-      target.el.getBoundingClientRect().top -
-      parseFloat(getComputedStyle(target.el).marginTop) * scale;
-    placeBox(pos, { x, y: round(toPt(top - origin)) }, target.pos)(view.state, view.dispatch);
-    for (let pass = 0; pass < 2; pass++) {
-      const { selection } = view.state;
-      if (!(selection instanceof NodeSelection)) return;
-      const el = view.nodeDOM(selection.from);
-      if (!(el instanceof HTMLElement)) return;
-      const off = top - el.getBoundingClientRect().top;
-      if (Math.abs(off) < 0.5) return;
-      const y = round((selection.node.attrs as BoxAttrs).y + toPt(off));
-      placeBox(selection.from, { y }, null)(view.state, view.dispatch);
-    }
+    const y = round(pxToPoints(top - blockOrigin(target.el, scale), scale));
+    if (placeBox(pos, { x, y }, target.pos)(view.state, view.dispatch))
+      settleBox(view, view.state.selection.from, top, scale);
   }
 }
