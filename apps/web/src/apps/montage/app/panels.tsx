@@ -4,6 +4,7 @@ import { AudioClipMixerPanel } from '../features/audio-mixer/AudioClipMixerPanel
 import { AudioTrackMixerPanel } from '../features/audio-mixer/AudioTrackMixerPanel';
 import { EffectControlsPanel } from '../features/effect-controls/EffectControlsPanel';
 import { EffectsPanel } from '../features/effects/EffectsPanel';
+import { EssentialSoundPanel } from '../features/essential-sound/EssentialSoundPanel';
 import { HistoryPanel } from '../features/history/HistoryPanel';
 import { ProgramMonitor } from '../features/monitors/ProgramMonitor';
 import { SourceMonitor } from '../features/monitors/SourceMonitor';
@@ -41,6 +42,8 @@ export function PanelContent({ panel }: { panel: PanelId }) {
       return <AudioTrackMixerPanel />;
     case 'audio-clip-mixer':
       return <AudioClipMixerPanel />;
+    case 'essential-sound':
+      return <EssentialSoundPanel />;
     default:
       return <Placeholder panel={panel} />;
   }
