@@ -13,7 +13,7 @@ import { docAttrs } from '../../shared/model/document';
 import type { NumLevel } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 
-import { NUMBER_FORMAT_DIALOG } from './formats';
+import { BULLET_FORMAT_DIALOG, NUMBER_FORMAT_DIALOG } from './formats';
 import { choiceCommand, documentChoices, LIBRARIES } from './library';
 import { ListLibrary } from './ListLibrary';
 import { MultilevelButton } from './MultilevelButton';
@@ -86,7 +86,7 @@ function ListButton({ kind }: { kind: ListKind }) {
               close();
               run(setListLevel(level));
             }}
-            onDefine={kind === 'number' ? open(NUMBER_FORMAT_DIALOG) : undefined}
+            onDefine={open(kind === 'number' ? NUMBER_FORMAT_DIALOG : BULLET_FORMAT_DIALOG)}
             onSetValue={kind !== 'number' ? undefined : numbered ? open(SET_VALUE_DIALOG) : null}
           />
         );

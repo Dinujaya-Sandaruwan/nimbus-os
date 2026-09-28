@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { numberLevels } from '../../shared/model/numbering';
+import { bulletLevels, numberLevels } from '../../shared/model/numbering';
 
-import { numberFormatLevel, splitFormat } from './formats';
+import { bulletLevel, charCode, codeChar, numberFormatLevel, splitFormat } from './formats';
 import { firstOf, markerText } from './library';
 
 const decimal = firstOf(numberLevels());
@@ -34,5 +34,25 @@ describe('list formats', () => {
       align: 'left',
     });
     expect(level.text).toBe('2%1%');
+  });
+
+  it('reads and writes characters by their code', () => {
+    expect(charCode('•')).toBe('2022');
+    expect(charCode('A')).toBe('0041');
+    expect(codeChar('2022')).toBe('•');
+    expect(codeChar('U+27a2')).toBe('➢');
+    expect(codeChar('1F600')).toBe('😀');
+    expect(codeChar('9')).toBeNull();
+    expect(codeChar('d800')).toBeNull();
+    expect(codeChar('bullet')).toBeNull();
+  });
+
+  it("makes a bullet, dropping the old bullet's font", () => {
+    const circle = bulletLevels()[1]!;
+    expect(circle.run).toEqual({ font: 'Courier New' });
+    expect(bulletLevel(circle, 'o', 'left').run).toEqual({ font: 'Courier New' });
+    const star = bulletLevel(circle, '★', 'center');
+    expect(star).toMatchObject({ format: 'bullet', text: '★', align: 'center', run: {} });
+    expect(star.indent).toBe(circle.indent);
   });
 });
