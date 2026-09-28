@@ -23,6 +23,7 @@ import {
   groupClips,
   insertFrameHold,
   linkClips,
+  setClipLabel,
   toggleEnabled,
   ungroupClips,
   unlinkClips,
@@ -38,7 +39,7 @@ import {
   splitClipsAt,
   splitTracksAt,
 } from '../../shared/edit/points';
-import { rippleDelete } from '../../shared/edit/remove';
+import { closeGap, gapAt, rippleDelete } from '../../shared/edit/remove';
 import { putSequence, removeClips } from '../../shared/edit/sequence';
 import { sourceEdit } from '../../shared/edit/source';
 import { addTracks, deleteTracks, emptyTracks } from '../../shared/edit/tracks';
@@ -47,11 +48,13 @@ import {
   clipAt,
   clipEnd,
   findClip,
+  findTrack,
   getSequence,
   getSource,
   sequenceDuration,
   sourceTime,
 } from '../../shared/model/lookup';
+import type { LabelColor } from '../../shared/model/labels';
 import type { Id, Sequence, TrackKind } from '../../shared/model/types';
 import {
   sequenceView,
@@ -505,4 +508,20 @@ export function matchFrame(store: MontageStore): void {
   c.state.set({
     source: { itemId: clip.sourceId, time: sourceTime(clip, c.sequence, c.view.playhead) },
   });
+}
+
+export function labelSelected(store: MontageStore, label: LabelColor): void {
+  edit(store, 'Label', (c) => setClipLabel(c.sequence, selection(c), label));
+}
+
+/** Ripple Delete on an empty stretch: closes the gap at `frame` on the track. */
+export function closeGapAt(store: MontageStore, trackId: Id, frame: number): void {
+  edit(store, 'Ripple Delete', (c) => closeGap(c.sequence, trackId, frame).sequence);
+}
+
+/** Whether `frame` on the track falls in a gap that Ripple Delete could close. */
+export function hasGapAt(store: MontageStore, trackId: Id, frame: number): boolean {
+  const c = active(store);
+  const track = c && findTrack(c.sequence, trackId);
+  return Boolean(track && !track.locked && gapAt(track, frame));
 }
