@@ -1,0 +1,119 @@
+/**
+ * What an export makes: the file format, the picture size and frame rate,
+ * the quality, and which part of the sequence. Premiere's Export Settings,
+ * trimmed to what the browser's encoders can do.
+ */
+import type { AudioCodec, VideoCodec } from 'mediabunny';
+
+import { marked } from '../commands/sequence';
+import { sequenceDuration } from '../model/lookup';
+import type { Sequence } from '../model/types';
+import { fps, type FrameRate } from '../time';
+
+export type ExportFormat = 'mp4' | 'webm' | 'wav';
+export type ExportQuality = 'low' | 'medium' | 'high' | 'very-high';
+export type ExportRange = 'entire' | 'in-out';
+
+export interface FormatInfo {
+  label: string;
+  extension: string;
+  /** Codecs to try, best first; the first the browser can encode is used. */
+  video: readonly VideoCodec[];
+  audio: readonly AudioCodec[];
+}
+
+export const FORMATS: Record<ExportFormat, FormatInfo> = {
+  mp4: {
+    label: 'MP4 (H.264)',
+    extension: 'mp4',
+    video: ['avc', 'hevc', 'vp9', 'av1'],
+    // Browsers without an AAC encoder (Chromium on Linux) still write Opus into MP4.
+    audio: ['aac', 'opus'],
+  },
+  webm: { label: 'WebM (VP9)', extension: 'webm', video: ['vp9', 'av1', 'vp8'], audio: ['opus'] },
+  wav: { label: 'Waveform Audio (WAV)', extension: 'wav', video: [], audio: ['pcm-s16'] },
+};
+
+export const QUALITIES: readonly { id: ExportQuality; label: string }[] = [
+  { id: 'low', label: 'Low' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'high', label: 'High' },
+  { id: 'very-high', label: 'Very High' },
+];
+
+export interface ExportPreset {
+  id: string;
+  label: string;
+  /** Null to match the sequence. */
+  size: { width: number; height: number } | null;
+}
+
+export const PRESETS: readonly ExportPreset[] = [
+  { id: 'match', label: 'Match Sequence Settings', size: null },
+  { id: '2160p', label: '4K UHD (3840 × 2160)', size: { width: 3840, height: 2160 } },
+  { id: '1080p', label: 'HD 1080p (1920 × 1080)', size: { width: 1920, height: 1080 } },
+  { id: '720p', label: 'HD 720p (1280 × 720)', size: { width: 1280, height: 720 } },
+  { id: 'vertical', label: 'Vertical 1080 × 1920', size: { width: 1080, height: 1920 } },
+  { id: 'square', label: 'Square 1080 × 1080', size: { width: 1080, height: 1080 } },
+];
+
+export interface ExportSettings {
+  format: ExportFormat;
+  width: number;
+  height: number;
+  rate: FrameRate;
+  quality: ExportQuality;
+  /** Whether sound goes in too; a WAV is only sound. */
+  audio: boolean;
+  range: ExportRange;
+}
+
+/** Encoders want even sizes: 4:2:0 colour halves both. */
+const even = (value: number) => Math.max(2, Math.round(value / 2) * 2);
+
+export function presetSize(preset: ExportPreset, sequence: Sequence) {
+  const { width, height } = preset.size ?? sequence;
+  return { width: even(width), height: even(height) };
+}
+
+export function defaultSettings(sequence: Sequence): ExportSettings {
+  return {
+    format: 'mp4',
+    ...presetSize(PRESETS[0] ?? { id: 'match', label: '', size: null }, sequence),
+    rate: sequence.rate,
+    quality: 'high',
+    audio: true,
+    range: sequence.inPoint !== null || sequence.outPoint !== null ? 'in-out' : 'entire',
+  };
+}
+
+/** The sequence frames an export covers, end exclusive; null when there's nothing. */
+export function exportFrames(
+  sequence: Sequence,
+  range: ExportRange,
+): { from: number; to: number } | null {
+  const whole = { from: 0, to: sequenceDuration(sequence) };
+  const chosen = range === 'in-out' ? (marked(sequence) ?? whole) : whole;
+  return chosen.to > chosen.from ? chosen : null;
+}
+
+/** How many frames at `rate` fill `seconds`. */
+export function frameCount(seconds: number, rate: FrameRate): number {
+  return Math.max(0, Math.ceil(seconds * fps(rate) - 1e-6));
+}
+
+/** The sequence frame showing at the export's `index`th frame. */
+export function sequenceFrameAt(
+  index: number,
+  from: number,
+  sequenceRate: FrameRate,
+  rate: FrameRate,
+): number {
+  return from + Math.floor((index * fps(sequenceRate)) / fps(rate) + 1e-6);
+}
+
+/** A file name for the sequence, safe on any disk. */
+export function exportName(name: string, format: ExportFormat): string {
+  const base = name.replace(/[\\/:*?"<>|]+/g, '-').trim() || 'Sequence';
+  return `${base}.${FORMATS[format].extension}`;
+}
