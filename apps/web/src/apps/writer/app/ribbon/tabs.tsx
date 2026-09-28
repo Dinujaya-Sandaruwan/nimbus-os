@@ -1,11 +1,21 @@
 import { FontGroup } from '../../features/font/FontGroup';
+import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
 
 import type { TabDef } from './Ribbon';
 
 /** The ribbon's tabs in Word's order; each composes its features' groups. */
 export function ribbonTabs(): TabDef[] {
   return [
-    { id: 'home', label: 'Home', content: <FontGroup /> },
+    {
+      id: 'home',
+      label: 'Home',
+      content: (
+        <>
+          <FontGroup />
+          <ParagraphGroup />
+        </>
+      ),
+    },
     { id: 'insert', label: 'Insert', content: null },
     { id: 'design', label: 'Design', content: null },
     { id: 'layout', label: 'Layout', content: null },
