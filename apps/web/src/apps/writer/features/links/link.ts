@@ -6,6 +6,8 @@ import { headingLevel } from '../../shared/model/resolve';
 import { schema } from '../../shared/model/schema';
 import type { ParaProps } from '../../shared/model/types';
 
+import { bookmarks, markHeading } from './bookmark';
+
 /** The Insert Hyperlink dialog's name in the store. */
 export const LINK_DIALOG = 'link';
 
@@ -108,16 +110,6 @@ export function parseMailto(href: string): { address: string; subject: string } 
   return { address: decodeURIComponent(address), subject };
 }
 
-/** The bookmarks in a document, by name, with where each sits. */
-export function bookmarks(doc: PMNode): Map<string, number> {
-  const found = new Map<string, number>();
-  doc.descendants((node, pos) => {
-    if (node.type === schema.nodes.bookmark) found.set(String(node.attrs.name), pos);
-    return !node.isTextblock || node.childCount > 0;
-  });
-  return found;
-}
-
 /** Where a link to `anchor` goes: the top of the document or its bookmark. */
 export function anchorPosition(doc: PMNode, anchor: string): number | null {
   if (anchor === TOP_ANCHOR) return Selection.atStart(doc).from;
@@ -149,14 +141,6 @@ export function places(doc: PMNode): { headings: HeadingPlace[]; bookmarks: stri
   return { headings, bookmarks: names.sort((a, b) => a.localeCompare(b)) };
 }
 
-/** A hidden bookmark name for a heading, as Word adds one for a link to it. */
-function headingBookmark(taken: Map<string, number>): string {
-  for (;;) {
-    const name = `_Toc${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
-    if (!taken.has(name)) return name;
-  }
-}
-
 export interface LinkInput extends LinkTarget {
   /** The text to display; null keeps the selected text as it is. */
   text: string | null;
@@ -183,14 +167,8 @@ export function setLink(input: LinkInput): Command {
     const tr = state.tr;
     let anchor = input.anchor;
     if (input.heading !== undefined) {
-      const heading = state.doc.nodeAt(input.heading);
-      if (!heading?.isTextblock) return false;
-      const first = heading.firstChild;
-      if (first?.type === schema.nodes.bookmark) anchor = String(first.attrs.name);
-      else {
-        anchor = headingBookmark(bookmarks(state.doc));
-        tr.insert(input.heading + 1, schema.nodes.bookmark.create({ name: anchor }));
-      }
+      anchor = markHeading(tr, input.heading, '_Toc');
+      if (!anchor) return false;
     }
     const start = tr.mapping.map(from);
     const end = tr.mapping.map(to, -1);

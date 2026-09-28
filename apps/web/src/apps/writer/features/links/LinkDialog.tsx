@@ -11,8 +11,8 @@ import { Dialog, DialogButton } from '../../shared/ui/Dialog';
 import fieldStyles from '../../shared/ui/Dialog.module.css';
 import { Field } from '../../shared/ui/DialogFields';
 
+import { bookmarks } from './bookmark';
 import {
-  bookmarks,
   linkAt,
   mailto,
   normalizeAddress,
