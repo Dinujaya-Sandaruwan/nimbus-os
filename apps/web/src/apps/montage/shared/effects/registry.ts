@@ -13,6 +13,7 @@ import { DISTORT_EFFECTS } from './video/distort';
 import { GENERATE_EFFECTS } from './video/generate';
 import { KEYING_EFFECTS } from './video/keying';
 import { STYLIZE_EFFECTS } from './video/stylize';
+import { TEXT_EFFECTS } from './video/text';
 import { TRANSFORM_EFFECTS } from './video/transform';
 
 /** The effects a clip can be given, as the Effects panel lists them. */
@@ -24,6 +25,7 @@ export const VIDEO_EFFECTS: readonly EffectDef[] = [
   ...DISTORT_EFFECTS,
   ...KEYING_EFFECTS,
   ...GENERATE_EFFECTS,
+  ...TEXT_EFFECTS,
 ];
 
 const byType = new Map<string, EffectDef>();
