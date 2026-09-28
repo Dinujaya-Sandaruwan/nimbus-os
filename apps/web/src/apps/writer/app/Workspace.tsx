@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { PrintLayout } from '../features/pages/PrintLayout';
+import { StatusBar } from '../features/status/StatusBar';
 
 import { Ribbon } from './ribbon/Ribbon';
 import { ribbonTabs } from './ribbon/tabs';
@@ -14,6 +15,7 @@ export function Workspace() {
       <TitleBar />
       <Ribbon tabs={tabs} />
       <PrintLayout />
+      <StatusBar />
     </div>
   );
 }

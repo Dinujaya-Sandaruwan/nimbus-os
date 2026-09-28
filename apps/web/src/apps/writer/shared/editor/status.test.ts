@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+
+import { schema } from '../model/schema';
+
+import { countText } from './count';
+import { sliderToZoom, stepZoom, zoomToSlider } from './zoom';
+
+const p = (...texts: string[]) =>
+  schema.nodes.paragraph.create(
+    null,
+    texts.map((text) => schema.text(text)),
+  );
+
+describe('countText', () => {
+  const doc = schema.nodes.doc.create(null, [
+    p('The quick  brown fox.'),
+    schema.nodes.paragraph.create(),
+    p('Jumps over'),
+  ]);
+
+  it('counts words, characters and non-empty paragraphs', () => {
+    expect(countText(doc)).toEqual({
+      words: 6,
+      characters: 26,
+      charactersWithSpaces: 31,
+      paragraphs: 2,
+    });
+  });
+
+  it('counts only the selected part', () => {
+    // "quick  brown" inside the first paragraph.
+    expect(countText(doc, 5, 17)).toMatchObject({ words: 2, characters: 10 });
+  });
+
+  it('counts a tab as a space between words', () => {
+    const tabbed = schema.nodes.doc.create(null, [
+      schema.nodes.paragraph.create(null, [
+        schema.text('one'),
+        schema.nodes.tab.create(),
+        schema.text('two'),
+      ]),
+    ]);
+    expect(countText(tabbed)).toMatchObject({ words: 2, characters: 6, charactersWithSpaces: 7 });
+  });
+});
+
+describe('zoom', () => {
+  it('puts 100% in the middle of the slider', () => {
+    expect(zoomToSlider(1)).toBe(0.5);
+    expect(zoomToSlider(0.1)).toBe(0);
+    expect(zoomToSlider(5)).toBe(1);
+    expect(sliderToZoom(0.25)).toBe(0.55);
+    expect(sliderToZoom(0.75)).toBe(3);
+  });
+
+  it('snaps to 100% near the middle', () => {
+    expect(sliderToZoom(0.51)).toBe(1);
+  });
+
+  it('steps to the next multiple of ten percent', () => {
+    expect(stepZoom(1, 1)).toBe(1.1);
+    expect(stepZoom(1.23, 1)).toBe(1.3);
+    expect(stepZoom(1.23, -1)).toBe(1.2);
+    expect(stepZoom(0.1, -1)).toBe(0.1);
+    expect(stepZoom(5, 1)).toBe(5);
+  });
+});

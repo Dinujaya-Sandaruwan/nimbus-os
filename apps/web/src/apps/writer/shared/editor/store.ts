@@ -33,6 +33,9 @@ export interface WriterState {
   showMarks: boolean;
   ruler: boolean;
   navigation: boolean;
+  /** Pages laid out, and the page holding the cursor, from 1. */
+  pageCount: number;
+  currentPage: number;
 }
 
 export interface WriterActions {
@@ -73,6 +76,8 @@ export function createWriterStore(
     showMarks: false,
     ruler: false,
     navigation: false,
+    pageCount: 1,
+    currentPage: 1,
 
     attach: (view) => set({ view }),
     apply: (tr) => {
