@@ -5,6 +5,7 @@ import { CalculatorIcon } from '@/icons/apps/CalculatorIcon';
 import { CodeIcon } from '@/icons/apps/CodeIcon';
 import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { MonitorIcon } from '@/icons/apps/MonitorIcon';
+import { MontageIcon } from '@/icons/apps/MontageIcon';
 import { NotesIcon } from '@/icons/apps/NotesIcon';
 import { CalendarIcon } from '@/icons/apps/CalendarIcon';
 import { MusicIcon } from '@/icons/apps/MusicIcon';
@@ -76,6 +77,15 @@ export const APPS: AppManifest[] = [
     load: () => import('./studio/StudioApp'),
     window: { width: 1200, height: 780, minWidth: 760, minHeight: 480, titlebar: 'overlay' },
     opens: ['design', 'image'],
+  },
+  {
+    id: 'montage',
+    name: 'Montage',
+    icon: MontageIcon,
+    description: 'Edit video with a timeline, effects, transitions, audio mixing and colour',
+    keywords: ['premiere', 'video', 'movie', 'film', 'edit', 'timeline', 'clip', 'nle'],
+    load: () => import('./montage/app/MontageApp'),
+    window: { width: 1280, height: 800, minWidth: 820, minHeight: 520, titlebar: 'overlay' },
   },
   {
     id: 'notes',
