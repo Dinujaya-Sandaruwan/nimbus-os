@@ -36,6 +36,11 @@ export interface WriterState {
   /** Pages laid out, and the page holding the cursor, from 1. */
   pageCount: number;
   currentPage: number;
+  /**
+   * The colour each colour split button (Font Color, Highlight, Shading)
+   * applies when clicked: the last one picked from it, by button.
+   */
+  swatches: Readonly<Record<string, string>>;
 }
 
 export interface WriterActions {
@@ -78,6 +83,7 @@ export function createWriterStore(
     navigation: false,
     pageCount: 1,
     currentPage: 1,
+    swatches: {},
 
     attach: (view) => set({ view }),
     apply: (tr) => {

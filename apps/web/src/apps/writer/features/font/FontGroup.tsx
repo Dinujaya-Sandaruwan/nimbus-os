@@ -20,6 +20,7 @@ import type { UnderlineStyle } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
+import { FontColorButton, HighlightButton } from './ColorButtons';
 import { changeCase, growFont, shrinkFont, type CaseKind } from './commands';
 import { FontNameBox, FontSizeBox } from './FontBoxes';
 import { FONT_KEYS } from './keymap';
@@ -151,6 +152,8 @@ export function FontGroup() {
             pressed={current.vertAlign === 'superscript'}
             onClick={() => run(toggleRun('vertAlign', 'superscript'))}
           />
+          <HighlightButton run={current} />
+          <FontColorButton run={current} />
         </Row>
       </Rows>
     </RibbonGroup>
