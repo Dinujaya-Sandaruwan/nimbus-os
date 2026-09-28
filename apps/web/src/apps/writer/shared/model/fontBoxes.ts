@@ -1,7 +1,5 @@
-import { FONTS } from '../../shared/model/fonts';
-import type { Theme } from '../../shared/model/types';
-
-import { MAX_SIZE, MIN_SIZE } from './commands';
+import { FONTS, MAX_SIZE, MIN_SIZE } from './fonts';
+import type { Theme } from './types';
 
 /**
  * What Word's font and size boxes show, and what they make of what's

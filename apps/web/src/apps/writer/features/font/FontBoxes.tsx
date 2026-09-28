@@ -1,12 +1,17 @@
 import { setRun } from '../../shared/editor/format';
 import { useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
-import { fontStack, resolveFont } from '../../shared/model/fonts';
+import {
+  completeFont,
+  FONT_NAMES,
+  fontLabel,
+  parseFont,
+  parseSize,
+  sizeLabel,
+} from '../../shared/model/fontBoxes';
+import { FONT_SIZES, fontStack, resolveFont } from '../../shared/model/fonts';
 import type { RunProps } from '../../shared/model/types';
 import { ComboBox, type ComboSection } from '../../shared/ui/ComboBox';
-
-import { completeFont, FONT_NAMES, fontLabel, parseFont, parseSize, sizeLabel } from './boxes';
-import { FONT_SIZES } from './commands';
 
 /** Home ▸ Font's font box: theme fonts first, then every font drawn in itself. */
 export function FontNameBox({ run: current }: { run: RunProps }) {

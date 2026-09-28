@@ -62,6 +62,11 @@ export const FONTS: FontInfo[] = [
   { name: 'Cousine', category: 'mono', lineHeight: 1.1328 },
 ];
 
+/** The sizes in Word's font size box, which Grow and Shrink Font step through. */
+export const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
+export const MIN_SIZE = 1;
+export const MAX_SIZE = 1638;
+
 const BY_NAME = new Map(FONTS.map((font) => [font.name.toLowerCase(), font]));
 
 export function fontInfo(name: string): FontInfo | undefined {

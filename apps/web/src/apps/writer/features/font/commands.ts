@@ -1,12 +1,8 @@
 import type { Command } from 'prosemirror-state';
 
 import { updateRun } from '../../shared/editor/format';
+import { FONT_SIZES, MAX_SIZE, MIN_SIZE } from '../../shared/model/fonts';
 import { schema } from '../../shared/model/schema';
-
-/** The sizes in Word's font size box, which Grow and Shrink Font step through. */
-export const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
-export const MIN_SIZE = 1;
-export const MAX_SIZE = 1638;
 
 /** The next size up: through the list, a point at a time below 8 and ten above 72. */
 export function growSize(size: number): number {

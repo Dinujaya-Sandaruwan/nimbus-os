@@ -4,7 +4,8 @@ import { selectionRun, setRun } from '../../shared/editor/format';
 import { useWriter } from '../../shared/editor/store';
 import { themeVars, runDeclarations } from '../../shared/model/css';
 import { docAttrs } from '../../shared/model/document';
-import { fontStack, resolveFont } from '../../shared/model/fonts';
+import { FONT_NAMES, parseFont, parseSize, sizeLabel } from '../../shared/model/fontBoxes';
+import { FONT_SIZES, fontStack, resolveFont } from '../../shared/model/fonts';
 import type { RunPatch } from '../../shared/model/runs';
 import type { RunProps, UnderlineStyle } from '../../shared/model/types';
 import { declarationsStyle } from '../../shared/ui/declarations';
@@ -19,9 +20,6 @@ import {
   Select,
   type PickerOption,
 } from '../../shared/ui/DialogFields';
-
-import { FONT_NAMES, parseFont, parseSize, sizeLabel } from './boxes';
-import { FONT_SIZES } from './commands';
 
 const TABS = [
   { id: 'font', label: 'Font' },

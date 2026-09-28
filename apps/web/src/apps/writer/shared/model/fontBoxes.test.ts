@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { docAttrs, createDocument } from '../../shared/model/document';
+import { docAttrs, createDocument } from './document';
 
-import { completeFont, fontLabel, parseFont, parseSize, sizeLabel } from './boxes';
+import { completeFont, fontLabel, parseFont, parseSize, sizeLabel } from './fontBoxes';
 
 const { theme } = docAttrs(createDocument({ locale: 'en-US' }));
 
