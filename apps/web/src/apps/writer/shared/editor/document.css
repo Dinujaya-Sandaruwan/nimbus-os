@@ -289,3 +289,20 @@
 .w-body .ProseMirror-selectednode {
   outline: 1px solid #0078d7;
 }
+
+/*
+ * An equation, in Word's Cambria Math where the system has it, else the
+ * browser's own math font. Empty, it shows its placeholder shaded.
+ */
+.w-eq math {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', math;
+  font-style: normal;
+  font-weight: normal;
+  letter-spacing: normal;
+  text-indent: 0;
+}
+
+.w-eq:not(:has(math)) {
+  background: rgb(0 0 0 / 0.08);
+  color: #808080;
+}

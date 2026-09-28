@@ -3,6 +3,7 @@ import { tableNodes, type CellAttributes } from 'prosemirror-tables';
 
 import { boxDeclarations, DEFAULT_BOX, type BoxAttrs } from '../box';
 import { colorCss, inlineStyle, paraDeclarations, runDeclarations } from '../css';
+import { EQUATION_PLACEHOLDER, mathLatex, mathMarkup } from '../math';
 import { emptyNumbering } from '../numbering';
 import { defaultPageSetup } from '../page';
 import { defaultStyles } from '../styles';
@@ -375,6 +376,37 @@ const field: NodeSpec = {
   leafText: (node) => String(node.attrs.result),
 };
 
+/** An equation in LaTeX, drawn as MathML; empty, it shows Word's placeholder. */
+const equation: NodeSpec = {
+  group: 'inline',
+  inline: true,
+  atom: true,
+  attrs: { latex: { default: '' } },
+  parseDOM: [
+    {
+      tag: 'span[data-equation]',
+      getAttrs: (dom) => ({ latex: dom.getAttribute('data-equation') ?? '' }),
+    },
+    {
+      tag: 'math',
+      getAttrs: (dom) => {
+        const latex = mathLatex(dom);
+        return latex === null ? false : { latex };
+      },
+    },
+  ],
+  toDOM(node) {
+    const latex = String(node.attrs.latex);
+    const dom = document.createElement('span');
+    dom.className = 'w-eq';
+    dom.dataset.equation = latex;
+    if (latex) dom.innerHTML = mathMarkup(latex);
+    else dom.textContent = EQUATION_PLACEHOLDER;
+    return dom;
+  },
+  leafText: (node) => String(node.attrs.latex),
+};
+
 /** A footnote or endnote reference; the note's text travels with it. */
 const footnote: NodeSpec = {
   group: 'inline',
@@ -595,6 +627,7 @@ export const nodes = {
   hard_break,
   image,
   field,
+  equation,
   footnote,
   bookmark,
 } satisfies Record<string, NodeSpec>;

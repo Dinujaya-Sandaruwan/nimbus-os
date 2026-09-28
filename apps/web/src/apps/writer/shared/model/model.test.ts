@@ -387,6 +387,26 @@ describe('schema', () => {
     expect(css['-webkit-text-stroke']).toMatch(/^0\.5pt var\(--wc-accent2/);
   });
 
+  it('keeps equations as LaTeX and draws them as MathML', () => {
+    const { equation, paragraph: para } = schema.nodes;
+    const doc = schema.nodes.doc.create(null, [
+      para.create(null, [schema.text('So '), equation.create({ latex: 'x^2' }), equation.create()]),
+    ]);
+    const host = document.createElement('div');
+    host.appendChild(DOMSerializer.fromSchema(schema).serializeFragment(doc.content));
+    expect(host.querySelector('.w-eq math msup')).not.toBeNull();
+    expect(host.querySelectorAll('.w-eq')[1]?.textContent).toBe('Type equation here.');
+    expect(DOMParser.fromSchema(schema).parse(host).content.toJSON()).toEqual(doc.content.toJSON());
+    expect(plainText(doc)).toBe('So x^2');
+
+    const pasted = document.createElement('div');
+    pasted.innerHTML =
+      '<p>Area <math><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> <math><mi>q</mi></math></p>';
+    const parsed = DOMParser.fromSchema(schema).parse(pasted);
+    expect(parsed.firstChild?.child(1).attrs).toEqual({ latex: 'r' });
+    expect(parsed.firstChild?.childCount).toBe(3);
+  });
+
   it('draws automatic colour as the page text colour, not the style colour', () => {
     const text = schema.text('auto', [schema.marks.color.create({ value: 'auto' })]);
     const host = document.createElement('div');
