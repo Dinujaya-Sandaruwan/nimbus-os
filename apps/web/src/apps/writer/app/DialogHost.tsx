@@ -11,6 +11,8 @@ import { BORDERS_DIALOG } from '../features/paragraph/bordersShading';
 import { BordersShadingDialog } from '../features/paragraph/BordersShadingDialog';
 import { PARAGRAPH_DIALOG } from '../features/paragraph/dialog';
 import { ParagraphDialog } from '../features/paragraph/ParagraphDialog';
+import { TabsDialog } from '../features/paragraph/TabsDialog';
+import { TABS_DIALOG } from '../features/paragraph/tabsDialog';
 import { SORT_DIALOG } from '../features/sort/sort';
 import { SortDialog } from '../features/sort/SortDialog';
 import { useWriter, useWriterStore } from '../shared/editor/store';
@@ -24,6 +26,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [PARAGRAPH_DIALOG]: ParagraphDialog,
   [SET_VALUE_DIALOG]: SetValueDialog,
   [SORT_DIALOG]: SortDialog,
+  [TABS_DIALOG]: TabsDialog,
 };
 
 /** Shows the dialog the store names, and hands the document back its focus after. */

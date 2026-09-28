@@ -6,7 +6,7 @@ import {
   type ParaKey,
   type ParaPatch,
 } from '../../shared/editor/paragraph';
-import { useWriter } from '../../shared/editor/store';
+import { openDialog, useWriter } from '../../shared/editor/store';
 import type { Align, ParaProps } from '../../shared/model/types';
 import {
   defaultUnit,
@@ -16,7 +16,7 @@ import {
   PT_PER_INCH,
   type MeasureUnit,
 } from '../../shared/model/units';
-import { Dialog } from '../../shared/ui/Dialog';
+import { Dialog, DialogButton } from '../../shared/ui/Dialog';
 import { Check, Section, Select } from '../../shared/ui/DialogFields';
 import { SpinField } from '../../shared/ui/SpinField';
 
@@ -33,6 +33,7 @@ import {
 } from './dialog';
 import styles from './ParagraphDialog.module.css';
 import { ParagraphPreview } from './ParagraphPreview';
+import { TABS_DIALOG } from './tabsDialog';
 
 const TABS = [
   { id: 'indents', label: 'Indents and Spacing' },
@@ -94,6 +95,12 @@ export function ParagraphDialog({ onClose }: { onClose: () => void }) {
     if (Object.keys(draft).length) run(setPara(draft));
   };
 
+  // As in Word, Tabs… keeps what was changed here and goes on to the Tabs dialog.
+  const tabs = () => {
+    ok();
+    run(openDialog(TABS_DIALOG), false);
+  };
+
   const length = {
     format: (pt: number) => formatLength(pt, unit),
     parse: (text: string) => parseLength(text, unit),
@@ -119,6 +126,7 @@ export function ParagraphDialog({ onClose }: { onClose: () => void }) {
       tab={tab}
       onTab={setTab}
       width={500}
+      extra={<DialogButton onClick={tabs}>Tabs…</DialogButton>}
       onOk={ok}
       onCancel={onClose}
     >
