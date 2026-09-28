@@ -9,11 +9,13 @@ import { INTRINSIC_EFFECTS } from './intrinsic';
 import type { DefaultContext, EffectDef, ParamDef, Values } from './types';
 import { BLUR_EFFECTS } from './video/blur';
 import { COLOR_EFFECTS } from './video/color';
+import { STYLIZE_EFFECTS } from './video/stylize';
 
 /** The effects a clip can be given, as the Effects panel lists them. */
 export const VIDEO_EFFECTS: readonly EffectDef[] = [
   ...COLOR_EFFECTS,
   ...BLUR_EFFECTS,
+  ...STYLIZE_EFFECTS,
 ];
 
 const byType = new Map<string, EffectDef>();
