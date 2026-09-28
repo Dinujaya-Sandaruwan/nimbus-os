@@ -1,0 +1,72 @@
+.meter {
+  display: flex;
+  gap: 3px;
+  height: 100%;
+  min-height: 0;
+  padding: 4px 3px 6px;
+}
+
+.bars {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  justify-content: center;
+}
+
+.channel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 8px;
+}
+
+.lamp {
+  flex: none;
+  height: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text-tertiary) 40%, transparent);
+}
+
+.lamp[data-clipped] {
+  background: #e5484d;
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(100% 0 0 0);
+  background: linear-gradient(to top, #2fbf71 0%, #2fbf71 70%, #e6c229 85%, #e5484d 97%);
+}
+
+.peak {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: #fff;
+}
+
+.scale {
+  position: relative;
+  width: 18px;
+  margin-top: 7px;
+  color: var(--text-tertiary);
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  line-height: 1;
+}
