@@ -7,7 +7,7 @@ import {
   TextAlignJustify,
   TextAlignStart,
 } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
 import type { MenuEntry } from '@/shell/menu/types';
 
@@ -83,8 +83,11 @@ function LineSpacingIcon() {
 
 const spacingLabel = (line: number) => (Number.isInteger(line) ? line.toFixed(1) : String(line));
 
-/** Home ▸ Paragraph: alignment, indents and spacing of the selected paragraphs. */
-export function ParagraphGroup() {
+/**
+ * Home ▸ Paragraph: alignment, indents and spacing of the selected
+ * paragraphs. `lists` is the list buttons that lead its first row.
+ */
+export function ParagraphGroup({ lists }: { lists?: ReactNode }) {
   const editor = useWriter((state) => state.editor);
   const run = useWriter((state) => state.run);
   const current = useMemo(() => selectionPara(editor), [editor]);
@@ -123,6 +126,7 @@ export function ParagraphGroup() {
     >
       <Rows>
         <Row>
+          {lists}
           <RibbonButton
             label="Decrease Indent"
             icon={<ListIndentDecrease size={16} />}
