@@ -3,8 +3,16 @@
  * system's message dialogs can't show. Features open one by setting the
  * store's `dialog`; app/DialogHost shows it.
  */
+import type { GeneratorKind } from './model/types';
+
 interface ProjectSettingsDialog {
   kind: 'project-settings';
+}
+
+/** File › New › Color Matte and the other items Montage makes. */
+interface NewItemDialog {
+  kind: 'new-item';
+  generator: GeneratorKind;
 }
 
 /** Edit › Preferences, for every Montage window. */
@@ -41,6 +49,7 @@ interface ExportFrameDialog {
 export type MontageDialog =
   | ProjectSettingsDialog
   | PreferencesDialog
+  | NewItemDialog
   | KeyboardShortcutsDialog
   | AudioGainDialog
   | SpeedDurationDialog

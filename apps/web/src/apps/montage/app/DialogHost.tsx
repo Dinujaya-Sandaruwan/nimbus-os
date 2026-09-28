@@ -5,6 +5,7 @@ import { AudioGainDialog } from '../features/audio-gain/AudioGainDialog';
 import { ExportDialog } from '../features/export/ExportDialog';
 import { ExportFrameDialog } from '../features/export/ExportFrameDialog';
 import { KeyboardShortcutsDialog } from '../features/help/KeyboardShortcutsDialog';
+import { NewItemDialog } from '../features/project/NewItemDialog';
 import { PreferencesDialog } from '../features/settings/PreferencesDialog';
 import { ProjectSettingsDialog } from '../features/settings/ProjectSettingsDialog';
 import { SpeedDurationDialog } from '../features/speed/SpeedDurationDialog';
@@ -23,6 +24,7 @@ interface DialogProps {
 const DIALOGS: Record<MontageDialog['kind'], ComponentType<DialogProps>> = {
   'project-settings': ProjectSettingsDialog,
   preferences: PreferencesDialog,
+  'new-item': NewItemDialog,
   'audio-gain': AudioGainDialog,
   'speed-duration': SpeedDurationDialog,
   'export-media': ExportDialog,

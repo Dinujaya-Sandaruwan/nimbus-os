@@ -5,6 +5,8 @@ import type {
   Bin,
   Clip,
   Effect,
+  GeneratedItem,
+  GeneratorKind,
   Id,
   MediaInfo,
   MediaItem,
@@ -40,6 +42,33 @@ export function createBin(name: string, binId: Id | null = null): Bin {
 
 function baseName(path: string): string {
   return path.slice(path.lastIndexOf('/') + 1);
+}
+
+/** The picture a generated item makes, how long it runs when placed, and its colour. */
+export interface GeneratedSpec {
+  width: number;
+  height: number;
+  rate: FrameRate;
+  duration: number;
+  color: string;
+}
+
+export function createGenerated(
+  generator: GeneratorKind,
+  name: string,
+  spec: GeneratedSpec,
+  binId: Id | null = null,
+): GeneratedItem {
+  return {
+    kind: 'generated',
+    id: newId(),
+    name,
+    binId,
+    label: DEFAULT_LABELS.generated,
+    generator,
+    ...spec,
+    rate: { ...spec.rate },
+  };
 }
 
 export function mediaLabel(info: MediaInfo): MediaItem['label'] {

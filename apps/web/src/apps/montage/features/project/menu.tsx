@@ -15,6 +15,7 @@ import {
   makeSubclipOf,
   newSequenceFromClip,
 } from './actions';
+import { GENERATORS } from './generated';
 import { setLabel } from './items';
 import styles from './Project.module.css';
 
@@ -32,6 +33,16 @@ function labelEntries(store: MontageStore, ids: readonly Id[]): MenuEntry[] {
   }));
 }
 
+/** One entry per kind of item Montage makes, each opening New Item for it. */
+function generatedEntries(store: MontageStore): MenuEntry[] {
+  return GENERATORS.map(({ kind, name }) => ({
+    label: `${name}…`,
+    onSelect: () => {
+      store.getState().set({ dialog: { kind: 'new-item', generator: kind } });
+    },
+  }));
+}
+
 /** Entries for right-clicking the panel's empty space. */
 export function backgroundMenu(store: MontageStore, windowId: string): MenuEntry[] {
   return [
@@ -41,6 +52,7 @@ export function backgroundMenu(store: MontageStore, windowId: string): MenuEntry
         makeBin(store);
       },
     },
+    { label: 'New Item', submenu: generatedEntries(store) },
     { type: 'separator' },
     { label: 'Import…', onSelect: () => void chooseImport(store, windowId) },
   ];
@@ -117,6 +129,8 @@ export function projectFileEntries(store: MontageStore, windowId: string): Monta
             newSequenceFromClip(store);
           },
         },
+        { type: 'separator' },
+        ...generatedEntries(store),
       ],
     },
     { type: 'separator' },
