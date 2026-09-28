@@ -120,7 +120,7 @@ export interface Mask {
   id: Id;
   name: string;
   shape: 'ellipse' | 'rectangle' | 'path';
-  /** Closed path points in sequence pixels (rectangles and ellipses fit their bounds). */
+  /** Closed path as flat [x, y, …] in the clip's own pixels; rectangles and ellipses fill the bounds of theirs. */
   path: Param;
   feather: Param;
   opacity: Param;

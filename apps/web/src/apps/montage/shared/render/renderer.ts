@@ -1,14 +1,17 @@
 /**
  * Renders a sequence frame: fetches every layer's picture (decoding video,
  * drawing generated items, rendering nested sequences), then composites the
- * stack bottom up on the GPU. `FrameRenderer` shows frames on a monitor,
+ * stack bottom up on the GPU. Each clip's effects run on its own picture
+ * before Motion places it; adjustment layers run theirs on what's below. `FrameRenderer` shows frames on a monitor,
  * skipping ones the playhead has already left behind.
  */
 import { stillFrame, videoFrame, type Picture } from '../media/frames';
 import type { Project, Sequence } from '../model/types';
 import type { Compositor, Target } from './compositor';
+import { applyEffects, hasEffects, type EffectFrame } from './effects';
 import { generatedFrame } from './generated';
 import { multiply, videoLayersAt, type Matrix, type VideoLayer } from './layers';
+import { cutByMask, maskTexture } from './masks';
 
 /** A layer with its picture fetched. */
 interface Loaded {
@@ -69,7 +72,12 @@ async function load(
       case 'generated':
         return generatedFrame(picture.item, picture.time);
       case 'sequence':
-        return await composite(compositor, project, picture.sequence, picture.layers, scale, route);
+        return await composite(
+          compositor,
+          { project, sequence: picture.sequence, frame: picture.frame, scale },
+          picture.layers,
+          route,
+        );
       case 'adjustment':
         return null;
     }
@@ -82,26 +90,144 @@ function isTarget(picture: Picture | Target): picture is Target {
   return 'framebuffer' in picture;
 }
 
-/** Composites loaded layers into a new target the size of `sequence` × `scale`. */
-function draw(compositor: Compositor, sequence: Sequence, loaded: Loaded[], scale: number): Target {
+/** Where a frame's layers come from, for effects that need to know. */
+interface Frame {
+  project: Project;
+  sequence: Sequence;
+  frame: number;
+  /** Target pixels per sequence pixel. */
+  scale: number;
+}
+
+function effectFrame(frame: Frame, layer: VideoLayer): EffectFrame {
+  return {
+    project: frame.project,
+    sequence: frame.sequence,
+    clip: layer.clip,
+    frame: frame.frame,
+    time: layer.time,
+    size: {
+      width: layer.width,
+      height: layer.height,
+      sequenceWidth: frame.sequence.width,
+      sequenceHeight: frame.sequence.height,
+    },
+  };
+}
+
+/**
+ * Target pixels per picture pixel for a clip's own effects: as fine as it
+ * shows on screen, never finer than the picture, and not so coarse that
+ * a tiny picture turns to mush.
+ */
+function sourceScale(layer: VideoLayer, scale: number): number {
+  const m = layer.matrix;
+  const shown = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) * scale;
+  return Math.min(1, Math.max(shown, 64 / Math.max(layer.width, layer.height)));
+}
+
+/**
+ * The layer's picture with its own effects and Opacity masks applied, at
+ * `k` target pixels per picture pixel, or null if it has none to apply.
+ */
+function sourcePass(
+  compositor: Compositor,
+  frame: Frame,
+  layer: VideoLayer,
+  texture: Target | WebGLTexture,
+  k: number,
+): Target | null {
+  const effects = hasEffects(layer.effects, 'source');
+  if (!effects && !layer.masks.length) return null;
+  const picture = compositor.target(layer.width * k, layer.height * k);
+  compositor.drawTransformed(texture, layer.width, layer.height, [k, 0, 0, k, 0, 0], 1, picture);
+  let result = applyEffects(
+    compositor,
+    picture,
+    layer.effects,
+    'source',
+    k,
+    effectFrame(frame, layer),
+  );
+  if (result !== picture) compositor.release(picture);
+  if (layer.masks.length) {
+    const mask = maskTexture(compositor, layer.masks, layer.time, result.width, result.height, k);
+    const cut = cutByMask(compositor, result, mask);
+    compositor.release(result);
+    result = cut;
+  }
+  return result;
+}
+
+/** An adjustment layer: its effects applied to everything composited so far. */
+function adjust(compositor: Compositor, frame: Frame, layer: VideoLayer, below: Target): Target {
+  const info = effectFrame(frame, layer);
+  let adjusted = below;
+  for (const stage of ['source', 'layer'] as const) {
+    const next = applyEffects(compositor, adjusted, layer.effects, stage, frame.scale, info);
+    if (adjusted !== below && next !== adjusted) compositor.release(adjusted);
+    adjusted = next;
+  }
+  if (layer.masks.length) {
+    const mask = maskTexture(
+      compositor,
+      layer.masks,
+      layer.time,
+      below.width,
+      below.height,
+      frame.scale,
+    );
+    const cut = cutByMask(compositor, adjusted, mask);
+    if (adjusted !== below) compositor.release(adjusted);
+    adjusted = cut;
+  }
+  if (adjusted === below && layer.blendMode === 'normal') return below;
+  const out = compositor.target(below.width, below.height);
+  compositor.blend(below, adjusted, layer.blendMode, layer.opacity, out);
+  if (adjusted !== below) compositor.release(adjusted);
+  compositor.release(below);
+  return out;
+}
+
+/** Composites loaded layers into a new target the size of the sequence × `scale`. */
+function draw(compositor: Compositor, frame: Frame, loaded: Loaded[]): Target {
+  const { sequence, scale } = frame;
   const width = sequence.width * scale;
   const height = sequence.height * scale;
   let result = compositor.target(width, height);
   const toTarget: Matrix = [scale, 0, 0, scale, 0, 0];
   for (const { layer, picture } of loaded) {
-    // Adjustment layers apply their effects to what's below; with none yet, they change nothing.
+    if (layer.picture.kind === 'adjustment') {
+      result = adjust(compositor, frame, layer, result);
+      continue;
+    }
     if (!picture) continue;
     const texture = isTarget(picture) ? picture : compositor.upload(picture);
-    const layerTarget = compositor.target(width, height);
+    const k = sourceScale(layer, scale);
+    const changed = sourcePass(compositor, frame, layer, texture, k);
+    let layerTarget = compositor.target(width, height);
     compositor.drawTransformed(
-      texture,
+      changed ?? texture,
       layer.width,
       layer.height,
       multiply(toTarget, layer.matrix),
       1,
       layerTarget,
     );
+    if (changed) compositor.release(changed);
     if (isTarget(picture)) compositor.release(picture);
+    if (hasEffects(layer.effects, 'layer')) {
+      const placed = applyEffects(
+        compositor,
+        layerTarget,
+        layer.effects,
+        'layer',
+        scale,
+        effectFrame(frame, layer),
+      );
+      if (placed !== layerTarget) compositor.release(layerTarget);
+      layerTarget = placed;
+    }
     const next = compositor.target(width, height);
     compositor.blend(result, layerTarget, layer.blendMode, layer.opacity, next);
     compositor.release(result);
@@ -113,20 +239,17 @@ function draw(compositor: Compositor, sequence: Sequence, loaded: Loaded[], scal
 
 async function composite(
   compositor: Compositor,
-  project: Project,
-  sequence: Sequence,
+  frame: Frame,
   layers: VideoLayer[],
-  scale: number,
   key: string,
 ): Promise<Target> {
   const pictures = await Promise.all(
-    layers.map((layer) => load(compositor, project, layer, scale, key)),
+    layers.map((layer) => load(compositor, frame.project, layer, frame.scale, key)),
   );
   return draw(
     compositor,
-    sequence,
+    frame,
     layers.map((layer, i) => ({ layer, picture: pictures[i] ?? null })),
-    scale,
   );
 }
 
@@ -143,7 +266,12 @@ export function renderFrame(
   key = 'main',
 ): Promise<Target> {
   const layers = videoLayersAt(project, sequence, frame);
-  return composite(compositor, project, sequence, layers, scale, `${key}:${sequence.id}`);
+  return composite(
+    compositor,
+    { project, sequence, frame, scale },
+    layers,
+    `${key}:${sequence.id}`,
+  );
 }
 
 export interface FrameRequest {

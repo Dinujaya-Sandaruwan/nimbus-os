@@ -5,7 +5,7 @@
  */
 import { sourceSize } from '../model/create';
 import { clipAt, getSource, sourceTime } from '../model/lookup';
-import type { Clip, Effect, GeneratedItem, Id, Project, Sequence } from '../model/types';
+import type { Clip, Effect, GeneratedItem, Id, Mask, Project, Sequence } from '../model/types';
 import { secondsToFrames } from '../time';
 import { boolAt, effectOf, numberAt, pointAt, stringAt } from './params';
 
@@ -39,6 +39,8 @@ export interface VideoLayer {
   time: number;
   /** The clip's enabled effects other than Motion and Opacity, top first. */
   effects: Effect[];
+  /** Opacity's masks, which limit what of the clip shows. */
+  masks: Mask[];
 }
 
 export function multiply(m: Matrix, n: Matrix): Matrix {
@@ -142,6 +144,7 @@ function layerFor(
     blendMode: stringAt(opacity, 'blendMode', 'normal'),
     time,
     effects: clip.effects.filter((e) => e.enabled && !e.intrinsic),
+    masks: opacity?.masks ?? [],
   };
 }
 
