@@ -17,6 +17,7 @@ import {
 import { playerFor } from '../../shared/playback/player';
 import { isDirty, type Montage, type MontageStore } from '../../shared/store/store';
 import { isProjectFile, projectFile, projectName } from './project-file';
+import { useRecentProjects } from './recent';
 
 const MAX_BYTES = 64 * 1024 * 1024;
 
@@ -57,8 +58,11 @@ export async function loadProject(
     const file = await readProjectFile(path);
     playerFor(store).stop();
     store.getState().load(file, path, projectName(path));
+    useRecentProjects.getState().add(path);
     return true;
   } catch (error) {
+    // A project that's gone stops being offered in Open Recent.
+    if (!(await fs.stat(path).catch(() => null))) useRecentProjects.getState().remove(path);
     await alert(windowId, `“${basename(path)}” couldn’t be opened.`, error);
     return false;
   }
@@ -102,6 +106,7 @@ export async function writeProject(
     if (now.project === project) now.markSaved(path, projectName(path));
     else now.set({ path, name: projectName(path) });
     store.getState().set({ status: `Saved ${basename(path)}.` });
+    useRecentProjects.getState().add(path);
     return true;
   } catch (error) {
     store.getState().set({ status: null });

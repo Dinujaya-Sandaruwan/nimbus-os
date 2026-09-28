@@ -22,6 +22,7 @@ const { createProject, createSequence } = await import('../../shared/model/creat
 const { parseProject } = await import('../../shared/model/file');
 const { createMontageStore, isDirty } = await import('../../shared/store/store');
 const { confirmDiscard, openProjectAt, saveProject, saveProjectAs } = await import('./actions');
+const { useRecentProjects } = await import('./recent');
 
 /** Answers the next save or open panel with `path`. */
 function answerPanel(path: string | null) {
@@ -110,6 +111,32 @@ describe('saving and opening projects', () => {
     expect(alert.title).toBe('“notes.montage” couldn’t be opened.');
     expect(alert.message).toBe('This file isn’t a Montage project.');
     expect(store.getState().path).toBeNull();
+  });
+
+  it('remembers projects opened and saved, and forgets ones that are gone', async () => {
+    useRecentProjects.getState().clear();
+    const saving = saveProjectAs(edited(), 'w');
+    await answerPanel('/home/u/Videos/One.montage');
+    await saving;
+    files.set('/home/u/Videos/Two.montage', files.get('/home/u/Videos/One.montage') ?? '');
+    await openProjectAt(
+      createMontageStore(createProject(), null, 'Untitled'),
+      'w',
+      '/home/u/Videos/Two.montage',
+    );
+    expect(useRecentProjects.getState().paths).toEqual([
+      '/home/u/Videos/Two.montage',
+      '/home/u/Videos/One.montage',
+    ]);
+    files.delete('/home/u/Videos/One.montage');
+    const opening = openProjectAt(
+      createMontageStore(createProject(), null, 'Untitled'),
+      'w',
+      '/home/u/Videos/One.montage',
+    );
+    await answerDialog(undefined);
+    await opening;
+    expect(useRecentProjects.getState().paths).toEqual(['/home/u/Videos/Two.montage']);
   });
 
   it('asks before losing unsaved changes', async () => {
