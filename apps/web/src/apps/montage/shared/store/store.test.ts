@@ -58,4 +58,34 @@ describe('Montage store', () => {
     expect(sequenceView(store.getState(), 'a')).toMatchObject({ playhead: 42, zoom: 2 });
     expect(sequenceView(store.getState(), 'b').playhead).toBe(0);
   });
+
+  it('starts over on an opened project', () => {
+    const store = createMontageStore(withSequences(['a']), null, 'Untitled');
+    store.getState().commit('Edit', withSequences(['a', 'b']));
+    store.getState().openSequence('a');
+    store.getState().set({ selectedItems: ['a'], snapping: false });
+    const opened = withSequences(['x', 'y']);
+    store.getState().load(
+      {
+        project: opened,
+        session: {
+          openSequences: ['x', 'y'],
+          activeSequenceId: 'y',
+          views: { y: { playhead: 30, zoom: 4, scroll: 12 } },
+        },
+      },
+      '/home/u/Cut.montage',
+      'Cut.montage',
+    );
+    const state = store.getState();
+    expect(state.project).toBe(opened);
+    expect(isDirty(state)).toBe(false);
+    expect(state.history.index).toBe(0);
+    expect([state.path, state.name]).toEqual(['/home/u/Cut.montage', 'Cut.montage']);
+    expect(state.openSequences).toEqual(['x', 'y']);
+    expect(state.activeSequenceId).toBe('y');
+    expect(sequenceView(state, 'y')).toMatchObject({ playhead: 30, zoom: 4, scroll: 12 });
+    expect(state.selectedItems).toEqual([]);
+    expect(state.snapping).toBe(false);
+  });
 });

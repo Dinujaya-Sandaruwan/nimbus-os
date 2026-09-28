@@ -19,6 +19,7 @@ import {
 import type { MontageDialog } from '../dialogs';
 import type { ClipBoard } from '../edit/clipboard';
 import type { SourcePatch } from '../edit/source';
+import type { ProjectFile } from '../model/file';
 import type { Id, Project } from '../model/types';
 import { DEFAULT_TRANSITION } from '../transitions/registry';
 import type { PanelId } from '../panels';
@@ -126,6 +127,8 @@ export interface MontageActions {
   jumpToHistory: (index: number) => void;
   /** Marks the current project as saved at `path`. */
   markSaved: (path: string, name: string) => void;
+  /** Starts over on an opened project, its Timelines as they were saved. */
+  load: (file: ProjectFile, path: string | null, name: string) => void;
   openSequence: (id: Id) => void;
   closeSequence: (id: Id) => void;
   updateView: (sequenceId: Id, patch: Partial<SequenceView>) => void;
@@ -159,6 +162,36 @@ function reconcile(state: MontageState, project: Project): Partial<MontageState>
   };
 }
 
+/** A window's state on a project just made or opened. */
+function initialState(project: Project, path: string | null, name: string): MontageState {
+  return {
+    project,
+    history: createHistory(project),
+    saved: project,
+    path,
+    name,
+    openSequences: [],
+    activeSequenceId: null,
+    views: {},
+    selectedClips: [],
+    selectedTransition: null,
+    defaultTransitions: { ...DEFAULT_TRANSITION },
+    selectedItems: [],
+    currentBin: null,
+    renamingItem: null,
+    dialog: null,
+    source: { itemId: null, time: 0 },
+    focusedPanel: null,
+    tool: 'selection',
+    snapping: true,
+    linkedSelection: true,
+    clipboard: null,
+    status: null,
+    playback: null,
+    monitors: { source: DEFAULT_MONITOR, program: DEFAULT_MONITOR },
+  };
+}
+
 export function createMontageStore(
   project: Project,
   path: string | null,
@@ -171,30 +204,7 @@ export function createMontageStore(
       set({ history, ...reconcile(state, currentProject(history)) });
     };
     return {
-      project,
-      history: createHistory(project),
-      saved: project,
-      path,
-      name,
-      openSequences: [],
-      activeSequenceId: null,
-      views: {},
-      selectedClips: [],
-      selectedTransition: null,
-      defaultTransitions: { ...DEFAULT_TRANSITION },
-      selectedItems: [],
-      currentBin: null,
-      renamingItem: null,
-      dialog: null,
-      source: { itemId: null, time: 0 },
-      focusedPanel: null,
-      tool: 'selection',
-      snapping: true,
-      linkedSelection: true,
-      clipboard: null,
-      status: null,
-      playback: null,
-      monitors: { source: DEFAULT_MONITOR, program: DEFAULT_MONITOR },
+      ...initialState(project, path, name),
 
       commit: (label, next, options = {}) => {
         const { history } = get();
@@ -213,6 +223,24 @@ export function createMontageStore(
       },
       markSaved: (savedPath, savedName) => {
         set((state) => ({ saved: state.project, path: savedPath, name: savedName }));
+      },
+      load: ({ project: opened, session }, openedPath, openedName) => {
+        const { monitors, focusedPanel, tool, snapping, linkedSelection } = get();
+        const views: Record<Id, SequenceView> = {};
+        for (const [id, view] of Object.entries(session.views))
+          views[id] = { ...DEFAULT_VIEW, ...view };
+        set({
+          ...initialState(opened, openedPath, openedName),
+          openSequences: session.openSequences,
+          activeSequenceId: session.activeSequenceId,
+          views,
+          // The tools and monitor setup belong to the window, not the project.
+          monitors,
+          focusedPanel,
+          tool,
+          snapping,
+          linkedSelection,
+        });
       },
       openSequence: (id) => {
         set((state) => ({
