@@ -222,6 +222,9 @@ importers:
       '@fontsource/carlito':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/cousine':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@fontsource/tinos':
         specifier: ^5.3.0
         version: 5.3.0
@@ -1128,6 +1131,9 @@ packages:
 
   '@fontsource/carlito@5.3.0':
     resolution: {integrity: sha512-oPqvLGK/dtVzC4KjdDcV/YzQq37sZdMXxD58ADvguPo3dm6yzbBKs40ADmevJF0wLvyvJY7/fPl5YkCQ1njWUw==}
+
+  '@fontsource/cousine@5.3.0':
+    resolution: {integrity: sha512-EhVes1KpHrmPwGVCoVxYpdiIi/L2LRGxbAuv07m3TdY76f9Vmwyhd/TNqi2RC0NOvMCNt2FtYPJcAfFfkK9DoQ==}
 
   '@fontsource/tinos@5.3.0':
     resolution: {integrity: sha512-VVDyyZdbcsLKxo/W7rClAvacD/7DsGc7J5xzzp51Tndib8kDkEe/0bqbb3Xb3iH6+IUjt07aRsvtQ9MGeGGi4w==}
@@ -3688,6 +3694,8 @@ snapshots:
   '@fontsource/caladea@5.3.0': {}
 
   '@fontsource/carlito@5.3.0': {}
+
+  '@fontsource/cousine@5.3.0': {}
 
   '@fontsource/tinos@5.3.0': {}
 
