@@ -5,6 +5,7 @@ import { withCtrl } from '../../shared/editor/keys';
 import { resetPara, setPara } from '../../shared/editor/paragraph';
 
 import { setLineSpacing, stepHanging, stepIndent, toggleSpace } from './commands';
+import { toggleMarks } from './formattingMarks';
 
 /** Word's paragraph shortcuts; ScreenTips name them as `PARA_KEYS` spells them. */
 export const PARA_KEYS = {
@@ -21,6 +22,7 @@ export const PARA_KEYS = {
   oneHalf: 'Mod-5',
   spaceBefore: 'Mod-0',
   reset: 'Mod-q',
+  showMarks: 'Mod-*',
 } as const;
 
 export function paragraphKeymap(): Plugin {
@@ -38,6 +40,7 @@ export function paragraphKeymap(): Plugin {
     oneHalf: setLineSpacing(1.5),
     spaceBefore: toggleSpace('spaceBefore'),
     reset: resetPara,
+    showMarks: toggleMarks,
   };
   // A shortcut is Word's even when there is nothing to change, so the
   // browser never gets Ctrl+R or Ctrl+L.

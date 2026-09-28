@@ -36,6 +36,11 @@
   white-space: pre;
 }
 
+/* Hidden text shows only with formatting marks. */
+.w-hidden {
+  display: none;
+}
+
 /* Pushes the lines after a page break inside a paragraph onto the next page. */
 .w-page-gap {
   display: block;

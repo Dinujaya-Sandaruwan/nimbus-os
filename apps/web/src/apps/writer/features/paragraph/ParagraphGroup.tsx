@@ -1,6 +1,7 @@
 import {
   ListIndentDecrease,
   ListIndentIncrease,
+  Pilcrow,
   TextAlignCenter,
   TextAlignEnd,
   TextAlignJustify,
@@ -18,6 +19,7 @@ import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { BordersButton } from './BordersButton';
 import { isLineSpacing, LINE_SPACINGS, setLineSpacing, stepIndent, toggleSpace } from './commands';
+import { marksShown, toggleMarks } from './formattingMarks';
 import { PARA_KEYS } from './keymap';
 import { ShadingButton } from './ShadingButton';
 
@@ -128,6 +130,14 @@ export function ParagraphGroup() {
             keys={PARA_KEYS.indent}
             tip="Move your paragraph farther away from the margin."
             onClick={() => run(stepIndent(1))}
+          />
+          <RibbonButton
+            label="Show/Hide ¶"
+            icon={<Pilcrow size={16} />}
+            keys={PARA_KEYS.showMarks}
+            tip="Show paragraph marks and other hidden formatting symbols."
+            pressed={marksShown(editor)}
+            onClick={() => run(toggleMarks)}
           />
         </Row>
         <Row>

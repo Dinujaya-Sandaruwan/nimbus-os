@@ -1,0 +1,96 @@
+/*
+ * Formatting marks, drawn only while Show/Hide ¶ is on. Every mark takes no
+ * room of its own, so showing them never moves the text: the ¶ hangs past
+ * the end of the line as Word's does, and the others sit over what they mark.
+ */
+
+.w-marks {
+  --w-mark-color: #4a86c8;
+}
+
+.w-mark {
+  display: inline-block;
+  width: 0;
+  overflow: visible;
+  color: var(--w-mark-color);
+  font-style: normal;
+  font-weight: 400;
+  text-decoration: none;
+  text-indent: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.w-mark-para::before {
+  content: '¶';
+}
+
+.w-mark-cell::before {
+  content: '¤';
+}
+
+.w-mark-break::before {
+  content: '↵';
+}
+
+.w-mark-space,
+.w-mark-nbsp,
+.w-marks .w-tab {
+  position: relative;
+}
+
+.w-mark-space::after,
+.w-mark-nbsp::after,
+.w-marks .w-tab::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  color: var(--w-mark-color);
+  font-style: normal;
+  font-weight: 400;
+  pointer-events: none;
+}
+
+.w-mark-space::after {
+  right: 0;
+  content: '·';
+  text-align: center;
+}
+
+.w-mark-nbsp::after {
+  right: 0;
+  content: '°';
+  text-align: center;
+}
+
+.w-marks .w-tab::before {
+  content: '→';
+}
+
+.w-marks .w-page-break::before {
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px dotted var(--w-mark-color);
+  content: '';
+}
+
+.w-marks .w-page-break::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0 4px;
+  background: #fff;
+  color: var(--w-mark-color);
+  content: 'Page Break';
+  font:
+    8pt/1 'Segoe UI',
+    system-ui,
+    sans-serif;
+  transform: translate(-50%, -50%);
+}
+
+.w-marks .w-hidden {
+  display: inline;
+  border-bottom: 1px dotted var(--w-mark-color);
+}

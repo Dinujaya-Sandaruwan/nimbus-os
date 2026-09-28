@@ -10,6 +10,7 @@ import { basename } from '@/system/fs/paths';
 
 import { fontKeymap } from '../features/font/keymap';
 import { borderGroups } from '../features/paragraph/borderGroups';
+import { formattingMarks } from '../features/paragraph/formattingMarks';
 import { paragraphKeymap } from '../features/paragraph/keymap';
 import { basePlugins } from '../shared/editor/base';
 import {
@@ -24,7 +25,13 @@ import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
 
 /** Features' keymaps come before the base editing ones, so they win. */
-const writerPlugins = () => [fontKeymap(), paragraphKeymap(), ...basePlugins(), borderGroups()];
+const writerPlugins = () => [
+  fontKeymap(),
+  paragraphKeymap(),
+  ...basePlugins(),
+  borderGroups(),
+  formattingMarks(),
+];
 
 function Editor({ store }: { store: WriterStore }) {
   const window = useWindow();

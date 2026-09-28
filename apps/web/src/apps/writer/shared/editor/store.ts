@@ -30,7 +30,6 @@ export interface WriterState {
   mode: ViewMode;
   /** Zoom as a fraction, 1 for 100%. */
   zoom: number;
-  showMarks: boolean;
   ruler: boolean;
   navigation: boolean;
   /** Pages laid out, and the page holding the cursor, from 1. */
@@ -80,7 +79,6 @@ export function createWriterStore(
     ribbonCollapsed: false,
     mode: 'print',
     zoom: 1,
-    showMarks: false,
     ruler: false,
     navigation: false,
     pageCount: 1,
