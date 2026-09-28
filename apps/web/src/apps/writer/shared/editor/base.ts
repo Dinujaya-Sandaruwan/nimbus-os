@@ -20,6 +20,7 @@ import type { NumRef } from '../model/types';
 
 import { inactiveSelectionPlugin } from './inactiveSelection';
 import { withCtrl } from './keys';
+import { multiSelectionPlugin } from './multiSelection';
 import { scrollUnfocusedPlugin } from './scrollUnfocused';
 
 /**
@@ -130,6 +131,7 @@ export function basePlugins(): Plugin[] {
     columnResizing({ handleWidth: 5, cellMinWidth: 24 }),
     tableEditing(),
     inactiveSelectionPlugin(),
+    multiSelectionPlugin(),
     scrollUnfocusedPlugin(),
   ];
 }

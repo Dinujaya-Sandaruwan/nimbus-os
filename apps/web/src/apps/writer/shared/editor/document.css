@@ -27,6 +27,16 @@
   background: rgb(0 120 215 / 0.28);
 }
 
+/* The browser's selection, hidden while the pieces of a multiple selection are painted. */
+.w-body.ProseMirror-hideselection ::selection {
+  background: transparent;
+}
+
+/* Each piece of a multiple selection, painted as the browser paints one. */
+.w-multi-selection {
+  background: rgb(0 120 215 / 0.28);
+}
+
 /* The selection while a dialog or pane has the keyboard, grey as Word's. */
 .w-inactive-selection {
   background: rgb(0 0 0 / 0.14);

@@ -31,7 +31,10 @@ function WordCount() {
     const total = countText(doc).words;
     const noun = total === 1 ? 'word' : 'words';
     if (selection.empty) return `${total.toLocaleString()} ${noun}`;
-    const selected = countText(doc, selection.from, selection.to).words;
+    const selected = selection.ranges.reduce(
+      (sum, { $from, $to }) => sum + countText(doc, $from.pos, $to.pos).words,
+      0,
+    );
     return `${selected.toLocaleString()} of ${total.toLocaleString()} ${noun}`;
   }, [editor]);
   return <span className={styles.item}>{label}</span>;

@@ -21,8 +21,9 @@ function tellFocus(view: EditorView) {
 
 /** The selection painted in grey while the document hasn't the keyboard. */
 export function inactiveSelection(state: EditorState): DecorationSet {
-  const { from, to, empty } = state.selection;
-  if (focusKey.getState(state) || empty) return DecorationSet.empty;
+  const { from, to, empty, ranges } = state.selection;
+  // Several pieces are painted by the multiple selection's own plugin.
+  if (focusKey.getState(state) || empty || ranges.length > 1) return DecorationSet.empty;
   return DecorationSet.create(state.doc, [
     Decoration.inline(from, to, { class: 'w-inactive-selection' }),
   ]);
