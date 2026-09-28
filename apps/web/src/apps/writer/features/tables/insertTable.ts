@@ -1,8 +1,7 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import { Selection, TextSelection, type Command, type EditorState } from 'prosemirror-state';
 
-import { docAttrs } from '../../shared/model/document';
-import { textWidth } from '../../shared/model/page';
+import { roomAt } from '../../shared/editor/room';
 import { schema } from '../../shared/model/schema';
 import { PX_PER_PT } from '../../shared/model/units';
 
@@ -13,25 +12,6 @@ export const MAX_ROWS = 32767;
 /** Insert Table's AutoFit behavior. `width` is a fixed column width in points, or Auto. */
 export type TableFit =
   { kind: 'fixed'; width: number | null } | { kind: 'contents' } | { kind: 'window' };
-
-/** A cell's padding either side of its text, 5.4 pt each, in pixels. */
-const CELL_PADDING = 2 * 5.4 * PX_PER_PT;
-
-/**
- * The width a table inserted at the cursor can fill, in pixels: the text
- * width of the page, or the text width of the cell it goes in; null in a
- * cell whose columns fit their contents.
- */
-function roomAt(state: EditorState): number | null {
-  const { $from } = state.selection;
-  for (let depth = $from.depth; depth > 0; depth--) {
-    const node = $from.node(depth);
-    if (node.type.spec.tableRole !== 'cell') continue;
-    const widths = node.attrs.colwidth as number[] | null;
-    return widths ? widths.reduce((sum, width) => sum + width, 0) - CELL_PADDING : null;
-  }
-  return textWidth(docAttrs(state.doc).page) * PX_PER_PT;
-}
 
 /** The column width a table's fit gives, in the pixels prosemirror-tables keeps, or null to fit the contents. */
 export function columnWidth(state: EditorState, columns: number, fit: TableFit): number | null {
