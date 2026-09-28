@@ -2,8 +2,17 @@ import { describe, expect, it } from 'vitest';
 
 import { fixture } from '../edit/testing';
 import { createEffect, createSequence } from '../model/create';
-import type { Clip } from '../model/types';
+import type { Clip, Transition } from '../model/types';
 import { audibleTracks, audioPlan, dbToGain, segmentSourceAt } from './plan';
+
+const fadeOf = (type: string, duration: number, offset = 0): Transition => ({
+  id: `${type}-${String(duration)}`,
+  type,
+  duration,
+  offset,
+  reversed: false,
+  params: {},
+});
 
 describe('audioPlan', () => {
   it('places each audio clip in seconds with where it reads from', () => {
@@ -106,5 +115,60 @@ describe('audibleTracks', () => {
     const [a1, a2] = sequence.audioTracks;
     expect(audibleTracks([a1!, { ...a2!, solo: true }])).toEqual([{ ...a2!, solo: true }]);
     expect(audibleTracks([a1!, { ...a2!, output: false }])).toEqual([a1]);
+  });
+});
+
+describe('audio transitions', () => {
+  it('crossfades clips at a cut, each playing into its handles', () => {
+    const { project, clip, build } = fixture();
+    const a = clip('a', 0, 60, { kind: 'audio', sourceIn: 2 });
+    const b = clip('b', 60, 60, {
+      kind: 'audio',
+      sourceIn: 5,
+      transitionIn: fadeOf('constant-gain', 30, 15),
+    });
+    const [out, into] = audioPlan(project, build([], [[a, b]]));
+    expect(out).toMatchObject({ start: 0, end: 2.5, sourceIn: 2 });
+    expect(into).toMatchObject({ start: 1.5, end: 4, sourceIn: 4.5 });
+    expect(out!.mixAt(1).gain).toBeCloseTo(1);
+    expect(out!.mixAt(2).gain).toBeCloseTo(0.5);
+    expect(into!.mixAt(2).gain).toBeCloseTo(0.5);
+    expect(into!.mixAt(2.4).gain).toBeCloseTo(0.9);
+    expect(into!.mixAt(3).gain).toBeCloseTo(1);
+  });
+
+  it('fades a lone clip out to silence without lengthening it', () => {
+    const { project, clip, build } = fixture();
+    const lone = clip('a', 0, 60, {
+      kind: 'audio',
+      transitionOut: fadeOf('constant-power', 30),
+    });
+    const [segment] = audioPlan(project, build([], [[lone]]));
+    expect(segment).toMatchObject({ start: 0, end: 2 });
+    expect(segment!.mixAt(0.5).gain).toBeCloseTo(1);
+    expect(segment!.mixAt(1.5).gain).toBeCloseTo(Math.SQRT1_2);
+    expect(segment!.mixAt(1.99).gain).toBeLessThan(0.02);
+  });
+
+  it('stops at the ends of the source when there are no handles', () => {
+    const { project, clip, build } = fixture();
+    const a = clip('a', 0, 60, { kind: 'audio', sourceIn: 8 });
+    const b = clip('b', 60, 60, {
+      kind: 'audio',
+      sourceIn: 0.25,
+      transitionIn: fadeOf('constant-gain', 30, 15),
+    });
+    const [out, into] = audioPlan(project, build([], [[a, b]]));
+    expect(out).toMatchObject({ start: 0, end: 2, sourceIn: 8 });
+    expect(into).toMatchObject({ start: 1.75, sourceIn: 0 });
+  });
+
+  it('reads reversed clips further back to play late', () => {
+    const { project, clip, build } = fixture();
+    const a = clip('a', 0, 60, { kind: 'audio', sourceIn: 3, reversed: true });
+    const b = clip('b', 60, 60, { kind: 'audio', transitionIn: fadeOf('constant-gain', 30, 15) });
+    const [out] = audioPlan(project, build([], [[a, b]]));
+    expect(out).toMatchObject({ start: 0, end: 2.5, sourceIn: 2.5 });
+    expect(segmentSourceAt(out!, 0)).toBeCloseTo(5);
   });
 });

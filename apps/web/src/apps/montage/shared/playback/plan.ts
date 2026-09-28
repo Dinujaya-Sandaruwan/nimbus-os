@@ -1,14 +1,16 @@
 /**
  * What a sequence plays through the speakers: every stretch of audio, when
  * it starts and ends on the sequence, where it reads from, and how loud it
- * is at each moment. Nested sequences are flattened into their parent.
+ * is at each moment, through its audio transitions. Nested sequences are flattened into their parent.
  * Track faders, pan, mute and solo of the top sequence are left to the
  * mixer so they can change while playing.
  */
-import { clipSourceSpan, getSource } from '../model/lookup';
+import { clipSourceSpan, getSource, sourceDuration, sourceStart } from '../model/lookup';
+import { transitionSpans } from '../model/transitions';
 import type { Clip, Id, Project, Sequence, Track } from '../model/types';
 import { framesToSeconds } from '../time';
 import { boolAt, effectOf, numberAt } from '../render/params';
+import { clipFade, extendIntoHandles } from './crossfade';
 
 export interface AudioMix {
   /** Linear gain from clip gain and the Volume effect. */
@@ -93,6 +95,7 @@ function collect(
   for (const track of tracks) {
     const trackDb = frame.trackDb + (depth === 0 ? 0 : track.volume);
     const trackId = frame.trackId ?? track.id;
+    const spans = transitionSpans(track);
     for (const clip of track.clips) {
       // Frame holds (speed 0) are silent, as in Premiere.
       if (!clip.enabled || clip.speed <= 0) continue;
@@ -102,29 +105,41 @@ function collect(
       const end = start + framesToSeconds(clip.duration, sequence.rate);
       const key = `${frame.key}/${clip.id}`;
       const base = { key, trackId, start, end, speed: clip.speed, reversed: clip.reversed };
+      const fade = clipFade(spans, clip, sequence.rate, frame.offset);
+      const faded = (mix: (time: number) => AudioMix) => (time: number) => {
+        const at = mix(time);
+        return { ...at, gain: at.gain * fade.gainAt(time) };
+      };
       if (item.kind === 'media') {
         if (!item.info.hasAudio) continue;
+        const low = sourceStart(item);
+        const stretch = { ...base, sourceIn: clip.sourceIn };
         out.push({
           ...base,
+          ...extendIntoHandles(stretch, fade.lead, fade.tail, {
+            low,
+            high: low + sourceDuration(item),
+          }),
           source: { kind: 'media', path: item.path },
-          sourceIn: clip.sourceIn,
-          mixAt: clipMix(clip, sequence, frame, trackDb),
+          mixAt: faded(clipMix(clip, sequence, frame, trackDb)),
         });
       } else if (item.kind === 'generated') {
         if (item.generator !== 'bars-and-tone') continue;
         out.push({
           ...base,
+          start: start - fade.lead,
+          end: end + fade.tail,
           source: { kind: 'tone', frequency: 1000 },
           sourceIn: 0,
           // Bars and tone plays its 1 kHz reference at -20 dB.
-          mixAt: clipMix(clip, sequence, { ...frame, trackDb: trackDb - 20 }, 0),
+          mixAt: faded(clipMix(clip, sequence, { ...frame, trackDb: trackDb - 20 }, 0)),
         });
       } else if (depth < MAX_DEPTH && clip.speed === 1 && !clip.reversed) {
         // Nested sequences play at normal speed forwards; their clips are cut to the nest.
         const nested: AudioSegment[] = [];
         const offset = start - clip.sourceIn;
         collect(project, item, { offset, trackDb, key, trackId }, depth + 1, nested);
-        const outer = clipMix(clip, sequence, frame, 0);
+        const outer = faded(clipMix(clip, sequence, frame, 0));
         for (const segment of nested) {
           const from = Math.max(segment.start, start);
           const to = Math.min(segment.end, end);
