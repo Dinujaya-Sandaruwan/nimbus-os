@@ -140,3 +140,13 @@ export function useWriterStore(): WriterStore {
 export function useWriter<T>(selector: (state: Writer) => T): T {
   return useStore(useWriterStore(), selector);
 }
+
+/** Remembers the colour picked from a split button, which its click then applies. */
+export function useSwatch(button: string, fallback: string): [string, (color: string) => void] {
+  const swatches = useWriter((state) => state.swatches);
+  const set = useWriter((state) => state.set);
+  return [
+    swatches[button] ?? fallback,
+    (color) => set({ swatches: { ...swatches, [button]: color } }),
+  ];
+}
