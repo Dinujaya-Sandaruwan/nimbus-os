@@ -99,6 +99,10 @@
   table-layout: fixed;
 }
 
+.w-body table[data-layout='autofit'] {
+  table-layout: auto;
+}
+
 .w-body td,
 .w-body th {
   position: relative;

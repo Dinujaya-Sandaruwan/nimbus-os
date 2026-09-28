@@ -443,6 +443,8 @@ const table: NodeSpec = {
     },
     borders: { default: null },
     cellMargins: { default: null },
+    /** Word's table layout: `fixed` column widths, or `autofit` to the contents. */
+    layout: { default: 'fixed' },
   },
   parseDOM: [
     {
@@ -455,6 +457,7 @@ const table: NodeSpec = {
         look: readJson(dom.getAttribute('data-look')) ?? undefined,
         borders: readJson(dom.getAttribute('data-borders')),
         cellMargins: readJson(dom.getAttribute('data-cell-margins')),
+        layout: dom.getAttribute('data-layout') ?? 'fixed',
       }),
     },
   ],
@@ -467,6 +470,7 @@ const table: NodeSpec = {
       look: object;
       borders: object | null;
       cellMargins: object | null;
+      layout: string;
     };
     const dom: Record<string, string> = {
       class: 'w-table',
@@ -478,6 +482,7 @@ const table: NodeSpec = {
     if (attrs.indent) dom['data-indent'] = String(attrs.indent);
     if (attrs.borders) dom['data-borders'] = JSON.stringify(attrs.borders);
     if (attrs.cellMargins) dom['data-cell-margins'] = JSON.stringify(attrs.cellMargins);
+    if (attrs.layout !== 'fixed') dom['data-layout'] = attrs.layout;
     return ['table', dom, ['tbody', 0]];
   },
 };
