@@ -15,9 +15,6 @@ export const WRAPS: { wrap: BoxWrap; label: string }[] = [
   { wrap: 'front', label: 'In Front of Text' },
 ];
 
-/** Shape Outline ▸ Weight's choices, in points. */
-export const LINE_WEIGHTS = [0.25, 0.5, 0.75, 1, 1.5, 2.25, 3, 4.5, 6];
-
 /** The largest a box can be, Word's 22 inches. */
 export const MAX_SIZE = 1584;
 

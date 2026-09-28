@@ -11,28 +11,23 @@ import {
   defaultUnit,
   formatLength,
   LENGTH_STEP,
+  LINE_WEIGHTS,
   parseLength,
   PX_PER_PT,
+  weightLabel,
 } from '../../shared/model/units';
 import { ColorIcon, ColorPalette } from '../../shared/ui/ColorPalette';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonSpin } from '../../shared/ui/RibbonFields';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
-import { LINE_WEIGHTS, MAX_SIZE, setBoxAttrs, setBoxLine, setBoxSize, WRAPS } from './format';
+import { MAX_SIZE, setBoxAttrs, setBoxLine, setBoxSize, WRAPS } from './format';
 import { MIN_SIZE } from './placeBox';
 import { textBoxAt } from './textBox';
 
 /** Word's first fill and outline colours: Blue, Accent 1, and Black, Text 1. */
 const FILL = 'accent1';
 const OUTLINE = 'text1';
-
-/** A weight as Word lists it: ¾ pt, 1½ pt. */
-function weightLabel(points: number): string {
-  const whole = Math.floor(points);
-  const part = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[points - whole] ?? '';
-  return `${whole || ''}${part} pt`;
-}
 
 /** The box's height as drawn, in points, for one that grows with its text. */
 function drawnHeight(state: Parameters<typeof activeView>[0]): number | null {

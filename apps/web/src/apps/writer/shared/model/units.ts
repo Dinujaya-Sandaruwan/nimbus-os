@@ -79,3 +79,13 @@ export function defaultUnit(
 ): MeasureUnit {
   return /^en-(US|LR)$|^my\b/i.test(locale) ? 'in' : 'cm';
 }
+
+/** Word's line weights for outlines, in points, as its Weight menus list them. */
+export const LINE_WEIGHTS = [0.25, 0.5, 0.75, 1, 1.5, 2.25, 3, 4.5, 6];
+
+/** A line weight as Word writes it: ¾ pt, 1½ pt. */
+export function weightLabel(points: number): string {
+  const whole = Math.floor(points);
+  const part = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[points - whole] ?? '';
+  return `${whole || ''}${part} pt`;
+}
