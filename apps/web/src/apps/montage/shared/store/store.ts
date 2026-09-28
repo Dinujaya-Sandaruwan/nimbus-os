@@ -98,6 +98,8 @@ export interface MontageState {
   views: Record<Id, SequenceView>;
   /** Selected timeline clips in the active sequence. */
   selectedClips: Id[];
+  /** Selected captions in the active sequence; selecting clips drops them. */
+  selectedCaptions: Id[];
   /** The transition selected in the timeline; selecting clips drops it. */
   selectedTransition: Id | null;
   /**
@@ -190,6 +192,7 @@ function initialState(project: Project, path: string | null, name: string): Mont
     activeSequenceId: null,
     views: {},
     selectedClips: [],
+    selectedCaptions: [],
     selectedTransition: null,
     selectedLayer: null,
     defaultTransitions: { ...DEFAULT_TRANSITION },
@@ -267,6 +270,7 @@ export function createMontageStore(
             : [...state.openSequences, id],
           activeSequenceId: id,
           selectedClips: state.activeSequenceId === id ? state.selectedClips : [],
+          selectedCaptions: state.activeSequenceId === id ? state.selectedCaptions : [],
           selectedTransition: state.activeSequenceId === id ? state.selectedTransition : null,
         }));
       },
@@ -280,6 +284,7 @@ export function createMontageStore(
             openSequences,
             activeSequenceId: next,
             selectedClips: [],
+            selectedCaptions: [],
             selectedTransition: null,
           };
         });
@@ -297,10 +302,12 @@ export function createMontageStore(
       },
       set: (patch) => {
         // A new clip selection replaces a selected transition, as in
-        // Premiere, and a graphic layer picked in the Program monitor.
+        // Premiere, selected captions, and a graphic layer picked in the
+        // Program monitor.
         const clips = 'selectedClips' in patch;
         set({
           ...patch,
+          ...(clips && !('selectedCaptions' in patch) && { selectedCaptions: [] }),
           ...(clips && !('selectedTransition' in patch) && { selectedTransition: null }),
           ...(clips && !('selectedLayer' in patch) && { selectedLayer: null }),
         });
