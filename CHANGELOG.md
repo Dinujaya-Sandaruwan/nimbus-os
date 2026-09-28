@@ -73,6 +73,16 @@ All notable changes to this project are documented here. The format follows
   - **Voice-over:** a mic button on each audio track counts down in the
     Program monitor, records while the sequence plays and lays the take
     over the track, saved as a WAV in ~/Videos/Voice-overs.
+  - **Graphics:** the Type tool (T) types titles straight onto the
+    Program monitor, and the Rectangle and Ellipse tools draw shapes.
+    Click a layer to pick it, drag it to move it, drag a corner to scale
+    it, double-click text to edit it and press Delete to remove it. The
+    Essential Graphics panel lists a graphic's layers to add, reorder,
+    hide and delete, and edits the picked one's text, font, shape,
+    alignment, fill, stroke, background, shadow and roll or crawl. Its
+    Browse tab holds lower thirds, titles, a chapter card, a quote,
+    rolling credits and a news crawl, fitted to the sequence, to click
+    in at the playhead or drag onto a track.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
