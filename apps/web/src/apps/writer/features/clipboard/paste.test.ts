@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { schema } from '../../shared/model/schema';
 
-import { mergeSlice, pastePlugin } from './paste';
+import { mergeSlice, pasteClipboard, pastePlugin } from './paste';
 
 const { italic, font, size } = schema.marks;
 let view: EditorView | null = null;
@@ -65,5 +65,11 @@ describe('pasting', () => {
     expect(em.marks.map((mark) => mark.type)).toContain(italic);
     expect(merged.content.child(1).attrs.style).toBe('Heading1');
     expect(merged.content.child(1).attrs.props).toEqual({ align: 'center' });
+  });
+
+  it('reports a page with no clipboard to read rather than failing', async () => {
+    const { view } = setup();
+    // jsdom, like a page outside a secure context, has no navigator.clipboard.
+    await expect(pasteClipboard(view, 'keep')).resolves.toBe(false);
   });
 });

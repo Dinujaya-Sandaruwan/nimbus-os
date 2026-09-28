@@ -108,10 +108,12 @@ async function readClipboard(): Promise<{ html: string | null; text: string } | 
     }
     return { html, text };
   } catch {
-    return navigator.clipboard
-      .readText()
-      .then((text) => ({ html: null, text }))
-      .catch(() => null);
+    // Some browsers read only text; some pages have no clipboard at all.
+    try {
+      return { html: null, text: await navigator.clipboard.readText() };
+    } catch {
+      return null;
+    }
   }
 }
 
