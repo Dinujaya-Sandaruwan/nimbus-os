@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { createClip, createSequence } from '../../shared/model/create';
 import { fixture, layout } from '../../shared/edit/testing';
+import { expandSelection } from '../../shared/model/lookup';
 import { dropItems, dropPatch, keepOnly } from './drop';
 import { frameAtX, rulerSteps, xOfFrame, zoomAround } from './geometry';
 import { rowAt, trackRows, tracksBetween } from './rows';
-import { clipsInRange, expandSelection, trackSelect } from './selection';
+import { clipsInRange, trackSelect } from './selection';
 import { snapDelta, snapTargets } from './snap';
 
 describe('geometry', () => {

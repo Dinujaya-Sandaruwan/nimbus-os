@@ -10,6 +10,7 @@ import { useRef, useState } from 'react';
 import { editSequence } from '../../shared/commands/sequence';
 import { updateParam } from '../../shared/edit/effects';
 import { keyframeAt, removeKeyframes, toggleKeyframe } from '../../shared/effects/keyframes';
+import { expandSelection } from '../../shared/model/lookup';
 import type { Clip, Effect, Param, Sequence } from '../../shared/model/types';
 import { paramAt } from '../../shared/render/params';
 import { useMontage, useMontageStore } from '../../shared/store/store';
@@ -23,7 +24,6 @@ import {
   raise,
   segmentKeys,
 } from './band';
-import { expandSelection } from './selection';
 import styles from './Timeline.module.css';
 
 interface Props {

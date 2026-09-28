@@ -44,6 +44,7 @@ import {
   allClips,
   clipAt,
   clipEnd,
+  expandSelection,
   findClip,
   findTrack,
   getSource,
@@ -58,7 +59,6 @@ import type { MontageStore } from '../../shared/store/store';
 import { targetedTracks } from '../../shared/store/targets';
 import { framesToSeconds, secondsToFrames } from '../../shared/time';
 import { fitZoom, zoomAround } from './geometry';
-import { expandSelection } from './selection';
 
 // Clearing and deleting
 

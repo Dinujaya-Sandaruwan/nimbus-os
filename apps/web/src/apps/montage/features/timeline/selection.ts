@@ -1,27 +1,6 @@
-/** Which clips a click selects: linked video and audio and grouped clips go together. */
+/** Which clips track selection and the marquee pick. */
 import { allClips, clipEnd } from '../../shared/model/lookup';
 import type { Id, Sequence } from '../../shared/model/types';
-
-/** `ids` plus their grouped clips, and their linked clips when linked selection is on. */
-export function expandSelection(sequence: Sequence, ids: readonly Id[], linked: boolean): Id[] {
-  const refs = allClips(sequence);
-  const picked = new Set(ids);
-  const links = new Set<Id>();
-  const groups = new Set<Id>();
-  for (const { clip } of refs) {
-    if (!picked.has(clip.id)) continue;
-    if (linked && clip.linkId) links.add(clip.linkId);
-    if (clip.groupId) groups.add(clip.groupId);
-  }
-  return refs
-    .filter(
-      ({ clip }) =>
-        picked.has(clip.id) ||
-        (clip.linkId !== null && links.has(clip.linkId)) ||
-        (clip.groupId !== null && groups.has(clip.groupId)),
-    )
-    .map(({ clip }) => clip.id);
-}
 
 /**
  * Track Select Forward (A) and Backward (Shift+A): every clip from (or up

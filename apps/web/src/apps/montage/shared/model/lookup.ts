@@ -89,6 +89,27 @@ export function linkedClips(sequence: Sequence, clip: Clip): ClipRef[] {
   return allClips(sequence).filter((ref) => ref.clip.linkId === clip.linkId);
 }
 
+/** `ids` plus their grouped clips, and their linked clips when linked selection is on. */
+export function expandSelection(sequence: Sequence, ids: readonly Id[], linked: boolean): Id[] {
+  const refs = allClips(sequence);
+  const picked = new Set(ids);
+  const links = new Set<Id>();
+  const groups = new Set<Id>();
+  for (const { clip } of refs) {
+    if (!picked.has(clip.id)) continue;
+    if (linked && clip.linkId) links.add(clip.linkId);
+    if (clip.groupId) groups.add(clip.groupId);
+  }
+  return refs
+    .filter(
+      ({ clip }) =>
+        picked.has(clip.id) ||
+        (clip.linkId !== null && links.has(clip.linkId)) ||
+        (clip.groupId !== null && groups.has(clip.groupId)),
+    )
+    .map(({ clip }) => clip.id);
+}
+
 export function clipEnd(clip: Clip): number {
   return clip.start + clip.duration;
 }

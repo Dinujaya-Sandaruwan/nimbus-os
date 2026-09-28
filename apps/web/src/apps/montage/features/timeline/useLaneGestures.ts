@@ -8,7 +8,7 @@ import { useRef, useState } from 'react';
 
 import { splitClipsAt, splitTracksAt } from '../../shared/edit/points';
 import { putSequence } from '../../shared/edit/sequence';
-import { clipEnd, findClip } from '../../shared/model/lookup';
+import { clipEnd, expandSelection, findClip } from '../../shared/model/lookup';
 import type { Edge } from '../../shared/edit/trim';
 import type { Id, Sequence } from '../../shared/model/types';
 import { useMontageStore, type SequenceView } from '../../shared/store/store';
@@ -17,7 +17,7 @@ import { formatTimecode } from '../../shared/time';
 import { frameAtX, frameUnderX, zoomAround } from './geometry';
 import { dragEdges, dragLabel, dragResult, type ClipDrag, type TrimTool } from './gestures';
 import { rowAt, tracksBetween, type RowLayout } from './rows';
-import { clipsInRange, expandSelection, trackSelect } from './selection';
+import { clipsInRange, trackSelect } from './selection';
 import { SNAP_PIXELS, snapDelta, snapTargets } from './snap';
 
 /** How close to a clip's end, in pixels, the pointer trims instead of moving. */
