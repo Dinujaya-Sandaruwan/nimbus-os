@@ -102,6 +102,9 @@ class Voice {
   ) {
     const { context } = engine;
     this.gain = context.createGain();
+    // Mono sources are spread to both sides here; the splitter would leave the right silent.
+    this.gain.channelCount = 2;
+    this.gain.channelCountMode = 'explicit';
     const split = context.createChannelSplitter(2);
     const merge = context.createChannelMerger(2);
     this.left = context.createGain();
