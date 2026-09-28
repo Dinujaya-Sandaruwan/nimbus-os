@@ -13,6 +13,17 @@
   background: rgb(0 0 0 / 10%);
 }
 
+/* A modeless dialog lets clicks through to the document around it. */
+.backdrop[data-modeless] {
+  align-items: flex-start;
+  background: none;
+  pointer-events: none;
+}
+
+.backdrop[data-modeless] > .dialog {
+  pointer-events: auto;
+}
+
 .dialog {
   display: flex;
   flex-direction: column;
@@ -86,6 +97,7 @@
 .footer {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   padding: 10px 16px 14px;
 }

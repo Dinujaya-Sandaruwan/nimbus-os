@@ -44,6 +44,8 @@ export interface WriterState {
   dialog: string | null;
   /** What the dialog is about when it isn't the selection, such as the style Rename renames. */
   dialogTarget: string | null;
+  /** Counts each time a dialog is opened, so a modeless one opened again starts afresh. */
+  dialogShown: number;
   /** The task pane docked at the window's right, such as Styles, by name. */
   pane: string | null;
   /** Counts each time a pane is shown, so a pane shown again can take the focus again. */
@@ -92,6 +94,7 @@ export function createWriterStore(
     swatches: {},
     dialog: null,
     dialogTarget: null,
+    dialogShown: 0,
     pane: null,
     paneShown: 0,
 
@@ -105,7 +108,11 @@ export function createWriterStore(
       const hide = pane?.toggle && get().pane === pane.name;
       set({
         editor: next,
-        ...(dialog && { dialog: dialog.name, dialogTarget: dialog.target }),
+        ...(dialog && {
+          dialog: dialog.name,
+          dialogTarget: dialog.target,
+          dialogShown: get().dialogShown + 1,
+        }),
         ...(pane && (hide ? { pane: null } : { pane: pane.name, paneShown: get().paneShown + 1 })),
       });
     },

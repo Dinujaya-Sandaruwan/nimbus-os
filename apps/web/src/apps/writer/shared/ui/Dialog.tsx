@@ -29,6 +29,13 @@ interface Props {
   onTab?: (id: string) => void;
   /** Buttons at the left of the footer, e.g. Set As Default. */
   extra?: ReactNode;
+  /** Buttons in place of OK and Cancel; `null` leaves the footer out. */
+  buttons?: ReactNode;
+  /**
+   * Leaves the document free to click and type in while it shows, as
+   * Word's Find and Replace does; it sits at the top, out of the text's way.
+   */
+  modeless?: boolean;
   width?: number;
 }
 
@@ -96,6 +103,8 @@ export function Dialog({
   tab,
   onTab,
   extra,
+  buttons,
+  modeless = false,
   width = 420,
 }: Props) {
   const id = useId();
@@ -126,12 +135,16 @@ export function Dialog({
   };
 
   return (
-    <div className={styles.backdrop} onPointerDown={(event) => event.stopPropagation()}>
+    <div
+      className={styles.backdrop}
+      data-modeless={modeless || undefined}
+      onPointerDown={(event) => event.stopPropagation()}
+    >
       <div
         ref={ref}
         className={styles.dialog}
         role="dialog"
-        aria-modal="true"
+        aria-modal={!modeless}
         aria-labelledby={`${id}-title`}
         tabIndex={-1}
         style={{ width, translate: `${offset.x}px ${offset.y}px` }}
@@ -162,32 +175,45 @@ export function Dialog({
         <div className={styles.body} role={tabs ? 'tabpanel' : undefined}>
           {children}
         </div>
-        <div className={styles.footer}>
-          <div className={styles.left}>{extra}</div>
-          <button type="button" className={styles.button} data-primary onClick={onOk}>
-            {okLabel}
-          </button>
-          <button type="button" className={styles.button} onClick={onCancel}>
-            Cancel
-          </button>
-        </div>
+        {buttons === undefined ? (
+          <div className={styles.footer}>
+            <div className={styles.left}>{extra}</div>
+            <button type="button" className={styles.button} data-primary onClick={onOk}>
+              {okLabel}
+            </button>
+            <button type="button" className={styles.button} onClick={onCancel}>
+              Cancel
+            </button>
+          </div>
+        ) : (
+          buttons !== null && <div className={styles.footer}>{buttons}</div>
+        )}
       </div>
     </div>
   );
 }
 
-/** A footer button beside OK and Cancel, for `extra`. */
+/** A footer button beside OK and Cancel, for `extra`, or one of a dialog's own `buttons`. */
 export function DialogButton({
   children,
   disabled,
+  primary,
   onClick,
 }: {
   children: ReactNode;
   disabled?: boolean;
+  /** Drawn as the button Enter presses. */
+  primary?: boolean;
   onClick: () => void;
 }) {
   return (
-    <button type="button" className={styles.button} disabled={disabled} onClick={onClick}>
+    <button
+      type="button"
+      className={styles.button}
+      data-primary={primary || undefined}
+      disabled={disabled}
+      onClick={onClick}
+    >
       {children}
     </button>
   );
