@@ -1,0 +1,63 @@
+/**
+ * Writer: a word processor modelled on Microsoft Word. Opens the file it
+ * was launched with, or a blank document.
+ */
+import { useEffect, useState } from 'react';
+
+import type { AppProps } from '@/apps/types';
+import { useWindow } from '@/shell/window/WindowContext';
+import { basename } from '@/system/fs/paths';
+
+import { basePlugins } from '../shared/editor/base';
+import {
+  createWriterStore,
+  isDirty,
+  WriterContext,
+  type WriterStore,
+} from '../shared/editor/store';
+import { createDocument } from '../shared/model/document';
+
+import { Workspace } from './Workspace';
+import styles from './Workspace.module.css';
+
+function Editor({ store }: { store: WriterStore }) {
+  const window = useWindow();
+
+  useEffect(() => {
+    const title = () => {
+      const state = store.getState();
+      window.setTitle(`${state.name}${isDirty(state) ? ' — Edited' : ''}`);
+    };
+    title();
+    return store.subscribe((state, previous) => {
+      if (state.name !== previous.name || state.editor.doc !== previous.editor.doc) title();
+    });
+  }, [store, window]);
+
+  return (
+    <WriterContext.Provider value={store}>
+      <Workspace />
+    </WriterContext.Provider>
+  );
+}
+
+export default function WriterApp({ args }: AppProps) {
+  const window = useWindow();
+  const path = typeof args?.path === 'string' ? args.path : null;
+  const [store] = useState<WriterStore | null>(() =>
+    path ? null : createWriterStore(createDocument(), basePlugins(), null, 'Document1'),
+  );
+
+  if (store) return <Editor store={store} />;
+  return (
+    <div
+      className={styles.workspace}
+      onPointerDown={(event) => window.startDrag(event)}
+      onDoubleClick={() => window.toggleMaximize()}
+    >
+      <div className={styles.placeholder} role="alert">
+        {`“${path ? basename(path) : ''}” couldn’t be opened. Writer can’t read this kind of file yet.`}
+      </div>
+    </div>
+  );
+}

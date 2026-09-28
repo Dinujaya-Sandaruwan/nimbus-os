@@ -1,0 +1,114 @@
+import type { Node as PMNode } from 'prosemirror-model';
+import { EditorState, type Command, type Plugin, type Transaction } from 'prosemirror-state';
+import type { EditorView } from 'prosemirror-view';
+import { createContext, useContext } from 'react';
+import { createStore, useStore, type StoreApi } from 'zustand';
+
+/**
+ * One Writer window's state: the ProseMirror editor state, the file it
+ * came from, and what the window shows around it. The EditorView lives
+ * here too, so the ribbon can run commands against it.
+ */
+
+export type RibbonTab =
+  'home' | 'insert' | 'design' | 'layout' | 'references' | 'review' | 'view' | 'help';
+
+export type ViewMode = 'print' | 'read' | 'web' | 'outline' | 'draft';
+
+export interface WriterState {
+  editor: EditorState;
+  view: EditorView | null;
+  /** The file on disk, or null for a document never saved. */
+  path: string | null;
+  name: string;
+  /** The document as last opened or saved, to tell whether it has changed. */
+  saved: PMNode;
+  tab: RibbonTab;
+  /** File tab's backstage covers the window. */
+  backstage: boolean;
+  ribbonCollapsed: boolean;
+  mode: ViewMode;
+  /** Zoom as a fraction, 1 for 100%. */
+  zoom: number;
+  showMarks: boolean;
+  ruler: boolean;
+  navigation: boolean;
+}
+
+export interface WriterActions {
+  attach: (view: EditorView | null) => void;
+  /** Applies a transaction from the view or a command. */
+  apply: (tr: Transaction) => void;
+  /** Runs a command against the editor and returns focus to the text. */
+  run: (command: Command, focus?: boolean) => boolean;
+  /** Replaces the whole document, as opening a file does. */
+  load: (doc: PMNode, path: string | null, name: string) => void;
+  markSaved: (path: string, name: string) => void;
+  set: (patch: Partial<WriterState>) => void;
+}
+
+export type Writer = WriterState & WriterActions;
+export type WriterStore = StoreApi<Writer>;
+
+export const ZOOM_MIN = 0.1;
+export const ZOOM_MAX = 5;
+
+export function createWriterStore(
+  doc: PMNode,
+  plugins: Plugin[],
+  path: string | null,
+  name: string,
+): WriterStore {
+  return createStore<Writer>()((set, get) => ({
+    editor: EditorState.create({ doc, plugins }),
+    view: null,
+    path,
+    name,
+    saved: doc,
+    tab: 'home',
+    backstage: false,
+    ribbonCollapsed: false,
+    mode: 'print',
+    zoom: 1,
+    showMarks: false,
+    ruler: false,
+    navigation: false,
+
+    attach: (view) => set({ view }),
+    apply: (tr) => {
+      const { view, editor } = get();
+      const next = (view?.state ?? editor).apply(tr);
+      view?.updateState(next);
+      set({ editor: next });
+    },
+    run: (command, focus = true) => {
+      const { view, editor, apply } = get();
+      const done = command(view?.state ?? editor, apply, view ?? undefined);
+      if (focus) view?.focus();
+      return done;
+    },
+    load: (next, nextPath, nextName) => {
+      const editor = EditorState.create({ doc: next, plugins: get().editor.plugins });
+      get().view?.updateState(editor);
+      set({ editor, saved: next, path: nextPath, name: nextName });
+    },
+    markSaved: (nextPath, nextName) =>
+      set((state) => ({ saved: state.editor.doc, path: nextPath, name: nextName })),
+    set: (patch) => set(patch),
+  }));
+}
+
+export const isDirty = (state: Pick<WriterState, 'editor' | 'saved'>): boolean =>
+  !state.editor.doc.eq(state.saved);
+
+export const WriterContext = createContext<WriterStore | null>(null);
+
+export function useWriterStore(): WriterStore {
+  const store = useContext(WriterContext);
+  if (!store) throw new Error('useWriter() must be used inside Writer');
+  return store;
+}
+
+export function useWriter<T>(selector: (state: Writer) => T): T {
+  return useStore(useWriterStore(), selector);
+}

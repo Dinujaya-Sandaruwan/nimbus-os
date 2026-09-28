@@ -1,0 +1,97 @@
+/*
+ * How a Writer document draws, whatever surrounds it. The schema renders
+ * `w-` classes; the document's own styles come from DocumentStyles.
+ */
+@import 'prosemirror-view/style/prosemirror.css';
+@import 'prosemirror-gapcursor/style/gapcursor.css';
+
+.w-body {
+  --w-single: var(--w-single-minor, 1.2207);
+
+  position: relative;
+  color: #000;
+  font-family: var(--wf-minor, 'Calibri', 'Carlito', sans-serif);
+  font-size: 11pt;
+  font-kerning: normal;
+  line-height: calc(var(--w-single) * 1.08);
+  outline: none;
+  text-rendering: optimizeLegibility;
+  tab-size: 36pt;
+  caret-color: #000;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.w-body ::selection {
+  background: rgb(0 120 215 / 0.28);
+}
+
+.w-p {
+  margin: 0;
+  min-height: 1lh;
+}
+
+.w-tab {
+  white-space: pre;
+}
+
+.w-page-break {
+  position: relative;
+  height: 1lh;
+  cursor: default;
+}
+
+.w-body a[href] {
+  color: inherit;
+  cursor: text;
+}
+
+.w-body table {
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.w-body td,
+.w-body th {
+  position: relative;
+  box-sizing: border-box;
+  padding: 0 5.4pt;
+  vertical-align: top;
+}
+
+.w-body .tableWrapper {
+  overflow: visible;
+}
+
+.w-body .column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: 0;
+  z-index: 20;
+  width: 4px;
+  background: rgb(0 120 215 / 0.6);
+  pointer-events: none;
+}
+
+.w-body.resize-cursor {
+  cursor: col-resize;
+}
+
+.w-body .selectedCell::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgb(0 120 215 / 0.2);
+  content: '';
+  pointer-events: none;
+}
+
+.w-body img {
+  max-width: none;
+}
+
+.w-body .ProseMirror-selectednode {
+  outline: 1px solid #0078d7;
+}

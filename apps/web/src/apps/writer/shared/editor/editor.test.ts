@@ -1,0 +1,70 @@
+import { undo } from 'prosemirror-history';
+import { TextSelection } from 'prosemirror-state';
+import { describe, expect, it } from 'vitest';
+
+import { createDocument } from '../model/document';
+import { schema } from '../model/schema';
+
+import { basePlugins, insertLineBreak, splitParagraph } from './base';
+import { createWriterStore, isDirty } from './store';
+
+function store(text: string, style = 'Normal') {
+  const doc = createDocument({ locale: 'en-US' });
+  const paragraph = schema.nodes.paragraph.create(
+    { style, props: { align: 'center' } },
+    schema.text(text, [schema.marks.bold.create()]),
+  );
+  const writer = createWriterStore(
+    doc.copy(doc.content.replaceChild(0, paragraph)),
+    basePlugins(),
+    null,
+    'Document1',
+  );
+  return writer;
+}
+
+function cursorAt(writer: ReturnType<typeof store>, pos: number) {
+  const { editor, apply } = writer.getState();
+  apply(editor.tr.setSelection(TextSelection.create(editor.doc, pos)));
+}
+
+describe('Writer editing', () => {
+  it('starts on the next style at the end of a heading and keeps formatting', () => {
+    const writer = store('Title', 'Heading1');
+    cursorAt(writer, 6);
+    expect(writer.getState().run(splitParagraph, false)).toBe(true);
+    const { doc, storedMarks } = writer.getState().editor;
+    expect(doc.childCount).toBe(2);
+    expect(doc.child(1).attrs.style).toBe('Normal');
+    expect(doc.child(1).attrs.props).toEqual({ align: 'center' });
+    expect(storedMarks?.map((mark) => mark.type.name)).toEqual(['bold']);
+  });
+
+  it('keeps the style when splitting inside a paragraph', () => {
+    const writer = store('Heading text', 'Heading1');
+    cursorAt(writer, 4);
+    writer.getState().run(splitParagraph, false);
+    const { doc } = writer.getState().editor;
+    expect(doc.child(0).textContent).toBe('Hea');
+    expect(doc.child(1).attrs.style).toBe('Heading1');
+  });
+
+  it('breaks lines inside a paragraph', () => {
+    const writer = store('ab');
+    cursorAt(writer, 2);
+    writer.getState().run(insertLineBreak, false);
+    expect(writer.getState().editor.doc.child(0).childCount).toBe(3);
+  });
+
+  it('tracks unsaved changes and undoes them', () => {
+    const writer = store('ab');
+    expect(isDirty(writer.getState())).toBe(false);
+    const { editor, apply } = writer.getState();
+    apply(editor.tr.insertText('c', 3));
+    expect(isDirty(writer.getState())).toBe(true);
+    writer.getState().run(undo, false);
+    expect(isDirty(writer.getState())).toBe(false);
+    writer.getState().markSaved('/home/user/a.docx', 'a.docx');
+    expect(writer.getState().path).toBe('/home/user/a.docx');
+  });
+});
