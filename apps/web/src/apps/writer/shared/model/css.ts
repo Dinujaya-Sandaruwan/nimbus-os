@@ -69,13 +69,16 @@ const BORDER_STYLES: Record<Border['style'], string> = {
   none: 'none',
 };
 
+/** How wide a border draws, in points: double lines need room for both. */
+export function borderWidth(border: Border): number {
+  return border.style === 'double' || border.style === 'triple'
+    ? Math.max(border.width * 3, 2.25)
+    : border.width;
+}
+
 export function borderCss(border: Border | undefined): string | null {
   if (!border || border.style === 'none') return null;
-  const width =
-    border.style === 'double' || border.style === 'triple'
-      ? Math.max(border.width * 3, 2.25)
-      : border.width;
-  return `${width}pt ${BORDER_STYLES[border.style]} ${colorCss(border.color) ?? 'currentColor'}`;
+  return `${borderWidth(border)}pt ${BORDER_STYLES[border.style]} ${colorCss(border.color) ?? 'currentColor'}`;
 }
 
 export type Declarations = Record<string, string>;
