@@ -1,21 +1,33 @@
 /**
  * Over the Program monitor's picture: boxes around the selected graphic's
- * layers, and the Type tool, which types new text where it's clicked or
- * edits the text clicked on, in a field lined up with the text drawn.
+ * layers, which the Selection tool picks, moves and scales by their
+ * corners; the Type tool, which types new text where it's clicked or
+ * edits the text clicked on, in a field lined up with the text drawn; and
+ * the Rectangle and Ellipse tools, which draw shapes.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { EDIT_TEXT, NEW_TEXT, newTextLayer, typeText } from '../../shared/commands/graphics';
+import {
+  dragLayer,
+  EDIT_TEXT,
+  NEW_TEXT,
+  newShapeLayer,
+  newTextLayer,
+  typeText,
+} from '../../shared/commands/graphics';
 import {
   findLayer,
+  graphicDelta,
   graphicsAt,
+  layerAnchor,
   layerAt,
   layerToSequence,
   selectedGraphic,
   textPreview,
   type LayerRef,
+  type PlacedGraphic,
 } from '../../shared/graphics/scene';
-import type { Values } from '../../shared/effects/types';
+import { vec, type Values } from '../../shared/effects/types';
 import type { Sequence } from '../../shared/model/types';
 import { multiply, type Matrix } from '../../shared/render/layers';
 import { useMontage, useMontageStore } from '../../shared/store/store';
@@ -34,6 +46,49 @@ interface Editing {
   started: boolean;
   /** Whether the graphic is new, so it's named after what's typed. */
   rename: boolean;
+}
+
+type Point = [number, number];
+
+/** A drag under way on the picture. */
+type Gesture =
+  | {
+      kind: 'move';
+      graphic: PlacedGraphic;
+      ref: LayerRef;
+      from: Point;
+      position: Point;
+      /** Set once the pointer has gone far enough to count as a drag, not a click. */
+      edit?: (value: Point) => void;
+    }
+  | {
+      kind: 'scale';
+      ref: LayerRef;
+      anchor: Point;
+      distance: number;
+      scale: number;
+      edit: (value: number) => void;
+    }
+  | { kind: 'draw'; shape: 'rectangle' | 'ellipse'; from: Point };
+
+/** How far, in screen pixels, the pointer goes before a press is a drag. */
+const SLOP = 3;
+/** How near, in screen pixels, a press must be to a corner to scale by it. */
+const HANDLE = 8;
+
+const round = (value: number) => Math.round(value * 10) / 10;
+
+/** The box from `from` to `to`, square if `square`, as its two corners. */
+function drawnBox(from: Point, to: Point, square: boolean): [Point, Point] {
+  if (!square) return [from, to];
+  const side = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]));
+  return [
+    from,
+    [
+      from[0] + side * Math.sign(to[0] - from[0] || 1),
+      from[1] + side * Math.sign(to[1] - from[1] || 1),
+    ],
+  ];
 }
 
 /** The picture's width on screen, which sequence pixels are scaled to. */
@@ -65,7 +120,10 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
   const width = useWidth(root);
   const [session, setEditing] = useState<Editing | null>(null);
   const clicks = useRef(0);
+  const gesture = useRef<Gesture | null>(null);
+  const [drawing, setDrawing] = useState<[Point, Point] | null>(null);
   const typing = tool === 'type' && !playing;
+  const shaping = (tool === 'rectangle' || tool === 'ellipse') && !playing;
   // Leaving the Type tool, or playing, ends the typing.
   const editing = typing ? session : null;
 
@@ -77,6 +135,8 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
   const k = width / sequence.width;
   const screen: Matrix = [k, 0, 0, k, 0, 0];
   const selected = selectedGraphic(graphics, selectedClips);
+  // The Selection tool only takes clicks while there's a graphic to pick.
+  const active = typing || shaping || (tool === 'selection' && graphics.length > 0);
 
   let field: { values: Values; matrix: Matrix } | null = null;
   if (editing?.ref) {
@@ -102,36 +162,149 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
     if (!editing.started) setEditing({ ...editing, started: true });
   };
 
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!typing || event.button !== 0) return;
-    // Keeps the field from losing focus to the overlay; the new one takes it.
-    event.preventDefault();
+  const pointOf = (event: React.PointerEvent | React.MouseEvent): Point => {
     const rect = event.currentTarget.getBoundingClientRect();
-    const at: [number, number] = [
+    return [
       ((event.clientX - rect.left) / rect.width) * sequence.width,
       ((event.clientY - rect.top) / rect.height) * sequence.height,
     ];
+  };
+
+  const edit = (ref: LayerRef, at: Point) => {
+    store.getState().set({ selectedClips: [ref.clipId], selectedLayer: ref });
+    setEditing({ id: ++clicks.current, ref, at, label: EDIT_TEXT, started: false, rename: false });
+  };
+
+  const typeAt = (at: Point) => {
     const hit = layerAt(graphics, at, 'graphic-text');
-    const id = ++clicks.current;
-    if (hit) {
-      store.getState().set({ selectedClips: [hit.clipId], selectedLayer: hit });
-      setEditing({ id, ref: hit, at, label: EDIT_TEXT, started: false, rename: false });
-    } else {
-      setEditing({ id, ref: null, at, label: NEW_TEXT, started: false, rename: true });
+    if (hit) edit(hit, at);
+    else
+      setEditing({
+        id: ++clicks.current,
+        ref: null,
+        at,
+        label: NEW_TEXT,
+        started: false,
+        rename: true,
+      });
+  };
+
+  /** Picks the layer under `at`, or scales the picked one by a corner, and starts dragging it. */
+  const select = (at: Point) => {
+    const found = findLayer(graphics, selectedLayer);
+    const reach = HANDLE / k;
+    const corner = found?.layer.corners.some(
+      (c) => Math.hypot(c[0] - at[0], c[1] - at[1]) <= reach,
+    );
+    if (found && selectedLayer && corner) {
+      const anchor = layerAnchor(found.graphic, found.layer);
+      const distance = Math.hypot(at[0] - anchor[0], at[1] - anchor[1]);
+      if (distance > 0) {
+        const scale = typeof found.layer.values.scale === 'number' ? found.layer.values.scale : 100;
+        const change = dragLayer(store, selectedLayer, 'scale', 'Scale');
+        gesture.current = {
+          kind: 'scale',
+          ref: selectedLayer,
+          anchor,
+          distance,
+          scale,
+          edit: change,
+        };
+        return;
+      }
     }
+    const hit = layerAt(graphics, at);
+    const layer = findLayer(graphics, hit);
+    if (!hit || !layer) {
+      store.getState().set({ selectedLayer: null });
+      return;
+    }
+    store.getState().set({ selectedClips: [hit.clipId], selectedLayer: hit });
+    const middle = [layer.graphic.width / 2, layer.graphic.height / 2];
+    const [x = 0, y = 0] = vec(layer.layer.values, 'position', middle);
+    gesture.current = {
+      kind: 'move',
+      graphic: layer.graphic,
+      ref: hit,
+      from: at,
+      position: [x, y],
+    };
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || !active) return;
+    // Keeps a text field from losing focus to the overlay; a new one takes it.
+    event.preventDefault();
+    const at = pointOf(event);
+    if (typing) {
+      typeAt(at);
+      return;
+    }
+    event.currentTarget.setPointerCapture(event.pointerId);
+    if (shaping) {
+      gesture.current = { kind: 'draw', shape: tool, from: at };
+      return;
+    }
+    select(at);
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const now = gesture.current;
+    if (!now) return;
+    const at = pointOf(event);
+    if (now.kind === 'draw') {
+      setDrawing(drawnBox(now.from, at, event.shiftKey));
+    } else if (now.kind === 'scale') {
+      const distance = Math.hypot(at[0] - now.anchor[0], at[1] - now.anchor[1]);
+      now.edit(round((now.scale * distance) / now.distance));
+    } else {
+      const moved: Point = [at[0] - now.from[0], at[1] - now.from[1]];
+      if (!now.edit && Math.hypot(...moved) * k < SLOP) return;
+      const delta = graphicDelta(now.graphic, moved);
+      if (!delta) return;
+      now.edit ??= dragLayer(store, now.ref, 'position', 'Position');
+      now.edit([round(now.position[0] + delta[0]), round(now.position[1] + delta[1])]);
+    }
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const now = gesture.current;
+    gesture.current = null;
+    setDrawing(null);
+    if (now?.kind !== 'draw') return;
+    const [from, to] = drawnBox(now.from, pointOf(event), event.shiftKey);
+    // A click, rather than a drag, draws nothing.
+    if (Math.abs(to[0] - from[0]) * k < SLOP || Math.abs(to[1] - from[1]) * k < SLOP) return;
+    newShapeLayer(store, now.shape, from, to);
+  };
+
+  const onDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (tool !== 'selection' || playing) return;
+    const at = pointOf(event);
+    const hit = layerAt(graphics, at, 'graphic-text');
+    if (!hit) return;
+    // As in Premiere, double-clicking text switches to the Type tool to edit it.
+    store.getState().setTool('type');
+    edit(hit, at);
   };
 
   const boxed = tool === 'selection' || tool === 'type' ? (selected?.layers ?? []) : [];
   const picked = selectedLayer?.clipId === selected?.clip.id ? selectedLayer?.effectId : undefined;
+  const handles = tool === 'selection' ? boxed.find((l) => l.effect.id === picked)?.corners : null;
+  const handle = HANDLE / Math.max(k, 1e-6);
 
   return (
     <div
       ref={root}
       className={styles.graphics}
-      data-typing={typing || undefined}
+      data-tool={active ? tool : undefined}
       onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onDoubleClick={onDoubleClick}
     >
-      {boxed.length > 0 && (
+      {(boxed.length > 0 || drawing) && (
         <svg
           className={styles.layerBoxes}
           viewBox={`0 0 ${String(sequence.width)} ${String(sequence.height)}`}
@@ -144,6 +317,35 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
               data-picked={layer.effect.id === picked || undefined}
             />
           ))}
+          {handles?.map(([x, y], i) => (
+            <rect
+              key={i}
+              className={styles.layerHandle}
+              data-corner={i}
+              x={x - handle / 2}
+              y={y - handle / 2}
+              width={handle}
+              height={handle}
+            />
+          ))}
+          {drawing &&
+            (tool === 'ellipse' ? (
+              <ellipse
+                className={styles.drawnShape}
+                cx={(drawing[0][0] + drawing[1][0]) / 2}
+                cy={(drawing[0][1] + drawing[1][1]) / 2}
+                rx={Math.abs(drawing[1][0] - drawing[0][0]) / 2}
+                ry={Math.abs(drawing[1][1] - drawing[0][1]) / 2}
+              />
+            ) : (
+              <rect
+                className={styles.drawnShape}
+                x={Math.min(drawing[0][0], drawing[1][0])}
+                y={Math.min(drawing[0][1], drawing[1][1])}
+                width={Math.abs(drawing[1][0] - drawing[0][0])}
+                height={Math.abs(drawing[1][1] - drawing[0][1])}
+              />
+            ))}
         </svg>
       )}
       {field && width > 0 && (

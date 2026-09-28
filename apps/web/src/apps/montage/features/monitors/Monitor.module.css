@@ -287,9 +287,17 @@
   pointer-events: none;
 }
 
-.graphics[data-typing] {
-  cursor: text;
+.graphics[data-tool] {
   pointer-events: auto;
+}
+
+.graphics[data-tool='type'] {
+  cursor: text;
+}
+
+.graphics[data-tool='rectangle'],
+.graphics[data-tool='ellipse'] {
+  cursor: crosshair;
 }
 
 .layerBoxes {
@@ -309,6 +317,28 @@
 .layerBoxes polygon[data-picked] {
   stroke: #4c9aff;
   stroke-width: 1.5;
+}
+
+.layerHandle {
+  fill: #fff;
+  stroke: #4c9aff;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: all;
+  cursor: nwse-resize;
+}
+
+.layerHandle[data-corner='1'],
+.layerHandle[data-corner='3'] {
+  cursor: nesw-resize;
+}
+
+.drawnShape {
+  fill: rgb(76 154 255 / 15%);
+  stroke: #4c9aff;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
 }
 
 .typeField {

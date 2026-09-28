@@ -4,7 +4,7 @@ import { addGraphic } from '../edit/graphics';
 import { fixture } from '../edit/testing';
 import { getSequence } from '../model/lookup';
 import type { ParamValue, Project } from '../model/types';
-import { graphicsAt, insideCorners, layerAt, toGraphic } from './scene';
+import { graphicDelta, graphicsAt, insideCorners, layerAnchor, layerAt, toGraphic } from './scene';
 
 function withGraphic(motion?: Record<string, ParamValue>) {
   const { project, sequence } = fixture({ video: 1, audio: 1 });
@@ -62,6 +62,14 @@ describe('graphicsAt', () => {
     const [graphic] = graphicsAt(project, sequence, 0);
     expect(graphic?.layers[0]?.corners[0]).toEqual([860, 490]);
     expect(toGraphic(graphic!, [860, 490])).toEqual([760, 440]);
+  });
+
+  it('turns a drag on screen into a move in the graphic, and finds a layer’s anchor', () => {
+    const { project, sequence } = withGraphic({ position: [960, 540], scale: 50 });
+    const [graphic] = graphicsAt(project, sequence, 0);
+    expect(graphicDelta(graphic!, [10, -20])).toEqual([20, -40]);
+    // The second layer's anchor at (1000, 500) is 40 right and 40 up of the middle, halved.
+    expect(layerAnchor(graphic!, graphic!.layers[1]!)).toEqual([980, 520]);
   });
 });
 

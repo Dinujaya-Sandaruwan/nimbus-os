@@ -13,7 +13,7 @@ import { LABELS, type LabelColor } from '../../shared/model/labels';
 import { findClip, getSequence, getSource } from '../../shared/model/lookup';
 import type { Id } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
-import { TOOLS } from '../../shared/store/tools';
+import { toolKey, TOOLS } from '../../shared/store/tools';
 import * as act from './actions';
 import styles from './Timeline.module.css';
 
@@ -466,7 +466,7 @@ export function sequenceMenu(store: MontageStore): MontageMenu {
         label: 'Tools',
         submenu: TOOLS.map((tool) => ({
           label: tool.name,
-          keys: [tool.shift ? `Shift+${tool.key.toUpperCase()}` : tool.key.toUpperCase()],
+          keys: [toolKey(tool)].filter((key) => key !== null),
           checked: state.tool === tool.id,
           disabled: !sequenceFocused(store),
           onSelect: () => {

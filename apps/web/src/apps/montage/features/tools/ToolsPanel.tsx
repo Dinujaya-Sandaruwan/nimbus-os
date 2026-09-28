@@ -9,10 +9,12 @@ import {
   ArrowLeftRight,
   ChevronsLeftRight,
   Columns2,
+  Circle,
   Hand,
   MousePointer2,
   MoveHorizontal,
   PenTool,
+  RectangleHorizontal,
   Scissors,
   SquareSplitHorizontal,
   Type,
@@ -21,7 +23,7 @@ import {
 } from 'lucide-react';
 
 import { useMontage, useMontageStore } from '../../shared/store/store';
-import { TOOLS, type ToolId } from '../../shared/store/tools';
+import { toolKey, TOOLS, type ToolId } from '../../shared/store/tools';
 import styles from './ToolsPanel.module.css';
 
 const ICONS: Record<ToolId, LucideIcon> = {
@@ -38,6 +40,8 @@ const ICONS: Record<ToolId, LucideIcon> = {
   hand: Hand,
   zoom: ZoomIn,
   type: Type,
+  rectangle: RectangleHorizontal,
+  ellipse: Circle,
 };
 
 export function ToolsPanel() {
@@ -47,7 +51,7 @@ export function ToolsPanel() {
     <div className={styles.panel} role="toolbar" aria-label="Tools" aria-orientation="vertical">
       {TOOLS.map((tool) => {
         const Icon = ICONS[tool.id];
-        const key = tool.shift ? `Shift+${tool.key.toUpperCase()}` : tool.key.toUpperCase();
+        const key = toolKey(tool);
         return (
           <button
             key={tool.id}
@@ -55,7 +59,7 @@ export function ToolsPanel() {
             className={styles.tool}
             aria-label={tool.name}
             aria-pressed={current === tool.id}
-            title={`${tool.name} (${key})`}
+            title={key ? `${tool.name} (${key})` : tool.name}
             onClick={() => {
               store.getState().setTool(tool.id);
             }}

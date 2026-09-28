@@ -12,13 +12,15 @@ export type ToolId =
   | 'pen'
   | 'hand'
   | 'zoom'
-  | 'type';
+  | 'type'
+  | 'rectangle'
+  | 'ellipse';
 
 export interface ToolInfo {
   id: ToolId;
   name: string;
-  /** The key that picks it, as Premiere binds it. */
-  key: string;
+  /** The key that picks it, as Premiere binds it; the shape tools have none. */
+  key?: string;
   shift?: boolean;
 }
 
@@ -36,7 +38,15 @@ export const TOOLS: ToolInfo[] = [
   { id: 'hand', name: 'Hand Tool', key: 'h' },
   { id: 'zoom', name: 'Zoom Tool', key: 'z' },
   { id: 'type', name: 'Type Tool', key: 't' },
+  { id: 'rectangle', name: 'Rectangle Tool' },
+  { id: 'ellipse', name: 'Ellipse Tool' },
 ];
+
+/** The key that picks a tool, as menus and tooltips show it; null if it has none. */
+export function toolKey(tool: ToolInfo): string | null {
+  if (!tool.key) return null;
+  return tool.shift ? `Shift+${tool.key.toUpperCase()}` : tool.key.toUpperCase();
+}
 
 export function toolInfo(id: ToolId): ToolInfo {
   const info = TOOLS.find((t) => t.id === id);

@@ -136,6 +136,24 @@ export function toGraphic(
   return back ? apply(back, point[0], point[1]) : null;
 }
 
+/**
+ * A move of `delta` sequence pixels as graphic pixels, which a layer's
+ * Position moves by; null if Motion flattens the graphic.
+ */
+export function graphicDelta(
+  graphic: PlacedGraphic,
+  delta: [number, number],
+): [number, number] | null {
+  const [a, b, c, d] = graphic.matrix;
+  const back = invert([a, b, c, d, 0, 0]);
+  return back ? apply(back, delta[0], delta[1]) : null;
+}
+
+/** Where a layer's anchor, which it scales and turns about, is in sequence pixels. */
+export function layerAnchor(graphic: PlacedGraphic, layer: PlacedLayer): [number, number] {
+  return apply(graphic.matrix, layer.matrix[4], layer.matrix[5]);
+}
+
 /** A layer's own pixels to sequence pixels, for lining an editor up with it. */
 export function layerToSequence(graphic: PlacedGraphic, layer: PlacedLayer): Matrix {
   return multiply(graphic.matrix, layer.matrix);

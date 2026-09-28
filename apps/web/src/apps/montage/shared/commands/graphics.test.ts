@@ -4,7 +4,15 @@ import { putSequence } from '../edit/sequence';
 import { fixture } from '../edit/testing';
 import { findClip, getSequence } from '../model/lookup';
 import { createMontageStore } from '../store/store';
-import { EDIT_TEXT, NEW_TEXT, newTextLayer, typeText } from './graphics';
+import {
+  dragLayer,
+  EDIT_TEXT,
+  NEW_SHAPE,
+  NEW_TEXT,
+  newShapeLayer,
+  newTextLayer,
+  typeText,
+} from './graphics';
 
 function setup() {
   const { project, clip, build } = fixture({ video: 1, audio: 1 });
@@ -45,5 +53,31 @@ describe('the Type tool', () => {
     typeText(store, first, 'One!', { label: EDIT_TEXT, amend: false, rename: false });
     expect(text(first.clipId, first.effectId)).toBe('One!');
     expect(history().slice(1)).toEqual([NEW_TEXT, NEW_TEXT, EDIT_TEXT]);
+  });
+});
+
+describe('the shape tools and dragging layers', () => {
+  it('draws a shape filling the dragged box, on the selected graphic', () => {
+    const { store, now, history } = setup();
+    const text = newTextLayer(store, [960, 540], 'Title')!;
+    const shape = newShapeLayer(store, 'ellipse', [300, 700], [100, 900])!;
+    expect(shape.clipId).toBe(text.clipId);
+    const layer = findClip(now(), shape.clipId)?.clip.effects.find((e) => e.id === shape.effectId);
+    expect(layer?.type).toBe('graphic-shape');
+    expect(
+      Object.fromEntries(Object.entries(layer?.params ?? {}).map(([k, p]) => [k, p.value])),
+    ).toMatchObject({ shape: 'ellipse', position: [200, 800], width: 200, height: 200 });
+    expect(history().slice(1)).toEqual([NEW_TEXT, NEW_SHAPE]);
+  });
+
+  it('moves a layer as one step, however far it’s dragged', () => {
+    const { store, now, history } = setup();
+    const ref = newShapeLayer(store, 'rectangle', [0, 0], [100, 50])!;
+    const move = dragLayer(store, ref, 'position', 'Position');
+    move([60, 30]);
+    move([70, 40]);
+    const layer = findClip(now(), ref.clipId)?.clip.effects.find((e) => e.id === ref.effectId);
+    expect(layer?.params.position?.value).toEqual([70, 40]);
+    expect(history().slice(1)).toEqual([NEW_SHAPE, 'Change Position']);
   });
 });
