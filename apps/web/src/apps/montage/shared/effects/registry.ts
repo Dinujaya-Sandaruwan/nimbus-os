@@ -10,6 +10,7 @@ import type { DefaultContext, EffectDef, ParamDef, Values } from './types';
 import { BLUR_EFFECTS } from './video/blur';
 import { COLOR_EFFECTS } from './video/color';
 import { DISTORT_EFFECTS } from './video/distort';
+import { GENERATE_EFFECTS } from './video/generate';
 import { KEYING_EFFECTS } from './video/keying';
 import { STYLIZE_EFFECTS } from './video/stylize';
 import { TRANSFORM_EFFECTS } from './video/transform';
@@ -22,6 +23,7 @@ export const VIDEO_EFFECTS: readonly EffectDef[] = [
   ...TRANSFORM_EFFECTS,
   ...DISTORT_EFFECTS,
   ...KEYING_EFFECTS,
+  ...GENERATE_EFFECTS,
 ];
 
 const byType = new Map<string, EffectDef>();
