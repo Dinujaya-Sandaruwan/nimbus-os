@@ -46,7 +46,7 @@ export interface WriterState {
   dialogTarget: string | null;
   /** The task pane docked at the window's right, such as Styles, by name. */
   pane: string | null;
-  /** Counts each time a pane is shown, so showing one again brings it fresh, focused. */
+  /** Counts each time a pane is shown, so a pane shown again can take the focus again. */
   paneShown: number;
 }
 

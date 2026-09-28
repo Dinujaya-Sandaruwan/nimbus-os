@@ -25,6 +25,7 @@ export function ApplyStylesPane({ onClose }: { onClose: () => void }) {
   const run = useWriter((state) => state.run);
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
+  const shown = useWriter((state) => state.paneShown);
   const { styles: all } = docAttrs(editor.doc);
   const at = currentStyle(editor);
   const current = at ? owner(all, at) : undefined;
@@ -37,7 +38,7 @@ export function ApplyStylesPane({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     input.current?.select();
-  }, []);
+  }, [shown]);
 
   const apply = () => {
     if (!text.trim()) return;
