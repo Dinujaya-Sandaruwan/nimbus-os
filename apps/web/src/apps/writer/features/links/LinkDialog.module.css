@@ -67,3 +67,10 @@
   color: var(--text-secondary);
   font-weight: 600;
 }
+
+/* The Bookmark dialog's Sort by, on one line as in Word. */
+.sortBy {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}

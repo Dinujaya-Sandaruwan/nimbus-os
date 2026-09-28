@@ -1,9 +1,10 @@
-import { Link } from 'lucide-react';
+import { Bookmark, Link } from 'lucide-react';
 
 import { openDialog, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
+import { BOOKMARK_DIALOG } from './bookmark';
 import { LINK_KEY } from './keymap';
 import { LINK_DIALOG, linkAt } from './link';
 
@@ -23,6 +24,14 @@ export function LinksGroup() {
         tip="Create a link in your document for quick access to webpages and files. Links can also take you to places in your document."
         disabled={!$from.parent.inlineContent && !linkAt(editor)}
         onClick={() => run(openDialog(LINK_DIALOG), false)}
+      />
+      <RibbonButton
+        label="Bookmark"
+        icon={<Bookmark size={26} />}
+        size="large"
+        tip="Add a bookmark to give a name to this point in your document. You can use it to link to or to go to this place."
+        disabled={!$from.parent.inlineContent}
+        onClick={() => run(openDialog(BOOKMARK_DIALOG), false)}
       />
     </RibbonGroup>
   );

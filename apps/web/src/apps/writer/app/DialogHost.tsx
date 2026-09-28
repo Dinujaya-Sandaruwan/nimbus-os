@@ -4,6 +4,8 @@ import { FIND_DIALOG } from '../features/find/findDialog';
 import { FindReplaceDialog } from '../features/find/FindReplaceDialog';
 import { FontDialog } from '../features/font/FontDialog';
 import { FONT_DIALOG } from '../features/font/keymap';
+import { BOOKMARK_DIALOG } from '../features/links/bookmark';
+import { BookmarkDialog } from '../features/links/BookmarkDialog';
 import { LINK_DIALOG } from '../features/links/link';
 import { LinkDialog } from '../features/links/LinkDialog';
 import { BulletFormatDialog } from '../features/lists/BulletFormatDialog';
@@ -32,6 +34,7 @@ import { useWriter, useWriterStore } from '../shared/editor/store';
 /** Every dialog a feature can open, by the name it opens it with. */
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [FONT_DIALOG]: FontDialog,
+  [BOOKMARK_DIALOG]: BookmarkDialog,
   [BORDERS_DIALOG]: BordersShadingDialog,
   [BULLET_FORMAT_DIALOG]: BulletFormatDialog,
   [DELETE_STYLE_DIALOG]: DeleteStyleDialog,
