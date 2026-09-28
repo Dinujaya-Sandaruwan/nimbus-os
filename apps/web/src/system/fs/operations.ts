@@ -133,6 +133,53 @@ export async function importFiles(files: File[], dir: string): Promise<string[]>
   return written;
 }
 
+function hostFile(entry: FileSystemFileEntry): Promise<File> {
+  return new Promise((resolve, reject) => entry.file(resolve, reject));
+}
+
+/** A host folder's children; the reader hands them over in batches. */
+async function hostChildren(entry: FileSystemDirectoryEntry): Promise<FileSystemEntry[]> {
+  const reader = entry.createReader();
+  const children: FileSystemEntry[] = [];
+  for (;;) {
+    const batch = await new Promise<FileSystemEntry[]>((resolve, reject) =>
+      reader.readEntries(resolve, reject),
+    );
+    if (!batch.length) return children;
+    children.push(...batch);
+  }
+}
+
+async function writeHostEntry(entry: FileSystemEntry, target: string): Promise<void> {
+  if (entry.isDirectory) {
+    await fs.mkdir(target);
+    for (const child of await hostChildren(entry as FileSystemDirectoryEntry)) {
+      await writeHostEntry(child, join(target, child.name));
+    }
+  } else {
+    const file = await hostFile(entry as FileSystemFileEntry);
+    await fs.write(target, new Uint8Array(await file.arrayBuffer()));
+  }
+}
+
+/**
+ * Writes files and folders dropped from the host computer into a folder,
+ * recreating each folder's contents.
+ */
+export async function importEntries(entries: FileSystemEntry[], dir: string): Promise<string[]> {
+  const written: string[] = [];
+  for (const entry of entries) {
+    try {
+      const target = join(dir, uniqueName(entry.name, await namesIn(dir)));
+      await writeHostEntry(entry, target);
+      written.push(target);
+    } catch (error) {
+      reportError(`Couldn’t copy “${entry.name}”`, error);
+    }
+  }
+  return written;
+}
+
 /** Saves a file from Linux to the host computer's downloads. */
 export async function download(path: string): Promise<void> {
   try {
