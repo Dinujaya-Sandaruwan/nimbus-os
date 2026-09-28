@@ -20,6 +20,7 @@ import type { NumRef } from '../model/types';
 
 import { inactiveSelectionPlugin } from './inactiveSelection';
 import { withCtrl } from './keys';
+import { scrollUnfocusedPlugin } from './scrollUnfocused';
 
 /**
  * Editing every Word document has: undo, typing, Enter and the table
@@ -129,5 +130,6 @@ export function basePlugins(): Plugin[] {
     columnResizing({ handleWidth: 5, cellMinWidth: 24 }),
     tableEditing(),
     inactiveSelectionPlugin(),
+    scrollUnfocusedPlugin(),
   ];
 }
