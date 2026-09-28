@@ -36,3 +36,10 @@ export function parseDb(text: string): number | null {
   if (!Number.isFinite(value)) return null;
   return Math.max(SILENT, Math.min(FADER_MAX + 9, value));
 }
+
+/** A pan as a mixer shows it: `L40`, `0` or `R100`. */
+export function panLabel(pan: number): string {
+  const amount = Math.round(Math.abs(pan) * 100);
+  if (!amount) return '0';
+  return `${pan < 0 ? 'L' : 'R'}${String(amount)}`;
+}

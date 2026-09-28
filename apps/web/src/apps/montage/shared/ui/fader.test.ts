@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { faderDb, faderPosition, formatDb, parseDb, SILENT } from './fader';
+import { faderDb, faderPosition, formatDb, panLabel, parseDb, SILENT } from './fader';
 
 describe('fader', () => {
   it('runs from silence to +6 dB, with 0 dB high on the throw', () => {
@@ -21,5 +21,6 @@ describe('fader', () => {
     expect(parseDb('-inf')).toBe(SILENT);
     expect(parseDb(' -6.5 dB')).toBe(-6.5);
     expect(parseDb('loud')).toBeNull();
+    expect([panLabel(-0.4), panLabel(0.001), panLabel(1)]).toEqual(['L40', '0', 'R100']);
   });
 });
