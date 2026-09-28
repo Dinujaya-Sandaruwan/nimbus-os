@@ -7,6 +7,7 @@
 import type { MenuEntry } from '@/shell/menu/types';
 
 import * as seq from '../../shared/commands/sequence';
+import * as tr from '../../shared/commands/transitions';
 import type { MontageAction, MontageEntry, MontageMenu } from '../../shared/commands/shortcuts';
 import { LABELS, type LabelColor } from '../../shared/model/labels';
 import { findClip, getSequence, getSource } from '../../shared/model/lookup';
@@ -108,9 +109,9 @@ export function timelineEditEntries(store: MontageStore): MontageEntry[] {
     e({
       label: 'Clear',
       keys: ['Delete', 'Backspace'],
-      needsClips: true,
+      disabled: selectedCount(store) === 0 && !tr.selectedTransitionRef(store),
       run: () => {
-        act.clearSelected(store);
+        if (!tr.removeSelectedTransition(store)) act.clearSelected(store);
       },
     }),
     e({
@@ -304,6 +305,29 @@ export function sequenceMenu(store: MontageStore): MontageMenu {
         keys: ["'"],
         run: () => {
           seq.liftOrExtract(store, 'extract');
+        },
+      }),
+      { type: 'separator' },
+      e({
+        label: 'Apply Video Transition',
+        keys: ['Ctrl+D'],
+        run: () => {
+          tr.applyDefaultAtPlayhead(store, 'video');
+        },
+      }),
+      e({
+        label: 'Apply Audio Transition',
+        keys: ['Ctrl+Shift+D'],
+        run: () => {
+          tr.applyDefaultAtPlayhead(store, 'audio');
+        },
+      }),
+      e({
+        label: 'Apply Default Transitions to Selection',
+        keys: ['Shift+D'],
+        needsClips: true,
+        run: () => {
+          tr.applyDefaultToSelection(store);
         },
       }),
       { type: 'separator' },

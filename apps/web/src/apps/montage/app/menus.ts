@@ -20,6 +20,7 @@ export function menuKey(state: Montage): string {
     state.focusedPanel,
     state.selectedItems.join(','),
     state.selectedClips.join(','),
+    state.selectedTransition,
     state.clipboard !== null,
     state.activeSequenceId,
     state.snapping,
