@@ -4,9 +4,13 @@ import { putSequence } from '../edit/sequence';
 import { fixture } from '../edit/testing';
 import { findClip, getSequence } from '../model/lookup';
 import type { Sequence } from '../model/types';
+import { TEMPLATES } from '../graphics/templates';
 import { createMontageStore } from '../store/store';
+import { secondsToFrames } from '../time';
 import {
+  ADD_TEMPLATE,
   addLayerTo,
+  addTemplate,
   alignLayer,
   DELETE_LAYER,
   deleteSelectedLayer,
@@ -152,5 +156,22 @@ describe('editing layers from Essential Graphics', () => {
     alignLayer(store, ref, 'top');
     // Turned a quarter, the 200×100 box stands 200 tall.
     expect(position()).toEqual([960, 100]);
+  });
+});
+
+describe('adding a template', () => {
+  it('lays it at the playhead for its own length, selected, as one step', () => {
+    const { store, now, history } = setup();
+    const credits = TEMPLATES.find((t) => t.id === 'credits')!;
+    const clipId = addTemplate(store, credits)!;
+    const clip = findClip(now(), clipId)?.clip;
+    expect(clip).toMatchObject({
+      start: 30,
+      duration: secondsToFrames(12, now().rate),
+      name: 'Directed by',
+    });
+    expect(clip?.effects.filter((e) => e.type === 'graphic-text')).toHaveLength(1);
+    expect(store.getState()).toMatchObject({ selectedClips: [clipId], selectedLayer: null });
+    expect(history().slice(1)).toEqual([ADD_TEMPLATE]);
   });
 });

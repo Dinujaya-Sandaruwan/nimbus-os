@@ -16,6 +16,7 @@ import {
   type Alignment,
   type LayerRef,
 } from '../graphics/scene';
+import { templateLayers, type GraphicTemplate } from '../graphics/templates';
 import { findClip, getSequence, getSource } from '../model/lookup';
 import type { Id, ParamValue } from '../model/types';
 import type { MontageStore } from '../store/store';
@@ -27,6 +28,7 @@ export const EDIT_TEXT = 'Edit Text';
 export const NEW_SHAPE = 'New Shape Layer';
 export const DELETE_LAYER = 'Delete Layer';
 export const MOVE_LAYER = 'Move Layer';
+export const ADD_TEMPLATE = 'Add Graphic';
 
 /** A point to a tenth of a pixel, as Effect Controls shows it. */
 const tidy = (point: [number, number]): [number, number] => [
@@ -237,4 +239,27 @@ export function addLayerTo(store: MontageStore, clipId: Id, spec: LayerSpec): La
   const label = spec.type === 'graphic-text' ? NEW_TEXT : NEW_SHAPE;
   commitSequence(store, label, added.sequence, { selectedClips: [clipId], selectedLayer: ref });
   return ref;
+}
+
+/**
+ * Adds a graphic made from `template` at the playhead, fitted to the
+ * sequence, and selects it, as dragging a template from Browse does.
+ */
+export function addTemplate(store: MontageStore, template: GraphicTemplate): Id | null {
+  const context = active(store);
+  if (!context) return null;
+  const { state, sequence, view } = context;
+  const made = addGraphic(
+    state.project,
+    sequence.id,
+    view.playhead,
+    templateLayers(template, sequence),
+    state.currentBin,
+    template.name,
+    template.seconds,
+  );
+  if (!made) return null;
+  state.commit(ADD_TEMPLATE, made.project);
+  store.getState().set({ selectedClips: [made.clipId] });
+  return made.clipId;
 }
