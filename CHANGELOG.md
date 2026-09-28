@@ -27,6 +27,11 @@ All notable changes to this project are documented here. The format follows
     interpolation, draw ellipse, polygon and free masks, and reorder or
     reset effects. Adjustment layers apply their effects to everything
     below.
+  - **Transitions:** video transitions such as dissolves, dips, wipes,
+    irises, pushes and slides, and audio crossfades. Drag one onto a
+    clip's end, apply the defaults with Ctrl+D, Ctrl+Shift+D and
+    Shift+D, resize it on the Timeline, and set its duration, alignment
+    and settings in Effect Controls.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
