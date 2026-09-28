@@ -8,7 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 
 import { Compositor } from '../../shared/render/compositor';
 import { programFeed, SAMPLE_WIDTH } from '../../shared/render/program-feed';
-import { FrameRenderer } from '../../shared/render/renderer';
+import { FrameRenderer, type FrameRequest } from '../../shared/render/renderer';
 import type { Sequence } from '../../shared/model/types';
 import { useMontage, useMontageStore, type MonitorId } from '../../shared/store/store';
 import { frameBox, renderScale } from './geometry';
@@ -41,6 +41,7 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
   }, [playing]);
   const viewport = useRef<HTMLDivElement>(null);
   const renderer = useRef<FrameRenderer | null>(null);
+  const lastRequest = useRef<FrameRequest | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [failed, setFailed] = useState(false);
   const pixelRatio = window.devicePixelRatio || 1;
@@ -86,8 +87,12 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
           sampledAt = now;
           feed.publish(compositor.readScaled(target, SAMPLE_WIDTH));
         };
+        feed.onRequest = () => {
+          if (lastRequest.current) frames.show(lastRequest.current);
+        };
       }
       return () => {
+        if (feed) feed.onRequest = null;
         feed?.publish(null);
         renderer.current = null;
         compositor.dispose();
@@ -115,7 +120,11 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
     if (!sequence || !box.width) {
       current.blank();
       if (monitor === 'program') programFeed(store).publish(null);
-    } else current.show({ project, sequence, frame, scale });
+      lastRequest.current = null;
+    } else {
+      lastRequest.current = { project, sequence, frame, scale };
+      current.show(lastRequest.current);
+    }
   }, [project, sequence, frame, scale, pixels.width, pixels.height, box.width, monitor, store]);
 
   return (

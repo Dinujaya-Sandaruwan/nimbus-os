@@ -13,11 +13,17 @@ describe('program feed', () => {
     const feed = new ProgramFeed();
     expect(feed.wanted).toBe(false);
     const first = sample(1);
-    feed.publish(first);
     const listener = vi.fn();
+    feed.onRequest = () => {
+      feed.publish(first);
+    };
     const leave = feed.subscribe(listener);
     expect(feed.wanted).toBe(true);
     expect(listener).toHaveBeenLastCalledWith(first);
+    const later = vi.fn();
+    const leaveLater = feed.subscribe(later);
+    expect(later).toHaveBeenLastCalledWith(first);
+    leaveLater();
     const second = sample(2);
     feed.publish(second);
     expect(listener).toHaveBeenLastCalledWith(second);
@@ -26,6 +32,14 @@ describe('program feed', () => {
     leave();
     expect(feed.wanted).toBe(false);
     feed.publish(sample(3));
-    expect(listener).toHaveBeenCalledTimes(3);
+    expect(listener).toHaveBeenCalledTimes(4);
+  });
+
+  it('forgets a frame shown while nobody listened', () => {
+    const feed = new ProgramFeed();
+    feed.publish(sample(1));
+    const listener = vi.fn();
+    feed.subscribe(listener);
+    expect(listener).toHaveBeenLastCalledWith(null);
   });
 });
