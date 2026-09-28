@@ -300,3 +300,14 @@
   fill: currentcolor;
   outline: none;
 }
+
+.look {
+  grid-column: span 2;
+  min-width: 0;
+  padding: 1px 4px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font: inherit;
+}

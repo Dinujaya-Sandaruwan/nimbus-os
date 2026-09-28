@@ -20,6 +20,7 @@ import * as act from './actions';
 import { ColorWheel } from './ColorWheel';
 import { CurvesSection } from './CurvesSection';
 import { lumetriOf } from './grade';
+import { LookField } from './LookField';
 import styles from './LumetriColor.module.css';
 
 type Section = (typeof LUMETRI_SECTIONS)[number];
@@ -233,6 +234,10 @@ function Grade({ clip, sequence, playhead }: { clip: Clip; sequence: Sequence; p
       act.setLumetri(store, clip.id, def, value, time);
     },
   });
+  const lookField = (section: Section) => {
+    const def = section.params.find((p) => p.key === 'look');
+    return { onSet: (look: string) => def && act.setLumetri(store, clip.id, def, look, time) };
+  };
   const toggle = (title: string) => {
     setOpen((current) => {
       const next = new Set(current);
@@ -295,6 +300,11 @@ function Grade({ clip, sequence, playhead }: { clip: Clip; sequence: Sequence; p
                   <CurvesSection params={section.params} values={values} field={field} />
                 ) : section.title === 'Color Wheels' ? (
                   <WheelGrid section={section} values={values} field={field} />
+                ) : section.title === 'Creative' ? (
+                  <>
+                    <LookField value={values.look ?? ''} onSet={lookField(section).onSet} />
+                    <SectionFields section={section} values={values} field={field} />
+                  </>
                 ) : (
                   <SectionFields section={section} values={values} field={field} />
                 )}
