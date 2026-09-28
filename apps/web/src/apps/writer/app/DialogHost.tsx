@@ -1,5 +1,7 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { FIND_DIALOG } from '../features/find/findDialog';
+import { FindReplaceDialog } from '../features/find/FindReplaceDialog';
 import { FontDialog } from '../features/font/FontDialog';
 import { FONT_DIALOG } from '../features/font/keymap';
 import { BulletFormatDialog } from '../features/lists/BulletFormatDialog';
@@ -27,6 +29,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [BORDERS_DIALOG]: BordersShadingDialog,
   [BULLET_FORMAT_DIALOG]: BulletFormatDialog,
   [DELETE_STYLE_DIALOG]: DeleteStyleDialog,
+  [FIND_DIALOG]: FindReplaceDialog,
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,
   [PARAGRAPH_DIALOG]: ParagraphDialog,
   [SET_VALUE_DIALOG]: SetValueDialog,
@@ -40,11 +43,13 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
 export function DialogHost() {
   const store = useWriterStore();
   const name = useWriter((state) => state.dialog);
+  const shown = useWriter((state) => state.dialogShown);
   const close = useCallback(() => {
     const { set, view } = store.getState();
     set({ dialog: null, dialogTarget: null });
     view?.focus();
   }, [store]);
   const Shown = name ? DIALOGS[name] : undefined;
-  return Shown ? <Shown key={name} onClose={close} /> : null;
+  // A modeless dialog opened again while it shows starts afresh, from the new selection.
+  return Shown ? <Shown key={`${name}-${shown}`} onClose={close} /> : null;
 }

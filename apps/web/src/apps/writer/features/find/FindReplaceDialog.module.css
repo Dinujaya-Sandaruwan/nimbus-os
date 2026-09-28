@@ -1,0 +1,88 @@
+/* Word's Find and Replace: labelled boxes, a row of buttons, and More's search options. */
+
+.fields {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 10px;
+  align-items: center;
+}
+
+.history {
+  display: flex;
+  height: 24px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.history:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.history input {
+  min-width: 0;
+  flex: 1;
+  padding: 0 6px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.history button {
+  display: grid;
+  width: 20px;
+  place-items: center;
+  border: 0;
+  border-left: 0.5px solid var(--separator);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.history button:disabled {
+  opacity: 0.4;
+}
+
+.summary {
+  color: var(--text-secondary);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.row > :first-child {
+  margin-right: auto;
+}
+
+.row button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.note {
+  color: var(--text-secondary);
+}
+
+.direction {
+  width: 120px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.options > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

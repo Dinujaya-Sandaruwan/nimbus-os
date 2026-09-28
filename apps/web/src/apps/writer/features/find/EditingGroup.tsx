@@ -1,14 +1,16 @@
-import { Search } from 'lucide-react';
+import { Replace, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { useWriter } from '../../shared/editor/store';
+import { keyLabel } from '../../shared/editor/keys';
+import { openDialog, useWriter } from '../../shared/editor/store';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { findInPane } from './commands';
-import { FIND_KEY } from './keymap';
+import { FIND_DIALOG } from './findDialog';
+import { FIND_KEY, REPLACE_KEY } from './keymap';
 
-/** Home ▸ Editing: Find, then the Select menu another feature brings. */
+/** Home ▸ Editing: Find and Replace, then the Select menu another feature brings. */
 export function EditingGroup({ select }: { select?: ReactNode }) {
   const run = useWriter((state) => state.run);
   return (
@@ -19,9 +21,32 @@ export function EditingGroup({ select }: { select?: ReactNode }) {
             label="Find"
             icon={<Search size={16} />}
             showLabel
+            split
             keys={FIND_KEY}
             tip="Find text or other content in the document."
             onClick={() => run(findInPane, false)}
+            menu={() => [
+              {
+                label: 'Find',
+                icon: <Search size={14} />,
+                shortcut: keyLabel(FIND_KEY),
+                onSelect: () => run(findInPane, false),
+              },
+              {
+                label: 'Advanced Find…',
+                onSelect: () => run(openDialog(FIND_DIALOG, 'find'), false),
+              },
+            ]}
+          />
+        </Row>
+        <Row>
+          <RibbonButton
+            label="Replace"
+            icon={<Replace size={16} />}
+            showLabel
+            keys={REPLACE_KEY}
+            tip="Search for text you'd like to change and replace it with something else."
+            onClick={() => run(openDialog(FIND_DIALOG, 'replace'), false)}
           />
         </Row>
         {select && <Row>{select}</Row>}
