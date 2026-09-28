@@ -4,6 +4,7 @@ import { FontGroup } from '../../features/font/FontGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
 import { ListButtons } from '../../features/lists/ListButtons';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
+import { SelectMenu } from '../../features/select/SelectMenu';
 import { SortButton } from '../../features/sort/SortButton';
 import { StylesGroup } from '../../features/styles/StylesGroup';
 
@@ -21,7 +22,7 @@ export function ribbonTabs(): TabDef[] {
           <FontGroup />
           <ParagraphGroup lists={<ListButtons />} sort={<SortButton />} />
           <StylesGroup />
-          <EditingGroup />
+          <EditingGroup select={<SelectMenu />} />
         </>
       ),
     },
