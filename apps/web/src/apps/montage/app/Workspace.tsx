@@ -93,9 +93,9 @@ export function Workspace() {
 
   // Rebuilt when what the menus show changes; `key` stands for the project state.
   const menus = useMemo(
-    () => buildMenus(store.getState(), workspace, context),
+    () => buildMenus(store, window.id, workspace, context),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [store, workspace, context, key],
+    [store, window.id, workspace, context, key],
   );
   const bar = useMemo(() => toMenuBar(menus), [menus]);
   useAppMenus(window.id, bar);

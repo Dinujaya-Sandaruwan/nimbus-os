@@ -1,5 +1,6 @@
 /** What each panel of the dock shows. */
 import { HistoryPanel } from '../features/history/HistoryPanel';
+import { ProjectPanel } from '../features/project/ProjectPanel';
 import { PANEL_NAMES, type PanelId } from '../shared/panels';
 import styles from './Workspace.module.css';
 
@@ -9,6 +10,8 @@ function Placeholder({ panel }: { panel: PanelId }) {
 
 export function PanelContent({ panel }: { panel: PanelId }) {
   switch (panel) {
+    case 'project':
+      return <ProjectPanel />;
     case 'history':
       return <HistoryPanel />;
     default:

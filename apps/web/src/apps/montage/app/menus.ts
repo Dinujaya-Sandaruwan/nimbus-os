@@ -3,10 +3,11 @@
  * features' menus.
  */
 import { historyEntries } from '../features/history/menu';
+import { projectFileEntries } from '../features/project/menu';
 import { windowMenu, type WindowMenuContext } from '../features/workspace/menu';
 import type { WorkspaceState } from '../features/workspace/store';
 import type { MontageMenu } from '../shared/commands/shortcuts';
-import type { Montage } from '../shared/store/store';
+import type { Montage, MontageStore } from '../shared/store/store';
 
 /** What the menus show; they're rebuilt only when this changes. */
 export function menuKey(state: Montage): string {
@@ -14,9 +15,15 @@ export function menuKey(state: Montage): string {
 }
 
 export function buildMenus(
-  state: Montage,
+  store: MontageStore,
+  windowId: string,
   workspace: WorkspaceState,
   context: WindowMenuContext,
 ): MontageMenu[] {
-  return [{ label: 'Edit', entries: historyEntries(state) }, windowMenu(workspace, context)];
+  const state = store.getState();
+  return [
+    { label: 'File', entries: projectFileEntries(store, windowId) },
+    { label: 'Edit', entries: historyEntries(state) },
+    windowMenu(workspace, context),
+  ];
 }
