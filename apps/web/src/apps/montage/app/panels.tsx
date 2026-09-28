@@ -6,6 +6,7 @@ import { EffectControlsPanel } from '../features/effect-controls/EffectControlsP
 import { EffectsPanel } from '../features/effects/EffectsPanel';
 import { EssentialSoundPanel } from '../features/essential-sound/EssentialSoundPanel';
 import { HistoryPanel } from '../features/history/HistoryPanel';
+import { LumetriColorPanel } from '../features/lumetri/LumetriColorPanel';
 import { ProgramMonitor } from '../features/monitors/ProgramMonitor';
 import { SourceMonitor } from '../features/monitors/SourceMonitor';
 import { ProjectPanel } from '../features/project/ProjectPanel';
@@ -44,6 +45,8 @@ export function PanelContent({ panel }: { panel: PanelId }) {
       return <AudioClipMixerPanel />;
     case 'essential-sound':
       return <EssentialSoundPanel />;
+    case 'lumetri-color':
+      return <LumetriColorPanel />;
     default:
       return <Placeholder panel={panel} />;
   }
