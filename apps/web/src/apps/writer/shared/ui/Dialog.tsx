@@ -1,5 +1,14 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 
 import styles from './Dialog.module.css';
 
@@ -23,6 +32,56 @@ interface Props {
   width?: number;
 }
 
+interface Offset {
+  x: number;
+  y: number;
+}
+
+/**
+ * Moves a dialog by its title bar, as Word's dialogs move, keeping the
+ * title bar inside the window so it can always be caught again.
+ */
+function useDrag(dialog: RefObject<HTMLDivElement | null>) {
+  const [offset, setOffset] = useState<Offset>({ x: 0, y: 0 });
+  const start = useRef<{ pointer: Offset; offset: Offset; room: DOMRect } | null>(null);
+
+  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
+    const box = dialog.current;
+    const backdrop = box?.parentElement;
+    if (event.button !== 0 || !box || !backdrop || (event.target as HTMLElement).closest('button'))
+      return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const frame = backdrop.getBoundingClientRect();
+    const rect = box.getBoundingClientRect();
+    // How far the dialog may go each way before its title bar leaves the window.
+    const room = new DOMRect(
+      frame.left - rect.left + 40 - rect.width,
+      frame.top - rect.top,
+      frame.width - 80 + rect.width,
+      frame.height - 32,
+    );
+    start.current = { pointer: { x: event.clientX, y: event.clientY }, offset, room };
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    const from = start.current;
+    if (!from) return;
+    const clamp = (value: number, low: number, size: number) =>
+      Math.min(Math.max(value, low), low + size);
+    setOffset({
+      x: from.offset.x + clamp(event.clientX - from.pointer.x, from.room.x, from.room.width),
+      y: from.offset.y + clamp(event.clientY - from.pointer.y, from.room.y, from.room.height),
+    });
+  };
+
+  const onPointerUp = () => {
+    start.current = null;
+  };
+
+  return { offset, handlers: { onPointerDown, onPointerMove, onPointerUp } };
+}
+
 /**
  * The frame Writer's dialogs share. It sits over the window, takes the
  * keyboard (Enter is OK, Escape Cancel) and keeps keys from the document.
@@ -41,6 +100,7 @@ export function Dialog({
 }: Props) {
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
+  const { offset, handlers } = useDrag(ref);
 
   useEffect(() => {
     const first =
@@ -74,10 +134,10 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={`${id}-title`}
         tabIndex={-1}
-        style={{ width }}
+        style={{ width, translate: `${offset.x}px ${offset.y}px` }}
         onKeyDown={onKeyDown}
       >
-        <div className={styles.titleBar}>
+        <div className={styles.titleBar} {...handlers}>
           <span id={`${id}-title`}>{title}</span>
           <button type="button" className={styles.close} aria-label="Close" onClick={onCancel}>
             <X size={14} />
