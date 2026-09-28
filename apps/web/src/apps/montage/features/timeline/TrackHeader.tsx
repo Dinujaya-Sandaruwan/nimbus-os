@@ -1,6 +1,6 @@
 /**
  * A track's header: the Source patch and the edit target, lock, sync lock,
- * the eye (video) or mute and solo (audio), its name, and a bottom edge
+ * the eye (video) or mute, solo and Voice-over Record (audio), its name, and a bottom edge
  * that drags to resize the row.
  */
 import { Eye, EyeOff, Lock, LockOpen, Link2, Link2Off } from 'lucide-react';
@@ -17,6 +17,7 @@ import { sourcePatchOf, targetedTracks, toggleTarget } from '../../shared/store/
 import { addTrack, deleteEmptyTracks, deleteTrack } from './actions';
 import { MAX_TRACK_HEIGHT, MIN_TRACK_HEIGHT } from './rows';
 import styles from './Timeline.module.css';
+import { VoiceOverButton } from './VoiceOverButton';
 
 interface Props {
   sequence: Sequence;
@@ -197,6 +198,7 @@ export function TrackHeader({ sequence, view, track, top }: Props) {
           >
             S
           </button>
+          <VoiceOverButton track={track} />
         </>
       )}
       {renaming ? (

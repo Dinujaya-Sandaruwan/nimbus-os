@@ -628,3 +628,42 @@
   background: color-mix(in srgb, #9a86d8 25%, transparent);
   pointer-events: none;
 }
+
+.voiceOver {
+  position: relative;
+  overflow: hidden;
+}
+
+.voiceOver[aria-pressed='true'] {
+  color: #e5484d;
+}
+
+.voiceOver[data-recording] {
+  animation: recording-blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes recording-blink {
+  50% {
+    color: color-mix(in srgb, #e5484d 45%, transparent);
+  }
+}
+
+.countdown {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.micLevel {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  left: 2px;
+  height: 2px;
+  background: #3a9b3a;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.voiceOver:disabled {
+  opacity: 0.4;
+}

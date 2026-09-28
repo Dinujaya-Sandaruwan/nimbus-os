@@ -67,6 +67,16 @@ export interface Playback {
   rate: number;
 }
 
+/** A voice-over being recorded onto an audio track. */
+export interface Recording {
+  sequenceId: Id;
+  trackId: Id;
+  /** Seconds left before recording starts, or null once it has. */
+  countdown: number | null;
+  /** The frame the take starts at. */
+  from: number;
+}
+
 export const DEFAULT_VIEW: SequenceView = {
   playhead: 0,
   zoom: 2,
@@ -111,6 +121,7 @@ export interface MontageState {
   clipboard: ClipBoard | null;
   status: string | null;
   playback: Playback | null;
+  recording: Recording | null;
   monitors: Record<MonitorId, MonitorSettings>;
 }
 
@@ -188,6 +199,7 @@ function initialState(project: Project, path: string | null, name: string): Mont
     clipboard: null,
     status: null,
     playback: null,
+    recording: null,
     monitors: { source: DEFAULT_MONITOR, program: DEFAULT_MONITOR },
   };
 }

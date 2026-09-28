@@ -73,6 +73,18 @@ export function joinBlocks(blocks: readonly (readonly Float32Array[])[]): Float3
   return channels;
 }
 
+/**
+ * The last `seconds` of a take. What the microphone had buffered before
+ * recording began arrives first, so a take runs a little longer than the
+ * time it was kept for; cutting the head lines it up with the picture.
+ */
+export function lastSeconds(take: Take, seconds: number): Take {
+  const keep = Math.max(0, Math.round(seconds * take.sampleRate));
+  const length = take.channels[0]?.length ?? 0;
+  if (keep >= length) return take;
+  return { ...take, channels: take.channels.map((c) => c.slice(length - keep)) };
+}
+
 /** Opens the microphone; throws if there's none or it isn't allowed. */
 export async function openMicrophone(): Promise<Microphone> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
