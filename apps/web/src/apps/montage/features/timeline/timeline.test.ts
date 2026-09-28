@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { createClip, createSequence } from '../../shared/model/create';
+import { fixture, layout } from '../../shared/edit/testing';
+import { dropItems, dropPatch } from './drop';
 import { frameAtX, rulerSteps, xOfFrame, zoomAround } from './geometry';
+import { rowAt, trackRows, tracksBetween } from './rows';
 import { clipsInRange, expandSelection, trackSelect } from './selection';
 import { snapDelta, snapTargets } from './snap';
 
@@ -77,5 +80,43 @@ describe('selection', () => {
     const sequence = fixtureSequence();
     const v1 = new Set([sequence.videoTracks[0]!.id]);
     expect(clipsInRange(sequence, 5, 25, v1)).toEqual(['a', 'b']);
+  });
+});
+
+describe('rows', () => {
+  it('stacks video above a divider and audio below it', () => {
+    const sequence = createSequence('S', undefined, null, { video: 2, audio: 1 });
+    const layout = trackRows(sequence);
+    const labels = layout.rows.map((r) => r.track.name);
+    expect(labels).toEqual([
+      sequence.videoTracks[1]!.name,
+      sequence.videoTracks[0]!.name,
+      sequence.audioTracks[0]!.name,
+    ]);
+    const v1 = layout.rows[1]!;
+    expect(rowAt(layout, v1.top + 1)).toBe(1);
+    expect(rowAt(layout, layout.divider + 1)).toBe(1);
+    expect(rowAt(layout, layout.height + 50)).toBe(2);
+    expect(tracksBetween(layout, v1.top + 1, layout.height - 1).size).toBe(2);
+  });
+});
+
+describe('dropping items', () => {
+  it('puts items one after another on matching tracks', () => {
+    const { project, media, sequence } = fixture();
+    const patch = dropPatch(sequence, 'video', 1);
+    expect(patch).toEqual({
+      video: sequence.videoTracks[1]!.id,
+      audio: sequence.audioTracks[1]!.id,
+    });
+    const result = dropItems(project, sequence, [media, media], 15, patch, 'overwrite');
+    expect(layout(result.sequence)).toEqual([
+      [],
+      ['clip.mp4 15+300', 'clip.mp4 315+300'],
+      [],
+      ['clip.mp4 15+300', 'clip.mp4 315+300'],
+    ]);
+    expect(result.end).toBe(615);
+    expect(result.ids).toHaveLength(4);
   });
 });
