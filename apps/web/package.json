@@ -75,6 +75,7 @@
     "monaco-editor": "npm:@codingame/monaco-vscode-editor-api@37.1.0",
     "pdfjs-dist": "^6.3.289",
     "prosemirror-model": "^1.25.12",
+    "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
