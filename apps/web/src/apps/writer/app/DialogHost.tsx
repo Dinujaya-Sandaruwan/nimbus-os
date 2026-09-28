@@ -15,7 +15,9 @@ import { TabsDialog } from '../features/paragraph/TabsDialog';
 import { TABS_DIALOG } from '../features/paragraph/tabsDialog';
 import { SORT_DIALOG } from '../features/sort/sort';
 import { SortDialog } from '../features/sort/SortDialog';
+import { STYLE_DIALOG } from '../features/styles/define';
 import { RENAME_STYLE_DIALOG, RenameStyleDialog } from '../features/styles/RenameStyleDialog';
+import { StyleDialog } from '../features/styles/StyleDialog';
 import { useWriter, useWriterStore } from '../shared/editor/store';
 
 /** Every dialog a feature can open, by the name it opens it with. */
@@ -28,6 +30,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [SET_VALUE_DIALOG]: SetValueDialog,
   [RENAME_STYLE_DIALOG]: RenameStyleDialog,
   [SORT_DIALOG]: SortDialog,
+  [STYLE_DIALOG]: StyleDialog,
   [TABS_DIALOG]: TabsDialog,
 };
 

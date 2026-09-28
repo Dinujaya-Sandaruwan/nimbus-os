@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, RemoveFormatting } from 'lucide-react';
+import { ChevronDown, ChevronUp, RemoveFormatting, SquarePlus } from 'lucide-react';
 import { useRef, useState, type CSSProperties } from 'react';
 
 import { openContextMenu } from '@/shell/menu/context-menu';
@@ -19,6 +19,7 @@ import { declarationsStyle } from '../../shared/ui/declarations';
 import { Popover } from '../../shared/ui/Popover';
 
 import { applyStyle, currentStyle, usedStyles } from './apply';
+import { STYLE_DIALOG } from './define';
 import { setInGallery, updateToMatch } from './edit';
 import { RENAME_STYLE_DIALOG } from './RenameStyleDialog';
 import styles from './StyleGallery.module.css';
@@ -107,6 +108,13 @@ export function StyleGallery() {
       },
     },
     {
+      label: 'Modify…',
+      onSelect: () => {
+        setAnchor(null);
+        run(openDialog(STYLE_DIALOG, style.id), false);
+      },
+    },
+    {
       label: 'Rename…',
       onSelect: () => {
         setAnchor(null);
@@ -174,6 +182,17 @@ export function StyleGallery() {
           <div className={styles.panel} style={themeVars(theme)}>
             <div className={styles.grid}>{tiles(list)}</div>
             <div className={styles.commands}>
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setAnchor(null);
+                  run(openDialog(STYLE_DIALOG), false);
+                }}
+              >
+                <SquarePlus size={16} />
+                Create a Style
+              </button>
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
