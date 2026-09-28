@@ -11,6 +11,8 @@ import { COMMENT_KEY, currentAuthor, insertComment } from './plugin';
 export function CommentsGroup() {
   const run = useWriter((state) => state.run);
   const editor = useWriter((state) => state.editor);
+  // Comments are on the body; Word has none in headers and footers.
+  const story = useWriter((state) => state.story !== null);
 
   return (
     <RibbonGroup label="Comments">
@@ -20,7 +22,7 @@ export function CommentsGroup() {
         size="large"
         keys={COMMENT_KEY}
         tip="Add a note about this part of the document."
-        disabled={!newComment(currentAuthor())(editor)}
+        disabled={story || !newComment(currentAuthor())(editor)}
         onClick={() => run(insertComment, false)}
       />
     </RibbonGroup>

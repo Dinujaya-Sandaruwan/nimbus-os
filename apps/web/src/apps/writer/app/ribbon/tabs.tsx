@@ -5,6 +5,7 @@ import { FormatPainterButton } from '../../features/formatPainter/FormatPainterB
 import { CommentsGroup } from '../../features/comments/CommentsGroup';
 import { LinksGroup } from '../../features/links/LinksGroup';
 import { ListButtons } from '../../features/lists/ListButtons';
+import { HeaderFooterTab } from '../../features/headers/HeaderFooterTab';
 import { PagesGroup } from '../../features/pages/PagesGroup';
 import { PicturesGroup } from '../../features/pictures/PicturesGroup';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
@@ -15,8 +16,11 @@ import { TablesGroup } from '../../features/tables/TablesGroup';
 
 import type { TabDef } from './Ribbon';
 
-/** The ribbon's tabs in Word's order; each composes its features' groups. */
-export function ribbonTabs(): TabDef[] {
+/**
+ * The ribbon's tabs in Word's order; each composes its features' groups.
+ * Contextual tabs come last, while what they're for is open.
+ */
+export function ribbonTabs(storyOpen: boolean): TabDef[] {
   return [
     {
       id: 'home',
@@ -50,5 +54,15 @@ export function ribbonTabs(): TabDef[] {
     { id: 'review', label: 'Review', content: null },
     { id: 'view', label: 'View', content: null },
     { id: 'help', label: 'Help', content: null },
+    ...(storyOpen
+      ? [
+          {
+            id: 'header-footer',
+            label: 'Header & Footer',
+            content: <HeaderFooterTab />,
+            contextual: true,
+          },
+        ]
+      : []),
   ];
 }

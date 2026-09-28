@@ -301,3 +301,90 @@
   font-family: var(--font-sans);
   font-size: var(--text-xs);
 }
+
+/* Check boxes and spin boxes: Header & Footer's options and positions */
+
+.check {
+  display: flex;
+  height: 22px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.check:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.check:disabled {
+  opacity: 0.45;
+}
+
+.checkBox {
+  display: grid;
+  width: 13px;
+  height: 13px;
+  box-sizing: border-box;
+  place-items: center;
+  border: 1px solid var(--wr-field-border, rgb(0 0 0 / 0.4));
+  border-radius: 2px;
+  background: var(--wr-field, var(--surface-raised));
+}
+
+.check[aria-checked='true'] .checkBox {
+  border-color: var(--wr-tab-current, var(--accent));
+  background: var(--wr-tab-current, var(--accent));
+  color: #fff;
+}
+
+.spinRow {
+  display: flex;
+  height: 24px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.spinIcon {
+  display: grid;
+  color: var(--text-secondary);
+  place-items: center;
+}
+
+.spinLabel {
+  min-width: 108px;
+  color: var(--text-primary);
+}
+
+.spinRow .combo {
+  width: 72px;
+}
+
+.spinButtons {
+  display: flex;
+  width: 14px;
+  flex-direction: column;
+}
+
+.spinButtons button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+}
+
+.spinButtons button:hover {
+  background: var(--hover);
+}

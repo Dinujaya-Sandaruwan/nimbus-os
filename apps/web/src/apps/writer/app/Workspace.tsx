@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 
+import { PageStories } from '../features/headers/PageStories';
 import { PrintLayout } from '../features/pages/PrintLayout';
 import { StatusBar } from '../features/status/StatusBar';
+import { useWriter } from '../shared/editor/store';
 
 import { DialogHost } from './DialogHost';
 import { PaneHost } from './PaneHost';
@@ -11,13 +13,14 @@ import { TitleBar } from './TitleBar';
 import styles from './Workspace.module.css';
 
 export function Workspace() {
-  const tabs = useMemo(() => ribbonTabs(), []);
+  const storyOpen = useWriter((state) => state.storyName !== null);
+  const tabs = useMemo(() => ribbonTabs(storyOpen), [storyOpen]);
   return (
     <div className={styles.workspace}>
       <TitleBar />
       <Ribbon tabs={tabs} />
       <div className={styles.main}>
-        <PrintLayout />
+        <PrintLayout pageOverlay={(index, count) => <PageStories index={index} count={count} />} />
         <PaneHost />
       </div>
       <StatusBar />

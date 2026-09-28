@@ -1,5 +1,5 @@
 import { EditorView } from 'prosemirror-view';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { docAttrs } from '../../shared/model/document';
 import { colorCss } from '../../shared/model/css';
@@ -31,7 +31,12 @@ interface ZoomAnchor {
 /** How many screen pixels one pixel of the sheets takes up. */
 const scaleOf = (el: HTMLElement) => el.getBoundingClientRect().width / el.offsetWidth;
 
-export function PrintLayout() {
+export function PrintLayout({
+  pageOverlay,
+}: {
+  /** What's drawn on each sheet over the body, e.g. its header and footer. */
+  pageOverlay?: (index: number, count: number) => ReactNode;
+} = {}) {
   const store = useWriterStore();
   const mount = useRef<HTMLDivElement>(null);
   const desk = useRef<HTMLDivElement>(null);
@@ -41,6 +46,7 @@ export function PrintLayout() {
   const attrs = useWriter((state) => docAttrs(state.editor.doc));
   const zoom = useWriter((state) => state.zoom);
   const pageCount = useWriter((state) => state.pageCount);
+  const storyOpen = useWriter((state) => state.storyName !== null);
   const { page, theme } = attrs;
 
   useLayoutEffect(() => {
@@ -126,6 +132,12 @@ export function PrintLayout() {
           className={`${styles.sheets} ${scope}`}
           lang={attrs.settings.lang}
           style={{ width: `${page.width}pt`, height: pageCount * pitch - PAGE_GAP }}
+          data-story-open={storyOpen || undefined}
+          onDoubleClick={(event) => {
+            // Double-clicking the body leaves a header or footer, as in Word.
+            if (storyOpen && !(event.target as HTMLElement).closest('[data-story-zone]'))
+              store.getState().set({ storyName: null });
+          }}
         >
           {Array.from({ length: pageCount }, (_, index) => (
             <div
@@ -134,6 +146,7 @@ export function PrintLayout() {
               style={{ top: index * pitch, height: pageHeight, background }}
             >
               {border && <div className={styles.border} style={border} />}
+              {pageOverlay?.(index, pageCount)}
             </div>
           ))}
           <div

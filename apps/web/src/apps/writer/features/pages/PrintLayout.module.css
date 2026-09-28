@@ -38,3 +38,9 @@
   color: #000;
   pointer-events: none;
 }
+
+/* Typing in a header or footer, the body is greyed and out of reach. */
+.sheets[data-story-open] .body {
+  opacity: 0.5;
+  pointer-events: none;
+}

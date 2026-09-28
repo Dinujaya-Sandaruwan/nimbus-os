@@ -11,7 +11,15 @@ import { createStore, useStore, type StoreApi } from 'zustand';
  */
 
 export type RibbonTab =
-  'home' | 'insert' | 'design' | 'layout' | 'references' | 'review' | 'view' | 'help';
+  | 'home'
+  | 'insert'
+  | 'design'
+  | 'layout'
+  | 'references'
+  | 'review'
+  | 'view'
+  | 'help'
+  | 'header-footer';
 
 export type ViewMode = 'print' | 'read' | 'web' | 'outline' | 'draft';
 
@@ -55,6 +63,8 @@ export interface WriterState {
    * and the ribbon act on it instead of the body until it's closed.
    */
   story: EditorView | null;
+  /** Which story is open, as the feature that opens it names it, e.g. "headers:3". */
+  storyName: string | null;
   /** The story's state, kept here so the ribbon redraws as it changes. */
   storyState: EditorState | null;
 }
@@ -107,6 +117,7 @@ export function createWriterStore(
     pane: null,
     paneShown: 0,
     story: null,
+    storyName: null,
     storyState: null,
 
     attach: (view) => set({ view }),

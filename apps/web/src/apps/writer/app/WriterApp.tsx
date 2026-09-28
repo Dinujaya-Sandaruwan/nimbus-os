@@ -13,6 +13,7 @@ import { commentKeymap, commentsPlugin } from '../features/comments/plugin';
 import { fontKeymap } from '../features/font/keymap';
 import { searchPlugin } from '../features/find/highlight';
 import { findKeymap } from '../features/find/keymap';
+import { StoryPlugins } from '../features/headers/storyPlugins';
 import { formatPainter, painterKeymap } from '../features/formatPainter/painter';
 import { linkClicks, linkKeymap } from '../features/links/keymap';
 import { listAutoFormat } from '../features/lists/autoFormat';
@@ -35,8 +36,11 @@ import { createDocument } from '../shared/model/document';
 import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
 
-/** Features' keymaps come before the base editing ones, so they win. */
-const writerPlugins = () => [
+/**
+ * Features' keymaps come before the base editing ones, so they win.
+ * Headers and footers are edited with the same, less comments.
+ */
+const writerPlugins = ({ comments = true } = {}) => [
   fontKeymap(),
   painterKeymap(),
   paragraphKeymap(),
@@ -44,8 +48,7 @@ const writerPlugins = () => [
   findKeymap(),
   linkKeymap(),
   linkClicks(),
-  commentKeymap(),
-  commentsPlugin(),
+  ...(comments ? [commentKeymap(), commentsPlugin()] : []),
   // Ahead of the list keys, so Backspace takes back an AutoFormat first.
   ...listAutoFormat(),
   listKeymap(),
@@ -58,6 +61,8 @@ const writerPlugins = () => [
   listMarkersPlugin(),
   searchPlugin(),
 ];
+
+const storyPlugins = () => writerPlugins({ comments: false });
 
 function Editor({ store }: { store: WriterStore }) {
   const window = useWindow();
@@ -75,7 +80,9 @@ function Editor({ store }: { store: WriterStore }) {
 
   return (
     <WriterContext.Provider value={store}>
-      <Workspace />
+      <StoryPlugins.Provider value={storyPlugins}>
+        <Workspace />
+      </StoryPlugins.Provider>
     </WriterContext.Provider>
   );
 }

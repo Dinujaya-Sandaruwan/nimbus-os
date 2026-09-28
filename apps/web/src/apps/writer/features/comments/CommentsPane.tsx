@@ -31,6 +31,7 @@ import { currentAuthor, insertComment } from './plugin';
 export function CommentsPane({ onClose }: { onClose: () => void }) {
   const editor = useWriter((state) => state.editor);
   const run = useWriter((state) => state.run);
+  const story = useWriter((state) => state.story !== null);
   const spans = useMemo(() => commentSpans(editor.doc), [editor.doc]);
   const threads = threadsOf(editor.doc);
   const listed = spans.flatMap((span) => threads[span.id] ?? []);
@@ -42,7 +43,7 @@ export function CommentsPane({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           className={styles.new}
-          disabled={!newComment(currentAuthor())(editor)}
+          disabled={story || !newComment(currentAuthor())(editor)}
           onClick={() => run(insertComment, false)}
         >
           <MessageSquarePlus size={14} />
