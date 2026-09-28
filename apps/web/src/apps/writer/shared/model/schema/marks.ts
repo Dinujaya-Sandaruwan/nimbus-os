@@ -264,7 +264,9 @@ export const marks = {
     ],
     toDOM: (mark) => {
       const value = String(mark.attrs.value);
-      return span(`color: ${colorCss(value) ?? 'inherit'}`, { 'data-color': value });
+      // Automatic is the page's text colour, not the colour a style gives.
+      const css = colorCss(value) ?? (value === 'auto' ? 'var(--w-auto-color, #000)' : 'inherit');
+      return span(`color: ${css}`, { 'data-color': value });
     },
   },
 

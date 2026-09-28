@@ -1,4 +1,4 @@
-import { DOMParser, DOMSerializer } from 'prosemirror-model';
+import { DOMParser, DOMSerializer, Fragment } from 'prosemirror-model';
 import { describe, expect, it } from 'vitest';
 
 import { contrastText, paletteShades, resolveColor, shadeHex } from './color';
@@ -302,6 +302,15 @@ describe('schema', () => {
     const parsed = DOMParser.fromSchema(schema).parse(host);
     expect(parsed.content.toJSON()).toEqual(doc.content.toJSON());
     expect(plainText(parsed)).toBe('Bold\tplain3\ncell');
+  });
+
+  it('draws automatic colour as the page text colour, not the style colour', () => {
+    const text = schema.text('auto', [schema.marks.color.create({ value: 'auto' })]);
+    const host = document.createElement('div');
+    host.appendChild(DOMSerializer.fromSchema(schema).serializeFragment(Fragment.from(text)));
+    expect(host.querySelector('[data-color]')?.getAttribute('style')).toBe(
+      'color: var(--w-auto-color, #000);',
+    );
   });
 
   it('reads formatting from other programs', () => {
