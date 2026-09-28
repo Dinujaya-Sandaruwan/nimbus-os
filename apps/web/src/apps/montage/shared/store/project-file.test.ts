@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createProject, createSequence } from '../../shared/model/create';
-import { createMontageStore } from '../../shared/store/store';
+import { createProject, createSequence } from '../model/create';
+import { createMontageStore } from './store';
 import { isProjectFile, projectFile, projectName } from './project-file';
 
 describe('project files', () => {

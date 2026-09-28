@@ -1,8 +1,8 @@
 /** What a Montage window saves, and what its project is called. */
 import { basename } from '@/system/fs/paths';
 
-import { PROJECT_EXTENSION, type ProjectFile, type SavedView } from '../../shared/model/file';
-import type { MontageState } from '../../shared/store/store';
+import { PROJECT_EXTENSION, type ProjectFile, type SavedView } from '../model/file';
+import type { MontageState } from './store';
 
 export const isProjectFile = (name: string): boolean =>
   name.toLowerCase().endsWith(`.${PROJECT_EXTENSION}`);

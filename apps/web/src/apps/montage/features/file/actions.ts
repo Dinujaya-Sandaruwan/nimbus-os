@@ -15,8 +15,8 @@ import {
   type ProjectFile,
 } from '../../shared/model/file';
 import { playerFor } from '../../shared/playback/player';
+import { isProjectFile, projectFile, projectName } from '../../shared/store/project-file';
 import { isDirty, type Montage, type MontageStore } from '../../shared/store/store';
-import { isProjectFile, projectFile, projectName } from './project-file';
 import { useRecentProjects } from './recent';
 
 const MAX_BYTES = 64 * 1024 * 1024;
