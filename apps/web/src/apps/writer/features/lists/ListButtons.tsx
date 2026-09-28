@@ -2,7 +2,6 @@ import { List, ListOrdered } from 'lucide-react';
 import { useMemo } from 'react';
 
 import {
-  applyList,
   listKind,
   removeList,
   selectionList,
@@ -14,7 +13,7 @@ import { docAttrs } from '../../shared/model/document';
 import type { NumLevel } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 
-import { choiceLevels, documentChoices, LIBRARIES } from './library';
+import { choiceCommand, documentChoices, LIBRARIES } from './library';
 import { ListLibrary } from './ListLibrary';
 import { MultilevelButton } from './MultilevelButton';
 import { numberedItem, SET_VALUE_DIALOG } from './renumber';
@@ -57,9 +56,7 @@ function ListButton({ kind }: { kind: ListKind }) {
     if (!level) return run(removeList);
     const id = library.find((choice) => choice.level === level)?.id;
     if (id) setPen(id);
-    // A list keeps its other levels when restyled, unless it changes kind.
-    const restyle = !!at && listKind(at) === kind;
-    return run(applyList(choiceLevels(level, restyle), !!at && !restyle));
+    return run(choiceCommand(level));
   };
 
   return (

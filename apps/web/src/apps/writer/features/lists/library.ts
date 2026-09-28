@@ -1,4 +1,12 @@
-import { listKind, sameLevel, type ListKind } from '../../shared/editor/lists';
+import type { Command } from 'prosemirror-state';
+
+import {
+  applyList,
+  listKind,
+  sameLevel,
+  selectionList,
+  type ListKind,
+} from '../../shared/editor/lists';
 import { bulletLevels, formatNumber, LEVELS, numberLevels } from '../../shared/model/numbering';
 import type { NumFormat, NumLevel, Numbering, RunProps } from '../../shared/model/types';
 
@@ -77,6 +85,20 @@ export function choiceLevels(first: NumLevel, inList: boolean): NumLevel[] {
   const levels = defaults(listKind(first));
   levels[0] = levelAt(first, 0);
   return levels;
+}
+
+/**
+ * Puts the selection in a list drawn with `first`, as picking it from a
+ * library does. A list of the same kind is restyled and keeps its levels;
+ * one of the other kind becomes a list of this one.
+ */
+export function choiceCommand(first: NumLevel): Command {
+  return (state, dispatch, view) => {
+    const current = selectionList(state);
+    const at = current?.levels[current.level ?? 0];
+    const restyle = !!at && listKind(at) === listKind(first);
+    return applyList(choiceLevels(first, restyle), !!at && !restyle)(state, dispatch, view);
+  };
 }
 
 /**

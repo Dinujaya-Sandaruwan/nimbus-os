@@ -1,9 +1,15 @@
+import { EditorState, TextSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 
+import { selectionList } from '../../shared/editor/lists';
+import { createDocument } from '../../shared/model/document';
 import { addList, bulletLevels, emptyNumbering, outlineLevels } from '../../shared/model/numbering';
+import { schema } from '../../shared/model/schema';
+import type { NumLevel } from '../../shared/model/types';
 
 import {
   BULLET_LIBRARY,
+  choiceCommand,
   choiceLevels,
   documentChoices,
   levelAt,
@@ -47,5 +53,30 @@ describe('list libraries', () => {
     expect(markerText(choice(NUMBER_LIBRARY, 'upperRoman'), 3)).toBe('III.');
     expect(markerText(choice(NUMBER_LIBRARY, 'decimalParen'), 2)).toBe('2)');
     expect(markerText(choice(BULLET_LIBRARY, 'check'), 5)).toBe('✓');
+  });
+
+  it('applies a choice as a new list, a restyle or a change of kind', () => {
+    const blank = createDocument({ locale: 'en-US' });
+    const doc = blank.type.create(blank.attrs, [
+      schema.nodes.paragraph.create(null, schema.text('one')),
+    ]);
+    const apply = (state: EditorState, first: NumLevel) => {
+      let next = state;
+      choiceCommand(first)(state, (tr) => (next = state.apply(tr)));
+      return next;
+    };
+    const first = (state: EditorState) => {
+      const current = selectionList(state);
+      return current?.levels[current.level ?? 0];
+    };
+    const plain = EditorState.create({ doc, selection: TextSelection.create(doc, 1) });
+    const numbered = apply(plain, choice(NUMBER_LIBRARY, 'upperLetter'));
+    expect(first(numbered)).toMatchObject({ format: 'upperLetter', text: '%1.' });
+    const restyled = apply(numbered, choice(NUMBER_LIBRARY, 'lowerRoman'));
+    expect(first(restyled)).toMatchObject({ format: 'lowerRoman', text: '%1.' });
+    expect(selectionList(restyled)?.numId).toBe(selectionList(numbered)?.numId);
+    const bulleted = apply(restyled, choice(BULLET_LIBRARY, 'arrow'));
+    expect(first(bulleted)).toMatchObject({ format: 'bullet', text: '➢' });
+    expect(selectionList(bulleted)?.levels[1]?.text).toBe('o');
   });
 });
