@@ -48,7 +48,7 @@ function beyond<T extends object>(target: T, base: T): T {
 }
 
 /** The linked paragraph style a character half stands for, or the style itself. */
-function owner(styles: Styles, id: string): StyleDef | undefined {
+export function owner(styles: Styles, id: string): StyleDef | undefined {
   const style = styles.byId[id];
   if (style?.type === 'character' && style.link) {
     const paragraph = styles.byId[style.link];
@@ -58,7 +58,7 @@ function owner(styles: Styles, id: string): StyleDef | undefined {
 }
 
 /** Styles with a style changed, and its linked character half given the same run. */
-function withStyle(styles: Styles, next: StyleDef): Styles {
+export function withStyle(styles: Styles, next: StyleDef): Styles {
   const byId = { ...styles.byId, [next.id]: next };
   const half = next.link ? styles.byId[next.link] : undefined;
   if (next.type === 'paragraph' && half?.type === 'character')
@@ -120,34 +120,45 @@ export function updateToMatch(id: string): Command {
     const style = owner(styles, id);
     if (!style || (style.type !== 'paragraph' && style.type !== 'character')) return false;
     if (!dispatch) return true;
-    const { $from } = state.selection;
-    const marks = startMarks(state);
-    const character = characterStyle(marks);
-    let next: StyleDef;
-    if (style.type === 'paragraph') {
-      const paragraph = $from.parent;
-      const current = resolveParagraphStyle(styles, String(paragraph.attrs.style));
-      const para = mergePara(current.para, paragraph.attrs.props as ParaProps);
-      const run = mergeRun(
-        mergeRun(current.run, resolveCharacterStyle(styles, character)),
-        directRun(marks),
-      );
-      const base = style.basedOn ? resolveParagraphStyle(styles, style.basedOn) : styles.defaults;
-      next = { ...style, para: beyond(para, base.para), run: beyond(run, base.run) };
-    } else {
-      const run = mergeRun(resolveCharacterStyle(styles, character), directRun(marks));
-      next = { ...style, run: beyond(run, resolveCharacterStyle(styles, style.basedOn)) };
-    }
-    const updated = withStyle(styles, next);
-    const tr = state.tr.setDocAttribute('styles', updated);
-    applyStyle(style.id)(state.apply(tr), (applied) => {
-      for (const step of applied.steps) tr.step(step);
-      if (applied.storedMarksSet) tr.setStoredMarks(applied.storedMarks);
-    });
-    dropMatched(state.apply(tr), updated, tr);
-    dispatch(tr.scrollIntoView());
+    dispatch(restyle(state, withStyle(styles, matched(state, styles, style)), style.id));
     return true;
   };
+}
+
+/** The formatting at the start of the selection: the paragraph's, and the text's over it. */
+export function selectionFormat(state: EditorState, styles: Styles) {
+  const paragraph = state.selection.$from.parent;
+  const marks = startMarks(state);
+  const current = resolveParagraphStyle(styles, String(paragraph.attrs.style));
+  const text = mergeRun(resolveCharacterStyle(styles, characterStyle(marks)), directRun(marks));
+  return {
+    para: mergePara(current.para, paragraph.attrs.props as ParaProps),
+    run: mergeRun(current.run, text),
+    text,
+  };
+}
+
+/** A style given the formatting at the selection, over what it is based on. */
+export function matched(state: EditorState, styles: Styles, style: StyleDef): StyleDef {
+  const format = selectionFormat(state, styles);
+  if (style.type === 'character')
+    return { ...style, run: beyond(format.text, resolveCharacterStyle(styles, style.basedOn)) };
+  const base = style.basedOn ? resolveParagraphStyle(styles, style.basedOn) : styles.defaults;
+  return { ...style, para: beyond(format.para, base.para), run: beyond(format.run, base.run) };
+}
+
+/**
+ * Puts new styles in the document and a style on the selection, taking
+ * off the direct formatting that the style now gives.
+ */
+export function restyle(state: EditorState, styles: Styles, id: string): Transaction {
+  const tr = state.tr.setDocAttribute('styles', styles);
+  applyStyle(id)(state.apply(tr), (applied) => {
+    for (const step of applied.steps) tr.step(step);
+    if (applied.storedMarksSet) tr.setStoredMarks(applied.storedMarks);
+  });
+  dropMatched(state.apply(tr), styles, tr);
+  return tr.scrollIntoView();
 }
 
 /** Why a new style name can't be used, or null when it can. */
