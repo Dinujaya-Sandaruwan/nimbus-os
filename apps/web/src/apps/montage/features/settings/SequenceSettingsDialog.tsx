@@ -4,7 +4,7 @@
  * or set one by one. A new sequence also chooses how many tracks it starts
  * with; an existing one keeps its frame rate once it has anything on it.
  */
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { putSequence } from '../../shared/edit/sequence';
 import { DEFAULT_SEQUENCE, type SequenceSettings } from '../../shared/model/create';
@@ -12,8 +12,7 @@ import { getSequence } from '../../shared/model/lookup';
 import type { Sequence } from '../../shared/model/types';
 import { useMontageStore } from '../../shared/store/store';
 import { FRAME_RATES, frameRateLabel, type FrameRate } from '../../shared/time';
-import { Dialog, DialogSection, NumberField } from '../../shared/ui/Dialog';
-import dialogStyles from '../../shared/ui/Dialog.module.css';
+import { Dialog, DialogSection, NumberField, TextField } from '../../shared/ui/Dialog';
 import { Select } from '../../shared/ui/Select';
 import {
   addSequence,
@@ -31,26 +30,6 @@ const CUSTOM = 'custom';
 const MAX_TRACKS = 32;
 
 const rateId = (rate: FrameRate) => `${String(rate.num)}/${String(rate.den)}`;
-
-function NameField({ value, onChange }: { value: string; onChange: (name: string) => void }) {
-  const id = useId();
-  return (
-    <div className={dialogStyles.row}>
-      <label htmlFor={id} className={dialogStyles.label}>
-        Sequence name
-      </label>
-      <input
-        id={id}
-        className={dialogStyles.select}
-        value={value}
-        spellCheck={false}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-      />
-    </div>
-  );
-}
 
 interface FormProps {
   settings: SequenceSettings;
@@ -187,7 +166,7 @@ export function NewSequenceDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog title="New Sequence" onOk={create} onCancel={onClose} width={440}>
-      <NameField value={name} onChange={setName} />
+      <TextField label="Sequence name" value={name} onChange={setName} />
       <SettingsFields settings={settings} onChange={setSettings} rateLocked={false} />
       <DialogSection title="Tracks">
         <NumberField label="Video tracks" {...count('video')} />
@@ -219,7 +198,7 @@ function EditSettings({ sequence, onClose }: { sequence: Sequence; onClose: () =
 
   return (
     <Dialog title="Sequence Settings" onOk={save} onCancel={onClose} width={440}>
-      <NameField value={name} onChange={setName} />
+      <TextField label="Sequence name" value={name} onChange={setName} />
       <SettingsFields
         settings={settings}
         onChange={setSettings}
