@@ -7,6 +7,7 @@ import { defaultUnit, formatLength } from '../../shared/model/units';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
+import { HyphenationButton } from './HyphenationButton';
 import styles from './Layout.module.css';
 import {
   marginPresetOf,
@@ -84,9 +85,9 @@ function GalleryCommand({ children, onClick }: { children: ReactNode; onClick: (
 
 /**
  * Layout ▸ Page Setup: the margins, which way the pages turn and their
- * paper. `more` is the smaller buttons stacked beside them.
+ * paper, and how words break at line ends.
  */
-export function PageSetupGroup({ more }: { more?: ReactNode }) {
+export function PageSetupGroup() {
   const run = useWriter((state) => state.runBody);
   const page = useWriter((state) => pageOf(state.editor));
   const [unit] = useState(() => defaultUnit());
@@ -191,11 +192,11 @@ export function PageSetupGroup({ more }: { more?: ReactNode }) {
           </div>
         )}
       />
-      {more && (
-        <Rows>
-          <Row>{more}</Row>
-        </Rows>
-      )}
+      <Rows>
+        <Row>
+          <HyphenationButton />
+        </Row>
+      </Rows>
     </RibbonGroup>
   );
 }

@@ -131,7 +131,11 @@ export function PrintLayout({
           ref={sheets}
           className={`${styles.sheets} ${scope}`}
           lang={attrs.settings.lang}
-          style={{ width: `${page.width}pt`, height: pageCount * pitch - PAGE_GAP }}
+          style={{
+            width: `${page.width}pt`,
+            height: pageCount * pitch - PAGE_GAP,
+            hyphens: attrs.settings.hyphenation ? 'auto' : 'manual',
+          }}
           data-story-open={storyOpen || undefined}
           onDoubleClick={(event) => {
             // Double-clicking the body leaves a header or footer, as in Word.
