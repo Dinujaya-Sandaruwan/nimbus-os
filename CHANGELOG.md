@@ -108,7 +108,9 @@ All notable changes to this project are documented here. The format follows
     Program monitor, records while the sequence plays and lays the take
     over the track, saved as a WAV in ~/Videos/Voice-overs.
   - **Graphics:** the Type tool (T) types titles straight onto the
-    Program monitor, and the Rectangle and Ellipse tools draw shapes.
+    Program monitor, the Rectangle and Ellipse tools draw shapes, and the
+    Pen tool draws a shape point by point (click the first point, double-
+    click or press Enter to close it).
     Click a layer to pick it, drag it to move it, drag a corner to scale
     it, double-click text to edit it and press Delete to remove it. The
     Essential Graphics panel lists a graphic's layers to add, reorder,
