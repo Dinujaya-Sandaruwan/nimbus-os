@@ -24,7 +24,7 @@ export type RibbonTab =
   | 'equation';
 
 /** The File tab's pages, shown full-window in its backstage. */
-export type BackstagePage = 'home' | 'new' | 'open' | 'info';
+export type BackstagePage = 'home' | 'new' | 'open' | 'info' | 'print';
 
 export type ViewMode = 'print' | 'read' | 'web' | 'outline' | 'draft';
 

@@ -10,6 +10,7 @@ import { noteLayout } from '../features/notes/noteDom';
 import { PageNotes } from '../features/notes/PageNotes';
 import { PAGE_SETUP_DIALOG } from '../features/layout/pageSetup';
 import { PrintLayout } from '../features/pages/PrintLayout';
+import { PrintPage } from '../features/print/PrintPage';
 import { TABS_DIALOG } from '../features/paragraph/tabsDialog';
 import { WORD_COUNT_DIALOG, wordCount } from '../features/proofing/wordCount';
 import { Rulers } from '../features/ruler/Rulers';
@@ -74,7 +75,7 @@ export function Workspace() {
           onWordCount={() => run(openDialog(WORD_COUNT_DIALOG), false)}
           onZoom={() => run(openDialog(ZOOM_DIALOG), false)}
         />
-        {backstage && <Backstage words={documentWords} />}
+        {backstage && <Backstage words={documentWords} print={<PrintPage />} />}
       </div>
       <DialogHost />
     </div>

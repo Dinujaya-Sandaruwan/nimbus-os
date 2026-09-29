@@ -14,7 +14,7 @@ export function useFileContext(): FileContext {
 
 /**
  * Word's keys for File, wherever the focus is in the window: Ctrl+O
- * opens, Ctrl+S saves and F12 is Save As.
+ * opens, Ctrl+S saves, F12 is Save As and Ctrl+P goes to Print.
  */
 export function fileKeyDown(ctx: FileContext, event: KeyboardEvent): void {
   const mod = event.ctrlKey || event.metaKey;
@@ -25,6 +25,10 @@ export function fileKeyDown(ctx: FileContext, event: KeyboardEvent): void {
   } else if (mod && !event.altKey && !event.shiftKey && key === 's') {
     event.preventDefault();
     void saveFile(ctx);
+  } else if (mod && !event.altKey && !event.shiftKey && key === 'p') {
+    // Not the browser's own printing, which would print the whole desktop.
+    event.preventDefault();
+    ctx.store.getState().set({ backstage: 'print' });
   } else if (event.key === 'F12' && !mod && !event.altKey && !event.shiftKey) {
     event.preventDefault();
     void saveFileAs(ctx);

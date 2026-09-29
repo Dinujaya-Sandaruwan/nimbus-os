@@ -197,6 +197,7 @@ export function PrintLayout({
         <div className={styles.pages} style={{ zoom }}>
           <div
             ref={sheets}
+            data-sheets
             className={`${styles.sheets} ${scope}`}
             lang={attrs.settings.lang}
             style={{

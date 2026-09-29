@@ -8,6 +8,7 @@ import {
   Info,
   Pin,
   PinOff,
+  Printer,
   Save,
   X,
 } from 'lucide-react';
@@ -35,6 +36,8 @@ import { saveFile, saveFileAs } from './save';
 interface Props {
   /** How many words the document has, as Review › Word Count counts them. */
   words: (doc: PMNode) => number;
+  /** The Print page. */
+  print: ReactNode;
 }
 
 function greeting(now = new Date()): string {
@@ -136,7 +139,7 @@ function RailButton({
   );
 }
 
-export function Backstage({ words }: Props) {
+export function Backstage({ words, print }: Props) {
   const ctx = useFileContext();
   const set = useWriter((state) => state.set);
   const page = useWriter((state) => state.backstage ?? 'home');
@@ -200,6 +203,7 @@ export function Backstage({ words }: Props) {
       </>
     ),
     info: <InfoPage words={words} />,
+    print,
   };
 
   return (
@@ -258,6 +262,12 @@ export function Backstage({ words }: Props) {
           icon={<FilePen size={16} />}
           label="Save As"
           onClick={() => act(() => saveFileAs(ctx))}
+        />
+        <RailButton
+          icon={<Printer size={16} />}
+          label="Print"
+          current={page === 'print'}
+          onClick={() => setPage('print')}
         />
         <hr className={styles.railRule} />
         <RailButton icon={<X size={16} />} label="Close" onClick={() => closeDocument(ctx)} />
