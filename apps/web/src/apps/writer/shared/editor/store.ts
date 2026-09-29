@@ -79,6 +79,12 @@ export interface WriterActions {
   applyStory: (tr: Transaction) => void;
   /** Runs a command against the editor and returns focus to the text. */
   run: (command: Command, focus?: boolean) => boolean;
+  /**
+   * Runs a command against the body even while a header or footer is being
+   * typed in, for what belongs to the whole document (its page setup,
+   * theme, headers and footers), so it's one step to undo there.
+   */
+  runBody: (command: Command, focus?: boolean) => boolean;
   /** Replaces the whole document, as opening a file does. */
   load: (doc: PMNode, path: string | null, name: string) => void;
   markSaved: (path: string, name: string) => void;
@@ -141,6 +147,13 @@ export function createWriterStore(
       const done = story
         ? command(story.state, (tr) => story.dispatch(tr), story)
         : command(view?.state ?? editor, apply, view ?? undefined);
+      if (focus) (story ?? view)?.focus();
+      return done;
+    },
+    runBody: (command, focus = true) => {
+      const { editor, apply } = get();
+      const done = command(editor, apply);
+      const { story, view } = get();
       if (focus) (story ?? view)?.focus();
       return done;
     },

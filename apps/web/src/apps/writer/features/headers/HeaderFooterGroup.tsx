@@ -1,9 +1,8 @@
 import { FileDigit, PanelBottom, PanelTop } from 'lucide-react';
-import type { Command } from 'prosemirror-state';
 
 import type { MenuEntry } from '@/shell/menu/types';
 
-import { activeView, openDialog, useWriter, useWriterStore } from '../../shared/editor/store';
+import { openDialog, useWriter, useWriterStore } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
@@ -32,11 +31,7 @@ export function HeaderFooterGroup() {
 
   // Headers, footers and page numbering are the body's, even from inside one;
   // the cursor goes back to where it was typing, so Ctrl+Z takes it back.
-  const onBody = (command: Command) => {
-    const writer = store.getState();
-    command(writer.editor, writer.apply);
-    activeView(store.getState())?.focus();
-  };
+  const onBody = useWriter((state) => state.runBody);
   const edit = (part: Part) => {
     const writer = store.getState();
     writer.set({ storyName: storyName(part, writer.currentPage), tab: 'header-footer' });
