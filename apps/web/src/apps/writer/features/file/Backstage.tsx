@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   FilePen,
   FilePlus2,
+  FileOutput,
   FileText,
   FolderOpen,
   House,
@@ -38,6 +39,8 @@ interface Props {
   words: (doc: PMNode) => number;
   /** The Print page. */
   print: ReactNode;
+  /** The Export page. */
+  exportPage: ReactNode;
 }
 
 function greeting(now = new Date()): string {
@@ -139,7 +142,7 @@ function RailButton({
   );
 }
 
-export function Backstage({ words, print }: Props) {
+export function Backstage({ words, print, exportPage }: Props) {
   const ctx = useFileContext();
   const set = useWriter((state) => state.set);
   const page = useWriter((state) => state.backstage ?? 'home');
@@ -204,6 +207,7 @@ export function Backstage({ words, print }: Props) {
     ),
     info: <InfoPage words={words} />,
     print,
+    export: exportPage,
   };
 
   return (
@@ -268,6 +272,12 @@ export function Backstage({ words, print }: Props) {
           label="Print"
           current={page === 'print'}
           onClick={() => setPage('print')}
+        />
+        <RailButton
+          icon={<FileOutput size={16} />}
+          label="Export"
+          current={page === 'export'}
+          onClick={() => setPage('export')}
         />
         <hr className={styles.railRule} />
         <RailButton icon={<X size={16} />} label="Close" onClick={() => closeDocument(ctx)} />
