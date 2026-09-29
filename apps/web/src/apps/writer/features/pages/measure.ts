@@ -119,7 +119,7 @@ export function measureBlocks(view: EditorView, scale: number): MeasuredBlock[] 
   const origin = view.dom.getBoundingClientRect().top;
   let shifted = 0;
   const blocks: MeasuredBlock[] = [];
-  doc.forEach((node, pos) => {
+  const measure = (node: PMNode, pos: number) => {
     const el = view.nodeDOM(pos);
     if (!(el instanceof HTMLElement)) return;
     // A box floated or placed over the text takes no room in the column.
@@ -157,6 +157,11 @@ export function measureBlocks(view: EditorView, scale: number): MeasuredBlock[] 
       };
     }
     blocks.push(block);
+  };
+  doc.forEach((node, pos) => {
+    // A table of contents' entries run on across pages, as the paragraphs they are.
+    if (node.type.name === 'toc') node.forEach((entry, offset) => measure(entry, pos + 1 + offset));
+    else measure(node, pos);
   });
   return blocks;
 }
