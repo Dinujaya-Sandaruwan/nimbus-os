@@ -13,6 +13,7 @@ import {
   setMediaMarks,
   setOutPoint,
 } from '../../shared/edit/markers';
+import { switchCameraAt } from '../../shared/edit/multicam';
 import { putSequence } from '../../shared/edit/sequence';
 import { getSequence, getSource, sequenceDuration } from '../../shared/model/lookup';
 import type { Id, Marker, Project } from '../../shared/model/types';
@@ -187,4 +188,16 @@ export function markedLength(deck: Deck): number {
   const from = deck.inPoint ?? 0;
   const to = deck.outPoint ?? deckLength(deck);
   return Math.max(0, to - from);
+}
+
+/**
+ * The Multi-Camera view's switch to `camera`: while the program plays it
+ * cuts at the playhead, as Premiere records a switch; stopped, the clip
+ * there changes angle.
+ */
+export function switchCamera(store: MontageStore, camera: number): void {
+  const live = store.getState().playback?.monitor === 'program';
+  seq.editSequence(store, 'Multi-Camera Switch', (c) =>
+    switchCameraAt(c.state.project, c.sequence, c.view.playhead, camera, live),
+  );
 }

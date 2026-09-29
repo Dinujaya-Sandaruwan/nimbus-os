@@ -28,9 +28,11 @@ interface Props {
   empty: ReactNode;
   /** Drawn over the picture, e.g. handles for moving it. */
   children?: ReactNode;
+  /** A second picture beside the monitor's own, e.g. the Multi-Camera view: no captions, scopes or safe margins. */
+  secondary?: boolean;
 }
 
-export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
+export function Viewer({ monitor, sequence, frame, empty, children, secondary = false }: Props) {
   const project = useMontage((s) => s.project);
   const settings = useMontage((s) => s.monitors[monitor]);
   const proxies = useMontage((s) => s.proxies);
@@ -78,7 +80,7 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
       element.prepend(canvas);
       const frames = new FrameRenderer(compositor, monitor);
       renderer.current = frames;
-      const feed = monitor === 'program' ? programFeed(store) : null;
+      const feed = monitor === 'program' && !secondary ? programFeed(store) : null;
       if (feed) {
         let sampledAt = -Infinity;
         frames.onShown = (target) => {
@@ -100,7 +102,7 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
         canvas.remove();
       };
     },
-    [monitor, store],
+    [monitor, store, secondary],
   );
 
   const picture = sequence ?? { width: 16, height: 9 };
@@ -120,7 +122,7 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
     if (canvas.height !== pixels.height) canvas.height = pixels.height;
     if (!sequence || !box.width) {
       current.blank();
-      if (monitor === 'program') programFeed(store).publish(null);
+      if (monitor === 'program' && !secondary) programFeed(store).publish(null);
       lastRequest.current = null;
     } else {
       // Captions show over the Program monitor, as in Premiere.
@@ -129,7 +131,7 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
         sequence,
         frame,
         scale,
-        captions: monitor === 'program',
+        captions: monitor === 'program' && !secondary,
         proxies,
       };
       current.show(lastRequest.current);
@@ -145,6 +147,7 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
     box.width,
     monitor,
     store,
+    secondary,
   ]);
 
   return (
@@ -160,7 +163,7 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
           style={{ width: box.width, height: box.height }}
           hidden={!sequence}
         >
-          {settings.safeMargins && (
+          {settings.safeMargins && !secondary && (
             <>
               <div className={styles.safe} style={{ inset: '5%' }} />
               <div className={styles.safe} style={{ inset: '10%' }} />

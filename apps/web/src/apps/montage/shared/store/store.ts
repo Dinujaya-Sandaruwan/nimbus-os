@@ -49,6 +49,8 @@ export interface MonitorSettings {
   /** Start again from the beginning (or the in point) at the end. */
   loop: boolean;
   safeMargins: boolean;
+  /** The Program monitor's Multi-Camera view: every angle beside the program. */
+  multiCamera: boolean;
   /** Fit the frame in the monitor, or show it at a percentage of its size. */
   zoom: 'fit' | number;
 }
@@ -58,6 +60,7 @@ export const DEFAULT_MONITOR: MonitorSettings = {
   pausedResolution: 1,
   loop: false,
   safeMargins: false,
+  multiCamera: false,
   zoom: 'fit',
 };
 

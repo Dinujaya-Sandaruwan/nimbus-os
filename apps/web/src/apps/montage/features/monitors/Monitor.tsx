@@ -338,9 +338,20 @@ interface Props {
   edits: ReactNode;
   onKeyDown?: (event: React.KeyboardEvent) => void;
   overlay?: ReactNode;
+  /** A picture shown to the left of the monitor's own, e.g. the Multi-Camera view. */
+  beside?: ReactNode;
 }
 
-export function Monitor({ monitor, sequence, title, empty, edits, onKeyDown, overlay }: Props) {
+export function Monitor({
+  monitor,
+  sequence,
+  title,
+  empty,
+  edits,
+  onKeyDown,
+  overlay,
+  beside,
+}: Props) {
   const store = useMontageStore();
   const frame = useMontage((s) => deckFor(s, monitor)?.frame ?? 0);
   const panel = useCallback(
@@ -352,9 +363,12 @@ export function Monitor({ monitor, sequence, title, empty, edits, onKeyDown, ove
   return (
     <div className={styles.panel} ref={panel} tabIndex={-1} onKeyDown={onKeyDown}>
       {title !== undefined && <div className={styles.title}>{title}</div>}
-      <Viewer monitor={monitor} sequence={sequence} frame={frame} empty={empty}>
-        {overlay}
-      </Viewer>
+      <div className={styles.views}>
+        {beside}
+        <Viewer monitor={monitor} sequence={sequence} frame={frame} empty={empty}>
+          {overlay}
+        </Viewer>
+      </div>
       <Bar monitor={monitor} sequence={sequence} />
       <Ruler monitor={monitor} />
       <Transport monitor={monitor} edits={edits} ready={sequence !== null} />

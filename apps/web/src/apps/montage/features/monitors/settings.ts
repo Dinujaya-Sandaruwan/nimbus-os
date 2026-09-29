@@ -42,6 +42,17 @@ export function monitorSettingsEntries(store: MontageStore, monitor: MonitorId):
         updateMonitor(store, monitor, { safeMargins: !settings.safeMargins });
       },
     },
+    ...(monitor === 'program'
+      ? [
+          {
+            label: 'Multi-Camera',
+            checked: settings.multiCamera,
+            onSelect: () => {
+              updateMonitor(store, monitor, { multiCamera: !settings.multiCamera });
+            },
+          },
+        ]
+      : []),
   ];
 }
 
