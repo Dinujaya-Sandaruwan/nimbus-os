@@ -1,11 +1,13 @@
 /**
  * Effect commands on the active sequence that the Effects panel, the
  * Timeline and the Effect Controls panel share: which clip's effects are
- * shown, applying effects and presets to clips, and dragging their settings.
+ * shown, applying effects and presets to clips, and dragging their settings
+ * and masks.
  */
-import { applyEffect, setParam } from '../edit/effects';
+import { applyEffect, setParam, updateMask } from '../edit/effects';
 import { applyPreset } from '../edit/presets';
 import { useEffectLibrary } from '../effects/library';
+import { setValue } from '../effects/keyframes';
 import { effectDef } from '../effects/registry';
 import { findClip, linkedClips, sourceTime, clipEnd } from '../model/lookup';
 import type { Clip, Id, ParamValue, Sequence } from '../model/types';
@@ -118,6 +120,30 @@ export function dragEffect(store: MontageStore, clipId: Id, effectId: Id, label:
         (next, [key, value]) => setParam(next, clipId, effectId, key, value, time),
         sequence,
       ),
+    );
+  };
+}
+
+/**
+ * Starts reshaping one of a clip effect's masks: call the result with each
+ * new path, as flat [x, y, …] clip pixels, set (or keyframed) at the
+ * playhead. The drag is one History step.
+ */
+export function dragMaskPath(
+  store: MontageStore,
+  ref: { clipId: Id; effectId: Id; maskId: Id },
+  label: string,
+) {
+  const context = active(store);
+  const found = context && findClip(context.sequence, ref.clipId);
+  const time = context && found ? clipTime(found.clip, context.sequence, context.view.playhead) : 0;
+  const edit = dragEdit(store, label);
+  return (path: readonly number[]) => {
+    edit((sequence) =>
+      updateMask(sequence, ref.clipId, ref.effectId, ref.maskId, (mask) => ({
+        ...mask,
+        path: setValue(mask.path, path, time),
+      })),
     );
   };
 }

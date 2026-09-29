@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { fixture } from '../edit/testing';
+import { addMask } from '../edit/effects';
 import { putSequence } from '../edit/sequence';
 import { findClip, getSequence } from '../model/lookup';
 import { createMontageStore } from '../store/store';
-import { applyToClip, clipTime, shownClips } from './effects';
+import { applyToClip, clipTime, dragMaskPath, shownClips } from './effects';
 
 function setup() {
   const { project, clip, build } = fixture();
@@ -46,6 +47,27 @@ describe('effect commands', () => {
     const after = getSequence(store.getState().project, sequence.id)!;
     expect(findClip(after, v.id)?.clip.effects.map((e) => e.type)).not.toContain('invert');
     expect(store.getState().selectedClips).toEqual([w.id]);
+  });
+
+  it('reshapes a mask in one History step', () => {
+    const { store, sequence, v } = setup();
+    const opacity = v.effects.find((e) => e.type === 'opacity')!.id;
+    const withMask = addMask(store.getState().project, sequence, v.id, opacity, 'path');
+    store.getState().commit('Mask', putSequence(store.getState().project, withMask));
+    const maskOf = () =>
+      findClip(getSequence(store.getState().project, sequence.id)!, v.id)!.clip.effects.find(
+        (e) => e.id === opacity,
+      )!.masks[0]!;
+    const steps = store.getState().history.entries.length;
+    const drag = dragMaskPath(
+      store,
+      { clipId: v.id, effectId: opacity, maskId: maskOf().id },
+      'Change Mask Path',
+    );
+    drag([0, 0, 10, 0, 10, 10]);
+    drag([0, 0, 20, 0, 20, 20]);
+    expect(maskOf().path.value).toEqual([0, 0, 20, 0, 20, 20]);
+    expect(store.getState().history.entries.length).toBe(steps + 1);
   });
 
   it('reads the playhead as source time, held to the clip', () => {

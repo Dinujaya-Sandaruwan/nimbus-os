@@ -5,6 +5,7 @@ import { active, liftOrExtract } from '../../shared/commands/sequence';
 import { getSequence } from '../../shared/model/lookup';
 import { useMontage, useMontageStore } from '../../shared/store/store';
 import { GraphicsOverlay } from './GraphicsOverlay';
+import { MaskOverlay } from './MaskOverlay';
 import { Monitor, MonitorButton } from './Monitor';
 import styles from './Monitor.module.css';
 
@@ -34,6 +35,7 @@ export function ProgramMonitor() {
         sequence && (
           <>
             <GraphicsOverlay sequence={sequence} />
+            <MaskOverlay sequence={sequence} />
             <RecordingCue sequenceId={sequence.id} />
           </>
         )

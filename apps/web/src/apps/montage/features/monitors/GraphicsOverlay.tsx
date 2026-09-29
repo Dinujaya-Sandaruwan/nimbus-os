@@ -340,6 +340,8 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
       return;
     }
     event.currentTarget.setPointerCapture(event.pointerId);
+    // A click off the picked mask puts it down, as in Premiere.
+    if (store.getState().selectedMask) store.getState().set({ selectedMask: null });
     if (shaping) {
       gesture.current = { kind: 'draw', shape: tool, from: at };
       return;
