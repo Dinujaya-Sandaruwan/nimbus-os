@@ -36,6 +36,7 @@ import { borderGroups } from '../features/paragraph/borderGroups';
 import { formattingMarks } from '../features/paragraph/formattingMarks';
 import { paragraphKeymap } from '../features/paragraph/keymap';
 import { tabLayout } from '../features/paragraph/tabLayout';
+import { readPdf } from '../features/pdf/read/read';
 import { styleKeymap } from '../features/styles/keymap';
 import { symbolKeymap } from '../features/symbols/keymap';
 import { drawTextBoxPlugin } from '../features/textbox/draw';
@@ -53,8 +54,8 @@ import { createDocument } from '../shared/model/document';
 import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
 
-/** Writer's own format, Word's. */
-const DOCX: FileFormat = { read: readDocx, write: writeDocx };
+/** Writer's own format, Word's, and PDFs, converted as they're opened. */
+const DOCX: FileFormat = { read: readDocx, write: writeDocx, imports: { pdf: readPdf } };
 
 /** What fields read from outside the document: the time and the file's name. */
 const fieldContext = (store: WriterStore): FieldContext => ({

@@ -87,7 +87,7 @@ export const APPS: AppManifest[] = [
     group: 'Office',
     load: () => import('./writer/WriterApp'),
     window: { width: 1200, height: 800, minWidth: 720, minHeight: 460, titlebar: 'overlay' },
-    opens: ['document'],
+    opens: ['document', 'pdf'],
   },
   {
     id: 'notes',

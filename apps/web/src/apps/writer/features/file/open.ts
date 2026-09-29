@@ -40,7 +40,7 @@ export async function openFile(ctx: FileContext): Promise<void> {
   const target = await showOpenDialog({
     windowId: ctx.windowId,
     directory: path ? dirname(path) : documentsFolder(),
-    accept: openable,
+    accept: openable(ctx.format),
     title: 'Open',
   });
   if (target) await openPath(ctx, target);
