@@ -159,6 +159,10 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         text: 'Press and let go of Alt, or press F10, to letter the tabs, then type a tab’s letters to letter its commands, and a command’s to run it. Esc goes back.',
       },
       {
+        label: 'Right-click',
+        text: 'Right-click the text for Cut, Copy and the Paste Options, Font and Paragraph, and the commands for a link, a comment or the table there.',
+      },
+      {
         label: 'ScreenTips',
         text: 'Rest the pointer on a ribbon button to see what it does and its shortcut.',
       },
