@@ -1,4 +1,6 @@
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
+import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
+
+import { SpacingButton } from './SpacingButton';
 
 import { ColorsButton, FontsButton, ThemesButton } from './ThemeButtons';
 
@@ -9,6 +11,11 @@ export function DesignTab() {
       <ThemesButton />
       <ColorsButton />
       <FontsButton />
+      <Rows>
+        <Row>
+          <SpacingButton />
+        </Row>
+      </Rows>
     </RibbonGroup>
   );
 }

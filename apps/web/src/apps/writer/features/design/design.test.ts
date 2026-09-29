@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createDocument, docAttrs } from '../../shared/model/document';
 import { OFFICE_THEME } from '../../shared/model/theme';
 
+import { currentSpacing, setParagraphSpacing, SPACING_PRESETS } from './spacing';
 import { COLOR_SCHEMES, colorSchemeOf, FONT_SCHEMES, fontSchemeOf, THEMES } from './schemes';
 import { applyTheme, applyThemeColors, applyThemeFonts } from './theme';
 
@@ -44,5 +45,20 @@ describe('design', () => {
     expect(theme.name).toBe('Facet');
     expect(colorSchemeOf(theme)?.name).toBe('Grayscale');
     expect(fontSchemeOf(theme)?.name).toBe('Georgia');
+  });
+
+  it('spaces every paragraph by a preset, from the document defaults', () => {
+    const state = blank();
+    expect(currentSpacing(state)?.name).toBe('Default');
+    const double = SPACING_PRESETS.find(({ name }) => name === 'Double');
+    if (!double) throw new Error('missing');
+    const next = apply(state, setParagraphSpacing(double));
+    expect(docAttrs(next.doc).styles.defaults.para).toMatchObject({
+      spaceAfter: 8,
+      line: 2,
+      lineRule: 'auto',
+      widowControl: true,
+    });
+    expect(currentSpacing(next)?.name).toBe('Double');
   });
 });
