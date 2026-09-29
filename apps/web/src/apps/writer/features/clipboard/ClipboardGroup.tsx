@@ -2,27 +2,19 @@ import { ClipboardPaste, ClipboardPen, ClipboardType, Copy, Scissors } from 'luc
 import type { ReactNode } from 'react';
 
 import type { MenuEntry } from '@/shell/menu/types';
-import { notify } from '@/stores/notifications';
 
 import { activeEditor, activeView, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
-import { pasteClipboard, type PasteMode } from './paste';
+import { cutOrCopy, PASTE_OPTIONS, pasteInto } from './actions';
+import type { PasteMode } from './paste';
 
-const PASTE_OPTIONS: [PasteMode, string, ReactNode][] = [
-  ['keep', 'Keep Source Formatting', <ClipboardPaste key="keep" size={16} />],
-  ['merge', 'Merge Formatting', <ClipboardPen key="merge" size={16} />],
-  ['text', 'Keep Text Only', <ClipboardType key="text" size={16} />],
-];
-
-/** Cut and Copy go through the browser, which fills the clipboard from the editor's own handlers. */
-function clipboardCommand(command: 'cut' | 'copy') {
-  // execCommand is deprecated but remains the only way to have the focused
-  // editor put its selection on the clipboard.
-  // eslint-disable-next-line @typescript-eslint/no-deprecated
-  document.execCommand(command);
-}
+const PASTE_ICONS: Record<PasteMode, ReactNode> = {
+  keep: <ClipboardPaste size={16} />,
+  merge: <ClipboardPen size={16} />,
+  text: <ClipboardType size={16} />,
+};
 
 /**
  * Home ▸ Clipboard: Paste, with Word's Paste Options, and Cut and Copy.
@@ -33,25 +25,20 @@ export function ClipboardGroup({ painter }: { painter?: ReactNode }) {
   const empty = useWriter((state) => activeEditor(state).selection.empty);
 
   const paste = (mode: PasteMode) => {
-    if (!view) return;
-    void pasteClipboard(view, mode).then((pasted) => {
-      if (!pasted)
-        notify({
-          appId: 'writer',
-          title: 'Writer can’t reach the clipboard',
-          body: 'The browser keeps it from the page. Use Ctrl+V to paste.',
-        });
-    });
+    if (view) pasteInto(view, mode);
   };
 
   const pasteMenu = (): MenuEntry[] => [
     { type: 'header', label: 'Paste Options:' },
-    ...PASTE_OPTIONS.map(([mode, label, icon]) => ({ label, icon, onSelect: () => paste(mode) })),
+    ...PASTE_OPTIONS.map(([mode, label]) => ({
+      label,
+      icon: PASTE_ICONS[mode],
+      onSelect: () => paste(mode),
+    })),
   ];
 
   const act = (command: 'cut' | 'copy') => {
-    view?.focus();
-    clipboardCommand(command);
+    if (view) cutOrCopy(view, command);
   };
 
   return (
