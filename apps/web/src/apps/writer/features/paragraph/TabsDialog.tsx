@@ -2,6 +2,14 @@ import { useState } from 'react';
 
 import { selectionPara } from '../../shared/editor/paragraph';
 import { useWriterStore } from '../../shared/editor/store';
+import {
+  applyDraft,
+  clearAll,
+  clearStop,
+  EMPTY_DRAFT,
+  setStop,
+  type TabsDraft,
+} from '../../shared/editor/tabStops';
 import { docAttrs } from '../../shared/model/document';
 import type { TabAlign, TabLeader, TabStop } from '../../shared/model/types';
 import {
@@ -16,17 +24,7 @@ import { ListPicker, Radio, Section } from '../../shared/ui/DialogFields';
 import { SpinField } from '../../shared/ui/SpinField';
 
 import styles from './TabsDialog.module.css';
-import {
-  applyDraft,
-  applyTabs,
-  clearAll,
-  clearStop,
-  EMPTY_DRAFT,
-  setStop,
-  TAB_ALIGNS,
-  TAB_LEADERS,
-  type TabsDraft,
-} from './tabsDialog';
+import { applyTabs, TAB_ALIGNS, TAB_LEADERS } from './tabsDialog';
 
 /** Word's limits: stops from -22" to 22", default stops up to 22". */
 const MAX_POS = 22 * PT_PER_INCH;

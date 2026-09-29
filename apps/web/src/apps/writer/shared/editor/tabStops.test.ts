@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { TabStop } from '../../shared/model/types';
+import type { TabStop } from '../model/types';
 
-import { applyDraft, clearAll, clearStop, directTabs, EMPTY_DRAFT, setStop } from './tabsDialog';
+import { applyDraft, clearAll, clearStop, directTabs, EMPTY_DRAFT, setStop } from './tabStops';
 
 const stop = (pos: number, align: TabStop['align'] = 'left'): TabStop => ({
   pos,
@@ -10,7 +10,7 @@ const stop = (pos: number, align: TabStop['align'] = 'left'): TabStop => ({
   leader: 'none',
 });
 
-describe('the Tabs dialog', () => {
+describe('tab stop edits', () => {
   it('sets, changes and clears stops, keeping the ones it doesn’t touch', () => {
     const had = [stop(72), stop(144)];
     let draft = setStop(EMPTY_DRAFT, stop(108, 'right'));
