@@ -94,7 +94,7 @@ export async function exportSequence(
   settings: ExportSettings,
   { onProgress, signal }: ExportJob = {},
 ): Promise<ExportResult> {
-  const frames = exportFrames(sequence, settings.range);
+  const frames = exportFrames(sequence, settings.range, settings.custom);
   if (!frames) throw new Error('There is nothing in the sequence to export.');
   const from = framesToSeconds(frames.from, sequence.rate);
   const duration = framesToSeconds(frames.to, sequence.rate) - from;

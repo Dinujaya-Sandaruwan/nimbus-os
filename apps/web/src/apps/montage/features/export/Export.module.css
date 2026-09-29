@@ -44,3 +44,7 @@
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
+
+.timecode {
+  width: 104px;
+}

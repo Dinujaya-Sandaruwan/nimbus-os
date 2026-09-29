@@ -33,6 +33,7 @@ import { Dialog, DialogSection, NumberField } from '../../shared/ui/Dialog';
 import { Select } from '../../shared/ui/Select';
 import { chooseExportPath, reportExportError, writeExport } from '../../shared/export/files';
 import styles from './Export.module.css';
+import { TimecodeField } from './TimecodeField';
 
 const CODEC_NAMES: Record<string, string> = {
   avc: 'H.264',
@@ -59,6 +60,7 @@ const MAX_BITRATE = 400;
 const RANGE_OPTIONS: { id: ExportRange; label: string }[] = [
   { id: 'entire', label: 'Entire Sequence' },
   { id: 'in-out', label: 'Sequence In/Out' },
+  { id: 'custom', label: 'Custom' },
 ];
 
 interface Running {
@@ -124,7 +126,7 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
   };
   const format = FORMATS[settings.format];
   const audioOnly = settings.format === 'wav';
-  const frames = exportFrames(sequence, settings.range);
+  const frames = exportFrames(sequence, settings.range, settings.custom);
   const seconds = frames ? framesToSeconds(frames.to - frames.from, sequence.rate) : 0;
   const video = codecs?.video ? (CODEC_NAMES[codecs.video] ?? codecs.video) : null;
   const audio = codecs?.audio ? (CODEC_NAMES[codecs.audio] ?? codecs.audio) : null;
@@ -328,10 +330,32 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
             change({ range });
           }}
         />
+        {settings.range === 'custom' && (
+          <>
+            <TimecodeField
+              label="Start"
+              value={settings.custom.from}
+              rate={sequence.rate}
+              onChange={(from) => {
+                change({ custom: { from, to: Math.max(settings.custom.to, from + 1) } });
+              }}
+            />
+            <TimecodeField
+              label="End"
+              value={settings.custom.to}
+              rate={sequence.rate}
+              onChange={(to) => {
+                change({ custom: { from: Math.min(settings.custom.from, to - 1), to } });
+              }}
+            />
+          </>
+        )}
       </DialogSection>
       <p className={styles.summary} aria-label="Summary">
         {!frames
-          ? 'The sequence is empty.'
+          ? settings.range === 'custom'
+            ? 'The custom range is outside the sequence.'
+            : 'The sequence is empty.'
           : [
               audioOnly
                 ? 'Stereo audio'

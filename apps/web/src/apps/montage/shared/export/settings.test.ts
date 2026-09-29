@@ -40,6 +40,8 @@ describe('export settings', () => {
     expect(exportFrames(cut, 'in-out')).toEqual({ from: 0, to: 150 });
     expect(exportFrames(sequence, 'entire')).toBeNull();
     expect(defaultSettings(marked).range).toBe('in-out');
+    expect(defaultSettings(marked).custom).toEqual({ from: 30, to: 150 });
+    expect(defaultSettings(cut).custom).toEqual({ from: 0, to: 150 });
     expect(defaultSettings(cut)).toMatchObject({
       format: 'mp4',
       codec: 'auto',
@@ -48,6 +50,15 @@ describe('export settings', () => {
       range: 'entire',
       captions: false,
     });
+  });
+
+  it('exports a custom range, kept inside the sequence', () => {
+    const { clip, build } = fixture();
+    const cut = build([[clip('a', 0, 90), clip('b', 90, 60)]]);
+    expect(exportFrames(cut, 'custom', { from: 45, to: 100 })).toEqual({ from: 45, to: 100 });
+    expect(exportFrames(cut, 'custom', { from: -10, to: 900 })).toEqual({ from: 0, to: 150 });
+    expect(exportFrames(cut, 'custom', { from: 100, to: 100 })).toBeNull();
+    expect(exportFrames(cut, 'custom', { from: 200, to: 300 })).toBeNull();
   });
 
   it('picks the sequence frame for each export frame at another rate', () => {

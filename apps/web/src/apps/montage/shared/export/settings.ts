@@ -12,7 +12,13 @@ import { fps, type FrameRate } from '../time';
 
 export type ExportFormat = 'mp4' | 'webm' | 'wav';
 export type ExportQuality = 'low' | 'medium' | 'high' | 'very-high';
-export type ExportRange = 'entire' | 'in-out';
+export type ExportRange = 'entire' | 'in-out' | 'custom';
+
+/** Sequence frames, end exclusive. */
+export interface FrameRange {
+  from: number;
+  to: number;
+}
 /** A video codec, or the format's best one the browser can encode. */
 export type CodecChoice = 'auto' | VideoCodec;
 
@@ -73,6 +79,8 @@ export interface ExportSettings {
   /** Whether the shown caption track's captions are drawn onto the picture. */
   captions: boolean;
   range: ExportRange;
+  /** The frames a custom range covers. */
+  custom: FrameRange;
 }
 
 /** Encoders want even sizes: 4:2:0 colour halves both. */
@@ -94,6 +102,7 @@ export function defaultSettings(sequence: Sequence): ExportSettings {
     audio: true,
     captions: false,
     range: sequence.inPoint !== null || sequence.outPoint !== null ? 'in-out' : 'entire',
+    custom: marked(sequence) ?? { from: 0, to: sequenceDuration(sequence) },
   };
 }
 
@@ -124,9 +133,16 @@ export function estimatedBytes(bitrate: number, seconds: number): number {
 export function exportFrames(
   sequence: Sequence,
   range: ExportRange,
-): { from: number; to: number } | null {
-  const whole = { from: 0, to: sequenceDuration(sequence) };
-  const chosen = range === 'in-out' ? (marked(sequence) ?? whole) : whole;
+  custom: FrameRange | null = null,
+): FrameRange | null {
+  const end = sequenceDuration(sequence);
+  const whole = { from: 0, to: end };
+  const chosen =
+    range === 'in-out'
+      ? (marked(sequence) ?? whole)
+      : range === 'custom' && custom
+        ? { from: Math.max(0, custom.from), to: Math.min(end, custom.to) }
+        : whole;
   return chosen.to > chosen.from ? chosen : null;
 }
 
