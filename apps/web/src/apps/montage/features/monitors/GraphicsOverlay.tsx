@@ -7,7 +7,7 @@
  * edits the text clicked on, in a field lined up with the text drawn; and
  * the Rectangle and Ellipse tools, which draw shapes.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { dragEffect } from '../../shared/commands/effects';
 import {
@@ -48,6 +48,7 @@ import {
   type MotionHandle,
 } from './motion';
 import { TypeField } from './TypeField';
+import { useWidth } from './useWidth';
 
 interface Editing {
   /** Which click started it, so the field keeps its caret as the layer is made. */
@@ -119,23 +120,6 @@ function drawnBox(from: Point, to: Point, square: boolean): [Point, Point] {
       from[1] + side * Math.sign(to[1] - from[1] || 1),
     ],
   ];
-}
-
-/** The picture's width on screen, which sequence pixels are scaled to. */
-function useWidth(element: React.RefObject<HTMLElement | null>): number {
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const node = element.current;
-    if (!node) return;
-    const observer = new ResizeObserver(() => {
-      setWidth(node.clientWidth);
-    });
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-    };
-  }, [element]);
-  return width;
 }
 
 export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
