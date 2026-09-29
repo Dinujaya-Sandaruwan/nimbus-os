@@ -1,0 +1,16 @@
+/* Layout ▸ Paragraph: two columns of spin boxes under a caption each, as Word lays them. */
+
+.column {
+  display: flex;
+}
+
+/* Short labels here, not the Header & Footer spin boxes' long ones. */
+.column label {
+  min-width: 40px;
+}
+
+.caption {
+  padding: 0 4px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}

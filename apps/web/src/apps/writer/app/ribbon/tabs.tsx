@@ -19,6 +19,7 @@ import { BreaksButton } from '../../features/pages/BreaksButton';
 import { PagesGroup } from '../../features/pages/PagesGroup';
 import { PicturesGroup } from '../../features/pictures/PicturesGroup';
 import { PageBordersButton } from '../../features/paragraph/PageBordersButton';
+import { ParagraphLayoutGroup } from '../../features/paragraph/ParagraphLayoutGroup';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
 import { SelectMenu } from '../../features/select/SelectMenu';
 import { SortButton } from '../../features/sort/SortButton';
@@ -91,7 +92,11 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean, equationOpen: b
       label: 'Design',
       content: <DesignTab watermark={<WatermarkButton />} pageBorders={<PageBordersButton />} />,
     },
-    { id: 'layout', label: 'Layout', content: <LayoutTab breaks={<BreaksButton />} /> },
+    {
+      id: 'layout',
+      label: 'Layout',
+      content: <LayoutTab breaks={<BreaksButton />} paragraph={<ParagraphLayoutGroup />} />,
+    },
     { id: 'references', label: 'References', content: null },
     { id: 'review', label: 'Review', content: null },
     { id: 'view', label: 'View', content: null },
