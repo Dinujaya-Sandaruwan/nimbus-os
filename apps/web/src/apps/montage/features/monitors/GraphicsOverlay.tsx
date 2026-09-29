@@ -1,12 +1,15 @@
 /**
  * Over the Program monitor's picture: boxes around the selected graphic's
  * layers, which the Selection tool picks, moves and scales by their
- * corners; the Type tool, which types new text where it's clicked or
+ * corners; the selected clip's Motion box, which it moves, scales by the
+ * corners and turns from just outside them, and clicking a picture
+ * selects its clip; the Type tool, which types new text where it's clicked or
  * edits the text clicked on, in a field lined up with the text drawn; and
  * the Rectangle and Ellipse tools, which draw shapes.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { dragEffect } from '../../shared/commands/effects';
 import {
   dragLayer,
   EDIT_TEXT,
@@ -28,10 +31,22 @@ import {
   type PlacedGraphic,
 } from '../../shared/graphics/scene';
 import { vec, type Values } from '../../shared/effects/types';
+import { expandSelection } from '../../shared/model/lookup';
 import type { Sequence } from '../../shared/model/types';
 import { multiply, type Matrix } from '../../shared/render/layers';
 import { useMontage, useMontageStore } from '../../shared/store/store';
 import styles from './Monitor.module.css';
+import {
+  handleAt,
+  motionAt,
+  motionBoxes,
+  moved,
+  rotation,
+  scaled,
+  turned,
+  type MotionBox,
+  type MotionHandle,
+} from './motion';
 import { TypeField } from './TypeField';
 
 interface Editing {
@@ -69,7 +84,13 @@ type Gesture =
       scale: number;
       edit: (value: number) => void;
     }
-  | { kind: 'draw'; shape: 'rectangle' | 'ellipse'; from: Point };
+  | { kind: 'draw'; shape: 'rectangle' | 'ellipse'; from: Point }
+  | {
+      kind: 'motion';
+      update: (at: Point, shift: boolean) => void;
+      /** Called when the pointer lifts. */
+      end: () => void;
+    };
 
 /** How far, in screen pixels, the pointer goes before a press is a drag. */
 const SLOP = 3;
@@ -77,6 +98,15 @@ const SLOP = 3;
 const HANDLE = 8;
 
 const round = (value: number) => Math.round(value * 10) / 10;
+
+const HANDLE_NAMES = { move: 'Position', scale: 'Scale', rotate: 'Rotation' } as const;
+
+function motionCursor(handle: MotionHandle | null): string | undefined {
+  if (!handle) return undefined;
+  if (handle.kind === 'move') return 'move';
+  if (handle.kind === 'rotate') return 'grab';
+  return handle.corner % 2 ? 'nesw-resize' : 'nwse-resize';
+}
 
 /** The box from `from` to `to`, square if `square`, as its two corners. */
 function drawnBox(from: Point, to: Point, square: boolean): [Point, Point] {
@@ -122,6 +152,7 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
   const clicks = useRef(0);
   const gesture = useRef<Gesture | null>(null);
   const [drawing, setDrawing] = useState<[Point, Point] | null>(null);
+  const [hover, setHover] = useState<MotionHandle | null>(null);
   const typing = tool === 'type' && !playing;
   const shaping = (tool === 'rectangle' || tool === 'ellipse') && !playing;
   // Leaving the Type tool, or playing, ends the typing.
@@ -132,11 +163,18 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
     [playing, project, sequence, playhead],
   );
 
+  const boxes = useMemo(
+    () => (playing || tool !== 'selection' ? [] : motionBoxes(project, sequence, playhead)),
+    [playing, tool, project, sequence, playhead],
+  );
+
   const k = width / sequence.width;
   const screen: Matrix = [k, 0, 0, k, 0, 0];
   const selected = selectedGraphic(graphics, selectedClips);
-  // The Selection tool only takes clicks while there's a graphic to pick.
-  const active = typing || shaping || (tool === 'selection' && graphics.length > 0);
+  const motionBox = boxes.find((box) => selectedClips.includes(box.clip.id)) ?? null;
+  // The Selection tool only takes clicks while there's a picture to pick.
+  const active =
+    typing || shaping || (tool === 'selection' && (graphics.length > 0 || boxes.length > 0));
 
   let field: { values: Values; matrix: Matrix } | null = null;
   if (editing?.ref) {
@@ -189,7 +227,78 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
       });
   };
 
-  /** Picks the layer under `at`, or scales the picked one by a corner, and starts dragging it. */
+  /**
+   * Starts dragging a clip's Motion box by `handle`, from `at`; `onClick`
+   * runs instead if the pointer lifts without moving it.
+   */
+  const dragMotion = (box: MotionBox, handle: MotionHandle, at: Point, onClick?: () => void) => {
+    let change: ((values: Record<string, number | readonly number[]>) => void) | null = null;
+    const start = () =>
+      (change ??= dragEffect(
+        store,
+        box.clip.id,
+        box.motion.id,
+        `Change ${HANDLE_NAMES[handle.kind]}`,
+      ));
+    let last = at;
+    let turn = 0;
+    gesture.current = {
+      kind: 'motion',
+      update: (to, shift) => {
+        if (handle.kind === 'move') {
+          // A click on the picture only selects it.
+          if (!change && Math.hypot(to[0] - at[0], to[1] - at[1]) * k < SLOP) return;
+          start()({ position: moved(box, at, to, shift) });
+        } else if (handle.kind === 'scale') {
+          start()(scaled(box, at, to));
+        } else {
+          turn += turned(box.position, last, to);
+          last = to;
+          start()({ rotation: rotation(box, turn, shift) });
+        }
+      },
+      end: () => {
+        if (!change) onClick?.();
+      },
+    };
+  };
+
+  /**
+   * Selects the clip whose picture is under `at`, with its links, and
+   * starts moving it. Inside the selected clip's box a drag moves that
+   * clip, even under another, while a click picks the one on top.
+   */
+  const pickPicture = (at: Point): boolean => {
+    const top = motionAt(boxes, at);
+    const kept = motionBox && handleAt(motionBox, at, 0) ? motionBox : null;
+    const box = kept ?? top;
+    if (!box) return false;
+    const choose = (picked: MotionBox) => {
+      const state = store.getState();
+      if (!state.selectedClips.includes(picked.clip.id))
+        state.set({
+          selectedClips: expandSelection(sequence, [picked.clip.id], state.linkedSelection),
+        });
+    };
+    if (!kept) choose(box);
+    const click = top && top.clip.id !== box.clip.id ? top : null;
+    dragMotion(
+      box,
+      { kind: 'move' },
+      at,
+      click
+        ? () => {
+            choose(click);
+          }
+        : undefined,
+    );
+    return true;
+  };
+
+  /**
+   * Picks the layer or picture under `at`, or scales or turns the picked
+   * one by a corner, and starts dragging it.
+   */
   const select = (at: Point) => {
     const found = findLayer(graphics, selectedLayer);
     const reach = HANDLE / k;
@@ -213,10 +322,16 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
         return;
       }
     }
+    const handle = motionBox && handleAt(motionBox, at, HANDLE / k);
+    if (motionBox && handle && handle.kind !== 'move') {
+      dragMotion(motionBox, handle, at);
+      return;
+    }
     const hit = layerAt(graphics, at);
     const layer = findLayer(graphics, hit);
     if (!hit || !layer) {
-      store.getState().set({ selectedLayer: null });
+      if (store.getState().selectedLayer) store.getState().set({ selectedLayer: null });
+      pickPicture(at);
       return;
     }
     store.getState().set({ selectedClips: [hit.clipId], selectedLayer: hit });
@@ -250,17 +365,23 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const now = gesture.current;
-    if (!now) return;
+    if (!now) {
+      const over = motionBox && handleAt(motionBox, pointOf(event), HANDLE / k);
+      if (motionCursor(over ?? null) !== motionCursor(hover)) setHover(over ?? null);
+      return;
+    }
     const at = pointOf(event);
-    if (now.kind === 'draw') {
+    if (now.kind === 'motion') {
+      now.update(at, event.shiftKey);
+    } else if (now.kind === 'draw') {
       setDrawing(drawnBox(now.from, at, event.shiftKey));
     } else if (now.kind === 'scale') {
       const distance = Math.hypot(at[0] - now.anchor[0], at[1] - now.anchor[1]);
       now.edit(round((now.scale * distance) / now.distance));
     } else {
-      const moved: Point = [at[0] - now.from[0], at[1] - now.from[1]];
-      if (!now.edit && Math.hypot(...moved) * k < SLOP) return;
-      const delta = graphicDelta(now.graphic, moved);
+      const shift: Point = [at[0] - now.from[0], at[1] - now.from[1]];
+      if (!now.edit && Math.hypot(...shift) * k < SLOP) return;
+      const delta = graphicDelta(now.graphic, shift);
       if (!delta) return;
       now.edit ??= dragLayer(store, now.ref, 'position', 'Position');
       now.edit([round(now.position[0] + delta[0]), round(now.position[1] + delta[1])]);
@@ -271,6 +392,7 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
     const now = gesture.current;
     gesture.current = null;
     setDrawing(null);
+    if (now?.kind === 'motion') now.end();
     if (now?.kind !== 'draw') return;
     const [from, to] = drawnBox(now.from, pointOf(event), event.shiftKey);
     // A click, rather than a drag, draws nothing.
@@ -289,6 +411,7 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
   };
 
   const boxed = tool === 'selection' || tool === 'type' ? (selected?.layers ?? []) : [];
+  const shownMotion = active && tool === 'selection' ? motionBox : null;
   const picked = selectedLayer?.clipId === selected?.clip.id ? selectedLayer?.effectId : undefined;
   const handles = tool === 'selection' ? boxed.find((l) => l.effect.id === picked)?.corners : null;
   const handle = HANDLE / Math.max(k, 1e-6);
@@ -298,18 +421,41 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
       ref={root}
       className={styles.graphics}
       data-tool={active ? tool : undefined}
+      style={{ cursor: shownMotion ? motionCursor(hover) : undefined }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onDoubleClick={onDoubleClick}
     >
-      {(boxed.length > 0 || drawing) && (
+      {(boxed.length > 0 || drawing || shownMotion) && (
         <svg
           className={styles.layerBoxes}
           viewBox={`0 0 ${String(sequence.width)} ${String(sequence.height)}`}
           preserveAspectRatio="none"
         >
+          {shownMotion && (
+            <g className={styles.motionBox}>
+              <polygon points={shownMotion.corners.map((p) => p.join(',')).join(' ')} data-picked />
+              {shownMotion.corners.map(([x, y], i) => (
+                <rect
+                  key={i}
+                  className={styles.layerHandle}
+                  data-corner={i}
+                  x={x - handle / 2}
+                  y={y - handle / 2}
+                  width={handle}
+                  height={handle}
+                />
+              ))}
+              <circle
+                className={styles.motionAnchor}
+                cx={shownMotion.position[0]}
+                cy={shownMotion.position[1]}
+                r={handle / 2}
+              />
+            </g>
+          )}
           {boxed.map((layer) => (
             <polygon
               key={layer.effect.id}

@@ -1,14 +1,14 @@
 /**
  * Effect commands on the active sequence that the Effects panel, the
  * Timeline and the Effect Controls panel share: which clip's effects are
- * shown, and applying effects to clips.
+ * shown, applying effects to clips, and dragging their settings.
  */
-import { applyEffect } from '../edit/effects';
+import { applyEffect, setParam } from '../edit/effects';
 import { effectDef } from '../effects/registry';
 import { findClip, linkedClips, sourceTime, clipEnd } from '../model/lookup';
-import type { Clip, Id, Sequence } from '../model/types';
+import type { Clip, Id, ParamValue, Sequence } from '../model/types';
 import type { MontageState, MontageStore } from '../store/store';
-import { active, commitSequence, selectedClipIds } from './sequence';
+import { active, commitSequence, dragEdit, selectedClipIds } from './sequence';
 
 /** The clips the Effect Controls panel shows: a video clip, its linked audio, or both. */
 export interface ShownClips {
@@ -71,4 +71,24 @@ export function applyToClip(store: MontageStore, clipId: Id, type: string): void
   const next = applyEffect(context.state.project, context.sequence, ids, type);
   if (next === context.sequence) return;
   commitSequence(store, `Apply ${def.name}`, next, { selectedClips: ids });
+}
+
+/**
+ * Starts dragging some of a clip effect's settings, set (or keyframed) at
+ * the playhead: call the result with each new set of values. The drag is
+ * one History step.
+ */
+export function dragEffect(store: MontageStore, clipId: Id, effectId: Id, label: string) {
+  const context = active(store);
+  const found = context && findClip(context.sequence, clipId);
+  const time = context && found ? clipTime(found.clip, context.sequence, context.view.playhead) : 0;
+  const edit = dragEdit(store, label);
+  return (values: Readonly<Record<string, ParamValue>>) => {
+    edit((sequence) =>
+      Object.entries(values).reduce(
+        (next, [key, value]) => setParam(next, clipId, effectId, key, value, time),
+        sequence,
+      ),
+    );
+  };
 }

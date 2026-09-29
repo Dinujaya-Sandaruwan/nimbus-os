@@ -356,6 +356,18 @@
   cursor: nesw-resize;
 }
 
+/* The selected clip's Motion box; its handles take their cursor from the overlay. */
+.motionBox .layerHandle {
+  pointer-events: none;
+}
+
+.motionAnchor {
+  fill: none;
+  stroke: #4c9aff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
 .drawnShape {
   fill: rgb(76 154 255 / 15%);
   stroke: #4c9aff;
