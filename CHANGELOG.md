@@ -8,6 +8,48 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Writer, a word processor modelled on Microsoft Word, in a new Office
+  folder in the Launcher:
+  - **Workspace:** Word's title bar with Undo, Redo and a Search box that
+    finds and runs any ribbon command, or looks for the words in the
+    document or in Help. The ribbon has Home, Insert, Design,
+    Layout, References, Review, View and Help tabs, plus Header & Footer,
+    Shape Format and Equation tabs when they apply. It collapses and
+    peeks like Word's, and Alt or F10 letters every command with key
+    tips. The status bar shows pages, words, language and zoom, and a
+    right-click on the text offers Cut, Copy, the Paste Options, Font,
+    Paragraph, and link, comment and table commands.
+  - **Pages:** Print Layout flows the text across pages line by line,
+    with rulers for indents, tabs and margins, zoom by Ctrl+scroll,
+    pinching or the Zoom dialog, and One Page and Page Width views.
+  - **Text and paragraphs:** fonts, sizes, bold, italic, underlines,
+    case, colour, highlight, text effects and WordArt, all with Word's
+    shortcuts and a Font dialog (Ctrl+D). Alignment, indents, spacing,
+    shading, borders, tab stops and sorting, with a Paragraph dialog.
+    Bulleted, numbered and multilevel lists, including heading
+    numbering, custom bullets and number formats, and lists that start
+    as you type "* " or "1. ".
+  - **Styles:** Word's built-in styles in a gallery, the Styles and
+    Apply Styles panes, and dialogs to create and change styles. The
+    Design tab changes the theme, colours, fonts, spacing, page colour,
+    watermark and page borders.
+  - **Insert:** tables with Word's table styles and AutoFit, pictures,
+    text boxes, WordArt, drop caps, symbols, equations typed in LaTeX,
+    links, bookmarks, cross-references, comments, headers and footers
+    with page numbers, the date and time, fields and blank pages or
+    breaks.
+  - **References and Review:** a table of contents, footnotes and
+    endnotes, and word counts.
+  - **Editing:** the Clipboard group with Word's paste options and the
+    Format Painter, Find and Replace with Go To, the Navigation pane's
+    headings and search, selecting text with similar formatting, Show/
+    Hide ¶, and a Help pane of shortcuts and tips.
+  - **Files:** opens and saves Word documents (`.docx`), opens PDFs as
+    editable documents, prints with a preview of each page and exports
+    PDFs. The File tab's backstage has Home, New, Open, Info, Save,
+    Save As, Print, Export and Close, with recent files and document
+    properties, and Writer asks before closing unsaved changes. Files
+    and the Dock open Word documents in Writer.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
