@@ -35,6 +35,11 @@ interface SpeedDurationDialog {
   kind: 'speed-duration';
 }
 
+/** Clip › Scene Edit Detection, for the selected clips. */
+interface SceneEditDialog {
+  kind: 'scene-edit-detection';
+}
+
 /** File › New › Sequence. */
 interface NewSequenceDialog {
   kind: 'new-sequence';
@@ -76,6 +81,7 @@ export type MontageDialog =
   | KeyboardShortcutsDialog
   | AudioGainDialog
   | SpeedDurationDialog
+  | SceneEditDialog
   | NewSequenceDialog
   | SequenceSettingsDialog
   | ExportMediaDialog

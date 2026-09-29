@@ -246,6 +246,13 @@ export function clipMenu(store: MontageStore): MontageMenu {
           act.nestSelected(store);
         },
       }),
+      e({
+        label: 'Scene Edit Detection…',
+        needsClips: true,
+        run: () => {
+          store.getState().set({ dialog: { kind: 'scene-edit-detection' } });
+        },
+      }),
       {
         label: 'Replace With Clip',
         disabled: !sequenceFocused(store) || selectedCount(store) === 0,

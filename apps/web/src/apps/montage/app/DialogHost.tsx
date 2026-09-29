@@ -8,6 +8,7 @@ import { SavePresetDialog } from '../features/effect-controls/SavePresetDialog';
 import { RenamePresetDialog } from '../features/effects/RenamePresetDialog';
 import { KeyboardShortcutsDialog } from '../features/help/KeyboardShortcutsDialog';
 import { NewItemDialog } from '../features/project/NewItemDialog';
+import { SceneEditDialog } from '../features/scene-detect/SceneEditDialog';
 import { PreferencesDialog } from '../features/settings/PreferencesDialog';
 import { ProjectSettingsDialog } from '../features/settings/ProjectSettingsDialog';
 import {
@@ -35,6 +36,7 @@ const DIALOGS: Record<MontageDialog['kind'], ComponentType<DialogProps>> = {
   'sequence-settings': SequenceSettingsDialog,
   'audio-gain': AudioGainDialog,
   'speed-duration': SpeedDurationDialog,
+  'scene-edit-detection': SceneEditDialog,
   'export-media': ExportDialog,
   'export-frame': ExportFrameDialog,
   'keyboard-shortcuts': KeyboardShortcutsDialog,
