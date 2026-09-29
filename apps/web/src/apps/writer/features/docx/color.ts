@@ -1,7 +1,12 @@
-import { parseThemeColor, resolveColor, type ThemeSlot } from '../../shared/model/color';
+import {
+  parseThemeColor,
+  resolveColor,
+  themeColor,
+  type ThemeSlot,
+} from '../../shared/model/color';
 import type { Theme } from '../../shared/model/types';
 
-import type { AttrValue } from './xml';
+import { attr, type AttrValue } from './xml';
 
 /**
  * Colours as Word writes them: the hex it shows in `w:val` (or `w:fill`),
@@ -104,4 +109,44 @@ export function drawingColor(color: string, theme: Theme): string {
   }
   const hex = resolveColor(color, theme) ?? '#000000';
   return `<a:srgbClr val="${wordHex(hex)}"/>`;
+}
+
+/** How much lighter or darker a tint or shade byte makes a theme colour, in whole percent. */
+const percent = (value: string) => Math.round((1 - parseInt(value, 16) / 255) * 100);
+
+export function readColor(node: Element | undefined, names: ColorNames = COLOR) {
+  if (!node) return undefined;
+  const slot = attr(node, names.theme);
+  if (slot) {
+    const tint = attr(node, names.tint);
+    const shade = attr(node, names.shade);
+    const amount = tint ? percent(tint) : shade ? -percent(shade) : 0;
+    return themeColor(WORD_SLOTS[slot] ?? (slot as ThemeSlot), amount);
+  }
+  const value = attr(node, names.value);
+  if (!value) return undefined;
+  if (value === 'auto') return 'auto';
+  return /^[0-9a-f]{6}$/i.test(value) ? `#${value.toLowerCase()}` : undefined;
+}
+
+/** A drawing's colour element back to a colour. */
+export function readDrawingColor(fill: Element | undefined): string | undefined {
+  if (!fill) return undefined;
+  const rgb = Array.from(fill.children).find((node) => node.localName === 'srgbClr');
+  if (rgb) return `#${(rgb.getAttribute('val') ?? '000000').toLowerCase()}`;
+  const scheme = Array.from(fill.children).find((node) => node.localName === 'schemeClr');
+  if (!scheme) return undefined;
+  const name = scheme.getAttribute('val') ?? 'tx1';
+  const slot = (Object.keys(SCHEME) as ThemeSlot[]).find((key) => SCHEME[key] === name);
+  const mod = Array.from(scheme.children).find((node) => node.localName === 'lumMod');
+  const off = Array.from(scheme.children).find((node) => node.localName === 'lumOff');
+  const lighter = off ? Number(off.getAttribute('val')) / 1000 : 0;
+  const darker = !off && mod ? 100 - Number(mod.getAttribute('val')) / 1000 : 0;
+  const alias: Record<string, ThemeSlot> = {
+    dk1: 'text1',
+    lt1: 'background1',
+    dk2: 'text2',
+    lt2: 'background2',
+  };
+  return themeColor(slot ?? alias[name] ?? 'text1', Math.round(lighter - darker));
 }
