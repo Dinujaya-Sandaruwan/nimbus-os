@@ -6,6 +6,7 @@ import {
   adjacentKeyframe,
   moveKeyframes,
   removeKeyframes,
+  setInfluence,
   setValue,
   shapeKeyframes,
   toggleAnimation,
@@ -65,5 +66,15 @@ describe('keyframes', () => {
     expect(adjacentKeyframe(p, 1, 1)).toBe(2);
     expect(adjacentKeyframe(p, 1, -1)).toBe(0);
     expect(adjacentKeyframe(p, 2, 1)).toBeNull();
+  });
+
+  it('sets a keyframe’s Bezier influence on one side', () => {
+    let p = setValue(toggleAnimation(param(0), 0), 100, 2);
+    p = setInfluence(p, 0, 'out', 0.5);
+    expect(p.keyframes?.[0]).toMatchObject({ interpolation: 'bezier', easeOut: 0.5, easeIn: 0 });
+    p = setInfluence(p, 2, 'in', 3);
+    expect(p.keyframes?.[1]).toMatchObject({ interpolation: 'bezier', easeIn: 1 });
+    expect(setInfluence(p, 0, 'out', 0).keyframes?.[0]?.easeOut).toBe(0.01);
+    expect(setInfluence(param(5), 0, 'in', 0.5)).toEqual(param(5));
   });
 });

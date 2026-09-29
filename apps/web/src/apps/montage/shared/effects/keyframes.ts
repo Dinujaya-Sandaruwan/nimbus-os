@@ -104,6 +104,31 @@ export function shapeKeyframes(
   };
 }
 
+/** The least influence a Bezier handle keeps, so it stays there to drag. */
+const MIN_INFLUENCE = 0.01;
+
+/**
+ * Sets how far a keyframe's Bezier handle reaches towards its neighbour
+ * on one side (0 to 1 of the way), making the keyframe Bezier.
+ */
+export function setInfluence(
+  param: Param,
+  time: number,
+  side: 'in' | 'out',
+  influence: number,
+): Param {
+  if (!param.keyframes) return param;
+  const amount = Math.min(1, Math.max(MIN_INFLUENCE, influence));
+  return {
+    ...param,
+    keyframes: param.keyframes.map((k): Keyframe => {
+      if (Math.abs(k.time - time) >= SAME) return k;
+      const eased = side === 'in' ? { easeIn: amount } : { easeOut: amount };
+      return { ...k, interpolation: 'bezier', ...eased };
+    }),
+  };
+}
+
 /** The nearest keyframe time before or after `time`, for the Go to Keyframe buttons. */
 export function adjacentKeyframe(param: Param, time: number, direction: 1 | -1): number | null {
   const keys = param.keyframes ?? [];
