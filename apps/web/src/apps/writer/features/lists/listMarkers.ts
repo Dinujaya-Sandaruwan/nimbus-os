@@ -9,6 +9,7 @@ import { ListCounter, listLevel } from '../../shared/model/numbering';
 import { schema } from '../../shared/model/schema';
 import type { NumLevel, ParaProps, RunProps } from '../../shared/model/types';
 
+import { symbolText } from './symbolFonts';
 import './listMarkers.css';
 
 export interface ListMarker {
@@ -79,14 +80,16 @@ function markerDom(marker: ListMarker, style: string): HTMLElement {
 export function listDecorations(doc: PMNode): DecorationSet {
   const decorations: Decoration[] = [];
   for (const marker of listMarkers(doc)) {
-    const { pos, node, level, text } = marker;
+    const { pos, node, level } = marker;
     const indents = inlineStyle(listIndents(level, node.attrs.props as ParaProps));
     if (indents) decorations.push(Decoration.node(pos, pos + node.nodeSize, { style: indents }));
-    const style = inlineStyle(
-      runDeclarations(markerRun(node.attrs.mark as RunProps | null, level)),
-    );
+    const run = markerRun(node.attrs.mark as RunProps | null, level);
+    // A bullet from the Symbol or Wingdings font is drawn as Unicode, in the text's font.
+    const { text, font } = symbolText(marker.text, run.font);
+    const { font: _font, ...unfonted } = run;
+    const style = inlineStyle(runDeclarations(font ? run : unfonted));
     decorations.push(
-      Decoration.widget(pos + 1, () => markerDom(marker, style), {
+      Decoration.widget(pos + 1, () => markerDom({ ...marker, text }, style), {
         side: -1,
         ignoreSelection: true,
         key: ['list', text, level.align, level.suffix, level.hanging, style].join('|'),
