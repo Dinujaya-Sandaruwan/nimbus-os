@@ -20,6 +20,11 @@ All notable changes to this project are documented here. The format follows
     drag it to move it, drag its corners to scale it and just outside
     them to rotate it. Playback decodes a few frames ahead of the
     playhead, and frames just shown stay ready to step or scrub back to.
+  - **Proxies:** Proxy › Create Proxies in the Project panel makes a
+    small copy of each selected video file in ~/Videos/Proxies, and
+    Toggle Proxies in either monitor plays from them, so heavy footage
+    scrubs and plays smoothly. Export always reads the original files.
+    Detach Proxies goes back to the files alone.
   - **Timeline:** video and audio tracks with insert and overwrite
     edits, ripple, roll, slip, slide, razor and rate stretch tools,
     snapping, linked clips, and track mute, solo and lock. Drag a video
