@@ -1,7 +1,7 @@
 /**
  * Drawing a graphic's layers on a 2D canvas, as the Essential Graphics
  * panel styles them: text with fill, stroke, background and shadow, and
- * rectangles and ellipses. Each layer is placed by its own Position,
+ * rectangles, ellipses and Pen-drawn paths. Each layer is placed by its own Position,
  * Rotation, Scale and Opacity, in the graphic's pixels.
  */
 import type { Values } from '../effects/types';
@@ -229,11 +229,30 @@ function drawText(context: OffscreenCanvasRenderingContext2D, values: Values, pi
   clearShadow(context);
 }
 
+/** A path shape's points, in its own pixels around its middle; empty unless there are three. */
+export function pathPoints(values: Values): [number, number][] {
+  const flat = values.points;
+  if (!Array.isArray(flat) || flat.length < 6) return [];
+  const width = num(values, 'width', 400);
+  const height = num(values, 'height', 200);
+  const points: [number, number][] = [];
+  for (let i = 0; i + 1 < flat.length; i += 2)
+    points.push([(flat[i] ?? 0) * width, (flat[i + 1] ?? 0) * height]);
+  return points;
+}
+
 function shapePath(context: OffscreenCanvasRenderingContext2D, values: Values) {
   const width = num(values, 'width', 400);
   const height = num(values, 'height', 200);
   context.beginPath();
-  if (str(values, 'shape', 'rectangle') === 'ellipse')
+  const path = str(values, 'shape') === 'path' ? pathPoints(values) : [];
+  if (path.length) {
+    path.forEach(([x, y], i) => {
+      if (i === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.closePath();
+  } else if (str(values, 'shape', 'rectangle') === 'ellipse')
     context.ellipse(0, 0, Math.abs(width) / 2, Math.abs(height) / 2, 0, 0, Math.PI * 2);
   else
     context.roundRect(

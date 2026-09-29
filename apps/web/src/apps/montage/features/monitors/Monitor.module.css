@@ -319,7 +319,8 @@
 }
 
 .graphics[data-tool='rectangle'],
-.graphics[data-tool='ellipse'] {
+.graphics[data-tool='ellipse'],
+.graphics[data-tool='pen'] {
   cursor: crosshair;
 }
 
@@ -366,6 +367,25 @@
   stroke: #4c9aff;
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
+}
+
+/* A path the Pen tool is drawing: its points, and the next side to the pointer. */
+.layerBoxes .penPath {
+  fill: rgb(76 154 255 / 15%);
+  stroke: #4c9aff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.penPoint {
+  fill: #fff;
+  stroke: #4c9aff;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.penPoint[data-closes] {
+  fill: #4c9aff;
 }
 
 .drawnShape {

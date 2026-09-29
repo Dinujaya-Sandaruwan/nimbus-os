@@ -8,6 +8,7 @@ import {
   Circle,
   Eye,
   EyeOff,
+  PenTool,
   RectangleHorizontal,
   Trash2,
   Type,
@@ -22,19 +23,19 @@ import styles from './EssentialGraphics.module.css';
 
 /** What a layer is called in the list: its text's first line, or its shape. */
 function layerName(layer: GraphicLayer): string {
-  if (layer.type !== 'graphic-text')
-    return str(layer.values, 'shape', 'rectangle') === 'ellipse' ? 'Ellipse' : 'Rectangle';
+  if (layer.type !== 'graphic-text') {
+    const shape = str(layer.values, 'shape', 'rectangle');
+    return shape === 'ellipse' ? 'Ellipse' : shape === 'path' ? 'Path' : 'Rectangle';
+  }
   const first = str(layer.values, 'text').split('\n')[0]?.trim() ?? '';
   return first === '' ? 'Text' : first;
 }
 
 function LayerIcon({ layer }: { layer: GraphicLayer }) {
   if (layer.type === 'graphic-text') return <Type size={12} />;
-  return str(layer.values, 'shape') === 'ellipse' ? (
-    <Circle size={12} />
-  ) : (
-    <RectangleHorizontal size={12} />
-  );
+  const shape = str(layer.values, 'shape');
+  if (shape === 'path') return <PenTool size={12} />;
+  return shape === 'ellipse' ? <Circle size={12} /> : <RectangleHorizontal size={12} />;
 }
 
 interface Props {

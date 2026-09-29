@@ -144,8 +144,11 @@ export const GRAPHIC_EFFECTS: EffectDef[] = [
         options: [
           { value: 'rectangle', label: 'Rectangle' },
           { value: 'ellipse', label: 'Ellipse' },
+          { value: 'path', label: 'Path' },
         ],
       },
+      // A Pen-drawn path's points as flat [x, y, …], each a fraction of Width and Height from the middle.
+      { key: 'points', name: 'Path', kind: 'point', default: [], hidden: true },
       {
         key: 'width',
         name: 'Width',

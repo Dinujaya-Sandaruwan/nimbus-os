@@ -4,6 +4,7 @@ import { putSequence } from '../edit/sequence';
 import { fixture } from '../edit/testing';
 import { findClip, getSequence } from '../model/lookup';
 import type { Sequence } from '../model/types';
+import { pathPoints } from '../graphics/draw';
 import { TEMPLATES } from '../graphics/templates';
 import { createMontageStore } from '../store/store';
 import { secondsToFrames } from '../time';
@@ -20,6 +21,7 @@ import {
   moveLayer,
   NEW_SHAPE,
   NEW_TEXT,
+  newPathLayer,
   newShapeLayer,
   newTextLayer,
   selectedLayerRef,
@@ -82,6 +84,39 @@ describe('the shape tools and dragging layers', () => {
       Object.fromEntries(Object.entries(layer?.params ?? {}).map(([k, p]) => [k, p.value])),
     ).toMatchObject({ shape: 'ellipse', position: [200, 800], width: 200, height: 200 });
     expect(history().slice(1)).toEqual([NEW_TEXT, NEW_SHAPE]);
+  });
+
+  it('draws a Pen path as a shape whose points ride inside its box', () => {
+    const { store, now, history } = setup();
+    expect(
+      newPathLayer(store, [
+        [0, 0],
+        [10, 10],
+      ]),
+    ).toBeNull();
+    const ref = newPathLayer(store, [
+      [100, 100],
+      [300, 100],
+      [200, 300],
+    ])!;
+    const layer = findClip(now(), ref.clipId)?.clip.effects.find((e) => e.id === ref.effectId);
+    expect(
+      Object.fromEntries(Object.entries(layer?.params ?? {}).map(([k, p]) => [k, p.value])),
+    ).toMatchObject({
+      shape: 'path',
+      position: [200, 200],
+      width: 200,
+      height: 200,
+      points: [-0.5, -0.5, 0.5, -0.5, 0, 0.5],
+    });
+    expect(history().slice(1)).toEqual([NEW_SHAPE]);
+    // Scaling the box scales the path.
+    const scaled = { width: 400, height: 100, points: [-0.5, -0.5, 0.5, -0.5, 0, 0.5] };
+    expect(pathPoints(scaled)).toEqual([
+      [-200, -50],
+      [200, -50],
+      [0, 50],
+    ]);
   });
 
   it('moves a layer as one step, however far it’s dragged', () => {

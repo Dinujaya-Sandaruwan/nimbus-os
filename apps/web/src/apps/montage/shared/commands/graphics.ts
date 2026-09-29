@@ -1,7 +1,7 @@
 /**
  * What the Type and shape tools do in the Program monitor: typing where
- * it's clicked makes a text layer and dragging draws a rectangle or
- * ellipse, on the selected graphic if one is showing or on a new graphic
+ * it's clicked makes a text layer, dragging draws a rectangle or ellipse
+ * and the Pen tool draws a path point by point, on the selected graphic if one is showing or on a new graphic
  * at the playhead. Clicking text edits it, and dragging a layer moves it.
  */
 import { moveEffect, removeEffects, setEffectEnabled, setParam } from '../edit/effects';
@@ -106,6 +106,38 @@ export function newShapeLayer(
       width: Math.abs(b[0] - a[0]),
       height: Math.abs(b[1] - a[1]),
     },
+  }));
+}
+
+/**
+ * A Pen-drawn shape's settings from its points in the graphic's pixels:
+ * the box around them, and each point as a fraction of the box from its
+ * middle, so moving and scaling the layer carry the path along.
+ */
+export function pathShape(points: readonly [number, number][]) {
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const [left, right] = [Math.min(...xs), Math.max(...xs)];
+  const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  const width = Math.max(1, Math.round((right - left) * 10) / 10);
+  const height = Math.max(1, Math.round((bottom - top) * 10) / 10);
+  const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+  const fraction = (value: number) => Math.round(value * 1e4) / 1e4;
+  return {
+    shape: 'path',
+    position: tidy([x, y]),
+    width,
+    height,
+    points: points.flatMap(([px, py]) => [fraction((px - x) / width), fraction((py - y) / height)]),
+  };
+}
+
+/** Draws a closed path layer through `points` (sequence pixels), as the Pen tool does. */
+export function newPathLayer(store: MontageStore, points: [number, number][]): LayerRef | null {
+  if (points.length < 3) return null;
+  return newLayer(store, NEW_SHAPE, points, (local) => ({
+    type: 'graphic-shape',
+    values: pathShape(local),
   }));
 }
 

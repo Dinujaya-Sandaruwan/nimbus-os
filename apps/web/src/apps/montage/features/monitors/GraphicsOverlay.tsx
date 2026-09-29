@@ -5,15 +5,18 @@
  * corners and turns from just outside them, and clicking a picture
  * selects its clip; the Type tool, which types new text where it's clicked or
  * edits the text clicked on, in a field lined up with the text drawn; and
- * the Rectangle and Ellipse tools, which draw shapes.
+ * the Rectangle and Ellipse tools, which draw shapes; and the Pen tool,
+ * which draws a path a click at a time, closed by clicking its first point,
+ * double-clicking or Enter (Escape drops it).
  */
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { dragEffect } from '../../shared/commands/effects';
 import {
   dragLayer,
   EDIT_TEXT,
   NEW_TEXT,
+  newPathLayer,
   newShapeLayer,
   newTextLayer,
   typeText,
@@ -100,6 +103,10 @@ const HANDLE = 8;
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
+const NO_POINTS: Point[] = [];
+
+const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
 const HANDLE_NAMES = { move: 'Position', scale: 'Scale', rotate: 'Rotation' } as const;
 
 function motionCursor(handle: MotionHandle | null): string | undefined {
@@ -139,8 +146,33 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
   const [hover, setHover] = useState<MotionHandle | null>(null);
   const typing = tool === 'type' && !playing;
   const shaping = (tool === 'rectangle' || tool === 'ellipse') && !playing;
+  const penning = tool === 'pen' && !playing;
   // Leaving the Type tool, or playing, ends the typing.
   const editing = typing ? session : null;
+  // The Pen tool's path so far; leaving the tool, or playing, drops it.
+  const [pen, setPen] = useState<Point[]>(NO_POINTS);
+  const [penFor, setPenFor] = useState(penning);
+  const [cursor, setCursor] = useState<Point | null>(null);
+  if (penFor !== penning) {
+    setPenFor(penning);
+    setPen(NO_POINTS);
+  }
+  const draft = penning ? pen : NO_POINTS;
+
+  useEffect(() => {
+    if (!draft.length) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' && event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === 'Enter') newPathLayer(store, draft);
+      setPen(NO_POINTS);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }, [draft, store]);
 
   const graphics = useMemo(
     () => (playing ? [] : graphicsAt(project, sequence, playhead)),
@@ -158,7 +190,10 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
   const motionBox = boxes.find((box) => selectedClips.includes(box.clip.id)) ?? null;
   // The Selection tool only takes clicks while there's a picture to pick.
   const active =
-    typing || shaping || (tool === 'selection' && (graphics.length > 0 || boxes.length > 0));
+    typing ||
+    shaping ||
+    penning ||
+    (tool === 'selection' && (graphics.length > 0 || boxes.length > 0));
 
   let field: { values: Values; matrix: Matrix } | null = null;
   if (editing?.ref) {
@@ -330,11 +365,30 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
     };
   };
 
+  /** Makes the Pen tool's path a shape layer, if it has enough points, and starts afresh. */
+  const closePath = () => {
+    newPathLayer(store, draft);
+    setPen(NO_POINTS);
+  };
+
+  /** A Pen tool click: a point, or clicking the first point again closes the path. */
+  const penAt = (at: Point) => {
+    const [first] = draft;
+    const last = draft.at(-1);
+    if (first && draft.length >= 3 && distance(first, at) * k <= HANDLE) closePath();
+    // The second click of a double-click, which closes it.
+    else if (!last || distance(last, at) * k >= SLOP) setPen([...draft, at]);
+  };
+
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !active) return;
     // Keeps a text field from losing focus to the overlay; a new one takes it.
     event.preventDefault();
     const at = pointOf(event);
+    if (penning) {
+      penAt(at);
+      return;
+    }
     if (typing) {
       typeAt(at);
       return;
@@ -351,6 +405,7 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const now = gesture.current;
+    if (!now && draft.length) setCursor(pointOf(event));
     if (!now) {
       const over = motionBox && handleAt(motionBox, pointOf(event), HANDLE / k);
       if (motionCursor(over ?? null) !== motionCursor(hover)) setHover(over ?? null);
@@ -387,6 +442,7 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
   };
 
   const onDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (penning) closePath();
     if (tool !== 'selection' || playing) return;
     const at = pointOf(event);
     const hit = layerAt(graphics, at, 'graphic-text');
@@ -414,7 +470,7 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
       onPointerCancel={onPointerUp}
       onDoubleClick={onDoubleClick}
     >
-      {(boxed.length > 0 || drawing || shownMotion) && (
+      {(boxed.length > 0 || drawing || shownMotion || draft.length > 0) && (
         <svg
           className={styles.layerBoxes}
           viewBox={`0 0 ${String(sequence.width)} ${String(sequence.height)}`}
@@ -460,6 +516,25 @@ export function GraphicsOverlay({ sequence }: { sequence: Sequence }) {
               height={handle}
             />
           ))}
+          {draft.length > 0 && (
+            <g>
+              <polygon
+                className={styles.penPath}
+                points={[...draft, ...(cursor ? [cursor] : [])].map((p) => p.join(',')).join(' ')}
+              />
+              {draft.map(([x, y], i) => (
+                <rect
+                  key={i}
+                  className={styles.penPoint}
+                  data-closes={(i === 0 && draft.length >= 3) || undefined}
+                  x={x - handle / 2}
+                  y={y - handle / 2}
+                  width={handle}
+                  height={handle}
+                />
+              ))}
+            </g>
+          )}
           {drawing &&
             (tool === 'ellipse' ? (
               <ellipse
