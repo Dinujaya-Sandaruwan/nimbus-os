@@ -1,9 +1,8 @@
 import { TextSelection, type Command } from 'prosemirror-state';
 
+import { bookmarks, markHeading } from '../../shared/editor/bookmarks';
 import { pageAt } from '../../shared/editor/pages';
 import { schema } from '../../shared/model/schema';
-
-import { bookmarks, markHeading } from './bookmark';
 
 /** The Cross-reference dialog's name in the store. */
 export const CROSS_REFERENCE_DIALOG = 'cross-reference';

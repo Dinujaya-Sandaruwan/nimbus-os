@@ -1,12 +1,11 @@
 import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { Selection, TextSelection, type Command, type EditorState } from 'prosemirror-state';
 
+import { bookmarks, markHeading } from '../../shared/editor/bookmarks';
 import { docAttrs } from '../../shared/model/document';
 import { headingLevel } from '../../shared/model/resolve';
 import { schema } from '../../shared/model/schema';
 import type { ParaProps } from '../../shared/model/types';
-
-import { bookmarks, markHeading } from './bookmark';
 
 /** The Insert Hyperlink dialog's name in the store. */
 export const LINK_DIALOG = 'link';

@@ -5,13 +5,13 @@ import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useWindow } from '@/shell/window/WindowContext';
 import { showOpenDialog } from '@/stores/file-dialogs';
 
+import { bookmarks } from '../../shared/editor/bookmarks';
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { schema } from '../../shared/model/schema';
 import { Dialog, DialogButton } from '../../shared/ui/Dialog';
 import fieldStyles from '../../shared/ui/Dialog.module.css';
 import { Field } from '../../shared/ui/DialogFields';
 
-import { bookmarks } from './bookmark';
 import {
   linkAt,
   mailto,
