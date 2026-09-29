@@ -71,6 +71,10 @@ All notable changes to this project are documented here. The format follows
     and ripples the clips after them. Time Remapping in Effect Controls
     keyframes a video clip's Speed to ramp it up, slow it down or freeze
     it within the clip.
+  - **Scene Edit Detection:** Clip › Scene Edit Detection looks through
+    the selected clips for changes of shot, then cuts them there (with
+    their linked audio), marks each change or makes a subclip of each
+    scene in the bin.
   - **Export:** Ctrl+M exports the sequence, its In to Out or a custom
     range to MP4 or WebM in H.264, HEVC, VP9 or AV1 where the browser
     can encode them, or to WAV, at a chosen size, frame rate and quality
