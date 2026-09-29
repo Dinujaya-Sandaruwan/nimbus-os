@@ -140,6 +140,9 @@ function MaskRows({ mask, props }: { mask: Mask; props: SectionProps & { def: Ef
 export function EffectSection(props: SectionProps) {
   const store = useMontageStore();
   const { effect, clip, sequence, context, time, index, count, open, selected } = props;
+  const drawing = useMontage(
+    (s) => s.drawingMask?.clipId === clip.id && s.drawingMask.effectId === effect.id,
+  );
   const def = effectDef(effect.type);
   if (!def) return null;
   const values = valuesAt(effect, time, context);
@@ -207,9 +210,12 @@ export function EffectSection(props: SectionProps) {
       className={styles.iconButton}
       aria-label={label}
       title={label}
+      aria-pressed={shape === 'path' ? drawing : undefined}
       onClick={(event) => {
         event.stopPropagation();
-        act.addMask(store, clip.id, effect.id, shape);
+        // A free-drawn mask is drawn point by point in the Program monitor.
+        if (shape === 'path') act.drawMask(store, clip.id, effect.id);
+        else act.addMask(store, clip.id, effect.id, shape);
       }}
     >
       {icon}

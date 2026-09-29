@@ -139,16 +139,23 @@ export function resetEffect(
 }
 
 /**
- * A new mask on the effect, centred on the clip's picture: an ellipse or
- * rectangle a third its size, or a four-point path to reshape.
+ * A new mask on the effect: `path` when one was drawn (flat [x, y, …] clip
+ * pixels), or else centred on the clip's picture, an ellipse or rectangle
+ * a third its size, or a four-point path to reshape.
  */
-export function createMask(shape: Mask['shape'], width: number, height: number, n: number): Mask {
+export function createMask(
+  shape: Mask['shape'],
+  width: number,
+  height: number,
+  n: number,
+  path?: readonly number[],
+): Mask {
   const [x0, y0, x1, y1] = [width / 3, height / 3, (width * 2) / 3, (height * 2) / 3];
   return {
     id: newId(),
     name: `Mask (${String(n)})`,
     shape,
-    path: param([x0, y0, x1, y0, x1, y1, x0, y1]),
+    path: param(path ? [...path] : [x0, y0, x1, y0, x1, y1, x0, y1]),
     feather: param(10),
     opacity: param(100),
     expansion: param(0),
@@ -162,13 +169,14 @@ export function addMask(
   clipId: Id,
   effectId: Id,
   shape: Mask['shape'],
+  path?: readonly number[],
 ): Sequence {
   const clip = findClip(sequence, clipId)?.clip;
   if (!clip) return sequence;
   const { width, height } = effectContext(project, sequence, clip);
   return mapEffect(sequence, clipId, effectId, (e) => ({
     ...e,
-    masks: [...e.masks, createMask(shape, width, height, e.masks.length + 1)],
+    masks: [...e.masks, createMask(shape, width, height, e.masks.length + 1, path)],
   }));
 }
 

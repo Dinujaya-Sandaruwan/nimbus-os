@@ -6,6 +6,8 @@ import { fixture } from '../../shared/edit/testing';
 import { findClip } from '../../shared/model/lookup';
 import type { Mask } from '../../shared/model/types';
 import {
+  clipMatrix,
+  drawnPath,
   flatPath,
   maskMoved,
   pointAdded,
@@ -90,5 +92,19 @@ describe('mask editing', () => {
     expect(round(pointRemoved(four, 1))).toEqual(round(shown.path));
     expect(pointRemoved({ ...shown, path: shown.path.slice(1) }, 0)).toBeNull();
     expect(pointAdded(masked('rectangle').shown, [960, 450], 8)).toBeNull();
+  });
+
+  it('takes a path clicked on the sequence back into the clip’s pixels', () => {
+    const { project, sequence, ref } = masked('path');
+    const matrix = clipMatrix(project, sequence, 10, ref.clipId);
+    expect(matrix).not.toBeNull();
+    const clicked: [number, number][] = [
+      [800, 450],
+      [1120, 450],
+      [960, 630],
+    ];
+    expect(drawnPath(clicked, matrix!)).toEqual([640, 360, 1280, 360, 960, 720]);
+    expect(drawnPath(clicked.slice(1), matrix!)).toBeNull();
+    expect(clipMatrix(project, sequence, 500, ref.clipId)).toBeNull();
   });
 });

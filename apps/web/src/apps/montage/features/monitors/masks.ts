@@ -1,8 +1,8 @@
 /**
  * Mask editing in the Program monitor: where the picked mask's edge and
- * points land on the sequence, through its clip's Motion, and the paths
- * that dragging a point or the whole mask, clicking its edge, or removing
- * a point make. Points on screen are in sequence pixels; a mask's path is
+ * points land on the sequence, through its clip's Motion, the paths that
+ * dragging a point or the whole mask, clicking its edge, or removing a
+ * point make, and the path a mask drawn point by point gets. Points on screen are in sequence pixels; a mask's path is
  * in its clip's own pixels, as it's stored.
  */
 import type { Id, Mask, Project, Sequence } from '../../shared/model/types';
@@ -71,6 +71,26 @@ function edge(shape: Mask['shape'], path: Point[]): Point[] {
   });
 }
 
+/** The clip's layer at `frame`, unless it's out of the picture or only part of a transition. */
+function layerOf(project: Project, sequence: Sequence, frame: number, clipId: Id) {
+  return videoLayersAt(project, sequence, frame).find(
+    (l) => l.clip.id === clipId && l.picture.kind !== 'transition',
+  );
+}
+
+/**
+ * Where the clip's pixels land on the sequence at `frame`, through its
+ * Motion, or null when it isn't in the picture then.
+ */
+export function clipMatrix(
+  project: Project,
+  sequence: Sequence,
+  frame: number,
+  clipId: Id,
+): Matrix | null {
+  return layerOf(project, sequence, frame, clipId)?.matrix ?? null;
+}
+
 /**
  * The picked mask as it shows at `frame`, or null when its clip isn't in
  * the picture then (or is only part of a transition).
@@ -81,9 +101,7 @@ export function shownMask(
   frame: number,
   ref: MaskRef,
 ): ShownMask | null {
-  const layer = videoLayersAt(project, sequence, frame).find(
-    (l) => l.clip.id === ref.clipId && l.picture.kind !== 'transition',
-  );
+  const layer = layerOf(project, sequence, frame, ref.clipId);
   const effect = layer?.clip.effects.find((e) => e.id === ref.effectId);
   const mask = effect?.masks.find((m) => m.id === ref.maskId);
   if (!layer || !mask) return null;
@@ -112,6 +130,16 @@ const tenth = (value: number) => Math.round(value * 10) / 10;
 /** A path as a mask stores it: flat [x, y, …], to a tenth of a pixel. */
 export function flatPath(points: readonly Point[]): number[] {
   return points.flatMap(([x, y]) => [tenth(x), tenth(y)]);
+}
+
+/**
+ * Points clicked on the sequence as a mask path in the clip's pixels, flat
+ * as it's stored; null under three points, which enclose nothing.
+ */
+export function drawnPath(points: readonly Point[], matrix: Matrix): number[] | null {
+  const back = invert(matrix);
+  if (!back || points.length < 3) return null;
+  return flatPath(points.map(([x, y]) => apply(back, x, y)));
 }
 
 /**

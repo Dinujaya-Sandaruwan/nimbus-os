@@ -201,6 +201,7 @@
   color: var(--text-primary);
 }
 
+.iconButton[aria-pressed='true'],
 .stopwatch[aria-pressed='true'] {
   color: var(--accent);
 }

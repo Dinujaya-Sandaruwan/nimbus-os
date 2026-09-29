@@ -112,6 +112,11 @@ export interface MontageState {
    * for reshaping. Selecting clips drops it.
    */
   selectedMask: { clipId: Id; effectId: Id; maskId: Id } | null;
+  /**
+   * The effect a mask is being drawn for, point by point in the Program
+   * monitor, after Create Free Draw Bezier. Selecting clips drops it.
+   */
+  drawingMask: { clipId: Id; effectId: Id } | null;
   /** What Apply Default Transition puts in, by type. */
   defaultTransitions: { video: string; audio: string };
   /** Selected items in the Project panel. */
@@ -201,6 +206,7 @@ function initialState(project: Project, path: string | null, name: string): Mont
     selectedTransition: null,
     selectedLayer: null,
     selectedMask: null,
+    drawingMask: null,
     defaultTransitions: { ...DEFAULT_TRANSITION },
     selectedItems: [],
     currentBin: null,
@@ -309,7 +315,7 @@ export function createMontageStore(
       set: (patch) => {
         // A new clip selection replaces a selected transition, as in
         // Premiere, selected captions, a graphic layer picked in the
-        // Program monitor, and a mask.
+        // Program monitor, and a mask picked or being drawn.
         const clips = 'selectedClips' in patch;
         set({
           ...patch,
@@ -317,6 +323,7 @@ export function createMontageStore(
           ...(clips && !('selectedTransition' in patch) && { selectedTransition: null }),
           ...(clips && !('selectedLayer' in patch) && { selectedLayer: null }),
           ...(clips && !('selectedMask' in patch) && { selectedMask: null }),
+          ...(clips && !('drawingMask' in patch) && { drawingMask: null }),
         });
       },
     };

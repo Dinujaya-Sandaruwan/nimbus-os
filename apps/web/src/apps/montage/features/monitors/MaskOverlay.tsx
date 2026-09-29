@@ -5,13 +5,19 @@
  * dragging inside moves it, clicking a free-drawn mask's edge adds a
  * point there to drag, and Ctrl- or Alt-clicking a point removes it. The
  * path is set, or keyframed when animated, at the playhead.
+ *
+ * After Create Free Draw Bezier, whatever the tool, clicks on the picture
+ * lay down a new mask's points instead: clicking the first point again,
+ * double-clicking or pressing Enter makes the mask, and Escape stops.
  */
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { dragMaskPath } from '../../shared/commands/effects';
+import { addMask, dragMaskPath } from '../../shared/commands/effects';
 import type { Sequence } from '../../shared/model/types';
 import { useMontage, useMontageStore } from '../../shared/store/store';
 import {
+  clipMatrix,
+  drawnPath,
   flatPath,
   maskMoved,
   pointAdded,
@@ -28,6 +34,10 @@ const HANDLE = 8;
 /** How far the pointer moves before a press inside the mask drags it. */
 const SLOP = 3;
 
+const NO_POINTS: Point[] = [];
+
+const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
 export function MaskOverlay({ sequence }: { sequence: Sequence }) {
   const store = useMontageStore();
   const tool = useMontage((s) => s.tool);
@@ -35,6 +45,7 @@ export function MaskOverlay({ sequence }: { sequence: Sequence }) {
   const playhead = useMontage((s) => s.views[sequence.id]?.playhead ?? 0);
   const playing = useMontage((s) => s.playback?.monitor === 'program');
   const picked = useMontage((s) => s.selectedMask);
+  const drawing = useMontage((s) => s.drawingMask);
   const root = useRef<HTMLDivElement>(null);
   const width = useWidth(root);
   const gesture = useRef<((to: Point) => void) | null>(null);
@@ -47,6 +58,45 @@ export function MaskOverlay({ sequence }: { sequence: Sequence }) {
     [picked, tool, playing, project, sequence, playhead],
   );
 
+  // Where the clip being masked is on the picture; drawing waits while it isn't.
+  const matrix = useMemo(
+    () => (drawing && !playing ? clipMatrix(project, sequence, playhead, drawing.clipId) : null),
+    [drawing, playing, project, sequence, playhead],
+  );
+  const drawFor = matrix && drawing ? `${drawing.clipId}/${drawing.effectId}` : null;
+  // The points so far, in sequence pixels; drawing for another effect, or stopping, drops them.
+  const [draft, setDraft] = useState<Point[]>(NO_POINTS);
+  const [draftFor, setDraftFor] = useState(drawFor);
+  const [cursor, setCursor] = useState<Point | null>(null);
+  if (draftFor !== drawFor) {
+    setDraftFor(drawFor);
+    setDraft(NO_POINTS);
+  }
+
+  /** Makes the drawn mask, if it has enough points. */
+  const closePath = () => {
+    const path = matrix && drawnPath(draft, matrix);
+    if (drawing && path) addMask(store, drawing.clipId, drawing.effectId, 'path', path);
+    setDraft(NO_POINTS);
+  };
+
+  useEffect(() => {
+    if (!draft.length || !drawing || !matrix) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' && event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      const path = event.key === 'Enter' && drawnPath(draft, matrix);
+      if (path) addMask(store, drawing.clipId, drawing.effectId, 'path', path);
+      else store.getState().set({ drawingMask: null });
+      setDraft(NO_POINTS);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }, [draft, drawing, matrix, store]);
+
   const k = width / sequence.width;
   const handle = HANDLE / Math.max(k, 1e-6);
 
@@ -56,6 +106,20 @@ export function MaskOverlay({ sequence }: { sequence: Sequence }) {
       ((event.clientX - rect.left) / rect.width) * sequence.width,
       ((event.clientY - rect.top) / rect.height) * sequence.height,
     ];
+  };
+
+  /** A click while drawing: a point, or clicking the first point again makes the mask. */
+  const onDrawDown = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (event.button !== 0) return;
+    // The graphics overlay underneath would pick a clip instead.
+    event.stopPropagation();
+    event.preventDefault();
+    const at = pointOf(event);
+    const [first] = draft;
+    const last = draft.at(-1);
+    if (first && draft.length >= 3 && distance(first, at) * k <= HANDLE) closePath();
+    // The second click of a double-click, which makes the mask.
+    else if (!last || distance(last, at) * k >= SLOP) setDraft([...draft, at]);
   };
 
   const onPointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
@@ -110,6 +174,44 @@ export function MaskOverlay({ sequence }: { sequence: Sequence }) {
   };
 
   const points = (list: readonly Point[]) => list.map((p) => p.join(',')).join(' ');
+
+  if (matrix && width > 0)
+    return (
+      <div ref={root} className={styles.masks}>
+        <svg
+          className={styles.maskDraw}
+          viewBox={`0 0 ${String(sequence.width)} ${String(sequence.height)}`}
+          preserveAspectRatio="none"
+          aria-label="Draw a mask"
+          onPointerDown={onDrawDown}
+          onPointerMove={(event) => {
+            setCursor(pointOf(event));
+          }}
+          onPointerLeave={() => {
+            setCursor(null);
+          }}
+          onDoubleClick={closePath}
+        >
+          {draft.length > 0 && (
+            <polygon
+              className={styles.penPath}
+              points={points([...draft, ...(cursor ? [cursor] : [])])}
+            />
+          )}
+          {draft.map(([x, y], i) => (
+            <rect
+              key={i}
+              className={styles.penPoint}
+              data-closes={(i === 0 && draft.length >= 3) || undefined}
+              x={x - handle / 2}
+              y={y - handle / 2}
+              width={handle}
+              height={handle}
+            />
+          ))}
+        </svg>
+      </div>
+    );
 
   return (
     <div ref={root} className={styles.masks}>

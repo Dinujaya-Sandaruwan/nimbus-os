@@ -159,9 +159,25 @@ export function removeMask(store: MontageStore, clipId: Id, effectId: Id, maskId
     store.getState().set({ selectedMask: null });
 }
 
-/** Picks a mask, or none, for the Program monitor to outline. */
+/** Picks a mask, or none, for the Program monitor to outline; drawing a mask ends. */
 export function selectMask(store: MontageStore, clipId: Id, effectId: Id, maskId: Id | null): void {
-  store.getState().set({ selectedMask: maskId ? { clipId, effectId, maskId } : null });
+  store.getState().set({
+    selectedMask: maskId ? { clipId, effectId, maskId } : null,
+    drawingMask: null,
+  });
+}
+
+/**
+ * Create Free Draw Bezier: starts drawing a mask for the effect point by
+ * point in the Program monitor, or stops when it's already being drawn.
+ */
+export function drawMask(store: MontageStore, clipId: Id, effectId: Id): void {
+  const drawing = store.getState().drawingMask;
+  const again = drawing?.clipId === clipId && drawing.effectId === effectId;
+  store.getState().set({
+    drawingMask: again ? null : { clipId, effectId },
+    selectedMask: null,
+  });
 }
 
 export function setInverted(

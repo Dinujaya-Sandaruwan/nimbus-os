@@ -95,6 +95,10 @@ describe('effect edits', () => {
     const mask = clipOf(masked, v.id).effects[1]!.masks[0]!;
     expect(mask.name).toBe('Mask (1)');
     expect(mask.path.value).toEqual([640, 360, 1280, 360, 1280, 720, 640, 720]);
+    const drawn = addMask(project, masked, v.id, opacity.id, 'path', [0, 0, 100, 0, 50, 80]);
+    const second = clipOf(drawn, v.id).effects[1]!.masks[1]!;
+    expect(second.name).toBe('Mask (2)');
+    expect(second.path.value).toEqual([0, 0, 100, 0, 50, 80]);
   });
 
   it('pastes chosen attributes onto other clips of the same kind', () => {

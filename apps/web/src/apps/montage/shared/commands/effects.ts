@@ -148,8 +148,18 @@ export function dragMaskPath(
   };
 }
 
-/** Adds a mask to a clip's effect and picks it, so the Program monitor shows it to reshape. */
-export function addMask(store: MontageStore, clipId: Id, effectId: Id, shape: Mask['shape']): void {
+/**
+ * Adds a mask to a clip's effect, drawn along `path` (flat [x, y, …] clip
+ * pixels) or in its default place, and picks it, so the Program monitor
+ * shows it to reshape. Drawing a mask ends.
+ */
+export function addMask(
+  store: MontageStore,
+  clipId: Id,
+  effectId: Id,
+  shape: Mask['shape'],
+  path?: readonly number[],
+): void {
   const project = store.getState().project;
   const names = {
     ellipse: 'Create Ellipse Mask',
@@ -158,13 +168,13 @@ export function addMask(store: MontageStore, clipId: Id, effectId: Id, shape: Ma
   };
   const context = active(store);
   if (!context) return;
-  const next = addEffectMask(project, context.sequence, clipId, effectId, shape);
+  const next = addEffectMask(project, context.sequence, clipId, effectId, shape, path);
   const masks = findClip(next, clipId)?.clip.effects.find((e) => e.id === effectId)?.masks;
   const made = masks?.[masks.length - 1];
   commitSequence(
     store,
     names[shape],
     next,
-    made ? { selectedMask: { clipId, effectId, maskId: made.id } } : {},
+    made ? { selectedMask: { clipId, effectId, maskId: made.id }, drawingMask: null } : {},
   );
 }

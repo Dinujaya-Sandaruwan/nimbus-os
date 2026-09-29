@@ -4,7 +4,7 @@ import { putSequence } from '../../shared/edit/sequence';
 import { fixture } from '../../shared/edit/testing';
 import { findClip, getSequence } from '../../shared/model/lookup';
 import { createMontageStore } from '../../shared/store/store';
-import { addMask, removeMask, selectMask } from './actions';
+import { addMask, drawMask, removeMask, selectMask } from './actions';
 
 function setup() {
   const { project, clip, build } = fixture();
@@ -43,5 +43,23 @@ describe('mask actions', () => {
     selectMask(store, v.id, opacity.id, masks()[0]!.id);
     store.getState().set({ selectedClips: [] });
     expect(store.getState().selectedMask).toBeNull();
+  });
+
+  it('draws a mask until it is made, turned off or the selection changes', () => {
+    const { store, v, opacity, masks } = setup();
+    const drawing = { clipId: v.id, effectId: opacity.id };
+    drawMask(store, v.id, opacity.id);
+    expect(store.getState().drawingMask).toEqual(drawing);
+    drawMask(store, v.id, opacity.id);
+    expect(store.getState().drawingMask).toBeNull();
+    drawMask(store, v.id, opacity.id);
+    addMask(store, v.id, opacity.id, 'path', [0, 0, 100, 0, 50, 80]);
+    expect(store.getState().drawingMask).toBeNull();
+    expect(masks()[0]?.path.value).toEqual([0, 0, 100, 0, 50, 80]);
+    expect(store.getState().selectedMask?.maskId).toBe(masks()[0]?.id);
+    drawMask(store, v.id, opacity.id);
+    expect(store.getState().selectedMask).toBeNull();
+    store.getState().set({ selectedClips: [] });
+    expect(store.getState().drawingMask).toBeNull();
   });
 });
