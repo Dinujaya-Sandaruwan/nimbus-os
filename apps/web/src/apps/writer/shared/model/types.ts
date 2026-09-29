@@ -295,6 +295,8 @@ export interface PageSetup {
   height: number;
   orientation: 'portrait' | 'landscape';
   margins: Margins;
+  /** Left and right are inside and outside, swapped on even pages, as for a bound book. */
+  mirrorMargins?: boolean;
   columns: { count: number; space: number; separator: boolean };
   /** A different header and footer on the first page. */
   titlePage: boolean;

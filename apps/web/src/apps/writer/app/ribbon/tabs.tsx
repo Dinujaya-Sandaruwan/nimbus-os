@@ -10,6 +10,7 @@ import { FormatPainterButton } from '../../features/formatPainter/FormatPainterB
 import { CommentsGroup } from '../../features/comments/CommentsGroup';
 import { DateTimeButton } from '../../features/fields/DateTimeButton';
 import { QuickPartsButton } from '../../features/fields/QuickPartsButton';
+import { LayoutTab } from '../../features/layout/LayoutTab';
 import { LinksGroup } from '../../features/links/LinksGroup';
 import { ListButtons } from '../../features/lists/ListButtons';
 import { HeaderFooterGroup } from '../../features/headers/HeaderFooterGroup';
@@ -89,7 +90,7 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean, equationOpen: b
       label: 'Design',
       content: <DesignTab watermark={<WatermarkButton />} pageBorders={<PageBordersButton />} />,
     },
-    { id: 'layout', label: 'Layout', content: null },
+    { id: 'layout', label: 'Layout', content: <LayoutTab /> },
     { id: 'references', label: 'References', content: null },
     { id: 'review', label: 'Review', content: null },
     { id: 'view', label: 'View', content: null },
