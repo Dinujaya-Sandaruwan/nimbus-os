@@ -1,5 +1,6 @@
 import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
 import { EditingGroup } from '../../features/find/EditingGroup';
+import { DesignTab } from '../../features/design/DesignTab';
 import { DropCapButton } from '../../features/dropcap/DropCapButton';
 import { EquationButton } from '../../features/equation/EquationButton';
 import { EquationTab } from '../../features/equation/EquationTab';
@@ -81,7 +82,7 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean, equationOpen: b
         </>
       ),
     },
-    { id: 'design', label: 'Design', content: null },
+    { id: 'design', label: 'Design', content: <DesignTab /> },
     { id: 'layout', label: 'Layout', content: null },
     { id: 'references', label: 'References', content: null },
     { id: 'review', label: 'Review', content: null },
