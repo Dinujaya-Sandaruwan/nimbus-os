@@ -1,13 +1,15 @@
 /**
  * Full-size pictures of media for the monitors and export. A reader follows
- * one clip: while playing it decodes frame after frame, and when the
- * playhead jumps it seeks straight to the new frame. Each clip gets its own
- * reader, so two clips of one file can play at different times.
+ * one clip: while playing it decodes frame after frame, a few ahead of the
+ * playhead, and when the playhead jumps it seeks straight to the new frame;
+ * frames just shown stay decoded for scrubbing back over. Each clip gets
+ * its own reader, so two clips of one file can play at different times.
  */
 import { CanvasSink, type WrappedCanvas } from 'mediabunny';
 
 import { fs } from '@/system/fs';
 import { getInput } from './input';
+import { FrameReader } from './reader';
 
 /** A picture to draw and how big it is. */
 export interface Picture {
@@ -16,61 +18,15 @@ export interface Picture {
   height: number;
 }
 
-/** Jumps forward shorter than this decode through the frames in between rather than seek. */
-const MAX_WALK = 1.5;
-/** Readers kept open at once; each holds a decoder. */
+/** Readers kept open at once; each holds a decoder and its kept frames. */
 const MAX_READERS = 8;
-/** Canvases each reader cycles through; it holds at most two at a time. */
-const POOL = 4;
+/** Bytes of decoded pictures each reader keeps, which sets how many frames that is. */
+const READER_BYTES = 48 * 1024 * 1024;
+/** Frames kept per reader, whatever their size. */
+const MIN_KEPT = 4;
+const MAX_KEPT = 24;
 
-class VideoReader {
-  private current: WrappedCanvas | null = null;
-  private ahead: WrappedCanvas | null = null;
-  private frames: AsyncGenerator<WrappedCanvas, void> | null = null;
-  private queue: Promise<unknown> = Promise.resolve();
-
-  constructor(
-    private readonly sink: CanvasSink,
-    private readonly first: number,
-  ) {}
-
-  /** The frame showing at `time` seconds; requests are answered in order. */
-  frameAt(time: number): Promise<WrappedCanvas | null> {
-    const run = this.queue.then(() => this.read(Math.max(time, this.first)));
-    this.queue = run.catch(() => undefined);
-    return run;
-  }
-
-  private async read(time: number): Promise<WrappedCanvas | null> {
-    const shown = this.current;
-    if (shown && time >= shown.timestamp && time < shown.timestamp + shown.duration) return shown;
-    if (shown && time > shown.timestamp && time - shown.timestamp < MAX_WALK) {
-      this.frames ??= this.sink.canvases(shown.timestamp + shown.duration / 2);
-      for (;;) {
-        const next = this.ahead ?? (await this.frames.next()).value ?? null;
-        this.ahead = null;
-        // The end of the file: keep showing its last frame.
-        if (!next) return this.current;
-        const current = this.current;
-        if (current && next.timestamp <= current.timestamp) continue;
-        if (next.timestamp > time + 1e-6) {
-          this.ahead = next;
-          return this.current;
-        }
-        this.current = next;
-      }
-    }
-    this.close();
-    this.current = await this.sink.getCanvas(time);
-    return this.current;
-  }
-
-  close() {
-    void this.frames?.return();
-    this.frames = null;
-    this.ahead = null;
-  }
-}
+type VideoReader = FrameReader<WrappedCanvas>;
 
 const readers = new Map<string, Promise<VideoReader | null>>();
 
@@ -78,12 +34,17 @@ async function openReader(path: string, width: number): Promise<VideoReader | nu
   const track = await (await getInput(path)).getPrimaryVideoTrack();
   if (!track || !(await track.canDecode())) return null;
   const full = await track.getDisplayWidth();
-  const sink = new CanvasSink(track, {
-    width: Math.min(full, Math.max(16, Math.round(width))),
-    alpha: true,
-    poolSize: POOL,
-  });
-  return new VideoReader(sink, await track.getFirstTimestamp());
+  const scaled = Math.min(full, Math.max(16, Math.round(width)));
+  const height = Math.max(1, Math.round((scaled * (await track.getDisplayHeight())) / full));
+  // A fresh canvas per frame: kept frames must not be drawn over by later ones.
+  const sink = new CanvasSink(track, { width: scaled, alpha: true, poolSize: 0 });
+  const kept = Math.floor(READER_BYTES / (scaled * height * 4));
+  const capacity = Math.min(MAX_KEPT, Math.max(MIN_KEPT, kept));
+  const source = {
+    frames: (start: number) => sink.canvases(start),
+    frameAt: (time: number) => sink.getCanvas(time),
+  };
+  return new FrameReader(source, await track.getFirstTimestamp(), capacity, capacity >> 1);
 }
 
 function readerFor(key: string, path: string, width: number): Promise<VideoReader | null> {
@@ -102,7 +63,7 @@ function readerFor(key: string, path: string, width: number): Promise<VideoReade
     if (!oldest) break;
     readers.delete(oldest[0]);
     void oldest[1].then(
-      (r) => r?.close(),
+      (r) => r?.dispose(),
       () => undefined,
     );
   }
@@ -155,7 +116,7 @@ export function forgetFrames(path: string): void {
     if (!id.startsWith(`${path}|`)) continue;
     readers.delete(id);
     void reader.then(
-      (r) => r?.close(),
+      (r) => r?.dispose(),
       () => undefined,
     );
   }
