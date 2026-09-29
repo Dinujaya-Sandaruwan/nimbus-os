@@ -44,7 +44,9 @@ All notable changes to this project are documented here. The format follows
   - **Effect Controls:** set Motion, Opacity and every applied effect
     at the playhead, animate any setting with keyframes and their
     interpolation, draw ellipse, polygon and free masks, and reorder or
-    reset effects. Adjustment layers apply their effects to everything
+    reset effects. Pick a mask to reshape it in the Program monitor:
+    drag its points or the whole mask, and add or remove points on a
+    free mask. Adjustment layers apply their effects to everything
     below.
   - **Transitions:** video transitions such as dissolves, dips, wipes,
     irises, pushes and slides, and audio crossfades. Drag one onto a
