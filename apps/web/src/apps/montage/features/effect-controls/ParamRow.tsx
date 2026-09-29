@@ -2,10 +2,11 @@
  * One setting in Effect Controls: the stopwatch that animates it, its name
  * and value, the Go to / Add-Remove Keyframe buttons once it's animated,
  * and its keyframes in the lane, which drag to move and right-click for
- * their interpolation.
+ * their interpolation. An animated number opens its value and velocity
+ * graphs below.
  */
-import { ChevronLeft, ChevronRight, Diamond, Timer } from 'lucide-react';
-import { useRef } from 'react';
+import { ChartSpline, ChevronLeft, ChevronRight, Diamond, Timer } from 'lucide-react';
+import { useRef, useState } from 'react';
 
 import { openContextMenu } from '@/shell/menu/context-menu';
 
@@ -18,6 +19,7 @@ import * as act from './actions';
 import { ValueControl } from '../../shared/ui/ValueControl';
 import styles from './EffectControls.module.css';
 import { frameOfTime, laneFraction, secondsPerFrame } from './lane';
+import { ValueGraph } from './ValueGraph';
 
 interface Props {
   def: ParamDef;
@@ -112,6 +114,8 @@ export function ParamRow(props: Props) {
   const animatable = isAnimatable(def);
   const animated = Boolean(param?.keyframes);
   const here = param ? keyframeAt(param, time) : null;
+  const [graphs, setGraphs] = useState(false);
+  const graphable = def.kind === 'number' && Boolean(param?.keyframes?.length);
   const seekTo = (to: number | null) => {
     if (to !== null) setPlayhead(store, Math.round(frameOfTime(clip, sequence, to)));
   };
@@ -119,82 +123,108 @@ export function ParamRow(props: Props) {
   const ahead: 1 | -1 = secondsPerFrame(clip, sequence) < 0 ? -1 : 1;
 
   return (
-    <div className={styles.row} data-disabled={disabled || undefined}>
-      <div className={styles.setting} style={{ paddingLeft: 8 + depth * 14 }}>
-        {animatable ? (
-          <button
-            type="button"
-            className={styles.stopwatch}
-            aria-label={`Toggle animation for ${name}`}
-            title="Toggle animation"
-            aria-pressed={animated}
-            disabled={disabled}
-            onClick={() => {
-              act.toggleStopwatch(store, target, name, fallback, time);
-            }}
-          >
-            <Timer size={12} />
-          </button>
-        ) : (
-          <span className={styles.stopwatchSpace} />
-        )}
-        <span className={styles.name} title={name}>
-          {name}
-        </span>
-        <span className={styles.value}>
-          {!props.noField && (
-            <ValueControl
-              def={def.tracks ? { ...def, options: choiceOptions(def, sequence) } : def}
-              value={value}
+    <>
+      <div className={styles.row} data-disabled={disabled || undefined}>
+        <div className={styles.setting} style={{ paddingLeft: 8 + depth * 14 }}>
+          {animatable ? (
+            <button
+              type="button"
+              className={styles.stopwatch}
+              aria-label={`Toggle animation for ${name}`}
+              title="Toggle animation"
+              aria-pressed={animated}
               disabled={disabled}
-              onScrub={() => act.dragParam(store, target, name, fallback, time)}
-              onSet={(next) => {
-                act.setParamValue(store, target, name, fallback, next, time);
+              onClick={() => {
+                act.toggleStopwatch(store, target, name, fallback, time);
               }}
-            />
+            >
+              <Timer size={12} />
+            </button>
+          ) : (
+            <span className={styles.stopwatchSpace} />
           )}
-        </span>
-        {animated && param && (
-          <span className={styles.keyNav}>
-            <button
-              type="button"
-              aria-label="Go to Previous Keyframe"
-              title="Go to Previous Keyframe"
-              onClick={() => {
-                seekTo(adjacentKeyframe(param, time, ahead === 1 ? -1 : 1));
-              }}
-            >
-              <ChevronLeft size={11} />
-            </button>
-            <button
-              type="button"
-              aria-label="Add/Remove Keyframe"
-              title="Add/Remove Keyframe"
-              aria-pressed={here !== null}
-              onClick={() => {
-                act.toggleKey(store, target, name, fallback, time);
-              }}
-            >
-              <Diamond size={10} fill={here ? 'currentColor' : 'none'} />
-            </button>
-            <button
-              type="button"
-              aria-label="Go to Next Keyframe"
-              title="Go to Next Keyframe"
-              onClick={() => {
-                seekTo(adjacentKeyframe(param, time, ahead));
-              }}
-            >
-              <ChevronRight size={11} />
-            </button>
+          <span className={styles.name} title={name}>
+            {name}
           </span>
-        )}
+          <span className={styles.value}>
+            {!props.noField && (
+              <ValueControl
+                def={def.tracks ? { ...def, options: choiceOptions(def, sequence) } : def}
+                value={value}
+                disabled={disabled}
+                onScrub={() => act.dragParam(store, target, name, fallback, time)}
+                onSet={(next) => {
+                  act.setParamValue(store, target, name, fallback, next, time);
+                }}
+              />
+            )}
+          </span>
+          {animated && param && (
+            <span className={styles.keyNav}>
+              <button
+                type="button"
+                aria-label="Go to Previous Keyframe"
+                title="Go to Previous Keyframe"
+                onClick={() => {
+                  seekTo(adjacentKeyframe(param, time, ahead === 1 ? -1 : 1));
+                }}
+              >
+                <ChevronLeft size={11} />
+              </button>
+              <button
+                type="button"
+                aria-label="Add/Remove Keyframe"
+                title="Add/Remove Keyframe"
+                aria-pressed={here !== null}
+                onClick={() => {
+                  act.toggleKey(store, target, name, fallback, time);
+                }}
+              >
+                <Diamond size={10} fill={here ? 'currentColor' : 'none'} />
+              </button>
+              <button
+                type="button"
+                aria-label="Go to Next Keyframe"
+                title="Go to Next Keyframe"
+                onClick={() => {
+                  seekTo(adjacentKeyframe(param, time, ahead));
+                }}
+              >
+                <ChevronRight size={11} />
+              </button>
+              {graphable && (
+                <button
+                  type="button"
+                  aria-label="Show Value and Velocity Graphs"
+                  title="Value and velocity graphs"
+                  aria-pressed={graphs}
+                  onClick={() => {
+                    setGraphs(!graphs);
+                  }}
+                >
+                  <ChartSpline size={11} />
+                </button>
+              )}
+            </span>
+          )}
+        </div>
+        <div className={styles.lane}>
+          {param?.keyframes?.map((k) => (
+            <KeyframeMark key={k.time} keyframe={k} props={props} />
+          ))}
+        </div>
       </div>
-      <div className={styles.lane}>
-        {param?.keyframes?.map((k) => (
-          <KeyframeMark key={k.time} keyframe={k} props={props} />
-        ))}
-      </div>
-    </div>
+      {graphs && graphable && param && (
+        <ValueGraph
+          def={def}
+          name={name}
+          param={param}
+          fallback={fallback}
+          target={target}
+          clip={clip}
+          sequence={sequence}
+        />
+      )}
+    </>
   );
 }

@@ -301,6 +301,81 @@
   border-radius: 0 50% 0 50%;
 }
 
+/* An animated setting's value and velocity graphs, under its row. */
+.graphScale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 2px 8px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.graph {
+  height: 72px;
+}
+
+.row[data-graph='velocity'] .graph {
+  height: 48px;
+}
+
+.graph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.graphCurve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.graphZero {
+  stroke: var(--separator);
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.graphArm {
+  stroke: var(--text-tertiary);
+  vector-effect: non-scaling-stroke;
+}
+
+.graphKey,
+.graphHandle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+
+.graphKey {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--text-secondary);
+  background: var(--surface-sunken);
+  transform: translate(-50%, -50%) rotate(45deg);
+  cursor: ns-resize;
+}
+
+.graphKey:hover {
+  border-color: var(--accent);
+}
+
+.graphHandle {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: ew-resize;
+}
+
 .footer {
   flex: none;
   padding: 2px 8px;

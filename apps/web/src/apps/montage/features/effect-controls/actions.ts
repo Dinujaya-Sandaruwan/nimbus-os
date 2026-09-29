@@ -8,6 +8,7 @@ import * as fx from '../../shared/edit/effects';
 import {
   moveKeyframes,
   removeKeyframes,
+  setInfluence,
   setValue,
   shapeKeyframes,
   toggleAnimation,
@@ -131,6 +132,23 @@ export function dragKeys(
   const edit = dragEdit(store, 'Move Keyframes');
   return (by: number) => {
     edit((s) => editParam(s, ref, fallback, (p) => moveKeyframes(p, times, by)));
+  };
+}
+
+/**
+ * Starts dragging a Bezier keyframe's handle in the value graph; call the
+ * result with each new influence, 0 to 1 of the way to its neighbour.
+ */
+export function dragInfluence(
+  store: MontageStore,
+  ref: ParamRef,
+  fallback: ParamValue,
+  time: number,
+  side: 'in' | 'out',
+) {
+  const edit = dragEdit(store, 'Change Keyframe Influence');
+  return (influence: number) => {
+    edit((s) => editParam(s, ref, fallback, (p) => setInfluence(p, time, side, influence)));
   };
 }
 
