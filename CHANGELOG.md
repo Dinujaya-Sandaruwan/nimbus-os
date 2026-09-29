@@ -46,11 +46,13 @@ All notable changes to this project are documented here. The format follows
     clip or stay anchored to its in or out point.
   - **Effect Controls:** set Motion, Opacity and every applied effect
     at the playhead, animate any setting with keyframes and their
-    interpolation, add ellipse and polygon masks, draw free masks point
-    by point on the Program monitor, and reorder or reset effects. Pick a
-    mask to reshape it in the Program monitor: drag its points or the
-    whole mask, and add or remove points on a free mask. Adjustment
-    layers apply their effects to everything below.
+    interpolation, shape the animation in value and velocity graphs
+    (drag keyframes and Bezier handles), add ellipse and polygon masks,
+    draw free masks point by point on the Program monitor, and reorder
+    or reset effects. Pick a mask to reshape it in the Program monitor:
+    drag its points or the whole mask, and add or remove points on a
+    free mask. Adjustment layers apply their effects to everything
+    below.
   - **Transitions:** video transitions such as dissolves, dips, wipes,
     irises, pushes and slides, and audio crossfades. Drag one onto a
     clip's end, apply the defaults with Ctrl+D, Ctrl+Shift+D and
