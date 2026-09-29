@@ -36,7 +36,7 @@ export function Workspace() {
   const run = useWriter((state) => state.runBody);
   const ruler = useWriter((state) => state.ruler);
   const file = useFileContext();
-  const backstage = useWriter((state) => state.backstage);
+  const backstage = useWriter((state) => state.backstage !== null);
   const tabs = useMemo(
     () => ribbonTabs(headerOpen, boxOpen, equationOpen),
     [headerOpen, boxOpen, equationOpen],

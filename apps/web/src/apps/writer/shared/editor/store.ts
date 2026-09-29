@@ -23,6 +23,9 @@ export type RibbonTab =
   | 'shape-format'
   | 'equation';
 
+/** The File tab's pages, shown full-window in its backstage. */
+export type BackstagePage = 'home' | 'new' | 'open' | 'info';
+
 export type ViewMode = 'print' | 'read' | 'web' | 'outline' | 'draft';
 
 /** A zoom kept fitted to the window as it's resized: the page's width, or the whole page. */
@@ -37,8 +40,8 @@ export interface WriterState {
   /** The document as last opened or saved, to tell whether it has changed. */
   saved: PMNode;
   tab: RibbonTab;
-  /** File tab's backstage covers the window. */
-  backstage: boolean;
+  /** The File tab's page, covering the window while it's open. */
+  backstage: BackstagePage | null;
   ribbonCollapsed: boolean;
   mode: ViewMode;
   /** Zoom as a fraction, 1 for 100%. */
@@ -115,7 +118,7 @@ export function createWriterStore(
     name,
     saved: doc,
     tab: 'home',
-    backstage: false,
+    backstage: null,
     ribbonCollapsed: false,
     mode: 'print',
     zoom: 1,

@@ -12,12 +12,12 @@ import {
   X,
 } from 'lucide-react';
 import type { Node as PMNode } from 'prosemirror-model';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import { fs } from '@/system/fs';
 import { basename, dirname, displayPath } from '@/system/fs/paths';
 
-import { useWriter } from '../../shared/editor/store';
+import { useWriter, type BackstagePage } from '../../shared/editor/store';
 
 import styles from './Backstage.module.css';
 import { useFileContext } from './context';
@@ -31,8 +31,6 @@ import { saveFile, saveFileAs } from './save';
  * with the document as a whole. Home, New, Open and Info are pages;
  * Save, Save As and Close act at once, and leave it when they're done.
  */
-
-type Page = 'home' | 'new' | 'open' | 'info';
 
 interface Props {
   /** How many words the document has, as Review › Word Count counts them. */
@@ -141,9 +139,10 @@ function RailButton({
 export function Backstage({ words }: Props) {
   const ctx = useFileContext();
   const set = useWriter((state) => state.set);
-  const [page, setPage] = useState<Page>('home');
+  const page = useWriter((state) => state.backstage ?? 'home');
+  const setPage = (backstage: BackstagePage) => set({ backstage });
   const back = useRef<HTMLButtonElement>(null);
-  const leave = () => set({ backstage: false });
+  const leave = () => set({ backstage: null });
 
   useEffect(() => back.current?.focus(), []);
 
@@ -153,7 +152,7 @@ export function Backstage({ words }: Props) {
     });
   };
 
-  const pages: Record<Page, ReactNode> = {
+  const pages: Record<BackstagePage, ReactNode> = {
     home: (
       <>
         <h1 className={styles.heading}>{greeting()}</h1>
@@ -276,7 +275,7 @@ export function FileTab() {
       type="button"
       className={styles.fileTab}
       onMouseDown={(event) => event.preventDefault()}
-      onClick={() => set({ backstage: true })}
+      onClick={() => set({ backstage: 'home' })}
     >
       File
     </button>
