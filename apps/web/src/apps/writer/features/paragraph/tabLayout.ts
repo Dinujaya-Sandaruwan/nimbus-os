@@ -12,6 +12,9 @@ import { nextStop, tabWidth } from './tabStops';
 /** CSS pixels per point. */
 const PX_PER_PT = 4 / 3;
 
+/** Taken off each tab's width, well under what the eye can see. */
+const SLACK_PX = 0.1;
+
 const LEADERS: Record<TabLeader, string> = {
   none: '',
   dot: '.',
@@ -89,7 +92,9 @@ function layoutParagraph(view: EditorView, node: PMNode, pos: number) {
     const stop = nextStop(x, para, settings.defaultTab);
     const after = measureAfter(tab, tabs[index + 1], el);
     const width = tabWidth(x, stop, { width: after.width / unit, before: after.before / unit });
-    const px = width * PX_PER_PT;
+    // A hair short, so text a right stop sets flush against the margin
+    // isn't wrapped by the browser rounding its width up.
+    const px = Math.max(0, width * PX_PER_PT - SLACK_PX);
     tab.style.width = `${px}px`;
     const leader = LEADERS[stop.leader];
     if (leader && px > 0) tab.dataset.leader = leader.repeat(Math.ceil(px / 3));
