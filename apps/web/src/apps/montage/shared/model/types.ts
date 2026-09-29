@@ -199,6 +199,11 @@ export interface Clip {
   transitionIn: Transition | null;
   /** A transition out of it at its last frame, used when no clip follows with one of its own. */
   transitionOut: Transition | null;
+  /**
+   * The camera it shows, when it plays a multi-camera source sequence:
+   * the index of that sequence's video track. Camera 1 when unset.
+   */
+  camera?: number;
 }
 
 export type TrackKind = 'video' | 'audio';
@@ -279,6 +284,11 @@ export interface Sequence extends ItemBase {
   markers: Marker[];
   /** Top first, drawn above the video tracks. */
   captionTracks: CaptionTrack[];
+  /**
+   * A multi-camera source sequence: each video track is a camera angle,
+   * and a clip playing it shows only the angle it's cut to.
+   */
+  multiCamera?: boolean;
 }
 
 export type ProjectItem = Bin | MediaItem | GeneratedItem | Sequence;

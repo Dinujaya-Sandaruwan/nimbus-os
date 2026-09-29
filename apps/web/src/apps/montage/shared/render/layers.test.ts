@@ -117,6 +117,24 @@ describe('videoLayersAt', () => {
     }
   });
 
+  it('shows one angle of a multi-camera sequence, Camera 1 unless cut to another', () => {
+    const { project, clip, build, media } = fixture();
+    const other = { ...media, id: 'other', path: '/v/other.mp4' };
+    const angles = build([[clip('one', 0, 60)], [{ ...clip('two', 0, 60), sourceId: other.id }]]);
+    const multi = { ...angles, id: 'multi', name: 'Multi', multiCamera: true };
+    const outer = createSequence('Outer', undefined, null, { video: 1, audio: 0 });
+    const at = (camera?: number) => {
+      const nest: Clip = { ...clip('nest', 0, 60), sourceId: multi.id, camera };
+      const withNest = { ...outer, videoTracks: [{ ...outer.videoTracks[0]!, clips: [nest] }] };
+      const all = { ...project, items: { ...project.items, other, multi, [outer.id]: withNest } };
+      const [layer] = videoLayersAt(all, withNest, 10);
+      return layer?.picture.kind === 'sequence' ? layer.picture.layers.map((l) => l.clip.name) : [];
+    };
+    expect(at()).toEqual(['one']);
+    expect(at(1)).toEqual(['two']);
+    expect(at(7)).toEqual(['two']);
+  });
+
   it('reads opacity and blend mode', () => {
     const { project, clip, build } = fixture();
     const half = clip('half', 0, 30);

@@ -4,6 +4,7 @@
  * blends. The compositor draws the stack; nothing here touches pixels.
  */
 import { sourceSize } from '../model/create';
+import { cameraOf, cameraView } from '../model/cameras';
 import { clipAt, getSource, sourceDuration, sourceStart, sourceTime } from '../model/lookup';
 import { transitionAt, transitionProgress } from '../model/transitions';
 import type {
@@ -162,11 +163,13 @@ function layerFor(
   } else {
     if (depth >= MAX_DEPTH) return null;
     const nestedFrame = secondsToFrames(at, item.rate);
+    const camera = cameraOf(clip, item);
+    const shown = camera === null ? item : cameraView(item, camera);
     picture = {
       kind: 'sequence',
-      sequence: item,
+      sequence: shown,
       frame: nestedFrame,
-      layers: videoLayersAt(project, item, nestedFrame, depth + 1),
+      layers: videoLayersAt(project, shown, nestedFrame, depth + 1),
     };
   }
   const size = sourceSize(item);
