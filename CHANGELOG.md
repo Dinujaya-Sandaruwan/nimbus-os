@@ -38,6 +38,9 @@ All notable changes to this project are documented here. The format follows
     colour corrections, blurs, Ultra, colour and luma keys, crops,
     flips, distortions, gradients, shapes, drop shadows and timecode
     burn-ins. Drag one onto a clip or double-click it to apply it.
+    Right-click to keep effects and transitions in a Favourites folder,
+    and save a clip's effects as a preset whose keyframes scale to the
+    clip or stay anchored to its in or out point.
   - **Effect Controls:** set Motion, Opacity and every applied effect
     at the playhead, animate any setting with keyframes and their
     interpolation, draw ellipse, polygon and free masks, and reorder or
