@@ -85,9 +85,10 @@ function GalleryCommand({ children, onClick }: { children: ReactNode; onClick: (
 
 /**
  * Layout ▸ Page Setup: the margins, which way the pages turn and their
- * paper, and how words break at line ends.
+ * paper, and how words break at line ends. `breaks` is the Breaks
+ * button, another feature's.
  */
-export function PageSetupGroup() {
+export function PageSetupGroup({ breaks }: { breaks?: ReactNode }) {
   const run = useWriter((state) => state.runBody);
   const page = useWriter((state) => pageOf(state.editor));
   const [unit] = useState(() => defaultUnit());
@@ -193,6 +194,7 @@ export function PageSetupGroup() {
         )}
       />
       <Rows>
+        {breaks && <Row>{breaks}</Row>}
         <Row>
           <HyphenationButton />
         </Row>
