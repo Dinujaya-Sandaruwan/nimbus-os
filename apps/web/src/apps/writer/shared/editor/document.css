@@ -358,3 +358,23 @@
 .w-eq-preview:empty {
   display: none;
 }
+
+/* Footnote and endnote references count on through the text, each kind on its own. */
+.w-body {
+  counter-reset: w-foot w-end;
+}
+
+/* Raised without opening up the line, as Word sets them. */
+.w-note {
+  line-height: 0;
+}
+
+.w-note[data-footnote='foot']:not([data-custom])::after {
+  counter-increment: w-foot;
+  content: counter(w-foot);
+}
+
+.w-note[data-footnote='end']:not([data-custom])::after {
+  counter-increment: w-end;
+  content: counter(w-end, lower-roman);
+}

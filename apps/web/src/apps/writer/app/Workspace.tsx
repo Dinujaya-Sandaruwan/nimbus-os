@@ -2,6 +2,9 @@ import { useMemo } from 'react';
 
 import { useEquationTab } from '../features/equation/useEquationTab';
 import { PageStories } from '../features/headers/PageStories';
+import { parseStoryName } from '../features/headers/stories';
+import { noteLayout } from '../features/notes/noteDom';
+import { PageNotes } from '../features/notes/PageNotes';
 import { PrintLayout } from '../features/pages/PrintLayout';
 import { StatusBar } from '../features/status/StatusBar';
 import { useShapeFormat } from '../features/textbox/useShapeFormat';
@@ -16,12 +19,12 @@ import { TitleBar } from './TitleBar';
 import styles from './Workspace.module.css';
 
 export function Workspace() {
-  const storyOpen = useWriter((state) => state.storyName !== null);
+  const headerOpen = useWriter((state) => parseStoryName(state.storyName) !== null);
   const boxOpen = useShapeFormat();
   const equationOpen = useEquationTab();
   const tabs = useMemo(
-    () => ribbonTabs(storyOpen, boxOpen, equationOpen),
-    [storyOpen, boxOpen, equationOpen],
+    () => ribbonTabs(headerOpen, boxOpen, equationOpen),
+    [headerOpen, boxOpen, equationOpen],
   );
   return (
     <div className={styles.workspace}>
@@ -29,10 +32,12 @@ export function Workspace() {
       <Ribbon tabs={tabs} />
       <div className={styles.main}>
         <PrintLayout
+          notes={noteLayout}
           pageOverlay={(index, count) => (
             <>
               <PageWatermark />
               <PageStories index={index} count={count} />
+              <PageNotes index={index} count={count} />
             </>
           )}
         />

@@ -1,0 +1,48 @@
+/* A page's footnotes at the foot of its text, and the endnotes after the text. */
+
+.area {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  cursor: text;
+}
+
+/* Word's separator: a two-inch rule above the notes. The height is NOTE_SEPARATOR's. */
+.separator {
+  position: relative;
+  height: 16px;
+}
+
+.separator::after {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 144pt;
+  border-top: 0.75px solid #000;
+  content: '';
+}
+
+/* One note's text, with its mark in front of the first paragraph. */
+.text {
+  display: flow-root;
+  position: relative;
+  z-index: auto;
+}
+
+.text > :global(.w-p:first-child)::before,
+.text :global(.ProseMirror) > :global(.w-p:first-child)::before {
+  margin-right: 0.3em;
+  font-size: 0.65em;
+  vertical-align: super;
+  line-height: 0;
+  content: var(--w-note-mark);
+}
+
+.text :global(.w-story) {
+  outline: none;
+}
+
+.note[data-editing] {
+  outline: 1px dashed #2b579a;
+  outline-offset: 1px;
+}

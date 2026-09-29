@@ -32,6 +32,7 @@ import { TextBoxButton } from '../../features/textbox/TextBoxButton';
 import { WordArtButton } from '../../features/textbox/WordArtButton';
 import { TocGroup } from '../../features/toc/TocGroup';
 import { WatermarkButton } from '../../features/watermark/WatermarkButton';
+import { FootnotesGroup } from '../../features/notes/FootnotesGroup';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import type { TabDef } from './Ribbon';
@@ -43,7 +44,7 @@ const tocLevel = (level: number) => applyStyle(level ? `Heading${level}` : 'Norm
  * The ribbon's tabs in Word's order; each composes its features' groups.
  * Contextual tabs come last, while what they're for is open.
  */
-export function ribbonTabs(storyOpen: boolean, boxOpen: boolean, equationOpen: boolean): TabDef[] {
+export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: boolean): TabDef[] {
   return [
     {
       id: 'home',
@@ -105,12 +106,17 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean, equationOpen: b
     {
       id: 'references',
       label: 'References',
-      content: <TocGroup setLevel={tocLevel} />,
+      content: (
+        <>
+          <TocGroup setLevel={tocLevel} />
+          <FootnotesGroup />
+        </>
+      ),
     },
     { id: 'review', label: 'Review', content: null },
     { id: 'view', label: 'View', content: null },
     { id: 'help', label: 'Help', content: null },
-    ...(storyOpen
+    ...(headerOpen
       ? [
           {
             id: 'header-footer',

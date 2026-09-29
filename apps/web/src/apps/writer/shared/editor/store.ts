@@ -170,11 +170,13 @@ export function createWriterStore(
 
 const DIALOG = 'writer-dialog';
 const PANE = 'writer-pane';
+const STORY = 'writer-story';
 
-/** The dialog or pane a transaction opens, if it carries one. */
+/** The dialog, pane or story a transaction opens, if it carries one. */
 function opened(tr: Transaction, state: WriterState): Partial<WriterState> {
   const dialog = tr.getMeta(DIALOG) as { name: string; target: string | null } | undefined;
   const pane = tr.getMeta(PANE) as { name: string; toggle: boolean } | undefined;
+  const story = tr.getMeta(STORY) as string | undefined;
   const hide = pane?.toggle && state.pane === pane.name;
   return {
     ...(dialog && {
@@ -183,8 +185,15 @@ function opened(tr: Transaction, state: WriterState): Partial<WriterState> {
       dialogShown: state.dialogShown + 1,
     }),
     ...(pane && (hide ? { pane: null } : { pane: pane.name, paneShown: state.paneShown + 1 })),
+    ...(story !== undefined && { storyName: story }),
   };
 }
+
+/**
+ * Opens a story to type in once `tr` applies, so a command can open what
+ * it made, as Insert Footnote opens the new note.
+ */
+export const openingStory = (tr: Transaction, name: string): Transaction => tr.setMeta(STORY, name);
 
 /**
  * Opens a dialog from a command, so a keymap can bind one as Word binds

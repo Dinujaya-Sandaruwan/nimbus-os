@@ -22,6 +22,7 @@ import { linkClicks, linkKeymap } from '../features/links/keymap';
 import { listAutoFormat } from '../features/lists/autoFormat';
 import { listKeymap } from '../features/lists/keymap';
 import { listMarkersPlugin } from '../features/lists/listMarkers';
+import { noteKeymap } from '../features/notes/keymap';
 import { borderGroups } from '../features/paragraph/borderGroups';
 import { formattingMarks } from '../features/paragraph/formattingMarks';
 import { paragraphKeymap } from '../features/paragraph/keymap';
@@ -51,7 +52,8 @@ const fieldContext = (store: WriterStore): FieldContext => ({
 
 /**
  * Features' keymaps come before the base editing ones, so they win.
- * Headers and footers are edited with the same, less comments.
+ * Headers, footers and notes are edited with the same, less comments and
+ * new notes, which belong to the body.
  */
 const writerPlugins = ({
   comments = true,
@@ -71,7 +73,7 @@ const writerPlugins = ({
   textBoxKeymap(),
   linkKeymap(),
   linkClicks(),
-  ...(comments ? [commentKeymap(), commentsPlugin()] : []),
+  ...(comments ? [commentKeymap(), commentsPlugin(), noteKeymap()] : []),
   // Ahead of the list keys, so Backspace takes back an AutoFormat first.
   ...listAutoFormat(),
   listKeymap(),
