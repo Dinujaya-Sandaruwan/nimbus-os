@@ -1,6 +1,6 @@
 import { Fragment, type Node as PMNode } from 'prosemirror-model';
-import type { EditorState, Transaction } from 'prosemirror-state';
 
+import type { StorySource } from '../../shared/editor/story';
 import { docAttrs, paragraph, type DocAttrs } from '../../shared/model/document';
 import { schema } from '../../shared/model/schema';
 import type { HeaderKind, HeaderSet, PageNumberFormat, PageSetup } from '../../shared/model/types';
@@ -68,33 +68,25 @@ export function isEmptyStory(story: PMNode): boolean {
   return !!only?.isTextblock && only.content.size === 0;
 }
 
-/** The document's headers or footers with one kind replaced, or taken away when empty. */
-export function withStory(
-  attrs: DocAttrs,
-  part: Part,
-  kind: HeaderKind,
-  story: PMNode | null,
-): HeaderSet {
-  const set: HeaderSet = Object.fromEntries(
-    Object.entries(attrs[part]).filter(([key]) => key !== kind),
-  );
-  if (story && !isEmptyStory(story)) set[kind] = story.content.toJSON();
-  return set;
+/** Headers or footers with one kind replaced, or taken away when empty. */
+export function withStory(set: HeaderSet, kind: HeaderKind, story: PMNode | null): HeaderSet {
+  const next: HeaderSet = Object.fromEntries(Object.entries(set).filter(([key]) => key !== kind));
+  if (story && !isEmptyStory(story)) next[kind] = story.content.toJSON();
+  return next;
 }
 
 /**
- * Copies what's typed in a story into the body's document as it's typed,
- * outside the undo history: closing the story makes it one undoable step.
+ * Where a header or footer is typed in apart from the body: the body's
+ * document attribute for its part.
  */
-export function syncStory(
-  body: EditorState,
-  part: Part,
-  kind: HeaderKind,
-  story: PMNode,
-): Transaction {
-  return body.tr
-    .setDocAttribute(part, withStory(docAttrs(body.doc), part, kind, story))
-    .setMeta('addToHistory', false);
+export function headerSource(part: Part, kind: HeaderKind): StorySource<HeaderSet> {
+  return {
+    doc: (body) => storyDoc(docAttrs(body), part, kind),
+    own: (body) => docAttrs(body)[part][kind],
+    kept: (body) => docAttrs(body)[part],
+    merge: (kept, story) => withStory(kept, kind, story),
+    put: (tr, kept) => tr.setDocAttribute(part, kept),
+  };
 }
 
 const ROMAN: readonly (readonly [number, string])[] = [

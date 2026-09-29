@@ -5,13 +5,13 @@ import { createDocument, docAttrs, paragraph } from '../../shared/model/document
 
 import {
   formatPageNumber,
+  headerSource,
   kindOf,
   pageNumberOf,
   parseStoryName,
   storyDoc,
   storyLabel,
   storyName,
-  syncStory,
   withStory,
 } from './stories';
 
@@ -55,12 +55,13 @@ describe('a story', () => {
     const typed = storyDoc(attrs(), 'footers', 'even').type.create(null, [
       paragraph('Draft', 'Footer'),
     ]);
-    const next = body.apply(syncStory(body, 'footers', 'even', typed));
+    const source = headerSource('footers', 'even');
+    const kept = source.merge(source.kept(body.doc), typed);
+    const next = body.apply(source.put(body.tr, kept));
     expect(storyDoc(docAttrs(next.doc), 'footers', 'even').textContent).toBe('Draft');
     expect(storyDoc(docAttrs(next.doc), 'footers', 'default').textContent).toBe('');
     const emptied = withStory(
-      docAttrs(next.doc),
-      'footers',
+      docAttrs(next.doc).footers,
       'even',
       storyDoc(attrs(), 'footers', 'even'),
     );

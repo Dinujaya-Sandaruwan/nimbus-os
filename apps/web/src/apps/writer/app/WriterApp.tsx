@@ -17,7 +17,6 @@ import { searchPlugin } from '../features/find/highlight';
 import { findKeymap } from '../features/find/keymap';
 import type { FieldContext } from '../features/fields/fields';
 import { fieldKeymap } from '../features/fields/keymap';
-import { StoryPlugins } from '../features/headers/storyPlugins';
 import { formatPainter, painterKeymap } from '../features/formatPainter/painter';
 import { linkClicks, linkKeymap } from '../features/links/keymap';
 import { listAutoFormat } from '../features/lists/autoFormat';
@@ -32,6 +31,7 @@ import { symbolKeymap } from '../features/symbols/keymap';
 import { drawTextBoxPlugin } from '../features/textbox/draw';
 import { textBoxKeymap, textBoxPlugin } from '../features/textbox/plugin';
 import { basePlugins } from '../shared/editor/base';
+import { StoryPlugins } from '../shared/editor/story';
 import {
   createWriterStore,
   isDirty,
