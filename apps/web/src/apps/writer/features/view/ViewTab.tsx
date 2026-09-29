@@ -15,6 +15,7 @@ export function ViewTab({ navigationPane }: { navigationPane: string }) {
   const mode = useWriter((state) => state.mode);
   const zoom = useWriter((state) => state.zoom);
   const zoomFit = useWriter((state) => state.zoomFit);
+  const ruler = useWriter((state) => state.ruler);
   const navigation = useWriter((state) => state.pane === navigationPane);
   const set = useWriter((state) => state.set);
   const run = useWriter((state) => state.runBody);
@@ -34,6 +35,7 @@ export function ViewTab({ navigationPane }: { navigationPane: string }) {
       </RibbonGroup>
       <RibbonGroup label="Show">
         <Rows>
+          <RibbonCheck label="Ruler" checked={ruler} onChange={() => set({ ruler: !ruler })} />
           <RibbonCheck
             label="Navigation Pane"
             checked={navigation}

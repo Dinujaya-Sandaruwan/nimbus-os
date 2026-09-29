@@ -1,5 +1,13 @@
 import { EditorView } from 'prosemirror-view';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import { docAttrs } from '../../shared/model/document';
 import { colorCss } from '../../shared/model/css';
@@ -34,14 +42,26 @@ const DESK_ROOM = { width: 64, height: 24 + PAGE_GAP };
 /** How many screen pixels one pixel of the sheets takes up. */
 const scaleOf = (el: HTMLElement) => el.getBoundingClientRect().width / el.offsetWidth;
 
+/** What rulers measure the pages by: the desk they scroll on, and where a page's sheet is on screen. */
+export interface DeskFrame {
+  desk: HTMLElement;
+  sheet: (index: number) => DOMRect | null;
+}
+
 export function PrintLayout({
   pageOverlay,
   notes,
+  rulers,
 }: {
   /** What's drawn on each sheet over the body, e.g. its header and footer. */
   pageOverlay?: (index: number, count: number) => ReactNode;
   /** How the pages make room for notes; kept the same from render to render. */
   notes?: NoteLayout;
+  /**
+   * Rulers about the desk, placed in the grid areas `corner`, `top` and
+   * `left`, given what they measure the pages by once the desk is up.
+   */
+  rulers?: (frame: DeskFrame) => ReactNode;
 } = {}) {
   const store = useWriterStore();
   const mount = useRef<HTMLDivElement>(null);
@@ -49,6 +69,20 @@ export function PrintLayout({
   const sheets = useRef<HTMLDivElement>(null);
   const anchor = useRef<ZoomAnchor | null>(null);
   const [scope] = useState(newScope);
+  const [deskEl, setDeskEl] = useState<HTMLDivElement | null>(null);
+  const deskRef = useCallback((el: HTMLDivElement | null) => {
+    desk.current = el;
+    setDeskEl(el);
+  }, []);
+  const frame = useMemo<DeskFrame | null>(
+    () =>
+      deskEl && {
+        desk: deskEl,
+        sheet: (index) =>
+          deskEl.querySelector(`[data-sheet="${String(index)}"]`)?.getBoundingClientRect() ?? null,
+      },
+    [deskEl],
+  );
   const attrs = useWriter((state) => docAttrs(state.editor.doc));
   const zoom = useWriter((state) => state.zoom);
   const zoomFit = useWriter((state) => state.zoomFit);
@@ -156,44 +190,48 @@ export function PrintLayout({
   const border = pageBorderStyle(page.borders);
 
   return (
-    <div ref={desk} className={styles.desk}>
-      <DocumentStyles scope={scope} styles={attrs.styles} theme={theme} />
-      <div className={styles.pages} style={{ zoom }}>
-        <div
-          ref={sheets}
-          className={`${styles.sheets} ${scope}`}
-          lang={attrs.settings.lang}
-          style={{
-            width: `${page.width}pt`,
-            height: pageCount * pitch - PAGE_GAP,
-            hyphens: attrs.settings.hyphenation ? 'auto' : 'manual',
-          }}
-          data-story-open={storyOpen || undefined}
-          onDoubleClick={(event) => {
-            // Double-clicking the body leaves a header or footer, as in Word.
-            if (storyOpen && !(event.target as HTMLElement).closest('[data-story-zone]'))
-              store.getState().set({ storyName: null });
-          }}
-        >
-          {Array.from({ length: pageCount }, (_, index) => (
-            <div
-              key={index}
-              className={styles.page}
-              style={{ top: index * pitch, height: pageHeight, background }}
-            >
-              {border && <div className={styles.border} style={border} />}
-              {pageOverlay?.(index, pageCount)}
-            </div>
-          ))}
+    <div className={styles.frame}>
+      {frame && rulers?.(frame)}
+      <div ref={deskRef} className={styles.desk}>
+        <DocumentStyles scope={scope} styles={attrs.styles} theme={theme} />
+        <div className={styles.pages} style={{ zoom }}>
           <div
-            className={styles.body}
+            ref={sheets}
+            className={`${styles.sheets} ${scope}`}
+            lang={attrs.settings.lang}
             style={{
-              top: `${page.margins.top}pt`,
-              left: `${page.margins.left + page.margins.gutter}pt`,
-              width: `${textWidth(page)}pt`,
+              width: `${page.width}pt`,
+              height: pageCount * pitch - PAGE_GAP,
+              hyphens: attrs.settings.hyphenation ? 'auto' : 'manual',
+            }}
+            data-story-open={storyOpen || undefined}
+            onDoubleClick={(event) => {
+              // Double-clicking the body leaves a header or footer, as in Word.
+              if (storyOpen && !(event.target as HTMLElement).closest('[data-story-zone]'))
+                store.getState().set({ storyName: null });
             }}
           >
-            <div ref={mount} />
+            {Array.from({ length: pageCount }, (_, index) => (
+              <div
+                key={index}
+                data-sheet={index}
+                className={styles.page}
+                style={{ top: index * pitch, height: pageHeight, background }}
+              >
+                {border && <div className={styles.border} style={border} />}
+                {pageOverlay?.(index, pageCount)}
+              </div>
+            ))}
+            <div
+              className={styles.body}
+              style={{
+                top: `${page.margins.top}pt`,
+                left: `${page.margins.left + page.margins.gutter}pt`,
+                width: `${textWidth(page)}pt`,
+              }}
+            >
+              <div ref={mount} />
+            </div>
           </div>
         </div>
       </div>

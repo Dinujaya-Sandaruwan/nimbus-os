@@ -1,5 +1,18 @@
-.desk {
+/* The desk, with the rulers about it when they're shown. */
+.frame {
+  display: grid;
   flex: 1;
+  min-width: 0;
+  min-height: 0;
+  grid-template:
+    'corner top' auto
+    'left desk' minmax(0, 1fr)
+    / auto minmax(0, 1fr);
+  background: var(--wr-desk);
+}
+
+.desk {
+  grid-area: desk;
   min-height: 0;
   overflow: auto;
   /* So fitting the zoom to the width doesn't take a scroll bar on and off. */
