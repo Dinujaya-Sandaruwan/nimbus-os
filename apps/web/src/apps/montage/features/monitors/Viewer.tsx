@@ -33,6 +33,7 @@ interface Props {
 export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
   const project = useMontage((s) => s.project);
   const settings = useMontage((s) => s.monitors[monitor]);
+  const proxies = useMontage((s) => s.proxies);
   const playing = useMontage((s) => s.playback?.monitor === monitor);
   const store = useMontageStore();
   const playingNow = useRef(playing);
@@ -123,10 +124,28 @@ export function Viewer({ monitor, sequence, frame, empty, children }: Props) {
       lastRequest.current = null;
     } else {
       // Captions show over the Program monitor, as in Premiere.
-      lastRequest.current = { project, sequence, frame, scale, captions: monitor === 'program' };
+      lastRequest.current = {
+        project,
+        sequence,
+        frame,
+        scale,
+        captions: monitor === 'program',
+        proxies,
+      };
       current.show(lastRequest.current);
     }
-  }, [project, sequence, frame, scale, pixels.width, pixels.height, box.width, monitor, store]);
+  }, [
+    project,
+    sequence,
+    frame,
+    scale,
+    proxies,
+    pixels.width,
+    pixels.height,
+    box.width,
+    monitor,
+    store,
+  ]);
 
   return (
     <div

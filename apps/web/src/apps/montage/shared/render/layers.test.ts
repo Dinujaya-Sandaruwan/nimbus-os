@@ -81,6 +81,19 @@ describe('videoLayersAt', () => {
     expect(layer?.picture).toMatchObject({ kind: 'media', time: 3 });
   });
 
+  it('names a media item’s proxy for playing from', () => {
+    const { project, clip, build, media } = fixture();
+    const sequence = build([[clip('a', 0, 30)]]);
+    expect(videoLayersAt(project, sequence, 0)[0]?.picture).toMatchObject({ proxy: null });
+    const proxied = { ...media, proxy: '/p/a_Proxy.mp4' };
+    const all = { ...project, items: { ...project.items, [media.id]: proxied } };
+    expect(videoLayersAt(all, sequence, 0)[0]?.picture).toMatchObject({
+      kind: 'media',
+      path: media.path,
+      proxy: '/p/a_Proxy.mp4',
+    });
+  });
+
   it('reads subclips at file times, as their clips store them', () => {
     const { project, clip, build, media } = fixture();
     const sub = { ...media, range: { start: 4, end: 8 } };

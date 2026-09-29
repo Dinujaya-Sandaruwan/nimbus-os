@@ -140,6 +140,8 @@ export interface MontageState {
   playback: Playback | null;
   recording: Recording | null;
   monitors: Record<MonitorId, MonitorSettings>;
+  /** Toggle Proxies: the monitors play video from its proxies, where it has them. */
+  proxies: boolean;
 }
 
 export interface CommitOptions {
@@ -222,6 +224,7 @@ function initialState(project: Project, path: string | null, name: string): Mont
     playback: null,
     recording: null,
     monitors: { source: DEFAULT_MONITOR, program: DEFAULT_MONITOR },
+    proxies: false,
   };
 }
 
@@ -258,7 +261,7 @@ export function createMontageStore(
         set((state) => ({ saved: state.project, path: savedPath, name: savedName }));
       },
       load: ({ project: opened, session }, openedPath, openedName) => {
-        const { monitors, focusedPanel, tool, snapping, linkedSelection } = get();
+        const { monitors, proxies, focusedPanel, tool, snapping, linkedSelection } = get();
         const views: Record<Id, SequenceView> = {};
         for (const [id, view] of Object.entries(session.views))
           views[id] = { ...DEFAULT_VIEW, ...view };
@@ -269,6 +272,7 @@ export function createMontageStore(
           views,
           // The tools and monitor setup belong to the window, not the project.
           monitors,
+          proxies,
           focusedPanel,
           tool,
           snapping,

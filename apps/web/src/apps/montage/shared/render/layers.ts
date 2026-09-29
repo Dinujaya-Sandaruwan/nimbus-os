@@ -26,8 +26,11 @@ export type Matrix = readonly [number, number, number, number, number, number];
 export const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
 export type LayerPicture =
-  /** A frame of a video (or a still image) file, at `time` seconds into the file. */
-  | { kind: 'media'; path: string; time: number; still: boolean }
+  /**
+   * A frame of a video (or a still image) file, at `time` seconds into the
+   * file; `proxy` is its small copy, if it has one.
+   */
+  | { kind: 'media'; path: string; proxy: string | null; time: number; still: boolean }
   | { kind: 'generated'; item: GeneratedItem; time: number }
   /** A nested sequence, drawn from its own stack of layers. */
   | { kind: 'sequence'; sequence: Sequence; frame: number; layers: VideoLayer[] }
@@ -143,7 +146,13 @@ function layerFor(
     // Transitions show clips past their ends; without media there, the last frame holds.
     const first = sourceStart(item);
     const shown = Math.max(first, Math.min(first + sourceDuration(item) - 0.001, at));
-    picture = { kind: 'media', path: item.path, time: shown, still: item.info.still };
+    picture = {
+      kind: 'media',
+      path: item.path,
+      proxy: item.proxy ?? null,
+      time: shown,
+      still: item.info.still,
+    };
   } else if (item.kind === 'generated') {
     if (item.generator === 'transparent-video') return null;
     picture =

@@ -8,6 +8,7 @@ import {
   ArrowRightToLine,
   Bookmark,
   Fullscreen,
+  Layers2,
   Play,
   Repeat,
   Scan,
@@ -202,6 +203,7 @@ function Transport({
   const store = useMontageStore();
   const playing = useMontage((s) => s.playback?.monitor === monitor);
   const settings = useMontage((s) => s.monitors[monitor]);
+  const proxies = useMontage((s) => s.proxies);
   return (
     <div className={styles.transport}>
       <div className={styles.group}>
@@ -303,6 +305,15 @@ function Transport({
           }}
         >
           <Scan size={14} />
+        </Button>
+        <Button
+          label="Toggle Proxies"
+          pressed={proxies}
+          onClick={() => {
+            store.getState().set({ proxies: !proxies });
+          }}
+        >
+          <Layers2 size={14} />
         </Button>
         <Button
           label="Toggle Full Screen (Ctrl+`)"

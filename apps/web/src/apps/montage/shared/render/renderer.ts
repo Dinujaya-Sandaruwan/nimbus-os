@@ -73,20 +73,29 @@ async function load(
   layer: VideoLayer,
   key: string,
 ): Promise<Picture | Target | null> {
-  const { project, scale } = frame;
+  const { scale } = frame;
   const { picture } = layer;
   const route = `${key}/${layer.clip.id}`;
   try {
     switch (picture.kind) {
-      case 'media':
+      case 'media': {
         if (picture.still) return await stillFrame(picture.path);
-        return await videoFrame(route, picture.path, picture.time, decodeWidth(layer, scale));
+        const width = decodeWidth(layer, scale);
+        // A proxy that can't be read gives way to the file itself.
+        if (frame.proxies && picture.proxy) {
+          const proxy = await videoFrame(route, picture.proxy, picture.time, width).catch(
+            () => null,
+          );
+          if (proxy) return proxy;
+        }
+        return await videoFrame(route, picture.path, picture.time, width);
+      }
       case 'generated':
         return generatedFrame(picture.item, picture.time);
       case 'sequence':
         return await composite(
           compositor,
-          { project, sequence: picture.sequence, frame: picture.frame, scale },
+          { ...frame, sequence: picture.sequence, frame: picture.frame, partial: false },
           picture.layers,
           route,
         );
@@ -124,6 +133,8 @@ interface Frame {
    * frame's draw does it.
    */
   partial?: boolean;
+  /** Video plays from its proxies, where it has them. */
+  proxies?: boolean;
 }
 
 function effectFrame(frame: Frame, layer: VideoLayer): EffectFrame {
@@ -324,6 +335,8 @@ export interface FrameRequest {
   scale: number;
   /** Draw the shown caption track's captions over the picture. */
   captions?: boolean;
+  /** Play video from its proxies, where it has them. */
+  proxies?: boolean;
 }
 
 /**
