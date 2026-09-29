@@ -14,6 +14,7 @@ import { QuickPartsButton } from '../../features/fields/QuickPartsButton';
 import { LayoutTab } from '../../features/layout/LayoutTab';
 import { LinksGroup } from '../../features/links/LinksGroup';
 import { ListButtons } from '../../features/lists/ListButtons';
+import { HelpTab } from '../../features/help/HelpTab';
 import { HeaderFooterGroup } from '../../features/headers/HeaderFooterGroup';
 import { HeaderFooterTab } from '../../features/headers/HeaderFooterTab';
 import { BreaksButton } from '../../features/pages/BreaksButton';
@@ -131,7 +132,7 @@ export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: 
       label: 'View',
       content: <ViewTab navigationPane={NAVIGATION_PANE} />,
     },
-    { id: 'help', label: 'Help', content: null },
+    { id: 'help', label: 'Help', content: <HelpTab /> },
     ...(headerOpen
       ? [
           {
