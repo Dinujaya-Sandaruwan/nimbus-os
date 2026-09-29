@@ -62,10 +62,13 @@ All notable changes to this project are documented here. The format follows
     music under dialogue.
   - **Speed/Duration:** Ctrl+R sets clip speed or length, reverses clips
     and ripples the clips after them.
-  - **Export:** Ctrl+M exports the sequence, or its In to Out, to MP4,
-    WebM or WAV at a chosen size, frame rate and quality, with a
-    progress bar and Cancel. Ctrl+Shift+E or the Program monitor's
-    camera button saves the frame at the playhead as a PNG or JPEG.
+  - **Export:** Ctrl+M exports the sequence, its In to Out or a custom
+    range to MP4 or WebM in H.264, HEVC, VP9 or AV1 where the browser
+    can encode them, or to WAV, at a chosen size, frame rate and quality
+    or target bitrate, with a progress bar and Cancel. Ctrl+Shift+E or
+    the Program monitor's camera button saves the frame at the playhead
+    as a PNG or JPEG. Exports go into Files or download to the host
+    computer.
   - **Projects:** Save, Save As, Open and Revert `.montage` files, which
     reopen with the Timelines that were open and where each was left.
     Opening a video from Files starts a project with it in a sequence.
