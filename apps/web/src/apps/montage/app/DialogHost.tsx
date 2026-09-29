@@ -4,6 +4,8 @@ import { useCallback, type ComponentType } from 'react';
 import { AudioGainDialog } from '../features/audio-gain/AudioGainDialog';
 import { ExportDialog } from '../features/export/ExportDialog';
 import { ExportFrameDialog } from '../features/export/ExportFrameDialog';
+import { SavePresetDialog } from '../features/effect-controls/SavePresetDialog';
+import { RenamePresetDialog } from '../features/effects/RenamePresetDialog';
 import { KeyboardShortcutsDialog } from '../features/help/KeyboardShortcutsDialog';
 import { NewItemDialog } from '../features/project/NewItemDialog';
 import { PreferencesDialog } from '../features/settings/PreferencesDialog';
@@ -36,6 +38,8 @@ const DIALOGS: Record<MontageDialog['kind'], ComponentType<DialogProps>> = {
   'export-media': ExportDialog,
   'export-frame': ExportFrameDialog,
   'keyboard-shortcuts': KeyboardShortcutsDialog,
+  'save-preset': SavePresetDialog,
+  'rename-preset': RenamePresetDialog,
 };
 
 export function DialogHost({ windowId, menus }: Omit<DialogProps, 'onClose'>) {

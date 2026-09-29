@@ -1,7 +1,8 @@
 /**
  * One effect in Effect Controls: a header with its fx switch, name, mask
  * buttons and Reset, then its settings and masks. Right-click the header
- * to reset, remove or reorder it.
+ * to reset, remove or reorder it, or save it (or all the clip's effects)
+ * as a preset.
  */
 import { ChevronRight, Circle, PenTool, RotateCcw, Square, Trash2 } from 'lucide-react';
 
@@ -131,6 +132,10 @@ export function EffectSection(props: SectionProps) {
   const masks = def.category === 'video' && effect.type !== 'motion';
   const applied = !effect.intrinsic;
 
+  const savePreset = (effectIds: Effect['id'][]) => {
+    store.getState().set({ dialog: { kind: 'save-preset', clipId: clip.id, effectIds } });
+  };
+
   const menu = (event: React.MouseEvent) => {
     event.preventDefault();
     props.onSelect();
@@ -161,6 +166,19 @@ export function EffectSection(props: SectionProps) {
         disabled: !applied || index >= count - 1,
         onSelect: () => {
           act.moveEffect(store, clip.id, effect.id, index + 1);
+        },
+      },
+      { type: 'separator' },
+      {
+        label: 'Save Preset…',
+        onSelect: () => {
+          savePreset([effect.id]);
+        },
+      },
+      {
+        label: 'Save All as Preset…',
+        onSelect: () => {
+          savePreset(clip.effects.map((e) => e.id));
         },
       },
     ]);

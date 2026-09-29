@@ -326,3 +326,10 @@
   border-radius: 2px;
   background: color-mix(in srgb, #9a86d8 60%, transparent);
 }
+
+/* What the Save Preset dialog's type does. */
+.note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}

@@ -1,14 +1,16 @@
 /**
  * Effect commands on the active sequence that the Effects panel, the
  * Timeline and the Effect Controls panel share: which clip's effects are
- * shown, applying effects to clips, and dragging their settings.
+ * shown, applying effects and presets to clips, and dragging their settings.
  */
 import { applyEffect, setParam } from '../edit/effects';
+import { applyPreset } from '../edit/presets';
+import { useEffectLibrary } from '../effects/library';
 import { effectDef } from '../effects/registry';
 import { findClip, linkedClips, sourceTime, clipEnd } from '../model/lookup';
 import type { Clip, Id, ParamValue, Sequence } from '../model/types';
 import type { MontageState, MontageStore } from '../store/store';
-import { active, commitSequence, dragEdit, selectedClipIds } from './sequence';
+import { active, commitSequence, dragEdit, selectedClipIds, type Active } from './sequence';
 
 /** The clips the Effect Controls panel shows: a video clip, its linked audio, or both. */
 export interface ShownClips {
@@ -67,10 +69,37 @@ export function applyToClip(store: MontageStore, clipId: Id, type: string): void
   const context = active(store);
   const def = effectDef(type);
   if (!context || !def) return;
-  const ids = context.state.selectedClips.includes(clipId) ? selectedClipIds(context) : [clipId];
+  const ids = droppedOn(context, clipId);
   const next = applyEffect(context.state.project, context.sequence, ids, type);
   if (next === context.sequence) return;
   commitSequence(store, `Apply ${def.name}`, next, { selectedClips: ids });
+}
+
+/** The clips an effect dropped on `clipId` goes to: the selection if it's in it, else the clip alone. */
+function droppedOn(context: Active, clipId: Id): Id[] {
+  return context.state.selectedClips.includes(clipId) ? selectedClipIds(context) : [clipId];
+}
+
+const findPreset = (id: Id) => useEffectLibrary.getState().presets.find((p) => p.id === id);
+
+/** Applies a saved preset to the selected clips of its kind. */
+export function applyPresetToSelection(store: MontageStore, presetId: Id): void {
+  const context = active(store);
+  const preset = findPreset(presetId);
+  if (!context || !preset) return;
+  const next = applyPreset(context.sequence, selectedClipIds(context), preset);
+  commitSequence(store, `Apply ${preset.name}`, next);
+}
+
+/** Applies a preset dropped on a clip, as {@link applyToClip} does an effect. */
+export function applyPresetToClip(store: MontageStore, clipId: Id, presetId: Id): void {
+  const context = active(store);
+  const preset = findPreset(presetId);
+  if (!context || !preset) return;
+  const ids = droppedOn(context, clipId);
+  const next = applyPreset(context.sequence, ids, preset);
+  if (next === context.sequence) return;
+  commitSequence(store, `Apply ${preset.name}`, next, { selectedClips: ids });
 }
 
 /**

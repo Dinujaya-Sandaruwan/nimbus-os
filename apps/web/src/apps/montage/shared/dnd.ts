@@ -1,7 +1,7 @@
 /**
  * Dragging project items around Montage: from the Project panel into
  * bins, the Source monitor and the timeline; and effects from the Effects
- * panel onto clips, transitions onto clip edges, and title templates
+ * panel onto clips (presets too), transitions onto clip edges, and title templates
  * from Essential Graphics onto tracks. Ids travel in private MIME types so
  * other apps ignore them.
  */
@@ -54,6 +54,23 @@ export function carriesEffect(data: DataTransfer): boolean {
 /** The dragged effect's type, readable once dropped. */
 export function draggedEffect(data: DataTransfer): string | null {
   return data.getData(EFFECT_MIME) || null;
+}
+
+export const PRESET_MIME = 'application/x-nimbus-montage-preset';
+
+export function setDraggedPreset(data: DataTransfer, id: Id): void {
+  data.setData(PRESET_MIME, id);
+  data.effectAllowed = 'copy';
+}
+
+/** Whether a drag carries an effect preset (checked during dragover). */
+export function carriesPreset(data: DataTransfer): boolean {
+  return data.types.includes(PRESET_MIME);
+}
+
+/** The dragged preset's id, readable once dropped. */
+export function draggedPreset(data: DataTransfer): Id | null {
+  return data.getData(PRESET_MIME) || null;
 }
 
 /** Transitions carry their kind in the MIME type, since only the types can be read before the drop. */

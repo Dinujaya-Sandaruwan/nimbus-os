@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
+import type { EffectPreset } from '../../shared/edit/presets';
 import { allEffects } from '../../shared/effects/registry';
 import { allTransitions } from '../../shared/transitions/registry';
 import { effectTree } from './tree';
 
-const tree = (query?: string, favourites?: string[]) =>
-  effectTree(allEffects(), allTransitions(), query, favourites);
+const tree = (query?: string, favourites?: string[], presets?: EffectPreset[]) =>
+  effectTree(allEffects(), allTransitions(), query, favourites, presets);
+
+const preset = (id: string, name: string): EffectPreset => ({
+  id,
+  name,
+  category: 'video',
+  type: 'scale',
+  effects: [],
+});
 
 describe('effect tree', () => {
   it('lists the folders in Premiere’s order', () => {
@@ -58,5 +67,17 @@ describe('effect tree', () => {
       ['video', 0],
     ]);
     expect(tree('', ['effect:gone'])[0]?.id).toBe('audio');
+  });
+
+  it('puts saved presets in a folder after the favourites, found by name', () => {
+    const presets = [preset('b', 'Slow Zoom'), preset('a', 'Fade Up')];
+    const folders = tree('', ['effect:gaussian-blur'], presets);
+    expect(folders.slice(0, 2).map((f) => f.id)).toEqual(['favourites', 'presets']);
+    expect(folders[1]?.entries).toEqual([
+      { kind: 'preset', category: 'video', type: 'a', name: 'Fade Up' },
+      { kind: 'preset', category: 'video', type: 'b', name: 'Slow Zoom' },
+    ]);
+    expect(tree('zoom', [], presets)[0]?.entries.map((e) => e.name)).toEqual(['Slow Zoom']);
+    expect(tree('', [], []).some((f) => f.id === 'presets')).toBe(false);
   });
 });

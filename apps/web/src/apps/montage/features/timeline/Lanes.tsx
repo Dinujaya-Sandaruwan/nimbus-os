@@ -6,17 +6,19 @@
  */
 import { useState } from 'react';
 
-import { applyToClip } from '../../shared/commands/effects';
+import { applyPresetToClip, applyToClip } from '../../shared/commands/effects';
 import { addTemplate } from '../../shared/commands/graphics';
 import { dropTransition } from '../../shared/commands/transitions';
 import {
   carriedTransition,
   carriesEffect,
   carriesItems,
+  carriesPreset,
   carriesTemplate,
   draggedEffect,
   draggedItems,
   draggedOnly,
+  draggedPreset,
   draggedTemplate,
   draggedTransition,
 } from '../../shared/dnd';
@@ -140,6 +142,13 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
       if (id && type) applyToClip(store, id, type);
       return;
     }
+    if (carriesPreset(event.dataTransfer)) {
+      const id = clipUnder(event);
+      const preset = draggedPreset(event.dataTransfer);
+      event.preventDefault();
+      if (id && preset) applyPresetToClip(store, id, preset);
+      return;
+    }
     if (!carriesItems(event.dataTransfer)) return;
     event.preventDefault();
     const box = event.currentTarget.getBoundingClientRect();
@@ -198,7 +207,7 @@ export function Lanes({ sequence, view, width, offline, body, onClipMenu }: Prop
           event.dataTransfer.dropEffect = 'copy';
           return;
         }
-        if (carriesEffect(event.dataTransfer)) {
+        if (carriesEffect(event.dataTransfer) || carriesPreset(event.dataTransfer)) {
           if (!clipUnder(event)) return;
           event.preventDefault();
           event.dataTransfer.dropEffect = 'copy';

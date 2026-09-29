@@ -3,7 +3,7 @@
  * system's message dialogs can't show. Features open one by setting the
  * store's `dialog`; app/DialogHost shows it.
  */
-import type { GeneratorKind } from './model/types';
+import type { GeneratorKind, Id } from './model/types';
 
 interface ProjectSettingsDialog {
   kind: 'project-settings';
@@ -56,6 +56,19 @@ interface ExportFrameDialog {
   frame: number;
 }
 
+/** Effect Controls › Save Preset, for some of a clip's effects. */
+interface SavePresetDialog {
+  kind: 'save-preset';
+  clipId: Id;
+  effectIds: Id[];
+}
+
+/** The Effects panel's Rename for a saved preset. */
+interface RenamePresetDialog {
+  kind: 'rename-preset';
+  presetId: Id;
+}
+
 export type MontageDialog =
   | ProjectSettingsDialog
   | PreferencesDialog
@@ -66,4 +79,6 @@ export type MontageDialog =
   | NewSequenceDialog
   | SequenceSettingsDialog
   | ExportMediaDialog
-  | ExportFrameDialog;
+  | ExportFrameDialog
+  | SavePresetDialog
+  | RenamePresetDialog;
