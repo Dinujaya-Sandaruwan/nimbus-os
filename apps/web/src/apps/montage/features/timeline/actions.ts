@@ -29,6 +29,7 @@ import {
   unlinkClips,
 } from '../../shared/edit/clips';
 import { moveClips } from '../../shared/edit/move';
+import { cameraChoices, multiCameraClips, setCamera } from '../../shared/edit/multicam';
 import { nestClips } from '../../shared/edit/nest';
 import {
   extendEdit,
@@ -231,6 +232,26 @@ export function selectionLinked(store: MontageStore): boolean {
   const c = active(store);
   if (!c) return false;
   return selection(c).some((id) => findClip(c.sequence, id)?.clip.linkId);
+}
+
+/** How many angles the selected multi-camera clips offer, and the one they all show (null if not one). */
+export function selectedCameras(store: MontageStore): { count: number; current: number | null } {
+  const c = active(store);
+  if (!c) return { count: 0, current: null };
+  const clips = multiCameraClips(c.state.project, c.sequence, selection(c));
+  const shown = new Set(clips.map((clip) => clip.camera ?? 0));
+  const [current] = shown;
+  return {
+    count: cameraChoices(c.state.project, clips),
+    current: shown.size === 1 && current !== undefined ? current : null,
+  };
+}
+
+/** Clip › Multi-Camera › Camera N for the selected multi-camera clips. */
+export function setSelectedCamera(store: MontageStore, camera: number): void {
+  edit(store, 'Multi-Camera Switch', (c) =>
+    setCamera(c.state.project, c.sequence, selection(c), camera),
+  );
 }
 
 /** The selected clip under the playhead, or the first selected clip. */

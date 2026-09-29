@@ -65,6 +65,18 @@ const REPLACE_FROM: readonly [act.ReplaceFrom, string][] = [
   ['bin', 'From Bin'],
 ];
 
+/** Clip › Multi-Camera: one entry per angle of the selected multi-camera clips. */
+function cameraEntries(store: MontageStore): MenuEntry[] {
+  const { count, current } = act.selectedCameras(store);
+  return Array.from({ length: count }, (_, camera) => ({
+    label: `Camera ${String(camera + 1)}`,
+    checked: current === camera,
+    onSelect: () => {
+      act.setSelectedCamera(store, camera);
+    },
+  }));
+}
+
 function replaceEntries(store: MontageStore): MenuEntry[] {
   return REPLACE_FROM.map(([from, label]) => ({
     label,
@@ -253,6 +265,11 @@ export function clipMenu(store: MontageStore): MontageMenu {
           store.getState().set({ dialog: { kind: 'scene-edit-detection' } });
         },
       }),
+      {
+        label: 'Multi-Camera',
+        disabled: !sequenceFocused(store) || act.selectedCameras(store).count === 0,
+        submenu: cameraEntries(store),
+      },
       {
         label: 'Replace With Clip',
         disabled: !sequenceFocused(store) || selectedCount(store) === 0,
