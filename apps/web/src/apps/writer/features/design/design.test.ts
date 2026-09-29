@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createDocument, docAttrs } from '../../shared/model/document';
 import { OFFICE_THEME } from '../../shared/model/theme';
 
+import { setPageColor } from './page';
 import { currentSpacing, setParagraphSpacing, SPACING_PRESETS } from './spacing';
 import { COLOR_SCHEMES, colorSchemeOf, FONT_SCHEMES, fontSchemeOf, THEMES } from './schemes';
 import { applyTheme, applyThemeColors, applyThemeFonts } from './theme';
@@ -60,5 +61,11 @@ describe('design', () => {
       widowControl: true,
     });
     expect(currentSpacing(next)?.name).toBe('Double');
+  });
+
+  it('colours the pages, and takes the colour off again', () => {
+    const coloured = apply(blank(), setPageColor('accent1+80'));
+    expect(docAttrs(coloured.doc).background).toBe('accent1+80');
+    expect(docAttrs(apply(coloured, setPageColor(null)).doc).background).toBeNull();
   });
 });
