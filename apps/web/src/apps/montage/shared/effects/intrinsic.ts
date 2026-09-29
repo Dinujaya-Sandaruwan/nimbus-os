@@ -1,6 +1,6 @@
 /**
- * The effects every clip has and can't remove: Motion and Opacity on video,
- * Volume, Channel Volume and Panner on audio. The renderer and the audio
+ * The effects every clip has and can't remove: Motion, Opacity and Time
+ * Remapping on video, Volume, Channel Volume and Panner on audio. The renderer and the audio
  * graph apply these themselves.
  */
 import { BLEND_MODES } from '../render/blend';
@@ -92,6 +92,32 @@ export const OPACITY: EffectDef = {
   ],
 };
 
+/**
+ * Time Remapping: how fast the picture plays, which keyframes ramp up and
+ * down within the clip. It changes the frames shown, not the clip's length.
+ */
+export const TIME_REMAP: EffectDef = {
+  type: 'time-remap',
+  name: 'Time Remapping',
+  category: 'video',
+  group: 'Intrinsic',
+  intrinsic: true,
+  params: [
+    {
+      key: 'speed',
+      name: 'Speed',
+      kind: 'number',
+      default: 100,
+      min: 0,
+      max: 1000,
+      hardMin: 0,
+      hardMax: 10000,
+      step: 0.1,
+      unit: '%',
+    },
+  ],
+};
+
 export const VOLUME: EffectDef = {
   type: 'volume',
   name: 'Volume',
@@ -170,6 +196,7 @@ export const PANNER: EffectDef = {
 export const INTRINSIC_EFFECTS: readonly EffectDef[] = [
   MOTION,
   OPACITY,
+  TIME_REMAP,
   VOLUME,
   CHANNEL_VOLUME,
   PANNER,

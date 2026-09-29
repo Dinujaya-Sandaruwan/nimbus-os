@@ -207,8 +207,9 @@ export function sourceSize(item: SourceItem): { width: number; height: number } 
 }
 
 /**
- * Motion and Opacity, which every video clip has. Position is in sequence
- * pixels and the anchor point in the source's own pixels, both centred.
+ * Motion, Opacity and Time Remapping, which every video clip has. Position
+ * is in sequence pixels and the anchor point in the source's own pixels,
+ * both centred.
  */
 export function videoIntrinsics(sequence: Sequence, item: SourceItem): Effect[] {
   const size = sourceSize(item);
@@ -227,6 +228,7 @@ export function videoIntrinsics(sequence: Sequence, item: SourceItem): Effect[] 
       true,
     ),
     createEffect('opacity', { opacity: 100, blendMode: 'normal' }, true),
+    createEffect('time-remap', { speed: 100 }, true),
   ];
 }
 

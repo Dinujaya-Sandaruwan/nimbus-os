@@ -57,10 +57,15 @@ describe('attributes', () => {
     const choice = { intrinsics: true, effects: true, speed: false };
     const pasted = pasteAttributes(sequence, styled, [plain.id], choice);
     const result = pasted.videoTracks[0]!.clips[1]!;
-    expect(result.effects.map((e) => e.type)).toEqual(['motion', 'opacity', 'gaussian-blur']);
+    expect(result.effects.map((e) => e.type)).toEqual([
+      'motion',
+      'opacity',
+      'time-remap',
+      'gaussian-blur',
+    ]);
     expect(result.effects[1]!.params.opacity!.value).toBe(50);
     const cleared = removeAttributes(project, pasted, [plain.id]).videoTracks[0]!.clips[1]!;
-    expect(cleared.effects.map((e) => e.type)).toEqual(['motion', 'opacity']);
+    expect(cleared.effects.map((e) => e.type)).toEqual(['motion', 'opacity', 'time-remap']);
     expect(cleared.effects[1]!.params.opacity!.value).toBe(100);
   });
 });

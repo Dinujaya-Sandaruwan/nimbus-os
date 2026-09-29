@@ -67,9 +67,9 @@ describe('project model', () => {
     expect(media.label).toBe('violet');
   });
 
-  it('gives video clips Motion and Opacity, centred on the rotated source', () => {
+  it('gives video clips Motion, Opacity and Time Remapping, centred on the rotated source', () => {
     const { video, audio } = setup();
-    expect(video.effects.map((e) => e.type)).toEqual(['motion', 'opacity']);
+    expect(video.effects.map((e) => e.type)).toEqual(['motion', 'opacity', 'time-remap']);
     expect(video.effects[0]?.params.position?.value).toEqual([960, 540]);
     expect(video.effects[0]?.params.anchor?.value).toEqual([960, 540]);
     expect(audio.effects.map((e) => e.type)).toEqual(['volume', 'channel-volume', 'panner']);

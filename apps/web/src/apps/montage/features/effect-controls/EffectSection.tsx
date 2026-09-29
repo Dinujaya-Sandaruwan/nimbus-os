@@ -144,7 +144,9 @@ export function EffectSection(props: SectionProps) {
   if (!def) return null;
   const values = valuesAt(effect, time, context);
   const uniform = values.uniformScale !== false;
-  const masks = def.category === 'video' && effect.type !== 'motion';
+  // Masks limit where a picture shows, so Motion and Time Remapping have none.
+  const masks =
+    def.category === 'video' && effect.type !== 'motion' && effect.type !== 'time-remap';
   const applied = !effect.intrinsic;
 
   const savePreset = (effectIds: Effect['id'][]) => {

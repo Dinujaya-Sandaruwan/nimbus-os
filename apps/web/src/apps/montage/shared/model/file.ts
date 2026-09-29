@@ -3,8 +3,8 @@
  * open and where each was scrolled to, so a project reopens as it was left.
  * Media stays where it is on disk; the file only points at it.
  */
-import { createProject } from './create';
-import type { Id, Project, ProjectItem, ProjectSettings } from './types';
+import { createEffect, createProject } from './create';
+import type { Clip, Id, Project, ProjectItem, ProjectSettings, Sequence, Track } from './types';
 
 const FORMAT = 'nimbus-montage';
 const VERSION = 1;
@@ -42,6 +42,20 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 const KINDS = new Set<ProjectItem['kind']>(['bin', 'media', 'generated', 'sequence']);
 
+/** Video clips saved before Time Remapping get it, at its usual 100%. */
+function withTimeRemap(sequence: Sequence): Sequence {
+  const clip = (c: Clip): Clip => {
+    if (!isObject(c) || !Array.isArray(c.effects)) throw damaged();
+    if (c.effects.some((e) => e.type === 'time-remap')) return c;
+    return { ...c, effects: [...c.effects, createEffect('time-remap', { speed: 100 }, true)] };
+  };
+  const track = (t: Track): Track => {
+    if (!isObject(t) || !Array.isArray(t.clips)) throw damaged();
+    return { ...t, clips: t.clips.map(clip) };
+  };
+  return { ...sequence, videoTracks: sequence.videoTracks.map(track) };
+}
+
 function readItem(id: string, value: unknown): ProjectItem {
   if (!isObject(value) || value.id !== id || typeof value.name !== 'string') throw damaged();
   if (!KINDS.has(value.kind as ProjectItem['kind'])) throw damaged();
@@ -50,10 +64,12 @@ function readItem(id: string, value: unknown): ProjectItem {
     (!Array.isArray(value.videoTracks) || !Array.isArray(value.audioTracks))
   )
     throw damaged();
+  if (value.kind !== 'sequence') return value as unknown as ProjectItem;
   // Projects saved before captions have no caption tracks.
-  if (value.kind === 'sequence' && !Array.isArray(value.captionTracks))
-    return { ...value, captionTracks: [] } as unknown as ProjectItem;
-  return value as unknown as ProjectItem;
+  const sequence = (Array.isArray(value.captionTracks)
+    ? value
+    : { ...value, captionTracks: [] }) as unknown as Sequence;
+  return withTimeRemap(sequence);
 }
 
 function readSettings(value: unknown): ProjectSettings {

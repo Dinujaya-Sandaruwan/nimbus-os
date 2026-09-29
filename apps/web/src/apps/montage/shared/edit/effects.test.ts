@@ -31,7 +31,13 @@ describe('effect edits', () => {
     let sequence = build([[v]], [[a]]);
     sequence = applyEffect(project, sequence, [v.id, a.id], 'gaussian-blur');
     sequence = applyEffect(project, sequence, [v.id], 'tint');
-    expect(types(clipOf(sequence, v.id))).toEqual(['motion', 'opacity', 'gaussian-blur', 'tint']);
+    expect(types(clipOf(sequence, v.id))).toEqual([
+      'motion',
+      'opacity',
+      'time-remap',
+      'gaussian-blur',
+      'tint',
+    ]);
     expect(types(clipOf(sequence, a.id))).toEqual(['volume', 'channel-volume', 'panner']);
   });
 
@@ -42,35 +48,42 @@ describe('effect edits', () => {
     for (const type of ['tint', 'invert', 'mosaic']) {
       sequence = applyEffect(project, sequence, [v.id], type);
     }
-    const [motion, , tint, invert] = clipOf(sequence, v.id).effects;
+    const [motion, , , tint, invert] = clipOf(sequence, v.id).effects;
     sequence = moveEffect(sequence, v.id, tint!.id, 2);
     expect(types(clipOf(sequence, v.id))).toEqual([
       'motion',
       'opacity',
+      'time-remap',
       'invert',
       'mosaic',
       'tint',
     ]);
     sequence = setEffectEnabled(sequence, v.id, invert!.id, false);
-    expect(clipOf(sequence, v.id).effects[2]!.enabled).toBe(false);
+    expect(clipOf(sequence, v.id).effects[3]!.enabled).toBe(false);
     sequence = removeEffects(sequence, v.id, [motion!.id, invert!.id]);
-    expect(types(clipOf(sequence, v.id))).toEqual(['motion', 'opacity', 'mosaic', 'tint']);
+    expect(types(clipOf(sequence, v.id))).toEqual([
+      'motion',
+      'opacity',
+      'time-remap',
+      'mosaic',
+      'tint',
+    ]);
     sequence = removeAllEffects(sequence, [v.id]);
-    expect(types(clipOf(sequence, v.id))).toEqual(['motion', 'opacity']);
+    expect(types(clipOf(sequence, v.id))).toEqual(['motion', 'opacity', 'time-remap']);
   });
 
   it('keyframes animated params and resets to defaults', () => {
     const { project, clip, build } = fixture();
     const v = clip('v', 0, 30);
     let sequence = applyEffect(project, build([[v]]), [v.id], 'gaussian-blur');
-    const blur = clipOf(sequence, v.id).effects[2]!;
+    const blur = clipOf(sequence, v.id).effects[3]!;
     sequence = setParam(sequence, v.id, blur.id, 'blurriness', 20, 0);
-    expect(clipOf(sequence, v.id).effects[2]!.params.blurriness).toEqual({
+    expect(clipOf(sequence, v.id).effects[3]!.params.blurriness).toEqual({
       value: 20,
       keyframes: null,
     });
     sequence = resetEffect(project, sequence, v.id, blur.id);
-    expect(clipOf(sequence, v.id).effects[2]!.params.blurriness!.value).toBe(0);
+    expect(clipOf(sequence, v.id).effects[3]!.params.blurriness!.value).toBe(0);
   });
 
   it('adds masks centred on the clip picture', () => {
@@ -97,9 +110,9 @@ describe('effect edits', () => {
       effects: true,
     });
     const target = clipOf(pasted, b.id);
-    expect(types(target)).toEqual(['motion', 'opacity', 'tint']);
+    expect(types(target)).toEqual(['motion', 'opacity', 'time-remap', 'tint']);
     expect(target.effects[0]!.params.scale!.value).toBe(50);
     expect(target.effects[0]!.id).toBe(clipOf(sequence, b.id).effects[0]!.id);
-    expect(target.effects[2]!.id).not.toBe(from.effects[2]!.id);
+    expect(target.effects[3]!.id).not.toBe(from.effects[3]!.id);
   });
 });

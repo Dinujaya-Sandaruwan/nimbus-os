@@ -18,6 +18,7 @@ import type {
 } from '../model/types';
 import { secondsToFrames } from '../time';
 import { boolAt, effectOf, numberAt, pointAt, stringAt } from './params';
+import { pictureTime } from './remap';
 
 /** A 2D affine transform [a, b, c, d, e, f]: x' = a·x + c·y + e, y' = b·x + d·y + f. */
 export type Matrix = readonly [number, number, number, number, number, number];
@@ -56,7 +57,10 @@ export interface VideoLayer {
   /** 0 to 1. */
   opacity: number;
   blendMode: string;
-  /** Seconds of the clip's source this frame shows, where its keyframes live. */
+  /**
+   * Seconds into the clip's source at this frame, where its keyframes live.
+   * The picture may show another moment when Time Remapping is keyframed.
+   */
   time: number;
   /** The clip's enabled effects other than Motion and Opacity, top first. */
   effects: Effect[];
@@ -131,22 +135,24 @@ function layerFor(
   const item = getSource(project, clip.sourceId);
   if (!item) return null;
   const time = sourceTime(clip, sequence, frame);
+  // Time Remapping picks the frame shown; keyframes stay on the clip's own time.
+  const at = pictureTime(clip, sequence, frame);
   let picture: LayerPicture;
   if (item.kind === 'media') {
     if (!item.info.hasVideo) return null;
     // Transitions show clips past their ends; without media there, the last frame holds.
     const first = sourceStart(item);
-    const shown = Math.max(first, Math.min(first + sourceDuration(item) - 0.001, time));
+    const shown = Math.max(first, Math.min(first + sourceDuration(item) - 0.001, at));
     picture = { kind: 'media', path: item.path, time: shown, still: item.info.still };
   } else if (item.kind === 'generated') {
     if (item.generator === 'transparent-video') return null;
     picture =
       item.generator === 'adjustment-layer'
         ? { kind: 'adjustment' }
-        : { kind: 'generated', item, time };
+        : { kind: 'generated', item, time: at };
   } else {
     if (depth >= MAX_DEPTH) return null;
-    const nestedFrame = secondsToFrames(time, item.rate);
+    const nestedFrame = secondsToFrames(at, item.rate);
     picture = {
       kind: 'sequence',
       sequence: item,

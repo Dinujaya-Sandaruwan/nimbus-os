@@ -80,6 +80,29 @@ describe('.montage files', () => {
     expect(read?.kind === 'sequence' && read.captionTracks).toEqual([]);
   });
 
+  it('gives video clips saved before Time Remapping a 100% Speed', () => {
+    const { project, sequence } = setup();
+    const old = {
+      ...sequence,
+      videoTracks: sequence.videoTracks.map((t) => ({
+        ...t,
+        clips: t.clips.map((c) => ({
+          ...c,
+          effects: c.effects.filter((e) => e.type !== 'time-remap'),
+        })),
+      })),
+    };
+    const text = JSON.stringify({
+      format: 'nimbus-montage',
+      version: 1,
+      project: { ...project, items: { ...project.items, [sequence.id]: old } },
+    });
+    const read = parseProject(text).project.items[sequence.id];
+    const clip = read?.kind === 'sequence' ? read.videoTracks[0]?.clips[0] : undefined;
+    expect(clip?.effects.map((e) => e.type)).toEqual(['motion', 'opacity', 'time-remap']);
+    expect(clip?.effects[2]?.params.speed?.value).toBe(100);
+  });
+
   it('fills in settings and drops Timelines that point nowhere', () => {
     const { project, sequence, media } = setup();
     const read = parseProject(

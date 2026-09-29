@@ -13,6 +13,7 @@ import { labelColor, markerColor } from '../../shared/model/labels';
 import { sourceTime } from '../../shared/model/lookup';
 import type { Clip, Sequence, SourceItem, TrackKind } from '../../shared/model/types';
 import { effectOf } from '../../shared/render/params';
+import { pictureTime } from '../../shared/render/remap';
 import { framesToSeconds } from '../../shared/time';
 import styles from './Timeline.module.css';
 import { OPACITY_SCALE, VOLUME_SCALE, type BandScale } from './band';
@@ -117,8 +118,9 @@ export const ClipView = memo(function ClipView({
       const aspect = item.info.width / Math.max(1, item.info.height) || 16 / 9;
       const tile = pictureHeight * scale * aspect;
       const count = Math.min(40, Math.ceil((shown * scale) / tile));
+      // As played, after any Time Remapping.
       const times = Array.from({ length: count }, (_, i) =>
-        sourceTime(clip, sequence, frameAt(from + (i * tile) / scale)),
+        pictureTime(clip, sequence, frameAt(from + (i * tile) / scale)),
       );
       drawPictures(target, path, times, tile, isLive);
     }
