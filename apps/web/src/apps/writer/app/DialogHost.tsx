@@ -27,6 +27,8 @@ import { PARAGRAPH_DIALOG } from '../features/paragraph/dialog';
 import { ParagraphDialog } from '../features/paragraph/ParagraphDialog';
 import { TabsDialog } from '../features/paragraph/TabsDialog';
 import { TABS_DIALOG } from '../features/paragraph/tabsDialog';
+import { WORD_COUNT_DIALOG } from '../features/proofing/wordCount';
+import { WordCountDialog } from '../features/proofing/WordCountDialog';
 import { SORT_DIALOG } from '../features/sort/sort';
 import { SortDialog } from '../features/sort/SortDialog';
 import { STYLE_DIALOG } from '../features/styles/define';
@@ -58,6 +60,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [DROP_CAP_DIALOG]: DropCapDialog,
   [DELETE_STYLE_DIALOG]: DeleteStyleDialog,
   [FIND_DIALOG]: FindReplaceDialog,
+  [WORD_COUNT_DIALOG]: WordCountDialog,
   [INSERT_TABLE_DIALOG]: InsertTableDialog,
   [LINK_DIALOG]: LinkDialog,
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,

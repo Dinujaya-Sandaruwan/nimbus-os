@@ -26,6 +26,22 @@
   text-overflow: ellipsis;
 }
 
+.button {
+  overflow: hidden;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+
+.button:hover {
+  background: var(--hover);
+}
+
 .icon {
   display: grid;
   width: 22px;

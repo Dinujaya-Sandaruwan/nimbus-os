@@ -19,6 +19,7 @@ import type { FieldContext } from '../features/fields/fields';
 import { fieldKeymap } from '../features/fields/keymap';
 import { formatPainter, painterKeymap } from '../features/formatPainter/painter';
 import { linkClicks, linkKeymap } from '../features/links/keymap';
+import { proofingKeymap } from '../features/proofing/keymap';
 import { listAutoFormat } from '../features/lists/autoFormat';
 import { listKeymap } from '../features/lists/keymap';
 import { listMarkersPlugin } from '../features/lists/listMarkers';
@@ -66,6 +67,8 @@ const writerPlugins = ({
   painterKeymap(),
   paragraphKeymap(),
   styleKeymap(),
+  // Before Go To's Ctrl+G, which Ctrl+Shift+G falls back to when a key is sent lowercase.
+  proofingKeymap(),
   findKeymap(),
   symbolKeymap(),
   equationKeymap(),

@@ -24,7 +24,7 @@ function languageName(tag: string): string {
   }
 }
 
-function WordCount() {
+function WordCount({ onOpen }: { onOpen?: () => void }) {
   const editor = useDeferredValue(useWriter((state) => state.editor));
   const label = useMemo(() => {
     const { doc, selection } = editor;
@@ -37,7 +37,18 @@ function WordCount() {
     );
     return `${selected.toLocaleString()} of ${total.toLocaleString()} ${noun}`;
   }, [editor]);
-  return <span className={styles.item}>{label}</span>;
+  if (!onOpen) return <span className={styles.item}>{label}</span>;
+  return (
+    <button
+      type="button"
+      className={styles.button}
+      title="Word Count"
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onOpen}
+    >
+      {label}
+    </button>
+  );
 }
 
 function Zoom() {
@@ -88,8 +99,9 @@ function Zoom() {
 /**
  * Word's status bar: where the cursor is, how long the document is and its
  * language on the left; the views and the zoom slider on the right.
+ * Clicking the word count calls `onWordCount`, for the app to open Word Count.
  */
-export function StatusBar() {
+export function StatusBar({ onWordCount }: { onWordCount?: () => void }) {
   const pageCount = useWriter((state) => state.pageCount);
   const currentPage = useWriter((state) => state.currentPage);
   const lang = useWriter((state) => docAttrs(state.editor.doc).settings.lang);
@@ -102,7 +114,7 @@ export function StatusBar() {
         <span className={styles.item}>
           Page {currentPage} of {pageCount}
         </span>
-        <WordCount />
+        <WordCount onOpen={onWordCount} />
         <span className={styles.item}>{languageName(lang)}</span>
       </div>
       <div className={styles.side}>

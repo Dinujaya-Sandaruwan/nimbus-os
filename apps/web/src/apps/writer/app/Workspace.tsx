@@ -5,11 +5,12 @@ import { PageStories } from '../features/headers/PageStories';
 import { parseStoryName } from '../features/headers/stories';
 import { noteLayout } from '../features/notes/noteDom';
 import { PageNotes } from '../features/notes/PageNotes';
+import { WORD_COUNT_DIALOG } from '../features/proofing/wordCount';
 import { PrintLayout } from '../features/pages/PrintLayout';
 import { StatusBar } from '../features/status/StatusBar';
 import { useShapeFormat } from '../features/textbox/useShapeFormat';
 import { PageWatermark } from '../features/watermark/PageWatermark';
-import { useWriter } from '../shared/editor/store';
+import { openDialog, useWriter } from '../shared/editor/store';
 
 import { DialogHost } from './DialogHost';
 import { PaneHost } from './PaneHost';
@@ -22,6 +23,7 @@ export function Workspace() {
   const headerOpen = useWriter((state) => parseStoryName(state.storyName) !== null);
   const boxOpen = useShapeFormat();
   const equationOpen = useEquationTab();
+  const run = useWriter((state) => state.runBody);
   const tabs = useMemo(
     () => ribbonTabs(headerOpen, boxOpen, equationOpen),
     [headerOpen, boxOpen, equationOpen],
@@ -43,7 +45,7 @@ export function Workspace() {
         />
         <PaneHost />
       </div>
-      <StatusBar />
+      <StatusBar onWordCount={() => run(openDialog(WORD_COUNT_DIALOG), false)} />
       <DialogHost />
     </div>
   );

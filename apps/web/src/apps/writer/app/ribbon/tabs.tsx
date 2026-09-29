@@ -18,6 +18,7 @@ import { HeaderFooterTab } from '../../features/headers/HeaderFooterTab';
 import { BreaksButton } from '../../features/pages/BreaksButton';
 import { PagesGroup } from '../../features/pages/PagesGroup';
 import { PicturesGroup } from '../../features/pictures/PicturesGroup';
+import { ProofingGroup } from '../../features/proofing/ProofingGroup';
 import { PageBordersButton } from '../../features/paragraph/PageBordersButton';
 import { ParagraphLayoutGroup } from '../../features/paragraph/ParagraphLayoutGroup';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
@@ -113,7 +114,16 @@ export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: 
         </>
       ),
     },
-    { id: 'review', label: 'Review', content: null },
+    {
+      id: 'review',
+      label: 'Review',
+      content: (
+        <>
+          <ProofingGroup />
+          <CommentsGroup />
+        </>
+      ),
+    },
     { id: 'view', label: 'View', content: null },
     { id: 'help', label: 'Help', content: null },
     ...(headerOpen
