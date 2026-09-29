@@ -66,6 +66,8 @@ export interface ExportSettings {
   height: number;
   rate: FrameRate;
   quality: ExportQuality;
+  /** The video's target bitrate in Mbps, or null to go by quality. */
+  bitrate: number | null;
   /** Whether sound goes in too; a WAV is only sound. */
   audio: boolean;
   /** Whether the shown caption track's captions are drawn onto the picture. */
@@ -88,6 +90,7 @@ export function defaultSettings(sequence: Sequence): ExportSettings {
     ...presetSize(PRESETS[0] ?? { id: 'match', label: '', size: null }, sequence),
     rate: sequence.rate,
     quality: 'high',
+    bitrate: null,
     audio: true,
     captions: false,
     range: sequence.inPoint !== null || sequence.outPoint !== null ? 'in-out' : 'entire',
@@ -98,6 +101,23 @@ export function defaultSettings(sequence: Sequence): ExportSettings {
 export function videoCodecs({ format, codec }: Pick<ExportSettings, 'format' | 'codec'>) {
   const all = FORMATS[format].video;
   return codec !== 'auto' && all.includes(codec) ? [codec] : [...all];
+}
+
+/** Bits per pixel per frame for a suggested bitrate: about 10 Mbps at 1080p30. */
+const BITS_PER_PIXEL = 0.16;
+
+/** A target bitrate in Mbps that suits the picture size and frame rate, to half a Mbps. */
+export function suggestedBitrate({
+  width,
+  height,
+  rate,
+}: Pick<ExportSettings, 'width' | 'height' | 'rate'>) {
+  return Math.max(0.5, Math.round((width * height * fps(rate) * BITS_PER_PIXEL) / 500_000) / 2);
+}
+
+/** Roughly how many bytes `seconds` of video at the target bitrate take, sound aside. */
+export function estimatedBytes(bitrate: number, seconds: number): number {
+  return (bitrate * 1_000_000 * seconds) / 8;
 }
 
 /** The sequence frames an export covers, end exclusive; null when there's nothing. */

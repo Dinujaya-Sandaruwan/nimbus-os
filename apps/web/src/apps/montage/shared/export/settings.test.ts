@@ -8,7 +8,9 @@ import {
   frameCount,
   PRESETS,
   presetSize,
+  estimatedBytes,
   sequenceFrameAt,
+  suggestedBitrate,
   videoCodecs,
 } from './settings';
 
@@ -41,6 +43,7 @@ describe('export settings', () => {
     expect(defaultSettings(cut)).toMatchObject({
       format: 'mp4',
       codec: 'auto',
+      bitrate: null,
       width: 1920,
       range: 'entire',
       captions: false,
@@ -66,6 +69,15 @@ describe('export settings', () => {
     // A codec the format can't hold falls back to the format's own.
     expect(videoCodecs({ format: 'webm', codec: 'avc' })).toEqual(['vp9', 'av1', 'vp8']);
     expect(videoCodecs({ format: 'wav', codec: 'auto' })).toEqual([]);
+  });
+
+  it('suggests a bitrate for the picture size and rate', () => {
+    const thirty = { num: 30, den: 1 };
+    expect(suggestedBitrate({ width: 1920, height: 1080, rate: thirty })).toBe(10);
+    expect(suggestedBitrate({ width: 3840, height: 2160, rate: thirty })).toBe(40);
+    expect(suggestedBitrate({ width: 1920, height: 1080, rate: { num: 60, den: 1 } })).toBe(20);
+    expect(suggestedBitrate({ width: 16, height: 16, rate: thirty })).toBe(0.5);
+    expect(estimatedBytes(8, 10)).toBe(10_000_000);
   });
 
   it('names the file after the sequence', () => {

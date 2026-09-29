@@ -1,21 +1,25 @@
 /**
  * File › Export › Media (Ctrl+M), as in Premiere's Export Settings: the
- * format and video codec, a size preset, frame rate, quality, whether sound goes in and
+ * format and video codec, a size preset, frame rate, quality or bitrate, whether sound goes in and
  * which part of the sequence; then a save panel, and the export runs here
  * with its progress and a Cancel.
  */
 import { useEffect, useRef, useState } from 'react';
 
+import { formatBytes } from '@/lib/format';
+
 import { shownCaptionTrack } from '../../shared/edit/captions';
 import { exportSequence, pickCodecs, type Codecs } from '../../shared/export/encode';
 import {
   defaultSettings,
+  estimatedBytes,
   exportFrames,
   exportName,
   FORMATS,
   PRESETS,
   presetSize,
   QUALITIES,
+  suggestedBitrate,
   type CodecChoice,
   type ExportFormat,
   type ExportQuality,
@@ -25,7 +29,7 @@ import {
 import { getSequence } from '../../shared/model/lookup';
 import { useMontageStore } from '../../shared/store/store';
 import { formatClock, FRAME_RATES, frameRateLabel, framesToSeconds } from '../../shared/time';
-import { Dialog, DialogSection } from '../../shared/ui/Dialog';
+import { Dialog, DialogSection, NumberField } from '../../shared/ui/Dialog';
 import { Select } from '../../shared/ui/Select';
 import { chooseExportPath, reportExportError, writeExport } from '../../shared/export/files';
 import styles from './Export.module.css';
@@ -46,6 +50,12 @@ const FORMAT_OPTIONS = (Object.keys(FORMATS) as ExportFormat[]).map((id) => ({
   label: FORMATS[id].label,
 }));
 const RATE_OPTIONS = FRAME_RATES.map((r) => ({ id: r.label, label: `${r.label} fps` }));
+const BITRATE_OPTIONS = [
+  { id: 'quality', label: 'By Quality' },
+  { id: 'target', label: 'Target Bitrate' },
+] as const;
+const MAX_BITRATE = 400;
+
 const RANGE_OPTIONS: { id: ExportRange; label: string }[] = [
   { id: 'entire', label: 'Entire Sequence' },
   { id: 'in-out', label: 'Sequence In/Out' },
@@ -264,6 +274,27 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
               if (rate) change({ rate });
             }}
           />
+          <Select
+            label="Bitrate"
+            value={settings.bitrate === null ? 'quality' : 'target'}
+            options={BITRATE_OPTIONS}
+            onChange={(mode) => {
+              change({ bitrate: mode === 'target' ? suggestedBitrate(settings) : null });
+            }}
+          />
+          {settings.bitrate !== null && (
+            <NumberField
+              label="Target Bitrate"
+              value={settings.bitrate}
+              min={0.5}
+              max={MAX_BITRATE}
+              step={0.5}
+              unit="Mbps"
+              onChange={(bitrate) => {
+                change({ bitrate: Math.min(MAX_BITRATE, Math.max(0.1, bitrate)) });
+              }}
+            />
+          )}
           <label className={styles.check}>
             <input
               type="checkbox"
@@ -306,6 +337,9 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
                 ? 'Stereo audio'
                 : `${String(settings.width)} × ${String(settings.height)}, ${frameRateLabel(settings.rate)} fps`,
               formatClock(seconds),
+              !audioOnly &&
+                settings.bitrate !== null &&
+                `about ${formatBytes(estimatedBytes(settings.bitrate, seconds))}`,
               !codecs
                 ? 'Checking encoders…'
                 : [
@@ -314,7 +348,9 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
                   ]
                     .filter(Boolean)
                     .join(' · '),
-            ].join(' · ')}
+            ]
+              .filter(Boolean)
+              .join(' · ')}
         {missing && (
           <span className={styles.warning}>
             {' '}

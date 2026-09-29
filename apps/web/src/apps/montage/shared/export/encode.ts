@@ -117,13 +117,14 @@ export async function exportSequence(
     target,
   });
   const quality = QUALITY[settings.quality];
+  const bitrate = settings.bitrate === null ? quality : settings.bitrate * 1_000_000;
   const canvas = codecs.video ? new OffscreenCanvas(settings.width, settings.height) : null;
   const compositor = canvas ? new Compositor(canvas) : null;
   const video =
     canvas && codecs.video
       ? new CanvasSource(canvas, {
           codec: codecs.video,
-          bitrate: quality,
+          bitrate,
           keyFrameInterval: KEY_FRAME_INTERVAL,
         })
       : null;
