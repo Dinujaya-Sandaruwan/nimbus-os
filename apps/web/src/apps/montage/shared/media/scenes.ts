@@ -99,7 +99,9 @@ export async function detectScenes(
   let previous: Float32Array | null = null;
   for await (const { canvas, timestamp } of sink.canvases(from, to)) {
     signal?.throwIfAborted();
-    const context = canvas.getContext('2d');
+    // Each branch picks its own getContext overload; the union has none for '2d'.
+    const context =
+      canvas instanceof OffscreenCanvas ? canvas.getContext('2d') : canvas.getContext('2d');
     if (!context) continue;
     const current = signature(context.getImageData(0, 0, WIDTH, height).data);
     if (previous) frames.push({ time: timestamp, change: difference(previous, current) });
