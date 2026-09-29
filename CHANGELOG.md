@@ -18,7 +18,8 @@ All notable changes to this project are documented here. The format follows
     its video or audio with the Drag Video Only and Drag Audio Only
     handles. In the Program monitor, click a clip's picture to select it,
     drag it to move it, drag its corners to scale it and just outside
-    them to rotate it.
+    them to rotate it. Playback decodes a few frames ahead of the
+    playhead, and frames just shown stay ready to step or scrub back to.
   - **Timeline:** video and audio tracks with insert and overwrite
     edits, ripple, roll, slip, slide, razor and rate stretch tools,
     snapping, linked clips, and track mute, solo and lock. Drag a video
