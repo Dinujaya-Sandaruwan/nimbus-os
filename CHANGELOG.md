@@ -21,7 +21,9 @@ All notable changes to this project are documented here. The format follows
     them to rotate it.
   - **Timeline:** video and audio tracks with insert and overwrite
     edits, ripple, roll, slip, slide, razor and rate stretch tools,
-    snapping, linked clips, and track mute, solo and lock. Sequence
+    snapping, linked clips, and track mute, solo and lock. Drag a video
+    clip's Opacity band on the Timeline, or click it with the pen to add
+    a keyframe. Sequence
     audio plays through clip, track and master levels. Replace With Clip
     swaps a clip's media for the Source monitor's clip, its match frame
     or the item picked in the bin.
