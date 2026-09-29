@@ -1,6 +1,6 @@
 /**
- * An audio clip's volume rubber band, as in Premiere: its Volume level
- * drawn across the clip with a dot per keyframe. With the Selection or Pen
+ * A clip's rubber band, as in Premiere: one setting (an audio clip's
+ * Volume level) drawn across the clip with a dot per keyframe. With the Selection or Pen
  * tool, drag the line to raise or lower it (between keyframes, the two
  * either side), drag a dot to move that keyframe, Ctrl-click the line (or
  * click it with the Pen) to add one, and Alt-click a dot to remove it.
@@ -14,21 +14,16 @@ import { expandSelection } from '../../shared/model/lookup';
 import type { Clip, Effect, Param, Sequence } from '../../shared/model/types';
 import { paramAt } from '../../shared/render/params';
 import { useMontage, useMontageStore } from '../../shared/store/store';
-import {
-  bandDb,
-  bandFraction,
-  bandPath,
-  bandSpace,
-  formatBand,
-  moveKey,
-  raise,
-  segmentKeys,
-} from './band';
+import { bandPath, bandSpace, moveKey, raise, segmentKeys, type BandScale } from './band';
 import styles from './Timeline.module.css';
 
 interface Props {
   clip: Clip;
-  volume: Effect;
+  /** The effect whose setting the band draws. */
+  effect: Effect;
+  /** The setting, what dragging the line is called in History, and its value when unset. */
+  param: { key: string; label: string; fallback: number };
+  scale: BandScale;
   sequence: Sequence;
   /** The clip's width, and the visible part of it, in pixels. */
   width: number;
@@ -43,11 +38,11 @@ type Drag =
   | { kind: 'segment'; times: number[]; grabbed: number; label: string }
   | { kind: 'key'; time: number; bounds: [number, number]; label: string };
 
-const EMPTY: Param = { value: 0, keyframes: null };
-
-export function VolumeBand({
+export function RubberBand({
   clip,
-  volume,
+  effect,
+  param: setting,
+  scale,
   sequence,
   width,
   from,
@@ -62,24 +57,26 @@ export function VolumeBand({
   const drag = useRef<{ drag: Drag; start: Param } | null>(null);
   const [draft, setDraft] = useState<Param | null>(null);
   const [readout, setReadout] = useState<{ x: number; text: string } | null>(null);
-  const saved = volume.params.level ?? EMPTY;
+  const saved = effect.params[setting.key] ?? { value: setting.fallback, keyframes: null };
   const param = draft ?? saved;
   const space = bandSpace(clip, sequence, width / Math.max(1, clip.duration));
   const editable = !locked && (tool === 'selection' || tool === 'pen');
   const frozen = clip.speed === 0;
 
-  /** The pointer's place on the band: pixels from the clip's left, and the level there. */
+  /** The pointer's place on the band: pixels from the clip's left, and the value there. */
   const point = (event: React.PointerEvent) => {
     const box = svg.current?.getBoundingClientRect();
-    if (!box) return { x: 0, db: 0 };
+    if (!box) return { x: 0, value: setting.fallback };
     const x = event.clientX - box.left + from;
-    return { x, db: bandDb(1 - (event.clientY - box.top) / height) };
+    return { x, value: scale.value(1 - (event.clientY - box.top) / height) };
   };
 
   const valueAt = (p: Param, time: number) => {
     const value = paramAt(p, time);
-    return typeof value === 'number' ? value : 0;
+    return typeof value === 'number' ? value : setting.fallback;
   };
+  const numberOf = (value: Param['value']) =>
+    typeof value === 'number' ? value : setting.fallback;
 
   const begin = (event: React.PointerEvent<SVGElement>, next: Drag, start: Param) => {
     event.stopPropagation();
@@ -101,7 +98,7 @@ export function VolumeBand({
       return;
     }
     const times = segmentKeys(saved, time);
-    begin(event, { kind: 'segment', times, grabbed: time, label: 'Volume Level' }, saved);
+    begin(event, { kind: 'segment', times, grabbed: time, label: setting.label }, saved);
   };
 
   const onKeyDown = (event: React.PointerEvent<SVGElement>, time: number) => {
@@ -124,22 +121,23 @@ export function VolumeBand({
   const onPointerMove = (event: React.PointerEvent<SVGElement>) => {
     const current = drag.current;
     if (!current) return;
-    const { x, db } = point(event);
+    const { x, value } = point(event);
     const { drag: gesture, start } = current;
     if (gesture.kind === 'segment') {
-      const next = raise(start, gesture.times, db - valueAt(start, gesture.grabbed));
+      const by = value - valueAt(start, gesture.grabbed);
+      const next = raise(start, gesture.times, by, scale);
       setDraft(next);
-      setReadout({ x, text: formatBand(valueAt(next, gesture.grabbed)) });
+      setReadout({ x, text: scale.format(valueAt(next, gesture.grabbed)) });
       return;
     }
-    const moved = moveKey(start, gesture.time, space.timeAt(x), db, gesture.bounds);
+    const moved = moveKey(start, gesture.time, space.timeAt(x), value, gesture.bounds, scale);
     setDraft(moved.param);
-    setReadout({ x: space.xOf(moved.time), text: formatBand(valueAt(moved.param, moved.time)) });
+    setReadout({ x: space.xOf(moved.time), text: scale.format(valueAt(moved.param, moved.time)) });
   };
 
   const commit = (label: string, next: Param) => {
     editSequence(store, label, ({ sequence: current }) =>
-      updateParam(current, clip.id, volume.id, 'level', 0, () => next),
+      updateParam(current, clip.id, effect.id, setting.key, setting.fallback, () => next),
     );
   };
 
@@ -181,17 +179,17 @@ export function VolumeBand({
         height={height}
       >
         <g transform={`translate(${String(-from)} 0)`}>
-          <path className={styles.bandLine} d={bandPath(param, space, from, to, height)} />
+          <path className={styles.bandLine} d={bandPath(param, space, from, to, height, scale)} />
           <path
             className={styles.bandHit}
-            d={bandPath(param, space, from, to, height)}
+            d={bandPath(param, space, from, to, height, scale)}
             onPointerDown={onLineDown}
             {...handlers}
           />
           {keys.map((key, index) => {
             const x = space.xOf(key.time);
             if (x < from - 4 || x > to + 4) return null;
-            const y = height * (1 - bandFraction(typeof key.value === 'number' ? key.value : 0));
+            const y = height * (1 - scale.fraction(numberOf(key.value)));
             return (
               <circle
                 // By position, so a dragged keyframe keeps its element and pointer capture.
@@ -205,7 +203,7 @@ export function VolumeBand({
                 }}
                 {...handlers}
               >
-                <title>{formatBand(typeof key.value === 'number' ? key.value : 0)}</title>
+                <title>{scale.format(numberOf(key.value))}</title>
               </circle>
             );
           })}

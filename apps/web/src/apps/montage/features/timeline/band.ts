@@ -1,8 +1,8 @@
 /**
- * The volume rubber band drawn across an audio clip: its Volume level at
- * each moment, as a line from silence at the bottom to +6 dB at the top.
- * Heights follow the square root of the gain, like a fader, so the usual
- * range around 0 dB gets most of the room.
+ * The rubber bands drawn across clips: a setting's value at each moment,
+ * as a line. Volume's runs from silence at the bottom to +6 dB at the top,
+ * with heights following the square root of the gain, like a fader, so
+ * the usual range around 0 dB gets most of the room.
  */
 import { paramAt } from '../../shared/render/params';
 import { dbToGain, gainToDb } from '../../shared/playback/gain';
@@ -39,6 +39,24 @@ export function formatBand(db: number): string {
   return `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`;
 }
 
+/** How a band maps a setting's values to heights and words. */
+export interface BandScale {
+  /** How high `value` sits on the band, 0 at the bottom to 1 at the top. */
+  fraction: (value: number) => number;
+  /** The value at `fraction` of the way up the band. */
+  value: (fraction: number) => number;
+  /** Keeps a value in the band's range, rounded as it's stored. */
+  clamp: (value: number) => number;
+  format: (value: number) => string;
+}
+
+export const VOLUME_SCALE: BandScale = {
+  fraction: bandFraction,
+  value: bandDb,
+  clamp: clampBand,
+  format: formatBand,
+};
+
 /** Maps between pixels along a clip and seconds of its source, both ways. */
 export interface BandSpace {
   /** Source seconds at `x` pixels from the clip's left. */
@@ -67,6 +85,7 @@ export function bandPath(
   from: number,
   to: number,
   height: number,
+  scale: BandScale,
 ): string {
   const xs = new Set<number>();
   const keys = param.keyframes ?? [];
@@ -81,7 +100,7 @@ export function bandPath(
   xs.add(from).add(to);
   const y = (x: number) => {
     const value = paramAt(param, space.timeAt(x));
-    return height * (1 - bandFraction(typeof value === 'number' ? value : 0));
+    return height * (1 - scale.fraction(typeof value === 'number' ? value : 0));
   };
   return [...xs]
     .sort((a, b) => a - b)
@@ -101,9 +120,10 @@ export function segmentKeys(param: Param, time: number): number[] {
   return keys.slice(after - 1, after + 1).map((k) => k.time);
 }
 
-/** Moves the level up or down by `db`: the keyframes at `times`, or the whole still setting. */
-export function raise(param: Param, times: readonly number[], db: number): Param {
-  const shift = (value: Param['value']) => clampBand((typeof value === 'number' ? value : 0) + db);
+/** Moves the value up or down by `by`: the keyframes at `times`, or the whole still setting. */
+export function raise(param: Param, times: readonly number[], by: number, scale: BandScale): Param {
+  const shift = (value: Param['value']) =>
+    scale.clamp((typeof value === 'number' ? value : 0) + by);
   if (!param.keyframes?.length) return { ...param, value: shift(param.value) };
   const hit = (k: Keyframe) => times.some((t) => Math.abs(t - k.time) < SAME);
   return {
@@ -113,15 +133,16 @@ export function raise(param: Param, times: readonly number[], db: number): Param
 }
 
 /**
- * Moves the keyframe at `time` to `to` seconds and `db`, kept between its
+ * Moves the keyframe at `time` to `to` seconds and `value`, kept between its
  * neighbours and inside `bounds` so the keyframes keep their order.
  */
 export function moveKey(
   param: Param,
   time: number,
   to: number,
-  db: number,
+  value: number,
   bounds: readonly [number, number],
+  scale: BandScale,
 ): { param: Param; time: number } {
   const keys = [...(param.keyframes ?? [])].sort((a, b) => a.time - b.time);
   const index = keys.findIndex((k) => Math.abs(k.time - time) < SAME);
@@ -131,6 +152,6 @@ export function moveKey(
   const low = Math.max(bounds[0], (keys[index - 1]?.time ?? -Infinity) + gap);
   const high = Math.min(bounds[1], (keys[index + 1]?.time ?? Infinity) - gap);
   const at = low > high ? key.time : Math.min(high, Math.max(low, to));
-  keys[index] = { ...key, time: at, value: clampBand(db) };
+  keys[index] = { ...key, time: at, value: scale.clamp(value) };
   return { param: { ...param, keyframes: keys }, time: at };
 }

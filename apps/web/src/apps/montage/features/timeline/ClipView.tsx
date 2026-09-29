@@ -14,7 +14,8 @@ import type { Clip, Sequence, SourceItem, TrackKind } from '../../shared/model/t
 import { effectOf } from '../../shared/render/params';
 import { framesToSeconds } from '../../shared/time';
 import styles from './Timeline.module.css';
-import { VolumeBand } from './VolumeBand';
+import { VOLUME_SCALE } from './band';
+import { RubberBand } from './RubberBand';
 
 interface Props {
   clip: Clip;
@@ -149,9 +150,11 @@ export const ClipView = memo(function ClipView({
         </div>
       )}
       {volume && pictureHeight >= BAND_HEIGHT && shown > 0 && (
-        <VolumeBand
+        <RubberBand
           clip={clip}
-          volume={volume}
+          effect={volume}
+          param={{ key: 'level', label: 'Volume Level', fallback: 0 }}
+          scale={VOLUME_SCALE}
           sequence={sequence}
           width={width}
           from={from}

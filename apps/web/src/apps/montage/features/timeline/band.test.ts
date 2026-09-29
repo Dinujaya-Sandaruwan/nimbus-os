@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { fixture } from '../../shared/edit/testing';
 import type { Param } from '../../shared/model/types';
-import { bandDb, bandFraction, bandSpace, moveKey, raise, segmentKeys } from './band';
+import { bandDb, bandFraction, bandSpace, moveKey, raise, segmentKeys, VOLUME_SCALE } from './band';
 
 const key = (time: number, value: number) => ({
   time,
@@ -39,15 +39,15 @@ describe('volume rubber band', () => {
     expect(segmentKeys(animated, 0.5)).toEqual([1]);
     expect(segmentKeys(animated, 4)).toEqual([3]);
     expect(segmentKeys({ value: 0, keyframes: null }, 1)).toEqual([]);
-    const raised = raise(animated, [1, 2], 3);
+    const raised = raise(animated, [1, 2], 3, VOLUME_SCALE);
     expect(raised.keyframes?.map((k) => k.value)).toEqual([3, -3, 0]);
-    expect(raise({ value: 4, keyframes: null }, [], 5).value).toBe(6);
+    expect(raise({ value: 4, keyframes: null }, [], 5, VOLUME_SCALE).value).toBe(6);
   });
 
   it('moves a keyframe no further than its neighbours', () => {
-    const moved = moveKey(animated, 2, 5, -9, [0, 10]);
+    const moved = moveKey(animated, 2, 5, -9, [0, 10], VOLUME_SCALE);
     expect(moved.time).toBeCloseTo(2.999);
     expect(moved.param.keyframes?.[1]).toMatchObject({ value: -9 });
-    expect(moveKey(animated, 1, -4, 0, [0, 10]).time).toBe(0);
+    expect(moveKey(animated, 1, -4, 0, [0, 10], VOLUME_SCALE).time).toBe(0);
   });
 });
