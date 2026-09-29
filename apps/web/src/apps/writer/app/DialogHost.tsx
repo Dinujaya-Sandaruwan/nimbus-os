@@ -36,11 +36,14 @@ import { ConvertTextDialog } from '../features/tables/ConvertTextDialog';
 import { INSERT_TABLE_DIALOG } from '../features/tables/insertTable';
 import { InsertTableDialog } from '../features/tables/InsertTableDialog';
 import { TEXT_TO_TABLE_DIALOG } from '../features/tables/textToTable';
+import { WATERMARK_DIALOG } from '../features/watermark/watermark';
+import { WatermarkDialog } from '../features/watermark/WatermarkDialog';
 import { activeView, useWriter, useWriterStore } from '../shared/editor/store';
 
 /** Every dialog a feature can open, by the name it opens it with. */
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [FONT_DIALOG]: FontDialog,
+  [WATERMARK_DIALOG]: WatermarkDialog,
   [FIELD_DIALOG]: FieldDialog,
   [BOOKMARK_DIALOG]: BookmarkDialog,
   [BORDERS_DIALOG]: BordersShadingDialog,

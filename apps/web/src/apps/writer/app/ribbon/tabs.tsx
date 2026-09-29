@@ -25,6 +25,7 @@ import { TablesGroup } from '../../features/tables/TablesGroup';
 import { ShapeFormatTab } from '../../features/textbox/ShapeFormatTab';
 import { TextBoxButton } from '../../features/textbox/TextBoxButton';
 import { WordArtButton } from '../../features/textbox/WordArtButton';
+import { WatermarkButton } from '../../features/watermark/WatermarkButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import type { TabDef } from './Ribbon';
@@ -82,7 +83,7 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean, equationOpen: b
         </>
       ),
     },
-    { id: 'design', label: 'Design', content: <DesignTab /> },
+    { id: 'design', label: 'Design', content: <DesignTab watermark={<WatermarkButton />} /> },
     { id: 'layout', label: 'Layout', content: null },
     { id: 'references', label: 'References', content: null },
     { id: 'review', label: 'Review', content: null },

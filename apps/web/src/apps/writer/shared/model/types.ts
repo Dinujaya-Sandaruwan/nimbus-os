@@ -376,9 +376,14 @@ export interface Watermark {
   kind: 'text' | 'picture';
   text?: string;
   font?: string;
+  /** Text size in points; absent sizes it to the page (Auto). */
+  size?: number;
   color?: string;
   /** Picture data URL. */
   src?: string;
+  /** Picture size as a fraction of its own; absent fits it to the page (Auto). */
+  scale?: number;
   diagonal: boolean;
+  /** Text drawn half see-through, or a picture washed out. */
   semitransparent: boolean;
 }

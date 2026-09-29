@@ -5,6 +5,7 @@ import { PageStories } from '../features/headers/PageStories';
 import { PrintLayout } from '../features/pages/PrintLayout';
 import { StatusBar } from '../features/status/StatusBar';
 import { useShapeFormat } from '../features/textbox/useShapeFormat';
+import { PageWatermark } from '../features/watermark/PageWatermark';
 import { useWriter } from '../shared/editor/store';
 
 import { DialogHost } from './DialogHost';
@@ -27,7 +28,14 @@ export function Workspace() {
       <TitleBar />
       <Ribbon tabs={tabs} />
       <div className={styles.main}>
-        <PrintLayout pageOverlay={(index, count) => <PageStories index={index} count={count} />} />
+        <PrintLayout
+          pageOverlay={(index, count) => (
+            <>
+              <PageWatermark />
+              <PageStories index={index} count={count} />
+            </>
+          )}
+        />
         <PaneHost />
       </div>
       <StatusBar />
