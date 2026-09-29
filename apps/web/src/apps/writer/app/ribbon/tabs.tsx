@@ -24,15 +24,20 @@ import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
 import { SelectMenu } from '../../features/select/SelectMenu';
 import { SortButton } from '../../features/sort/SortButton';
 import { SymbolsGroup } from '../../features/symbols/SymbolsGroup';
+import { applyStyle } from '../../features/styles/apply';
 import { StylesGroup } from '../../features/styles/StylesGroup';
 import { TablesGroup } from '../../features/tables/TablesGroup';
 import { ShapeFormatTab } from '../../features/textbox/ShapeFormatTab';
 import { TextBoxButton } from '../../features/textbox/TextBoxButton';
 import { WordArtButton } from '../../features/textbox/WordArtButton';
+import { TocGroup } from '../../features/toc/TocGroup';
 import { WatermarkButton } from '../../features/watermark/WatermarkButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import type { TabDef } from './Ribbon';
+
+/** Add Text's levels: Heading 1 to 3, or Normal to leave a paragraph out. */
+const tocLevel = (level: number) => applyStyle(level ? `Heading${level}` : 'Normal');
 
 /**
  * The ribbon's tabs in Word's order; each composes its features' groups.
@@ -97,7 +102,11 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean, equationOpen: b
       label: 'Layout',
       content: <LayoutTab breaks={<BreaksButton />} paragraph={<ParagraphLayoutGroup />} />,
     },
-    { id: 'references', label: 'References', content: null },
+    {
+      id: 'references',
+      label: 'References',
+      content: <TocGroup setLevel={tocLevel} />,
+    },
     { id: 'review', label: 'Review', content: null },
     { id: 'view', label: 'View', content: null },
     { id: 'help', label: 'Help', content: null },

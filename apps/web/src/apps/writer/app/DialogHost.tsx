@@ -38,6 +38,9 @@ import { ConvertTextDialog } from '../features/tables/ConvertTextDialog';
 import { INSERT_TABLE_DIALOG } from '../features/tables/insertTable';
 import { InsertTableDialog } from '../features/tables/InsertTableDialog';
 import { TEXT_TO_TABLE_DIALOG } from '../features/tables/textToTable';
+import { TOC_DIALOG, UPDATE_TOC_DIALOG } from '../features/toc/toc';
+import { TocDialog } from '../features/toc/TocDialog';
+import { UpdateTocDialog } from '../features/toc/UpdateTocDialog';
 import { WATERMARK_DIALOG } from '../features/watermark/watermark';
 import { WatermarkDialog } from '../features/watermark/WatermarkDialog';
 import { activeView, useWriter, useWriterStore } from '../shared/editor/store';
@@ -68,6 +71,8 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [TEXT_TO_TABLE_DIALOG]: ConvertTextDialog,
   [STYLE_DIALOG]: StyleDialog,
   [TABS_DIALOG]: TabsDialog,
+  [TOC_DIALOG]: TocDialog,
+  [UPDATE_TOC_DIALOG]: UpdateTocDialog,
 };
 
 /** Shows the dialog the store names, and hands the document back its focus after. */
