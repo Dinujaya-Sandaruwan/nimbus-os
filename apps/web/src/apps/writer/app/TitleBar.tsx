@@ -1,7 +1,9 @@
-import { Redo2, Undo2 } from 'lucide-react';
+import { Redo2, Save, Undo2 } from 'lucide-react';
 import { redo, redoDepth, undo, undoDepth } from 'prosemirror-history';
 import type { ReactNode } from 'react';
 
+import { useFileContext } from '../features/file/context';
+import { saveFile } from '../features/file/save';
 import { screenTip } from '../shared/editor/keys';
 import { isDirty, useWriter } from '../shared/editor/store';
 
@@ -33,13 +35,17 @@ function QuickButton({ label, keys, disabled, onClick, children }: QuickButtonPr
   );
 }
 
-/** Undo and Redo, as the Quick Access Toolbar has them. */
+/** Save, Undo and Redo, as the Quick Access Toolbar has them. */
 function QuickAccess() {
   const canUndo = useWriter((state) => (undoDepth(state.editor) as number) > 0);
   const canRedo = useWriter((state) => (redoDepth(state.editor) as number) > 0);
   const run = useWriter((state) => state.run);
+  const file = useFileContext();
   return (
     <div className={styles.toolbar} role="toolbar" aria-label="Quick Access Toolbar">
+      <QuickButton label="Save" keys="Mod-s" onClick={() => void saveFile(file)}>
+        <Save size={15} />
+      </QuickButton>
       <QuickButton label="Undo" keys="Mod-z" disabled={!canUndo} onClick={() => run(undo)}>
         <Undo2 size={16} />
       </QuickButton>

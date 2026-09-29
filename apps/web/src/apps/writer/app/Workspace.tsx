@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { fileKeyDown, useFileContext } from '../features/file/context';
 import { useEquationTab } from '../features/equation/useEquationTab';
 import { PageStories } from '../features/headers/PageStories';
 import { parseStoryName } from '../features/headers/stories';
@@ -29,12 +30,13 @@ export function Workspace() {
   const equationOpen = useEquationTab();
   const run = useWriter((state) => state.runBody);
   const ruler = useWriter((state) => state.ruler);
+  const file = useFileContext();
   const tabs = useMemo(
     () => ribbonTabs(headerOpen, boxOpen, equationOpen),
     [headerOpen, boxOpen, equationOpen],
   );
   return (
-    <div className={styles.workspace}>
+    <div className={styles.workspace} onKeyDown={(event) => fileKeyDown(file, event)}>
       <TitleBar />
       <Ribbon tabs={tabs} />
       <div className={styles.main}>

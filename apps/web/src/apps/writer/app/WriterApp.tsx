@@ -3,10 +3,11 @@
  * document it was launched with, or a blank one.
  */
 import type { Node as PMNode } from 'prosemirror-model';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { AppProps } from '@/apps/types';
-import { useWindow } from '@/shell/window/WindowContext';
+import { useCloseGuard, useWindow } from '@/shell/window/WindowContext';
+import { useSessionStore } from '@/stores/session';
 import { basename } from '@/system/fs/paths';
 
 import { pastePlugin } from '../features/clipboard/paste';
@@ -20,7 +21,9 @@ import { searchPlugin } from '../features/find/highlight';
 import { findKeymap } from '../features/find/keymap';
 import type { FieldContext } from '../features/fields/fields';
 import { fieldKeymap } from '../features/fields/keymap';
+import { FileContextValue } from '../features/file/context';
 import { loadDocument, type FileFormat } from '../features/file/io';
+import { confirmClose, type FileContext } from '../features/file/save';
 import { formatPainter, painterKeymap } from '../features/formatPainter/painter';
 import { helpKeymap } from '../features/help/keymap';
 import { linkClicks, linkKeymap } from '../features/links/keymap';
@@ -121,11 +124,19 @@ function Editor({ store }: { store: WriterStore }) {
     });
   }, [store, window]);
 
+  const file = useMemo<FileContext>(
+    () => ({ store, windowId: window.id, format: DOCX }),
+    [store, window.id],
+  );
+  useCloseGuard(() => confirmClose(file));
+
   return (
     <WriterContext.Provider value={store}>
-      <StoryPlugins.Provider value={storyPlugins}>
-        <Workspace />
-      </StoryPlugins.Provider>
+      <FileContextValue.Provider value={file}>
+        <StoryPlugins.Provider value={storyPlugins}>
+          <Workspace />
+        </StoryPlugins.Provider>
+      </FileContextValue.Provider>
     </WriterContext.Provider>
   );
 }
@@ -143,7 +154,15 @@ export default function WriterApp({ args }: AppProps) {
   const window = useWindow();
   const path = typeof args?.path === 'string' ? args.path : null;
   const [opening, setOpening] = useState<Opening>(() =>
-    path ? null : { store: createStore(createDocument(), null, 'Document1') },
+    path
+      ? null
+      : {
+          store: createStore(
+            createDocument({ author: useSessionStore.getState().displayName }),
+            null,
+            'Document1',
+          ),
+        },
   );
 
   useEffect(() => {
