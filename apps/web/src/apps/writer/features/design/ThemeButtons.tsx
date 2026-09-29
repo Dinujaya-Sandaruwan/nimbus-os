@@ -1,7 +1,7 @@
 import { ALargeSmall, Palette, SwatchBook } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
-import { activeEditor, useWriter } from '../../shared/editor/store';
+import { useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { fontStack } from '../../shared/model/fonts';
 import type { ThemeColors } from '../../shared/model/types';
@@ -29,8 +29,8 @@ function Swatches({ colors }: { colors: ThemeColors }) {
 
 /** Design ▸ Themes: Word's themes, each a tile of its heading font and accent colours. */
 export function ThemesButton() {
-  const run = useWriter((state) => state.run);
-  const current = useWriter((state) => docAttrs(activeEditor(state).doc).theme);
+  const run = useWriter((state) => state.runBody);
+  const current = useWriter((state) => docAttrs(state.editor.doc).theme);
   return (
     <RibbonButton
       label="Themes"
@@ -73,8 +73,8 @@ export function ThemesButton() {
 
 /** Design ▸ Colors: the theme's colours swapped for another scheme's. */
 export function ColorsButton() {
-  const run = useWriter((state) => state.run);
-  const current = useWriter((state) => colorSchemeOf(docAttrs(activeEditor(state).doc).theme));
+  const run = useWriter((state) => state.runBody);
+  const current = useWriter((state) => colorSchemeOf(docAttrs(state.editor.doc).theme));
   return (
     <RibbonButton
       label="Colors"
@@ -108,8 +108,8 @@ export function ColorsButton() {
 
 /** Design ▸ Fonts: the theme's heading and body fonts swapped for another pair. */
 export function FontsButton() {
-  const run = useWriter((state) => state.run);
-  const current = useWriter((state) => fontSchemeOf(docAttrs(activeEditor(state).doc).theme));
+  const run = useWriter((state) => state.runBody);
+  const current = useWriter((state) => fontSchemeOf(docAttrs(state.editor.doc).theme));
   return (
     <RibbonButton
       label="Fonts"

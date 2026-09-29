@@ -7,7 +7,7 @@ import { basename } from '@/system/fs/paths';
 import { typeOfEntry } from '@/system/fs/types';
 
 import { readPicture } from '../../shared/editor/readPicture';
-import { activeEditor, useWriter } from '../../shared/editor/store';
+import { useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { FONTS } from '../../shared/model/fonts';
 import type { Watermark } from '../../shared/model/types';
@@ -36,8 +36,8 @@ const AUTOMATIC = 'auto';
 export function WatermarkDialog({ onClose }: { onClose: () => void }) {
   const window = useWindow();
   const id = useId();
-  const run = useWriter((state) => state.run);
-  const { watermark: current, theme } = useWriter((state) => docAttrs(activeEditor(state).doc));
+  const run = useWriter((state) => state.runBody);
+  const { watermark: current, theme } = useWriter((state) => docAttrs(state.editor.doc));
   const picture = current?.kind === 'picture' ? current : null;
   const text = current?.kind === 'text' ? current : null;
 

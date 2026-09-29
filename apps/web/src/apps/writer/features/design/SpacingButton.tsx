@@ -1,6 +1,6 @@
 import { BetweenHorizontalStart } from 'lucide-react';
 
-import { activeEditor, useWriter } from '../../shared/editor/store';
+import { useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { currentSpacing, setParagraphSpacing, SPACING_PRESETS } from './spacing';
@@ -9,8 +9,8 @@ const points = (value: number) => `${value} pt`;
 
 /** Design ▸ Paragraph Spacing: the whole document's line and paragraph spacing at once. */
 export function SpacingButton() {
-  const run = useWriter((state) => state.run);
-  const editor = useWriter(activeEditor);
+  const run = useWriter((state) => state.runBody);
+  const editor = useWriter((state) => state.editor);
   return (
     <RibbonButton
       label="Paragraph Spacing"

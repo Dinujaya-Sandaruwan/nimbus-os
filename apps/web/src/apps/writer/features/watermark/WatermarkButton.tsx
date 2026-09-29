@@ -1,7 +1,7 @@
 import { FileX2, Settings2, Stamp } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
-import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
+import { openDialog, useWriter } from '../../shared/editor/store';
 import { colorCss, fontCss } from '../../shared/model/css';
 import type { Watermark } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
@@ -40,8 +40,8 @@ function Sample({ watermark }: { watermark: Watermark }) {
 
 /** Design ▸ Watermark: text behind every page's content, or a picture. */
 export function WatermarkButton() {
-  const run = useWriter((state) => state.run);
-  const current = useWriter((state) => currentWatermark(activeEditor(state)));
+  const run = useWriter((state) => state.runBody);
+  const current = useWriter((state) => currentWatermark(state.editor));
   return (
     <RibbonButton
       label="Watermark"
