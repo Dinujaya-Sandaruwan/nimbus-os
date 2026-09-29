@@ -11,7 +11,7 @@ import { openContextMenu } from '@/shell/menu/context-menu';
 
 import { setPlayhead } from '../../shared/commands/sequence';
 import { adjacentKeyframe, keyframeAt, type KeyframeShape } from '../../shared/effects/keyframes';
-import { isAnimatable, type ParamDef } from '../../shared/effects/types';
+import { choiceOptions, isAnimatable, type ParamDef } from '../../shared/effects/types';
 import type { Clip, Keyframe, Param, ParamValue, Sequence } from '../../shared/model/types';
 import { useMontageStore } from '../../shared/store/store';
 import * as act from './actions';
@@ -144,7 +144,7 @@ export function ParamRow(props: Props) {
         <span className={styles.value}>
           {!props.noField && (
             <ValueControl
-              def={def}
+              def={def.tracks ? { ...def, options: choiceOptions(def, sequence) } : def}
               value={value}
               disabled={disabled}
               onScrub={() => act.dragParam(store, target, name, fallback, time)}

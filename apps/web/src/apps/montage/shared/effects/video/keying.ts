@@ -186,4 +186,35 @@ export const KEYING_EFFECTS: EffectDef[] = [
         u_maskOnly: bool(v, 'maskOnly'),
       }),
   },
+  {
+    // Keys the clip by another track's picture, which only the frame's renderer has.
+    type: 'track-matte-key',
+    name: 'Track Matte Key',
+    category: 'video',
+    group: 'Keying',
+    stage: 'layer',
+    params: [
+      {
+        key: 'matte',
+        name: 'Matte',
+        kind: 'choice',
+        default: '',
+        options: [{ value: '', label: 'None' }],
+        tracks: 'video',
+      },
+      {
+        key: 'composite',
+        name: 'Composite Using',
+        kind: 'choice',
+        default: 'alpha',
+        options: [
+          { value: 'alpha', label: 'Matte Alpha' },
+          { value: 'luma', label: 'Matte Luma' },
+        ],
+      },
+      { key: 'reverse', name: 'Reverse', kind: 'boolean', default: false },
+    ],
+    // The cut itself happens once the matte track is drawn (render/matte).
+    render: (_fx, input) => input,
+  },
 ];

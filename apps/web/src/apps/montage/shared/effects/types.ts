@@ -5,7 +5,7 @@
  * these definitions.
  */
 import type { Compositor, Target, Uniform } from '../render/compositor';
-import type { Clip, ParamValue, Project, Sequence } from '../model/types';
+import type { Clip, ParamValue, Project, Sequence, TrackKind } from '../model/types';
 
 export type ParamKind =
   /** A number, shown as a scrubbable value with a slider between `min` and `max`. */
@@ -44,6 +44,8 @@ export interface ParamDef {
   /** Shown after the value, e.g. `%` or `px`. */
   unit?: string;
   options?: readonly { value: string; label: string }[];
+  /** A choice whose options go on to list the sequence's tracks of this kind, by id. */
+  tracks?: TrackKind;
   /** Whether it can be keyframed; numbers, angles, points and colours can by default. */
   animatable?: boolean;
   /** Set only from a panel of its own, e.g. Lumetri Color's curves, so Effect Controls leaves it out. */
@@ -114,6 +116,17 @@ export interface EffectDef {
   stage?: 'source' | 'layer';
   render?: VideoRender;
   audio?: AudioRender;
+}
+
+/** A choice's options in `sequence`, its tracks included for a track choice. */
+export function choiceOptions(
+  def: ParamDef,
+  sequence: Sequence,
+): readonly { value: string; label: string }[] {
+  const own = def.options ?? [];
+  if (!def.tracks) return own;
+  const tracks = def.tracks === 'video' ? sequence.videoTracks : sequence.audioTracks;
+  return [...own, ...tracks.map((t) => ({ value: t.id, label: t.name }))];
 }
 
 export function isAnimatable(def: ParamDef): boolean {

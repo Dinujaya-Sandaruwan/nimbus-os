@@ -2,17 +2,27 @@
  * Renders a sequence frame: fetches every layer's picture (decoding video,
  * drawing generated items, rendering nested sequences), then composites the
  * stack bottom up on the GPU. Each clip's effects run on its own picture
- * before Motion places it; adjustment layers run theirs on what's below. `FrameRenderer` shows frames on a monitor,
- * skipping ones the playhead has already left behind.
+ * before Motion places it; adjustment layers run theirs on what's below,
+ * and Track Matte Key cuts a layer by another track drawn on its own.
+ * `FrameRenderer` shows frames on a monitor, skipping ones the playhead
+ * has already left behind.
  */
 import { captionPicture } from '../captions/draw';
 import { stillFrame, videoFrame, type Picture } from '../media/frames';
-import type { Project, Sequence } from '../model/types';
+import type { Id, Project, Sequence } from '../model/types';
 import type { Compositor, Target } from './compositor';
 import { applyEffects, hasEffects, type EffectFrame } from './effects';
 import { generatedFrame } from './generated';
-import { multiply, videoLayersAt, type Matrix, type VideoLayer } from './layers';
+import {
+  matteTracks,
+  multiply,
+  trackMatteOf,
+  videoLayersAt,
+  type Matrix,
+  type VideoLayer,
+} from './layers';
 import { cutByMask, maskTexture } from './masks';
+import { cutByMatte } from './matte';
 import { transitionPass } from './transition';
 
 /** A layer with its picture fetched. */
@@ -85,7 +95,9 @@ async function load(
       case 'transition': {
         // Each side is drawn on its own the size of the sequence, then the two are mixed.
         const side = (layer: VideoLayer | null) =>
-          layer ? composite(compositor, frame, [layer], key) : Promise.resolve(null);
+          layer
+            ? composite(compositor, { ...frame, partial: true }, [layer], key)
+            : Promise.resolve(null);
         const [from, to] = await Promise.all([side(picture.from), side(picture.to)]);
         return transitionPass(compositor, frame.sequence, picture, from, to, scale);
       }
@@ -106,6 +118,12 @@ interface Frame {
   frame: number;
   /** Target pixels per sequence pixel. */
   scale: number;
+  /**
+   * Only some of the frame's layers are drawn (a transition's side, or a
+   * matte), so Track Matte Key has no other tracks to cut by; the whole
+   * frame's draw does it.
+   */
+  partial?: boolean;
 }
 
 function effectFrame(frame: Frame, layer: VideoLayer): EffectFrame {
@@ -198,14 +216,30 @@ function adjust(compositor: Compositor, frame: Frame, layer: VideoLayer, below: 
   return out;
 }
 
+/**
+ * Each track a Track Matte Key uses, drawn on its own (empty where it has
+ * no clip). Those tracks then show only through the layers they cut.
+ */
+function drawMattes(compositor: Compositor, frame: Frame, loaded: Loaded[]): Map<Id, Target> {
+  const mattes = new Map<Id, Target>();
+  if (frame.partial) return mattes;
+  for (const track of matteTracks(loaded.map((l) => l.layer))) {
+    const own = loaded.filter((l) => l.layer.trackId === track);
+    mattes.set(track, draw(compositor, { ...frame, partial: true }, own));
+  }
+  return mattes;
+}
+
 /** Composites loaded layers into a new target the size of the sequence × `scale`. */
 function draw(compositor: Compositor, frame: Frame, loaded: Loaded[]): Target {
   const { sequence, scale } = frame;
   const width = sequence.width * scale;
   const height = sequence.height * scale;
+  const mattes = drawMattes(compositor, frame, loaded);
   let result = compositor.target(width, height);
   const toTarget: Matrix = [scale, 0, 0, scale, 0, 0];
   for (const { layer, picture } of loaded) {
+    if (mattes.has(layer.trackId)) continue;
     if (layer.picture.kind === 'adjustment') {
       result = adjust(compositor, frame, layer, result);
       continue;
@@ -237,12 +271,20 @@ function draw(compositor: Compositor, frame: Frame, loaded: Loaded[]): Target {
       if (placed !== layerTarget) compositor.release(layerTarget);
       layerTarget = placed;
     }
+    const matte = frame.partial ? null : trackMatteOf(layer);
+    const matteTarget = matte && mattes.get(matte.track);
+    if (matte && matteTarget) {
+      const cut = cutByMatte(compositor, layerTarget, matteTarget, matte);
+      compositor.release(layerTarget);
+      layerTarget = cut;
+    }
     const next = compositor.target(width, height);
     compositor.blend(result, layerTarget, layer.blendMode, layer.opacity, next);
     compositor.release(result);
     compositor.release(layerTarget);
     result = next;
   }
+  for (const matte of mattes.values()) compositor.release(matte);
   return result;
 }
 

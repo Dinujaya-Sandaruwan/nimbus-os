@@ -220,6 +220,43 @@ export function videoLayersAt(
   return layers;
 }
 
+/** How a layer's Track Matte Key cuts it: by `track`'s alpha or luma, reversed or not. */
+export interface TrackMatte {
+  track: Id;
+  luma: boolean;
+  reverse: boolean;
+}
+
+/**
+ * The layer's Track Matte Key, if it names another track. A transition
+ * takes the one on the clip it's going to (or coming from, at the end).
+ */
+export function trackMatteOf(layer: VideoLayer): TrackMatte | null {
+  const { picture } = layer;
+  if (picture.kind === 'transition') {
+    const side = picture.to ?? picture.from;
+    return side ? trackMatteOf(side) : null;
+  }
+  const effect = layer.effects.find((e) => e.type === 'track-matte-key');
+  const track = stringAt(effect, 'matte', '');
+  if (!effect || !track || track === layer.trackId) return null;
+  return {
+    track,
+    luma: stringAt(effect, 'composite', 'alpha') === 'luma',
+    reverse: boolAt(effect, 'reverse', false),
+  };
+}
+
+/** The tracks layers use as mattes, which show only through them. */
+export function matteTracks(layers: readonly VideoLayer[]): Set<Id> {
+  const tracks = new Set<Id>();
+  for (const layer of layers) {
+    const matte = trackMatteOf(layer);
+    if (matte) tracks.add(matte.track);
+  }
+  return tracks;
+}
+
 /** Every media file a stack of layers reads, nested ones included. */
 export function layerPaths(layers: VideoLayer[]): string[] {
   const paths = new Set<string>();

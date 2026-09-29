@@ -3,7 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { fixture } from '../edit/testing';
 import { createEffect, createSequence } from '../model/create';
 import type { Clip, Effect } from '../model/types';
-import { apply, invert, motionMatrix, multiply, videoLayersAt } from './layers';
+import {
+  apply,
+  invert,
+  matteTracks,
+  motionMatrix,
+  multiply,
+  trackMatteOf,
+  videoLayersAt,
+} from './layers';
 
 const withMotion = (clip: Clip, params: Record<string, number | boolean | number[]>): Clip => ({
   ...clip,
@@ -150,5 +158,35 @@ describe('motionMatrix', () => {
     const [x, y] = apply(multiply(back!, m), 12, 34);
     expect(x).toBeCloseTo(12);
     expect(y).toBeCloseTo(34);
+  });
+});
+
+describe('trackMatteOf', () => {
+  const setup = (settings: Record<string, string | boolean>, onOwnTrack = false) => {
+    const { project, sequence: empty, clip, build } = fixture();
+    const [v1, v2] = empty.videoTracks.map((t) => t.id);
+    const key = createEffect('track-matte-key', {
+      composite: 'alpha',
+      reverse: false,
+      ...settings,
+      matte: onOwnTrack ? (v1 ?? '') : (v2 ?? ''),
+    });
+    const fill = clip('Fill', 0, 30);
+    const sequence = build([[{ ...fill, effects: [...fill.effects, key] }], [clip('Text', 0, 30)]]);
+    return { layers: videoLayersAt(project, sequence, 5), v2 };
+  };
+
+  it('reads the matte track, alpha or luma, and Reverse', () => {
+    const { layers, v2 } = setup({ composite: 'luma', reverse: true });
+    expect(layers[0] && trackMatteOf(layers[0])).toEqual({ track: v2, luma: true, reverse: true });
+    expect(layers[1] && trackMatteOf(layers[1])).toBeNull();
+    expect([...matteTracks(layers)]).toEqual([v2]);
+  });
+
+  it('does nothing without a matte track, or with its own', () => {
+    const none = setup({}).layers;
+    expect(none[0] && trackMatteOf({ ...none[0], effects: [] })).toBeNull();
+    const own = setup({}, true).layers;
+    expect(matteTracks(own).size).toBe(0);
   });
 });
