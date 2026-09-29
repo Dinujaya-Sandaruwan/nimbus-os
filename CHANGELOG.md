@@ -68,7 +68,9 @@ All notable changes to this project are documented here. The format follows
     Auto-Match its loudness in LUFS, and generate keyframes that duck
     music under dialogue.
   - **Speed/Duration:** Ctrl+R sets clip speed or length, reverses clips
-    and ripples the clips after them.
+    and ripples the clips after them. Time Remapping in Effect Controls
+    keyframes a video clip's Speed to ramp it up, slow it down or freeze
+    it within the clip.
   - **Export:** Ctrl+M exports the sequence, its In to Out or a custom
     range to MP4 or WebM in H.264, HEVC, VP9 or AV1 where the browser
     can encode them, or to WAV, at a chosen size, frame rate and quality
