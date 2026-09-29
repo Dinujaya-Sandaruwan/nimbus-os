@@ -34,8 +34,8 @@ All notable changes to this project are documented here. The format follows
     their colour, name, in and out, duration and comments, all editable
     in place. Search them, show only some colours, click one to jump to
     it, and recolour, retype or clear them from the right-click menu.
-  - **Effects:** 42 video effects in an Effects panel, among them
-    colour corrections, blurs, Ultra, colour and luma keys, crops,
+  - **Effects:** 43 video effects in an Effects panel, among them
+    colour corrections, blurs, Ultra, colour, luma and track matte keys, crops,
     flips, distortions, gradients, shapes, drop shadows and timecode
     burn-ins. Drag one onto a clip or double-click it to apply it.
     Right-click to keep effects and transitions in a Favourites folder,
