@@ -1,3 +1,5 @@
+import { isSplitArrow, RIBBON_CONTROLS } from '../../shared/ui/ribbonControls';
+
 /**
  * Word's Search box finds the ribbon's commands by name. They're read off
  * the ribbon itself, every tab rendered out of sight, so the list can't
@@ -22,14 +24,6 @@ export interface SearchAction {
   tip: string;
 }
 
-const CONTROLS = 'button[aria-label], input[aria-label], select[aria-label]';
-
-/** A split button's arrow, which opens what its button's name already finds. */
-const isArrow = (control: Element) => {
-  const parent = control.parentElement;
-  return !!parent?.hasAttribute('data-split') && parent.firstElementChild !== control;
-};
-
 /** A ScreenTip's shortcut and sentence: "Bold (Ctrl+B)\nMake the text bold." */
 function readTip(label: string, title: string): { keys: string; tip: string } {
   const [first = '', ...rest] = title.split('\n');
@@ -45,9 +39,9 @@ export function readActions(root: ParentNode): SearchAction[] {
   for (const tab of root.querySelectorAll(`[${TAB_ATTRIBUTE}]`)) {
     const id = tab.getAttribute(TAB_ATTRIBUTE) ?? '';
     const tabLabel = tab.getAttribute(TAB_LABEL_ATTRIBUTE) ?? id;
-    for (const control of tab.querySelectorAll(CONTROLS)) {
+    for (const control of tab.querySelectorAll(RIBBON_CONTROLS)) {
       const label = control.getAttribute('aria-label')?.trim() ?? '';
-      if (!label || isArrow(control) || seen.has(label)) continue;
+      if (!label || isSplitArrow(control) || seen.has(label)) continue;
       seen.add(label);
       const group = control.closest('section[aria-label]')?.getAttribute('aria-label') ?? '';
       actions.push({
