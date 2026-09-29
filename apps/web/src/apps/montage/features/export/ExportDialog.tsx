@@ -1,8 +1,8 @@
 /**
  * File › Export › Media (Ctrl+M), as in Premiere's Export Settings: the
  * format and video codec, a size preset, frame rate, quality or bitrate, whether sound goes in and
- * which part of the sequence; then a save panel, and the export runs here
- * with its progress and a Cancel.
+ * which part of the sequence; then a save panel, or a download to the host
+ * computer, and the export runs here with its progress and a Cancel.
  */
 import { useEffect, useRef, useState } from 'react';
 
@@ -31,7 +31,14 @@ import { useMontageStore } from '../../shared/store/store';
 import { formatClock, FRAME_RATES, frameRateLabel, framesToSeconds } from '../../shared/time';
 import { Dialog, DialogSection, NumberField } from '../../shared/ui/Dialog';
 import { Select } from '../../shared/ui/Select';
-import { chooseExportPath, reportExportError, writeExport } from '../../shared/export/files';
+import {
+  chooseExportPath,
+  DESTINATIONS,
+  downloadExport,
+  reportExportError,
+  writeExport,
+  type ExportDestination,
+} from '../../shared/export/files';
 import styles from './Export.module.css';
 import { TimecodeField } from './TimecodeField';
 
@@ -86,6 +93,7 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
   );
   const [preset, setPreset] = useState('match');
   const [picked, setPicked] = useState<{ settings: ExportSettings; codecs: Codecs } | null>(null);
+  const [destination, setDestination] = useState<ExportDestination>('files');
   const [running, setRunning] = useState<Running | null>(null);
   const mounted = useRef(true);
   const job = useRef<AbortController | null>(null);
@@ -135,13 +143,12 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
   const missing = codecs && ((!audioOnly && !video) || (wantsAudio && !audio));
 
   const start = async () => {
-    const path = await chooseExportPath(
-      windowId,
-      exportName(sequence.name, settings.format),
-      format.extension,
-      'Export Media',
-    );
-    if (!path || !alive()) return;
+    const name = exportName(sequence.name, settings.format);
+    const path =
+      destination === 'files'
+        ? await chooseExportPath(windowId, name, format.extension, 'Export Media')
+        : null;
+    if ((destination === 'files' && !path) || !alive()) return;
     const controller = new AbortController();
     job.current = controller;
     setRunning({ progress: 0, started: performance.now(), controller });
@@ -154,7 +161,8 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
           if (alive()) setRunning((r) => r && { ...r, progress });
         },
       });
-      await writeExport(path, result.data);
+      if (path) await writeExport(path, result.data);
+      else downloadExport(name, result.data, result.mimeType);
       onClose();
     } catch (error) {
       if (controller.signal.aborted) {
@@ -162,7 +170,7 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
         return;
       }
       if (alive()) setRunning(null);
-      await reportExportError(windowId, path, error);
+      await reportExportError(windowId, path ?? name, error);
     }
   };
 
@@ -203,7 +211,7 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
       title="Export Settings"
       onOk={() => void start()}
       onCancel={onClose}
-      okLabel="Export…"
+      okLabel={destination === 'files' ? 'Export…' : 'Export'}
       okDisabled={!frames || !codecs || Boolean(missing)}
       width={420}
     >
@@ -350,6 +358,14 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
             />
           </>
         )}
+      </DialogSection>
+      <DialogSection title="Output">
+        <Select
+          label="Destination"
+          value={destination}
+          options={DESTINATIONS}
+          onChange={setDestination}
+        />
       </DialogSection>
       <p className={styles.summary} aria-label="Summary">
         {!frames

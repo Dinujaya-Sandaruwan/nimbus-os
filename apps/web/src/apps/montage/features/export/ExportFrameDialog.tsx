@@ -1,7 +1,7 @@
 /**
  * File › Export › Frame (Ctrl+Shift+E), as the Program monitor's camera
  * button: the sequence's picture at the playhead, full size, saved as a PNG
- * or JPEG.
+ * or JPEG in the file system or downloaded to the host computer.
  */
 import { useEffect, useRef, useState } from 'react';
 
@@ -11,7 +11,14 @@ import { useMontageStore } from '../../shared/store/store';
 import { formatTimecode } from '../../shared/time';
 import { Dialog, DialogSection } from '../../shared/ui/Dialog';
 import { Select } from '../../shared/ui/Select';
-import { chooseExportPath, reportExportError, writeExport } from '../../shared/export/files';
+import {
+  chooseExportPath,
+  DESTINATIONS,
+  downloadExport,
+  reportExportError,
+  writeExport,
+  type ExportDestination,
+} from '../../shared/export/files';
 import styles from './Export.module.css';
 import { stillName } from './paths';
 
@@ -38,6 +45,7 @@ export function ExportFrameDialog({
     };
   });
   const [format, setFormat] = useState<StillFormat>('png');
+  const [destination, setDestination] = useState<ExportDestination>('files');
   const [busy, setBusy] = useState(false);
   const mounted = useRef(true);
   useEffect(
@@ -59,21 +67,22 @@ export function ExportFrameDialog({
   const extension = STILL_FORMATS.find((f) => f.id === format)?.extension ?? format;
 
   const save = async () => {
-    const path = await chooseExportPath(
-      windowId,
-      stillName(sequence.name, timecode, extension),
-      extension,
-      'Export Frame',
-    );
-    if (!path) return;
+    const name = stillName(sequence.name, timecode, extension);
+    const path =
+      destination === 'files'
+        ? await chooseExportPath(windowId, name, extension, 'Export Frame')
+        : null;
+    if (destination === 'files' && !path) return;
     setBusy(true);
     try {
       const blob = await exportStill(project, sequence, frame, format);
-      await writeExport(path, new Uint8Array(await blob.arrayBuffer()));
+      const data = new Uint8Array(await blob.arrayBuffer());
+      if (path) await writeExport(path, data);
+      else downloadExport(name, data, blob.type);
       onClose();
     } catch (error) {
       if (mounted.current) setBusy(false);
-      await reportExportError(windowId, path, error);
+      await reportExportError(windowId, path ?? name, error);
     }
   };
 
@@ -82,12 +91,20 @@ export function ExportFrameDialog({
       title="Export Frame"
       onOk={() => void save()}
       onCancel={onClose}
-      okLabel={busy ? 'Exporting…' : 'Export…'}
+      okLabel={busy ? 'Exporting…' : destination === 'files' ? 'Export…' : 'Export'}
       okDisabled={busy}
       width={360}
     >
       <DialogSection title="Format">
         <Select label="Format" value={format} options={STILL_FORMATS} onChange={setFormat} />
+      </DialogSection>
+      <DialogSection title="Output">
+        <Select
+          label="Destination"
+          value={destination}
+          options={DESTINATIONS}
+          onChange={setDestination}
+        />
       </DialogSection>
       <p className={styles.summary} aria-label="Summary">
         {`${sequence.name} at ${timecode} · ${String(sequence.width)} × ${String(sequence.height)}`}
