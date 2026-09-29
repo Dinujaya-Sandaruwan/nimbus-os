@@ -7,6 +7,7 @@ import type {
   RunProps,
   TableBorders,
   Theme,
+  UnderlineStyle,
 } from '../../../shared/model/types';
 import { ptToEmu, ptToTwips } from '../../../shared/model/units';
 import { colorAttrs, FILL, LINE_COLOR, wordHex } from '../color';
@@ -105,6 +106,11 @@ function effects(run: RunProps, theme: Theme): Markup[] {
   ];
 }
 
+/** Underlines Word names differently from Writer. */
+export const WORD_UNDERLINES: Partial<Record<UnderlineStyle, string>> = {
+  dashHeavy: 'dashedHeavy',
+};
+
 /** The children of a `w:rPr`, for runs, styles and list levels alike. */
 export function runProperties(
   run: RunProps,
@@ -133,7 +139,7 @@ export function runProperties(
     highlight && val('w:highlight', highlight),
     run.underline &&
       el('w:u', {
-        'w:val': run.underline,
+        'w:val': WORD_UNDERLINES[run.underline] ?? run.underline,
         ...colorAttrs(run.underlineColor, theme, LINE_COLOR),
       }),
     border('w:bdr', run.border, theme),

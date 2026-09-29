@@ -88,6 +88,13 @@ describe('writeDocx', () => {
     expect(find(runs[1], 'w:b')).toBeDefined();
   });
 
+  it('names underlines as Word does', () => {
+    const underline = schema.marks.underline.create({ style: 'dashHeavy' });
+    const doc = build([p([schema.text('dashed', [underline])])]);
+    const run = find(body(open(doc).xml('word/document.xml')), 'w:r');
+    expect(attr(find(run, 'w:u'), 'w:val')).toBe('dashedHeavy');
+  });
+
   it('ends the body with the section: page size, margins and header references', () => {
     const header = [
       { type: 'paragraph', attrs: { style: 'Header' }, content: [{ type: 'text', text: 'Top' }] },
