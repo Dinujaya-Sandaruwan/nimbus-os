@@ -20,6 +20,7 @@ import { fs } from '@/system/fs';
 import { basename, dirname, displayPath } from '@/system/fs/paths';
 
 import { useWriter, type BackstagePage } from '../../shared/editor/store';
+import { keyTip } from '../../shared/ui/ribbonControls';
 
 import styles from './Backstage.module.css';
 import { useFileContext } from './context';
@@ -294,6 +295,7 @@ export function FileTab() {
     <button
       type="button"
       className={styles.fileTab}
+      {...keyTip('F')}
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => set({ backstage: 'home' })}
     >

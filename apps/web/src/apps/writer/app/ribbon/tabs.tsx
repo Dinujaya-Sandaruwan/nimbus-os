@@ -53,6 +53,7 @@ export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: 
     {
       id: 'home',
       label: 'Home',
+      keyTip: 'H',
       content: (
         <>
           <ClipboardGroup painter={<FormatPainterButton />} />
@@ -66,6 +67,7 @@ export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: 
     {
       id: 'insert',
       label: 'Insert',
+      keyTip: 'N',
       content: (
         <>
           <PagesGroup />
@@ -100,16 +102,19 @@ export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: 
     {
       id: 'design',
       label: 'Design',
+      keyTip: 'G',
       content: <DesignTab watermark={<WatermarkButton />} pageBorders={<PageBordersButton />} />,
     },
     {
       id: 'layout',
       label: 'Layout',
+      keyTip: 'P',
       content: <LayoutTab breaks={<BreaksButton />} paragraph={<ParagraphLayoutGroup />} />,
     },
     {
       id: 'references',
       label: 'References',
+      keyTip: 'S',
       content: (
         <>
           <TocGroup setLevel={tocLevel} />
@@ -120,6 +125,7 @@ export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: 
     {
       id: 'review',
       label: 'Review',
+      keyTip: 'R',
       content: (
         <>
           <ProofingGroup />
@@ -130,14 +136,16 @@ export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: 
     {
       id: 'view',
       label: 'View',
+      keyTip: 'W',
       content: <ViewTab navigationPane={NAVIGATION_PANE} />,
     },
-    { id: 'help', label: 'Help', content: <HelpTab /> },
+    { id: 'help', label: 'Help', keyTip: 'Y', content: <HelpTab /> },
     ...(headerOpen
       ? [
           {
             id: 'header-footer',
             label: 'Header & Footer',
+            keyTip: 'JH',
             content: <HeaderFooterTab />,
             contextual: true,
           },
@@ -148,13 +156,22 @@ export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: 
           {
             id: 'shape-format',
             label: 'Shape Format',
+            keyTip: 'JD',
             content: <ShapeFormatTab wordArt={<WordArtStylesGroup />} />,
             contextual: true,
           },
         ]
       : []),
     ...(equationOpen
-      ? [{ id: 'equation', label: 'Equation', content: <EquationTab />, contextual: true }]
+      ? [
+          {
+            id: 'equation',
+            label: 'Equation',
+            keyTip: 'JE',
+            content: <EquationTab />,
+            contextual: true,
+          },
+        ]
       : []),
   ];
 }

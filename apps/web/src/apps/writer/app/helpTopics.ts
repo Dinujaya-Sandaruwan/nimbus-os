@@ -155,6 +155,10 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         text: 'Hold Ctrl and scroll, or pinch, to zoom about the pointer. Click the zoom level for more.',
       },
       {
+        label: 'Key tips',
+        text: 'Press and let go of Alt, or press F10, to letter the tabs, then type a tab’s letters to letter its commands, and a command’s to run it. Esc goes back.',
+      },
+      {
         label: 'ScreenTips',
         text: 'Rest the pointer on a ribbon button to see what it does and its shortcut.',
       },

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import type { RibbonTab } from '../../shared/editor/store';
 import { activeView, useWriter } from '../../shared/editor/store';
+import { keyTip } from '../../shared/ui/ribbonControls';
 import { useDragHandle } from '../drag';
 
 import styles from './Ribbon.module.css';
@@ -13,6 +14,8 @@ export interface TabDef {
   content: ReactNode;
   /** Contextual tabs (Table Design, Picture Format) are drawn in colour. */
   contextual?: boolean;
+  /** The letters Alt shows on the tab, as H for Home. */
+  keyTip?: string;
 }
 
 interface Props {
@@ -71,6 +74,7 @@ export function Ribbon({ tabs, start, end }: Props) {
             aria-selected={candidate.id === current?.id && showBody}
             data-current={candidate.id === current?.id || undefined}
             data-contextual={candidate.contextual || undefined}
+            {...(candidate.keyTip ? keyTip(candidate.keyTip) : {})}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => select(candidate.id)}
             onDoubleClick={() => {

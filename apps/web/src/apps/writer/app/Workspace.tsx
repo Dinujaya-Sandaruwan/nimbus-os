@@ -17,6 +17,7 @@ import { PrintPage } from '../features/print/PrintPage';
 import { TABS_DIALOG } from '../features/paragraph/tabsDialog';
 import { WORD_COUNT_DIALOG, wordCount } from '../features/proofing/wordCount';
 import { Rulers } from '../features/ruler/Rulers';
+import { KeyTips } from '../features/keytips/KeyTips';
 import { isSearchKey } from '../features/search/key';
 import { SearchBox } from '../features/search/SearchBox';
 import { StatusBar } from '../features/status/StatusBar';
@@ -50,6 +51,7 @@ export function Workspace() {
   const file = useFileContext();
   const backstage = useWriter((state) => state.backstage !== null);
   const store = useWriterStore();
+  const workspace = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const leave = useCallback(() => activeView(store.getState())?.focus(), [store]);
@@ -59,6 +61,7 @@ export function Workspace() {
   );
   return (
     <div
+      ref={workspace}
       className={styles.workspace}
       onKeyDown={(event) => {
         if (isSearchKey(event.nativeEvent)) {
@@ -116,6 +119,7 @@ export function Workspace() {
         )}
       </div>
       <DialogHost />
+      <KeyTips root={workspace} />
     </div>
   );
 }

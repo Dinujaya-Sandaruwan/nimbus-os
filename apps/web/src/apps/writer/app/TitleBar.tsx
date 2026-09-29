@@ -6,6 +6,7 @@ import { useFileContext } from '../features/file/context';
 import { saveFile } from '../features/file/save';
 import { screenTip } from '../shared/editor/keys';
 import { isDirty, useWriter } from '../shared/editor/store';
+import { keyTip } from '../shared/ui/ribbonControls';
 
 import { useDragHandle } from './drag';
 import styles from './TitleBar.module.css';
@@ -13,12 +14,14 @@ import styles from './TitleBar.module.css';
 interface QuickButtonProps {
   label: string;
   keys?: string;
+  /** The number Alt shows on it, by its place in the toolbar. */
+  tip: string;
   disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 }
 
-function QuickButton({ label, keys, disabled, onClick, children }: QuickButtonProps) {
+function QuickButton({ label, keys, tip: letters, disabled, onClick, children }: QuickButtonProps) {
   const tip = screenTip(label, keys);
   return (
     <button
@@ -27,6 +30,7 @@ function QuickButton({ label, keys, disabled, onClick, children }: QuickButtonPr
       aria-label={label}
       title={tip}
       disabled={disabled}
+      {...keyTip(letters)}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
     >
@@ -43,13 +47,13 @@ function QuickAccess() {
   const file = useFileContext();
   return (
     <div className={styles.toolbar} role="toolbar" aria-label="Quick Access Toolbar">
-      <QuickButton label="Save" keys="Mod-s" onClick={() => void saveFile(file)}>
+      <QuickButton label="Save" keys="Mod-s" tip="1" onClick={() => void saveFile(file)}>
         <Save size={15} />
       </QuickButton>
-      <QuickButton label="Undo" keys="Mod-z" disabled={!canUndo} onClick={() => run(undo)}>
+      <QuickButton label="Undo" keys="Mod-z" tip="2" disabled={!canUndo} onClick={() => run(undo)}>
         <Undo2 size={16} />
       </QuickButton>
-      <QuickButton label="Redo" keys="Mod-y" disabled={!canRedo} onClick={() => run(redo)}>
+      <QuickButton label="Redo" keys="Mod-y" tip="3" disabled={!canRedo} onClick={() => run(redo)}>
         <Redo2 size={16} />
       </QuickButton>
     </div>

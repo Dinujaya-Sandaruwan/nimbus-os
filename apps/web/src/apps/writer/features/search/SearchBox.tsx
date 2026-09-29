@@ -2,6 +2,7 @@ import { CircleHelp, FileSearch, Search, SquareMousePointer } from 'lucide-react
 import { useId, useMemo, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 
 import { screenTip } from '../../shared/editor/keys';
+import { keyTip } from '../../shared/ui/ribbonControls';
 
 import {
   readActions,
@@ -113,6 +114,7 @@ export function SearchBox({ tabs, ribbon, onFind, onHelp, onLeave, inputRef }: P
         role="combobox"
         placeholder="Search"
         aria-label="Search"
+        {...keyTip('Q')}
         title={screenTip('Search', SEARCH_KEY, 'Find commands, words in the document and help.')}
         aria-expanded={shown}
         aria-controls={list}
