@@ -63,21 +63,25 @@ function useCurrent() {
   return current;
 }
 
+const isTab = (id: string | null): id is Tab => TABS.some((tab) => tab.id === id);
+
 /**
  * Home ▸ Paragraph ▸ Borders ▸ Borders and Shading: every border and the
  * shading of the paragraphs or the text, and the border around each page.
+ * Opened for `page`, as Design ▸ Page Borders opens it, it starts on that tab.
  */
 export function BordersShadingDialog({
   onClose,
-  initialTab = 'borders',
+  initialTab,
 }: {
   onClose: () => void;
   initialTab?: Tab;
 }) {
   const run = useWriter((state) => state.run);
+  const target = useWriter((state) => state.dialogTarget);
   const current = useCurrent();
   const { theme } = current;
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const [tab, setTab] = useState<Tab>(initialTab ?? (isTab(target) ? target : 'borders'));
   const [applyTo, setApplyTo] = useState<ApplyTo>(current.applyTo);
   const [borders, setBorders] = useState(current.borders);
   const [shading, setShading] = useState(current.shading);

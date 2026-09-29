@@ -16,6 +16,7 @@ import { HeaderFooterGroup } from '../../features/headers/HeaderFooterGroup';
 import { HeaderFooterTab } from '../../features/headers/HeaderFooterTab';
 import { PagesGroup } from '../../features/pages/PagesGroup';
 import { PicturesGroup } from '../../features/pictures/PicturesGroup';
+import { PageBordersButton } from '../../features/paragraph/PageBordersButton';
 import { ParagraphGroup } from '../../features/paragraph/ParagraphGroup';
 import { SelectMenu } from '../../features/select/SelectMenu';
 import { SortButton } from '../../features/sort/SortButton';
@@ -83,7 +84,11 @@ export function ribbonTabs(storyOpen: boolean, boxOpen: boolean, equationOpen: b
         </>
       ),
     },
-    { id: 'design', label: 'Design', content: <DesignTab watermark={<WatermarkButton />} /> },
+    {
+      id: 'design',
+      label: 'Design',
+      content: <DesignTab watermark={<WatermarkButton />} pageBorders={<PageBordersButton />} />,
+    },
     { id: 'layout', label: 'Layout', content: null },
     { id: 'references', label: 'References', content: null },
     { id: 'review', label: 'Review', content: null },

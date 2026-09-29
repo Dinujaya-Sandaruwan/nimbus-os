@@ -10,13 +10,14 @@ import { BordersShadingDialog } from './BordersShadingDialog';
 
 afterEach(cleanup);
 
-function setup() {
+function setup(target: string | null = null) {
   const blank = createDocument({ locale: 'en-US' });
   const doc = blank.type.create(blank.attrs, [paragraph('One'), paragraph('Two')]);
   const store = createWriterStore(doc, [], null, 'Test');
-  store
-    .getState()
-    .set({ editor: EditorState.create({ doc, selection: TextSelection.create(doc, 1) }) });
+  store.getState().set({
+    editor: EditorState.create({ doc, selection: TextSelection.create(doc, 1) }),
+    dialogTarget: target,
+  });
   const onClose = vi.fn();
   render(
     <WriterContext.Provider value={store}>
@@ -50,6 +51,13 @@ describe('BordersShadingDialog', () => {
     click('tab', 'Shading');
     click('button', 'OK');
     expect(editor().doc).toBe(before);
+  });
+
+  it('opens on the Page Border tab when opened for the page', () => {
+    setup('page');
+    expect(screen.getByRole('tab', { name: 'Page Border' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
   });
 
   it('draws a page border from the Page Border tab', () => {
