@@ -61,6 +61,12 @@ interface ExportFrameDialog {
   frame: number;
 }
 
+/** The Project panel's Create Multi-Camera Source Sequence, for the selected video files. */
+interface MultiCameraSourceDialog {
+  kind: 'multi-camera-source';
+  itemIds: Id[];
+}
+
 /** Effect Controls › Save Preset, for some of a clip's effects. */
 interface SavePresetDialog {
   kind: 'save-preset';
@@ -83,6 +89,7 @@ export type MontageDialog =
   | SpeedDurationDialog
   | SceneEditDialog
   | NewSequenceDialog
+  | MultiCameraSourceDialog
   | SequenceSettingsDialog
   | ExportMediaDialog
   | ExportFrameDialog

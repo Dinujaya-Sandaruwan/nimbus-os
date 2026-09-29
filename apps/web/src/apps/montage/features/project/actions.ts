@@ -22,6 +22,7 @@ import { sequenceFromClip } from '../../shared/edit/new-sequence';
 import { canSubclip, makeSubclip, sequenceSources } from './derive';
 import { importPaths, type ImportFailure } from './import';
 import { countUses, deleteItems, moveItems, newBin, withContents } from './items';
+import { cameraSources } from './multicam';
 import { attachProxy, detachProxies, hasProxies, proxyFiles } from './proxies';
 import { relinkPath, siblingGuesses } from './relink';
 
@@ -255,6 +256,18 @@ export async function openMedia(
 ): Promise<void> {
   await importInto(store, [path], null, windowId);
   if (canSequenceFromClip(store)) newSequenceFromClip(store);
+}
+
+export function canCreateMultiCamera(store: MontageStore): boolean {
+  const { project, selectedItems } = store.getState();
+  return cameraSources(project, selectedItems).length >= 2;
+}
+
+/** Asks how to line up the selected video files as angles of a multi-camera sequence. */
+export function openMultiCamera(store: MontageStore): void {
+  const { project, selectedItems, set } = store.getState();
+  const itemIds = cameraSources(project, selectedItems).map((item) => item.id);
+  set({ dialog: { kind: 'multi-camera-source', itemIds } });
 }
 
 /** Windows making proxies now; one batch at a time each. */

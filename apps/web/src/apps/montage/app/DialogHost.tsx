@@ -7,6 +7,7 @@ import { ExportFrameDialog } from '../features/export/ExportFrameDialog';
 import { SavePresetDialog } from '../features/effect-controls/SavePresetDialog';
 import { RenamePresetDialog } from '../features/effects/RenamePresetDialog';
 import { KeyboardShortcutsDialog } from '../features/help/KeyboardShortcutsDialog';
+import { MultiCameraDialog } from '../features/project/MultiCameraDialog';
 import { NewItemDialog } from '../features/project/NewItemDialog';
 import { SceneEditDialog } from '../features/scene-detect/SceneEditDialog';
 import { PreferencesDialog } from '../features/settings/PreferencesDialog';
@@ -33,6 +34,7 @@ const DIALOGS: Record<MontageDialog['kind'], ComponentType<DialogProps>> = {
   preferences: PreferencesDialog,
   'new-item': NewItemDialog,
   'new-sequence': NewSequenceDialog,
+  'multi-camera-source': MultiCameraDialog,
   'sequence-settings': SequenceSettingsDialog,
   'audio-gain': AudioGainDialog,
   'speed-duration': SpeedDurationDialog,

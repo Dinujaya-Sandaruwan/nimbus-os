@@ -6,6 +6,7 @@ import { LABELS, type LabelColor } from '../../shared/model/labels';
 import type { Id } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
 import {
+  canCreateMultiCamera,
   canCreateProxies,
   canDetachProxies,
   canMakeSubclip,
@@ -18,6 +19,7 @@ import {
   makeBin,
   makeSubclipOf,
   newSequenceFromClip,
+  openMultiCamera,
 } from './actions';
 import { GENERATORS } from './generated';
 import { setLabel } from './items';
@@ -100,6 +102,13 @@ export function itemMenu(
       disabled: !canSequenceFromClip(store),
       onSelect: () => {
         newSequenceFromClip(store);
+      },
+    },
+    {
+      label: 'Create Multi-Camera Source Sequence…',
+      disabled: !canCreateMultiCamera(store),
+      onSelect: () => {
+        openMultiCamera(store);
       },
     },
     {
