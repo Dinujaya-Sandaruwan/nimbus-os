@@ -1,6 +1,7 @@
 import { FileText, RectangleHorizontal, RectangleVertical, Ruler } from 'lucide-react';
 import { useState, type MouseEvent, type ReactNode } from 'react';
 
+import { pageOf } from '../../shared/editor/pageSetup';
 import { openDialog, useWriter } from '../../shared/editor/store';
 import { MARGIN_PRESETS, PAPER_SIZES, paperOf, type MarginPreset } from '../../shared/model/page';
 import { defaultUnit, formatLength } from '../../shared/model/units';
@@ -12,7 +13,6 @@ import styles from './Layout.module.css';
 import {
   marginPresetOf,
   PAGE_SETUP_DIALOG,
-  pageOf,
   setMarginPreset,
   setOrientation,
   setPaperSize,

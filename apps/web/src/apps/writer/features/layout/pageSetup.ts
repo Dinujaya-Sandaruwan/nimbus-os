@@ -1,6 +1,6 @@
-import type { Command, EditorState } from 'prosemirror-state';
+import type { Command } from 'prosemirror-state';
 
-import { docAttrs } from '../../shared/model/document';
+import { pageOf, setPageSetup } from '../../shared/editor/pageSetup';
 import {
   MARGIN_PRESETS,
   withOrientation,
@@ -14,27 +14,6 @@ export const PAGE_SETUP_DIALOG = 'pageSetup';
 /** The smallest and largest a page's side can be, as Word's Paper boxes allow. */
 export const MIN_PAGE = 12;
 export const MAX_PAGE = 1584;
-/** The least text the margins must leave room for, across and down. */
-export const MIN_TEXT = 36;
-
-export const pageOf = (state: EditorState): PageSetup => docAttrs(state.doc).page;
-
-/** Whether the margins leave half an inch of text either way, as Word insists. */
-export function fitsText(page: PageSetup): boolean {
-  const { top, bottom, left, right, gutter } = page.margins;
-  return page.width - left - right - gutter >= MIN_TEXT && page.height - top - bottom >= MIN_TEXT;
-}
-
-/** Changes the page setup, refusing margins that leave no room for text. */
-export const setPageSetup =
-  (patch: Partial<PageSetup>): Command =>
-  (state, dispatch) => {
-    const page = { ...pageOf(state), ...patch };
-    if (!page.mirrorMargins) delete page.mirrorMargins;
-    if (!fitsText(page)) return false;
-    dispatch?.(state.tr.setDocAttribute('page', page));
-    return true;
-  };
 
 /** Layout ▸ Margins: one of Word's sets of margins. */
 export const setMarginPreset =

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { fitsText, pageOf, setPageSetup } from '../../shared/editor/pageSetup';
 import { useWriter } from '../../shared/editor/store';
 import { PAPER_SIZES, paperOf, withOrientation } from '../../shared/model/page';
 import type { Margins, PageSetup } from '../../shared/model/types';
@@ -10,7 +11,7 @@ import { Check, Radio, Section, Select } from '../../shared/ui/DialogFields';
 import { SpinField } from '../../shared/ui/SpinField';
 
 import styles from './PageSetupDialog.module.css';
-import { fitsText, MAX_PAGE, MIN_PAGE, pageOf, setPageSetup } from './pageSetup';
+import { MAX_PAGE, MIN_PAGE } from './pageSetup';
 
 const TABS = [
   { id: 'margins', label: 'Margins' },

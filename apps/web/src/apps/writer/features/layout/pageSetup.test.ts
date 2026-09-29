@@ -1,17 +1,11 @@
 import { EditorState, type Command } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 
+import { pageOf } from '../../shared/editor/pageSetup';
 import { createDocument } from '../../shared/model/document';
 import { MARGIN_PRESETS, PAPER_SIZES } from '../../shared/model/page';
 
-import {
-  marginPresetOf,
-  pageOf,
-  setMarginPreset,
-  setOrientation,
-  setPageSetup,
-  setPaperSize,
-} from './pageSetup';
+import { marginPresetOf, setMarginPreset, setOrientation, setPaperSize } from './pageSetup';
 
 function apply(state: EditorState, command: Command) {
   let next = state;
@@ -61,11 +55,5 @@ describe('page setup', () => {
     state = apply(state, setOrientation('landscape'));
     state = apply(state, setPaperSize(paper('legal')));
     expect([pageOf(state).width, pageOf(state).height]).toEqual([1008, 612]);
-  });
-
-  it('refuses margins that leave no room for text', () => {
-    const state = blank();
-    const margins = { ...pageOf(state).margins, left: 300, right: 300 };
-    expect(setPageSetup({ margins })(state)).toBe(false);
   });
 });
