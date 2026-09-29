@@ -1,6 +1,6 @@
 /**
  * The rubber bands drawn across clips: a setting's value at each moment,
- * as a line. Volume's runs from silence at the bottom to +6 dB at the top,
+ * as a line. A video clip's shows Opacity, an audio clip's Volume. Volume's runs from silence at the bottom to +6 dB at the top,
  * with heights following the square root of the gain, like a fader, so
  * the usual range around 0 dB gets most of the room.
  */
@@ -55,6 +55,14 @@ export const VOLUME_SCALE: BandScale = {
   value: bandDb,
   clamp: clampBand,
   format: formatBand,
+};
+
+/** Opacity's band: straight from 0% at the bottom to 100% at the top. */
+export const OPACITY_SCALE: BandScale = {
+  fraction: (value) => Math.min(1, Math.max(0, value / 100)),
+  value: (fraction) => Math.round(Math.min(1, Math.max(0, fraction)) * 1000) / 10,
+  clamp: (value) => Math.round(Math.min(100, Math.max(0, value)) * 10) / 10,
+  format: (value) => `${value.toFixed(1)}%`,
 };
 
 /** Maps between pixels along a clip and seconds of its source, both ways. */

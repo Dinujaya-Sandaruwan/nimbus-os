@@ -1,6 +1,6 @@
 /**
- * A clip's rubber band, as in Premiere: one setting (an audio clip's
- * Volume level) drawn across the clip with a dot per keyframe. With the Selection or Pen
+ * A clip's rubber band, as in Premiere: one setting (a video clip's
+ * Opacity, an audio clip's Volume level) drawn across the clip with a dot per keyframe. With the Selection or Pen
  * tool, drag the line to raise or lower it (between keyframes, the two
  * either side), drag a dot to move that keyframe, Ctrl-click the line (or
  * click it with the Pen) to add one, and Alt-click a dot to remove it.

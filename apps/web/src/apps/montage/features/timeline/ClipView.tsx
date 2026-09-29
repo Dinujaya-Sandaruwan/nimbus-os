@@ -1,7 +1,8 @@
 /**
  * A clip on the timeline: its name, a strip of pictures for video or the
- * waveform for audio, its markers, and whether it's selected, disabled,
- * offline or has effects. Only the part in view is drawn.
+ * waveform for audio, its markers, its Opacity or Volume rubber band, and
+ * whether it's selected, disabled, offline or has effects. Only the part
+ * in view is drawn.
  */
 import { memo, useEffect, useRef } from 'react';
 
@@ -14,7 +15,7 @@ import type { Clip, Sequence, SourceItem, TrackKind } from '../../shared/model/t
 import { effectOf } from '../../shared/render/params';
 import { framesToSeconds } from '../../shared/time';
 import styles from './Timeline.module.css';
-import { VOLUME_SCALE } from './band';
+import { OPACITY_SCALE, VOLUME_SCALE, type BandScale } from './band';
 import { RubberBand } from './RubberBand';
 
 interface Props {
@@ -36,7 +37,7 @@ interface Props {
 }
 
 const TITLE = 14;
-/** Audio clips shorter than this show no rubber band. */
+/** Clips shorter than this show no rubber band. */
 const BAND_HEIGHT = 16;
 
 /** Tiles pictures of the clip's source across the canvas, each from the frame at its left. */
@@ -56,6 +57,17 @@ function drawPictures(
       const scale = canvas.height / picture.height;
       context.drawImage(picture, index * tile, 0, picture.width * scale, canvas.height);
     });
+}
+
+/** The setting a clip's rubber band shows, as in Premiere: Opacity on video, Volume on audio. */
+function bandOf(clip: Clip, kind: TrackKind) {
+  const effect = effectOf(clip, kind === 'audio' ? 'volume' : 'opacity');
+  if (!effect) return null;
+  const [param, scale]: [{ key: string; label: string; fallback: number }, BandScale] =
+    kind === 'audio'
+      ? [{ key: 'level', label: 'Volume Level', fallback: 0 }, VOLUME_SCALE]
+      : [{ key: 'opacity', label: 'Opacity', fallback: 100 }, OPACITY_SCALE];
+  return { effect, param, scale };
 }
 
 export const ClipView = memo(function ClipView({
@@ -82,7 +94,7 @@ export const ClipView = memo(function ClipView({
   const scale = window.devicePixelRatio || 1;
   const hasEffects = clip.effects.some((e) => !e.intrinsic);
   const perFrame = width / Math.max(1, clip.duration);
-  const volume = kind === 'audio' ? effectOf(clip, 'volume') : undefined;
+  const band = bandOf(clip, kind);
 
   useEffect(() => {
     const target = canvas.current;
@@ -149,12 +161,10 @@ export const ClipView = memo(function ClipView({
           </span>
         </div>
       )}
-      {volume && pictureHeight >= BAND_HEIGHT && shown > 0 && (
+      {band && pictureHeight >= BAND_HEIGHT && shown > 0 && (
         <RubberBand
           clip={clip}
-          effect={volume}
-          param={{ key: 'level', label: 'Volume Level', fallback: 0 }}
-          scale={VOLUME_SCALE}
+          {...band}
           sequence={sequence}
           width={width}
           from={from}

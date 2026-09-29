@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { fixture } from '../../shared/edit/testing';
 import type { Param } from '../../shared/model/types';
-import { bandDb, bandFraction, bandSpace, moveKey, raise, segmentKeys, VOLUME_SCALE } from './band';
+import {
+  bandDb,
+  bandFraction,
+  bandSpace,
+  moveKey,
+  OPACITY_SCALE,
+  raise,
+  segmentKeys,
+  VOLUME_SCALE,
+} from './band';
 
 const key = (time: number, value: number) => ({
   time,
@@ -21,6 +30,14 @@ describe('volume rubber band', () => {
     expect(bandFraction(0)).toBeCloseTo(Math.SQRT1_2, 2);
     for (const db of [-40, -12, -3, 0, 4.5]) expect(bandDb(bandFraction(db))).toBeCloseTo(db, 1);
     expect(bandDb(0)).toBe(-96);
+  });
+
+  it('runs Opacity straight from 0% to 100%', () => {
+    expect(OPACITY_SCALE.fraction(50)).toBe(0.5);
+    expect(OPACITY_SCALE.value(0.256)).toBe(25.6);
+    expect(OPACITY_SCALE.clamp(140)).toBe(100);
+    expect(OPACITY_SCALE.format(33.33)).toBe('33.3%');
+    expect(raise({ value: 90, keyframes: null }, [], 25, OPACITY_SCALE).value).toBe(100);
   });
 
   it('maps clip pixels to source seconds, reversed clips too', () => {
