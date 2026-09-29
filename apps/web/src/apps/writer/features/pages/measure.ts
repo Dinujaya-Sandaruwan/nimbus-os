@@ -3,6 +3,7 @@ import type { EditorView } from 'prosemirror-view';
 
 import { docAttrs } from '../../shared/model/document';
 import { mergePara, resolveParagraphStyle } from '../../shared/model/resolve';
+import { schema } from '../../shared/model/schema';
 import type { ParaProps } from '../../shared/model/types';
 
 import type { FlowBlock, FlowLine } from './paginate';
@@ -87,6 +88,40 @@ function lineBoxes(
   }));
 }
 
+/** A footnote referred to in a block, and how tall it prints. */
+interface Footnote {
+  pos: number;
+  height: number;
+}
+
+/** The footnotes referred to inside `node`, which sits at `pos`. */
+function footnotesIn(node: PMNode, pos: number, height: (note: PMNode) => number): Footnote[] {
+  const notes: Footnote[] = [];
+  node.descendants((child, offset) => {
+    if (child.type !== schema.nodes.footnote) return true;
+    if (child.attrs.kind !== 'end') notes.push({ pos: pos + 1 + offset, height: height(child) });
+    return false;
+  });
+  return notes;
+}
+
+/** Adds each footnote's height to the line its reference sits on. */
+function placeFootnotes(
+  view: EditorView,
+  lines: Line[],
+  notes: Footnote[],
+  toLocal: (clientY: number) => number,
+) {
+  for (const note of notes) {
+    const el = view.nodeDOM(note.pos);
+    if (!(el instanceof HTMLElement)) continue;
+    const rect = el.getBoundingClientRect();
+    const y = toLocal((rect.top + rect.bottom) / 2);
+    const line = lines.find((candidate) => y < candidate.bottom) ?? lines.at(-1);
+    if (line) line.notes = (line.notes ?? 0) + note.height;
+  }
+}
+
 /** The smallest position in the paragraph whose caret sits on or below `clientTop`. */
 function firstPosAtOrBelow(view: EditorView, from: number, to: number, clientTop: number): number {
   let low = from;
@@ -112,9 +147,15 @@ export function whileMeasuring<T>(view: EditorView, measure: () => T): T {
 /**
  * Measures the document's top-level blocks, inside `whileMeasuring`; their
  * lines are measured when first asked for. `scale` is the zoom the view is
- * drawn at, to turn client pixels back into CSS pixels.
+ * drawn at, to turn client pixels back into CSS pixels. Given how tall a
+ * footnote prints, each block and line says how much of its page the
+ * footnotes referred to in it take.
  */
-export function measureBlocks(view: EditorView, scale: number): MeasuredBlock[] {
+export function measureBlocks(
+  view: EditorView,
+  scale: number,
+  footnoteHeight?: (note: PMNode) => number,
+): MeasuredBlock[] {
   const { doc } = view.state;
   const origin = view.dom.getBoundingClientRect().top;
   let shifted = 0;
@@ -132,6 +173,8 @@ export function measureBlocks(view: EditorView, scale: number): MeasuredBlock[] 
     const top = toLocal(rect.top);
     const bottom = toLocal(rect.bottom);
     const block: MeasuredBlock = { pos, node, top, bottom, lineStart: () => pos + 1 };
+    const notes = footnoteHeight ? footnotesIn(node, pos, footnoteHeight) : [];
+    if (notes.length > 0) block.notes = notes.reduce((sum, note) => sum + note.height, 0);
 
     if (node.type.name === 'page_break') block.breakAfter = true;
     if (node.type.name === 'paragraph') {
@@ -147,6 +190,7 @@ export function measureBlocks(view: EditorView, scale: number): MeasuredBlock[] 
         const inset = (side: 'Top' | 'Bottom') =>
           parseFloat(style[`border${side}Width`]) + parseFloat(style[`padding${side}`]);
         lines = lineBoxes(el, toLocal, top + inset('Top'), bottom - inset('Bottom'));
+        placeFootnotes(view, lines, notes, toLocal);
         return lines;
       };
       block.lines = measureLines;

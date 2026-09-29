@@ -103,4 +103,36 @@ describe('paginate', () => {
       [2, 0],
     ]);
   });
+
+  describe('with footnotes', () => {
+    // A 10px separator above the notes at the foot of each page.
+    const noted = { ...geometry, noteSeparator: 10 };
+    const noteCuts = (blocks: FlowBlock[]) =>
+      paginate(blocks, noted).map(({ block, line }) => [block, line]);
+
+    /** Refers to `height` of footnotes from line `line` of block `index`. */
+    function note(blocks: FlowBlock[], index: number, line: number, height: number) {
+      const block = blocks[index];
+      const target = block?.lines?.()[line];
+      if (target) target.notes = (target.notes ?? 0) + height;
+      if (block) block.notes = (block.notes ?? 0) + height;
+      return blocks;
+    }
+
+    it('leaves room for the notes referred to on the page', () => {
+      // 30px of the page go to a note from the first line: 50–90 no longer fits.
+      expect(noteCuts(note(flow(2, 2), 0, 0, 20))).toEqual([[1, 1]]);
+    });
+
+    it('moves a line to the next page when its note would not fit', () => {
+      // Line 2 of the second paragraph ends at 90; with its note, at 130.
+      expect(noteCuts(note(flow(2, 2), 1, 1, 30))).toEqual([[1, 1]]);
+    });
+
+    it('counts the separator once on each page', () => {
+      const blocks = flow(1, 1, 1);
+      for (const index of [0, 1, 2]) note(blocks, index, 0, 3);
+      expect(noteCuts(blocks)).toEqual([]);
+    });
+  });
 });

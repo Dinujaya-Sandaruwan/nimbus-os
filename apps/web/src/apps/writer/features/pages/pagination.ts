@@ -5,10 +5,11 @@ import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { RELAYOUT } from '../../shared/editor/layout';
 import { pageAt, pageCount, pagesKey, type PageStart } from '../../shared/editor/pages';
 import { docAttrs } from '../../shared/model/document';
+import { schema } from '../../shared/model/schema';
 import type { PageSetup } from '../../shared/model/types';
 
 import { GAP_CLASS, measureBlocks, whileMeasuring } from './measure';
-import { paginate, type PageGeometry } from './paginate';
+import { paginate, type FlowBlock, type PageGeometry } from './paginate';
 
 /**
  * Print Layout's page flow for one EditorView. The document stays a single
@@ -30,6 +31,17 @@ export function pageGeometry(page: PageSetup): PageGeometry {
   };
 }
 
+/**
+ * How the pages make room for notes: footnotes at the foot of the page
+ * that refers to them, endnotes after the text on the last page.
+ */
+export interface NoteLayout {
+  /** How tall a note prints, in CSS pixels at 100%. */
+  height: (view: EditorView, note: PMNode) => number;
+  /** Room above a page's footnotes, and above the endnotes, for their separator. */
+  separator: number;
+}
+
 export interface PlacedBreak extends PageStart {
   /** How far the break pushes what follows it down. */
   shift: number;
@@ -37,8 +49,14 @@ export interface PlacedBreak extends PageStart {
   margin: number;
 }
 
-interface PaginationState {
+/** Where the pages break, and how far down the last one the text ends. */
+export interface PageLayout {
   breaks: PlacedBreak[];
+  /** In CSS pixels at 100% from the top of the last page's text. */
+  end: number;
+}
+
+interface PaginationState extends PageLayout {
   decorations: DecorationSet;
   /** Counts `RELAYOUT` transactions, so the view knows to measure again. */
   layouts: number;
@@ -84,22 +102,47 @@ const sameBreak = (a: PlacedBreak, b: PlacedBreak) =>
   Math.abs(a.shift - b.shift) < 0.5 &&
   Math.abs(a.margin - b.margin) < 0.5;
 
-const sameBreaks = (a: PlacedBreak[], b: PlacedBreak[]) =>
-  a.length === b.length &&
-  a.every((cut, i) => {
-    const other = b[i];
+const sameLayout = (a: PageLayout, b: PageLayout) =>
+  Math.abs(a.end - b.end) < 0.5 &&
+  a.breaks.length === b.breaks.length &&
+  a.breaks.every((cut, i) => {
+    const other = b.breaks[i];
     return other !== undefined && sameBreak(cut, other);
   });
 
+/** How tall the document's endnotes print together, none when it has none. */
+function endnotesHeight(doc: PMNode, height: (note: PMNode) => number): number {
+  let total = 0;
+  doc.descendants((node) => {
+    if (node.type !== schema.nodes.footnote) return true;
+    if (node.attrs.kind === 'end') total += height(node);
+    return false;
+  });
+  return total;
+}
+
 /** Measures the view and works out where its pages break. */
-export function layoutBreaks(view: EditorView): PlacedBreak[] {
+export function layoutBreaks(view: EditorView, notes?: NoteLayout): PageLayout {
   const width = parseFloat(getComputedStyle(view.dom).width);
   const scale = view.dom.getBoundingClientRect().width / width;
-  if (!(scale > 0)) return [];
-  const geometry = pageGeometry(docAttrs(view.state.doc).page);
+  if (!(scale > 0)) return { breaks: [], end: 0 };
+  const { doc } = view.state;
+  const geometry = { ...pageGeometry(docAttrs(doc).page), noteSeparator: notes?.separator };
+  const height = notes && ((note: PMNode) => notes.height(view, note));
   return whileMeasuring(view, () => {
-    const blocks = measureBlocks(view, scale);
-    return paginate(blocks, geometry).flatMap((cut): PlacedBreak[] => {
+    const blocks = measureBlocks(view, scale, height);
+    const last = blocks.at(-1);
+    // The endnotes follow the text as one more block, taking a page of their own if need be.
+    const ends = height && last ? endnotesHeight(doc, height) : 0;
+    const flow: FlowBlock[] =
+      last && ends > 0
+        ? [...blocks, { top: last.bottom, bottom: last.bottom + (notes?.separator ?? 0) + ends }]
+        : blocks;
+    const cuts = paginate(flow, geometry);
+    const end = (last?.bottom ?? 0) - (cuts.at(-1)?.top ?? 0);
+    const breaks = cuts.flatMap((cut): PlacedBreak[] => {
+      if (cut.block === blocks.length)
+        return [{ pos: doc.content.size, kind: 'block', shift: round(cut.shift), margin: 0 }];
       const block = blocks[cut.block];
       if (!block) return [];
       if (cut.line > 0)
@@ -112,6 +155,7 @@ export function layoutBreaks(view: EditorView): PlacedBreak[] {
         { pos: block.pos, kind: 'block', shift: round(cut.shift), margin: round(gap + cut.shift) },
       ];
     });
+    return { breaks, end: round(end) };
   });
 }
 
@@ -120,19 +164,24 @@ const MAX_PASSES = 3;
 
 /**
  * The pagination plugin. `onPages` hears the page count and the page with
- * the cursor whenever either may have changed.
+ * the cursor whenever either may have changed; `notes`, when given, makes
+ * room for footnotes and endnotes.
  */
-export function pagination(onPages: (count: number, current: number) => void): Plugin {
+export function pagination(
+  onPages: (count: number, current: number) => void,
+  notes?: NoteLayout,
+): Plugin {
   return new Plugin<PaginationState>({
     key: paginationKey,
     state: {
-      init: () => ({ breaks: [], decorations: DecorationSet.empty, layouts: 0 }),
+      init: () => ({ breaks: [], end: 0, decorations: DecorationSet.empty, layouts: 0 }),
       apply(tr, value, _old, state) {
         const layouts = value.layouts + (tr.getMeta(RELAYOUT) ? 1 : 0);
-        const next = tr.getMeta(paginationKey) as PlacedBreak[] | undefined;
-        if (next) return { breaks: next, decorations: decorate(state.doc, next), layouts };
+        const next = tr.getMeta(paginationKey) as PageLayout | undefined;
+        if (next) return { ...next, decorations: decorate(state.doc, next.breaks), layouts };
         if (!tr.docChanged) return layouts === value.layouts ? value : { ...value, layouts };
         return {
+          end: value.end,
           breaks: value.breaks.map((cut) => ({
             ...cut,
             pos: tr.mapping.map(cut.pos, cut.kind === 'line' ? -1 : 1),
@@ -152,9 +201,9 @@ export function pagination(onPages: (count: number, current: number) => void): P
       const run = () => {
         frame = 0;
         if (!view.dom.isConnected) return;
-        const next = layoutBreaks(view);
-        const current = paginationKey.getState(view.state)?.breaks ?? [];
-        if (sameBreaks(current, next) || passes >= MAX_PASSES) return;
+        const next = layoutBreaks(view, notes);
+        const current = paginationKey.getState(view.state) ?? { breaks: [], end: 0 };
+        if (sameLayout(current, next) || passes >= MAX_PASSES) return;
         passes += 1;
         view.dispatch(view.state.tr.setMeta(paginationKey, next).setMeta('addToHistory', false));
       };

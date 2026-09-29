@@ -30,3 +30,11 @@ export function pageCount(state: EditorState): number {
 export function pageStarts(state: EditorState): PageStart[] {
   return [{ pos: 0, kind: 'block' }, ...pageBreaks(state)];
 }
+
+/**
+ * How far down the last page the text ends, in CSS pixels at 100% from the
+ * top of its text, as Print Layout last drew it: where the endnotes go.
+ */
+export function textEnd(state: EditorState): number {
+  return (pagesKey.getState(state) as { end?: number } | undefined)?.end ?? 0;
+}

@@ -12,7 +12,7 @@ import '../../shared/editor/document.css';
 import '../../shared/editor/fonts';
 
 import { pageBorderStyle } from './pageBorder';
-import { PAGE_GAP, PX_PER_PT, pagination } from './pagination';
+import { PAGE_GAP, PX_PER_PT, pagination, type NoteLayout } from './pagination';
 import styles from './PrintLayout.module.css';
 
 /**
@@ -33,9 +33,12 @@ const scaleOf = (el: HTMLElement) => el.getBoundingClientRect().width / el.offse
 
 export function PrintLayout({
   pageOverlay,
+  notes,
 }: {
   /** What's drawn on each sheet over the body, e.g. its header and footer. */
   pageOverlay?: (index: number, count: number) => ReactNode;
+  /** How the pages make room for notes; kept the same from render to render. */
+  notes?: NoteLayout;
 } = {}) {
   const store = useWriterStore();
   const mount = useRef<HTMLDivElement>(null);
@@ -56,7 +59,7 @@ export function PrintLayout({
       const writer = store.getState();
       if (writer.pageCount !== count || writer.currentPage !== current)
         writer.set({ pageCount: count, currentPage: current });
-    });
+    }, notes);
     const base = store.getState().editor;
     const state = base.reconfigure({ plugins: [...base.plugins, plugin] });
     store.getState().set({ editor: state });
@@ -78,7 +81,7 @@ export function PrintLayout({
         currentPage: 1,
       });
     };
-  }, [store]);
+  }, [store, notes]);
 
   // Ctrl+wheel and pinching zoom about the pointer, not the browser page.
   useEffect(() => {
