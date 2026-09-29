@@ -4,7 +4,8 @@ import { allEffects } from '../../shared/effects/registry';
 import { allTransitions } from '../../shared/transitions/registry';
 import { effectTree } from './tree';
 
-const tree = (query?: string) => effectTree(allEffects(), allTransitions(), query);
+const tree = (query?: string, favourites?: string[]) =>
+  effectTree(allEffects(), allTransitions(), query, favourites);
 
 describe('effect tree', () => {
   it('lists the folders in Premiere’s order', () => {
@@ -42,5 +43,20 @@ describe('effect tree', () => {
     ]);
     expect(tree('constant power').map((f) => f.id)).toEqual(['audio-transitions']);
     expect(tree('no such effect')).toEqual([]);
+  });
+
+  it('puts the favourites first, by name, and searches them too', () => {
+    const liked = ['transition:cross-dissolve', 'effect:gaussian-blur', 'effect:gone'];
+    const [first] = tree('', liked);
+    expect(first?.name).toBe('Favourites');
+    expect(first?.entries.map((e) => [e.kind, e.name])).toEqual([
+      ['transition', 'Cross Dissolve'],
+      ['effect', 'Gaussian Blur'],
+    ]);
+    expect(tree('gauss', liked).map((f) => [f.id, f.entries.length])).toEqual([
+      ['favourites', 1],
+      ['video', 0],
+    ]);
+    expect(tree('', ['effect:gone'])[0]?.id).toBe('audio');
   });
 });
