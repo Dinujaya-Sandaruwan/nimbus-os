@@ -6,10 +6,14 @@ import { LABELS, type LabelColor } from '../../shared/model/labels';
 import type { Id } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
 import {
+  canCreateProxies,
+  canDetachProxies,
   canMakeSubclip,
   canSequenceFromClip,
   chooseImport,
+  createProxies,
   deleteSelected,
+  detachSelectedProxies,
   linkMedia,
   makeBin,
   makeSubclipOf,
@@ -97,6 +101,23 @@ export function itemMenu(
       onSelect: () => {
         newSequenceFromClip(store);
       },
+    },
+    {
+      label: 'Proxy',
+      submenu: [
+        {
+          label: 'Create Proxies',
+          disabled: !canCreateProxies(store),
+          onSelect: () => void createProxies(store, windowId),
+        },
+        {
+          label: 'Detach Proxies',
+          disabled: !canDetachProxies(store),
+          onSelect: () => {
+            detachSelectedProxies(store);
+          },
+        },
+      ],
     },
     { type: 'separator' },
     ...backgroundMenu(store, windowId),

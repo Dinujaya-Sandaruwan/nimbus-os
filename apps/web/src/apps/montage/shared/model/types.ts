@@ -73,6 +73,11 @@ export interface MediaItem extends ItemBase {
   inPoint: number | null;
   outPoint: number | null;
   markers: Marker[];
+  /**
+   * A small copy of the file the monitors can play instead, made by
+   * Create Proxies; export always reads the file itself.
+   */
+  proxy?: string;
 }
 
 export type GeneratorKind =
