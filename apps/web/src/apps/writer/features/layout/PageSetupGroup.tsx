@@ -1,14 +1,21 @@
 import { FileText, RectangleHorizontal, RectangleVertical, Ruler } from 'lucide-react';
 import { useState, type MouseEvent, type ReactNode } from 'react';
 
-import { useWriter } from '../../shared/editor/store';
+import { openDialog, useWriter } from '../../shared/editor/store';
 import { MARGIN_PRESETS, PAPER_SIZES, paperOf, type MarginPreset } from '../../shared/model/page';
 import { defaultUnit, formatLength } from '../../shared/model/units';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import styles from './Layout.module.css';
-import { marginPresetOf, pageOf, setMarginPreset, setOrientation, setPaperSize } from './pageSetup';
+import {
+  marginPresetOf,
+  PAGE_SETUP_DIALOG,
+  pageOf,
+  setMarginPreset,
+  setOrientation,
+  setPaperSize,
+} from './pageSetup';
 
 const keep = (event: MouseEvent) => event.preventDefault();
 
@@ -79,16 +86,7 @@ function GalleryCommand({ children, onClick }: { children: ReactNode; onClick: (
  * Layout ▸ Page Setup: the margins, which way the pages turn and their
  * paper. `more` is the smaller buttons stacked beside them.
  */
-export function PageSetupGroup({
-  more,
-  launcher,
-  onCustom,
-}: {
-  more?: ReactNode;
-  launcher?: { label: string; onClick: () => void };
-  /** Opens the Page Setup dialog on a tab, for Custom Margins… and More Paper Sizes… */
-  onCustom?: (tab: 'margins' | 'paper') => void;
-}) {
+export function PageSetupGroup({ more }: { more?: ReactNode }) {
   const run = useWriter((state) => state.runBody);
   const page = useWriter((state) => pageOf(state.editor));
   const [unit] = useState(() => defaultUnit());
@@ -96,9 +94,13 @@ export function PageSetupGroup({
   const margins = marginPresetOf(page);
   const paper = paperOf(page);
   const landscape = page.orientation === 'landscape';
+  const custom = (tab: 'margins' | 'paper') => run(openDialog(PAGE_SETUP_DIALOG, tab), false);
 
   return (
-    <RibbonGroup label="Page Setup" launcher={launcher}>
+    <RibbonGroup
+      label="Page Setup"
+      launcher={{ label: 'Page Setup', onClick: () => custom('margins') }}
+    >
       <RibbonButton
         label="Margins"
         size="large"
@@ -127,16 +129,14 @@ export function PageSetupGroup({
                 />
               );
             })}
-            {onCustom && (
-              <GalleryCommand
-                onClick={() => {
-                  close();
-                  onCustom('margins');
-                }}
-              >
-                Custom Margins…
-              </GalleryCommand>
-            )}
+            <GalleryCommand
+              onClick={() => {
+                close();
+                custom('margins');
+              }}
+            >
+              Custom Margins…
+            </GalleryCommand>
           </div>
         )}
       />
@@ -180,16 +180,14 @@ export function PageSetupGroup({
                 }}
               />
             ))}
-            {onCustom && (
-              <GalleryCommand
-                onClick={() => {
-                  close();
-                  onCustom('paper');
-                }}
-              >
-                More Paper Sizes…
-              </GalleryCommand>
-            )}
+            <GalleryCommand
+              onClick={() => {
+                close();
+                custom('paper');
+              }}
+            >
+              More Paper Sizes…
+            </GalleryCommand>
           </div>
         )}
       />

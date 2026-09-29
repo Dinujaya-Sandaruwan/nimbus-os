@@ -19,18 +19,19 @@ export const MIN_TEXT = 36;
 
 export const pageOf = (state: EditorState): PageSetup => docAttrs(state.doc).page;
 
-/**
- * Changes the page setup, keeping half an inch of text between the
- * margins either way, as Word refuses margins that leave no room.
- */
+/** Whether the margins leave half an inch of text either way, as Word insists. */
+export function fitsText(page: PageSetup): boolean {
+  const { top, bottom, left, right, gutter } = page.margins;
+  return page.width - left - right - gutter >= MIN_TEXT && page.height - top - bottom >= MIN_TEXT;
+}
+
+/** Changes the page setup, refusing margins that leave no room for text. */
 export const setPageSetup =
   (patch: Partial<PageSetup>): Command =>
   (state, dispatch) => {
     const page = { ...pageOf(state), ...patch };
     if (!page.mirrorMargins) delete page.mirrorMargins;
-    const { top, bottom, left, right, gutter } = page.margins;
-    if (page.width - left - right - gutter < MIN_TEXT || page.height - top - bottom < MIN_TEXT)
-      return false;
+    if (!fitsText(page)) return false;
     dispatch?.(state.tr.setDocAttribute('page', page));
     return true;
   };

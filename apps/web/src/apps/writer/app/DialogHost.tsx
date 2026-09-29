@@ -14,6 +14,8 @@ import { CROSS_REFERENCE_DIALOG } from '../features/links/crossReference';
 import { CrossReferenceDialog } from '../features/links/CrossReferenceDialog';
 import { LINK_DIALOG } from '../features/links/link';
 import { LinkDialog } from '../features/links/LinkDialog';
+import { PAGE_SETUP_DIALOG } from '../features/layout/pageSetup';
+import { PageSetupDialog } from '../features/layout/PageSetupDialog';
 import { BulletFormatDialog } from '../features/lists/BulletFormatDialog';
 import { BULLET_FORMAT_DIALOG, NUMBER_FORMAT_DIALOG } from '../features/lists/formats';
 import { NumberFormatDialog } from '../features/lists/NumberFormatDialog';
@@ -57,6 +59,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [LINK_DIALOG]: LinkDialog,
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,
   [PAGE_NUMBER_DIALOG]: PageNumberDialog,
+  [PAGE_SETUP_DIALOG]: PageSetupDialog,
   [SYMBOL_DIALOG]: SymbolDialog,
   [PARAGRAPH_DIALOG]: ParagraphDialog,
   [SET_VALUE_DIALOG]: SetValueDialog,
