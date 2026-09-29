@@ -5,12 +5,12 @@ import { showOpenDialog } from '@/stores/file-dialogs';
 import { notify } from '@/stores/notifications';
 import { typeOfEntry } from '@/system/fs/types';
 
+import { readPicture } from '../../shared/editor/readPicture';
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { canInsertPicture, insertPicture } from './insertPicture';
-import { readPicture } from './readPicture';
 
 /** Insert ▸ Illustrations: pictures from the machine's files. */
 export function PicturesGroup() {
