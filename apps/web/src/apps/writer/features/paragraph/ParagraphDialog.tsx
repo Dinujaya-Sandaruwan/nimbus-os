@@ -8,13 +8,7 @@ import {
 } from '../../shared/editor/paragraph';
 import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import type { Align, ParaProps } from '../../shared/model/types';
-import {
-  defaultUnit,
-  formatLength,
-  LENGTH_STEP,
-  parseLength,
-  PT_PER_INCH,
-} from '../../shared/model/units';
+import { defaultUnit, formatLength, LENGTH_STEP, parseLength } from '../../shared/model/units';
 import { Dialog, DialogButton } from '../../shared/ui/Dialog';
 import { Check, Section, Select } from '../../shared/ui/DialogFields';
 import { SpinField } from '../../shared/ui/SpinField';
@@ -22,6 +16,9 @@ import { SpinField } from '../../shared/ui/SpinField';
 import {
   firstFor,
   LINE_KINDS,
+  MAX_INDENT,
+  MAX_SPACE,
+  MIN_INDENT,
   lineFor,
   lineKind,
   OUTLINE_LEVELS,
@@ -45,11 +42,6 @@ const ALIGNMENTS: readonly (readonly [Align, string])[] = [
   ['right', 'Right'],
   ['justify', 'Justified'],
 ];
-
-/** Word's limits: indents from -11" to 22", spacing to 1584 pt. */
-const MAX_INDENT = 22 * PT_PER_INCH;
-const MIN_INDENT = -11 * PT_PER_INCH;
-const MAX_SPACE = 1584;
 
 const points = (value: number) => `${Number(value.toFixed(1))} pt`;
 const lines = (value: number) => String(Number(value.toFixed(2)));

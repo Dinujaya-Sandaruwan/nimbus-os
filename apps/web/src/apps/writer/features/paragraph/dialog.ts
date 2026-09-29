@@ -1,4 +1,5 @@
 import type { LineRule, ParaProps } from '../../shared/model/types';
+import { PT_PER_INCH } from '../../shared/model/units';
 
 /**
  * How the Paragraph dialog reads and writes line spacing and the special
@@ -7,6 +8,11 @@ import type { LineRule, ParaProps } from '../../shared/model/types';
 
 /** The Paragraph dialog's name in the store, which the app shows it by. */
 export const PARAGRAPH_DIALOG = 'paragraph';
+
+/** Word's limits: indents from -11" to 22", spacing to 1584 pt. */
+export const MAX_INDENT = 22 * PT_PER_INCH;
+export const MIN_INDENT = -11 * PT_PER_INCH;
+export const MAX_SPACE = 1584;
 
 export type LineKind = 'single' | 'oneHalf' | 'double' | 'atLeast' | 'exactly' | 'multiple';
 
