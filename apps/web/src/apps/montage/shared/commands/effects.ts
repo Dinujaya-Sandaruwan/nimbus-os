@@ -4,13 +4,13 @@
  * shown, applying effects and presets to clips, and dragging their settings
  * and masks.
  */
-import { applyEffect, setParam, updateMask } from '../edit/effects';
+import { addMask as addEffectMask, applyEffect, setParam, updateMask } from '../edit/effects';
 import { applyPreset } from '../edit/presets';
 import { useEffectLibrary } from '../effects/library';
 import { setValue } from '../effects/keyframes';
 import { effectDef } from '../effects/registry';
 import { findClip, linkedClips, sourceTime, clipEnd } from '../model/lookup';
-import type { Clip, Id, ParamValue, Sequence } from '../model/types';
+import type { Clip, Id, Mask, ParamValue, Sequence } from '../model/types';
 import type { MontageState, MontageStore } from '../store/store';
 import { active, commitSequence, dragEdit, selectedClipIds, type Active } from './sequence';
 
@@ -146,4 +146,25 @@ export function dragMaskPath(
       })),
     );
   };
+}
+
+/** Adds a mask to a clip's effect and picks it, so the Program monitor shows it to reshape. */
+export function addMask(store: MontageStore, clipId: Id, effectId: Id, shape: Mask['shape']): void {
+  const project = store.getState().project;
+  const names = {
+    ellipse: 'Create Ellipse Mask',
+    rectangle: 'Create 4-point Polygon Mask',
+    path: 'Create Free Draw Bezier Mask',
+  };
+  const context = active(store);
+  if (!context) return;
+  const next = addEffectMask(project, context.sequence, clipId, effectId, shape);
+  const masks = findClip(next, clipId)?.clip.effects.find((e) => e.id === effectId)?.masks;
+  const made = masks?.[masks.length - 1];
+  commitSequence(
+    store,
+    names[shape],
+    next,
+    made ? { selectedMask: { clipId, effectId, maskId: made.id } } : {},
+  );
 }

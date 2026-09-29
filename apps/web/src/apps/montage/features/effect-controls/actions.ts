@@ -3,9 +3,8 @@
  * one History step named as Premiere names it; dragging a value or a
  * keyframe keeps changing the same step until the pointer lets go.
  */
-import { active, commitEdit, commitSequence, dragEdit } from '../../shared/commands/sequence';
+import { commitEdit, dragEdit } from '../../shared/commands/sequence';
 import * as fx from '../../shared/edit/effects';
-import { findClip } from '../../shared/model/lookup';
 import {
   moveKeyframes,
   removeKeyframes,
@@ -15,7 +14,7 @@ import {
   toggleKeyframe,
   type KeyframeShape,
 } from '../../shared/effects/keyframes';
-import type { Id, Mask, Param, ParamValue, Sequence } from '../../shared/model/types';
+import type { Id, Param, ParamValue, Sequence } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
 
 /** One setting: an effect's param, or a mask's when `maskId` is given. */
@@ -25,6 +24,8 @@ export interface ParamRef {
   key: string;
   maskId?: Id;
 }
+
+export { addMask } from '../../shared/commands/effects';
 
 export type MaskKey = 'path' | 'feather' | 'opacity' | 'expansion';
 
@@ -150,27 +151,6 @@ export function resetEffect(store: MontageStore, clipId: Id, effectId: Id): void
 
 export function moveEffect(store: MontageStore, clipId: Id, effectId: Id, index: number): void {
   commitEdit(store, 'Reorder Effects', (s) => fx.moveEffect(s, clipId, effectId, index));
-}
-
-export function addMask(store: MontageStore, clipId: Id, effectId: Id, shape: Mask['shape']): void {
-  const project = store.getState().project;
-  const names = {
-    ellipse: 'Create Ellipse Mask',
-    rectangle: 'Create 4-point Polygon Mask',
-    path: 'Create Free Draw Bezier Mask',
-  };
-  const context = active(store);
-  if (!context) return;
-  const next = fx.addMask(project, context.sequence, clipId, effectId, shape);
-  // The new mask is picked, so the Program monitor shows it to reshape.
-  const masks = findClip(next, clipId)?.clip.effects.find((e) => e.id === effectId)?.masks;
-  const made = masks?.[masks.length - 1];
-  commitSequence(
-    store,
-    names[shape],
-    next,
-    made ? { selectedMask: { clipId, effectId, maskId: made.id } } : {},
-  );
 }
 
 export function removeMask(store: MontageStore, clipId: Id, effectId: Id, maskId: Id): void {
