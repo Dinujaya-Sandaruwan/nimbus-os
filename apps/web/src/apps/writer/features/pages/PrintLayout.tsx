@@ -7,7 +7,7 @@ import { textWidth } from '../../shared/model/page';
 import { DocumentStyles } from '../../shared/editor/DocumentStyles';
 import { newScope } from '../../shared/editor/scope';
 import { useWriter, useWriterStore } from '../../shared/editor/store';
-import { wheelZoom } from '../../shared/editor/zoom';
+import { fitZoom, wheelZoom } from '../../shared/editor/zoom';
 import '../../shared/editor/document.css';
 import '../../shared/editor/fonts';
 
@@ -27,6 +27,9 @@ interface ZoomAnchor {
   clientX: number;
   clientY: number;
 }
+
+/** The room the desk leaves about a sheet, at 100%: its padding, and a gap below. */
+const DESK_ROOM = { width: 64, height: 24 + PAGE_GAP };
 
 /** How many screen pixels one pixel of the sheets takes up. */
 const scaleOf = (el: HTMLElement) => el.getBoundingClientRect().width / el.offsetWidth;
@@ -48,6 +51,7 @@ export function PrintLayout({
   const [scope] = useState(newScope);
   const attrs = useWriter((state) => docAttrs(state.editor.doc));
   const zoom = useWriter((state) => state.zoom);
+  const zoomFit = useWriter((state) => state.zoomFit);
   const pageCount = useWriter((state) => state.pageCount);
   const storyOpen = useWriter((state) => state.storyName !== null);
   const { page, theme } = attrs;
@@ -102,7 +106,7 @@ export function PrintLayout({
         clientX: event.clientX,
         clientY: event.clientY,
       };
-      writer.set({ zoom });
+      writer.set({ zoom, zoomFit: null });
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -121,8 +125,33 @@ export function PrintLayout({
     el.scrollTop += rect.top + point.y * scale - point.clientY;
   }, [zoom]);
 
+  const pageWidth = page.width * PX_PER_PT;
   const pageHeight = page.height * PX_PER_PT;
   const pitch = pageHeight + PAGE_GAP;
+
+  // One Page and Page Width keep the zoom fitted as the window is resized.
+  useLayoutEffect(() => {
+    const el = desk.current;
+    if (!el || !zoomFit) return;
+    const sheet = { width: pageWidth + DESK_ROOM.width, height: pageHeight + DESK_ROOM.height };
+    const fit = () => {
+      const zoom = fitZoom(zoomFit, { width: el.clientWidth, height: el.clientHeight }, sheet);
+      if (zoom !== store.getState().zoom) store.getState().set({ zoom });
+    };
+    fit();
+    // One Page shows the page with the cursor on it from its top.
+    const frame = requestAnimationFrame(() => {
+      const { zoom, currentPage } = store.getState();
+      el.scrollLeft = 0;
+      if (zoomFit === 'page') el.scrollTop = (currentPage - 1) * pitch * zoom;
+    });
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [store, zoomFit, pageWidth, pageHeight, pitch]);
   const background = colorCss(attrs.background ?? undefined) ?? '#fff';
   const border = pageBorderStyle(page.borders);
 

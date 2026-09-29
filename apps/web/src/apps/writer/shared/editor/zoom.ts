@@ -1,4 +1,4 @@
-import { ZOOM_MAX, ZOOM_MIN } from './store';
+import { ZOOM_MAX, ZOOM_MIN, type ZoomFit } from './store';
 
 /**
  * Word's zoom slider is in two halves: 10% to 100% on the left and 100% to
@@ -42,4 +42,19 @@ export function wheelZoom(zoom: number, deltaY: number, deltaMode = 0): number {
   if (deltaY === 0) return zoom;
   if (deltaMode !== 0 || Math.abs(deltaY) >= NOTCH) return stepZoom(zoom, deltaY < 0 ? 1 : -1);
   return clampZoom(zoom * Math.exp(-deltaY * 0.01));
+}
+
+export interface Size {
+  width: number;
+  height: number;
+}
+
+/**
+ * The zoom that fits a sheet, with the room about it, into the window: its
+ * width, or the whole of it. Rounded down, so it never quite overflows.
+ */
+export function fitZoom(fit: ZoomFit, room: Size, sheet: Size): number {
+  const across = room.width / sheet.width;
+  const zoom = fit === 'width' ? across : Math.min(across, room.height / sheet.height);
+  return clampZoom(Math.floor(zoom * 100) / 100);
 }

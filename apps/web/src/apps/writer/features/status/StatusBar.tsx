@@ -55,7 +55,8 @@ function Zoom() {
   const store = useWriterStore();
   const zoom = useWriter((state) => state.zoom);
   const set = useWriter((state) => state.set);
-  const step = (direction: 1 | -1) => set({ zoom: stepZoom(store.getState().zoom, direction) });
+  const step = (direction: 1 | -1) =>
+    set({ zoom: stepZoom(store.getState().zoom, direction), zoomFit: null });
   const percent = Math.round(zoom * 100);
   return (
     <div className={styles.zoom}>
@@ -77,7 +78,9 @@ function Zoom() {
         min={0}
         max={SLIDER_STEPS}
         value={Math.round(zoomToSlider(zoom) * SLIDER_STEPS)}
-        onChange={(event) => set({ zoom: sliderToZoom(Number(event.target.value) / SLIDER_STEPS) })}
+        onChange={(event) =>
+          set({ zoom: sliderToZoom(Number(event.target.value) / SLIDER_STEPS), zoomFit: null })
+        }
       />
       <button
         type="button"

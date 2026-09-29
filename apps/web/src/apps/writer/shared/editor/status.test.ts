@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { schema } from '../model/schema';
 
 import { countText } from './count';
-import { sliderToZoom, stepZoom, wheelZoom, zoomToSlider } from './zoom';
+import { fitZoom, sliderToZoom, stepZoom, wheelZoom, zoomToSlider } from './zoom';
 
 const p = (...texts: string[]) =>
   schema.nodes.paragraph.create(
@@ -72,5 +72,26 @@ describe('zoom', () => {
     expect(wheelZoom(1, -5)).toBe(1.05);
     expect(wheelZoom(1, 5)).toBe(0.95);
     expect(wheelZoom(1, 0)).toBe(1);
+  });
+});
+
+describe('fitZoom', () => {
+  const sheet = { width: 880, height: 1100 };
+
+  it('fits the width, however tall the window', () => {
+    expect(fitZoom('width', { width: 1320, height: 300 }, sheet)).toBe(1.5);
+  });
+
+  it('fits the whole page by whichever side is tighter', () => {
+    expect(fitZoom('page', { width: 1320, height: 550 }, sheet)).toBe(0.5);
+    expect(fitZoom('page', { width: 440, height: 2200 }, sheet)).toBe(0.5);
+  });
+
+  it('rounds down, so the sheet never overflows', () => {
+    expect(fitZoom('width', { width: 879, height: 1100 }, sheet)).toBe(0.99);
+  });
+
+  it('stays within the zoom range', () => {
+    expect(fitZoom('width', { width: 10, height: 10 }, sheet)).toBe(0.1);
   });
 });

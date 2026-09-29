@@ -1,4 +1,5 @@
 import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
+import { NAVIGATION_PANE } from '../../features/find/commands';
 import { EditingGroup } from '../../features/find/EditingGroup';
 import { DesignTab } from '../../features/design/DesignTab';
 import { DropCapButton } from '../../features/dropcap/DropCapButton';
@@ -32,6 +33,7 @@ import { ShapeFormatTab } from '../../features/textbox/ShapeFormatTab';
 import { TextBoxButton } from '../../features/textbox/TextBoxButton';
 import { WordArtButton } from '../../features/textbox/WordArtButton';
 import { TocGroup } from '../../features/toc/TocGroup';
+import { ViewTab } from '../../features/view/ViewTab';
 import { WatermarkButton } from '../../features/watermark/WatermarkButton';
 import { FootnotesGroup } from '../../features/notes/FootnotesGroup';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
@@ -124,7 +126,11 @@ export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: 
         </>
       ),
     },
-    { id: 'view', label: 'View', content: null },
+    {
+      id: 'view',
+      label: 'View',
+      content: <ViewTab navigationPane={NAVIGATION_PANE} />,
+    },
     { id: 'help', label: 'Help', content: null },
     ...(headerOpen
       ? [

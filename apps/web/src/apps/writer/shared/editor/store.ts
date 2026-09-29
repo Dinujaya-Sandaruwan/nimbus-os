@@ -25,6 +25,9 @@ export type RibbonTab =
 
 export type ViewMode = 'print' | 'read' | 'web' | 'outline' | 'draft';
 
+/** A zoom kept fitted to the window as it's resized: the page's width, or the whole page. */
+export type ZoomFit = 'width' | 'page';
+
 export interface WriterState {
   editor: EditorState;
   view: EditorView | null;
@@ -40,6 +43,8 @@ export interface WriterState {
   mode: ViewMode;
   /** Zoom as a fraction, 1 for 100%. */
   zoom: number;
+  /** What the zoom is kept fitted to, until it's zoomed by hand. */
+  zoomFit: ZoomFit | null;
   ruler: boolean;
   navigation: boolean;
   /** Pages laid out, and the page holding the cursor, from 1. */
@@ -114,6 +119,7 @@ export function createWriterStore(
     ribbonCollapsed: false,
     mode: 'print',
     zoom: 1,
+    zoomFit: null,
     ruler: false,
     navigation: false,
     pageCount: 1,

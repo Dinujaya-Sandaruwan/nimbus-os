@@ -2,6 +2,8 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* So fitting the zoom to the width doesn't take a scroll bar on and off. */
+  scrollbar-gutter: stable;
   background: var(--wr-desk);
   overscroll-behavior: contain;
 }
