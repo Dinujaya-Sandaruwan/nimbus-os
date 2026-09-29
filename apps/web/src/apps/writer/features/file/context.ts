@@ -1,5 +1,6 @@
 import { createContext, useContext, type KeyboardEvent } from 'react';
 
+import { openFile } from './open';
 import { saveFile, saveFileAs, type FileContext } from './save';
 
 /** The window's document and file format, for File's commands wherever they're given. */
@@ -12,13 +13,16 @@ export function useFileContext(): FileContext {
 }
 
 /**
- * Word's keys for saving, wherever the focus is in the window: Ctrl+S
- * saves and F12 is Save As.
+ * Word's keys for File, wherever the focus is in the window: Ctrl+O
+ * opens, Ctrl+S saves and F12 is Save As.
  */
 export function fileKeyDown(ctx: FileContext, event: KeyboardEvent): void {
   const mod = event.ctrlKey || event.metaKey;
   const key = event.key.toLowerCase();
-  if (mod && !event.altKey && !event.shiftKey && key === 's') {
+  if (mod && !event.altKey && !event.shiftKey && key === 'o') {
+    event.preventDefault();
+    void openFile(ctx);
+  } else if (mod && !event.altKey && !event.shiftKey && key === 's') {
     event.preventDefault();
     void saveFile(ctx);
   } else if (event.key === 'F12' && !mod && !event.altKey && !event.shiftKey) {

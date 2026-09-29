@@ -12,6 +12,7 @@ import { docAttrs } from '../../shared/model/document';
 import type { DocProperties } from '../../shared/model/types';
 
 import { documentsFolder, isWordFile, withDocx, type FileFormat } from './io';
+import { useRecentFiles } from './recent';
 
 /**
  * Save and Save As, and the question asked before a window with unsaved
@@ -72,6 +73,7 @@ async function write(ctx: FileContext, target: string): Promise<boolean> {
     path: target,
     name: basename(target),
   });
+  useRecentFiles.getState().used(target);
   return true;
 }
 

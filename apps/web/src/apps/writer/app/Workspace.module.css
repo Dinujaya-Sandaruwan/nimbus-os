@@ -45,6 +45,15 @@
   text-align: center;
 }
 
+/* Everything under the title bar, which File's backstage covers. */
+.stage {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
 /* The pages, with any task pane docked beside them. */
 .main {
   display: flex;

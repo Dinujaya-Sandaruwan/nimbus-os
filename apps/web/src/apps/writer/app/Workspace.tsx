@@ -1,5 +1,7 @@
+import type { Node as PMNode } from 'prosemirror-model';
 import { useMemo } from 'react';
 
+import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
 import { useEquationTab } from '../features/equation/useEquationTab';
 import { PageStories } from '../features/headers/PageStories';
@@ -9,7 +11,7 @@ import { PageNotes } from '../features/notes/PageNotes';
 import { PAGE_SETUP_DIALOG } from '../features/layout/pageSetup';
 import { PrintLayout } from '../features/pages/PrintLayout';
 import { TABS_DIALOG } from '../features/paragraph/tabsDialog';
-import { WORD_COUNT_DIALOG } from '../features/proofing/wordCount';
+import { WORD_COUNT_DIALOG, wordCount } from '../features/proofing/wordCount';
 import { Rulers } from '../features/ruler/Rulers';
 import { StatusBar } from '../features/status/StatusBar';
 import { ZOOM_DIALOG } from '../features/view/ZoomDialog';
@@ -24,6 +26,9 @@ import { ribbonTabs } from './ribbon/tabs';
 import { TitleBar } from './TitleBar';
 import styles from './Workspace.module.css';
 
+/** File › Info's word count: the whole document, text boxes included, as the status bar counts. */
+const documentWords = (doc: PMNode): number => wordCount(doc, 0, doc.content.size, true).words;
+
 export function Workspace() {
   const headerOpen = useWriter((state) => parseStoryName(state.storyName) !== null);
   const boxOpen = useShapeFormat();
@@ -31,6 +36,7 @@ export function Workspace() {
   const run = useWriter((state) => state.runBody);
   const ruler = useWriter((state) => state.ruler);
   const file = useFileContext();
+  const backstage = useWriter((state) => state.backstage);
   const tabs = useMemo(
     () => ribbonTabs(headerOpen, boxOpen, equationOpen),
     [headerOpen, boxOpen, equationOpen],
@@ -38,35 +44,38 @@ export function Workspace() {
   return (
     <div className={styles.workspace} onKeyDown={(event) => fileKeyDown(file, event)}>
       <TitleBar />
-      <Ribbon tabs={tabs} />
-      <div className={styles.main}>
-        <PrintLayout
-          notes={noteLayout}
-          rulers={
-            ruler
-              ? (frame) => (
-                  <Rulers
-                    frame={frame}
-                    onTabs={() => run(openDialog(TABS_DIALOG), false)}
-                    onPageSetup={() => run(openDialog(PAGE_SETUP_DIALOG), false)}
-                  />
-                )
-              : undefined
-          }
-          pageOverlay={(index, count) => (
-            <>
-              <PageWatermark />
-              <PageStories index={index} count={count} />
-              <PageNotes index={index} count={count} />
-            </>
-          )}
+      <div className={styles.stage}>
+        <Ribbon tabs={tabs} start={<FileTab />} />
+        <div className={styles.main}>
+          <PrintLayout
+            notes={noteLayout}
+            rulers={
+              ruler
+                ? (frame) => (
+                    <Rulers
+                      frame={frame}
+                      onTabs={() => run(openDialog(TABS_DIALOG), false)}
+                      onPageSetup={() => run(openDialog(PAGE_SETUP_DIALOG), false)}
+                    />
+                  )
+                : undefined
+            }
+            pageOverlay={(index, count) => (
+              <>
+                <PageWatermark />
+                <PageStories index={index} count={count} />
+                <PageNotes index={index} count={count} />
+              </>
+            )}
+          />
+          <PaneHost />
+        </div>
+        <StatusBar
+          onWordCount={() => run(openDialog(WORD_COUNT_DIALOG), false)}
+          onZoom={() => run(openDialog(ZOOM_DIALOG), false)}
         />
-        <PaneHost />
+        {backstage && <Backstage words={documentWords} />}
       </div>
-      <StatusBar
-        onWordCount={() => run(openDialog(WORD_COUNT_DIALOG), false)}
-        onZoom={() => run(openDialog(ZOOM_DIALOG), false)}
-      />
       <DialogHost />
     </div>
   );

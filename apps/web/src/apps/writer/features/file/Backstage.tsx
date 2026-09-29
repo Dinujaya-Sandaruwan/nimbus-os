@@ -1,0 +1,284 @@
+import {
+  ArrowLeft,
+  FilePen,
+  FilePlus2,
+  FileText,
+  FolderOpen,
+  House,
+  Info,
+  Pin,
+  PinOff,
+  Save,
+  X,
+} from 'lucide-react';
+import type { Node as PMNode } from 'prosemirror-model';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+
+import { fs } from '@/system/fs';
+import { basename, dirname, displayPath } from '@/system/fs/paths';
+
+import { useWriter } from '../../shared/editor/store';
+
+import styles from './Backstage.module.css';
+import { useFileContext } from './context';
+import { InfoPage } from './InfoPage';
+import { closeDocument, newDocument, openFile, openPath } from './open';
+import { sortedRecent, useRecentFiles } from './recent';
+import { saveFile, saveFileAs } from './save';
+
+/**
+ * The File tab's backstage: Word's full-window pages for what's done
+ * with the document as a whole. Home, New, Open and Info are pages;
+ * Save, Save As and Close act at once, and leave it when they're done.
+ */
+
+type Page = 'home' | 'new' | 'open' | 'info';
+
+interface Props {
+  /** How many words the document has, as Review › Word Count counts them. */
+  words: (doc: PMNode) => number;
+}
+
+function greeting(now = new Date()): string {
+  const hour = now.getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+const when = (time: number) =>
+  new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+function BlankDocument({ onDone }: { onDone: () => void }) {
+  return (
+    <button
+      type="button"
+      className={styles.template}
+      onClick={() => {
+        newDocument();
+        onDone();
+      }}
+    >
+      <span className={styles.thumbnail} aria-hidden="true" />
+      <span>Blank document</span>
+    </button>
+  );
+}
+
+function RecentList({ onDone, empty }: { onDone: () => void; empty: string }) {
+  const ctx = useFileContext();
+  const files = useRecentFiles((state) => state.files);
+  const { remove, togglePin } = useRecentFiles.getState();
+  const home = fs.home();
+  if (!files.length) return <p className={styles.empty}>{empty}</p>;
+  return (
+    <ul className={styles.recent} aria-label="Recent documents">
+      {sortedRecent(files).map((file) => (
+        <li key={file.path} className={styles.recentRow}>
+          <button
+            type="button"
+            className={styles.recentOpen}
+            title={displayPath(file.path, home)}
+            onClick={() => {
+              onDone();
+              void openPath(ctx, file.path);
+            }}
+          >
+            <FileText size={22} className={styles.fileIcon} aria-hidden="true" />
+            <span className={styles.recentName}>{basename(file.path)}</span>
+            <span className={styles.recentFolder}>{displayPath(dirname(file.path), home)}</span>
+            <span className={styles.recentWhen}>{when(file.used)}</span>
+          </button>
+          <button
+            type="button"
+            className={styles.rowAction}
+            data-on={file.pinned || undefined}
+            aria-label={file.pinned ? 'Unpin from list' : 'Pin to list'}
+            title={file.pinned ? 'Unpin from list' : 'Pin to list'}
+            onClick={() => togglePin(file.path)}
+          >
+            {file.pinned ? <PinOff size={14} /> : <Pin size={14} />}
+          </button>
+          <button
+            type="button"
+            className={styles.rowAction}
+            aria-label="Remove from list"
+            title="Remove from list"
+            onClick={() => remove(file.path)}
+          >
+            <X size={14} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function RailButton({
+  icon,
+  label,
+  current,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  current?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={styles.railButton}
+      aria-current={current ? 'page' : undefined}
+      onClick={onClick}
+    >
+      {icon}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+export function Backstage({ words }: Props) {
+  const ctx = useFileContext();
+  const set = useWriter((state) => state.set);
+  const [page, setPage] = useState<Page>('home');
+  const back = useRef<HTMLButtonElement>(null);
+  const leave = () => set({ backstage: false });
+
+  useEffect(() => back.current?.focus(), []);
+
+  const act = (command: () => Promise<boolean>) => {
+    void command().then((done) => {
+      if (done) leave();
+    });
+  };
+
+  const pages: Record<Page, ReactNode> = {
+    home: (
+      <>
+        <h1 className={styles.heading}>{greeting()}</h1>
+        <h2 className={styles.subheading}>New</h2>
+        <div className={styles.templates}>
+          <BlankDocument onDone={leave} />
+        </div>
+        <h2 className={styles.subheading}>Recent</h2>
+        <RecentList onDone={leave} empty="Documents you open or save will show here." />
+      </>
+    ),
+    new: (
+      <>
+        <h1 className={styles.heading}>New</h1>
+        <div className={styles.templates}>
+          <BlankDocument onDone={leave} />
+        </div>
+      </>
+    ),
+    open: (
+      <>
+        <h1 className={styles.heading}>Open</h1>
+        <div className={styles.openSplit}>
+          <div className={styles.places}>
+            <button type="button" className={styles.place} aria-current="true">
+              <FileText size={20} aria-hidden="true" />
+              <span>Recent</span>
+            </button>
+            <button
+              type="button"
+              className={styles.place}
+              onClick={() => {
+                void openFile(ctx);
+                leave();
+              }}
+            >
+              <FolderOpen size={20} aria-hidden="true" />
+              <span>Browse</span>
+            </button>
+          </div>
+          <div className={styles.openList}>
+            <RecentList onDone={leave} empty="You haven’t opened any documents yet." />
+          </div>
+        </div>
+      </>
+    ),
+    info: <InfoPage words={words} />,
+  };
+
+  return (
+    <div
+      className={styles.backstage}
+      role="dialog"
+      aria-label="File"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        leave();
+      }}
+    >
+      <nav className={styles.rail} aria-label="File">
+        <button
+          ref={back}
+          type="button"
+          className={styles.back}
+          aria-label="Back"
+          title="Back"
+          onClick={leave}
+        >
+          <ArrowLeft size={18} />
+        </button>
+        <RailButton
+          icon={<House size={16} />}
+          label="Home"
+          current={page === 'home'}
+          onClick={() => setPage('home')}
+        />
+        <RailButton
+          icon={<FilePlus2 size={16} />}
+          label="New"
+          current={page === 'new'}
+          onClick={() => setPage('new')}
+        />
+        <RailButton
+          icon={<FolderOpen size={16} />}
+          label="Open"
+          current={page === 'open'}
+          onClick={() => setPage('open')}
+        />
+        <hr className={styles.railRule} />
+        <RailButton
+          icon={<Info size={16} />}
+          label="Info"
+          current={page === 'info'}
+          onClick={() => setPage('info')}
+        />
+        <RailButton
+          icon={<Save size={16} />}
+          label="Save"
+          onClick={() => act(() => saveFile(ctx))}
+        />
+        <RailButton
+          icon={<FilePen size={16} />}
+          label="Save As"
+          onClick={() => act(() => saveFileAs(ctx))}
+        />
+        <hr className={styles.railRule} />
+        <RailButton icon={<X size={16} />} label="Close" onClick={() => closeDocument(ctx)} />
+      </nav>
+      <main className={styles.page}>{pages[page]}</main>
+    </div>
+  );
+}
+
+/** The File tab, first in the ribbon's row of tabs, which opens the backstage. */
+export function FileTab() {
+  const set = useWriter((state) => state.set);
+  return (
+    <button
+      type="button"
+      className={styles.fileTab}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => set({ backstage: true })}
+    >
+      File
+    </button>
+  );
+}
