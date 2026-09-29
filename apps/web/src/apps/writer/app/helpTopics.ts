@@ -6,6 +6,7 @@ import { PAINTER_KEYS } from '../features/formatPainter/painter';
 import type { HelpTopic } from '../features/help/help';
 import { LINK_KEY } from '../features/links/keymap';
 import { PARA_KEYS } from '../features/paragraph/keymap';
+import { SEARCH_KEY } from '../features/search/key';
 import { WORD_COUNT_KEY } from '../features/proofing/keymap';
 import { APPLY_STYLES_KEY, STYLE_KEYS, STYLES_PANE_KEY } from '../features/styles/keymap';
 import { SPECIAL_CHARACTERS } from '../features/symbols/symbols';
@@ -30,6 +31,11 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       { label: 'Find', keys: FIND_KEY, text: 'Search the document in the Navigation pane.' },
       { label: 'Replace', keys: REPLACE_KEY },
       { label: 'Go To', keys: GO_TO_KEY, text: 'Jump to a page, heading, bookmark or note.' },
+      {
+        label: 'Search',
+        keys: SEARCH_KEY,
+        text: 'Find a command by name and run it, or search the document or Help, from the title bar.',
+      },
       { label: 'Line break', keys: 'Shift-Enter' },
       { label: 'Page break', keys: 'Mod-Enter' },
     ],

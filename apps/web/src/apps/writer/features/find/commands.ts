@@ -28,6 +28,15 @@ export const findInPane: Command = (state, dispatch, view) => {
   return showPane(NAVIGATION_PANE)(view?.state ?? state, dispatch);
 };
 
+/** The Search box's Find in Document: the Navigation pane, searching for `query`. */
+export function findInDocument(query: string): Command {
+  return (state, dispatch, view) => {
+    if (!dispatch) return true;
+    setSearch({ query, highlight: true })(state, dispatch);
+    return showPane(NAVIGATION_PANE)(view?.state ?? state, dispatch);
+  };
+}
+
 /** The pane's up and down arrows, and Enter in its box: the next result, or the one before. */
 export function findAgain(backwards = false): Command {
   return (state, dispatch) => {

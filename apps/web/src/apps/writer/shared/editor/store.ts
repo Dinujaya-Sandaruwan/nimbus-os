@@ -66,6 +66,8 @@ export interface WriterState {
   dialogShown: number;
   /** The task pane docked at the window's right, such as Styles, by name. */
   pane: string | null;
+  /** What the pane was shown for, such as the words Help was asked about. */
+  paneTarget: string | null;
   /** Counts each time a pane is shown, so a pane shown again can take the focus again. */
   paneShown: number;
   /**
@@ -132,6 +134,7 @@ export function createWriterStore(
     dialogTarget: null,
     dialogShown: 0,
     pane: null,
+    paneTarget: null,
     paneShown: 0,
     story: null,
     storyName: null,
@@ -184,7 +187,8 @@ const STORY = 'writer-story';
 /** The dialog, pane or story a transaction opens, if it carries one. */
 function opened(tr: Transaction, state: WriterState): Partial<WriterState> {
   const dialog = tr.getMeta(DIALOG) as { name: string; target: string | null } | undefined;
-  const pane = tr.getMeta(PANE) as { name: string; toggle: boolean } | undefined;
+  const pane = tr.getMeta(PANE) as
+    { name: string; toggle: boolean; target: string | null } | undefined;
   const story = tr.getMeta(STORY) as string | undefined;
   const hide = pane?.toggle && state.pane === pane.name;
   return {
@@ -193,7 +197,10 @@ function opened(tr: Transaction, state: WriterState): Partial<WriterState> {
       dialogTarget: dialog.target,
       dialogShown: state.dialogShown + 1,
     }),
-    ...(pane && (hide ? { pane: null } : { pane: pane.name, paneShown: state.paneShown + 1 })),
+    ...(pane &&
+      (hide
+        ? { pane: null }
+        : { pane: pane.name, paneTarget: pane.target, paneShown: state.paneShown + 1 })),
     ...(story !== undefined && { storyName: story }),
   };
 }
@@ -220,15 +227,22 @@ export const openDialog =
 export const togglePane =
   (name: string): Command =>
   (state, dispatch) => {
-    dispatch?.(state.tr.setMeta(PANE, { name, toggle: true }).setMeta('addToHistory', false));
+    dispatch?.(
+      state.tr.setMeta(PANE, { name, toggle: true, target: null }).setMeta('addToHistory', false),
+    );
     return true;
   };
 
-/** Shows a task pane afresh even when it is showing, as Apply Styles' shortcut does. */
+/**
+ * Shows a task pane afresh even when it is showing, as Apply Styles'
+ * shortcut does, and what for when that isn't the selection.
+ */
 export const showPane =
-  (name: string): Command =>
+  (name: string, target: string | null = null): Command =>
   (state, dispatch) => {
-    dispatch?.(state.tr.setMeta(PANE, { name, toggle: false }).setMeta('addToHistory', false));
+    dispatch?.(
+      state.tr.setMeta(PANE, { name, toggle: false, target }).setMeta('addToHistory', false),
+    );
     return true;
   };
 

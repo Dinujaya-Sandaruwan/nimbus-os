@@ -14,12 +14,15 @@ import styles from './Help.module.css';
  */
 export function HelpPane({
   topics,
+  initialQuery = '',
   onClose,
 }: {
   topics: readonly HelpTopic[];
+  /** What to search for on opening, as the Search box's Get Help asks. */
+  initialQuery?: string;
   onClose: () => void;
 }) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const input = useRef<HTMLInputElement>(null);
   const shown = useMemo(() => searchHelp(topics, query), [topics, query]);
 

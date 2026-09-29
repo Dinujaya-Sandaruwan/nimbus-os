@@ -14,8 +14,11 @@ import { activeView, useWriter, useWriterStore } from '../shared/editor/store';
 
 import { HELP_TOPICS } from './helpTopics';
 
+/** Help, searching for what it was shown for, afresh each time it's shown. */
 function Help({ onClose }: { onClose: () => void }) {
-  return <HelpPane topics={HELP_TOPICS} onClose={onClose} />;
+  const query = useWriter((state) => state.paneTarget);
+  const shown = useWriter((state) => state.paneShown);
+  return <HelpPane key={shown} topics={HELP_TOPICS} initialQuery={query ?? ''} onClose={onClose} />;
 }
 
 /** Every task pane a feature can show, by the name it toggles it with. */
