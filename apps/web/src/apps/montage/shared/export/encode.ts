@@ -9,6 +9,7 @@ import {
   BufferTarget,
   CanvasSource,
   getFirstEncodableAudioCodec,
+  getEncodableVideoCodecs,
   getFirstEncodableVideoCodec,
   Mp4OutputFormat,
   Output,
@@ -31,6 +32,7 @@ import {
   sequenceFrameAt,
   type ExportQuality,
   type ExportSettings,
+  videoCodecs,
 } from './settings';
 
 const QUALITY: Record<ExportQuality, Quality> = {
@@ -48,19 +50,21 @@ const KEY_FRAME_INTERVAL = 2;
 export interface Codecs {
   video: VideoCodec | null;
   audio: AudioCodec | null;
+  /** The format's video codecs this browser can encode at the export's size. */
+  encodable: readonly VideoCodec[];
 }
 
 /** The codecs an export would use, or null for a stream the browser can't encode. */
 export async function pickCodecs(settings: ExportSettings, sampleRate: number): Promise<Codecs> {
   const format = FORMATS[settings.format];
   const quality = QUALITY[settings.quality];
+  const size = { width: settings.width, height: settings.height, bitrate: quality };
   const video = format.video.length
-    ? await getFirstEncodableVideoCodec([...format.video], {
-        width: settings.width,
-        height: settings.height,
-        bitrate: quality,
-      })
+    ? await getFirstEncodableVideoCodec(videoCodecs(settings), size)
     : null;
+  const encodable = format.video.length
+    ? await getEncodableVideoCodecs([...format.video], size)
+    : [];
   const audio =
     settings.audio || settings.format === 'wav'
       ? await getFirstEncodableAudioCodec([...format.audio], {
@@ -69,7 +73,7 @@ export async function pickCodecs(settings: ExportSettings, sampleRate: number): 
           bitrate: quality,
         })
       : null;
-  return { video, audio };
+  return { video, audio, encodable };
 }
 
 export interface ExportResult {

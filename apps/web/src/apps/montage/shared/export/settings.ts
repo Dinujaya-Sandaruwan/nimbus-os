@@ -13,6 +13,8 @@ import { fps, type FrameRate } from '../time';
 export type ExportFormat = 'mp4' | 'webm' | 'wav';
 export type ExportQuality = 'low' | 'medium' | 'high' | 'very-high';
 export type ExportRange = 'entire' | 'in-out';
+/** A video codec, or the format's best one the browser can encode. */
+export type CodecChoice = 'auto' | VideoCodec;
 
 export interface FormatInfo {
   label: string;
@@ -24,13 +26,13 @@ export interface FormatInfo {
 
 export const FORMATS: Record<ExportFormat, FormatInfo> = {
   mp4: {
-    label: 'MP4 (H.264)',
+    label: 'MP4',
     extension: 'mp4',
     video: ['avc', 'hevc', 'vp9', 'av1'],
     // Browsers without an AAC encoder (Chromium on Linux) still write Opus into MP4.
     audio: ['aac', 'opus'],
   },
-  webm: { label: 'WebM (VP9)', extension: 'webm', video: ['vp9', 'av1', 'vp8'], audio: ['opus'] },
+  webm: { label: 'WebM', extension: 'webm', video: ['vp9', 'av1', 'vp8'], audio: ['opus'] },
   wav: { label: 'Waveform Audio (WAV)', extension: 'wav', video: [], audio: ['pcm-s16'] },
 };
 
@@ -59,6 +61,7 @@ export const PRESETS: readonly ExportPreset[] = [
 
 export interface ExportSettings {
   format: ExportFormat;
+  codec: CodecChoice;
   width: number;
   height: number;
   rate: FrameRate;
@@ -81,6 +84,7 @@ export function presetSize(preset: ExportPreset, sequence: Sequence) {
 export function defaultSettings(sequence: Sequence): ExportSettings {
   return {
     format: 'mp4',
+    codec: 'auto',
     ...presetSize(PRESETS[0] ?? { id: 'match', label: '', size: null }, sequence),
     rate: sequence.rate,
     quality: 'high',
@@ -88,6 +92,12 @@ export function defaultSettings(sequence: Sequence): ExportSettings {
     captions: false,
     range: sequence.inPoint !== null || sequence.outPoint !== null ? 'in-out' : 'entire',
   };
+}
+
+/** The video codecs to try, best first: the one picked, or all the format's. */
+export function videoCodecs({ format, codec }: Pick<ExportSettings, 'format' | 'codec'>) {
+  const all = FORMATS[format].video;
+  return codec !== 'auto' && all.includes(codec) ? [codec] : [...all];
 }
 
 /** The sequence frames an export covers, end exclusive; null when there's nothing. */

@@ -6,7 +6,7 @@ import styles from './Dialog.module.css';
 interface SelectProps<T extends string> {
   label: string;
   value: T;
-  options: readonly { id: T; label: string }[];
+  options: readonly { id: T; label: string; disabled?: boolean }[];
   onChange: (value: T) => void;
   disabled?: boolean;
 }
@@ -35,7 +35,7 @@ export function Select<T extends string>({
         }}
       >
         {options.map((option) => (
-          <option key={option.id} value={option.id}>
+          <option key={option.id} value={option.id} disabled={option.disabled}>
             {option.label}
           </option>
         ))}

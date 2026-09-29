@@ -1,6 +1,6 @@
 /**
  * File › Export › Media (Ctrl+M), as in Premiere's Export Settings: the
- * format, a size preset, frame rate, quality, whether sound goes in and
+ * format and video codec, a size preset, frame rate, quality, whether sound goes in and
  * which part of the sequence; then a save panel, and the export runs here
  * with its progress and a Cancel.
  */
@@ -16,6 +16,7 @@ import {
   PRESETS,
   presetSize,
   QUALITIES,
+  type CodecChoice,
   type ExportFormat,
   type ExportQuality,
   type ExportRange,
@@ -200,9 +201,30 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
           value={settings.format}
           options={FORMAT_OPTIONS}
           onChange={(next) => {
-            change({ format: next });
+            change({ format: next, codec: 'auto' });
           }}
         />
+        {!audioOnly && (
+          <Select<CodecChoice>
+            label="Video Codec"
+            value={settings.codec}
+            options={[
+              { id: 'auto', label: 'Automatic' },
+              ...format.video.map((id) => {
+                const unavailable = codecs !== null && !codecs.encodable.includes(id);
+                const name = CODEC_NAMES[id] ?? id;
+                return {
+                  id,
+                  label: unavailable ? `${name} (not in this browser)` : name,
+                  disabled: unavailable && id !== settings.codec,
+                };
+              }),
+            ]}
+            onChange={(codec) => {
+              change({ codec });
+            }}
+          />
+        )}
         <Select<ExportQuality>
           label="Quality"
           value={settings.quality}
@@ -296,8 +318,13 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
         {missing && (
           <span className={styles.warning}>
             {' '}
-            This browser can’t encode {format.label} {audioOnly || video ? 'audio' : 'video'}. Try
-            another format.
+            This browser can’t encode{' '}
+            {audioOnly || video
+              ? `${format.label} audio`
+              : settings.codec === 'auto'
+                ? `${format.label} video`
+                : `${CODEC_NAMES[settings.codec] ?? settings.codec} video at this size`}
+            . Try another format or codec.
           </span>
         )}
       </p>

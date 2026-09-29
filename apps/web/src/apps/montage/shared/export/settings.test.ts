@@ -9,6 +9,7 @@ import {
   PRESETS,
   presetSize,
   sequenceFrameAt,
+  videoCodecs,
 } from './settings';
 
 const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
@@ -39,6 +40,7 @@ describe('export settings', () => {
     expect(defaultSettings(marked).range).toBe('in-out');
     expect(defaultSettings(cut)).toMatchObject({
       format: 'mp4',
+      codec: 'auto',
       width: 1920,
       range: 'entire',
       captions: false,
@@ -56,6 +58,14 @@ describe('export settings', () => {
     expect(sequenceFrameAt(5, 0, thirty, thirty)).toBe(5);
     expect(frameCount(5, thirty)).toBe(150);
     expect(frameCount(1, film)).toBe(24);
+  });
+
+  it('tries the picked video codec, or every one the format takes', () => {
+    expect(videoCodecs({ format: 'mp4', codec: 'auto' })).toEqual(['avc', 'hevc', 'vp9', 'av1']);
+    expect(videoCodecs({ format: 'mp4', codec: 'hevc' })).toEqual(['hevc']);
+    // A codec the format can't hold falls back to the format's own.
+    expect(videoCodecs({ format: 'webm', codec: 'avc' })).toEqual(['vp9', 'av1', 'vp8']);
+    expect(videoCodecs({ format: 'wav', codec: 'auto' })).toEqual([]);
   });
 
   it('names the file after the sequence', () => {
