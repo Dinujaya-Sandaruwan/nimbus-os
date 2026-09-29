@@ -3,8 +3,9 @@
  * one History step named as Premiere names it; dragging a value or a
  * keyframe keeps changing the same step until the pointer lets go.
  */
-import { commitEdit, dragEdit } from '../../shared/commands/sequence';
+import { active, commitEdit, commitSequence, dragEdit } from '../../shared/commands/sequence';
 import * as fx from '../../shared/edit/effects';
+import { findClip } from '../../shared/model/lookup';
 import {
   moveKeyframes,
   removeKeyframes,
@@ -158,11 +159,29 @@ export function addMask(store: MontageStore, clipId: Id, effectId: Id, shape: Ma
     rectangle: 'Create 4-point Polygon Mask',
     path: 'Create Free Draw Bezier Mask',
   };
-  commitEdit(store, names[shape], (s) => fx.addMask(project, s, clipId, effectId, shape));
+  const context = active(store);
+  if (!context) return;
+  const next = fx.addMask(project, context.sequence, clipId, effectId, shape);
+  // The new mask is picked, so the Program monitor shows it to reshape.
+  const masks = findClip(next, clipId)?.clip.effects.find((e) => e.id === effectId)?.masks;
+  const made = masks?.[masks.length - 1];
+  commitSequence(
+    store,
+    names[shape],
+    next,
+    made ? { selectedMask: { clipId, effectId, maskId: made.id } } : {},
+  );
 }
 
 export function removeMask(store: MontageStore, clipId: Id, effectId: Id, maskId: Id): void {
   commitEdit(store, 'Delete Mask', (s) => fx.removeMask(s, clipId, effectId, maskId));
+  if (store.getState().selectedMask?.maskId === maskId)
+    store.getState().set({ selectedMask: null });
+}
+
+/** Picks a mask, or none, for the Program monitor to outline. */
+export function selectMask(store: MontageStore, clipId: Id, effectId: Id, maskId: Id | null): void {
+  store.getState().set({ selectedMask: maskId ? { clipId, effectId, maskId } : null });
 }
 
 export function setInverted(

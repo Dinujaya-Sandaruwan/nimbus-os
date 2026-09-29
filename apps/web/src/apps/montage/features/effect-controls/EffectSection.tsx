@@ -12,7 +12,7 @@ import { effectDef, paramDefault, valuesAt } from '../../shared/effects/registry
 import type { DefaultContext, EffectDef, ParamDef } from '../../shared/effects/types';
 import { paramAt } from '../../shared/render/params';
 import type { Clip, Effect, Mask, Sequence } from '../../shared/model/types';
-import { useMontageStore } from '../../shared/store/store';
+import { useMontage, useMontageStore } from '../../shared/store/store';
 import * as act from './actions';
 import styles from './EffectControls.module.css';
 import { ParamRow } from './ParamRow';
@@ -73,13 +73,27 @@ function MaskRows({ mask, props }: { mask: Mask; props: SectionProps & { def: Ef
   const store = useMontageStore();
   const { effect, clip, sequence, time } = props;
   const base = { clipId: clip.id, effectId: effect.id, maskId: mask.id };
+  const picked = useMontage((s) => s.selectedMask?.maskId === mask.id);
   return (
     <>
-      <div className={styles.row}>
+      <div
+        className={styles.row}
+        data-mask
+        aria-selected={picked}
+        title="Select to reshape the mask in the Program monitor"
+        onClick={() => {
+          act.selectMask(store, clip.id, effect.id, picked ? null : mask.id);
+        }}
+      >
         <div className={styles.setting} style={{ paddingLeft: 8 + 14 }}>
           <span className={styles.stopwatchSpace} />
           <span className={styles.name}>{mask.name}</span>
-          <label className={styles.inverted}>
+          <label
+            className={styles.inverted}
+            onClick={(event) => {
+              event.stopPropagation();
+            }}
+          >
             <input
               type="checkbox"
               checked={mask.inverted}
@@ -94,7 +108,8 @@ function MaskRows({ mask, props }: { mask: Mask; props: SectionProps & { def: Ef
             className={styles.iconButton}
             aria-label={`Delete ${mask.name}`}
             title="Delete Mask"
-            onClick={() => {
+            onClick={(event) => {
+              event.stopPropagation();
               act.removeMask(store, clip.id, effect.id, mask.id);
             }}
           >

@@ -107,6 +107,11 @@ export interface MontageState {
    * an effect on a graphic clip. It counts only while that clip is selected.
    */
   selectedLayer: { clipId: Id; effectId: Id } | null;
+  /**
+   * The mask picked in Effect Controls, which the Program monitor outlines
+   * for reshaping. Selecting clips drops it.
+   */
+  selectedMask: { clipId: Id; effectId: Id; maskId: Id } | null;
   /** What Apply Default Transition puts in, by type. */
   defaultTransitions: { video: string; audio: string };
   /** Selected items in the Project panel. */
@@ -195,6 +200,7 @@ function initialState(project: Project, path: string | null, name: string): Mont
     selectedCaptions: [],
     selectedTransition: null,
     selectedLayer: null,
+    selectedMask: null,
     defaultTransitions: { ...DEFAULT_TRANSITION },
     selectedItems: [],
     currentBin: null,
@@ -302,14 +308,15 @@ export function createMontageStore(
       },
       set: (patch) => {
         // A new clip selection replaces a selected transition, as in
-        // Premiere, selected captions, and a graphic layer picked in the
-        // Program monitor.
+        // Premiere, selected captions, a graphic layer picked in the
+        // Program monitor, and a mask.
         const clips = 'selectedClips' in patch;
         set({
           ...patch,
           ...(clips && !('selectedCaptions' in patch) && { selectedCaptions: [] }),
           ...(clips && !('selectedTransition' in patch) && { selectedTransition: null }),
           ...(clips && !('selectedLayer' in patch) && { selectedLayer: null }),
+          ...(clips && !('selectedMask' in patch) && { selectedMask: null }),
         });
       },
     };

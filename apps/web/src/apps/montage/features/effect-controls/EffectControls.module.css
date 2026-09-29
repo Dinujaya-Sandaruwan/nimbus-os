@@ -104,7 +104,16 @@
   background: var(--hover);
 }
 
-.row[data-header][aria-selected='true'] .setting {
+.row[data-mask] .setting {
+  cursor: default;
+}
+
+.row[data-mask]:hover .setting {
+  background: var(--hover);
+}
+
+.row[data-header][aria-selected='true'] .setting,
+.row[data-mask][aria-selected='true'] .setting {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
