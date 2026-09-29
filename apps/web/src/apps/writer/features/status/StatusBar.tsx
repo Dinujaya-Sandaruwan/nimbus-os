@@ -51,7 +51,7 @@ function WordCount({ onOpen }: { onOpen?: () => void }) {
   );
 }
 
-function Zoom() {
+function Zoom({ onOpen }: { onOpen?: () => void }) {
   const store = useWriterStore();
   const zoom = useWriter((state) => state.zoom);
   const set = useWriter((state) => state.set);
@@ -92,9 +92,21 @@ function Zoom() {
       >
         <Plus size={12} />
       </button>
-      <span className={styles.percent} title="Zoom level">
-        {percent}%
-      </span>
+      {onOpen ? (
+        <button
+          type="button"
+          className={`${styles.button} ${styles.percent}`}
+          title="Zoom level"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={onOpen}
+        >
+          {percent}%
+        </button>
+      ) : (
+        <span className={styles.percent} title="Zoom level">
+          {percent}%
+        </span>
+      )}
     </div>
   );
 }
@@ -102,9 +114,16 @@ function Zoom() {
 /**
  * Word's status bar: where the cursor is, how long the document is and its
  * language on the left; the views and the zoom slider on the right.
- * Clicking the word count calls `onWordCount`, for the app to open Word Count.
+ * Clicking the word count or the zoom level calls `onWordCount` or `onZoom`,
+ * for the app to open the dialog.
  */
-export function StatusBar({ onWordCount }: { onWordCount?: () => void }) {
+export function StatusBar({
+  onWordCount,
+  onZoom,
+}: {
+  onWordCount?: () => void;
+  onZoom?: () => void;
+}) {
   const pageCount = useWriter((state) => state.pageCount);
   const currentPage = useWriter((state) => state.currentPage);
   const lang = useWriter((state) => docAttrs(state.editor.doc).settings.lang);
@@ -137,7 +156,7 @@ export function StatusBar({ onWordCount }: { onWordCount?: () => void }) {
             </button>
           ))}
         </div>
-        <Zoom />
+        <Zoom onOpen={onZoom} />
       </div>
     </footer>
   );

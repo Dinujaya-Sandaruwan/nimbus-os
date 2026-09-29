@@ -8,6 +8,7 @@ import { PageNotes } from '../features/notes/PageNotes';
 import { WORD_COUNT_DIALOG } from '../features/proofing/wordCount';
 import { PrintLayout } from '../features/pages/PrintLayout';
 import { StatusBar } from '../features/status/StatusBar';
+import { ZOOM_DIALOG } from '../features/view/ZoomDialog';
 import { useShapeFormat } from '../features/textbox/useShapeFormat';
 import { PageWatermark } from '../features/watermark/PageWatermark';
 import { openDialog, useWriter } from '../shared/editor/store';
@@ -45,7 +46,10 @@ export function Workspace() {
         />
         <PaneHost />
       </div>
-      <StatusBar onWordCount={() => run(openDialog(WORD_COUNT_DIALOG), false)} />
+      <StatusBar
+        onWordCount={() => run(openDialog(WORD_COUNT_DIALOG), false)}
+        onZoom={() => run(openDialog(ZOOM_DIALOG), false)}
+      />
       <DialogHost />
     </div>
   );

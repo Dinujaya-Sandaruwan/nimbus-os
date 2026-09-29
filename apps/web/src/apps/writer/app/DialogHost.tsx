@@ -43,6 +43,7 @@ import { TEXT_TO_TABLE_DIALOG } from '../features/tables/textToTable';
 import { TOC_DIALOG, UPDATE_TOC_DIALOG } from '../features/toc/toc';
 import { TocDialog } from '../features/toc/TocDialog';
 import { UpdateTocDialog } from '../features/toc/UpdateTocDialog';
+import { ZOOM_DIALOG, ZoomDialog } from '../features/view/ZoomDialog';
 import { WATERMARK_DIALOG } from '../features/watermark/watermark';
 import { WatermarkDialog } from '../features/watermark/WatermarkDialog';
 import { activeView, useWriter, useWriterStore } from '../shared/editor/store';
@@ -61,6 +62,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [DELETE_STYLE_DIALOG]: DeleteStyleDialog,
   [FIND_DIALOG]: FindReplaceDialog,
   [WORD_COUNT_DIALOG]: WordCountDialog,
+  [ZOOM_DIALOG]: ZoomDialog,
   [INSERT_TABLE_DIALOG]: InsertTableDialog,
   [LINK_DIALOG]: LinkDialog,
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,

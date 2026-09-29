@@ -1,9 +1,11 @@
-import { File, FileText, MoveHorizontal, Scaling } from 'lucide-react';
+import { File, FileText, MoveHorizontal, Scaling, ZoomIn } from 'lucide-react';
 
-import { togglePane, useWriter, type ZoomFit } from '../../shared/editor/store';
+import { openDialog, togglePane, useWriter, type ZoomFit } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { RibbonCheck } from '../../shared/ui/RibbonFields';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
+
+import { ZOOM_DIALOG } from './ZoomDialog';
 
 /**
  * View: how the document is shown, what's shown beside it and how near.
@@ -40,6 +42,13 @@ export function ViewTab({ navigationPane }: { navigationPane: string }) {
         </Rows>
       </RibbonGroup>
       <RibbonGroup label="Zoom">
+        <RibbonButton
+          label="Zoom"
+          icon={<ZoomIn size={26} />}
+          size="large"
+          tip="Choose how near the document looks: a percentage, or to fit the window."
+          onClick={() => run(openDialog(ZOOM_DIALOG), false)}
+        />
         <RibbonButton
           label="100%"
           icon={<Scaling size={26} />}
