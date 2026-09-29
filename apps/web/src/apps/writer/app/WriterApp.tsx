@@ -1,7 +1,8 @@
 /**
- * Writer: a word processor modelled on Microsoft Word. Opens the file it
- * was launched with, or a blank document.
+ * Writer: a word processor modelled on Microsoft Word. Opens the Word
+ * document it was launched with, or a blank one.
  */
+import type { Node as PMNode } from 'prosemirror-model';
 import { useCallback, useEffect, useState } from 'react';
 
 import type { AppProps } from '@/apps/types';
@@ -10,6 +11,8 @@ import { basename } from '@/system/fs/paths';
 
 import { pastePlugin } from '../features/clipboard/paste';
 import { commentKeymap, commentsPlugin } from '../features/comments/plugin';
+import { readDocx } from '../features/docx/read/docx';
+import { writeDocx } from '../features/docx/write/docx';
 import { dropCapPlugin } from '../features/dropcap/dropCap';
 import { equationKeymap, equationPlugin } from '../features/equation/plugin';
 import { fontKeymap } from '../features/font/keymap';
@@ -17,6 +20,7 @@ import { searchPlugin } from '../features/find/highlight';
 import { findKeymap } from '../features/find/keymap';
 import type { FieldContext } from '../features/fields/fields';
 import { fieldKeymap } from '../features/fields/keymap';
+import { loadDocument, type FileFormat } from '../features/file/io';
 import { formatPainter, painterKeymap } from '../features/formatPainter/painter';
 import { helpKeymap } from '../features/help/keymap';
 import { linkClicks, linkKeymap } from '../features/links/keymap';
@@ -45,6 +49,9 @@ import { createDocument } from '../shared/model/document';
 
 import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
+
+/** Writer's own format, Word's. */
+const DOCX: FileFormat = { read: readDocx, write: writeDocx };
 
 /** What fields read from outside the document: the time and the file's name. */
 const fieldContext = (store: WriterStore): FieldContext => ({
@@ -123,25 +130,48 @@ function Editor({ store }: { store: WriterStore }) {
   );
 }
 
+/** A window's store, for a document opened from `path` or a new one. */
+function createStore(doc: PMNode, path: string | null, name: string): WriterStore {
+  const plugins = writerPlugins({ fields: () => fieldContext(store) });
+  const store = createWriterStore(doc, plugins, path, name);
+  return store;
+}
+
+type Opening = { store: WriterStore } | { error: string } | null;
+
 export default function WriterApp({ args }: AppProps) {
   const window = useWindow();
   const path = typeof args?.path === 'string' ? args.path : null;
-  const [store] = useState<WriterStore | null>(() => {
-    if (path) return null;
-    const plugins = writerPlugins({ fields: () => fieldContext(created) });
-    const created = createWriterStore(createDocument(), plugins, null, 'Document1');
-    return created;
-  });
+  const [opening, setOpening] = useState<Opening>(() =>
+    path ? null : { store: createStore(createDocument(), null, 'Document1') },
+  );
 
-  if (store) return <Editor store={store} />;
+  useEffect(() => {
+    if (!path) return;
+    let live = true;
+    loadDocument(path, DOCX).then(
+      (doc) => {
+        if (live) setOpening({ store: createStore(doc, path, basename(path)) });
+      },
+      (error: unknown) => {
+        if (live) setOpening({ error: error instanceof Error ? error.message : String(error) });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [path]);
+
+  if (opening && 'store' in opening) return <Editor store={opening.store} />;
+  const name = path ? basename(path) : '';
   return (
     <div
       className={styles.workspace}
       onPointerDown={(event) => window.startDrag(event)}
       onDoubleClick={() => window.toggleMaximize()}
     >
-      <div className={styles.placeholder} role="alert">
-        {`“${path ? basename(path) : ''}” couldn’t be opened. Writer can’t read this kind of file yet.`}
+      <div className={styles.placeholder} role={opening ? 'alert' : 'status'}>
+        {opening ? `“${name}” couldn’t be opened. ${opening.error}` : `Opening “${name}”…`}
       </div>
     </div>
   );
