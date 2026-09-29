@@ -316,33 +316,30 @@ function drawCaption(compositor: Compositor, frame: Frame, picture: Target, key:
   return out;
 }
 
-/**
- * The frame of `sequence` at `frame`, `scale` times its size (1 for full
- * resolution, 0.5 for half), with the shown caption track's caption over
- * it if `captions`. The caller releases the target.
- */
-export async function renderFrame(
-  compositor: Compositor,
-  project: Project,
-  sequence: Sequence,
-  frame: number,
-  scale = 1,
-  key = 'main',
-  captions = false,
-): Promise<Target> {
-  const layers = videoLayersAt(project, sequence, frame);
-  const request = { project, sequence, frame, scale };
-  const picture = await composite(compositor, request, layers, `${key}:${sequence.id}`);
-  return captions ? drawCaption(compositor, request, picture, key) : picture;
-}
-
 export interface FrameRequest {
   project: Project;
   sequence: Sequence;
   frame: number;
+  /** Target pixels per sequence pixel: 1 for full resolution, 0.5 for half. */
   scale: number;
   /** Draw the shown caption track's captions over the picture. */
   captions?: boolean;
+}
+
+/**
+ * The frame a request asks for; `key` names who is reading media (a
+ * monitor, or an export), so each keeps its own place in the files. The
+ * caller releases the target.
+ */
+export async function renderFrame(
+  compositor: Compositor,
+  { captions = false, ...request }: FrameRequest,
+  key = 'main',
+): Promise<Target> {
+  const { project, sequence, frame } = request;
+  const layers = videoLayersAt(project, sequence, frame);
+  const picture = await composite(compositor, request, layers, `${key}:${sequence.id}`);
+  return captions ? drawCaption(compositor, request, picture, key) : picture;
 }
 
 /**
@@ -378,16 +375,7 @@ export class FrameRenderer {
       // A closed monitor's compositor has let its context go; nothing more to draw.
       if (this.compositor.gl.isContextLost()) break;
       try {
-        const { project, sequence, frame, scale, captions = false } = request;
-        const target = await renderFrame(
-          this.compositor,
-          project,
-          sequence,
-          frame,
-          scale,
-          this.key,
-          captions,
-        );
+        const target = await renderFrame(this.compositor, request, this.key);
         this.compositor.present(target);
         this.onShown?.(target, request);
         this.compositor.release(target);

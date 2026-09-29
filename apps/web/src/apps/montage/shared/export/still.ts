@@ -14,7 +14,7 @@ export async function exportStill(
   const canvas = new OffscreenCanvas(sequence.width, sequence.height);
   const compositor = new Compositor(canvas);
   try {
-    const picture = await renderFrame(compositor, project, sequence, frame, 1, 'still');
+    const picture = await renderFrame(compositor, { project, sequence, frame, scale: 1 }, 'still');
     compositor.present(picture);
     compositor.release(picture);
     return await canvas.convertToBlob({ type: `image/${format}`, quality: 0.95 });

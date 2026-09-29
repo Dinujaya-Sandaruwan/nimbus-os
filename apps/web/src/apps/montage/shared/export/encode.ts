@@ -164,12 +164,8 @@ export async function exportSequence(
         const frame = sequenceFrameAt(index, frames.from, sequence.rate, settings.rate);
         const picture = await renderFrame(
           compositor,
-          project,
-          sequence,
-          frame,
-          scale,
+          { project, sequence, frame, scale, captions: settings.captions },
           'export',
-          settings.captions,
         );
         compositor.present(picture);
         compositor.release(picture);
