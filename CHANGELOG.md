@@ -14,7 +14,11 @@ All notable changes to this project are documented here. The format follows
   - **Monitors:** Source and Program monitors play at any shuttle
     speed (J, K, L), set in and out points and loop, with safe margins
     and playback resolution in a View menu. Either monitor can play full
-    screen.
+    screen. Drag the Source monitor's picture onto the Timeline, or only
+    its video or audio with the Drag Video Only and Drag Audio Only
+    handles. In the Program monitor, click a clip's picture to select it,
+    drag it to move it, drag its corners to scale it and just outside
+    them to rotate it.
   - **Timeline:** video and audio tracks with insert and overwrite
     edits, ripple, roll, slip, slide, razor and rate stretch tools,
     snapping, linked clips, and track mute, solo and lock. Sequence
