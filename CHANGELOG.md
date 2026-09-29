@@ -25,6 +25,14 @@ All notable changes to this project are documented here. The format follows
     Toggle Proxies in either monitor plays from them, so heavy footage
     scrubs and plays smoothly. Export always reads the original files.
     Detach Proxies goes back to the files alone.
+  - **Multi-camera editing:** Create Multi-Camera Source Sequence in the
+    Project panel lines up video files of the same moment by their In
+    Points, Out Points or first clip marker, one angle per track, with
+    the sound of the camera you pick. Cut the sequence into an edit and
+    turn on Multi-Camera in the Program monitor's wrench menu to see
+    every angle beside the program: click one or press 1 to 9 to cut to
+    it while playing, or to change the clip's angle while stopped.
+    Clip › Multi-Camera switches the selected clips too.
   - **Timeline:** video and audio tracks with insert and overwrite
     edits, ripple, roll, slip, slide, razor and rate stretch tools,
     snapping, linked clips, and track mute, solo and lock. Drag a video
