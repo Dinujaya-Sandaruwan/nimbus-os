@@ -6,7 +6,7 @@ import { OFFICE_THEME } from '@/components/office/theme';
 import type { Chart, ChartColorScheme } from '../../shared/model/charts';
 import { CHART_STYLES } from './chartStyles';
 import { ChartView } from './ChartView';
-import { applyChartStyle, applyColorScheme } from './editChart';
+import { applyChartStyle, applyColorScheme, applyQuickLayout, quickLayoutsFor } from './editChart';
 import { chartHex, COLOR_SCHEMES, seriesColor } from './palette';
 import type { ResolvedChart } from './resolve';
 import styles from './ChartMenus.module.css';
@@ -189,6 +189,64 @@ export function ChartStylesMenu({
           onPreview={onPreview}
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * Chart Design > Quick Layout: the chart drawn in each layout Excel offers
+ * for its type, named "Layout 1" on, previewing as the pointer passes.
+ */
+export function QuickLayoutGallery({
+  chart,
+  data,
+  theme = OFFICE_THEME,
+  onPick,
+  onPreview,
+}: {
+  chart: Chart;
+  data: ResolvedChart;
+  theme?: ColorTheme;
+  onPick: (chart: Chart) => void;
+  onPreview?: (chart: Chart | null) => void;
+}) {
+  const laid = useMemo(
+    () => quickLayoutsFor(chart).map((quick) => ({ quick, chart: applyQuickLayout(chart, quick) })),
+    [chart],
+  );
+  const thumbWidth = 64;
+  return (
+    <div
+      className={styles.styleGrid}
+      style={{ '--columns': 4 } as CSSProperties}
+      role="group"
+      aria-label="Quick Layout"
+    >
+      {laid.map(({ quick, chart: look }) => (
+        <button
+          key={quick.id}
+          type="button"
+          className={styles.thumb}
+          aria-label={`Layout ${quick.id}`}
+          title={`Layout ${quick.id}`}
+          onPointerEnter={() => onPreview?.(look)}
+          onPointerLeave={() => onPreview?.(null)}
+          onClick={() => {
+            onPreview?.(null);
+            onPick(look);
+          }}
+        >
+          <ChartView
+            chart={look}
+            data={data}
+            width={LAYOUT.width}
+            height={LAYOUT.height}
+            theme={theme}
+            scale={thumbWidth / LAYOUT.width}
+            preview
+          />
+        </button>
+      ))}
     </div>
   );
 }
