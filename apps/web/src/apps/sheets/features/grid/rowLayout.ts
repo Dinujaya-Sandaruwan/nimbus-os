@@ -12,6 +12,7 @@ import {
 import type { DateSystem } from '../../shared/format/dates';
 import { borderLine, fillColor, type BorderLine } from '../../shared/render/cellCss';
 import { cellText, textPad, type CellText } from '../../shared/render/cellText';
+import { fillBackground } from '../../shared/render/fillCss';
 
 /**
  * What one row of the grid draws, worked out without React so it can be
@@ -27,6 +28,8 @@ export interface FillItem {
   left: number;
   width: number;
   color: string;
+  /** What draws: the colour, or a pattern or gradient over it. */
+  background?: string;
 }
 
 /** Covers the gridline at `left`, under text running across it. */
@@ -198,7 +201,14 @@ export function layoutRow(input: RowInput): RowItem[] {
     const fill = look?.fill ?? fillColor(style.fill);
     if (fill) {
       fills.set(col, fill);
-      items.push({ kind: 'fill', key: `f${col}`, left: left - 1, width: width + 1, color: fill });
+      items.push({
+        kind: 'fill',
+        key: `f${col}`,
+        left: left - 1,
+        width: width + 1,
+        color: fill,
+        background: look?.fill ? undefined : fillBackground(style.fill, scale),
+      });
     }
     if (look?.bar) items.push({ kind: 'bar', key: `b${col}`, left, width, bar: look.bar });
     if (look?.icon) items.push({ kind: 'icon', key: `i${col}`, left, width, icon: look.icon });

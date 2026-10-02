@@ -82,7 +82,7 @@ describe('layoutRow', () => {
     sheet.merges.push({ top: 0, left: 3, bottom: 1, right: 4 });
     const items = layoutRow(input());
     expect(of(items, 'fill')).toEqual([
-      { kind: 'fill', key: 'f1', left: 63, width: 65, color: '#FFFF00' },
+      { kind: 'fill', key: 'f1', left: 63, width: 65, color: '#FFFF00', background: '#FFFF00' },
     ]);
     expect(of(items, 'text')).toEqual([]);
   });

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 
+import { lineCss } from '../../shared/render/cellCss';
 import type { CellText } from '../../shared/render/cellText';
 
 import type { RowItem, TextItem } from './rowLayout';
@@ -70,10 +71,6 @@ function Text({ item, height }: { item: TextItem; height: number }) {
   );
 }
 
-const lineCss = (side: string, line: { width: number; style: string; color: string }) => ({
-  [`border${side}`]: `${line.width}px ${line.style} ${line.color}`,
-});
-
 /** Draws a row's or merged cell's items, in a box `height` pixels tall. */
 export function Items({ items, height }: { items: readonly RowItem[]; height: number }) {
   return items.map((item) => {
@@ -87,7 +84,7 @@ export function Items({ items, height }: { items: readonly RowItem[]; height: nu
               left: item.left,
               width: item.width,
               height: height + 1,
-              background: item.color,
+              background: item.background ?? item.color,
             }}
           />
         );
@@ -128,7 +125,7 @@ export function Items({ items, height }: { items: readonly RowItem[]; height: nu
           </div>
         );
       case 'border': {
-        const side = item.side === 'top' || item.side === 'bottom' ? 'Top' : 'Left';
+        const horizontal = item.side === 'top' || item.side === 'bottom';
         return (
           <div
             key={item.key}
@@ -136,9 +133,9 @@ export function Items({ items, height }: { items: readonly RowItem[]; height: nu
             style={{
               left: item.left,
               top: item.top,
-              width: side === 'Top' ? item.width : 0,
-              height: side === 'Top' ? 0 : item.height,
-              ...lineCss(side, item.line),
+              width: horizontal ? item.width : 0,
+              height: horizontal ? 0 : item.height,
+              ...lineCss(item.line, horizontal),
             }}
           />
         );
@@ -159,7 +156,7 @@ export function Items({ items, height }: { items: readonly RowItem[]; height: nu
                 y2="0"
                 stroke={item.up.color}
                 strokeWidth={item.up.width}
-                strokeDasharray={item.up.style === 'solid' ? undefined : '3 2'}
+                strokeDasharray={item.up.dash?.join(' ')}
               />
             )}
             {item.down && (
@@ -170,7 +167,7 @@ export function Items({ items, height }: { items: readonly RowItem[]; height: nu
                 y2="100%"
                 stroke={item.down.color}
                 strokeWidth={item.down.width}
-                strokeDasharray={item.down.style === 'solid' ? undefined : '3 2'}
+                strokeDasharray={item.down.dash?.join(' ')}
               />
             )}
           </svg>
