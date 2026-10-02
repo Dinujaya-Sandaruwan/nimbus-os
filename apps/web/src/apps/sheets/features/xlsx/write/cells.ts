@@ -1,6 +1,7 @@
 import { cellName, type RangeRef } from '../../../shared/model/address';
 import { rowCells, type Cell } from '../../../shared/model/cells';
 import { pxToPoints, type Sheet } from '../../../shared/model/sheet';
+import { tableAt } from '../../../shared/model/table';
 import { isCellError } from '../../../shared/model/values';
 import { el, encodeXString, text, type AttrValue, type Markup } from '../../../shared/ooxml/xml';
 
@@ -13,8 +14,8 @@ export interface CellWriteContext {
   xfOf: (styleId: number | undefined) => number;
   /** Set when a formula is written without a value, so Excel should calculate on opening. */
   stale: boolean;
-  /** A formula as the file stores it (see `formulaToFile`). */
-  formula: (formula: string) => FileFormula;
+  /** A formula as the file stores it (see `formulaToFile`), in the table named `table` if any. */
+  formula: (formula: string, table?: string) => FileFormula;
   /** Set when a cell is written as a dynamic array, which needs xl/metadata.xml. */
   dynamicArrays: boolean;
 }
@@ -38,7 +39,9 @@ function cellXml(sheet: Sheet, row: number, col: number, cell: Cell, ctx: CellWr
   };
   let { value } = cell;
   let formula: Markup | null = null;
-  const file = cell.formula ? ctx.formula(cell.formula) : undefined;
+  const file = cell.formula
+    ? ctx.formula(cell.formula, tableAt(sheet.tables, row, col)?.name)
+    : undefined;
   if (cell.formula && file && !file.ok && isCellError(value) && value.error === '#NAME?')
     // Excel refuses a file with a formula it can't read: keep what was typed as text.
     value = `=${cell.formula}`;

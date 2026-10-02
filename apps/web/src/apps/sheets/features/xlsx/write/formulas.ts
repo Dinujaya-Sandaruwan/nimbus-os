@@ -1,6 +1,7 @@
 import type { Node } from '../../../shared/engine/ast';
 import { parseFormula } from '../../../shared/engine/parser';
 import { printFormula } from '../../../shared/engine/printer';
+import { tableNodeToFile } from '../../../shared/engine/structured';
 import { el, NS, part } from '../../../shared/ooxml/xml';
 
 /**
@@ -60,11 +61,17 @@ function prefixed(name: string): string {
   return FUTURE_FUNCTIONS.has(name) ? `_xlfn.${name}` : name;
 }
 
+/** What converting a formula found, and the table it is in. */
+interface Found {
+  dynamic: boolean;
+  table: string | undefined;
+}
+
 /**
  * The tree as a file spells it. `params` are the LET and LAMBDA names in
  * scope, upper case: a file prefixes them with `_xlpm.`.
  */
-function toFile(node: Node, params: ReadonlySet<string>, found: { dynamic: boolean }): Node {
+function toFile(node: Node, params: ReadonlySet<string>, found: Found): Node {
   const convert = (child: Node, scope = params) => toFile(child, scope, found);
   switch (node.type) {
     case 'call': {
@@ -104,6 +111,8 @@ function toFile(node: Node, params: ReadonlySet<string>, found: { dynamic: boole
     case 'spill':
       found.dynamic = true;
       return call('_xlfn.ANCHORARRAY', [node.ref]);
+    case 'table':
+      return tableNodeToFile(node, found.table);
     default:
       return node;
   }
@@ -113,13 +122,15 @@ function toFile(node: Node, params: ReadonlySet<string>, found: { dynamic: boole
  * A formula as the model keeps it, as a file stores it: newer functions
  * get their `_xlfn.` prefixes, `@x` becomes `_xlfn.SINGLE(x)`, `A1#`
  * becomes `_xlfn.ANCHORARRAY(A1)`, and LET and LAMBDA's names `_xlpm.`.
- * The reverse of `formulaFromFile`.
+ * Structured references name their table (`table`, the one holding the
+ * formula, for those that don't) and spell `[@Col]` as
+ * `[[#This Row],[Col]]`. The reverse of `formulaFromFile`.
  */
-export function formulaToFile(formula: string): FileFormula {
+export function formulaToFile(formula: string, table?: string): FileFormula {
   const source = formula.startsWith('=') ? formula.slice(1) : formula;
   const parsed = parseFormula(source);
   if (!parsed.ok) return { text: source, ok: false, dynamic: false };
-  const found = { dynamic: false };
+  const found: Found = { dynamic: false, table };
   const text = printFormula(toFile(parsed.ast, new Set(), found));
   return { text, ok: true, dynamic: found.dynamic };
 }

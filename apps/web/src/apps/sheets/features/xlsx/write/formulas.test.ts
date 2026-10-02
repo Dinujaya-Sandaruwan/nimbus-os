@@ -21,6 +21,16 @@ describe('formulaToFile', () => {
     );
   });
 
+  it('saves structured references with their table and #This Row spelled out', () => {
+    expect(formulaToFile('[@Sales]*[@[Unit Price]]', 'Table1').text).toBe(
+      'Table1[[#This Row],[Sales]]*Table1[[#This Row],[Unit Price]]',
+    );
+    expect(formulaToFile('SUBTOTAL(109,[Sales])+SUM(Other[@])', 'Table1').text).toBe(
+      'SUBTOTAL(109,Table1[Sales])+SUM(Other[#This Row])',
+    );
+    expect(formulaToFile('SUM(Table1[Sales])').text).toBe('SUM(Table1[Sales])');
+  });
+
   it('spells implicit intersection and spill references as functions', () => {
     expect(formulaToFile('@A1:A3+@(B1:B3)*2').text).toBe(
       '_xlfn.SINGLE(A1:A3)+_xlfn.SINGLE(B1:B3)*2',
