@@ -60,7 +60,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       functions, circular reference warnings, iterative calculation option
 - [x] Dynamic arrays: formulas that spill into neighbouring cells, `#` spill
       references and `#SPILL!` when blocked
-- [ ] References that follow edits: inserting, deleting and moving rows,
+- [x] References that follow edits: inserting, deleting and moving rows,
       columns, cells and sheets rewrites every formula, `#REF!` when a
       reference is deleted; copying a formula shifts its relative references
 - [x] Number formats: Excel's format code language with sections,
