@@ -8,7 +8,7 @@ import { notify } from '@/stores/notifications';
 
 import { fs, type FileEntry } from './fs';
 import { basename } from './fs/paths';
-import { typeOfEntry } from './fs/types';
+import { typeOfEntry, type FileCategory } from './fs/types';
 import { launchApp } from './launch';
 
 /** Apps able to open an entry, best match first. */
@@ -20,7 +20,17 @@ export function appsFor(
     return APPS.filter(
       (app) => app.id === 'files' || app.id === 'terminal' || app.opens?.includes('folder'),
     );
-  return APPS.filter((app) => app.opens?.includes(category));
+  return rankApps(APPS, category);
+}
+
+/**
+ * The apps among `apps` that open files of `category`: those that prefer
+ * it first, then the rest, each in the order given.
+ */
+export function rankApps(apps: readonly AppManifest[], category: FileCategory): AppManifest[] {
+  const able = apps.filter((app) => app.opens?.includes(category));
+  const prefer = (app: AppManifest) => app.prefers?.includes(category) ?? false;
+  return [...able.filter(prefer), ...able.filter((app) => !prefer(app))];
 }
 
 /** Opens a web address in the Web app. */
