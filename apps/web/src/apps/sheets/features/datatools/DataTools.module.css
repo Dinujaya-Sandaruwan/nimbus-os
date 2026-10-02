@@ -1,0 +1,237 @@
+/*
+ * Data > Data Tools dialogs: Remove Duplicates, the Convert Text to
+ * Columns Wizard and their message boxes.
+ */
+
+/* A button label with room for the spinner laid over its left edge. */
+.pending {
+  position: relative;
+  display: inline-block;
+}
+
+.spinner {
+  position: absolute;
+  top: 50%;
+  left: -16px;
+  margin-top: -6px;
+  animation: spin 0.8s linear infinite;
+  color: currentcolor;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.stack {
+  display: grid;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+}
+
+.spread {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.note {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.message {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.message p {
+  margin: 0;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.icon {
+  flex: none;
+  color: #217346;
+}
+
+/* Remove Duplicates' column checklist. */
+.columns {
+  display: grid;
+  max-height: 180px;
+  padding: 6px 8px;
+  overflow: auto;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  gap: 2px;
+}
+
+.columnsHead {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.small {
+  width: 28px;
+  height: 22px;
+  padding: 0 4px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: center;
+}
+
+.text {
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.small:focus,
+.text:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.text[aria-invalid='true'] {
+  border-color: #c42b1c;
+}
+
+/* The wizard's previews: monospaced text, as Excel shows it. */
+.preview {
+  height: 132px;
+  overflow: auto;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.lines {
+  margin: 0;
+  padding: 4px 6px;
+  white-space: pre;
+}
+
+.grid {
+  border-collapse: collapse;
+}
+
+.grid th,
+.grid td {
+  padding: 1px 8px 1px 4px;
+  border-right: 0.5px solid var(--separator);
+  text-align: left;
+  white-space: pre;
+}
+
+.grid th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: default;
+}
+
+.grid [data-selected] {
+  background: #217346;
+  color: #fff;
+}
+
+.grid [data-skip] {
+  color: var(--text-tertiary, var(--text-secondary));
+}
+
+.headerRow td {
+  font-weight: 600;
+}
+
+/* Fixed width: a ruler of character positions over the lines, break lines across both. */
+.ruler {
+  position: relative;
+  min-width: max-content;
+  padding: 0 6px;
+  cursor: text;
+  user-select: none;
+}
+
+.ticks {
+  height: 16px;
+  border-bottom: 0.5px solid var(--separator);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 16px;
+  white-space: pre;
+}
+
+.break {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  margin-left: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: ew-resize;
+}
+
+.break::before {
+  position: absolute;
+  top: 10px;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: var(--text-primary);
+  content: '';
+}
+
+/* The arrow head that marks a break on the ruler. */
+.break::after {
+  position: absolute;
+  top: 6px;
+  left: 1px;
+  border-top: 5px solid var(--text-primary);
+  border-right: 3.5px solid transparent;
+  border-left: 3.5px solid transparent;
+  content: '';
+}
+
+.break:focus-visible::before,
+.break[data-dragging]::before {
+  background: #217346;
+}
+
+.measure {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+}
