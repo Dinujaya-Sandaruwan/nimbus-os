@@ -24,7 +24,7 @@ import { ListPicker, Radio, Section } from '../../shared/ui/DialogFields';
 import { SpinField } from '../../shared/ui/SpinField';
 
 import styles from './TabsDialog.module.css';
-import { applyTabs, TAB_ALIGNS, TAB_LEADERS } from './tabsDialog';
+import { applyTabs, TAB_ALIGNS, TAB_LEADERS } from './tabsModel';
 
 /** Word's limits: stops from -22" to 22", default stops up to 22". */
 const MAX_POS = 22 * PT_PER_INCH;

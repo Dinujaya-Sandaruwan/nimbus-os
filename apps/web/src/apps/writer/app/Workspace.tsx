@@ -14,7 +14,7 @@ import { PAGE_SETUP_DIALOG } from '../features/layout/pageSetup';
 import { PrintLayout } from '../features/pages/PrintLayout';
 import { ExportPage } from '../features/print/ExportPage';
 import { PrintPage } from '../features/print/PrintPage';
-import { TABS_DIALOG } from '../features/paragraph/tabsDialog';
+import { TABS_DIALOG } from '../features/paragraph/tabsModel';
 import { WORD_COUNT_DIALOG, wordCount } from '../features/proofing/wordCount';
 import { Rulers } from '../features/ruler/Rulers';
 import { KeyTips } from '../features/keytips/KeyTips';

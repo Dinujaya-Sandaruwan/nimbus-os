@@ -26,7 +26,7 @@ import { BordersShadingDialog } from '../features/paragraph/BordersShadingDialog
 import { PARAGRAPH_DIALOG } from '../features/paragraph/dialog';
 import { ParagraphDialog } from '../features/paragraph/ParagraphDialog';
 import { TabsDialog } from '../features/paragraph/TabsDialog';
-import { TABS_DIALOG } from '../features/paragraph/tabsDialog';
+import { TABS_DIALOG } from '../features/paragraph/tabsModel';
 import { WORD_COUNT_DIALOG } from '../features/proofing/wordCount';
 import { WordCountDialog } from '../features/proofing/WordCountDialog';
 import { SORT_DIALOG } from '../features/sort/sort';

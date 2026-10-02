@@ -29,7 +29,7 @@ import {
 } from './dialog';
 import styles from './ParagraphDialog.module.css';
 import { ParagraphPreview } from './ParagraphPreview';
-import { TABS_DIALOG } from './tabsDialog';
+import { TABS_DIALOG } from './tabsModel';
 
 const TABS = [
   { id: 'indents', label: 'Indents and Spacing' },
