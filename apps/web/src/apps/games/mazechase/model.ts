@@ -79,7 +79,7 @@ export type Status = 'ready' | 'playing' | 'paused' | 'over';
  * chaser (`bite`), `caught` then `dying`, and `clear` once the maze is
  * empty.
  */
-type Phase = 'ready' | 'play' | 'bite' | 'caught' | 'dying' | 'clear';
+export type Phase = 'ready' | 'play' | 'bite' | 'caught' | 'dying' | 'clear';
 
 const TURNS: [string[], Dir][] = [
   [['ArrowRight', 'KeyD'], 0],
@@ -103,7 +103,7 @@ const POWER_STALL = 3 / 60;
 
 const HOMES = [DOOR_X, DOOR_X, 12 * TILE, 16 * TILE];
 
-interface Hero {
+export interface Hero {
   x: number;
   y: number;
   dir: Dir;
@@ -191,6 +191,49 @@ export class MazeChaseGame implements CanvasGame {
 
   resume(): void {
     if (this.status.value === 'paused') this.status.set('playing');
+  }
+
+  // Read-only views, for a computer player.
+
+  get stage(): Phase {
+    return this.phase;
+  }
+
+  get muncher(): Readonly<Hero> {
+    return this.hero;
+  }
+
+  get pack(): readonly Readonly<Chaser>[] {
+    return this.chasers;
+  }
+
+  /** Each tile's pellet, at `row * COLS + col`: 0 none, 1 pellet, 2 power pellet. */
+  get pelletAt(): ArrayLike<number> {
+    return this.pellets;
+  }
+
+  /** Seconds the chasers stay frightened. */
+  get frightened(): number {
+    return this.frightLeft;
+  }
+
+  get rules(): Readonly<LevelSpec> {
+    return this.spec;
+  }
+
+  get fruitOut(): boolean {
+    return this.fruit !== null;
+  }
+
+  /** Whether the chasers are scattering to their corners rather than chasing. */
+  get scatter(): boolean {
+    return this.scattering;
+  }
+
+  /** Seconds before the chasers next switch between scattering and chasing. */
+  get modeLeft(): number {
+    const length = this.spec.modes[this.modeIndex];
+    return length === undefined ? Infinity : length - this.modeTime;
   }
 
   /** Silences the game when it closes. */
