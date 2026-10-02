@@ -152,3 +152,11 @@ describe('series and random numbers', () => {
     expect(calc('=RANDARRAY(0)')).toBe(err('#CALC!'));
   });
 });
+
+describe('conditional sums', () => {
+  it('gives an error in a matching cell of the sum range', () => {
+    const { calc } = mathSheet({ B1: 'a', B2: 'b', B3: 'a', C1: 1, C2: err('#N/A'), C3: 3 });
+    expect(calc('=SUMIF(B1:B3,"a",C1:C3)')).toBe(4);
+    expect(calc('=SUMIF(B1:B3,"b",C1:C3)')).toBe(err('#N/A'));
+  });
+});

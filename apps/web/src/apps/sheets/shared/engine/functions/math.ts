@@ -88,11 +88,14 @@ registerFunctions([
       const target = sizedLike(sumArea, area);
       const conditions = [{ area, criteria: parseCriteria(scalarArg(criteria)) }];
       let total = 0;
+      let error: CellError | undefined;
       forEachMatch(ctx, conditions, target, (dRow, dCol) => {
         const value = ctx.cellValue(target.sheetId, target.top + dRow, target.left + dCol);
         if (typeof value === 'number') total += value;
+        // A matching error in the sum range is the result, as in Excel.
+        else if (isCellError(value)) error ??= value;
       });
-      return checkNumber(total);
+      return error ?? checkNumber(total);
     },
   },
   {
