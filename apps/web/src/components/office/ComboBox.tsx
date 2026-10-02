@@ -167,7 +167,8 @@ export function ComboBox({
         }}
         onChange={(event) => {
           const text = event.target.value;
-          const typing = (event.nativeEvent as InputEvent).inputType.startsWith('insert');
+          // Autofill and scripts fire plain input events, with no inputType.
+          const typing = (event.nativeEvent as Partial<InputEvent>).inputType?.startsWith('insert');
           const whole = typing && event.target.selectionEnd === text.length && complete?.(text);
           if (whole && whole.length > text.length) {
             completion.current = [text.length, whole.length];
