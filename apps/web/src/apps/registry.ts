@@ -17,6 +17,7 @@ import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
 
 import { GAMES } from './games/manifests';
+import { SaanoIcon } from './saano/shared/SaanoIcon';
 import type { AppManifest, AppProps } from './types';
 
 /** Every app that ships with Nimbus. */
@@ -138,6 +139,16 @@ export const APPS: AppManifest[] = [
     load: () => import('./web/WebApp'),
     window: { width: 1040, height: 700, minWidth: 360, minHeight: 320, titlebar: 'overlay' },
     opens: ['web'],
+    single: true,
+  },
+  {
+    id: 'saano',
+    name: 'Saano',
+    icon: SaanoIcon,
+    description: 'A friendly gamer who plays your games for you, and talks the whole time',
+    keywords: ['game', 'games', 'bot', 'buddy', 'character', 'fun', 'play', 'watch', 'autoplay'],
+    load: () => import('./saano/app/SaanoApp'),
+    window: { width: 540, height: 420, minWidth: 320, minHeight: 300, titlebar: 'overlay' },
     single: true,
   },
   {

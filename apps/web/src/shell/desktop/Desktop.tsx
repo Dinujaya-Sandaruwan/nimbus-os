@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { LinuxLayer } from '@/apps/linux/LinuxLayer';
+import { SaanoLayer } from '@/apps/saano/app/SaanoLayer';
 import { notify } from '@/stores/notifications';
 import { useGlobalShortcuts } from '@/system/shortcut-manager';
 import { settingsHydrated, useSettingsStore } from '@/stores/settings';
@@ -42,6 +43,7 @@ export function Desktop() {
       <Overview />
       <WindowManager />
       <LinuxLayer />
+      <SaanoLayer />
       <Launcher />
       <Dock />
       <MenuBar />
