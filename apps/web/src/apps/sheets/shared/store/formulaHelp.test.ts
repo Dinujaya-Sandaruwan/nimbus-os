@@ -57,6 +57,20 @@ describe('the argument tip', () => {
     expect(sum && argumentShown(sum, 5)).toBe(1);
     expect(signatureOf('NO.SUCH.FUNCTION')).toBeUndefined();
   });
+
+  it('writes out more repeating arguments as they are typed', () => {
+    const sum = signatureOf('SUM', 3);
+    expect(sum?.args).toEqual(['number1', '[number2]', '[number3]', '[number4]', '...']);
+    expect(sum && argumentShown(sum, 3)).toBe(3);
+    const vlookup = signatureOf('VLOOKUP', 1);
+    expect(vlookup?.args).toEqual([
+      'lookup_value',
+      'table_array',
+      'col_index_num',
+      '[range_lookup]',
+    ]);
+    expect(vlookup?.description).toMatch(/^Looks for a value/);
+  });
 });
 
 describe('formulaRefs', () => {

@@ -53,7 +53,7 @@ export function FormulaTips({ edit, left, top }: { edit: EditState; left: number
     );
   }
   const call = edit.selStart === edit.selEnd ? argumentAt(edit.text, edit.selStart) : null;
-  const signature = call && signatureOf(call.name);
+  const signature = call && signatureOf(call.name, call.index);
   if (!call || !signature) return null;
   const current = argumentShown(signature, call.index);
   return (
