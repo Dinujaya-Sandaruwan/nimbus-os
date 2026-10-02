@@ -1,9 +1,10 @@
 import { FilePlus2, SeparatorHorizontal } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
+
 import { insertPageBreak } from '../../shared/editor/base';
 import { activeEditor, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { insertBlankPage } from './blankPage';
 

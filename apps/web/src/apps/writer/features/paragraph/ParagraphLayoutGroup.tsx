@@ -1,11 +1,12 @@
 import { ArrowDownToLine, ArrowLeftToLine, ArrowRightToLine, ArrowUpToLine } from 'lucide-react';
 import { useState } from 'react';
 
+import { RibbonSpin } from '@/components/office/RibbonFields';
+import { RibbonGroup, Rows } from '@/components/office/RibbonGroup';
+
 import { selectionPara, setPara } from '../../shared/editor/paragraph';
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { defaultUnit, formatLength, LENGTH_STEP, parseLength } from '../../shared/model/units';
-import { RibbonSpin } from '../../shared/ui/RibbonFields';
-import { RibbonGroup, Rows } from '../../shared/ui/RibbonGroup';
 
 import { MAX_INDENT, MAX_SPACE, MIN_INDENT } from './dialog';
 import styles from './ParagraphLayoutGroup.module.css';

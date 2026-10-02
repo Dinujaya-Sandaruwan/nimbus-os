@@ -1,10 +1,10 @@
 import { FileDigit, PanelBottom, PanelTop } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup } from '@/components/office/RibbonGroup';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { openDialog, useWriter, useWriterStore } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import {
   currentKind,

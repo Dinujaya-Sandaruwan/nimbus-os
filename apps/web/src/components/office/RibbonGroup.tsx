@@ -10,7 +10,7 @@ interface Props {
   children: ReactNode;
 }
 
-/** A labelled group of ribbon controls, as "Font" or "Paragraph" in Word. */
+/** A labelled group of ribbon controls, as "Font" or "Clipboard" on Home. */
 export function RibbonGroup({ label, launcher, children }: Props) {
   return (
     <section className={styles.group} aria-label={label}>
@@ -34,7 +34,7 @@ export function RibbonGroup({ label, launcher, children }: Props) {
   );
 }
 
-/** Controls stacked in up to three rows, as small buttons sit in Word. */
+/** Controls stacked in up to three rows, as small buttons sit on the ribbon. */
 export function Rows({ children }: { children: ReactNode }) {
   return <div className={styles.rows}>{children}</div>;
 }

@@ -2,6 +2,10 @@ import { MoveHorizontal, MoveVertical, PaintBucket, PenLine, TextWrap } from 'lu
 import { useState, type ReactNode } from 'react';
 
 import { colorLabel, resolveColor } from '@/components/office/color';
+import { ColorIcon, ColorPalette } from '@/components/office/ColorPalette';
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonSpin } from '@/components/office/RibbonFields';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { activeEditor, activeView, useSwatch, useWriter } from '../../shared/editor/store';
@@ -16,10 +20,6 @@ import {
   PX_PER_PT,
   weightLabel,
 } from '../../shared/model/units';
-import { ColorIcon, ColorPalette } from '../../shared/ui/ColorPalette';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonSpin } from '../../shared/ui/RibbonFields';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { MAX_SIZE, setBoxAttrs, setBoxLine, setBoxSize, WRAPS } from './format';
 import { MIN_SIZE } from './placeBox';

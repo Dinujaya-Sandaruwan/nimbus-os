@@ -2,8 +2,7 @@ import { CircleHelp, FileSearch, Search, SquareMousePointer } from 'lucide-react
 import { useId, useMemo, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 
 import { screenTip } from '@/components/office/keys';
-
-import { keyTip } from '../../shared/ui/ribbonControls';
+import { keyTip } from '@/components/office/ribbonControls';
 
 import {
   readActions,

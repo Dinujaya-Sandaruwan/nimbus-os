@@ -2,11 +2,12 @@ import { FilePlus2, ListTree, RefreshCw } from 'lucide-react';
 import type { Command } from 'prosemirror-state';
 import type { MouseEvent } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
+
 import { paragraphPara } from '../../shared/editor/paragraph';
 import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { afterLayout } from './afterLayout';
 import styles from './Toc.module.css';

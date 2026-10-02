@@ -1,9 +1,10 @@
 import { File, FileText, MoveHorizontal, Scaling, ZoomIn } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonCheck } from '@/components/office/RibbonFields';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
+
 import { openDialog, togglePane, useWriter, type ZoomFit } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonCheck } from '../../shared/ui/RibbonFields';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { ZOOM_DIALOG } from './ZoomDialog';
 

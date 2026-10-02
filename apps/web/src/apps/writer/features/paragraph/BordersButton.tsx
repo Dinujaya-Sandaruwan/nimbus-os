@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { selectionPara } from '../../shared/editor/paragraph';
 import { activeEditor, openDialog, useSwatch, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { BorderIcon } from './BorderIcon';
 import { BORDERS_DIALOG } from './bordersShading';

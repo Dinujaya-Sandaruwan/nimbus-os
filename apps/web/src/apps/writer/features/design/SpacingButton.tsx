@@ -1,7 +1,8 @@
 import { BetweenHorizontalStart } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import { useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { currentSpacing, setParagraphSpacing, SPACING_PRESETS } from './spacing';
 

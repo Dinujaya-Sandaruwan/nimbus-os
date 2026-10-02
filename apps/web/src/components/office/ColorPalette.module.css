@@ -33,7 +33,7 @@
   cursor: default;
 }
 
-/* Word runs each theme colour's shades into one column. */
+/* The palette runs each theme colour's shades into one column. */
 .shades .swatch {
   border-top-width: 0;
 }

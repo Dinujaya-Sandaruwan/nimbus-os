@@ -1,7 +1,7 @@
 import { keyLabel } from '@/components/office/keys';
+import { RibbonGroup } from '@/components/office/RibbonGroup';
 
 import { togglePane, useWriter } from '../../shared/editor/store';
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { STYLES_PANE_KEY } from './keymap';
 import { STYLES_PANE } from './pane';

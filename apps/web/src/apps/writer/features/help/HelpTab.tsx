@@ -1,8 +1,9 @@
 import { CircleHelp } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup } from '@/components/office/RibbonGroup';
+
 import { togglePane, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { HELP_KEY, HELP_PANE } from './help';
 

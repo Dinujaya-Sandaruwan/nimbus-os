@@ -1,3 +1,5 @@
+import { ComboBox, type ComboSection } from '@/components/office/ComboBox';
+
 import { setRun } from '../../shared/editor/format';
 import { activeEditor, activeView, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
@@ -11,7 +13,6 @@ import {
 } from '../../shared/model/fontBoxes';
 import { FONT_SIZES, fontStack, resolveFont } from '../../shared/model/fonts';
 import type { RunProps } from '../../shared/model/types';
-import { ComboBox, type ComboSection } from '../../shared/ui/ComboBox';
 
 /** Home ▸ Font's font box: theme fonts first, then every font drawn in itself. */
 export function FontNameBox({ run: current }: { run: RunProps }) {

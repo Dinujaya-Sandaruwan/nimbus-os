@@ -1,9 +1,10 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useId, useState, type KeyboardEvent } from 'react';
 
+import { spinStep } from '@/components/office/spin';
+
 import styles from './Dialog.module.css';
 import { Field } from './DialogFields';
-import { spinStep } from './spin';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 

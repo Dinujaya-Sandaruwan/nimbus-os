@@ -16,11 +16,11 @@ import {
 import type { Node as PMNode } from 'prosemirror-model';
 import { useEffect, useRef, type ReactNode } from 'react';
 
+import { keyTip } from '@/components/office/ribbonControls';
 import { fs } from '@/system/fs';
 import { basename, dirname, displayPath } from '@/system/fs/paths';
 
 import { useWriter, type BackstagePage } from '../../shared/editor/store';
-import { keyTip } from '../../shared/ui/ribbonControls';
 
 import styles from './Backstage.module.css';
 import { useFileContext } from './context';

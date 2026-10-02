@@ -1,3 +1,5 @@
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
+
 import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
 import { NAVIGATION_PANE } from '../../features/find/commands';
 import { EditingGroup } from '../../features/find/EditingGroup';
@@ -37,7 +39,6 @@ import { TocGroup } from '../../features/toc/TocGroup';
 import { ViewTab } from '../../features/view/ViewTab';
 import { WatermarkButton } from '../../features/watermark/WatermarkButton';
 import { FootnotesGroup } from '../../features/notes/FootnotesGroup';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import type { TabDef } from './Ribbon';
 

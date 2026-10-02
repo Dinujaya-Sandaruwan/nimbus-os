@@ -1,9 +1,9 @@
 import { Blocks } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { openDialog, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { PROPERTY_FIELDS } from './catalog';
 import { FIELD_DIALOG } from './FieldDialog';

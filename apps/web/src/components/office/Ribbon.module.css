@@ -1,6 +1,7 @@
 /*
- * Ribbon controls, drawn as Word's: flat until hovered, a tinted fill
- * when on, groups divided by hairlines with their names underneath.
+ * Ribbon controls, drawn as the Office apps draw them: flat until
+ * hovered, a tinted fill when on, groups divided by hairlines with their
+ * names underneath.
  */
 
 .group {

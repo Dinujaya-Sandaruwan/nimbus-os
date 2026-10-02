@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
 
 import { PageColorButton } from './PageColorButton';
 import { SpacingButton } from './SpacingButton';

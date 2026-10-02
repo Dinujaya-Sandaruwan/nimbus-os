@@ -1,9 +1,9 @@
 import { CaseSensitive } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { currentDropCap, DEFAULT_DROP_CAP, setDropCap } from './dropCap';
 import { DROP_CAP_DIALOG } from './DropCapDialog';

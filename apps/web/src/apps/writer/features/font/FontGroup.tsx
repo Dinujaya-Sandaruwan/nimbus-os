@@ -13,13 +13,13 @@ import {
 import { useMemo } from 'react';
 
 import { keyLabel } from '@/components/office/keys';
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { clearFormatting, selectionRun, setRun, toggleRun } from '../../shared/editor/format';
 import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import type { UnderlineStyle } from '../../shared/model/types';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { FontColorButton, HighlightButton } from './ColorButtons';
 import { changeCase, growFont, shrinkFont, type CaseKind } from './commands';

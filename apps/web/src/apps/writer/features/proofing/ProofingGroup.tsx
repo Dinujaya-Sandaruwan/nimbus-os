@@ -1,8 +1,9 @@
 import { WholeWord } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup } from '@/components/office/RibbonGroup';
+
 import { openDialog, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { WORD_COUNT_KEY } from './keymap';
 import { WORD_COUNT_DIALOG } from './wordCount';

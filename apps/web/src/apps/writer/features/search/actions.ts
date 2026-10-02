@@ -1,4 +1,4 @@
-import { isSplitArrow, RIBBON_CONTROLS } from '../../shared/ui/ribbonControls';
+import { isSplitArrow, RIBBON_CONTROLS } from '@/components/office/ribbonControls';
 
 /**
  * Word's Search box finds the ribbon's commands by name. They're read off

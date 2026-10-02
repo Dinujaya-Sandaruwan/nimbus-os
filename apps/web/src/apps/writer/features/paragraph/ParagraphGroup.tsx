@@ -9,13 +9,13 @@ import {
 } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { selectionPara, setPara } from '../../shared/editor/paragraph';
 import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import type { Align } from '../../shared/model/types';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { BordersButton } from './BordersButton';
 import { isLineSpacing, LINE_SPACINGS, setLineSpacing, stepIndent, toggleSpace } from './commands';

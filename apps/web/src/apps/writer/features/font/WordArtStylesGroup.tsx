@@ -1,11 +1,12 @@
 import { Type } from 'lucide-react';
 import { useMemo } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
+
 import { selectionRun, setRun } from '../../shared/editor/format';
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { wordArtPatch } from '../../shared/model/textEffects';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 import { WordArtGallery } from '../../shared/ui/WordArtGallery';
 
 import { FontColorButton } from './ColorButtons';

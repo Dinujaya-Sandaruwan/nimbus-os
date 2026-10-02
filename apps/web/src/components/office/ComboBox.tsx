@@ -8,8 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 
-import { screenTip } from '@/components/office/keys';
-
+import { screenTip } from './keys';
 import { Popover } from './Popover';
 import styles from './Ribbon.module.css';
 
@@ -50,7 +49,7 @@ const optionText = (option: ComboOption) =>
   option.hint ? `${option.text} ${option.hint}` : option.text;
 
 /**
- * The ribbon's editable dropdowns, as Word's font and size boxes: type and
+ * The ribbon's editable dropdowns, as the font and size boxes: type and
  * press Enter, or pick from the list with the mouse or arrow keys.
  */
 export function ComboBox({

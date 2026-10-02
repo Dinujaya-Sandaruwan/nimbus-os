@@ -1,8 +1,9 @@
 import { Pi } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { mathMarkup } from '../../shared/model/math';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import styles from './Equation.module.css';
 import { BUILT_IN_EQUATIONS, insertBuiltInEquation, insertEquation } from './equations';

@@ -1,8 +1,9 @@
 import { MessageSquarePlus } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup } from '@/components/office/RibbonGroup';
+
 import { useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { newComment } from './comments';
 import { COMMENT_KEY, currentAuthor, insertComment } from './plugin';

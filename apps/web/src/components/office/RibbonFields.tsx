@@ -38,8 +38,8 @@ export function RibbonCheck({
 }
 
 /**
- * A spin box on the ribbon, with an icon before it, as Word's "Header from
- * Top". What's typed takes effect when it reads as a number.
+ * A spin box on the ribbon, with an icon before it, as Header & Footer's
+ * "Header from Top". What's typed takes effect when it reads as a number.
  */
 export function RibbonSpin({
   label,

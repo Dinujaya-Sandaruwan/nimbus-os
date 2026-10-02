@@ -1,8 +1,9 @@
 import { SeparatorHorizontal, WrapText } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import { insertLineBreak, insertPageBreak } from '../../shared/editor/base';
 import { activeEditor, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 /**
  * Layout ▸ Breaks: where a page or line ends early. Column and section

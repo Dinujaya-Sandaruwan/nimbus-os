@@ -1,10 +1,11 @@
 import { FileX2, Settings2, Stamp } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import { openDialog, useWriter } from '../../shared/editor/store';
 import { colorCss, fontCss } from '../../shared/model/css';
 import type { Watermark } from '../../shared/model/types';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import styles from './Watermark.module.css';
 import {

@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useRef, useState } from 'react';
 
-import { Popover } from '../../shared/ui/Popover';
+import { Popover } from '@/components/office/Popover';
 
 import styles from './EquationTab.module.css';
 import { typeInEquation } from './equationView';

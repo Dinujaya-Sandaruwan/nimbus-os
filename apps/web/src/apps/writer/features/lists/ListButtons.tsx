@@ -1,6 +1,8 @@
 import { List, ListOrdered } from 'lucide-react';
 import { useMemo } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import {
   listKind,
   removeList,
@@ -11,7 +13,6 @@ import {
 import { activeEditor, openDialog, useSwatch, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import type { NumLevel } from '../../shared/model/types';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { BULLET_FORMAT_DIALOG, NUMBER_FORMAT_DIALOG } from './formats';
 import { choiceCommand, documentChoices, LIBRARIES } from './library';

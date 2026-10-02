@@ -2,9 +2,9 @@ import { MousePointer2, TextSelect } from 'lucide-react';
 import { selectAll } from 'prosemirror-commands';
 
 import { keyLabel } from '@/components/office/keys';
+import { RibbonButton } from '@/components/office/RibbonButton';
 
 import { activeEditor, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { selectSimilarText } from './similar';
 

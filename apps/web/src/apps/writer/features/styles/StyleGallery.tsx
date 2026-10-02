@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, RemoveFormatting, SquarePlus } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 
+import { Popover } from '@/components/office/Popover';
 import { openContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
@@ -16,7 +17,6 @@ import {
 } from '../../shared/model/resolve';
 import type { StyleDef, Styles } from '../../shared/model/types';
 import { declarationsStyle } from '../../shared/ui/declarations';
-import { Popover } from '../../shared/ui/Popover';
 
 import { applyStyle, currentStyle, shownStyles, usedStyles } from './apply';
 import { STYLE_DIALOG } from './define';

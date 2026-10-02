@@ -1,6 +1,7 @@
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup } from '@/components/office/RibbonGroup';
+
 import { mathMarkup } from '../../shared/model/math';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { EquationButton } from './EquationButton';
 import styles from './EquationTab.module.css';

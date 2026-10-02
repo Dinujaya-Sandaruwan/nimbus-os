@@ -3,11 +3,11 @@ import { redo, redoDepth, undo, undoDepth } from 'prosemirror-history';
 import type { ReactNode } from 'react';
 
 import { screenTip } from '@/components/office/keys';
+import { keyTip } from '@/components/office/ribbonControls';
 
 import { useFileContext } from '../features/file/context';
 import { saveFile } from '../features/file/save';
 import { isDirty, useWriter } from '../shared/editor/store';
-import { keyTip } from '../shared/ui/ribbonControls';
 
 import { useDragHandle } from './drag';
 import styles from './TitleBar.module.css';

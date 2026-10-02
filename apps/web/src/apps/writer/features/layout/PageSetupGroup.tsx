@@ -1,12 +1,13 @@
 import { FileText, RectangleHorizontal, RectangleVertical, Ruler } from 'lucide-react';
 import { useState, type MouseEvent, type ReactNode } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
+
 import { pageOf } from '../../shared/editor/pageSetup';
 import { openDialog, useWriter } from '../../shared/editor/store';
 import { MARGIN_PRESETS, PAPER_SIZES, paperOf, type MarginPreset } from '../../shared/model/page';
 import { defaultUnit, formatLength } from '../../shared/model/units';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { HyphenationButton } from './HyphenationButton';
 import styles from './Layout.module.css';

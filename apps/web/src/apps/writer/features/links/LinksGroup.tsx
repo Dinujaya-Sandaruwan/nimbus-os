@@ -1,8 +1,9 @@
 import { Bookmark, Link, SquareArrowOutUpRight } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup } from '@/components/office/RibbonGroup';
+
 import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { BOOKMARK_DIALOG } from './bookmark';
 import { CROSS_REFERENCE_DIALOG } from './crossReference';

@@ -1,9 +1,10 @@
 import { PaintBucket } from 'lucide-react';
 
+import { ColorPalette } from '@/components/office/ColorPalette';
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import { useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
-import { ColorPalette } from '../../shared/ui/ColorPalette';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { setPageColor } from './page';
 

@@ -11,12 +11,12 @@ import {
 } from 'react';
 
 import { colorLabel, resolveColor } from '@/components/office/color';
+import { ColorPalette } from '@/components/office/ColorPalette';
+import { Popover } from '@/components/office/Popover';
 
 import type { Theme } from '../model/types';
 
-import { ColorPalette } from './ColorPalette';
 import styles from './Dialog.module.css';
-import { Popover } from './Popover';
 
 /** A control with its label above it. */
 export function Field({

@@ -1,10 +1,10 @@
 import { ChevronDown } from 'lucide-react';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 
-import { screenTip } from '@/components/office/keys';
 import { useContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
+import { screenTip } from './keys';
 import { Popover } from './Popover';
 import styles from './Ribbon.module.css';
 
@@ -18,7 +18,7 @@ export interface RibbonButtonProps {
   /** For toggles: whether the state is on. */
   pressed?: boolean;
   disabled?: boolean;
-  /** ProseMirror key spec, shown in the ScreenTip as Word writes it. */
+  /** Key spec, as "Mod-b", shown in the ScreenTip as Office writes it. */
   keys?: string;
   /** A sentence for the ScreenTip under the name. */
   tip?: string;
@@ -30,12 +30,12 @@ export interface RibbonButtonProps {
   panel?: (close: () => void) => ReactNode;
   /**
    * With a dropdown, whether the button acts on a click and only its arrow
-   * opens the dropdown, as Word's split buttons do.
+   * opens the dropdown, as the ribbon's split buttons do.
    */
   split?: boolean;
 }
 
-/** Word's ribbon button in all its forms: plain, toggle, dropdown and split. */
+/** The ribbon's button in all its forms: plain, toggle, dropdown and split. */
 export function RibbonButton({
   label,
   icon,

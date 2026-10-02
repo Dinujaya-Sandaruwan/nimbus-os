@@ -1,7 +1,8 @@
 import { SquareDashed } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import { openDialog, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { BORDERS_DIALOG } from './bordersShading';
 

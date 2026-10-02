@@ -11,10 +11,8 @@ import {
   STANDARD_COLORS,
   THEME_SLOTS,
   themeColor,
-} from '@/components/office/color';
-
-import type { Theme } from '../model/types';
-
+  type ColorTheme,
+} from './color';
 import styles from './ColorPalette.module.css';
 
 const COLUMNS = 10;
@@ -23,7 +21,7 @@ const COLUMNS = 10;
 let recent: string[] = [];
 
 interface Props {
-  theme: Theme;
+  theme: ColorTheme;
   /** The colour in use, outlined in the grid. */
   value?: string;
   /**
@@ -121,13 +119,13 @@ export function HighlightPalette({
 }
 
 /**
- * Word's colour picker: the theme's colours with their lighter and darker
+ * The Office colour palette: the theme's colours with their lighter and darker
  * shades, the standard colours, recent custom colours and More Colors.
  */
 export function ColorPalette({ theme, value, none, onPick }: Props) {
   const picker = useRef<HTMLInputElement>(null);
   const current = value ? resolveColor(value, theme) : null;
-  // Stored hex comes as `FF0000` from Word files and `#ff0000` from here.
+  // Stored hex comes as `FF0000` from Office files and `#ff0000` from here.
   const chosen = value && (normalizeHex(value) ?? value);
 
   // React's onChange fires while the system picker is still being dragged;

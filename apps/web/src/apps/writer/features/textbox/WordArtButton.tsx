@@ -1,7 +1,8 @@
 import { Type } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import { activeEditor, activeView, useWriter, useWriterStore } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { WordArtGallery } from '../../shared/ui/WordArtGallery';
 
 import { anchorPos } from './textBox';

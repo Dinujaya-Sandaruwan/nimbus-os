@@ -1,11 +1,12 @@
 import { ALargeSmall, Palette, SwatchBook } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import { useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { fontStack } from '../../shared/model/fonts';
 import type { ThemeColors } from '../../shared/model/types';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import styles from './DesignTab.module.css';
 import { COLOR_SCHEMES, colorSchemeOf, FONT_SCHEMES, fontSchemeOf, THEMES } from './schemes';

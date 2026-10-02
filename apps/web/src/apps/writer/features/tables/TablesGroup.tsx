@@ -1,8 +1,9 @@
 import { Table } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup } from '@/components/office/RibbonGroup';
+
 import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { INSERT_TABLE_DIALOG, insertTable } from './insertTable';
 import { TablePicker } from './TablePicker';

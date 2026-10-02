@@ -1,9 +1,10 @@
 import { ChevronUp, Pin } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { keyTip } from '@/components/office/ribbonControls';
+
 import type { RibbonTab } from '../../shared/editor/store';
 import { activeView, useWriter } from '../../shared/editor/store';
-import { keyTip } from '../../shared/ui/ribbonControls';
 import { useDragHandle } from '../drag';
 
 import styles from './Ribbon.module.css';

@@ -1,6 +1,8 @@
 import { ListTree } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import {
   removeList,
   selectionList,
@@ -9,7 +11,6 @@ import {
 } from '../../shared/editor/lists';
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import type { NumLevel } from '../../shared/model/types';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { ChangeLevelRow, LevelPicker } from './LevelPicker';
 import styles from './ListLibrary.module.css';

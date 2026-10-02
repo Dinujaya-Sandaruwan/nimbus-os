@@ -1,6 +1,10 @@
 import { ArrowDownToLine, ArrowUpToLine, PanelBottom, PanelTop, X } from 'lucide-react';
 import { useState } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonCheck, RibbonSpin } from '@/components/office/RibbonFields';
+import { RibbonGroup, Rows } from '@/components/office/RibbonGroup';
+
 import { useWriter, useWriterStore } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import type { PageSetup } from '../../shared/model/types';
@@ -11,9 +15,6 @@ import {
   parseLength,
   PT_PER_INCH,
 } from '../../shared/model/units';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonCheck, RibbonSpin } from '../../shared/ui/RibbonFields';
-import { RibbonGroup, Rows } from '../../shared/ui/RibbonGroup';
 
 import { HeaderFooterGroup } from './HeaderFooterGroup';
 import { parseStoryName, storyName } from './stories';

@@ -1,6 +1,7 @@
 import { ChevronRight, Sparkles } from 'lucide-react';
 
 import { colorLabel, resolveColor } from '@/components/office/color';
+import { RibbonButton } from '@/components/office/RibbonButton';
 import { useContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
@@ -17,7 +18,6 @@ import {
 } from '../../shared/model/textEffects';
 import type { RunProps } from '../../shared/model/types';
 import { LINE_WEIGHTS, weightLabel } from '../../shared/model/units';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 import { WordArtGallery } from '../../shared/ui/WordArtGallery';
 
 import styles from './TextEffects.module.css';

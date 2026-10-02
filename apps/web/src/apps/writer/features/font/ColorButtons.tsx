@@ -1,13 +1,13 @@
 import { Baseline, Highlighter } from 'lucide-react';
 
 import { colorLabel, HIGHLIGHTS, resolveColor } from '@/components/office/color';
+import { ColorIcon, ColorPalette, HighlightPalette } from '@/components/office/ColorPalette';
+import { RibbonButton } from '@/components/office/RibbonButton';
 
 import { setRun } from '../../shared/editor/format';
 import { activeEditor, useSwatch, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import type { RunProps } from '../../shared/model/types';
-import { ColorIcon, ColorPalette, HighlightPalette } from '../../shared/ui/ColorPalette';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 const FONT_COLOR = '#ff0000';
 const HIGHLIGHT = HIGHLIGHTS.yellow ?? '#ffff00';

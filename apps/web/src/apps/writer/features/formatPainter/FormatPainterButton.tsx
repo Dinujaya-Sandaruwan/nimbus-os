@@ -1,7 +1,8 @@
 import { Paintbrush } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+
 import { useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { holdPainter, painterMode, PAINTER_KEYS, togglePainter } from './painter';
 

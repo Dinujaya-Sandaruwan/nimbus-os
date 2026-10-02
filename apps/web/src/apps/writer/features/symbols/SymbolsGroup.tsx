@@ -1,9 +1,10 @@
 import { Omega } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup } from '@/components/office/RibbonGroup';
+
 import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { useRecentSymbols } from './recent';
 import { SYMBOL_DIALOG } from './SymbolDialog';

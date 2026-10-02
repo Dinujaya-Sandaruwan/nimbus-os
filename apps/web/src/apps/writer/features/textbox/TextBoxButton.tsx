@@ -1,9 +1,9 @@
 import { SquareDashedText } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { activeEditor, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { startDrawing } from './draw';
 import { anchorPos, DESIGNS, insertTextBox, type TextBoxDesign } from './textBox';

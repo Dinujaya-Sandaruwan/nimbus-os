@@ -1,8 +1,9 @@
 import { ArrowDownToLine, NotebookText, Superscript, TextSearch } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
+
 import { useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { goToNote, insertNote, nearestNote, noteStoryName } from './notes';
 

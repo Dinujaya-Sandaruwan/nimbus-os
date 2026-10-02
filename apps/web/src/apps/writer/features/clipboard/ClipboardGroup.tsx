@@ -1,11 +1,11 @@
 import { ClipboardPaste, ClipboardPen, ClipboardType, Copy, Scissors } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { activeEditor, activeView, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 
 import { cutOrCopy, PASTE_OPTIONS, pasteInto } from './actions';
 import type { PasteMode } from './paste';

@@ -2,13 +2,13 @@ import { PaintBucket } from 'lucide-react';
 import { useMemo } from 'react';
 
 import { colorLabel, resolveColor } from '@/components/office/color';
+import { ColorIcon, ColorPalette } from '@/components/office/ColorPalette';
+import { RibbonButton } from '@/components/office/RibbonButton';
 
 import { selectionRun } from '../../shared/editor/format';
 import { selectionPara } from '../../shared/editor/paragraph';
 import { activeEditor, useSwatch, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
-import { ColorIcon, ColorPalette } from '../../shared/ui/ColorPalette';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
 
 import { setShading, wholeParagraphs } from './commands';
 

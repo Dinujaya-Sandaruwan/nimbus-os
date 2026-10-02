@@ -1,5 +1,7 @@
 import { HardDrive, Image } from 'lucide-react';
 
+import { RibbonButton } from '@/components/office/RibbonButton';
+import { RibbonGroup } from '@/components/office/RibbonGroup';
 import { useWindow } from '@/shell/window/WindowContext';
 import { showOpenDialog } from '@/stores/file-dialogs';
 import { notify } from '@/stores/notifications';
@@ -7,8 +9,6 @@ import { typeOfEntry } from '@/system/fs/types';
 
 import { readPicture } from '../../shared/editor/readPicture';
 import { activeEditor, useWriter } from '../../shared/editor/store';
-import { RibbonButton } from '../../shared/ui/RibbonButton';
-import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 
 import { canInsertPicture, insertPicture } from './insertPicture';
 

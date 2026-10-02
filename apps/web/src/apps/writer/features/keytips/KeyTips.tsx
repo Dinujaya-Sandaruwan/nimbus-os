@@ -1,6 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-import { isSplitArrow, KEY_TIP_ATTRIBUTE, RIBBON_CONTROLS } from '../../shared/ui/ribbonControls';
+import {
+  isSplitArrow,
+  KEY_TIP_ATTRIBUTE,
+  RIBBON_CONTROLS,
+} from '@/components/office/ribbonControls';
 
 import { keyTipCodes, matchKeyTip } from './codes';
 import styles from './KeyTips.module.css';
