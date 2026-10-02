@@ -1,10 +1,10 @@
 import type { Command } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 
+import { keyLabel } from '@/components/office/keys';
 import type { MenuEntry } from '@/shell/menu/types';
 import { notify } from '@/stores/notifications';
 
-import { keyLabel } from '../../shared/editor/keys';
 import { openDialog } from '../../shared/editor/store';
 
 import { followLink, LINK_KEY } from './keymap';

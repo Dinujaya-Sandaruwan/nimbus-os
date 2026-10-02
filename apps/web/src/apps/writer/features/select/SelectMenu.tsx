@@ -1,7 +1,8 @@
 import { MousePointer2, TextSelect } from 'lucide-react';
 import { selectAll } from 'prosemirror-commands';
 
-import { keyLabel } from '../../shared/editor/keys';
+import { keyLabel } from '@/components/office/keys';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { RibbonButton } from '../../shared/ui/RibbonButton';
 

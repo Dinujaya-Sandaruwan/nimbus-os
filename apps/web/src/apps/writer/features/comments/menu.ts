@@ -1,8 +1,7 @@
 import type { Command, EditorState } from 'prosemirror-state';
 
+import { keyLabel } from '@/components/office/keys';
 import type { MenuEntry } from '@/shell/menu/types';
-
-import { keyLabel } from '../../shared/editor/keys';
 
 import { newComment } from './comments';
 import { COMMENT_KEY, currentAuthor, insertComment } from './plugin';

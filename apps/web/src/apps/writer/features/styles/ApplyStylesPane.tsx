@@ -1,7 +1,8 @@
 import { Pilcrow } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { keyLabel } from '../../shared/editor/keys';
+import { keyLabel } from '@/components/office/keys';
+
 import { activeEditor, openDialog, showPane, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { displayName } from '../../shared/model/resolve';

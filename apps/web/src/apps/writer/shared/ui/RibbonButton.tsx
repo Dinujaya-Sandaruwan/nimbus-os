@@ -1,10 +1,9 @@
 import { ChevronDown } from 'lucide-react';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 
+import { screenTip } from '@/components/office/keys';
 import { useContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
-
-import { screenTip } from '../editor/keys';
 
 import { Popover } from './Popover';
 import styles from './Ribbon.module.css';

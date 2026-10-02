@@ -2,9 +2,10 @@ import { Redo2, Save, Undo2 } from 'lucide-react';
 import { redo, redoDepth, undo, undoDepth } from 'prosemirror-history';
 import type { ReactNode } from 'react';
 
+import { screenTip } from '@/components/office/keys';
+
 import { useFileContext } from '../features/file/context';
 import { saveFile } from '../features/file/save';
-import { screenTip } from '../shared/editor/keys';
 import { isDirty, useWriter } from '../shared/editor/store';
 import { keyTip } from '../shared/ui/ribbonControls';
 

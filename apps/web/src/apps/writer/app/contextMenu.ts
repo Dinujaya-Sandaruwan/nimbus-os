@@ -2,6 +2,7 @@ import type { Command } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { MouseEvent } from 'react';
 
+import { keyLabel } from '@/components/office/keys';
 import { openContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
@@ -11,7 +12,6 @@ import { FONT_DIALOG, FONT_KEYS } from '../features/font/keymap';
 import { linkMenu } from '../features/links/menu';
 import { PARAGRAPH_DIALOG } from '../features/paragraph/dialog';
 import { tableMenu } from '../features/tables/menu';
-import { keyLabel } from '../shared/editor/keys';
 import { selectAt } from '../shared/editor/selectAt';
 import { activeView, openDialog, type WriterStore } from '../shared/editor/store';
 

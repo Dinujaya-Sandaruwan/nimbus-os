@@ -1,4 +1,5 @@
-import { keyLabel } from '../../shared/editor/keys';
+import { keyLabel } from '@/components/office/keys';
+
 import { togglePane, useWriter } from '../../shared/editor/store';
 import { RibbonGroup } from '../../shared/ui/RibbonGroup';
 

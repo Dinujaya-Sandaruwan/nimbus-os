@@ -6,7 +6,7 @@ import { createDocument } from '../model/document';
 import { schema } from '../model/schema';
 
 import { basePlugins, insertLineBreak, insertPageBreak, insertTab, splitParagraph } from './base';
-import { keyLabel, withCtrl } from './keys';
+import { withCtrl } from './keys';
 import { createWriterStore, isDirty, openDialog, togglePane } from './store';
 
 function store(text: string, style = 'Normal') {
@@ -123,14 +123,12 @@ describe('Writer editing', () => {
 });
 
 describe('Writer shortcuts', () => {
-  it('answers Ctrl as well as Mod, and labels keys as Word does', () => {
+  it('answers Ctrl as well as Mod', () => {
     const command = () => true;
     expect(Object.keys(withCtrl({ 'Mod-b': command, Tab: command }))).toEqual([
       'Mod-b',
       'Ctrl-b',
       'Tab',
     ]);
-    expect(keyLabel('Mod-Shift-z')).toBe('Ctrl+Shift+Z');
-    expect(keyLabel('Mod--')).toBe('Ctrl+-');
   });
 });

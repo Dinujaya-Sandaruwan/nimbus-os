@@ -12,10 +12,10 @@ import {
 } from 'lucide-react';
 import { useMemo } from 'react';
 
+import { keyLabel } from '@/components/office/keys';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { clearFormatting, selectionRun, setRun, toggleRun } from '../../shared/editor/format';
-import { keyLabel } from '../../shared/editor/keys';
 import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import type { UnderlineStyle } from '../../shared/model/types';
 import { RibbonButton } from '../../shared/ui/RibbonButton';

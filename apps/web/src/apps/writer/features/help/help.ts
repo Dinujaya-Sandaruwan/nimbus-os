@@ -1,4 +1,4 @@
-import { keyLabel } from '../../shared/editor/keys';
+import { keyLabel } from '@/components/office/keys';
 
 export const HELP_PANE = 'help';
 

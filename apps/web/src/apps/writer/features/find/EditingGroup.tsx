@@ -1,7 +1,8 @@
 import { ArrowRight, Replace, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { keyLabel } from '../../shared/editor/keys';
+import { keyLabel } from '@/components/office/keys';
+
 import { openDialog, useWriter } from '../../shared/editor/store';
 import { RibbonGroup, Row, Rows } from '../../shared/ui/RibbonGroup';
 import { RibbonButton } from '../../shared/ui/RibbonButton';

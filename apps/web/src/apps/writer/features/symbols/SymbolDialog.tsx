@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 
-import { keyLabel } from '../../shared/editor/keys';
+import { keyLabel } from '@/components/office/keys';
+
 import { useWriter } from '../../shared/editor/store';
 import { FONTS, fontStack } from '../../shared/model/fonts';
 import { Dialog, DialogButton } from '../../shared/ui/Dialog';

@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 
-import { screenTip } from '../editor/keys';
+import { screenTip } from '@/components/office/keys';
 
 import { Popover } from './Popover';
 import styles from './Ribbon.module.css';

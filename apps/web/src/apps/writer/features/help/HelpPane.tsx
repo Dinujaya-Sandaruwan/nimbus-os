@@ -1,7 +1,8 @@
 import { Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { keyLabel } from '../../shared/editor/keys';
+import { keyLabel } from '@/components/office/keys';
+
 import { TaskPane } from '../../shared/ui/TaskPane';
 
 import { searchHelp, type HelpTopic } from './help';
