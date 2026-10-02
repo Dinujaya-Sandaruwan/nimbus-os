@@ -85,6 +85,14 @@ describe('readXlsx: sizes, views and names', () => {
     });
   });
 
+  it('reads panes frozen while the sheet was scrolled', async () => {
+    const xml = worksheet(
+      '<sheetViews><sheetView topLeftCell="A11" workbookViewId="0"><pane ySplit="15" topLeftCell="A16" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData/>',
+    );
+    const { workbook } = await readXlsx(excelPackage({ S: xml }));
+    expect(workbook.sheets[0]!.freeze).toEqual({ rows: 15, cols: 0, top: 10 });
+  });
+
   it('leaves split panes unfrozen', async () => {
     const xml = worksheet(
       '<sheetViews><sheetView workbookViewId="0"><pane xSplit="2000" ySplit="1500" topLeftCell="C4"/><selection activeCell="B2" sqref="B2"/></sheetView></sheetViews><sheetData/>',

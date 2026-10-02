@@ -119,7 +119,13 @@ export function readSheetView(sheetViews: Element | undefined, sheet: Sheet) {
   if (state === 'frozen' || state === 'frozenSplit') {
     const rows = Math.max(0, Math.trunc(numAttr(pane, 'ySplit') ?? 0));
     const cols = Math.max(0, Math.trunc(numAttr(pane, 'xSplit') ?? 0));
-    if (rows || cols) sheet.freeze = { rows, cols };
+    if (rows || cols) {
+      sheet.freeze = { rows, cols };
+      // Frozen while scrolled: the frozen panes show from the view's top-left cell.
+      const corner = parseRangeRef(attr(view, 'topLeftCell'));
+      if (corner && corner.top > 0 && corner.top < rows) sheet.freeze.top = corner.top;
+      if (corner && corner.left > 0 && corner.left < cols) sheet.freeze.left = corner.left;
+    }
   }
 
   // A sheet with panes keeps a selection per pane; the active pane's is the one shown.

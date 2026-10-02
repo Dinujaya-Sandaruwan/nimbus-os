@@ -23,10 +23,23 @@ export function sheetAxes(sheet: Sheet, layoutRevision: number): SheetAxes {
   return axes;
 }
 
-/** The frozen rows' and columns' extent, in pixels at the sheet's zoom. */
+/** The frozen rows' and columns' extent on screen, in pixels at the sheet's zoom. */
 export function frozenSize(sheet: Sheet, axes: SheetAxes): { width: number; height: number } {
+  const { freeze } = sheet;
+  if (!freeze) return { width: 0, height: 0 };
   return {
-    width: sheet.freeze ? axes.cols.offset(sheet.freeze.cols) : 0,
-    height: sheet.freeze ? axes.rows.offset(sheet.freeze.rows) : 0,
+    width: Math.max(0, axes.cols.offset(freeze.cols) - axes.cols.offset(freeze.left ?? 0)),
+    height: Math.max(0, axes.rows.offset(freeze.rows) - axes.rows.offset(freeze.top ?? 0)),
+  };
+}
+
+/**
+ * Where the scrolling pane starts on the sheet, in pixels: past the frozen
+ * rows and columns, which a scroll position counts from.
+ */
+export function scrollStart(sheet: Sheet, axes: SheetAxes): { x: number; y: number } {
+  return {
+    x: axes.cols.offset(sheet.freeze?.cols ?? 0),
+    y: axes.rows.offset(sheet.freeze?.rows ?? 0),
   };
 }

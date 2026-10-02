@@ -40,8 +40,12 @@ export interface Sheet {
   merges: RangeRef[];
   tabColor: Color | null;
   visibility: 'visible' | 'hidden' | 'veryHidden';
-  /** Rows above and columns left of the split stay put when scrolling. */
-  freeze: { rows: number; cols: number } | null;
+  /**
+   * Rows above and columns left of the split stay put when scrolling.
+   * `top` and `left` are the first row and column the frozen panes show,
+   * when the sheet was scrolled as they were frozen; 0 when absent.
+   */
+  freeze: { rows: number; cols: number; top?: number; left?: number } | null;
   /** Percent, 10 to 400. */
   zoom: number;
   showGridlines: boolean;

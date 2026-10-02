@@ -7,7 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 
-import { sheetAxes } from '../../shared/layout/axes';
+import { frozenSize, sheetAxes } from '../../shared/layout/axes';
 import { activeSheetOf, useSheets, useSheetsStore } from '../../shared/store/store';
 
 import { clampScroll, scrollExtents, type Extent } from './scrolling';
@@ -165,10 +165,8 @@ function useAxisScroll(axis: 'x' | 'y') {
   const layout = useSheets((state) => state.revisions.layout(state.activeSheet));
   const axes = sheetAxes(sheet, layout);
   const extents = scrollExtents(sheet, axes, scroll, viewport, revision);
-  const frozen =
-    axis === 'y'
-      ? axes.rows.offset(sheet.freeze?.rows ?? 0)
-      : axes.cols.offset(sheet.freeze?.cols ?? 0);
+  const size = frozenSize(sheet, axes);
+  const frozen = axis === 'y' ? size.height : size.width;
   return {
     value: scroll[axis],
     extent: extents[axis],

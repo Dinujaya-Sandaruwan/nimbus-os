@@ -1,4 +1,4 @@
-import type { SheetAxes } from '../../shared/layout/axes';
+import { frozenSize, type SheetAxes } from '../../shared/layout/axes';
 import type { Axis } from '../../shared/layout/axis';
 import type { RangeRef } from '../../shared/model/address';
 import type { Sheet } from '../../shared/model/sheet';
@@ -54,8 +54,14 @@ export function panesOf(
 ): Pane[] {
   const frozenRows = sheet.freeze?.rows ?? 0;
   const frozenCols = sheet.freeze?.cols ?? 0;
-  const fw = Math.min(width, axes.cols.offset(frozenCols));
-  const fh = Math.min(height, axes.rows.offset(frozenRows));
+  // Panes frozen while scrolled show from the row and column at the top left then.
+  const topRow = Math.min(sheet.freeze?.top ?? 0, frozenRows);
+  const leftCol = Math.min(sheet.freeze?.left ?? 0, frozenCols);
+  const frozen = frozenSize(sheet, axes);
+  const fw = Math.min(width, frozen.width);
+  const fh = Math.min(height, frozen.height);
+  const topY = axes.rows.offset(topRow);
+  const leftX = axes.cols.offset(leftCol);
   const lastRow = axes.rows.count - 1;
   const lastCol = axes.cols.count - 1;
   const panes: Pane[] = [];
@@ -69,11 +75,11 @@ export function panesOf(
       top: 0,
       width: fw,
       height: fh,
-      originX: 0,
-      originY: 0,
-      rowMin: 0,
+      originX: leftX,
+      originY: topY,
+      rowMin: topRow,
       rowMax: frozenRows - 1,
-      colMin: 0,
+      colMin: leftCol,
       colMax: frozenCols - 1,
     });
   if (fh > 0)
@@ -84,8 +90,8 @@ export function panesOf(
       width: width - fw,
       height: fh,
       originX: axes.cols.offset(frozenCols) + scroll.x,
-      originY: 0,
-      rowMin: 0,
+      originY: topY,
+      rowMin: topRow,
       rowMax: frozenRows - 1,
       colMin: frozenCols,
       colMax: lastCol,
@@ -97,11 +103,11 @@ export function panesOf(
       top: fh,
       width: fw,
       height: height - fh,
-      originX: 0,
+      originX: leftX,
       originY: axes.rows.offset(frozenRows) + scroll.y,
       rowMin: frozenRows,
       rowMax: lastRow,
-      colMin: 0,
+      colMin: leftCol,
       colMax: frozenCols - 1,
     });
   add({

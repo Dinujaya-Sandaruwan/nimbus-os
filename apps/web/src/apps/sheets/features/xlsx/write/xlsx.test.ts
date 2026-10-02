@@ -33,7 +33,7 @@ function sample(): Workbook {
   sheet.defaultRowHeight = 17;
   sheet.defaultColWidth = 72;
   sheet.merges.push({ top: 8, left: 0, bottom: 9, right: 2 });
-  sheet.freeze = { rows: 1, cols: 2 };
+  sheet.freeze = { rows: 3, cols: 2, top: 1 };
   sheet.zoom = 85;
   sheet.showGridlines = false;
   sheet.tabColor = { theme: 5, tint: -0.25 };
@@ -102,7 +102,7 @@ describe('writeXlsx', () => {
     expect([...sheet.hiddenRows]).toEqual([6]);
     expect([sheet.defaultColWidth, sheet.defaultRowHeight]).toEqual([72, 17]);
     expect(sheet.merges).toEqual([{ top: 8, left: 0, bottom: 9, right: 2 }]);
-    expect(sheet.freeze).toEqual({ rows: 1, cols: 2 });
+    expect(sheet.freeze).toEqual({ rows: 3, cols: 2, top: 1 });
     expect([sheet.zoom, sheet.showGridlines]).toEqual([85, false]);
     expect(sheet.tabColor).toEqual({ theme: 5, tint: -0.25 });
     expect(sheet.selection).toEqual(sample().sheets[0]!.selection);
@@ -187,8 +187,9 @@ describe('writeXlsx', () => {
 
     expect(sheet1).toContain('<dimension ref="A1:G5"/>');
     expect(sheet1).toContain(
-      '<pane xSplit="2" ySplit="1" topLeftCell="C2" activePane="bottomRight" state="frozen"/>',
+      '<pane xSplit="2" ySplit="3" topLeftCell="C4" activePane="bottomRight" state="frozen"/>',
     );
+    expect(sheet1).toMatch(/<sheetView [^>]*topLeftCell="A2"/);
     expect(sheet1).toContain('<row r="4" ht="30" customHeight="1"/>');
     expect(sheet1).toContain('<c r="B3"><f>B1*2</f><v>85</v></c>');
     expect(sheet1).toContain('<c r="C3" t="str"><f>A1&amp;&quot;!&quot;</f><v>Name!</v></c>');

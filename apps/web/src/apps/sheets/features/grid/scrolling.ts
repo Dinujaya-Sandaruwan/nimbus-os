@@ -1,5 +1,5 @@
 import type { SheetAxes } from '../../shared/layout/axes';
-import { frozenSize } from '../../shared/layout/axes';
+import { frozenSize, scrollStart } from '../../shared/layout/axes';
 import { usedRange } from '../../shared/model/cells';
 import type { Sheet } from '../../shared/model/sheet';
 import type { RangeRef } from '../../shared/model/address';
@@ -29,7 +29,7 @@ export function cachedUsedRange(sheet: Sheet, revision: number): RangeRef | unde
   return range;
 }
 
-/** The scroll extent along one axis for a scrolling pane `page` pixels long. */
+/** The scroll extent along one axis for a pane `page` pixels long, from `frozen` on. */
 function extentOf(
   total: number,
   frozen: number,
@@ -51,18 +51,13 @@ export function scrollExtents(
   revision: number,
 ): { x: Extent; y: Extent } {
   const frozen = frozenSize(sheet, axes);
+  const start = scrollStart(sheet, axes);
   const range = cachedUsedRange(sheet, revision);
   const usedBottom = range ? axes.rows.offset(range.bottom + 1) : 0;
   const usedRight = range ? axes.cols.offset(range.right + 1) : 0;
   return {
-    y: extentOf(
-      axes.rows.total,
-      frozen.height,
-      usedBottom,
-      scroll.y,
-      viewport.height - frozen.height,
-    ),
-    x: extentOf(axes.cols.total, frozen.width, usedRight, scroll.x, viewport.width - frozen.width),
+    y: extentOf(axes.rows.total, start.y, usedBottom, scroll.y, viewport.height - frozen.height),
+    x: extentOf(axes.cols.total, start.x, usedRight, scroll.x, viewport.width - frozen.width),
   };
 }
 
@@ -75,7 +70,8 @@ export function clampScroll(
   y: number,
 ): { x: number; y: number } {
   const frozen = frozenSize(sheet, axes);
-  const maxX = Math.max(0, axes.cols.total - frozen.width - (viewport.width - frozen.width));
-  const maxY = Math.max(0, axes.rows.total - frozen.height - (viewport.height - frozen.height));
+  const start = scrollStart(sheet, axes);
+  const maxX = Math.max(0, axes.cols.total - start.x - (viewport.width - frozen.width));
+  const maxY = Math.max(0, axes.rows.total - start.y - (viewport.height - frozen.height));
   return { x: Math.max(0, Math.min(maxX, x)), y: Math.max(0, Math.min(maxY, y)) };
 }

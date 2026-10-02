@@ -46,6 +46,8 @@ function sheetViews(sheet: Sheet, active: boolean): Markup {
       'sheetView',
       {
         tabSelected: active ? 1 : undefined,
+        topLeftCell:
+          freeze?.top || freeze?.left ? cellName(freeze.top ?? 0, freeze.left ?? 0) : undefined,
         showGridLines: sheet.showGridlines ? undefined : 0,
         zoomScale: sheet.zoom === 100 ? undefined : sheet.zoom,
         zoomScaleNormal: sheet.zoom === 100 ? undefined : sheet.zoom,

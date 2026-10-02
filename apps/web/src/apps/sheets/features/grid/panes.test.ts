@@ -23,6 +23,16 @@ describe('panes', () => {
     });
   });
 
+  it('shows frozen panes from where the sheet was scrolled as they were frozen', () => {
+    const sheet = createSheet(1, 'Sheet1');
+    sheet.freeze = { rows: 12, cols: 0, top: 10 };
+    const axes = sheetAxes(sheet, 0);
+    const [top, main] = panesOf(sheet, axes, { x: 0, y: 0 }, 640, 400);
+    expect(top).toMatchObject({ key: 'top', top: 0, height: 40, originY: 200, rowMin: 10 });
+    expect(main).toMatchObject({ key: 'main', top: 40, originY: 240, rowMin: 12 });
+    expect(cellAtPoint([top!, main!], axes, 5, 25)?.row).toBe(11);
+  });
+
   it('splits into four with rows and columns frozen, only the main one scrolling both ways', () => {
     const sheet = createSheet(1, 'Sheet1');
     sheet.freeze = { rows: 2, cols: 1 };
