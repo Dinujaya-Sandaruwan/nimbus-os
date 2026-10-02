@@ -116,6 +116,14 @@ export class Calculator implements EvalHost {
     );
   }
 
+  /** Forgets every formula's state, for a workbook whose cells all moved; re-reads the sheets. */
+  reset(): void {
+    this.dirty.clear();
+    this.circular.clear();
+    this.loops.clear();
+    this.sheetsChanged();
+  }
+
   sheet(sheetId: number): Sheet | undefined {
     return this.sheetsById.get(sheetId);
   }

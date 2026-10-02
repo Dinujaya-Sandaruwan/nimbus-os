@@ -1,14 +1,24 @@
-import type { RangeRef } from '../model/address';
+import { MAX_COLS, MAX_ROWS, rangeContains, type RangeRef } from '../model/address';
 import { forEachCellIn, getCell, isEmptyCell, putCell, removeCell } from '../model/cells';
+import { isValidSheetName, type Sheet } from '../model/sheet';
 import {
+  addSheet as addSheetTo,
   createWorkbook,
   isValidName,
+  sheetByName,
   type CalcSettings,
   type DefinedName,
   type Workbook,
 } from '../model/workbook';
 import { cellError, type CellValue } from '../model/values';
 
+import {
+  adjustFormulaText,
+  type MoveEdit,
+  type SheetEdit,
+  type ShiftEdit,
+  type StructuralEdit,
+} from './adjust';
 import type { Area } from './calcValues';
 import { Calculator, type CalcOptions } from './calc';
 import { cellKey, extractDeps, keyCol, keyRow, keySheet } from './deps';
@@ -16,6 +26,7 @@ import './functions/index';
 import { DependencyGraph } from './graph';
 import { parseFormula } from './parser';
 import { printFormula } from './printer';
+import { clearSpills, moveCells, shiftSheet, wouldPushOff } from './structure';
 
 /** A cell of a workbook. */
 export interface CellAddress {
@@ -42,6 +53,16 @@ export type EngineOptions = CalcOptions;
 
 const NAME = cellError('#NAME?');
 const SPILL = cellError('#SPILL!');
+
+/** Rows or columns from `start` to `end`, inclusive. */
+export interface Span {
+  start: number;
+  end: number;
+}
+
+function spanOf(span: Span | undefined): { span?: Span } {
+  return span ? { span: { start: span.start, end: span.end } } : {};
+}
 
 function address(key: number): CellAddress {
   return { sheetId: keySheet(key), row: keyRow(key), col: keyCol(key) };
@@ -224,7 +245,162 @@ export class Engine {
     return this.takeChanges();
   }
 
+  // ---- Rows, columns, cells and sheets ----
+  //
+  // These rewrite every formula and defined name that refers to what moved,
+  // then calculate the whole workbook. Their Changes list values that
+  // changed in that calculation; redraw the sheets they touched in full.
+
+  /**
+   * Inserts `count` rows above row `at`. With `cols`, only the cells in
+   * those columns shift down (Insert > Shift cells down). Throws rather
+   * than push cells with content off the bottom of the sheet.
+   */
+  insertRows(sheetId: number, at: number, count = 1, cols?: Span): Changes {
+    return this.shift({ type: 'insert', sheetId, axis: 'rows', at, count, ...spanOf(cols) });
+  }
+
+  /** Deletes `count` rows from row `at`; with `cols`, only those columns' cells shift up. */
+  deleteRows(sheetId: number, at: number, count = 1, cols?: Span): Changes {
+    return this.shift({ type: 'delete', sheetId, axis: 'rows', at, count, ...spanOf(cols) });
+  }
+
+  /** Inserts `count` columns left of column `at`; with `rows`, only those rows' cells shift right. */
+  insertCols(sheetId: number, at: number, count = 1, rows?: Span): Changes {
+    return this.shift({ type: 'insert', sheetId, axis: 'cols', at, count, ...spanOf(rows) });
+  }
+
+  /** Deletes `count` columns from column `at`; with `rows`, only those rows' cells shift left. */
+  deleteCols(sheetId: number, at: number, count = 1, rows?: Span): Changes {
+    return this.shift({ type: 'delete', sheetId, axis: 'cols', at, count, ...spanOf(rows) });
+  }
+
+  /**
+   * Cuts `from` and pastes it with its top-left at `toRow`, `toCol` on sheet
+   * `toSheetId`, replacing what was there. Formulas pointing into `from`
+   * follow it; those pointing only at cells pasted over get #REF!.
+   */
+  moveRange(sheetId: number, from: RangeRef, toSheetId: number, toRow: number, toCol: number) {
+    const source = this.sheetOrThrow(sheetId);
+    const target = this.sheetOrThrow(toSheetId);
+    const bottom = toRow + from.bottom - from.top;
+    const right = toCol + from.right - from.left;
+    if (toRow < 0 || toCol < 0 || bottom >= MAX_ROWS || right >= MAX_COLS)
+      throw new Error('The cells would land off the sheet');
+    const edit: MoveEdit = {
+      type: 'move',
+      sheetId,
+      sheetName: source.name,
+      from: { top: from.top, left: from.left, bottom: from.bottom, right: from.right },
+      toSheetId,
+      toSheetName: target.name,
+      toRow,
+      toCol,
+    };
+    return this.restructure(edit, () => {
+      moveCells(source, edit.from, target, toRow, toCol);
+    });
+  }
+
+  /** Adds a sheet at `index` (the end by default); references to its name now find it. */
+  addSheet(name?: string, index?: number): Changes & { sheetId: number } {
+    const sheet = addSheetTo(this.workbook, name, index);
+    return { ...this.reload(), sheetId: sheet.id };
+  }
+
+  /** Renames a sheet, and every reference to it. */
+  renameSheet(sheetId: number, name: string): Changes {
+    const sheet = this.sheetOrThrow(sheetId);
+    if (!isValidSheetName(name)) throw new Error(`Invalid sheet name: ${name}`);
+    const taken = sheetByName(this.workbook, name);
+    if (taken && taken !== sheet) throw new Error(`A sheet is already called ${name}`);
+    const edit: SheetEdit = { type: 'sheet', from: sheet.name, to: name, order: this.sheetNames() };
+    return this.restructure(edit, () => {
+      sheet.name = name;
+    });
+  }
+
+  /**
+   * Deletes a sheet with its local names. References to it become #REF!;
+   * 3D references ending on it end on the sheet next to it instead.
+   */
+  deleteSheet(sheetId: number): Changes {
+    this.sheetOrThrow(sheetId);
+    if (this.workbook.sheets.length === 1) throw new Error('A workbook needs a sheet');
+    const name = this.sheetOrThrow(sheetId).name;
+    this.workbook.names = this.workbook.names.filter((entry) => entry.scope !== sheetId);
+    const edit: SheetEdit = { type: 'sheet', from: name, to: undefined, order: this.sheetNames() };
+    return this.restructure(edit, () => {
+      this.workbook.sheets = this.workbook.sheets.filter((sheet) => sheet.id !== sheetId);
+    });
+  }
+
+  /** Moves a sheet's tab to `index`, which changes what 3D references span. */
+  moveSheet(sheetId: number, index: number): Changes {
+    const sheet = this.sheetOrThrow(sheetId);
+    const sheets = this.workbook.sheets.filter((entry) => entry !== sheet);
+    sheets.splice(Math.max(0, Math.min(index, sheets.length)), 0, sheet);
+    this.workbook.sheets = sheets;
+    return this.reload();
+  }
+
   // ---- Internals ----
+
+  private sheetOrThrow(sheetId: number): Sheet {
+    const sheet = this.calc.sheet(sheetId);
+    if (!sheet) throw new Error(`No sheet with id ${String(sheetId)}`);
+    return sheet;
+  }
+
+  private sheetNames(): string[] {
+    return this.workbook.sheets.map((sheet) => sheet.name);
+  }
+
+  private shift(edit: ShiftEdit): Changes {
+    const sheet = this.sheetOrThrow(edit.sheetId);
+    const max = edit.axis === 'rows' ? MAX_ROWS : MAX_COLS;
+    if (edit.count < 1 || edit.at < 0 || edit.at + edit.count > max)
+      throw new Error('No such rows or columns');
+    if (wouldPushOff(sheet, edit))
+      throw new Error('Cells with content would be pushed off the sheet');
+    return this.restructure(edit, () => {
+      shiftSheet(sheet, edit);
+    });
+  }
+
+  /**
+   * Applies a structural edit: rewrites formulas and names for it while the
+   * cells are where they were, makes the change, then calculates afresh.
+   * Spills are emptied first and spill again where their formulas end up.
+   */
+  private restructure(edit: StructuralEdit, change: () => void): Changes {
+    for (const sheet of this.workbook.sheets) clearSpills(sheet);
+    const sheetIdOf = (name: string) => this.calc.sheetId(name);
+    const moved = edit.type === 'move' ? edit : undefined;
+    for (const sheet of this.workbook.sheets)
+      for (const [row, cols] of sheet.cells)
+        for (const [col, cell] of cols) {
+          if (cell.formula === undefined) continue;
+          const moving = moved?.sheetId === sheet.id && rangeContains(moved.from, row, col);
+          cell.formula = adjustFormulaText(
+            cell.formula,
+            { sheetId: sheet.id, sheetIdOf, moving },
+            edit,
+          );
+        }
+    for (const entry of this.workbook.names)
+      entry.formula = adjustFormulaText(entry.formula, { sheetId: entry.scope, sheetIdOf }, edit);
+    change();
+    return this.reload();
+  }
+
+  /** Re-reads every sheet and formula after the workbook's shape changed, and calculates it all. */
+  private reload(): Changes {
+    this.calc.reset();
+    this.rebuild();
+    for (const key of this.graph.formulas.keys()) this.calc.dirty.add(key);
+    return this.finish();
+  }
 
   /** Reads every formula in the workbook into the dependency graph, trusting their values. */
   private rebuild(): void {

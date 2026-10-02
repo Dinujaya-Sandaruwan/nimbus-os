@@ -1,0 +1,174 @@
+import { MAX_COLS, MAX_ROWS, rangesOverlap, type RangeRef } from '../model/address';
+import {
+  forEachCellIn,
+  hasContent,
+  isEmptyCell,
+  putCell,
+  removeCell,
+  type Cell,
+} from '../model/cells';
+import type { Sheet } from '../model/sheet';
+
+import { shiftRange, type ShiftEdit } from './adjust';
+
+/**
+ * Where a row or column index goes when rows or columns are inserted or
+ * deleted: undefined when it is deleted or pushed off the sheet.
+ */
+function shiftIndex(index: number, edit: ShiftEdit): number | undefined {
+  const max = edit.axis === 'rows' ? MAX_ROWS : MAX_COLS;
+  if (index < edit.at) return index;
+  if (edit.type === 'insert') return index + edit.count < max ? index + edit.count : undefined;
+  if (index < edit.at + edit.count) return undefined;
+  return index - edit.count;
+}
+
+function shiftMap<T>(map: Map<number, T>, edit: ShiftEdit): Map<number, T> {
+  const result = new Map<number, T>();
+  for (const [index, value] of map) {
+    const moved = shiftIndex(index, edit);
+    if (moved !== undefined) result.set(moved, value);
+  }
+  return result;
+}
+
+function shiftSet(set: Set<number>, edit: ShiftEdit): Set<number> {
+  const result = new Set<number>();
+  for (const index of set) {
+    const moved = shiftIndex(index, edit);
+    if (moved !== undefined) result.add(moved);
+  }
+  return result;
+}
+
+/**
+ * Inserts or deletes rows or columns of a sheet's data: cells, and for
+ * whole rows or columns their sizes, hidden flags and styles too. Merged
+ * areas move, grow and shrink like references, and go when they shrink to
+ * one cell. Formulas are left as they are; adjust them first.
+ */
+export function shiftSheet(sheet: Sheet, edit: ShiftEdit): void {
+  const rows = edit.axis === 'rows';
+  const { span } = edit;
+  const moving: [number, number, Cell][] = [];
+  for (const [row, cols] of sheet.cells)
+    for (const [col, cell] of cols) {
+      const other = rows ? col : row;
+      if (span && (other < span.start || other > span.end)) continue;
+      const index = rows ? row : col;
+      if (index < edit.at) continue;
+      moving.push([row, col, cell]);
+    }
+  for (const [row, col] of moving) removeCell(sheet, row, col);
+  for (const [row, col, cell] of moving) {
+    const index = shiftIndex(rows ? row : col, edit);
+    if (index === undefined) continue;
+    if (rows) putCell(sheet, index, col, cell);
+    else putCell(sheet, row, index, cell);
+  }
+  if (!span) {
+    if (rows) {
+      sheet.rowHeights = shiftMap(sheet.rowHeights, edit);
+      sheet.rowStyles = shiftMap(sheet.rowStyles, edit);
+      sheet.hiddenRows = shiftSet(sheet.hiddenRows, edit);
+    } else {
+      sheet.colWidths = shiftMap(sheet.colWidths, edit);
+      sheet.colStyles = shiftMap(sheet.colStyles, edit);
+      sheet.hiddenCols = shiftSet(sheet.hiddenCols, edit);
+    }
+  }
+  sheet.merges = sheet.merges.flatMap((merge) => {
+    const moved = shiftRange(merge, edit);
+    if (!moved || (moved.top === moved.bottom && moved.left === moved.right)) return [];
+    return [moved];
+  });
+}
+
+/**
+ * Cuts the cells of `from` on one sheet and pastes them at `toRow`,
+ * `toCol` on another (or the same), replacing what was there, merges
+ * included. Formulas are left as they are; adjust them first.
+ */
+export function moveCells(
+  source: Sheet,
+  from: RangeRef,
+  target: Sheet,
+  toRow: number,
+  toCol: number,
+): void {
+  const dRow = toRow - from.top;
+  const dCol = toCol - from.left;
+  const dest = {
+    top: toRow,
+    left: toCol,
+    bottom: from.bottom + dRow,
+    right: from.right + dCol,
+  };
+  const moving: [number, number, Cell][] = [];
+  forEachCellIn(source, from, (cell, row, col) => moving.push([row, col, cell]));
+  for (const [row, col] of moving) removeCell(source, row, col);
+  const replaced: [number, number][] = [];
+  forEachCellIn(target, dest, (_cell, row, col) => replaced.push([row, col]));
+  for (const [row, col] of replaced) removeCell(target, row, col);
+  for (const [row, col, cell] of moving) putCell(target, row + dRow, col + dCol, cell);
+
+  const within = (merge: RangeRef) =>
+    merge.top >= from.top &&
+    merge.bottom <= from.bottom &&
+    merge.left >= from.left &&
+    merge.right <= from.right;
+  const movedMerges = source.merges.filter(within).map((merge) => ({
+    top: merge.top + dRow,
+    left: merge.left + dCol,
+    bottom: merge.bottom + dRow,
+    right: merge.right + dCol,
+  }));
+  source.merges = source.merges.filter((merge) => !within(merge));
+  target.merges = [...target.merges.filter((merge) => !rangesOverlap(merge, dest)), ...movedMerges];
+}
+
+/**
+ * Empties every spilled value and forgets every spill, so the next
+ * calculation spills afresh where the formulas now are.
+ */
+export function clearSpills(sheet: Sheet): void {
+  const emptied: [number, number][] = [];
+  for (const [row, cols] of sheet.cells)
+    for (const [col, cell] of cols) {
+      delete cell.spill;
+      if (!cell.spillFrom) continue;
+      delete cell.spillFrom;
+      cell.value = null;
+      if (isEmptyCell(cell)) emptied.push([row, col]);
+    }
+  for (const [row, col] of emptied) removeCell(sheet, row, col);
+}
+
+/**
+ * Whether inserting would push cells with content off the sheet's far
+ * edge, which Excel refuses to do rather than lose them.
+ */
+export function wouldPushOff(sheet: Sheet, edit: ShiftEdit): boolean {
+  if (edit.type !== 'insert') return false;
+  const rows = edit.axis === 'rows';
+  const edge = (rows ? MAX_ROWS : MAX_COLS) - edit.count;
+  const range = rows
+    ? {
+        top: edge,
+        bottom: MAX_ROWS - 1,
+        left: edit.span?.start ?? 0,
+        right: edit.span?.end ?? MAX_COLS - 1,
+      }
+    : {
+        left: edge,
+        right: MAX_COLS - 1,
+        top: edit.span?.start ?? 0,
+        bottom: edit.span?.end ?? MAX_ROWS - 1,
+      };
+  const state = { found: false };
+  forEachCellIn(sheet, range, (cell) => {
+    state.found = hasContent(cell);
+    return !state.found;
+  });
+  return state.found;
+}
