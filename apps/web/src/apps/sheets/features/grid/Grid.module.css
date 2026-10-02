@@ -266,3 +266,37 @@
   bottom: 0;
   width: 1px;
 }
+
+/* The selection, over the cells. */
+.selection {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shade {
+  position: absolute;
+  background: rgb(0 0 0 / 0.11);
+}
+
+.selectionBorder,
+.activeBorder {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--sheet-accent);
+}
+
+.activeBorder {
+  border-width: 1px;
+}
+
+.fillHandle {
+  position: absolute;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #fff;
+  background: var(--sheet-accent);
+  pointer-events: auto;
+  cursor: crosshair;
+}

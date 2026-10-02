@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type HTMLAttributes,
@@ -10,6 +11,8 @@ import {
 import type { CellDecorator, GridOverlay } from '../../shared/grid/contracts';
 import { sheetAxes } from '../../shared/layout/axes';
 import { MAX_COLS, MAX_ROWS } from '../../shared/model/address';
+import { navigateByKey } from '../../shared/store/navigate';
+import { isWholeColumns, isWholeRows, type Selection } from '../../shared/store/selection';
 import { clearMeasurements } from '../../shared/render/measure';
 import { fontPx } from '../../shared/render/cellCss';
 import {
@@ -22,9 +25,11 @@ import {
 import { columnHeaderHeight, rowHeaderWidth } from './headerSize';
 import { ColumnHeaders, RowHeaders, type HeaderState } from './Headers';
 import { PaneView } from './Pane';
+import { pressCells, pressCorner, pressHeaders, type CellPointerDown } from './pointer';
 import { panesOf, paneRows, type Pane } from './panes';
 import { clampScroll } from './scrolling';
 import { VerticalScrollbar } from './Scrollbar';
+import { SelectionLayer } from './SelectionLayer';
 import styles from './Grid.module.css';
 
 const NONE: readonly never[] = [];
@@ -43,6 +48,11 @@ export interface GridProps {
   colHeaderProps?: HTMLAttributes<HTMLDivElement>;
   rowHeaderProps?: HTMLAttributes<HTMLDivElement>;
   cornerProps?: HTMLAttributes<HTMLDivElement>;
+  /**
+   * Called when the cells are pressed, before the grid selects; returning a
+   * drag takes the gesture over, as pointing at cells in a formula does.
+   */
+  onCellPointerDown?: CellPointerDown;
   /** Drawn over the whole grid, as the cell editor is. */
   children?: ReactNode;
   /** The cell area, for features that measure against it. */
@@ -104,6 +114,7 @@ export function Grid({
   colHeaderProps,
   rowHeaderProps,
   cornerProps,
+  onCellPointerDown,
   children,
   cellsRef,
 }: GridProps) {
@@ -115,6 +126,7 @@ export function Grid({
   const scroll = useSheets((state) => state.scroll);
   const viewport = useSheets((state) => state.viewport);
   const layout = useSheets((state) => state.revisions.layout(state.activeSheet));
+  const selection = useSheets((state) => state.selection);
   const fonts = useFontsLoaded();
   const own = useRef<HTMLDivElement>(null);
   const cells = cellsRef ?? own;
@@ -155,6 +167,11 @@ export function Grid({
     return () => element.removeEventListener('wheel', listener);
   }, [store, cells]);
 
+  const drawnOverlays = useMemo(() => [SelectionLayer, ...overlays], [overlays]);
+  const colState = colHeaderState ?? ((col: number) => headerState(selection, col, 'cols'));
+  const rowState = rowHeaderState ?? ((row: number) => headerState(selection, row, 'rows'));
+  const area = () => cells.current;
+
   const top = (pane: Pane) => pane.top === 0;
   const left = (pane: Pane) => pane.left === 0;
   return (
@@ -165,25 +182,42 @@ export function Grid({
         gridTemplateRows: `${headHeight}px minmax(0, 1fr)`,
       }}
     >
-      <div className={styles.corner} {...cornerProps} />
-      <div className={styles.colHeads} {...colHeaderProps}>
-        <ColumnHeaders
-          axes={axes}
-          panes={panes.filter(top)}
-          fontSize={headFont}
-          state={colHeaderState}
-        />
+      <div
+        className={styles.corner}
+        {...cornerProps}
+        onPointerDown={(event) => {
+          cornerProps?.onPointerDown?.(event);
+          const element = area();
+          if (!event.defaultPrevented && element && event.button === 0) {
+            event.preventDefault();
+            pressCorner(store, element);
+          }
+        }}
+      />
+      <div
+        className={styles.colHeads}
+        {...colHeaderProps}
+        onPointerDown={(event) => {
+          colHeaderProps?.onPointerDown?.(event);
+          const element = area();
+          if (element) pressHeaders(store, element, event, 'cols');
+        }}
+      >
+        <ColumnHeaders axes={axes} panes={panes.filter(top)} fontSize={headFont} state={colState} />
       </div>
       <div className={styles.vscroll}>
         <VerticalScrollbar />
       </div>
-      <div className={styles.rowHeads} {...rowHeaderProps}>
-        <RowHeaders
-          axes={axes}
-          panes={panes.filter(left)}
-          fontSize={headFont}
-          state={rowHeaderState}
-        />
+      <div
+        className={styles.rowHeads}
+        {...rowHeaderProps}
+        onPointerDown={(event) => {
+          rowHeaderProps?.onPointerDown?.(event);
+          const element = area();
+          if (element) pressHeaders(store, element, event, 'rows');
+        }}
+      >
+        <RowHeaders axes={axes} panes={panes.filter(left)} fontSize={headFont} state={rowState} />
       </div>
       <div
         ref={cells}
@@ -194,6 +228,15 @@ export function Grid({
         aria-colcount={MAX_COLS}
         tabIndex={0}
         {...cellProps}
+        onPointerDown={(event) => {
+          cellProps?.onPointerDown?.(event);
+          const element = area();
+          if (element) pressCells(store, element, event, onCellPointerDown);
+        }}
+        onKeyDown={(event) => {
+          cellProps?.onKeyDown?.(event);
+          if (!event.defaultPrevented && navigateByKey(store, event)) event.preventDefault();
+        }}
       >
         {panes.map((pane) => (
           <PaneView
@@ -205,7 +248,7 @@ export function Grid({
             scale={scale}
             dateSystem={workbook.date1904 ? 1904 : 1900}
             decorators={decorators}
-            overlays={overlays}
+            overlays={drawnOverlays}
             revisions={revisions}
             revision={revision}
             fonts={fonts}
@@ -228,4 +271,19 @@ function FreezeLines({ panes }: { panes: readonly Pane[] }) {
       {main.left > 0 && <div className={styles.freezeCol} style={{ left: main.left - 1 }} />}
     </>
   );
+}
+
+/** How a row or column header shows for the selection: picked whole, crossed by it, or neither. */
+function headerState(selection: Selection, index: number, kind: 'rows' | 'cols'): HeaderState {
+  let state: HeaderState = 'none';
+  for (const range of selection.ranges) {
+    const inside =
+      kind === 'cols'
+        ? index >= range.left && index <= range.right
+        : index >= range.top && index <= range.bottom;
+    if (!inside) continue;
+    if (kind === 'cols' ? isWholeColumns(range) : isWholeRows(range)) return 'full';
+    state = 'near';
+  }
+  return state;
 }

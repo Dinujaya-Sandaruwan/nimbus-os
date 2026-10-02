@@ -21,6 +21,10 @@ export interface HeaderProps {
 const stateClass = (state: HeaderState) =>
   state === 'full' ? styles.headFull : state === 'near' ? styles.headNear : '';
 
+/** The state as a data attribute, absent when plain. */
+const shownState = (state: HeaderState | undefined) =>
+  state && state !== 'none' ? state : undefined;
+
 /** The column letters above the cells. */
 export function ColumnHeaders({ axes, panes, fontSize, state }: HeaderProps) {
   return panes.map((pane) => {
@@ -39,6 +43,7 @@ export function ColumnHeaders({ axes, panes, fontSize, state }: HeaderProps) {
         <div
           key={col}
           className={`${styles.colHead} ${stateClass(state?.(col) ?? 'none')}`}
+          data-state={shownState(state?.(col))}
           style={{ left: axes.cols.offset(col) - pane.originX, width }}
           data-col={col}
         >
@@ -76,6 +81,7 @@ export function RowHeaders({ axes, panes, fontSize, state }: HeaderProps) {
         <div
           key={row}
           className={`${styles.rowHead} ${stateClass(state?.(row) ?? 'none')}`}
+          data-state={shownState(state?.(row))}
           style={{ top: axes.rows.offset(row) - pane.originY, height }}
           data-row={row}
         >

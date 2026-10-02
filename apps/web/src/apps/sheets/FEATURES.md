@@ -77,9 +77,9 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       the status bar
 - [x] Grid: column and row headers, gridlines, scrolling across the whole
       sheet with only visible cells drawn, smooth with large data
-- [ ] Selection: cells, ranges, whole rows and columns, select all, several
+- [x] Selection: cells, ranges, whole rows and columns, select all, several
       ranges with Ctrl, extending with Shift, the active cell inside the range
-- [ ] Keyboard: arrows, Ctrl+arrows to the data edge, Home, Ctrl+Home,
+- [x] Keyboard: arrows, Ctrl+arrows to the data edge, Home, Ctrl+Home,
       Ctrl+End, Page Up and Down, Alt+Page Up and Down, Tab and Enter moving
       within a selection, Shift+Space and Ctrl+Space
 - [ ] Editing: typing replaces, F2 edits in the cell, Enter, Tab, Escape,
