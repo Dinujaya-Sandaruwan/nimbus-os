@@ -62,6 +62,15 @@ import { RockSounds } from './sounds';
 
 export type Status = 'ready' | 'playing' | 'paused' | 'over';
 
+/** The playfield as a computer player sees it, to read and never change. */
+export interface Field {
+  readonly ship: Readonly<Ship>;
+  readonly rocks: readonly Readonly<Rock>[];
+  readonly saucer: Readonly<Saucer> | null;
+  readonly shots: readonly Readonly<Bullet>[];
+  readonly saucerShots: readonly Readonly<Bullet>[];
+}
+
 /** Radians per second the ship turns; its thrust, drag and top speed. */
 const TURN_RATE = 4.8;
 const THRUST = 310;
@@ -150,6 +159,12 @@ export class RocksGame implements CanvasGame {
     this.sounds = new RockSounds(sound);
     // Rocks drift behind the title screen.
     for (let i = 0; i < 5; i++) this.addRock(0, rand(0, WIDTH), rand(0, HEIGHT), 1);
+  }
+
+  /** What a computer player sees: the ship, the rocks, the saucer and the shots in flight. */
+  get field(): Field {
+    const { ship, rocks, saucer, shots, saucerShots } = this;
+    return { ship, rocks, saucer, shots, saucerShots };
   }
 
   start(): void {
