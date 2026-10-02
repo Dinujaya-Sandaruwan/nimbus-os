@@ -115,7 +115,22 @@ describe('readXlsx: styles and themes', () => {
       hidden: true,
     });
     const odd = styleAt(workbook, 0, 3);
-    expect(odd.fill).toEqual({ pattern: 'solid', color: '#00FF00' });
+    expect(odd.fill).toEqual({
+      pattern: 'solid',
+      color: '#00FF00',
+      gradient: {
+        type: 'linear',
+        degree: 90,
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+        stops: [
+          { position: 0, color: '#00FF00' },
+          { position: 1, color: { theme: 0 } },
+        ],
+      },
+    });
     expect([odd.hAlign, odd.shrink, odd.rotation, odd.numFmt]).toEqual([
       'general',
       true,

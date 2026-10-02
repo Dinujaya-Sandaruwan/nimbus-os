@@ -52,12 +52,39 @@ export type FillPattern =
   | 'lightGrid'
   | 'lightTrellis';
 
+/** One colour of a gradient, at `position` from 0 (start) to 1 (end). */
+export interface GradientStop {
+  position: number;
+  color: Color;
+}
+
+/**
+ * A gradient fill, as Format Cells' Fill Effects makes one. A linear
+ * gradient runs at `degree` clockwise from left-to-right; a path gradient
+ * spreads out from the rectangle `left`/`right`/`top`/`bottom` (fractions
+ * of the cell) to its edges.
+ */
+export interface Gradient {
+  type: 'linear' | 'path';
+  degree: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  stops: GradientStop[];
+}
+
 export interface Fill {
   pattern: FillPattern;
   /** The background colour. */
   color: Color;
   /** The colour the pattern is drawn in, for patterns other than solid. */
   patternColor?: Color;
+  /**
+   * A gradient drawn instead of the pattern. `pattern` is then `solid` and
+   * `color` the first stop's, so code that knows only colours still sees one.
+   */
+  gradient?: Gradient;
 }
 
 export type Underline = 'none' | 'single' | 'double' | 'singleAccounting' | 'doubleAccounting';

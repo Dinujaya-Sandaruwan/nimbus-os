@@ -13,6 +13,42 @@ const STYLES: Partial<CellStyle>[] = [
   { underline: 'single', fill: { pattern: 'solid', color: { theme: 5, tint: 0.3999 } } },
   { fill: { pattern: 'darkGrid', color: '#FFFF00', patternColor: '#0000FF' } },
   {
+    fill: {
+      pattern: 'solid',
+      color: '#FFFFFF',
+      gradient: {
+        type: 'linear',
+        degree: 45,
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+        stops: [
+          { position: 0, color: '#FFFFFF' },
+          { position: 1, color: { theme: 4 } },
+        ],
+      },
+    },
+  },
+  {
+    fill: {
+      pattern: 'solid',
+      color: '#FF0000',
+      gradient: {
+        type: 'path',
+        degree: 0,
+        left: 0.5,
+        right: 0.5,
+        top: 0.5,
+        bottom: 0.5,
+        stops: [
+          { position: 0, color: '#FF0000' },
+          { position: 1, color: '#0000FF' },
+        ],
+      },
+    },
+  },
+  {
     borderTop: { style: 'thin', color: '#000000' },
     borderBottom: { style: 'double', color: { theme: 1 } },
     borderLeft: { style: 'mediumDashDot', color: '#00FF00' },
