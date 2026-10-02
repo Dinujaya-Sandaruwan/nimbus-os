@@ -66,7 +66,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [x] Number formats: Excel's format code language with sections,
       conditions, colours, dates and times, elapsed time, fractions,
       scientific, text and literal parts, and the General format
-- [ ] Typed input read as numbers, percentages, currency, dates, times,
+- [x] Typed input read as numbers, percentages, currency, dates, times,
       booleans and errors, with the format to match
 - [ ] Undo and redo for every edit, in the Quick Access Toolbar
 
