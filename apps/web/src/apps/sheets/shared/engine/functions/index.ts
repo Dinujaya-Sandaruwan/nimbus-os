@@ -8,6 +8,7 @@ import './logical';
 import './lookup';
 import './math';
 import './reference';
+import './reshape';
 import './statistical';
 import './text';
 import './xlookup';
