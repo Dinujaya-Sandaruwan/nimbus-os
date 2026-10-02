@@ -49,7 +49,7 @@ export function TextBox({
     <div className={text.wrap ? `${styles.text} ${styles.wrap}` : styles.text} style={style}>
       <span
         className={text.vertAlign === 'baseline' ? undefined : styles[text.vertAlign]}
-        style={rotated}
+        style={text.rtl ? { ...rotated, direction: 'rtl' } : rotated}
       >
         {text.text}
       </span>

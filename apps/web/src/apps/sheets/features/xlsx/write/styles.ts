@@ -132,6 +132,7 @@ function alignmentXml(style: CellStyle): string | null {
     wrapText: style.wrap ? 1 : undefined,
     indent: style.indent > 0 ? style.indent : undefined,
     shrinkToFit: style.shrink ? 1 : undefined,
+    readingOrder: style.readingOrder === 'ltr' ? 1 : style.readingOrder === 'rtl' ? 2 : undefined,
   };
   return Object.values(attrs).some((value) => value !== undefined) ? el('alignment', attrs) : null;
 }

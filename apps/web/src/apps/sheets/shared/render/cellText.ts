@@ -35,10 +35,15 @@ export interface CellText {
   overflows: boolean;
   /** Vertical position: superscript or subscript. */
   vertAlign: CellStyle['vertAlign'];
+  /** Right-to-left text, set so or (Context) starting with a right-to-left letter. */
+  rtl: boolean;
 }
 
 /** Padding either side of a cell's text, in pixels at `scale`. */
 export const textPad = (scale: number): number => Math.round(2 * scale) + 1;
+
+// A first strong letter from a right-to-left script: Hebrew, Arabic, Syriac, Thaana, NKo.
+const RTL_START = /^[^A-Za-z\u00C0-\u024F\u0370-\u058F]*[\u0590-\u07FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 
 /** Pixels per indent level at 100%, about three digits. */
 const INDENT = 9;
@@ -95,7 +100,11 @@ export function cellText(
     dateSystem,
     width: pxToChars(width / scale),
   });
-  const align = alignOf(style, formatted.align);
+  const rtl =
+    style.readingOrder === 'rtl' ||
+    (style.readingOrder === 'context' && RTL_START.test(formatted.text));
+  // General text lines up with the direction it reads in.
+  const align = alignOf(style, rtl && formatted.align === 'left' ? 'right' : formatted.align);
   let text = formatted.text;
   let overflows = typeof value === 'string' && !style.wrap && !style.shrink && style.rotation === 0;
   if (formatted.overflow) {
@@ -151,5 +160,6 @@ export function cellText(
     width: measureText(text, font),
     overflows: overflows && (align === 'left' || align === 'right' || align === 'center'),
     vertAlign: style.vertAlign,
+    rtl,
   };
 }

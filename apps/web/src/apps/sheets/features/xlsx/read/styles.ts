@@ -92,6 +92,7 @@ const H_ALIGNS = new Set<string>([
   'distributed',
 ]);
 const V_ALIGNS = new Set<string>(['top', 'center', 'bottom', 'justify', 'distributed']);
+const READING_ORDERS = ['context', 'ltr', 'rtl'] as const;
 
 /** An on/off child like `<b/>` or `<b val="0"/>`. */
 const flag = (parent: Element, name: string) => {
@@ -211,6 +212,7 @@ function readXf(
     vAlign: V_ALIGNS.has(vertical) ? (vertical as VerticalAlign) : 'bottom',
     wrap: boolAttr(align, 'wrapText', false),
     shrink: boolAttr(align, 'shrinkToFit', false),
+    readingOrder: READING_ORDERS[numAttr(align, 'readingOrder') ?? 0] ?? 'context',
     indent: Math.max(0, Math.min(250, numAttr(align, 'indent') ?? 0)),
     rotation: rotation(numAttr(align, 'textRotation')),
     locked: boolAttr(protection, 'locked', true),

@@ -123,6 +123,8 @@ export interface CellStyle {
   /** Degrees, -90 to 90, or 255 for text stacked vertically. */
   rotation: number;
   shrink: boolean;
+  /** Text direction: Context follows the text's first strong letter. */
+  readingOrder: 'context' | 'ltr' | 'rtl';
   /** Number format code, as `#,##0.00` or `General`. */
   numFmt: string;
   locked: boolean;
@@ -153,6 +155,7 @@ export const DEFAULT_STYLE: Readonly<CellStyle> = Object.freeze({
   indent: 0,
   rotation: 0,
   shrink: false,
+  readingOrder: 'context',
   numFmt: 'General',
   locked: true,
   hidden: false,

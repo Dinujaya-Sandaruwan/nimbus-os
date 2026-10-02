@@ -158,3 +158,24 @@ describe('layoutRow: alignment', () => {
     expect(text!.text).toMatchObject({ align: 'distributed', wrap: true, indent: 9 });
   });
 });
+
+describe('layoutRow: text direction', () => {
+  it('reads Hebrew and Arabic text right to left under Context, and as set otherwise', () => {
+    const { workbook, sheet, input } = setup();
+    putCell(sheet, 0, 0, { value: 'שלום' });
+    putCell(sheet, 0, 1, {
+      value: 'Hello',
+      style: patchStyle(workbook.styles, 0, { readingOrder: 'rtl' }),
+    });
+    putCell(sheet, 0, 2, {
+      value: 'שלום',
+      style: patchStyle(workbook.styles, 0, { readingOrder: 'ltr' }),
+    });
+    const texts = of(layoutRow(input()), 'text').map((item) => [item.text.rtl, item.text.align]);
+    expect(texts).toEqual([
+      [true, 'right'],
+      [true, 'right'],
+      [false, 'left'],
+    ]);
+  });
+});

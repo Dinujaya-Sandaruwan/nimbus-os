@@ -58,7 +58,7 @@ const STYLES: Partial<CellStyle>[] = [
   },
   { hAlign: 'center', vAlign: 'top', wrap: true, rotation: 45 },
   { hAlign: 'right', indent: 2, rotation: -30, shrink: true },
-  { rotation: 255, vAlign: 'center' },
+  { rotation: 255, vAlign: 'center', readingOrder: 'rtl' },
   { numFmt: '0.00%', locked: false, hidden: true },
   { numFmt: '#,##0.000 "kg"' },
   { numFmt: 'yyyy-mm-dd hh:mm', bold: true },
