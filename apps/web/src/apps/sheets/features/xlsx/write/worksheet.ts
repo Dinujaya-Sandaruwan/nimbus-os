@@ -1,5 +1,6 @@
 import { cellName } from '../../../shared/model/address';
 import { usedRange } from '../../../shared/model/cells';
+import { outlineDepth } from '../../../shared/model/outline';
 import {
   DEFAULT_COL_WIDTH,
   DEFAULT_ROW_HEIGHT,
@@ -21,7 +22,16 @@ export interface SheetWriteState extends CellWriteContext {
 }
 
 function sheetPr(sheet: Sheet): Markup {
-  return sheet.tabColor && el('sheetPr', {}, el('tabColor', colorAttrs(sheet.tabColor)));
+  const outline = sheet.outline;
+  const outlinePr =
+    outline &&
+    !(outline.summaryBelow && outline.summaryRight) &&
+    el('outlinePr', {
+      summaryBelow: outline.summaryBelow ? undefined : 0,
+      summaryRight: outline.summaryRight ? undefined : 0,
+    });
+  if (!sheet.tabColor && !outlinePr) return null;
+  return el('sheetPr', {}, sheet.tabColor && el('tabColor', colorAttrs(sheet.tabColor)), outlinePr);
 }
 
 function sheetViews(sheet: Sheet, active: boolean): Markup {
@@ -66,6 +76,8 @@ function sheetFormatPr(sheet: Sheet): Markup {
       sheet.defaultColWidth === DEFAULT_COL_WIDTH ? undefined : pxToWidth(sheet.defaultColWidth),
     defaultRowHeight: pxToPoints(sheet.defaultRowHeight),
     customHeight: sheet.defaultRowHeight === DEFAULT_ROW_HEIGHT ? undefined : 1,
+    outlineLevelRow: outlineDepth(sheet.outline, 'rows') || undefined,
+    outlineLevelCol: outlineDepth(sheet.outline, 'cols') || undefined,
   });
 }
 
@@ -75,6 +87,8 @@ function cols(sheet: Sheet, xfOf: (styleId: number | undefined) => number): Mark
     ...sheet.colWidths.keys(),
     ...sheet.hiddenCols,
     ...sheet.colStyles.keys(),
+    ...(sheet.outline?.cols.keys() ?? []),
+    ...(sheet.outline?.collapsedCols ?? []),
   ]);
   const runs: {
     min: number;
@@ -90,6 +104,8 @@ function cols(sheet: Sheet, xfOf: (styleId: number | undefined) => number): Mark
       style: style || undefined,
       hidden: sheet.hiddenCols.has(col) ? 1 : undefined,
       customWidth: width === undefined ? undefined : 1,
+      outlineLevel: sheet.outline?.cols.get(col),
+      collapsed: sheet.outline?.collapsedCols.has(col) ? 1 : undefined,
     };
     const key = JSON.stringify(attrs);
     const last = runs.at(-1);

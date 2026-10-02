@@ -1,4 +1,5 @@
 import { MAX_COLS, MAX_ROWS, rangeSize } from '../../../shared/model/address';
+import { createOutline, MAX_OUTLINE_LEVEL } from '../../../shared/model/outline';
 import { MAX_COL_WIDTH, MAX_ROW_HEIGHT, pointsToPx, type Sheet } from '../../../shared/model/sheet';
 import { attr, boolAttr, kid, kids, numAttr } from '../../../shared/ooxml/xml';
 
@@ -16,6 +17,35 @@ export const widthToPx = (width: number) =>
   Math.max(0, Math.min(MAX_COL_WIDTH, Math.round(width * 7)));
 
 const heightToPx = (points: number) => Math.max(0, Math.min(MAX_ROW_HEIGHT, pointsToPx(points)));
+
+const outlineOf = (sheet: Sheet) => (sheet.outline ??= createOutline());
+
+/** A `<row>`'s or `<col>`'s outline level and collapsed flag, kept when either is set. */
+function readOutlineMark(
+  node: Element,
+  sheet: Sheet,
+  axis: 'rows' | 'cols',
+  from: number,
+  to: number,
+) {
+  const level = Math.min(MAX_OUTLINE_LEVEL, Math.max(0, numAttr(node, 'outlineLevel') ?? 0));
+  const collapsed = boolAttr(node, 'collapsed', false);
+  if (!level && !collapsed) return;
+  const outline = outlineOf(sheet);
+  for (let index = from; index <= to; index++) {
+    if (level) outline[axis].set(index, Math.trunc(level));
+    if (collapsed) (axis === 'rows' ? outline.collapsedRows : outline.collapsedCols).add(index);
+  }
+}
+
+/** `<sheetPr><outlinePr>`: where summary rows and columns sit; below and right unless it says. */
+export function readOutlinePr(sheetPr: Element | undefined, sheet: Sheet) {
+  const pr = kid(sheetPr, 'outlinePr');
+  const below = boolAttr(pr, 'summaryBelow', true);
+  const right = boolAttr(pr, 'summaryRight', true);
+  if (below && right) return;
+  Object.assign(outlineOf(sheet), { summaryBelow: below, summaryRight: right });
+}
 
 export function readSheetFormat(format: Element | undefined, sheet: Sheet) {
   const width = numAttr(format, 'defaultColWidth');
@@ -42,6 +72,7 @@ export function readCols(cols: Element | undefined, sheet: Sheet, ctx: CellConte
       if (hidden) sheet.hiddenCols.add(c);
       if (style) sheet.colStyles.set(c, style);
     }
+    readOutlineMark(col, sheet, 'cols', min, max);
   }
 }
 
@@ -59,6 +90,7 @@ export function readRows(sheetData: Element | undefined, sheet: Sheet, ctx: Cell
       if (px !== sheet.defaultRowHeight) sheet.rowHeights.set(row, px);
     }
     if (boolAttr(node, 'hidden', false)) sheet.hiddenRows.add(row);
+    readOutlineMark(node, sheet, 'rows', row, row);
     const xf = numAttr(node, 's');
     if (xf !== undefined && boolAttr(node, 'customFormat', false)) {
       const style = ctx.style(xf);

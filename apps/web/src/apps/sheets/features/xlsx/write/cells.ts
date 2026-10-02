@@ -74,6 +74,8 @@ function rowsToWrite(sheet: Sheet): number[] {
   for (const row of sheet.rowHeights.keys()) rows.add(row);
   for (const row of sheet.hiddenRows) rows.add(row);
   for (const row of sheet.rowStyles.keys()) rows.add(row);
+  for (const row of sheet.outline?.rows.keys() ?? []) rows.add(row);
+  for (const row of sheet.outline?.collapsedRows ?? []) rows.add(row);
   return [...rows].sort((a, b) => a - b);
 }
 
@@ -94,6 +96,8 @@ export function sheetDataXml(sheet: Sheet, ctx: CellWriteContext): Markup {
           ht: height === undefined ? undefined : pxToPoints(height),
           customHeight: height === undefined ? undefined : 1,
           hidden: sheet.hiddenRows.has(row) ? 1 : undefined,
+          outlineLevel: sheet.outline?.rows.get(row),
+          collapsed: sheet.outline?.collapsedRows.has(row) ? 1 : undefined,
         },
         rowCells(sheet, row).map(([col, cell]) => cellXml(sheet, row, col, cell, ctx)),
       );
