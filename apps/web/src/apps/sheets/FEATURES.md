@@ -134,7 +134,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [ ] AutoSum with Sum, Average, Count, Max and Min, guessing the range
 - [ ] Fill: the fill handle copying and extending series (numbers, dates,
       weekdays, months, text with numbers, custom lists), Ctrl+D and Ctrl+R,
-      Fill Down, Right, Up, Left, Series dialog, Flash Fill
+      Fill Down, Right, Up, Left, Series dialog, Flash Fill (Flash Fill logic and messages done; wiring pending)
 - [ ] Clear: all, formats, contents, comments and notes, hyperlinks
 - [ ] Sort & Filter: sort ascending and descending, Custom Sort with levels by
       value, cell colour, font colour and custom lists, AutoFilter (logic, file IO and dialogs done; wiring pending)
@@ -219,7 +219,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       view and print, Page Setup dialog with header and footer
 - [ ] Data: Text to Columns, Remove Duplicates, Data Validation (whole
       number, decimal, list with an in-cell drop-down, date, time, text length,
-      custom, input message, error alert, circling invalid data), Consolidate
+      custom, input message, error alert, circling invalid data), Consolidate (Text to Columns and Remove Duplicates: logic and dialogs done; wiring pending)
 - [ ] What-If Analysis: Goal Seek, Scenario Manager, Data Table
 - [ ] Outline: Group and Ungroup rows and columns with the outline bar,
       Subtotal, Show and Hide Detail
