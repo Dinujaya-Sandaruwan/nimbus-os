@@ -10,6 +10,7 @@ import {
   pasteData,
   type ClipboardData,
 } from './clip';
+import type { PasteOptions } from './paste';
 
 /**
  * The system clipboard, so what Sheets copies pastes in other apps and
@@ -72,15 +73,15 @@ export async function readClipboard(): Promise<ClipboardData | null> {
  * Pastes from the ribbon: what's marching in Sheets, else what the system
  * clipboard holds, read with the browser's leave. Resolves once pasted.
  */
-export async function ribbonPaste(store: SheetsStore): Promise<void> {
+export async function ribbonPaste(store: SheetsStore, options: PasteOptions = {}): Promise<void> {
   const clip = liveClip();
   if (clip) {
-    pasteClip(store, clip);
+    pasteClip(store, clip, options);
     store.getState().focus();
     return;
   }
   const data = await readClipboard();
-  if (data) pasteData(store, data);
+  if (data) pasteData(store, data, options);
   else
     notify({
       appId: 'sheets',

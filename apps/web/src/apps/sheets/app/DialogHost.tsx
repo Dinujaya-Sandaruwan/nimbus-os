@@ -1,5 +1,7 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { PASTE_SPECIAL } from '../features/clipboard/clipboardGrid';
+import { PasteSpecial } from '../features/clipboard/PasteSpecial';
 import { FormulaProblem } from '../features/editing/FormulaProblem';
 import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
 import { InvalidReference } from '../features/formulaBar/InvalidReference';
@@ -39,6 +41,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [STANDARD_WIDTH]: StandardWidth,
   [MERGE_WARNING]: MergeWarning,
   [ALERT]: Alert,
+  [PASTE_SPECIAL]: PasteSpecial,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

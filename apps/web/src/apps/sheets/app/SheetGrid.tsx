@@ -2,6 +2,7 @@ import { useRef, type HTMLAttributes } from 'react';
 
 import { clipboardKeyDown, useClipboardEvents } from '../features/clipboard/clipboardGrid';
 import { CopyAnts } from '../features/clipboard/CopyAnts';
+import { PasteOptions } from '../features/clipboard/PasteOptions';
 import { CellEditor } from '../features/editing/CellEditor';
 import { RefOutlines } from '../features/editing/RefOutlines';
 import { useEditingGrid } from '../features/editing/useEditingGrid';
@@ -48,7 +49,12 @@ export function SheetGrid() {
       overlays={OVERLAYS}
       cellsRef={cellsRef}
     >
-      {(geometry) => <CellEditor geometry={geometry} />}
+      {(geometry) => (
+        <>
+          <CellEditor geometry={geometry} />
+          <PasteOptions geometry={geometry} />
+        </>
+      )}
     </Grid>
   );
 }

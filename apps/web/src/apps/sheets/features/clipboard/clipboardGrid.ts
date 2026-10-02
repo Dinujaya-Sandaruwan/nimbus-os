@@ -63,7 +63,7 @@ export function clipboardKeyDown(store: SheetsStore, event: KeyboardEvent): bool
   if (state.edit) return false;
   const mod = event.ctrlKey || event.metaKey;
   if (mod && event.altKey && !event.shiftKey && event.code === 'KeyV') {
-    if (liveClip()) state.openDialog(PASTE_SPECIAL);
+    if (liveClip()?.cut === false) state.openDialog(PASTE_SPECIAL);
     return true;
   }
   if (mod || event.altKey || event.shiftKey) return false;

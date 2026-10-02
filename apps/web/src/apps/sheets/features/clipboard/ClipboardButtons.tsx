@@ -5,13 +5,22 @@ import { RibbonButton } from '@/components/office/RibbonButton';
 import { useSheetsStore } from '../../shared/store/store';
 
 import styles from './Clipboard.module.css';
+import { OUTSIDE_CHOICES, PASTE_CHOICES } from './choices';
+import { liveClip } from './clip';
+import { PASTE_SPECIAL } from './clipboardGrid';
+import type { PasteOptions } from './paste';
+import { PasteGallery } from './PasteGallery';
 import { cutOrCopy, ribbonPaste } from './system';
 import { usePending } from './usePending';
 
-/** Home's Paste button, which pastes what Sheets or another app copied. */
+/**
+ * Home's Paste split button: pastes what Sheets or another app copied,
+ * and its arrow drops the ways to paste down, with Paste Special.
+ */
 export function PasteButton() {
   const store = useSheetsStore();
   const [pending, run] = usePending();
+  const paste = (options: PasteOptions = {}) => run(() => ribbonPaste(store, options));
   return (
     <RibbonButton
       label="Paste"
@@ -19,7 +28,29 @@ export function PasteButton() {
       keys="Mod-v"
       tip="Add content from the clipboard to your sheet."
       icon={pending ? <Loader2 size={26} className={styles.spin} /> : <ClipboardPaste size={26} />}
-      onClick={() => run(() => ribbonPaste(store))}
+      onClick={() => paste()}
+      split
+      panel={(close) => {
+        const clip = liveClip();
+        const choices = clip ? PASTE_CHOICES : OUTSIDE_CHOICES;
+        return (
+          <PasteGallery
+            choices={clip?.cut ? choices.slice(0, 1) : choices}
+            onPick={(choice) => {
+              close();
+              paste(choice.options);
+            }}
+            onSpecial={
+              clip && !clip.cut
+                ? () => {
+                    close();
+                    store.getState().openDialog(PASTE_SPECIAL);
+                  }
+                : undefined
+            }
+          />
+        );
+      }}
     />
   );
 }

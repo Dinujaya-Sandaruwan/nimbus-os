@@ -285,3 +285,24 @@ export function pasteData(
   if (text) return pasteSnapshot(store, text, { what: 'values', ...options }, false);
   return false;
 }
+
+/**
+ * Pastes the last paste again another way, as choosing from Paste Options
+ * does: undoes it, then pastes the same cells over the same place with
+ * `options`. Copy mode carries on if it was on.
+ */
+export function repaste(store: SheetsStore, last: LastPaste, options: PasteOptions): boolean {
+  const clip = liveClip();
+  const marching = clip?.store === store && clip.snapshot === last.snapshot ? clip : null;
+  store.getState().undo();
+  if (store.getState().activeSheet !== last.sheetId) store.getState().setActiveSheet(last.sheetId);
+  // Turned the other way, it pastes from the corner at its own size.
+  const sameWay = !options.transpose === !last.options.transpose;
+  const { top, left } = last.area;
+  const corner = { top, left, bottom: top, right: left };
+  store.getState().select(rangeSelection(sameWay ? last.area : corner), { reveal: false });
+  const pasted = pasteSnapshot(store, last.snapshot, options, last.fromSheets);
+  if (pasted && marching && clipboardState.getState().clip === marching)
+    clipboardState.setState({ clip: { ...marching, version: store.getState().version } });
+  return pasted;
+}
