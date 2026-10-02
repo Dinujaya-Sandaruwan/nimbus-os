@@ -9,6 +9,7 @@ import {
   type SheetsStore,
 } from '../shared/store/store';
 
+import { DialogHost } from './DialogHost';
 import { SheetGrid } from './SheetGrid';
 
 afterEach(cleanup);
@@ -19,6 +20,7 @@ function setup() {
   render(
     <SheetsContext.Provider value={store}>
       <SheetGrid />
+      <DialogHost />
     </SheetsContext.Provider>,
   );
   return { store, grid: screen.getByRole('grid') };
@@ -81,5 +83,47 @@ describe('editing in the cell', () => {
     state.transact('Typing', (tx) => tx.enter(state.activeSheet, 0, 0, '1'));
     fireEvent.keyDown(grid, { key: 'Delete' });
     expect(valueAt(store, 0, 0)).toBeUndefined();
+  });
+});
+
+describe('writing formulas in the cell', () => {
+  it('points at the cell pressed and outlines it in its colour', () => {
+    const { store, grid } = setup();
+    fireEvent.keyDown(grid, { key: '=' });
+    fireEvent.pointerDown(grid, { clientX: 70, clientY: 45, button: 0 });
+    fireEvent.pointerMove(window, { clientX: 140, clientY: 65 });
+    fireEvent.pointerUp(window);
+    expect(store.getState().edit).toMatchObject({ text: '=B3:C4', mode: 'point' });
+    expect(document.querySelectorAll('[data-ref-outline]')).toHaveLength(1);
+    expect(store.getState().selection.active).toEqual({ row: 0, col: 0 });
+    fireEvent.keyDown(editor(), { key: 'F4' });
+    expect(editor().value).toBe('=$B$3:$C$4');
+    fireEvent.keyDown(editor(), { key: 'Enter' });
+    expect(getCell(activeSheetOf(store.getState()), 0, 0)?.formula).toBe('$B$3:$C$4');
+  });
+
+  it("says what's wrong with a formula it can't read, then selects the problem", () => {
+    const { store, grid } = setup();
+    fireEvent.keyDown(grid, { key: '=' });
+    fireEvent.change(editor(), { target: { value: '=1+*2' } });
+    fireEvent.keyDown(editor(), { key: 'Enter' });
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('problem with this formula');
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const edit = store.getState().edit;
+    expect(edit?.text).toBe('=1+*2');
+    expect(edit && edit.selEnd > edit.selStart).toBe(true);
+  });
+
+  it('offers functions as a name is typed, then tips their arguments', () => {
+    const { store, grid } = setup();
+    fireEvent.keyDown(grid, { key: '=' });
+    fireEvent.change(editor(), { target: { value: '=SU', selectionStart: 3 } });
+    expect(screen.getByRole('listbox', { name: 'Functions' })).toBeTruthy();
+    fireEvent.keyDown(editor(), { key: 'Tab' });
+    expect(store.getState().edit?.text).toMatch(/^=SU\w*\($/);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.getByRole('tooltip').textContent).toMatch(/^SU\w*\(/);
   });
 });

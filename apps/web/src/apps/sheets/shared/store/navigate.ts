@@ -339,3 +339,15 @@ export function selectCell(store: SheetsStore, cell: CellRef, extend = false): v
   const ctx = contextOf(store);
   applyNavigation(store, goTo(ctx, cell, extend));
 }
+
+/**
+ * Where a navigation key takes `selection` on the sheet showing, without
+ * selecting it, as Point mode moves the reference it's typing in.
+ */
+export function navigationFrom(
+  store: SheetsStore,
+  selection: Selection,
+  keys: NavKeys,
+): NavResult | null {
+  return navigation({ ...contextOf(store), selection }, keys);
+}

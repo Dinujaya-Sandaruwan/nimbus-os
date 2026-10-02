@@ -86,7 +86,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       Alt+Enter for a new line, Ctrl+Enter fills the selection, Delete clears
 - [ ] Formula bar: shows and edits the active cell, expands for long
       formulas, Cancel, Enter and Insert Function buttons
-- [ ] Formula editing: references coloured and outlined on the grid, pointing
+- [x] Formula editing: references coloured and outlined on the grid, pointing
       at cells and ranges with the mouse or arrows to insert them, F4 cycling
       absolute references, function autocomplete with argument tips
 - [ ] Name Box: shows the selection or name, goes to an address or name typed

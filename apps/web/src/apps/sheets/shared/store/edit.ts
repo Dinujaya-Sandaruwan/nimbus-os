@@ -34,4 +34,9 @@ export interface EditState {
   /** Where the typing goes: the cell itself or the formula bar. */
   where: 'cell' | 'bar';
   pointing: Pointing | null;
+  /**
+   * The function name picked in the list Formula AutoComplete shows; 0
+   * when absent, null once Escape put the list away until the next key.
+   */
+  pick?: number | null;
 }

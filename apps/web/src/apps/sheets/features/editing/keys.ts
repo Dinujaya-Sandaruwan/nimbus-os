@@ -1,7 +1,13 @@
 import type { KeyboardEvent } from 'react';
 
 import { cancelEdit, commitEdit, startEdit, updateEdit } from '../../shared/store/editing';
+import {
+  acceptCompletion,
+  dismissCompletion,
+  moveCompletion,
+} from '../../shared/store/formulaHelp';
 import { navigateByKey } from '../../shared/store/navigate';
+import { pointByKey, toggleAbsolute } from '../../shared/store/pointing';
 import type { SheetsStore } from '../../shared/store/store';
 
 /**
@@ -52,6 +58,13 @@ export function gridKeyDown(store: SheetsStore, event: KeyboardEvent): boolean {
 /** Something to do when a formula can't be put in its cell, as showing why. */
 export type OnProblem = (store: SheetsStore) => void;
 
+/** The dialog saying what's wrong with a formula, as features/editing/FormulaProblem shows it. */
+export const FORMULA_PROBLEM = 'formulaProblem';
+
+const showProblem: OnProblem = (store) => {
+  store.getState().openDialog(FORMULA_PROBLEM);
+};
+
 /**
  * Puts the edit in its cell and, when it went in, moves on as the key
  * that ended it says (Enter down, Tab across, an arrow its way).
@@ -63,7 +76,7 @@ export function finishEdit(
 ): boolean {
   const result = commitEdit(store, { fill: options.fill });
   if (!result.ok) {
-    options.onProblem?.(store);
+    (options.onProblem ?? showProblem)(store);
     return false;
   }
   if (move) navigateByKey(store, move);
@@ -87,6 +100,13 @@ export function editorKeyDown(
   const { edit } = store.getState();
   if (!edit) return false;
   const mod = event.ctrlKey || event.metaKey;
+  // AutoComplete's list, while it shows, takes the keys that move in and pick from it.
+  if (!mod && !event.altKey) {
+    if (event.key === 'ArrowDown' && moveCompletion(store, 1)) return true;
+    if (event.key === 'ArrowUp' && moveCompletion(store, -1)) return true;
+    if (event.key === 'Tab' && !event.shiftKey && acceptCompletion(store)) return true;
+    if (event.key === 'Escape' && dismissCompletion(store)) return true;
+  }
   switch (event.key) {
     case 'Escape':
       cancelEdit(store);
@@ -111,7 +131,20 @@ export function editorKeyDown(
     case 'F2':
       updateEdit(store, { mode: edit.mode === 'edit' ? 'enter' : 'edit' });
       return true;
+    case 'F4':
+      return !mod && toggleAbsolute(store);
     default:
+      if (
+        edit.where === 'cell' &&
+        pointByKey(store, {
+          key: event.key,
+          shiftKey: event.shiftKey,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+          altKey: event.altKey,
+        })
+      )
+        return true;
       if (
         ARROWS.has(event.key) &&
         edit.mode === 'enter' &&

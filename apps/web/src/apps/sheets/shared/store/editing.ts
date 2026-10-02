@@ -101,6 +101,8 @@ export function updateEdit(store: SheetsStore, patch: Partial<EditState>): void 
     next.pointing = null;
     if (next.mode === 'point') next.mode = 'enter';
   }
+  if (patch.text !== undefined && patch.text !== edit.text && patch.pick === undefined)
+    delete next.pick;
   store.getState().set({ edit: next });
 }
 

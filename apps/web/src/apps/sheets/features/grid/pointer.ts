@@ -130,7 +130,8 @@ export function pressCells(
   const custom = takeOver?.(cell, event);
   if (custom) {
     event.preventDefault();
-    area.focus({ preventScroll: true });
+    // The store's focus, which while editing is the editor's, so typing carries on.
+    store.getState().focus();
     follow(
       store,
       area,

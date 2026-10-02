@@ -1,7 +1,8 @@
 import type { HTMLAttributes, PointerEvent as ReactPointerEvent } from 'react';
 
-import type { CellRef } from '../../shared/model/address';
+import { cellRange, type CellRef } from '../../shared/model/address';
 import { startEdit } from '../../shared/store/editing';
+import { pointAt, pointSpot, pointTo } from '../../shared/store/pointing';
 import { useSheetsStore } from '../../shared/store/store';
 
 import { finishEdit, gridKeyDown, type OnProblem } from './keys';
@@ -31,8 +32,19 @@ export function useEditingGrid(onProblem?: OnProblem): EditingGrid {
         if (!store.getState().edit) startEdit(store, { mode: 'edit' });
       },
     },
-    onCellPointerDown: (_cell, event) => {
-      if (!store.getState().edit) return null;
+    onCellPointerDown: (cell, event) => {
+      const { edit } = store.getState();
+      if (!edit) return null;
+      if (event.button === 0 && pointSpot(edit)) {
+        const pointing = edit.pointing;
+        const add = (event.ctrlKey || event.metaKey) && !event.shiftKey;
+        const extend = event.shiftKey && pointing?.sheetId === store.getState().activeSheet;
+        const anchor = extend ? pointing.anchor : cell;
+        pointAt(store, cellRange(anchor.row, anchor.col), anchor, { add });
+        const drag: EditDrag = { move: (to) => pointTo(store, to) };
+        drag.move(cell);
+        return drag;
+      }
       if (!finishEdit(store, null, { onProblem })) event.preventDefault();
       return null;
     },

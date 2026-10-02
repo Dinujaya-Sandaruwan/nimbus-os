@@ -1,5 +1,7 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { FormulaProblem } from '../features/editing/FormulaProblem';
+import { FORMULA_PROBLEM } from '../features/editing/keys';
 import { useSheets, useSheetsStore } from '../shared/store/store';
 
 /**
@@ -7,7 +9,9 @@ import { useSheets, useSheetsStore } from '../shared/store/store';
  * `store.openDialog(name)`. A feature exports the name and the component;
  * they meet only here.
  */
-const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {};
+const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
+  [FORMULA_PROBLEM]: FormulaProblem,
+};
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */
 export function DialogHost() {
