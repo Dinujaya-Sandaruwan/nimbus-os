@@ -81,6 +81,12 @@ export interface CallContext {
   /** One cell's value; null when empty. */
   cellValue(sheetId: number, row: number, col: number): Scalar;
   /**
+   * The parsed formula a cell holds, undefined for a constant: for the
+   * database functions' computed criteria, which re-run a criteria cell's
+   * formula against each record.
+   */
+  cellFormula(sheetId: number, row: number, col: number): Node | undefined;
+  /**
    * Visits the non-empty cells of a reference, row by row within each
    * area. Empty cells are skipped, so whole columns cost only what they
    * hold. Return false from `visit` to stop.

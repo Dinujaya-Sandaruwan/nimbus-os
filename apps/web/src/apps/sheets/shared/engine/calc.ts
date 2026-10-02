@@ -540,6 +540,10 @@ export class Calculator implements EvalHost {
     if (state.circular) throw CIRCULAR;
   }
 
+  cellFormula(sheetId: number, row: number, col: number): Node | undefined {
+    return this.graph.formulas.get(cellKey(sheetId, row, col))?.ast;
+  }
+
   /** The cells an array formula spilled into, for `A1#`; #SPILL! while it is blocked. */
   spillArea(sheetId: number, row: number, col: number): Area | CellError | undefined {
     const cell = this.sheetsById.get(sheetId)?.cells.get(row)?.get(col);

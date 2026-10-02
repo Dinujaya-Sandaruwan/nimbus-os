@@ -44,6 +44,8 @@ export interface EvalHost {
   spillArea(sheetId: number, row: number, col: number): Area | CellError | undefined;
   /** The parsed formula of a defined name visible from `sheetId`, or undefined. */
   definedName(name: string, sheetId: number): Node | undefined;
+  /** The parsed formula a cell holds, or undefined for a constant (hosts may leave this out). */
+  cellFormula?(sheetId: number, row: number, col: number): Node | undefined;
   now(): number;
   random(): number;
 }
@@ -421,6 +423,7 @@ export class Evaluator {
       now: () => host.now(),
       random: () => host.random(),
       cellValue: (sheetId, row, col) => host.cellValue(sheetId, row, col),
+      cellFormula: (sheetId, row, col) => host.cellFormula?.(sheetId, row, col),
       forEachValue: (ref, visit) => {
         const state = { stopped: false };
         for (const area of ref.areas) {

@@ -16,14 +16,23 @@ export function translateFormula(formula: string, dRow: number, dCol: number): s
   const equals = formula.startsWith('=');
   const parsed = parseFormula(equals ? formula.slice(1) : formula);
   if (!parsed.ok || (dRow === 0 && dCol === 0)) return formula;
-  const ast = mapTree(parsed.ast, (node) => {
+  const ast = translateTree(parsed.ast, dRow, dCol);
+  if (ast === parsed.ast) return formula;
+  return (equals ? '=' : '') + printFormula(ast);
+}
+
+/**
+ * A parsed formula as copied `dRow` rows down and `dCol` columns across,
+ * as translateFormula does it; the same node when nothing moves.
+ */
+export function translateTree(ast: Node, dRow: number, dCol: number): Node {
+  if (dRow === 0 && dCol === 0) return ast;
+  return mapTree(ast, (node) => {
     if (node.type !== 'ref') return node;
     const ref = translateRef(node.ref, dRow, dCol);
     if (!ref) return REF_ERROR;
     return ref === node.ref ? node : { ...node, ref };
   });
-  if (ast === parsed.ast) return formula;
-  return (equals ? '=' : '') + printFormula(ast);
 }
 
 function translateRef(ref: A1Ref, dRow: number, dCol: number): A1Ref | undefined {
