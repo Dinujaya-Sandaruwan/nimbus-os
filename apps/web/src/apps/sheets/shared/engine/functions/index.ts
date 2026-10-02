@@ -6,6 +6,7 @@ import './dateTime';
 import './logical';
 import './lookup';
 import './math';
+import './reference';
 import './statistical';
 import './text';
 import './xlookup';
