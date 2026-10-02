@@ -1,12 +1,15 @@
-import type { Theme, ThemeColors } from './types';
+import type { OfficeTheme, ThemeColors } from './theme';
 
 /**
- * Colours as Writer stores them: `auto`, `#rrggbb`, or a theme colour
+ * Colours as the Office apps store them: `auto`, `#rrggbb`, or a theme colour
  * name with an optional lighter (`+`) or darker (`-`) percentage, the way
- * Word's colour picker offers "Blue, Accent 1, Lighter 40%".
+ * the colour palette offers "Blue, Accent 1, Lighter 40%".
  */
 
-/** Theme colour names in the order Word's palette shows them. */
+/** What colours resolve against: any theme, the Office apps' own or a file's. */
+export type ColorTheme = Pick<OfficeTheme, 'colors'>;
+
+/** Theme colour names in the order the colour palette shows them. */
 export const THEME_SLOTS = [
   'background1',
   'text1',
@@ -119,7 +122,7 @@ export function shadeHex(hex: string, shade: number): string {
  * Resolves a stored colour to `#rrggbb`, or null for `auto` (which means
  * the text colour that contrasts with the page) and anything unreadable.
  */
-export function resolveColor(color: string | undefined, theme: Theme): string | null {
+export function resolveColor(color: string | undefined, theme: ColorTheme): string | null {
   if (!color || color === 'auto') return null;
   const hex = normalizeHex(color);
   if (hex) return hex;
@@ -130,7 +133,7 @@ export function resolveColor(color: string | undefined, theme: Theme): string | 
 }
 
 /** The lighter and darker variants each theme colour offers in the palette. */
-export function paletteShades(slot: ThemeSlot, theme: Theme): number[] {
+export function paletteShades(slot: ThemeSlot, theme: ColorTheme): number[] {
   const base = resolveColor(slot, theme) ?? '#000000';
   const [, , l] = rgbToHsl(toRgb(base));
   if (l >= 0.99) return [-5, -15, -25, -35, -50];
@@ -151,7 +154,7 @@ export function contrastText(background: string): '#000000' | '#ffffff' {
   return luminance > 0.36 ? '#000000' : '#ffffff';
 }
 
-/** Word's fifteen highlighter colours, by the names `w:highlight` uses. */
+/** The text highlighter's fifteen colours, by the names Word's `w:highlight` uses. */
 export const HIGHLIGHTS: Record<string, string> = {
   yellow: '#ffff00',
   green: '#00ff00',
@@ -170,7 +173,7 @@ export const HIGHLIGHTS: Record<string, string> = {
   black: '#000000',
 };
 
-/** The row of Standard Colors under the theme colours in Word's palette. */
+/** The row of Standard Colors under the theme colours in the palette. */
 export const STANDARD_COLORS: readonly [hex: string, name: string][] = [
   ['#c00000', 'Dark Red'],
   ['#ff0000', 'Red'],
@@ -213,7 +216,7 @@ const HIGHLIGHT_NAMES: Record<string, string> = {
   magenta: 'Pink',
 };
 
-/** A highlighter colour's name as Word's Text Highlight Color menu gives it. */
+/** A highlighter colour's name as the Text Highlight Color menu gives it. */
 export function highlightLabel(name: string): string {
   return HIGHLIGHT_NAMES[name] ?? name.charAt(0).toUpperCase() + name.slice(1);
 }

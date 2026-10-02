@@ -1,4 +1,5 @@
-import { OFFICE_THEME } from '../../../shared/model/theme';
+import { OFFICE_THEME } from '@/components/office/theme';
+
 import type { Theme, ThemeColors } from '../../../shared/model/types';
 import { attr, find, kid } from '../xml';
 

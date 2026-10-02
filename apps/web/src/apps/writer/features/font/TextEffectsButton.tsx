@@ -1,11 +1,11 @@
 import { ChevronRight, Sparkles } from 'lucide-react';
 
+import { colorLabel, resolveColor } from '@/components/office/color';
 import { useContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { setRun } from '../../shared/editor/format';
 import { activeEditor, useWriter } from '../../shared/editor/store';
-import { colorLabel, resolveColor } from '../../shared/model/color';
 import { docAttrs } from '../../shared/model/document';
 import {
   GLOW_COLORS,

@@ -1,8 +1,9 @@
 import { EditorState, type Command } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 
+import { OFFICE_THEME } from '@/components/office/theme';
+
 import { createDocument, docAttrs } from '../../shared/model/document';
-import { OFFICE_THEME } from '../../shared/model/theme';
 
 import { setPageColor } from './page';
 import { currentSpacing, setParagraphSpacing, SPACING_PRESETS } from './spacing';

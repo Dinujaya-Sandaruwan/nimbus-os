@@ -1,8 +1,9 @@
 import { Baseline, Highlighter } from 'lucide-react';
 
+import { colorLabel, HIGHLIGHTS, resolveColor } from '@/components/office/color';
+
 import { setRun } from '../../shared/editor/format';
 import { activeEditor, useSwatch, useWriter } from '../../shared/editor/store';
-import { colorLabel, HIGHLIGHTS, resolveColor } from '../../shared/model/color';
 import { docAttrs } from '../../shared/model/document';
 import type { RunProps } from '../../shared/model/types';
 import { ColorIcon, ColorPalette, HighlightPalette } from '../../shared/ui/ColorPalette';

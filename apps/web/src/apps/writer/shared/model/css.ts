@@ -1,7 +1,14 @@
-import { paletteShades, parseThemeColor, resolveColor, THEME_SLOTS, type ThemeSlot } from './color';
+import {
+  paletteShades,
+  parseThemeColor,
+  resolveColor,
+  THEME_SLOTS,
+  type ThemeSlot,
+} from '@/components/office/color';
+import { OFFICE_THEME } from '@/components/office/theme';
+
 import { fontStack, singleLine } from './fonts';
 import { resolveCharacterStyle, resolveParagraphStyle, resolveTableStyle } from './resolve';
-import { OFFICE_THEME } from './theme';
 import type {
   Border,
   ParaProps,

@@ -10,7 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 
-import { colorLabel, resolveColor } from '../model/color';
+import { colorLabel, resolveColor } from '@/components/office/color';
+
 import type { Theme } from '../model/types';
 
 import { ColorPalette } from './ColorPalette';

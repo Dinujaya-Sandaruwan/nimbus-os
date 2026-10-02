@@ -1,13 +1,14 @@
 import type { DOMOutputSpec, Node as PMNode, NodeSpec } from 'prosemirror-model';
 import { tableNodes, type CellAttributes } from 'prosemirror-tables';
 
+import { OFFICE_THEME } from '@/components/office/theme';
+
 import { boxDeclarations, DEFAULT_BOX, type BoxAttrs } from '../box';
 import { colorCss, inlineStyle, paraDeclarations, runDeclarations } from '../css';
 import { EQUATION_PLACEHOLDER, mathLatex, mathMarkup } from '../math';
 import { emptyNumbering } from '../numbering';
 import { defaultPageSetup } from '../page';
 import { defaultStyles } from '../styles';
-import { OFFICE_THEME } from '../theme';
 import type { NumRef, ParaProps, RunProps } from '../types';
 
 /**

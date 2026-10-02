@@ -8,6 +8,8 @@
  * the theme's fonts.
  */
 
+import type { OfficeTheme, ThemeColors } from '@/components/office/theme';
+
 export type Align = 'left' | 'center' | 'right' | 'justify';
 
 /** `auto` spacing is a multiple of single lines; the others are points. */
@@ -313,26 +315,9 @@ export type HeaderKind = 'default' | 'first' | 'even';
 /** Header or footer bodies as ProseMirror JSON, one per kind. */
 export type HeaderSet = Partial<Record<HeaderKind, unknown>>;
 
-export interface Theme {
-  name: string;
-  fonts: { major: string; minor: string };
-  colors: ThemeColors;
-}
-
-export interface ThemeColors {
-  dk1: string;
-  lt1: string;
-  dk2: string;
-  lt2: string;
-  accent1: string;
-  accent2: string;
-  accent3: string;
-  accent4: string;
-  accent5: string;
-  accent6: string;
-  hlink: string;
-  folHlink: string;
-}
+/** A document's theme: the colours and fonts the Office apps share. */
+export type Theme = OfficeTheme;
+export type { ThemeColors };
 
 export interface CommentReply {
   id: string;

@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 
+import { resolveColor } from '@/components/office/color';
+
 import { borderCss } from '../../shared/model/css';
-import { resolveColor } from '../../shared/model/color';
 import type { Border, Theme } from '../../shared/model/types';
 import { ColorField, Select } from '../../shared/ui/DialogFields';
 

@@ -11,7 +11,8 @@ import {
   STANDARD_COLORS,
   THEME_SLOTS,
   themeColor,
-} from '../model/color';
+} from '@/components/office/color';
+
 import type { Theme } from '../model/types';
 
 import styles from './ColorPalette.module.css';

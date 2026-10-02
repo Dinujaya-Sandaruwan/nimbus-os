@@ -1,9 +1,10 @@
 import { useState } from 'react';
 
+import { resolveColor } from '@/components/office/color';
+
 import { selectionRun } from '../../shared/editor/format';
 import { selectionPara } from '../../shared/editor/paragraph';
 import { useWriter, useWriterStore } from '../../shared/editor/store';
-import { resolveColor } from '../../shared/model/color';
 import { docAttrs } from '../../shared/model/document';
 import { Dialog } from '../../shared/ui/Dialog';
 import { ColorField, Select } from '../../shared/ui/DialogFields';

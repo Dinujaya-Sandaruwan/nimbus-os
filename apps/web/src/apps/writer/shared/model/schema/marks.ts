@@ -1,6 +1,7 @@
 import type { MarkSpec } from 'prosemirror-model';
 
-import { normalizeHex } from '../color';
+import { normalizeHex } from '@/components/office/color';
+
 import {
   colorCss,
   fontCss,

@@ -3,7 +3,8 @@ import {
   resolveColor,
   themeColor,
   type ThemeSlot,
-} from '../../shared/model/color';
+} from '@/components/office/color';
+
 import type { Theme } from '../../shared/model/types';
 
 import { attr, type AttrValue } from './xml';

@@ -1,11 +1,11 @@
 import { MoveHorizontal, MoveVertical, PaintBucket, PenLine, TextWrap } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
+import { colorLabel, resolveColor } from '@/components/office/color';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { activeEditor, activeView, useSwatch, useWriter } from '../../shared/editor/store';
 import type { BoxAttrs } from '../../shared/model/box';
-import { colorLabel, resolveColor } from '../../shared/model/color';
 import { docAttrs } from '../../shared/model/document';
 import {
   defaultUnit,

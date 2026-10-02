@@ -1,6 +1,7 @@
 import type { Command, EditorState } from 'prosemirror-state';
 
-import { colorLabel } from '../../shared/model/color';
+import { colorLabel } from '@/components/office/color';
+
 import { docAttrs } from '../../shared/model/document';
 import { fontLabel } from '../../shared/model/fontBoxes';
 import {

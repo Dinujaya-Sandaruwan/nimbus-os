@@ -1,4 +1,5 @@
-import { HIGHLIGHTS, resolveColor } from '../../../shared/model/color';
+import { HIGHLIGHTS, resolveColor } from '@/components/office/color';
+
 import type {
   Border,
   NumRef,

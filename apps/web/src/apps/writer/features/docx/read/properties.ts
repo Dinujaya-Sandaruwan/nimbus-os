@@ -1,4 +1,5 @@
-import { HIGHLIGHTS } from '../../../shared/model/color';
+import { HIGHLIGHTS } from '@/components/office/color';
+
 import type {
   Align,
   Border,
