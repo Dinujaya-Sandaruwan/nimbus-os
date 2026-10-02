@@ -90,7 +90,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       at cells and ranges with the mouse or arrows to insert them, F4 cycling
       absolute references, function autocomplete with argument tips
 - [x] Name Box: shows the selection or name, goes to an address or name typed
-- [ ] Sheet tabs: add, rename, delete, move and copy, tab colour, hide and
+- [x] Sheet tabs: add, rename, delete, move and copy, tab colour, hide and
       unhide, scrolling through many tabs, Ctrl+Page Up and Down
 - [ ] Status bar: Ready, Enter, Edit and Point modes, Average, Count and Sum
       of the selection (Min, Max and Numerical Count to choose), view buttons

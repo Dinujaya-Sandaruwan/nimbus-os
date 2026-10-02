@@ -1,8 +1,11 @@
-import { useMemo, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 
 import { Backstage, FileTab } from '../features/file/Backstage';
 import { FormulaBar } from '../features/formulaBar/FormulaBar';
 import { HorizontalScrollbar } from '../features/grid/Scrollbar';
+import { SheetTabs } from '../features/sheetTabs/SheetTabs';
+import { Splitter, TAB_SHARE } from '../features/sheetTabs/Splitter';
+import { showNextSheet } from '../shared/store/sheetOps';
 import { useSheets, useSheetsStore, type SheetsStore } from '../shared/store/store';
 
 import { DialogHost } from './DialogHost';
@@ -13,15 +16,19 @@ import { ribbonTabs } from './ribbon/tabs';
 import { TitleBar } from './TitleBar';
 import styles from './Workspace.module.css';
 
-/** Ctrl+Z and Ctrl+Y anywhere in the window but a text field, which keeps its own undo. */
-function historyKeyDown(store: SheetsStore, event: KeyboardEvent) {
+/**
+ * Ctrl+Z and Ctrl+Y anywhere in the window but a text field, which keeps
+ * its own undo, and Ctrl+Page Up and Down to the sheet before or after.
+ */
+function windowKeyDown(store: SheetsStore, event: KeyboardEvent) {
   const mod = event.ctrlKey || event.metaKey;
   if (!mod || event.altKey) return;
   const target = event.target as HTMLElement;
   if (target.closest('input, textarea, [contenteditable="true"]')) return;
   const key = event.key.toLowerCase();
   const state = store.getState();
-  if (key === 'z' && !event.shiftKey) state.undo();
+  if (key === 'pageup' || key === 'pagedown') showNextSheet(store, key === 'pageup' ? -1 : 1);
+  else if (key === 'z' && !event.shiftKey) state.undo();
   else if (key === 'y' || (key === 'z' && event.shiftKey)) state.redo();
   else return;
   event.preventDefault();
@@ -32,8 +39,9 @@ export function Workspace() {
   const store = useSheetsStore();
   const backstage = useSheets((state) => state.backstage !== null);
   const tabs = useMemo(() => ribbonTabs(), []);
+  const [tabShare, setTabShare] = useState(TAB_SHARE);
   return (
-    <div className={styles.workspace} onKeyDown={(event) => historyKeyDown(store, event)}>
+    <div className={styles.workspace} onKeyDown={(event) => windowKeyDown(store, event)}>
       <TitleBar />
       <div className={styles.stage}>
         <Ribbon tabs={tabs} start={<FileTab />} />
@@ -42,7 +50,10 @@ export function Workspace() {
           <div className={styles.sheet}>
             <SheetGrid />
             <div className={styles.bottom}>
-              <div className={styles.tabs} />
+              <div className={styles.tabs} style={{ flexBasis: `${String(tabShare * 100)}%` }}>
+                <SheetTabs />
+              </div>
+              <Splitter share={tabShare} onChange={setTabShare} />
               <div className={styles.hscroll}>
                 <HorizontalScrollbar />
               </div>

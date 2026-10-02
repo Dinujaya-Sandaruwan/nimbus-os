@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WindowContext, type WindowHandle } from '@/shell/window/WindowContext';
@@ -31,7 +31,9 @@ const type = (store: SheetsStore, text: string) =>
 describe('Sheets window', () => {
   it("lays out Excel's ribbon tabs after File", () => {
     setup();
-    const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
+    const tabs = within(screen.getByRole('tablist', { name: 'Ribbon' }))
+      .getAllByRole('tab')
+      .map((tab) => tab.textContent);
     expect(tabs).toEqual([
       'Home',
       'Insert',
@@ -89,5 +91,18 @@ describe('Sheets window', () => {
     expect(screen.getByText('Not saved yet')).toBeTruthy();
     fireEvent.keyDown(backstage, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'File' })).toBeNull();
+  });
+});
+
+describe('sheet tabs in the window', () => {
+  it('goes to the next and previous sheet with Ctrl+Page Down and Up', () => {
+    const { store } = setup();
+    fireEvent.click(screen.getByRole('button', { name: 'New sheet' }));
+    expect(store.getState().activeSheet).toBe(2);
+    const grid = screen.getByRole('grid');
+    fireEvent.keyDown(grid, { key: 'PageUp', ctrlKey: true });
+    expect(store.getState().activeSheet).toBe(1);
+    fireEvent.keyDown(grid, { key: 'PageDown', ctrlKey: true });
+    expect(store.getState().activeSheet).toBe(2);
   });
 });
