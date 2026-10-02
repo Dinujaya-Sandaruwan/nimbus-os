@@ -100,7 +100,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 
 ## Phase 3 — Home
 
-- [ ] Clipboard: cut, copy and paste within and between workbooks and with
+- [x] Clipboard: cut, copy and paste within and between workbooks and with
       other apps (TSV and HTML), formulas shifting as they paste, the moving
       border around copied cells
 - [ ] Paste Special: all, formulas, values, formats, comments, validation,

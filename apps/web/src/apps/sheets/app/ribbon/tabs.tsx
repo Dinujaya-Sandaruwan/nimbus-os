@@ -1,5 +1,6 @@
 import type { TabDef } from '@/components/office/OfficeRibbon';
 
+import { CutCopyButtons, PasteButton } from '../../features/clipboard/ClipboardButtons';
 import { FormatGroups } from '../../features/format/FormatGroups';
 
 import { DataTab } from './DataTab';
@@ -18,7 +19,14 @@ import { ViewTab } from './ViewTab';
  */
 export function ribbonTabs(): TabDef[] {
   return [
-    { id: 'home', label: 'Home', keyTip: 'H', content: <HomeTab format={<FormatGroups />} /> },
+    {
+      id: 'home',
+      label: 'Home',
+      keyTip: 'H',
+      content: (
+        <HomeTab format={<FormatGroups />} paste={<PasteButton />} cutCopy={<CutCopyButtons />} />
+      ),
+    },
     { id: 'insert', label: 'Insert', keyTip: 'N', content: <InsertTab /> },
     { id: 'page-layout', label: 'Page Layout', keyTip: 'P', content: <PageLayoutTab /> },
     { id: 'formulas', label: 'Formulas', keyTip: 'M', content: <FormulasTab /> },

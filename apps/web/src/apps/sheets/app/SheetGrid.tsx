@@ -1,5 +1,7 @@
-import type { HTMLAttributes } from 'react';
+import { useRef, type HTMLAttributes } from 'react';
 
+import { clipboardKeyDown, useClipboardEvents } from '../features/clipboard/clipboardGrid';
+import { CopyAnts } from '../features/clipboard/CopyAnts';
 import { CellEditor } from '../features/editing/CellEditor';
 import { RefOutlines } from '../features/editing/RefOutlines';
 import { useEditingGrid } from '../features/editing/useEditingGrid';
@@ -12,7 +14,7 @@ import { useSheetsStore } from '../shared/store/store';
 import { openHeaderMenu } from './gridMenus';
 
 /** Drawn over the cells in every pane, in this order. */
-const OVERLAYS: readonly GridOverlay[] = [RefOutlines];
+const OVERLAYS: readonly GridOverlay[] = [RefOutlines, CopyAnts];
 
 /**
  * The grid, with what the features add to it: the cell editor, its keys
@@ -22,12 +24,19 @@ const OVERLAYS: readonly GridOverlay[] = [RefOutlines];
 export function SheetGrid() {
   const store = useSheetsStore();
   const editing = useEditingGrid();
+  const cellsRef = useRef<HTMLDivElement>(null);
+  useClipboardEvents(store, cellsRef);
   const cellProps: HTMLAttributes<HTMLDivElement> = {
     ...editing.cellProps,
     onKeyDown: (event) => {
       editing.cellProps.onKeyDown?.(event);
       if (event.defaultPrevented) return;
-      if (sizingKeyDown(store, event) || formatKeyDown(store, event)) event.preventDefault();
+      if (
+        clipboardKeyDown(store, event) ||
+        sizingKeyDown(store, event) ||
+        formatKeyDown(store, event)
+      )
+        event.preventDefault();
     },
   };
   return (
@@ -37,6 +46,7 @@ export function SheetGrid() {
       rowHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'rows', event) }}
       onCellPointerDown={editing.onCellPointerDown}
       overlays={OVERLAYS}
+      cellsRef={cellsRef}
     >
       {(geometry) => <CellEditor geometry={geometry} />}
     </Grid>

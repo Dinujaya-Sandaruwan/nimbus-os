@@ -23,13 +23,17 @@ import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
 import { Stub } from './Stub';
 
 /** Paste, Cut, Copy and the Format Painter. */
-function ClipboardGroup() {
+function ClipboardGroup({ paste, cutCopy }: { paste?: ReactNode; cutCopy?: ReactNode }) {
   return (
     <RibbonGroup label="Clipboard">
-      <Stub label="Paste" icon={<ClipboardPaste size={26} />} size="large" />
+      {paste ?? <Stub label="Paste" icon={<ClipboardPaste size={26} />} size="large" />}
       <Rows>
-        <Stub label="Cut" icon={<Scissors size={14} />} showLabel />
-        <Stub label="Copy" icon={<Copy size={14} />} showLabel />
+        {cutCopy ?? (
+          <>
+            <Stub label="Cut" icon={<Scissors size={14} />} showLabel />
+            <Stub label="Copy" icon={<Copy size={14} />} showLabel />
+          </>
+        )}
         <Stub label="Format Painter" icon={<Paintbrush size={14} />} />
       </Rows>
     </RibbonGroup>
@@ -106,15 +110,20 @@ export function HomeTab({
   format,
   autoSum,
   clear,
+  paste,
+  cutCopy,
 }: {
   /** The Font, Alignment and Number groups. */
   format?: ReactNode;
   autoSum?: ReactNode;
   clear?: ReactNode;
+  /** The Paste button, and Cut and Copy. */
+  paste?: ReactNode;
+  cutCopy?: ReactNode;
 }) {
   return (
     <>
-      <ClipboardGroup />
+      <ClipboardGroup paste={paste} cutCopy={cutCopy} />
       {format ?? <FormatStubs />}
       <StylesGroup />
       <CellsGroup />
