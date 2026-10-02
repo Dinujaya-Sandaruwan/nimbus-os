@@ -160,3 +160,27 @@ describe('conditional sums', () => {
     expect(calc('=SUMIF(B1:B3,"b",C1:C3)')).toBe(err('#N/A'));
   });
 });
+
+describe('sums by several criteria', () => {
+  const sales = () => {
+    const sheet = mathSheet();
+    sheet.column('A2', [5, 4, 15, 3, 22, 12, 10, 33]);
+    sheet.column('B2', ['Apples', 'Apples', 'Artichokes', 'Artichokes', 'Bananas', 'Bananas']);
+    sheet.column('B8', ['Carrots', 'Carrots']);
+    sheet.column('C2', ['Tom', 'Sarah', 'Tom', 'Sarah', 'Tom', 'Sarah', 'Tom', 'Sarah']);
+    return sheet;
+  };
+
+  it('sums where every criterion holds', () => {
+    const { calc } = sales();
+    expect(calc('=SUMIFS(A2:A9,B2:B9,"=A*",C2:C9,"Tom")')).toBe(20);
+    expect(calc('=SUMIFS(A2:A9,B2:B9,"<>Bananas",C2:C9,"Tom")')).toBe(30);
+    expect(calc('=SUMIFS(A2:A9,C2:C9,"Nobody")')).toBe(0);
+  });
+
+  it('needs ranges of one size and whole pairs', () => {
+    const { calc } = sales();
+    expect(calc('=SUMIFS(A2:A9,B2:B8,"Apples")')).toBe(err('#VALUE!'));
+    expect(calc('=SUMIFS(A2:A9,B2:B9,"Apples",C2:C9)')).toBe(err('#VALUE!'));
+  });
+});

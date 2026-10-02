@@ -1,7 +1,9 @@
 import { isCellError, type CellError } from '../../model/values';
-import type { Matrix, Value } from '../calcValues';
+import type { Area, Matrix, RefValue, Value } from '../calcValues';
 
-import { NA } from './numberFunctions';
+import { scalarArg } from './args';
+import { forEachMatch, parseCriteria, type Condition } from './criteria';
+import { NA, VALUE } from './numberFunctions';
 import type { Arg, CallContext } from './registry';
 
 /**
@@ -81,4 +83,51 @@ export function sumProducts(xs: readonly number[], ys: readonly number[]): numbe
   let total = 0;
   for (let i = 0; i < xs.length; i++) total += ((xs[i] ?? 0) - mx) * ((ys[i] ?? 0) - my);
   return total;
+}
+
+/** Whether two areas have the same number of rows and columns. */
+function sameSize(a: Area, b: Area): boolean {
+  return a.bottom - a.top === b.bottom - b.top && a.right - a.left === b.right - b.left;
+}
+
+/**
+ * The conditions of a -IFS function: (range, criteria) pairs from
+ * `args[start]` on. Every range must be one area the size of `like` (the
+ * first range when absent), or the function is #VALUE!.
+ */
+export function ifsConditions(
+  args: readonly Arg[],
+  start: number,
+  like?: Area,
+): Condition[] | CellError {
+  if ((args.length - start) % 2 !== 0) return VALUE;
+  const conditions: Condition[] = [];
+  let size = like;
+  for (let i = start; i < args.length; i += 2) {
+    const area = (args[i] as RefValue).area;
+    size ??= area;
+    if (!area || !size || !sameSize(area, size)) return VALUE;
+    conditions.push({ area, criteria: parseCriteria(scalarArg(args[i + 1])) });
+  }
+  return conditions;
+}
+
+/**
+ * Visits the numbers in `target` at the positions meeting every condition,
+ * as SUMIFS, AVERAGEIFS and MAXIFS read them: text, logicals and blanks
+ * there are skipped, and the first error is returned.
+ */
+export function forEachMatchingNumber(
+  ctx: CallContext,
+  conditions: readonly Condition[],
+  target: Area,
+  visit: (n: number) => unknown,
+): CellError | undefined {
+  let error: CellError | undefined;
+  forEachMatch(ctx, conditions, target, (dRow, dCol) => {
+    const value = ctx.cellValue(target.sheetId, target.top + dRow, target.left + dCol);
+    if (typeof value === 'number') visit(value);
+    else if (isCellError(value)) error ??= value;
+  });
+  return error;
 }

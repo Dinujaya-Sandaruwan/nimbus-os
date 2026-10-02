@@ -11,11 +11,17 @@ import {
   optionalNumberArg,
   scalarArg,
 } from './args';
-import { forEachMatch, parseCriteria, sizedLike } from './criteria';
+import { parseCriteria, sizedLike } from './criteria';
 import { DIV0, NUM, numberFunction } from './numberFunctions';
 import { registerFunctions, type Arg, type CallContext, type FunctionDef } from './registry';
 import { combin, factorial } from './special';
-import { forEachCell, matrixOf, pairedNumbers } from './statCore';
+import {
+  forEachCell,
+  forEachMatchingNumber,
+  ifsConditions,
+  matrixOf,
+  pairedNumbers,
+} from './statCore';
 
 /** Math & Trig functions. */
 
@@ -88,13 +94,23 @@ registerFunctions([
       const target = sizedLike(sumArea, area);
       const conditions = [{ area, criteria: parseCriteria(scalarArg(criteria)) }];
       let total = 0;
-      let error: CellError | undefined;
-      forEachMatch(ctx, conditions, target, (dRow, dCol) => {
-        const value = ctx.cellValue(target.sheetId, target.top + dRow, target.left + dCol);
-        if (typeof value === 'number') total += value;
-        // A matching error in the sum range is the result, as in Excel.
-        else if (isCellError(value)) error ??= value;
-      });
+      const error = forEachMatchingNumber(ctx, conditions, target, (n) => (total += n));
+      return error ?? checkNumber(total);
+    },
+  },
+  {
+    name: 'SUMIFS',
+    minArgs: 3,
+    maxArgs: 255,
+    args: ['ref', 'ref', 'value'],
+    repeat: 2,
+    call: (args, ctx) => {
+      const target = (args[0] as RefValue).area;
+      if (!target) return VALUE;
+      const conditions = ifsConditions(args, 1, target);
+      if (isCellError(conditions)) return conditions;
+      let total = 0;
+      const error = forEachMatchingNumber(ctx, conditions, target, (n) => (total += n));
       return error ?? checkNumber(total);
     },
   },
