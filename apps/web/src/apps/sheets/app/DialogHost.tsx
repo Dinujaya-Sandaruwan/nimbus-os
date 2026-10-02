@@ -5,6 +5,7 @@ import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
 import { InvalidReference } from '../features/formulaBar/InvalidReference';
 import { MoveOrCopy, SheetNameProblem, UnhideSheet } from '../features/sheetTabs/SheetDialogs';
 import { MOVE_OR_COPY, SHEET_NAME_PROBLEM, UNHIDE_SHEET } from '../features/sheetTabs/tabMenu';
+import { ZOOM_DIALOG, ZoomDialog } from '../features/status/ZoomDialog';
 import { FORMULA_PROBLEM } from '../shared/store/editKeys';
 import { useSheets, useSheetsStore } from '../shared/store/store';
 
@@ -19,6 +20,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [MOVE_OR_COPY]: MoveOrCopy,
   [UNHIDE_SHEET]: UnhideSheet,
   [SHEET_NAME_PROBLEM]: SheetNameProblem,
+  [ZOOM_DIALOG]: ZoomDialog,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

@@ -5,6 +5,7 @@ import { FormulaBar } from '../features/formulaBar/FormulaBar';
 import { HorizontalScrollbar } from '../features/grid/Scrollbar';
 import { SheetTabs } from '../features/sheetTabs/SheetTabs';
 import { Splitter, TAB_SHARE } from '../features/sheetTabs/Splitter';
+import { StatusBar } from '../features/status/StatusBar';
 import { showNextSheet } from '../shared/store/sheetOps';
 import { useSheets, useSheetsStore, type SheetsStore } from '../shared/store/store';
 
@@ -61,6 +62,7 @@ export function Workspace() {
           </div>
           <PaneHost />
         </div>
+        <StatusBar />
         {backstage && <Backstage />}
       </div>
       <DialogHost />
