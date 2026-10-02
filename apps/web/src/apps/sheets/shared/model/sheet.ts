@@ -9,6 +9,7 @@ import type { Table } from './table';
 import type { Outline } from './outline';
 import type { ProtectedRange, SheetProtection } from './protection';
 import type { DataValidation } from './validation';
+import type { DataTable, ScenarioSet } from './whatIf';
 
 /**
  * A worksheet: 1,048,576 rows by 16,384 columns, of which only the cells
@@ -67,6 +68,10 @@ export interface Sheet {
   protectedRanges?: ProtectedRange[];
   /** The PivotTables on the sheet (Insert > PivotTable). */
   pivotTables?: PivotTable[];
+  /** What-If Analysis: Scenario Manager's scenarios. */
+  scenarios?: ScenarioSet;
+  /** What-If Analysis: the sheet's data tables. */
+  dataTables?: DataTable[];
 }
 
 export interface SheetSelection {
