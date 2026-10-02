@@ -5,6 +5,7 @@ import type { AutoFilter } from './filter';
 import type { SortState } from './sort';
 import type { Color } from './styles';
 import type { Table } from './table';
+import type { DataValidation } from './validation';
 
 /**
  * A worksheet: 1,048,576 rows by 16,384 columns, of which only the cells
@@ -53,6 +54,8 @@ export interface Sheet {
   tables?: Table[];
   /** Home > Conditional Formatting's rules, in priority order: the first wins. */
   conditionalFormats?: CfRule[];
+  /** Data > Data Validation's rules; a cell takes the first rule covering it. */
+  validations?: DataValidation[];
 }
 
 export interface SheetSelection {
