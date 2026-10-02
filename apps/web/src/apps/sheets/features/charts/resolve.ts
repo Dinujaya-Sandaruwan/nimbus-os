@@ -37,6 +37,8 @@ export interface ResolvedChart {
   dateCategories: boolean;
   /** The workbook's date system, for formatting dates on axes and labels. */
   date1904: boolean;
+  /** The chart title read from its cell, when it names one. */
+  title?: string;
 }
 
 interface ReadCell {
@@ -217,5 +219,12 @@ export function resolveChart(workbook: Workbook, chart: Chart): ResolvedChart {
     formatKind(source.categoryFormat) === 'date' &&
     source.xValues.some((x) => x !== null) &&
     source.xValues.every((x, i) => x !== null || source.categories[i] === '');
-  return { series, categories, dateCategories, date1904: workbook.date1904 };
+  const resolved: ResolvedChart = {
+    series,
+    categories,
+    dateCategories,
+    date1904: workbook.date1904,
+  };
+  if (chart.title?.ref) resolved.title = seriesName(workbook, { ref: chart.title.ref }, 0);
+  return resolved;
 }

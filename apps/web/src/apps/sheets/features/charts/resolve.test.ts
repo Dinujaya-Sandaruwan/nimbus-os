@@ -62,6 +62,17 @@ describe('resolveChart', () => {
     );
     expect(cached).toMatchObject({ name: 'Series2', values: [4, 5], formatCode: '0.0' });
   });
+
+  it('reads a linked title from its cell', () => {
+    const { workbook, sheet } = testSheet([
+      ['Region', 'Sales'],
+      ['North', 10],
+    ]);
+    const { series } = seriesFromRange(workbook, sheet, { top: 0, left: 0, bottom: 1, right: 1 });
+    const chart = createChart(1, anchor, 'column', 'clustered', series);
+    chart.title = { ref: 'Sheet1!$A$1' };
+    expect(resolveChart(workbook, chart).title).toBe('Region');
+  });
 });
 
 describe('seriesName', () => {
