@@ -127,7 +127,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       clearing rules
 - [ ] Format as Table: the table style gallery, header row, banded rows and
       columns, total row, first and last column, filter buttons, tables that
-      grow as you type next to them, the Table Design tab
+      grow as you type next to them, the Table Design tab (logic, file IO and dialogs done; wiring pending)
 - [ ] Insert and delete cells (shifting right or down), rows, columns and
       sheets; Format menu with row height, column width, AutoFit, default
       width, hide and unhide, rename, move, tab colour, protect
