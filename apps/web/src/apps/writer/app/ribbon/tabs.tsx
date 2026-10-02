@@ -1,3 +1,4 @@
+import type { TabDef } from '@/components/office/OfficeRibbon';
 import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
 
 import { ClipboardGroup } from '../../features/clipboard/ClipboardGroup';
@@ -39,8 +40,6 @@ import { TocGroup } from '../../features/toc/TocGroup';
 import { ViewTab } from '../../features/view/ViewTab';
 import { WatermarkButton } from '../../features/watermark/WatermarkButton';
 import { FootnotesGroup } from '../../features/notes/FootnotesGroup';
-
-import type { TabDef } from './Ribbon';
 
 /** Add Text's levels: Heading 1 to 3, or Normal to leave a paragraph out. */
 const tocLevel = (level: number) => applyStyle(level ? `Heading${level}` : 'Normal');

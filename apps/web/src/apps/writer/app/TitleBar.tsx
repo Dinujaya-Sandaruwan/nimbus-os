@@ -2,6 +2,7 @@ import { Redo2, Save, Undo2 } from 'lucide-react';
 import { redo, redoDepth, undo, undoDepth } from 'prosemirror-history';
 import type { ReactNode } from 'react';
 
+import { useDragHandle } from '@/components/office/dragHandle';
 import { screenTip } from '@/components/office/keys';
 import { keyTip } from '@/components/office/ribbonControls';
 
@@ -9,7 +10,6 @@ import { useFileContext } from '../features/file/context';
 import { saveFile } from '../features/file/save';
 import { isDirty, useWriter } from '../shared/editor/store';
 
-import { useDragHandle } from './drag';
 import styles from './TitleBar.module.css';
 
 interface QuickButtonProps {
