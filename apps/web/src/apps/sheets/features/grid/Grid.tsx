@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from 'react';
 
-import type { CellDecorator, GridOverlay } from '../../shared/grid/contracts';
+import type { CellDecorator, GridGeometry, GridOverlay, Rect } from '../../shared/grid/contracts';
 import { sheetAxes } from '../../shared/layout/axes';
 import { MAX_COLS, MAX_ROWS } from '../../shared/model/address';
 import { navigateByKey } from '../../shared/store/navigate';
@@ -53,8 +53,8 @@ export interface GridProps {
    * drag takes the gesture over, as pointing at cells in a formula does.
    */
   onCellPointerDown?: CellPointerDown;
-  /** Drawn over the whole grid, as the cell editor is. */
-  children?: ReactNode;
+  /** Drawn over the whole grid, as the cell editor is, given where things are. */
+  children?: ReactNode | ((geometry: GridGeometry) => ReactNode);
   /** The cell area, for features that measure against it. */
   cellsRef?: RefObject<HTMLDivElement | null>;
 }
@@ -171,6 +171,28 @@ export function Grid({
   const colState = colHeaderState ?? ((col: number) => headerState(selection, col, 'cols'));
   const rowState = rowHeaderState ?? ((row: number) => headerState(selection, row, 'rows'));
   const area = () => cells.current;
+  const geometry: GridGeometry = {
+    scale,
+    cells: { left: headWidth, top: headHeight, width: viewport.width, height: viewport.height },
+    rect: (range): Rect => {
+      const pane =
+        panes.find(
+          (each) =>
+            range.top >= each.rowMin &&
+            range.top <= each.rowMax &&
+            range.left >= each.colMin &&
+            range.left <= each.colMax,
+        ) ?? panes[panes.length - 1];
+      const x = axes.cols.offset(range.left);
+      const y = axes.rows.offset(range.top);
+      return {
+        left: headWidth + (pane ? pane.left - pane.originX : 0) + x,
+        top: headHeight + (pane ? pane.top - pane.originY : 0) + y,
+        width: axes.cols.offset(range.right + 1) - x,
+        height: axes.rows.offset(range.bottom + 1) - y,
+      };
+    },
+  };
 
   const top = (pane: Pane) => pane.top === 0;
   const left = (pane: Pane) => pane.left === 0;
@@ -256,7 +278,7 @@ export function Grid({
         ))}
         {sheet.freeze && <FreezeLines panes={panes} />}
       </div>
-      {children}
+      {typeof children === 'function' ? children(geometry) : children}
     </div>
   );
 }

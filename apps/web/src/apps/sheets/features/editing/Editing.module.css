@@ -1,0 +1,24 @@
+/* The cell editor, kept inside the cell area so it never covers the headers. */
+.clip {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.editor {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  box-shadow: 0 0 0 1px #d4d4d4;
+  pointer-events: auto;
+  cursor: text;
+}
+
+.editor[wrap='off'] {
+  white-space: pre;
+}

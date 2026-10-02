@@ -82,7 +82,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [x] Keyboard: arrows, Ctrl+arrows to the data edge, Home, Ctrl+Home,
       Ctrl+End, Page Up and Down, Alt+Page Up and Down, Tab and Enter moving
       within a selection, Shift+Space and Ctrl+Space
-- [ ] Editing: typing replaces, F2 edits in the cell, Enter, Tab, Escape,
+- [x] Editing: typing replaces, F2 edits in the cell, Enter, Tab, Escape,
       Alt+Enter for a new line, Ctrl+Enter fills the selection, Delete clears
 - [ ] Formula bar: shows and edits the active cell, expands for long
       formulas, Cancel, Enter and Insert Function buttons

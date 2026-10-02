@@ -1,12 +1,12 @@
 import { useMemo, type KeyboardEvent } from 'react';
 
 import { Backstage, FileTab } from '../features/file/Backstage';
-import { Grid } from '../features/grid/Grid';
 import { HorizontalScrollbar } from '../features/grid/Scrollbar';
 import { useSheets, useSheetsStore, type SheetsStore } from '../shared/store/store';
 
 import { DialogHost } from './DialogHost';
 import { PaneHost } from './PaneHost';
+import { SheetGrid } from './SheetGrid';
 import { Ribbon } from './ribbon/Ribbon';
 import { ribbonTabs } from './ribbon/tabs';
 import { TitleBar } from './TitleBar';
@@ -38,7 +38,7 @@ export function Workspace() {
         <Ribbon tabs={tabs} start={<FileTab />} />
         <div className={styles.main}>
           <div className={styles.sheet}>
-            <Grid />
+            <SheetGrid />
             <div className={styles.bottom}>
               <div className={styles.tabs} />
               <div className={styles.hscroll}>

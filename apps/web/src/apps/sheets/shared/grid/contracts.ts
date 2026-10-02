@@ -88,3 +88,17 @@ export interface CellDecorator {
 
 /** Drawn in every pane over the cells, as charts and pictures are. */
 export type GridOverlay = ComponentType<{ pane: PaneGeometry }>;
+
+/**
+ * The whole grid's geometry, handed to what the grid draws over itself
+ * (its `children`), as the cell editor is. Positions are in the grid's
+ * own pixels, the column and row headers included.
+ */
+export interface GridGeometry {
+  /** The zoom as a fraction. */
+  scale: number;
+  /** The cell area, right of the row numbers and below the column letters. */
+  cells: Rect;
+  /** Where a range is drawn, in whichever pane holds its top-left cell, scrolled or not. */
+  rect: (range: RangeRef) => Rect;
+}
