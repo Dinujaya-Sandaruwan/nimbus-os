@@ -3,6 +3,7 @@ import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
 import { DataLossBar } from '../features/file/DataLossBar';
+import { canDrop, dropFiles } from '../features/file/open';
 import { FormulaBar } from '../features/formulaBar/FormulaBar';
 import { HorizontalScrollbar } from '../features/grid/Scrollbar';
 import { SheetTabs } from '../features/sheetTabs/SheetTabs';
@@ -49,6 +50,12 @@ export function Workspace() {
       className={styles.workspace}
       onKeyDown={(event) => {
         if (!fileKeyDown(file, event)) windowKeyDown(store, event);
+      }}
+      onDragOver={(event) => {
+        if (canDrop(event.dataTransfer)) event.preventDefault();
+      }}
+      onDrop={(event) => {
+        if (dropFiles(file, event.dataTransfer)) event.preventDefault();
       }}
     >
       <TitleBar />
