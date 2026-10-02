@@ -12,6 +12,7 @@ import { MusicIcon } from '@/icons/apps/MusicIcon';
 import { PodcastsIcon } from '@/icons/apps/PodcastsIcon';
 import { WebIcon } from '@/icons/apps/WebIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
+import { SheetsIcon } from '@/icons/apps/SheetsIcon';
 import { StudioIcon } from '@/icons/apps/StudioIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
@@ -101,6 +102,30 @@ export const APPS: AppManifest[] = [
     load: () => import('./writer/WriterApp'),
     window: { width: 1200, height: 800, minWidth: 720, minHeight: 460, titlebar: 'overlay' },
     opens: ['document', 'pdf'],
+  },
+  {
+    id: 'sheets',
+    name: 'Sheets',
+    icon: SheetsIcon,
+    description: 'Crunch numbers with formulas, charts and tables in workbooks',
+    keywords: [
+      'excel',
+      'spreadsheet',
+      'xlsx',
+      'csv',
+      'workbook',
+      'formula',
+      'office',
+      'table',
+      'calc',
+      'numbers',
+      'budget',
+    ],
+    group: 'Office',
+    load: () => import('./sheets/SheetsApp'),
+    window: { width: 1200, height: 800, minWidth: 720, minHeight: 460, titlebar: 'overlay' },
+    opens: ['spreadsheet', 'data'],
+    prefers: ['data'],
   },
   {
     id: 'notes',

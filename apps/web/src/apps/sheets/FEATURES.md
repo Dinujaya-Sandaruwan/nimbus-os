@@ -72,7 +72,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 
 ## Phase 2 — Workbook window
 
-- [ ] Excel's window: green title bar with Quick Access Toolbar, the ribbon
+- [x] Excel's window: green title bar with Quick Access Toolbar, the ribbon
       with its tabs, the Name Box, the formula bar, the grid, sheet tabs and
       the status bar
 - [x] Grid: column and row headers, gridlines, scrolling across the whole
