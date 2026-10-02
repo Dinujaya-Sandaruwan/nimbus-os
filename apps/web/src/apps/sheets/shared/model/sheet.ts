@@ -1,5 +1,6 @@
 import { MAX_COLS, MAX_ROWS, rangeContains, type CellRef, type RangeRef } from './address';
 import type { Cell } from './cells';
+import type { AutoFilter } from './filter';
 import type { SortState } from './sort';
 import type { Color } from './styles';
 
@@ -39,6 +40,13 @@ export interface Sheet {
   selection: SheetSelection;
   /** The last sort of a range outside a table or AutoFilter (Data > Sort). */
   sortState?: SortState;
+  /** The sheet's AutoFilter (Data > Filter); tables keep their own. */
+  autoFilter?: AutoFilter;
+  /**
+   * Rows a filter hid (an AutoFilter, a table's or Advanced Filter), all
+   * also in `hiddenRows`; SUBTOTAL tells them from rows hidden by hand.
+   */
+  filteredRows?: Set<number>;
 }
 
 export interface SheetSelection {
