@@ -32,6 +32,8 @@ interface Props {
   onPartDoubleClick?: (part: ChartPart) => void;
   /** Draws without tips or clicks, for gallery and dialog previews. */
   preview?: boolean;
+  /** Shown this many times its laid-out size, as gallery thumbnails shrink a full-size chart. */
+  scale?: number;
 }
 
 function TextBlock({ mark }: { mark: TextMark }) {
@@ -240,6 +242,7 @@ export const ChartView = memo(function ChartView({
   onPartClick,
   onPartDoubleClick,
   preview,
+  scale = 1,
 }: Props) {
   const geometry = useMemo(
     () => chartGeometry(chart, data, width, height, theme),
@@ -274,8 +277,8 @@ export const ChartView = memo(function ChartView({
     <>
       <svg
         className={styles.chart}
-        width={width}
-        height={height}
+        width={width * scale}
+        height={height * scale}
         viewBox={`0 0 ${String(width)} ${String(height)}`}
         fontFamily={CHART_FONT}
         role="img"
