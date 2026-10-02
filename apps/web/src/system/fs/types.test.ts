@@ -13,6 +13,11 @@ describe('file types', () => {
     expect(typeOfName('photo.JPG')).toMatchObject({ category: 'image', mime: 'image/jpeg' });
     expect(typeOfName('notes.md').kind).toBe('Markdown Document');
     expect(typeOfName('Makefile').category).toBe('code');
+    expect(typeOfName('Report.docx')).toMatchObject({
+      category: 'document',
+      kind: 'Word Document',
+    });
+    expect(typeOfName('letter.odt').category).toBe('document');
   });
 
   it('treats folders, executables and aliases specially', () => {

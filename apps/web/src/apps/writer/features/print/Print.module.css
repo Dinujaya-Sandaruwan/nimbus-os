@@ -1,0 +1,199 @@
+/* File › Print and File › Export, inside the backstage's page. */
+
+.heading {
+  margin: 0 0 20px;
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.subheading {
+  margin: 20px 0 10px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.printSplit {
+  display: flex;
+  gap: 32px;
+  height: calc(100% - 60px);
+  min-height: 360px;
+}
+
+.settings {
+  display: flex;
+  flex: 0 0 260px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bigButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 96px;
+  padding: 12px 8px;
+  border: 1px solid var(--wr-control-border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bigButton:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.bigButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bigButton svg {
+  color: var(--wr-brand);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field > span {
+  color: var(--text-secondary);
+}
+
+.field select,
+.field input {
+  padding: 5px 6px;
+  border: 1px solid var(--wr-control-border);
+  border-radius: 3px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: #c4314b;
+}
+
+.error {
+  margin: 0;
+  color: #c4314b;
+}
+
+.note {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* The page preview on the desk's grey, with page turning below it. */
+.preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 4px;
+  background: var(--wr-desk);
+}
+
+.previewRoom {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.paper {
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 1px 4px rgb(0 0 0 / 0.16);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+  border-top: 1px solid var(--separator);
+}
+
+.pager button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pager button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.pager button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.exportSplit {
+  display: flex;
+  gap: 32px;
+}
+
+.kinds {
+  display: flex;
+  flex: 0 0 220px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kind[aria-current='true'] {
+  background: var(--wr-tab-current, var(--hover));
+}
+
+.exportBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 460px;
+}
+
+.exportBody .subheading {
+  margin-top: 0;
+}
+
+.points {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

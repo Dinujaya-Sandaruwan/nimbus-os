@@ -1,0 +1,139 @@
+/*
+ * Word's Styles gallery: tiles drawn on paper white, as the styles look in
+ * the document, whatever the ribbon's own light or dark.
+ */
+
+.gallery {
+  display: flex;
+  height: 66px;
+  align-self: center;
+  border: 1px solid var(--wr-field-border, rgb(0 0 0 / 0.22));
+  border-radius: 3px;
+  background: #fff;
+  color: #000;
+}
+
+.strip {
+  display: flex;
+  gap: 1px;
+  padding: 1px;
+}
+
+.tile {
+  display: flex;
+  width: 76px;
+  height: 62px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 4px 4px 3px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: none;
+  color: #000;
+  font: inherit;
+  text-align: left;
+}
+
+.tile:hover {
+  border-color: rgb(43 87 154 / 0.35);
+  background: rgb(43 87 154 / 0.08);
+}
+
+.tile[aria-pressed='true'] {
+  border-color: rgb(43 87 154 / 0.6);
+  background: rgb(43 87 154 / 0.16);
+}
+
+.sample {
+  display: block;
+  overflow: hidden;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.name {
+  overflow: hidden;
+  color: #444;
+  font-family: var(--font-ui, system-ui);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scroll {
+  display: flex;
+  width: 16px;
+  flex-direction: column;
+  border-left: 1px solid rgb(0 0 0 / 0.12);
+}
+
+.scroll button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #333;
+}
+
+.scroll button:hover:not(:disabled) {
+  background: rgb(43 87 154 / 0.12);
+}
+
+.scroll button:disabled {
+  opacity: 0.35;
+}
+
+.scroll button + button {
+  border-top: 1px solid rgb(0 0 0 / 0.08);
+}
+
+.panel {
+  display: flex;
+  width: calc(5 * 77px + 2px);
+  flex-direction: column;
+  border-radius: 3px;
+  background: #fff;
+  color: #000;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  padding: 1px;
+}
+
+.commands {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 2px;
+  border-top: 1px solid rgb(0 0 0 / 0.12);
+}
+
+.commands button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: #000;
+  font: inherit;
+  font-family: var(--font-ui, system-ui);
+  font-size: 12px;
+  text-align: left;
+}
+
+.commands button:hover {
+  background: rgb(43 87 154 / 0.12);
+}
+
+/* More: a chevron under a bar, as Word draws it. */
+.more svg {
+  border-top: 1.5px solid currentColor;
+}

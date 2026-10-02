@@ -1,0 +1,59 @@
+/* A page's header and footer margins, over the body of text. */
+
+.zone {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  cursor: text;
+}
+
+.story {
+  position: absolute;
+  right: 0;
+  left: 0;
+  box-sizing: border-box;
+  opacity: 0.55;
+}
+
+/* Typing in the body, headers and footers are greyed; typing in one, they're not. */
+[data-story-open] .story {
+  opacity: 1;
+}
+
+.zone[data-editing] .story[data-part='headers'] {
+  border-bottom: 1px dashed #2b579a;
+}
+
+.zone[data-editing] .story[data-part='footers'] {
+  border-top: 1px dashed #2b579a;
+}
+
+/* Word's tab naming the story, on the dashed line at the left. */
+.tag {
+  position: absolute;
+  left: 0;
+  padding: 1px 6px;
+  border-radius: 0 0 2px 0;
+  background: #dbe5f4;
+  color: #2b579a;
+  font:
+    11px/1.3 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.story[data-part='headers'] .tag {
+  top: 100%;
+}
+
+.story[data-part='footers'] .tag {
+  bottom: 100%;
+  border-radius: 0 2px 0 0;
+}
+
+/* A story's text keeps to the body's text width and never wraps the page. */
+.story :global(.w-story) {
+  outline: none;
+}

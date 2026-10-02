@@ -13,6 +13,8 @@ export type FileCategory =
   | 'image'
   /** Layered image documents (OpenRaster). */
   | 'design'
+  /** Word processor documents. */
+  | 'document'
   | 'pdf'
   | 'audio'
   | 'video'
@@ -72,6 +74,22 @@ const TYPES: Record<string, TypeInfo> = {
   bmp: { category: 'image', kind: 'BMP Image', mime: 'image/bmp' },
   ico: { category: 'image', kind: 'Icon', mime: 'image/x-icon' },
   ora: { category: 'design', kind: 'OpenRaster Image', mime: 'image/openraster' },
+  docx: {
+    category: 'document',
+    kind: 'Word Document',
+    mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  },
+  dotx: {
+    category: 'document',
+    kind: 'Word Template',
+    mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
+  },
+  odt: {
+    category: 'document',
+    kind: 'OpenDocument Text',
+    mime: 'application/vnd.oasis.opendocument.text',
+  },
+  rtf: { category: 'document', kind: 'Rich Text Document', mime: 'application/rtf' },
   pdf: { category: 'pdf', kind: 'PDF Document', mime: 'application/pdf' },
   mp3: { category: 'audio', kind: 'MP3 Audio', mime: 'audio/mpeg' },
   wav: { category: 'audio', kind: 'WAV Audio', mime: 'audio/wav' },

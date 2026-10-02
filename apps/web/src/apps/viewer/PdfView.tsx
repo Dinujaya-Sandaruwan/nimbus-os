@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { PDFDocumentProxy, PDFPageProxy } from './pdf';
+import type { PDFDocumentProxy, PDFPageProxy } from '@/lib/pdf';
+
 import styles from './Viewer.module.css';
 import { fitWidthScale } from './zoom';
 import type { Zoom } from './ImageView';

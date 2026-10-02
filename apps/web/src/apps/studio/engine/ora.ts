@@ -4,7 +4,7 @@
  * words for (text, adjustment layers, masks, styles) in `studio:`
  * attributes, which other programs ignore.
  */
-import { readZip, writeZip, ZipError, type ZipEntry } from './zip';
+import { readZip, writeZip, ZipError, type ZipEntry } from '@/lib/zip';
 
 export const ORA_MIMETYPE = 'image/openraster';
 export const STUDIO_NAMESPACE = 'https://nimbus-os.app/studio';

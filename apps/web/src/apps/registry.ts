@@ -15,6 +15,7 @@ import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { StudioIcon } from '@/icons/apps/StudioIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
+import { WriterIcon } from '@/icons/apps/WriterIcon';
 
 import { GAMES } from './games/manifests';
 import { SaanoIcon } from './saano/shared/SaanoIcon';
@@ -89,6 +90,17 @@ export const APPS: AppManifest[] = [
     load: () => import('./montage/app/MontageApp'),
     window: { width: 1280, height: 800, minWidth: 820, minHeight: 520, titlebar: 'overlay' },
     opens: ['video-project', 'video'],
+  },
+  {
+    id: 'writer',
+    name: 'Writer',
+    icon: WriterIcon,
+    description: 'Write documents with styles, tables, pictures and pages',
+    keywords: ['word', 'docx', 'document', 'office', 'write', 'letter', 'report', 'rtf', 'odt'],
+    group: 'Office',
+    load: () => import('./writer/WriterApp'),
+    window: { width: 1200, height: 800, minWidth: 720, minHeight: 460, titlebar: 'overlay' },
+    opens: ['document', 'pdf'],
   },
   {
     id: 'notes',

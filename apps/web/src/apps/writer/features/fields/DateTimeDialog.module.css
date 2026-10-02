@@ -1,0 +1,28 @@
+.formats {
+  height: 290px;
+  border-top: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.formats:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.confirm {
+  padding: 10px 12px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.confirm p {
+  margin: 0 0 8px;
+}
+
+.confirmButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

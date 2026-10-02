@@ -1,0 +1,66 @@
+/*
+ * Writer's chrome, in Word's colours: a blue title bar over a light
+ * ribbon and a grey desk, or their dark counterparts.
+ */
+.workspace {
+  --wr-brand: #2b579a;
+  --wr-brand-strong: #1e4e8c;
+  --wr-brand-hover: rgb(255 255 255 / 0.14);
+  --wr-brand-text: #fff;
+  --wr-desk: #e6e6e6;
+  --wr-ribbon: var(--surface);
+  --wr-tab-current: #2b579a;
+  --wr-contextual: #a4373a;
+  --wr-pressed: rgb(43 87 154 / 0.16);
+  --wr-pressed-border: rgb(43 87 154 / 0.35);
+  --wr-control-border: rgb(0 0 0 / 0.08);
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--wr-desk);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  user-select: none;
+}
+
+:global(:root[data-theme='dark']) .workspace {
+  --wr-brand: #1f3d6b;
+  --wr-brand-strong: #183157;
+  --wr-desk: #1b1b1d;
+  --wr-tab-current: #8ab4f8;
+  --wr-contextual: #f1a7a9;
+  --wr-pressed: rgb(138 180 248 / 0.2);
+  --wr-pressed-border: rgb(138 180 248 / 0.4);
+  --wr-control-border: rgb(255 255 255 / 0.1);
+}
+
+.placeholder {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 24px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Everything under the title bar, which File's backstage covers. */
+.stage {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The pages, with any task pane docked beside them. */
+.main {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.main > :first-child {
+  min-width: 0;
+}

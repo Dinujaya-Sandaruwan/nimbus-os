@@ -1,0 +1,33 @@
+/* A watermark: centred in the text area, behind the text and out of the pointer's way. */
+.area {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Centred on the middle of the area however much wider than it, and turned about that. */
+.text,
+.picture {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.text {
+  line-height: 1;
+  white-space: pre;
+}
+
+/* Auto fits the picture to the text area, larger or smaller. */
+.picture[data-auto] {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Word's washout: faded towards white, low in contrast. */
+.picture[data-washout] {
+  filter: contrast(0.3) brightness(1.6);
+}

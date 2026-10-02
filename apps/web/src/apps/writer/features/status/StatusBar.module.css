@@ -1,0 +1,126 @@
+.bar {
+  display: flex;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 8px;
+  border-top: 1px solid var(--separator);
+  background: var(--wr-ribbon);
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.side {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+}
+
+.item {
+  overflow: hidden;
+  padding: 2px 8px;
+  text-overflow: ellipsis;
+}
+
+.button {
+  overflow: hidden;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+
+.button:hover {
+  background: var(--hover);
+}
+
+.icon {
+  display: grid;
+  width: 22px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  cursor: default;
+}
+
+.icon:hover {
+  background: var(--hover);
+}
+
+.icon[aria-pressed='true'] {
+  background: var(--wr-pressed);
+  color: var(--text-primary);
+}
+
+.views {
+  display: flex;
+  gap: 2px;
+  margin-right: 8px;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.percent {
+  min-width: 40px;
+  padding-left: 6px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A thin track with a tick at 100% and a small upright thumb, as in Word. */
+.slider {
+  width: 100px;
+  height: 20px;
+  margin: 0 2px;
+  appearance: none;
+  background: linear-gradient(currentColor, currentColor) center / 1px 9px no-repeat;
+  cursor: default;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 1px;
+  background: currentColor;
+}
+
+.slider::-moz-range-track {
+  height: 1px;
+  background: currentColor;
+}
+
+.slider::-webkit-slider-thumb {
+  width: 4px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 1px;
+  appearance: none;
+  background: var(--text-primary);
+}
+
+.slider::-moz-range-thumb {
+  width: 4px;
+  height: 12px;
+  border: 0;
+  border-radius: 1px;
+  background: var(--text-primary);
+}
+
+.slider:focus-visible {
+  outline: 2px solid var(--wr-tab-current);
+  outline-offset: 1px;
+}

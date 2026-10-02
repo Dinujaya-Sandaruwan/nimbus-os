@@ -1,0 +1,39 @@
+/* The Printed Watermark dialog: each kind's options indented under its button. */
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 10px 24px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.row > * {
+  flex: 1;
+}
+
+.row > button,
+.row > span {
+  flex: none;
+}
+
+.layout {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.row > .file {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  align-self: center;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

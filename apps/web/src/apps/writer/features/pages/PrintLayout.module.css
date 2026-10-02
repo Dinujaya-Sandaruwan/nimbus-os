@@ -1,0 +1,61 @@
+/* The desk, with the rulers about it when they're shown. */
+.frame {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  grid-template:
+    'corner top' auto
+    'left desk' minmax(0, 1fr)
+    / auto minmax(0, 1fr);
+  background: var(--wr-desk);
+}
+
+.desk {
+  grid-area: desk;
+  min-height: 0;
+  overflow: auto;
+  /* So fitting the zoom to the width doesn't take a scroll bar on and off. */
+  scrollbar-gutter: stable;
+  background: var(--wr-desk);
+  overscroll-behavior: contain;
+}
+
+.pages {
+  width: max-content;
+  min-width: 100%;
+  padding: 24px 32px 48px;
+  box-sizing: border-box;
+}
+
+/* The stack of sheets, with the body of text laid over them. */
+.sheets {
+  position: relative;
+  margin: 0 auto;
+}
+
+.page {
+  position: absolute;
+  right: 0;
+  left: 0;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 1px 4px rgb(0 0 0 / 0.16);
+}
+
+.body {
+  position: absolute;
+}
+
+/* A page border; Automatic colour is black, as on paper. */
+.border {
+  position: absolute;
+  color: #000;
+  pointer-events: none;
+}
+
+/* Typing in a header or footer, the body is greyed and out of reach. */
+.sheets[data-story-open] .body {
+  opacity: 0.5;
+  pointer-events: none;
+}

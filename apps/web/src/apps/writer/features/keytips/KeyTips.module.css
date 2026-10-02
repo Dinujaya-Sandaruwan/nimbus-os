@@ -1,0 +1,26 @@
+/* Key tips: small letter badges over the foot of each control. */
+
+.layer {
+  position: absolute;
+  z-index: 50;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tip {
+  position: absolute;
+  min-width: 16px;
+  padding: 1px 4px;
+  border: 0.5px solid rgb(0 0 0 / 0.45);
+  border-radius: 3px;
+  background: #fafafa;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  color: #1b1b1b;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+  transform: translate(-50%, -60%);
+  white-space: nowrap;
+}
