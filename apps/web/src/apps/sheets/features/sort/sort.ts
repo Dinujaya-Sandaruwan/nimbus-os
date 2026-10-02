@@ -11,6 +11,7 @@ import type { CellValue } from '../../shared/model/values';
 
 import { cellStyle, fillColor, sameColor } from './colors';
 import { valueComparer } from './compare';
+import type { SortTarget } from './region';
 
 /** Excel's message when a sort would move part of an array formula's result. */
 export const ARRAY_MESSAGE = "You can't change part of an array.";
@@ -204,14 +205,15 @@ export function sortRange(
 
 /**
  * Writes a sort's result to the sheet: each cell's content through
- * `setCell` (the engine's, so formulas recalculate), then its style, then
- * the merges and the remembered sort. Run it inside one engine batch.
+ * `setCell` (the engine's, so formulas recalculate), then its style and
+ * the merges, and remembers the sort on the table or AutoFilter sorted,
+ * else the sheet. Run it inside one engine batch.
  */
 export function applySortResult(
   sheet: Sheet,
   result: SortResult,
   setCell: (row: number, col: number, input: CellInput) => void,
-  remember = true,
+  owner?: SortTarget['owner'],
 ): void {
   for (const { row, col, input, style } of result.cells) {
     setCell(row, col, input);
@@ -225,5 +227,7 @@ export function applySortResult(
     } else if (style !== undefined) putCell(sheet, row, col, { value: null, style });
   }
   sheet.merges = result.merges;
-  if (remember) sheet.sortState = result.state;
+  if (owner?.kind === 'table') owner.table.sort = result.state;
+  else if (owner?.kind === 'autoFilter' && sheet.autoFilter) sheet.autoFilter.sort = result.state;
+  else sheet.sortState = result.state;
 }
