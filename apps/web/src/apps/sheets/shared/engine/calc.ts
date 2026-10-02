@@ -16,7 +16,7 @@ import type { Node } from './ast';
 import { ArrayValue, type Area, type Scalar, type Value } from './calcValues';
 import { cellKey, keyCol, keyRow, keySheet } from './deps';
 import { Evaluator, type EvalHost } from './evaluator';
-import type { CellLook, RowHidden } from './functions/registry';
+import type { CellLook, PivotDataRequest, RowHidden } from './functions/registry';
 import type { DependencyGraph, FormulaCell } from './graph';
 import { parseFormula } from './parser';
 import { pickTable, tableInfo, type TableInfo } from './structured';
@@ -51,6 +51,8 @@ export interface CalcOptions {
   now?: () => number;
   /** RAND's source, in [0, 1). */
   random?: () => number;
+  /** GETPIVOTDATA's source: the PivotTable value a request names, undefined for #REF!. */
+  pivotData?: (request: PivotDataRequest) => Scalar | undefined;
 }
 
 /**
@@ -564,6 +566,10 @@ export class Calculator implements EvalHost {
 
   cellFormula(sheetId: number, row: number, col: number): Node | undefined {
     return this.graph.formulas.get(cellKey(sheetId, row, col))?.ast;
+  }
+
+  pivotData(request: PivotDataRequest): Scalar | undefined {
+    return this.options.pivotData?.(request);
   }
 
   /** Hidden rows, telling those a filter hid from those hidden by hand. */

@@ -4,7 +4,7 @@ import type { CellValue } from '../model/values';
 import type { Node } from './ast';
 import { ArrayValue, type Area, type Scalar } from './calcValues';
 import { Evaluator, type EvalHost } from './evaluator';
-import type { CellLook, RowHidden } from './functions/registry';
+import type { CellLook, PivotDataRequest, RowHidden } from './functions/registry';
 import { parseFormula } from './parser';
 import { pickTable, type TableInfo } from './structured';
 
@@ -28,6 +28,13 @@ export class TestHost implements EvalHost {
 
   table(name: string | undefined, sheetId: number, row: number, col: number) {
     return pickTable(this.tables, name, sheetId, row, col);
+  }
+
+  /** GETPIVOTDATA's answers; left unset, every call is #REF!. */
+  pivot: ((request: PivotDataRequest) => Scalar | undefined) | undefined;
+
+  pivotData(request: PivotDataRequest): Scalar | undefined {
+    return this.pivot?.(request);
   }
 
   /** How cells look, by `sheetId:row:col`, for CELL. */

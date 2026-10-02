@@ -36,6 +36,17 @@ describe('Engine', () => {
     expect(changedNames(changes)).toEqual(['A1', 'A2']);
   });
 
+  it('answers GETPIVOTDATA from the pivotData option', () => {
+    const engine = new Engine(createWorkbook(), {
+      pivotData: ({ dataField, pairs }) =>
+        dataField === 'Sum of Sales' ? pairs.length : undefined,
+    });
+    engine.setCell(1, 0, 0, { formula: 'GETPIVOTDATA("Sum of Sales",C3,"Region","East")' });
+    engine.setCell(1, 1, 0, { formula: 'GETPIVOTDATA("Qty",C3)' });
+    expect(engine.getValue(1, 0, 0)).toBe(1);
+    expect(engine.getValue(1, 1, 0)).toEqual(cellError('#REF!'));
+  });
+
   it('stores formulas in canonical form', () => {
     const { set, engine } = setupEngine();
     set('A1', '=sum( a2 , 1)');

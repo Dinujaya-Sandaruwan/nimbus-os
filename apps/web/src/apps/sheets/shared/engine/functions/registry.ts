@@ -130,6 +130,21 @@ export interface CallContext {
   sheetNamed(name: string): number | undefined;
   /** How a cell looks, for CELL: Normal and the default width when the host doesn't say. */
   cellLook(sheetId: number, row: number, col: number): CellLook;
+  /**
+   * GETPIVOTDATA: a value of the PivotTable at a cell, undefined when there
+   * is no such table or value (hosts may leave this out: every call is then #REF!).
+   */
+  pivotData?(request: PivotDataRequest): Scalar | undefined;
+}
+
+/** What GETPIVOTDATA asks for: a value field, a cell of the PivotTable, and field and item pairs. */
+export interface PivotDataRequest {
+  /** The value field's name, as "Sum of Sales" or the source field "Sales". */
+  dataField: string;
+  sheetId: number;
+  row: number;
+  col: number;
+  pairs: { field: string; item: Scalar }[];
 }
 
 /** What CELL reports of a cell's formatting and its column. */

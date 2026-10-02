@@ -23,6 +23,7 @@ import {
   type Arg,
   type CallContext,
   type CellLook,
+  type PivotDataRequest,
   type RowHidden,
 } from './functions/registry';
 import { parseTableSpec, resolveTableSpec, type TableInfo } from './structured';
@@ -38,6 +39,8 @@ export interface EvalHost {
   readonly date1904: boolean;
   /** The id of the sheet called `name` (any case), or undefined. */
   sheetId(name: string): number | undefined;
+  /** A PivotTable value, for GETPIVOTDATA; undefined is #REF!. */
+  pivotData?(request: PivotDataRequest): Scalar | undefined;
   /** The ids of the sheets from `first` to `last` in tab order, for 3D references. */
   sheetSpan(first: string, last: string): number[] | undefined;
   cellValue(sheetId: number, row: number, col: number): Scalar;
@@ -548,6 +551,7 @@ export class Evaluator {
       sheetName: (sheetId) => host.sheetName?.(sheetId),
       sheetNamed: (name) => host.sheetId(name),
       cellLook: (sheetId, row, col) => host.cellLook?.(sheetId, row, col) ?? DEFAULT_LOOK,
+      pivotData: (request) => host.pivotData?.(request),
       now: () => host.now(),
       random: () => host.random(),
       cellValue: (sheetId, row, col) => host.cellValue(sheetId, row, col),

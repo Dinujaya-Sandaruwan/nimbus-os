@@ -219,6 +219,40 @@ function trimRange(args: readonly Arg[], ctx: CallContext): Value {
   return new RefValue([box]);
 }
 
+/**
+ * GETPIVOTDATA: the value of `data_field` in the PivotTable holding the
+ * cell `pivot_table`, at the items the field and item pairs name. The host
+ * finds the table; anything it can't find is #REF!, as is a field without
+ * its item.
+ */
+function getPivotData(args: readonly Arg[], ctx: CallContext): Value {
+  const [nameArg, tableArg, ...rest] = args;
+  const name = scalarArg(nameArg);
+  if (isCellError(name)) return name;
+  const dataField = toText(name);
+  if (isCellError(dataField)) return dataField;
+  if (!(tableArg instanceof RefValue)) {
+    const value = scalarArg(tableArg);
+    return isCellError(value) ? value : REF;
+  }
+  const area = tableArg.areas[0];
+  if (!area || rest.length % 2) return REF;
+  const pairs: { field: string; item: Scalar }[] = [];
+  for (let i = 0; i < rest.length; i += 2) {
+    const field = scalarArg(rest[i]);
+    if (isCellError(field)) return field;
+    const item = scalarArg(rest[i + 1]);
+    if (isCellError(item)) return item;
+    const text = toText(field);
+    if (isCellError(text)) return text;
+    pairs.push({ field: text, item });
+  }
+  return (
+    ctx.pivotData?.({ dataField, sheetId: area.sheetId, row: area.top, col: area.left, pairs }) ??
+    REF
+  );
+}
+
 registerFunctions([
   {
     name: 'OFFSET',
@@ -262,11 +296,13 @@ registerFunctions([
     },
   },
   {
-    // Sheets has no PivotTables yet, so there is never data to get.
+    // Volatile: the table changes on refresh, which no reference shows.
     name: 'GETPIVOTDATA',
     minArgs: 2,
     maxArgs: 254,
-    args: ['any'],
-    call: () => REF,
+    args: ['value', 'any', 'value', 'value'],
+    repeat: 2,
+    volatile: true,
+    call: getPivotData,
   },
 ]);

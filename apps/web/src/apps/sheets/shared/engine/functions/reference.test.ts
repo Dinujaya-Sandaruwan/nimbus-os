@@ -116,10 +116,34 @@ describe('TRIMRANGE, HYPERLINK and GETPIVOTDATA', () => {
     expect(calc('=TRIMRANGE(F1:G2)')).toBe(err('#REF!'));
   });
 
-  it('shows the friendly name of a link, and has no pivot data', () => {
+  it('shows the friendly name of a link, and has no pivot data without a host', () => {
     const { calc } = setupEvaluator();
     expect(calc('=HYPERLINK("https://example.com","Example")')).toBe('Example');
     expect(calc('=HYPERLINK("https://example.com")')).toBe('https://example.com');
     expect(calc('=GETPIVOTDATA("Sales",A1)')).toBe(err('#REF!'));
+  });
+
+  it('asks the host for pivot data by value field, table cell and item pairs', () => {
+    const { host, calc } = setupEvaluator();
+    const asked: unknown[] = [];
+    host.pivot = (request) => {
+      asked.push(request);
+      return request.pairs.length ? 30 : undefined;
+    };
+    expect(calc('=GETPIVOTDATA("Sum of Sales",Sheet2!B3:D9,"Region","West",B1,2)')).toBe(30);
+    expect(asked[0]).toEqual({
+      dataField: 'Sum of Sales',
+      sheetId: 2,
+      row: 2,
+      col: 1,
+      pairs: [
+        { field: 'Region', item: 'West' },
+        { field: '', item: 2 },
+      ],
+    });
+    expect(calc('=GETPIVOTDATA("Sum of Sales",A3)')).toBe(err('#REF!'));
+    expect(calc('=GETPIVOTDATA("Sum of Sales",A3,"Region")')).toBe(err('#REF!'));
+    expect(calc('=GETPIVOTDATA("Sum of Sales","A3","Region","West")')).toBe(err('#REF!'));
+    expect(calc('=GETPIVOTDATA(NA(),A3,"Region","West")')).toBe(err('#N/A'));
   });
 });
