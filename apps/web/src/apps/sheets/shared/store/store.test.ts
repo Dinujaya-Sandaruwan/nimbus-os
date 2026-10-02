@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_ROWS } from '../model/address';
+import { MAX_COLS, MAX_ROWS } from '../model/address';
 import { getCell } from '../model/cells';
 import { styleIdAt } from '../model/styleAt';
 import { getStyle } from '../model/styles';
@@ -60,6 +60,22 @@ describe('Sheets store', () => {
     expect(getStyle(styles, styleIdAt(sheet(), 3, 2)).bold).toBe(true);
     expect(getStyle(styles, styleIdAt(sheet(), 900, 2)).bold).toBe(true);
     expect(getCell(sheet(), 900, 2)).toBeUndefined();
+  });
+
+  it('formats the whole sheet by its columns, not a style for every row', () => {
+    const { store, sheetId, sheet } = setup();
+    const start = performance.now();
+    store.getState().transact('Bold', (tx) => {
+      tx.enter(sheetId, 2, 2, 'kept');
+      tx.patchStyle(sheetId, [{ top: 0, left: 0, bottom: MAX_ROWS - 1, right: MAX_COLS - 1 }], {
+        bold: true,
+      });
+    });
+    expect(performance.now() - start).toBeLessThan(2000);
+    const { styles } = store.getState().engine.workbook;
+    expect(sheet().rowStyles.size).toBe(0);
+    expect(getStyle(styles, styleIdAt(sheet(), 2, 2)).bold).toBe(true);
+    expect(getStyle(styles, styleIdAt(sheet(), 500_000, 9000)).bold).toBe(true);
   });
 
   it('toggles from each cell’s own style', () => {

@@ -1,6 +1,6 @@
 import { type Changes, type CellInput, type Engine } from '../engine/engine';
 import { parseInput } from '../format/parseInput';
-import { type RangeRef } from '../model/address';
+import { MAX_COLS, type RangeRef } from '../model/address';
 import { forEachCellIn, getCell } from '../model/cells';
 import { type Sheet } from '../model/sheet';
 import { setStyleIdAt, styleIdAt } from '../model/styleAt';
@@ -170,6 +170,15 @@ export function patchStyles(
       forEachCellIn(sheet, range, (cell, row, col) => {
         if (cell.style !== undefined) own.push([row, col, cell.style]);
       });
+    if (cols && rows) {
+      // The whole sheet: every column takes it, and rows with a style of their own, never
+      // a style for each of the million rows.
+      for (const [row, id] of sheet.rowStyles) tx.setRowStyle(sheetId, row, next(id));
+      for (let col = 0; col < MAX_COLS; col++)
+        tx.setColStyle(sheetId, col, next(sheet.colStyles.get(col) ?? 0));
+      for (const [row, col, id] of own) tx.setStyleId(sheetId, row, col, next(id));
+      continue;
+    }
     if (cols && !rows) {
       // Rows with a style of their own would cover the column's: their empty cells get it.
       for (const [row, id] of sheet.rowStyles)
