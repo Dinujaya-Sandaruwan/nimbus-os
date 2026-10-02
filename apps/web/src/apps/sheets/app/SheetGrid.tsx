@@ -3,6 +3,7 @@ import type { HTMLAttributes } from 'react';
 import { CellEditor } from '../features/editing/CellEditor';
 import { RefOutlines } from '../features/editing/RefOutlines';
 import { useEditingGrid } from '../features/editing/useEditingGrid';
+import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
 import type { GridOverlay } from '../shared/grid/contracts';
@@ -15,7 +16,8 @@ const OVERLAYS: readonly GridOverlay[] = [RefOutlines];
 
 /**
  * The grid, with what the features add to it: the cell editor, its keys
- * and its outlines, the header menus and the keys that hide rows and columns.
+ * and its outlines, the header menus, and the keys that hide rows and
+ * columns or format cells.
  */
 export function SheetGrid() {
   const store = useSheetsStore();
@@ -24,7 +26,8 @@ export function SheetGrid() {
     ...editing.cellProps,
     onKeyDown: (event) => {
       editing.cellProps.onKeyDown?.(event);
-      if (!event.defaultPrevented && sizingKeyDown(store, event)) event.preventDefault();
+      if (event.defaultPrevented) return;
+      if (sizingKeyDown(store, event) || formatKeyDown(store, event)) event.preventDefault();
     },
   };
   return (

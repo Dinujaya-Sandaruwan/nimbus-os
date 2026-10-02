@@ -3,6 +3,8 @@ import { useCallback, type ComponentType } from 'react';
 import { FormulaProblem } from '../features/editing/FormulaProblem';
 import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
 import { InvalidReference } from '../features/formulaBar/InvalidReference';
+import { MERGE_WARNING } from '../features/format/merge';
+import { MergeWarning } from '../features/format/MergeWarning';
 import { MoveOrCopy, SheetNameProblem, UnhideSheet } from '../features/sheetTabs/SheetDialogs';
 import {
   COLUMN_WIDTH,
@@ -32,6 +34,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [COLUMN_WIDTH]: ColumnWidth,
   [ROW_HEIGHT]: RowHeight,
   [STANDARD_WIDTH]: StandardWidth,
+  [MERGE_WARNING]: MergeWarning,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

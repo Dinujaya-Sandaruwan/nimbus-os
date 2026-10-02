@@ -1,5 +1,7 @@
 import type { TabDef } from '@/components/office/OfficeRibbon';
 
+import { FormatGroups } from '../../features/format/FormatGroups';
+
 import { DataTab } from './DataTab';
 import { FormulasTab } from './FormulasTab';
 import { HelpTab } from './HelpTab';
@@ -16,7 +18,7 @@ import { ViewTab } from './ViewTab';
  */
 export function ribbonTabs(): TabDef[] {
   return [
-    { id: 'home', label: 'Home', keyTip: 'H', content: <HomeTab /> },
+    { id: 'home', label: 'Home', keyTip: 'H', content: <HomeTab format={<FormatGroups />} /> },
     { id: 'insert', label: 'Insert', keyTip: 'N', content: <InsertTab /> },
     { id: 'page-layout', label: 'Page Layout', keyTip: 'P', content: <PageLayoutTab /> },
     { id: 'formulas', label: 'Formulas', keyTip: 'M', content: <FormulasTab /> },

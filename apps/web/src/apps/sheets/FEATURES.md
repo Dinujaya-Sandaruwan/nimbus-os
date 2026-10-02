@@ -107,15 +107,15 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       column widths, operations (add, subtract, multiply, divide), skip
       blanks, transpose, paste link, and the paste options menu
 - [ ] Format Painter, once or locked with a double-click
-- [ ] Font: family, size, grow and shrink, bold, italic, underline and
+- [x] Font: family, size, grow and shrink, bold, italic, underline and
       double underline, strikethrough, borders, fill colour, font colour,
       theme and standard colours with More Colours
 - [ ] Borders: every edge and line style Excel draws, Draw Border and Erase
 - [ ] Alignment: horizontal (general, left, centre, right, fill, justify,
       centre across selection, distributed), vertical, indent, orientation and
       angled text, wrap text, shrink to fit
-- [ ] Merge & Centre, Merge Across, Merge Cells and Unmerge
-- [ ] Number group: format box with General, Number, Currency, Accounting,
+- [x] Merge & Centre, Merge Across, Merge Cells and Unmerge
+- [x] Number group: format box with General, Number, Currency, Accounting,
       Short and Long Date, Time, Percentage, Fraction, Scientific and Text,
       Accounting and Percent and Comma styles, more and fewer decimals
 - [ ] Format Cells dialog (Ctrl+1): Number with every category and Custom
