@@ -1,0 +1,105 @@
+/* A chart floating over the grid. */
+
+.frame {
+  position: absolute;
+  outline: none;
+  touch-action: none;
+}
+
+.frame[data-active] {
+  box-shadow: 0 0 0 1px #9b9b9b;
+  cursor: move;
+}
+
+.frame[data-dragging] {
+  opacity: 0.85;
+}
+
+/* Excel's sizing handles: small white circles ringed in grey. */
+.handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #7f7f7f;
+  border-radius: 50%;
+  margin: -5px 0 0 -5px;
+  background: #fff;
+}
+
+.handle[data-handle='nw'] {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.handle[data-handle='n'] {
+  top: 0;
+  left: 50%;
+  cursor: ns-resize;
+}
+
+.handle[data-handle='ne'] {
+  top: 0;
+  left: 100%;
+  cursor: nesw-resize;
+}
+
+.handle[data-handle='e'] {
+  top: 50%;
+  left: 100%;
+  cursor: ew-resize;
+}
+
+.handle[data-handle='se'] {
+  top: 100%;
+  left: 100%;
+  cursor: nwse-resize;
+}
+
+.handle[data-handle='s'] {
+  top: 100%;
+  left: 50%;
+  cursor: ns-resize;
+}
+
+.handle[data-handle='sw'] {
+  top: 100%;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.handle[data-handle='w'] {
+  top: 50%;
+  left: 0;
+  cursor: ew-resize;
+}
+
+.sideButtons {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 8px;
+  cursor: default;
+}
+
+.sideButton {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #c8c8c8;
+  border-radius: 2px;
+  background: #fff;
+  color: #444;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+  place-items: center;
+}
+
+.sideButton:hover,
+.sideButton[aria-expanded='true'] {
+  border-color: #7aa7dd;
+  background: #e5f1fb;
+}
