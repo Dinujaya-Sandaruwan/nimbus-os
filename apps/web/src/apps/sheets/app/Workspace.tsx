@@ -43,6 +43,7 @@ export function Workspace() {
   const store = useSheetsStore();
   const file = useFileContext();
   const backstage = useSheets((state) => state.backstage !== null);
+  const formulaBar = useSheets((state) => state.showFormulaBar);
   const tabs = useMemo(() => ribbonTabs(), []);
   const [tabShare, setTabShare] = useState(TAB_SHARE);
   return (
@@ -62,7 +63,7 @@ export function Workspace() {
       <div className={styles.stage}>
         <Ribbon tabs={tabs} start={<FileTab />} />
         <DataLossBar />
-        <FormulaBar />
+        {formulaBar && <FormulaBar />}
         <div className={styles.main}>
           <div className={styles.sheet}>
             <SheetGrid />

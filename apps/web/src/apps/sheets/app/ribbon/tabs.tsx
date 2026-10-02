@@ -7,6 +7,9 @@ import { ClearButton } from '../../features/clear/ClearButton';
 import { FillButton } from '../../features/fill/FillButton';
 import { FindSelectButton } from '../../features/find/FindSelectButton';
 import { FormatGroups } from '../../features/format/FormatGroups';
+import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
+import { ShowGroup } from '../../features/view/ShowGroup';
+import { ZoomGroup } from '../../features/view/ZoomGroup';
 
 import { DataTab } from './DataTab';
 import { FormulasTab } from './FormulasTab';
@@ -47,7 +50,12 @@ export function ribbonTabs(): TabDef[] {
     { id: 'formulas', label: 'Formulas', keyTip: 'M', content: <FormulasTab /> },
     { id: 'data', label: 'Data', keyTip: 'A', content: <DataTab /> },
     { id: 'review', label: 'Review', keyTip: 'R', content: <ReviewTab /> },
-    { id: 'view', label: 'View', keyTip: 'W', content: <ViewTab /> },
+    {
+      id: 'view',
+      label: 'View',
+      keyTip: 'W',
+      content: <ViewTab show={<ShowGroup />} zoom={<ZoomGroup dialog={ZOOM_DIALOG} />} />,
+    },
     { id: 'help', label: 'Help', keyTip: 'Y', content: <HelpTab /> },
   ];
 }

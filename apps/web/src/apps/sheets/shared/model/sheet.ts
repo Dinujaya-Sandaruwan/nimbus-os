@@ -78,7 +78,14 @@ export interface Sheet {
   charts?: Chart[];
   /** Sparklines drawn in cells (Insert > Sparklines), by group. */
   sparklineGroups?: SparklineGroup[];
+  /** View > Headings: false hides the row numbers and column letters. */
+  showHeadings?: boolean;
+  /** View > Workbook Views: how the sheet is drawn; Normal when absent. */
+  view?: SheetViewMode;
 }
+
+/** Excel's workbook views: the grid, page breaks over it, or pages as printed. */
+export type SheetViewMode = 'normal' | 'pageBreakPreview' | 'pageLayout';
 
 export interface SheetSelection {
   active: CellRef;

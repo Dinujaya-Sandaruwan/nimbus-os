@@ -14,48 +14,41 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { RibbonButton } from '@/components/office/RibbonButton';
 import { RibbonCheck } from '@/components/office/RibbonFields';
 import { RibbonGroup, Rows } from '@/components/office/RibbonGroup';
-
-import { activeSheetOf, useSheets } from '../../shared/store/store';
 
 import { Stub } from './Stub';
 
 const off = () => undefined;
 
-/** Zoom's 100%, which works on the sheet showing. */
-function HundredPercent() {
-  const zoom = useSheets((state) => activeSheetOf(state).zoom);
-  const setZoom = useSheets((state) => state.setZoom);
-  const focus = useSheets((state) => state.focus);
-  return (
-    <RibbonButton
-      label="100%"
-      icon={<Search size={22} />}
-      size="large"
-      disabled={zoom === 100}
-      tip="Zoom the sheet to 100%."
-      onClick={() => {
-        setZoom(100);
-        focus();
-      }}
-    />
-  );
+export interface ViewTabProps {
+  /** Workbook Views' buttons. */
+  views?: ReactNode;
+  /** Show's check boxes. */
+  show?: ReactNode;
+  /** Zoom's buttons. */
+  zoom?: ReactNode;
+  /** Window's buttons. */
+  window?: ReactNode;
 }
 
 /**
- * View, in Excel's order. Show's check boxes come in as a prop from the
- * features that own what they show.
+ * View, in Excel's order. Each group's controls come in as a prop from the
+ * feature that owns them; a group without one shows Excel's commands
+ * greyed out.
  */
-export function ViewTab({ show }: { show?: ReactNode }) {
+export function ViewTab({ views, show, zoom, window }: ViewTabProps) {
   return (
     <>
       <RibbonGroup label="Workbook Views">
-        <Stub label="Normal" icon={<Sheet size={22} />} size="large" />
-        <Stub label="Page Break Preview" icon={<LayoutGrid size={22} />} size="large" />
-        <Stub label="Page Layout" icon={<FileText size={22} />} size="large" />
-        <Stub label="Custom Views" icon={<Eye size={22} />} size="large" />
+        {views ?? (
+          <>
+            <Stub label="Normal" icon={<Sheet size={22} />} size="large" />
+            <Stub label="Page Break Preview" icon={<LayoutGrid size={22} />} size="large" />
+            <Stub label="Page Layout" icon={<FileText size={22} />} size="large" />
+            <Stub label="Custom Views" icon={<Eye size={22} />} size="large" />
+          </>
+        )}
       </RibbonGroup>
       <RibbonGroup label="Show">
         {show ?? (
@@ -67,19 +60,27 @@ export function ViewTab({ show }: { show?: ReactNode }) {
         )}
       </RibbonGroup>
       <RibbonGroup label="Zoom">
-        <Stub label="Zoom" icon={<ZoomIn size={22} />} size="large" />
-        <HundredPercent />
-        <Stub label="Zoom to Selection" icon={<Grid3x3 size={22} />} size="large" />
+        {zoom ?? (
+          <>
+            <Stub label="Zoom" icon={<ZoomIn size={22} />} size="large" />
+            <Stub label="100%" icon={<Search size={22} />} size="large" />
+            <Stub label="Zoom to Selection" icon={<Grid3x3 size={22} />} size="large" />
+          </>
+        )}
       </RibbonGroup>
       <RibbonGroup label="Window">
-        <Stub label="New Window" icon={<AppWindow size={22} />} size="large" />
-        <Stub label="Arrange All" icon={<Columns2 size={22} />} size="large" />
-        <Stub label="Freeze Panes" icon={<Snowflake size={22} />} size="large" />
-        <Rows>
-          <Stub label="Split" icon={<SplitSquareHorizontal size={14} />} showLabel />
-          <Stub label="Hide" icon={<EyeOff size={14} />} showLabel />
-          <Stub label="Unhide" icon={<Eye size={14} />} showLabel />
-        </Rows>
+        {window ?? (
+          <>
+            <Stub label="New Window" icon={<AppWindow size={22} />} size="large" />
+            <Stub label="Arrange All" icon={<Columns2 size={22} />} size="large" />
+            <Stub label="Freeze Panes" icon={<Snowflake size={22} />} size="large" />
+            <Rows>
+              <Stub label="Split" icon={<SplitSquareHorizontal size={14} />} showLabel />
+              <Stub label="Hide" icon={<EyeOff size={14} />} showLabel />
+              <Stub label="Unhide" icon={<Eye size={14} />} showLabel />
+            </Rows>
+          </>
+        )}
       </RibbonGroup>
     </>
   );

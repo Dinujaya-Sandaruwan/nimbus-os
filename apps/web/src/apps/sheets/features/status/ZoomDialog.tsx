@@ -4,6 +4,7 @@ import { Dialog } from '@/components/office/Dialog';
 import { Radio } from '@/components/office/DialogFields';
 
 import { activeSheetOf, useSheetsStore, ZOOM_MAX, ZOOM_MIN } from '../../shared/store/store';
+import { zoomToSelection } from '../../shared/store/view';
 
 import styles from './StatusBar.module.css';
 
@@ -17,7 +18,7 @@ export function ZoomDialog({ onClose }: { onClose: () => void }) {
   const store = useSheetsStore();
   const [zoom] = useState(() => activeSheetOf(store.getState()).zoom);
   const preset = (PRESETS as readonly number[]).includes(zoom) ? zoom : null;
-  const [choice, setChoice] = useState<number | 'custom'>(preset ?? 'custom');
+  const [choice, setChoice] = useState<number | 'fit' | 'custom'>(preset ?? 'custom');
   const [custom, setCustom] = useState(String(zoom));
   const customValue = Number(custom);
   const valid =
@@ -26,7 +27,8 @@ export function ZoomDialog({ onClose }: { onClose: () => void }) {
   const ok = () => {
     if (!valid) return;
     onClose();
-    store.getState().setZoom(choice === 'custom' ? customValue : choice);
+    if (choice === 'fit') zoomToSelection(store);
+    else store.getState().setZoom(choice === 'custom' ? customValue : choice);
   };
   return (
     <Dialog title="Zoom" onOk={ok} onCancel={onClose} width={240}>
@@ -41,6 +43,12 @@ export function ZoomDialog({ onClose }: { onClose: () => void }) {
             onChange={() => setChoice(value)}
           />
         ))}
+        <Radio
+          name="zoom"
+          label="Fit selection"
+          checked={choice === 'fit'}
+          onChange={() => setChoice('fit')}
+        />
         <div className={styles.custom}>
           <Radio
             name="zoom"

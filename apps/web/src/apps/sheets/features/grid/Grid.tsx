@@ -16,6 +16,7 @@ import { sheetAxes } from '../../shared/layout/axes';
 import { MAX_COLS, MAX_ROWS } from '../../shared/model/address';
 import { navigateByKey } from '../../shared/store/navigate';
 import { isWholeColumns, isWholeRows, type Selection } from '../../shared/store/selection';
+import { showsHeadings } from '../../shared/store/view';
 import { clearMeasurements } from '../../shared/render/measure';
 import { fontPx } from '../../shared/render/cellCss';
 import {
@@ -141,8 +142,9 @@ export function Grid({
   const scale = sheet.zoom / 100;
   const panes = panesOf(sheet, axes, scroll, viewport.width, viewport.height);
   const lastRow = panes.reduce((last, pane) => Math.max(last, paneRows(pane, axes).last), 0);
-  const headWidth = rowHeaderWidth(lastRow, scale);
-  const headHeight = columnHeaderHeight(scale);
+  const headings = showsHeadings(sheet);
+  const headWidth = headings ? rowHeaderWidth(lastRow, scale) : 0;
+  const headHeight = headings ? columnHeaderHeight(scale) : 0;
   const headFont = fontPx(11, Math.max(scale, 0.4));
 
   useEffect(() => {
@@ -229,6 +231,7 @@ export function Grid({
   return (
     <div
       className={styles.grid}
+      data-headings={headings ? undefined : 'off'}
       style={{
         gridTemplateColumns: `${headWidth}px minmax(0, 1fr) auto`,
         gridTemplateRows: `${headHeight}px minmax(0, 1fr)`,

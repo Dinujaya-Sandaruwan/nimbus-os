@@ -55,6 +55,14 @@
   border-right: 1px solid var(--sheet-head-line);
 }
 
+/* View > Headings off: the strips keep their grid cells, at no size. */
+.grid[data-headings='off'] > .corner,
+.grid[data-headings='off'] > .colHeads,
+.grid[data-headings='off'] > .rowHeads {
+  visibility: hidden;
+  border: 0;
+}
+
 .vscroll {
   grid-row: 1 / span 2;
   grid-column: 3;

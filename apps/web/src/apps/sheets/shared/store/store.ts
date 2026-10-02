@@ -67,6 +67,9 @@ export interface SheetsState {
   /** The File tab's page, covering the window while it's open. */
   backstage: string | null;
   ribbonCollapsed: boolean;
+  /** View > Formula Bar and View > Ruler, which are the window's, not a sheet's. */
+  showFormulaBar: boolean;
+  showRuler: boolean;
   /** The colour each colour split button applies when clicked, by button. */
   swatches: Readonly<Record<string, string>>;
   /** The dialog showing over the window, by the name the app knows it by. */
@@ -215,6 +218,8 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       tab: 'home',
       backstage: null,
       ribbonCollapsed: false,
+      showFormulaBar: true,
+      showRuler: true,
       swatches: {},
       dialog: null,
       dialogTarget: null,
