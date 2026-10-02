@@ -21,6 +21,7 @@ import './numerals';
 import './reference';
 import './reshape';
 import './statDescriptive';
+import './statRegression';
 import './statistical';
 import './subtotal';
 import './text';
