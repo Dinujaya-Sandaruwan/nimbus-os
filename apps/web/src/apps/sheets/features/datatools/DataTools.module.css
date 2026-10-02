@@ -49,6 +49,22 @@
   justify-content: space-between;
 }
 
+/* A wizard step's side-by-side groups, top-aligned. */
+.columnsTop {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.tight {
+  gap: 4px;
+}
+
+.aside {
+  max-width: 170px;
+}
+
 .note {
   margin: 0;
   color: var(--text-secondary);
@@ -138,6 +154,11 @@
   margin: 0;
   padding: 4px 6px;
   white-space: pre;
+}
+
+.ruler .lines {
+  padding: 4px 0;
+  pointer-events: none;
 }
 
 .grid {

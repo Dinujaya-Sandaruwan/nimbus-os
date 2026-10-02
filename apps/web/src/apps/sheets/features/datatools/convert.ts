@@ -154,3 +154,17 @@ export function convertField(
     }
   }
 }
+
+/** A step 3 preview column's heading: its format's name. */
+export function formatHeading(format: ColumnFormat): string {
+  switch (format.kind) {
+    case 'general':
+      return 'General';
+    case 'text':
+      return 'Text';
+    case 'date':
+      return format.order;
+    case 'skip':
+      return 'Skip Column';
+  }
+}
