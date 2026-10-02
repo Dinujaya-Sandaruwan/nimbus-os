@@ -1,0 +1,45 @@
+.chart {
+  display: block;
+  overflow: hidden;
+  user-select: none;
+  text-rendering: geometricPrecision;
+}
+
+.selection .box {
+  fill: none;
+  stroke: #7f7f7f;
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.selection .handle {
+  fill: #fff;
+  stroke: #7f7f7f;
+  stroke-width: 1;
+}
+
+.selection .outline {
+  fill: none;
+  stroke: #7f7f7f;
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+
+/* Excel's chart tip: a small plain box beside the pointer. */
+.tip {
+  position: fixed;
+  z-index: 10000;
+  max-width: 320px;
+  padding: 3px 6px;
+  border: 1px solid #767676;
+  background: #fff;
+  color: #000;
+  box-shadow: 1px 2px 4px rgb(0 0 0 / 18%);
+  font:
+    12px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  line-height: 1.35;
+  white-space: pre;
+  pointer-events: none;
+}
