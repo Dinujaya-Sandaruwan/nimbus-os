@@ -1,0 +1,24 @@
+import { useCallback, type ComponentType } from 'react';
+
+import { useSheets, useSheetsStore } from '../shared/store/store';
+
+/**
+ * Every dialog a feature can open, by the name it opens it with through
+ * `store.openDialog(name)`. A feature exports the name and the component;
+ * they meet only here.
+ */
+const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {};
+
+/** Shows the dialog the store names, and hands the sheet back the keyboard after. */
+export function DialogHost() {
+  const store = useSheetsStore();
+  const name = useSheets((state) => state.dialog);
+  const shown = useSheets((state) => state.dialogShown);
+  const close = useCallback(() => {
+    store.getState().set({ dialog: null, dialogTarget: null });
+    store.getState().focus();
+  }, [store]);
+  const Shown = name ? DIALOGS[name] : undefined;
+  // A modeless dialog opened again while it shows starts afresh, from the new selection.
+  return Shown ? <Shown key={`${name}-${String(shown)}`} onClose={close} /> : null;
+}

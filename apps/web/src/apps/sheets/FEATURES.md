@@ -68,7 +68,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       scientific, text and literal parts, and the General format
 - [x] Typed input read as numbers, percentages, currency, dates, times,
       booleans and errors, with the format to match
-- [ ] Undo and redo for every edit, in the Quick Access Toolbar
+- [x] Undo and redo for every edit, in the Quick Access Toolbar
 
 ## Phase 2 — Workbook window
 

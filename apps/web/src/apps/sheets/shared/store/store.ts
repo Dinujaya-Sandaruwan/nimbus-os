@@ -79,6 +79,11 @@ export interface SheetsState {
   pane: string | null;
   paneTarget: string | null;
   paneShown: number;
+  /**
+   * Hands the keyboard back to the sheet, as a ribbon command does when it
+   * is done: to the grid, or the cell being typed in. The grid sets it.
+   */
+  focus: () => void;
 }
 
 /** Options for `select`. */
@@ -214,6 +219,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       pane: null,
       paneTarget: null,
       paneShown: 0,
+      focus: () => undefined,
 
       set: (patch) => set(patch),
 

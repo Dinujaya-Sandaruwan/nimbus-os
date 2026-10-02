@@ -1,0 +1,102 @@
+/* The File tab, in the brand colour like Excel's. */
+.fileTab {
+  padding: 0 14px;
+  margin: 3px 6px 3px 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--office-brand);
+  color: var(--office-brand-text);
+  font: inherit;
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+
+.fileTab:hover {
+  background: var(--office-brand-strong);
+}
+
+/* Covers the ribbon, sheet and status bar; the title bar stays. */
+.backstage {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  background: var(--surface);
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.rail {
+  display: flex;
+  width: 180px;
+  flex: none;
+  flex-direction: column;
+  padding: 8px 0;
+  background: var(--office-brand);
+  color: var(--office-brand-text);
+  overflow-y: auto;
+}
+
+.back,
+.item {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.back {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  margin: 0 0 8px 12px;
+  border-radius: 50%;
+  place-items: center;
+}
+
+.item {
+  padding: 10px 24px;
+  font-size: var(--text-md);
+}
+
+.back:hover,
+.item:not(:disabled):hover {
+  background: var(--office-brand-hover);
+}
+
+.item[aria-current='page'] {
+  background: var(--office-brand-strong);
+}
+
+.item:disabled {
+  opacity: 0.55;
+}
+
+.page {
+  flex: 1;
+  padding: 24px 40px;
+  overflow: auto;
+}
+
+.page h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.page dl {
+  display: grid;
+  margin: 0;
+  gap: 10px 24px;
+  grid-template-columns: max-content 1fr;
+}
+
+.page dt {
+  color: var(--text-secondary);
+}
+
+.page dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

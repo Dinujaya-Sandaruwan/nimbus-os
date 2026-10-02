@@ -1,0 +1,76 @@
+import {
+  ArrowDownAZ,
+  ArrowDownZA,
+  ArrowUpDown,
+  Columns2,
+  Combine,
+  CopyMinus,
+  Database,
+  FileText,
+  Filter,
+  FilterX,
+  Group,
+  ListChecks,
+  RefreshCw,
+  ShieldCheck,
+  Sigma,
+  TrendingUp,
+  Ungroup,
+  Zap,
+  CircleHelp,
+} from 'lucide-react';
+
+import { RibbonGroup, Rows } from '@/components/office/RibbonGroup';
+
+import { Stub } from './Stub';
+
+/** Data, in Excel's order: getting data, sorting and filtering, data tools and outline. */
+export function DataTab() {
+  return (
+    <>
+      <RibbonGroup label="Get & Transform Data">
+        <Stub label="Get Data" icon={<Database size={22} />} size="large" />
+        <Rows>
+          <Stub label="From Text/CSV" icon={<FileText size={14} />} showLabel />
+        </Rows>
+      </RibbonGroup>
+      <RibbonGroup label="Queries & Connections">
+        <Stub label="Refresh All" icon={<RefreshCw size={22} />} size="large" />
+      </RibbonGroup>
+      <RibbonGroup label="Sort & Filter">
+        <Rows>
+          <Stub label="Sort A to Z" icon={<ArrowDownAZ size={14} />} />
+          <Stub label="Sort Z to A" icon={<ArrowDownZA size={14} />} />
+        </Rows>
+        <Stub label="Sort" icon={<ArrowUpDown size={22} />} size="large" />
+        <Stub label="Filter" icon={<Filter size={22} />} size="large" />
+        <Rows>
+          <Stub label="Clear" icon={<FilterX size={14} />} showLabel />
+          <Stub label="Reapply" icon={<RefreshCw size={14} />} showLabel />
+          <Stub label="Advanced" icon={<Filter size={14} />} showLabel />
+        </Rows>
+      </RibbonGroup>
+      <RibbonGroup label="Data Tools">
+        <Stub label="Text to Columns" icon={<Columns2 size={22} />} size="large" />
+        <Rows>
+          <Stub label="Flash Fill" icon={<Zap size={14} />} />
+          <Stub label="Remove Duplicates" icon={<CopyMinus size={14} />} />
+          <Stub label="Data Validation" icon={<ShieldCheck size={14} />} />
+        </Rows>
+        <Rows>
+          <Stub label="Consolidate" icon={<Combine size={14} />} />
+          <Stub label="Relationships" icon={<ListChecks size={14} />} />
+        </Rows>
+      </RibbonGroup>
+      <RibbonGroup label="Forecast">
+        <Stub label="What-If Analysis" icon={<CircleHelp size={22} />} size="large" />
+        <Stub label="Forecast Sheet" icon={<TrendingUp size={22} />} size="large" />
+      </RibbonGroup>
+      <RibbonGroup label="Outline">
+        <Stub label="Group" icon={<Group size={22} />} size="large" />
+        <Stub label="Ungroup" icon={<Ungroup size={22} />} size="large" />
+        <Stub label="Subtotal" icon={<Sigma size={22} />} size="large" />
+      </RibbonGroup>
+    </>
+  );
+}

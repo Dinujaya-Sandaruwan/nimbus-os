@@ -1,0 +1,28 @@
+import type { TabDef } from '@/components/office/OfficeRibbon';
+
+import { DataTab } from './DataTab';
+import { FormulasTab } from './FormulasTab';
+import { HelpTab } from './HelpTab';
+import { HomeTab } from './HomeTab';
+import { InsertTab } from './InsertTab';
+import { PageLayoutTab } from './PageLayoutTab';
+import { ReviewTab } from './ReviewTab';
+import { ViewTab } from './ViewTab';
+
+/**
+ * The ribbon's tabs in Excel's order. Each tab lays out its groups in its
+ * own file; a feature's group or button goes in by being passed to its tab
+ * here, so the tab files never import features.
+ */
+export function ribbonTabs(): TabDef[] {
+  return [
+    { id: 'home', label: 'Home', keyTip: 'H', content: <HomeTab /> },
+    { id: 'insert', label: 'Insert', keyTip: 'N', content: <InsertTab /> },
+    { id: 'page-layout', label: 'Page Layout', keyTip: 'P', content: <PageLayoutTab /> },
+    { id: 'formulas', label: 'Formulas', keyTip: 'M', content: <FormulasTab /> },
+    { id: 'data', label: 'Data', keyTip: 'A', content: <DataTab /> },
+    { id: 'review', label: 'Review', keyTip: 'R', content: <ReviewTab /> },
+    { id: 'view', label: 'View', keyTip: 'W', content: <ViewTab /> },
+    { id: 'help', label: 'Help', keyTip: 'Y', content: <HelpTab /> },
+  ];
+}

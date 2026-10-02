@@ -1,0 +1,46 @@
+import { useMemo, type KeyboardEvent } from 'react';
+
+import { Backstage, FileTab } from '../features/file/Backstage';
+import { useSheets, useSheetsStore, type SheetsStore } from '../shared/store/store';
+
+import { DialogHost } from './DialogHost';
+import { PaneHost } from './PaneHost';
+import { Ribbon } from './ribbon/Ribbon';
+import { ribbonTabs } from './ribbon/tabs';
+import { TitleBar } from './TitleBar';
+import styles from './Workspace.module.css';
+
+/** Ctrl+Z and Ctrl+Y anywhere in the window but a text field, which keeps its own undo. */
+function historyKeyDown(store: SheetsStore, event: KeyboardEvent) {
+  const mod = event.ctrlKey || event.metaKey;
+  if (!mod || event.altKey) return;
+  const target = event.target as HTMLElement;
+  if (target.closest('input, textarea, [contenteditable="true"]')) return;
+  const key = event.key.toLowerCase();
+  const state = store.getState();
+  if (key === 'z' && !event.shiftKey) state.undo();
+  else if (key === 'y' || (key === 'z' && event.shiftKey)) state.redo();
+  else return;
+  event.preventDefault();
+}
+
+/** A Sheets window: title bar, ribbon, the sheet with its panes, and the status bar. */
+export function Workspace() {
+  const store = useSheetsStore();
+  const backstage = useSheets((state) => state.backstage !== null);
+  const tabs = useMemo(() => ribbonTabs(), []);
+  return (
+    <div className={styles.workspace} onKeyDown={(event) => historyKeyDown(store, event)}>
+      <TitleBar />
+      <div className={styles.stage}>
+        <Ribbon tabs={tabs} start={<FileTab />} />
+        <div className={styles.main}>
+          <div className={styles.sheet} />
+          <PaneHost />
+        </div>
+        {backstage && <Backstage />}
+      </div>
+      <DialogHost />
+    </div>
+  );
+}

@@ -1,0 +1,56 @@
+import {
+  Accessibility,
+  ArrowLeft,
+  ArrowRight,
+  BookA,
+  Hash,
+  Languages,
+  Lock,
+  LockKeyhole,
+  MessageSquare,
+  MessageSquarePlus,
+  SpellCheck,
+  StickyNote,
+  Trash2,
+} from 'lucide-react';
+
+import { RibbonGroup, Rows } from '@/components/office/RibbonGroup';
+
+import { Stub } from './Stub';
+
+/** Review, in Excel's order: proofing, comments, notes and protection. */
+export function ReviewTab() {
+  return (
+    <>
+      <RibbonGroup label="Proofing">
+        <Stub label="Spelling" icon={<SpellCheck size={22} />} size="large" />
+        <Rows>
+          <Stub label="Thesaurus" icon={<BookA size={14} />} showLabel />
+          <Stub label="Workbook Statistics" icon={<Hash size={14} />} showLabel />
+        </Rows>
+      </RibbonGroup>
+      <RibbonGroup label="Accessibility">
+        <Stub label="Check Accessibility" icon={<Accessibility size={22} />} size="large" />
+      </RibbonGroup>
+      <RibbonGroup label="Language">
+        <Stub label="Translate" icon={<Languages size={22} />} size="large" />
+      </RibbonGroup>
+      <RibbonGroup label="Comments">
+        <Stub label="New Comment" icon={<MessageSquarePlus size={22} />} size="large" />
+        <Rows>
+          <Stub label="Delete" icon={<Trash2 size={14} />} showLabel />
+          <Stub label="Previous Comment" icon={<ArrowLeft size={14} />} showLabel />
+          <Stub label="Next Comment" icon={<ArrowRight size={14} />} showLabel />
+        </Rows>
+        <Stub label="Show Comments" icon={<MessageSquare size={22} />} size="large" />
+      </RibbonGroup>
+      <RibbonGroup label="Notes">
+        <Stub label="Notes" icon={<StickyNote size={22} />} size="large" />
+      </RibbonGroup>
+      <RibbonGroup label="Protect">
+        <Stub label="Protect Sheet" icon={<Lock size={22} />} size="large" />
+        <Stub label="Protect Workbook" icon={<LockKeyhole size={22} />} size="large" />
+      </RibbonGroup>
+    </>
+  );
+}
