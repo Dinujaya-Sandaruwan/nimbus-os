@@ -6,6 +6,8 @@ import type { CellValue } from '../../shared/model/values';
 import type { Workbook } from '../../shared/model/workbook';
 import { isWholeColumns, isWholeRows } from '../../shared/store/selection';
 
+import { transposeFormula } from './transpose';
+
 /**
  * What Copy and Cut take: the copied cells as they were, kept apart from
  * the workbook so later edits don't change what pastes, and so another
@@ -292,6 +294,14 @@ export function transposeSnapshot(snapshot: Snapshot): Snapshot {
     wholeCols: snapshot.wholeRows,
     wholeRows: snapshot.wholeCols,
   };
-  for (const [r, line] of snapshot.cells) for (const [c, cell] of line) putClip(result, c, r, cell);
+  for (const [r, line] of snapshot.cells)
+    for (const [c, cell] of line) {
+      const to = { row: snapshot.top + c, col: snapshot.left + r };
+      putClip(result, c, r, {
+        ...cell,
+        ...to,
+        ...(cell.formula !== undefined && { formula: transposeFormula(cell.formula, cell, to) }),
+      });
+    }
   return result;
 }
