@@ -58,7 +58,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       constants
 - [x] Dependency graph: recalculating only what a change affects, volatile
       functions, circular reference warnings, iterative calculation option
-- [ ] Dynamic arrays: formulas that spill into neighbouring cells, `#` spill
+- [x] Dynamic arrays: formulas that spill into neighbouring cells, `#` spill
       references and `#SPILL!` when blocked
 - [ ] References that follow edits: inserting, deleting and moving rows,
       columns, cells and sheets rewrites every formula, `#REF!` when a

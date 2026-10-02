@@ -41,6 +41,7 @@ export type CellInput = CellValue | { formula: string };
 export type EngineOptions = CalcOptions;
 
 const NAME = cellError('#NAME?');
+const SPILL = cellError('#SPILL!');
 
 function address(key: number): CellAddress {
   return { sheetId: keySheet(key), row: keyRow(key), col: keyCol(key) };
@@ -121,10 +122,12 @@ export class Engine {
   setCell(sheetId: number, row: number, col: number, input: CellInput): Changes {
     const sheet = this.calc.sheet(sheetId);
     if (!sheet) throw new Error(`No sheet with id ${String(sheetId)}`);
+    const old = getCell(sheet, row, col);
+    // A spilled value belongs to its formula: deleting it does nothing, as in Excel.
+    if (input === null && old?.spillFrom && old.formula === undefined) return this.finish();
     const key = cellKey(sheetId, row, col);
     this.graph.remove(key);
     this.calc.forget(key);
-    const old = getCell(sheet, row, col);
     const cell = { ...(old?.style ? { style: old.style } : {}), value: null as CellValue };
     let enteredFormula = false;
     if (input !== null && typeof input === 'object' && 'formula' in input) {
@@ -154,7 +157,8 @@ export class Engine {
     if (!sheet) throw new Error(`No sheet with id ${String(sheetId)}`);
     const cleared: [number, number][] = [];
     forEachCellIn(sheet, range, (cell, row, col) => {
-      if (cell.formula !== undefined || cell.value !== null) cleared.push([row, col]);
+      if (cell.formula !== undefined || (cell.value !== null && !cell.spillFrom))
+        cleared.push([row, col]);
     });
     return this.batch(() => {
       for (const [row, col] of cleared) this.setCell(sheetId, row, col, null);
@@ -234,13 +238,19 @@ export class Engine {
 
   /** Puts the formula stored in a cell into the graph, marking it for calculation unless told not to. */
   private addFormula(sheetId: number, row: number, col: number, mark = true): void {
-    const text = this.calc.sheet(sheetId)?.cells.get(row)?.get(col)?.formula;
-    const parsed = text === undefined ? undefined : parseFormula(text);
-    if (!parsed?.ok) return;
+    const cell = this.calc.sheet(sheetId)?.cells.get(row)?.get(col);
+    const parsed = cell?.formula === undefined ? undefined : parseFormula(cell.formula);
+    if (!cell || !parsed?.ok) return;
     const key = cellKey(sheetId, row, col);
     const deps = extractDeps(parsed.ast, sheetId, this.calc);
     this.graph.add({ key, sheetId, row, col, ast: parsed.ast, deps });
-    if (mark) this.calc.markFormula(key);
+    if (cell.spill) {
+      const bottom = row + cell.spill.rows - 1;
+      const right = col + cell.spill.cols - 1;
+      this.graph.setSpillTarget(key, { sheetId, top: row, left: col, bottom, right });
+    }
+    // Where a blocked spill would go isn't saved: work it out again.
+    if (mark || cell.value === SPILL) this.calc.markFormula(key);
   }
 
   private removeName(name: string, scope: number | undefined): void {

@@ -1,5 +1,14 @@
-import { forEachCellIn } from '../model/cells';
+import { MAX_COLS, MAX_ROWS, rangesOverlap } from '../model/address';
+import {
+  forEachCellIn,
+  hasContent,
+  isEmptyCell,
+  putCell,
+  removeCell,
+  type Cell,
+} from '../model/cells';
 import type { Sheet } from '../model/sheet';
+import { cellError, type CellError } from '../model/values';
 import { findName, type DefinedName, type Workbook } from '../model/workbook';
 
 import type { Node } from './ast';
@@ -24,6 +33,15 @@ const PENDING = new Pending('Cells must be calculated first');
  */
 class Circular extends Error {}
 const CIRCULAR = new Circular('Circular reference');
+
+const SPILL = cellError('#SPILL!');
+
+/**
+ * How often one pass may calculate a formula again because a spill moved
+ * under it: enough for spills feeding spills, without looping forever when
+ * two arrays keep blocking each other.
+ */
+const MAX_REMARKS = 8;
 
 export interface CalcOptions {
   /** The clock NOW and TODAY read, in milliseconds since 1970. */
@@ -76,6 +94,10 @@ export class Calculator implements EvalHost {
   private readonly nameAsts = new WeakMap<DefinedName, { formula: string; ast?: Node }>();
   /** Dirty marking work list. */
   private readonly queue: number[] = [];
+  /** The order the running pass works through; formulas marked mid-pass join it. */
+  private passOrder: number[] | undefined;
+  /** How often each formula was marked again in this pass. */
+  private readonly remarks = new Map<number, number>();
 
   constructor(
     readonly workbook: Workbook,
@@ -106,22 +128,44 @@ export class Calculator implements EvalHost {
     this.propagate();
   }
 
-  /** Marks everything depending on a cell whose value changed. */
+  /**
+   * Marks everything depending on a cell whose value changed, and array
+   * formulas whose result would cover it (typing there blocks them,
+   * clearing it may free them).
+   */
   markReaders(sheetId: number, row: number, col: number): void {
     this.graph.forEachReader(sheetId, row, col, this.mark);
+    this.graph.forEachSpillOver(sheetId, row, col, this.mark);
     this.propagate();
   }
 
   private readonly mark = (key: number): void => {
     if (this.dirty.has(key) || !this.graph.formulas.has(key)) return;
+    if (this.passOrder) {
+      // Marked mid-pass by a spill that moved: calculate it (again) in this pass, a few times at most.
+      const count = this.remarks.get(key) ?? 0;
+      if (count >= MAX_REMARKS) return;
+      this.remarks.set(key, count + 1);
+      this.passOrder.push(key);
+    }
     this.dirty.add(key);
     this.queue.push(key);
   };
 
   private propagate(): void {
     // The queue grows as marked formulas are found; for-of picks up what is appended.
-    for (const key of this.queue)
-      this.graph.forEachReader(keySheet(key), keyRow(key), keyCol(key), this.mark);
+    for (const key of this.queue) {
+      const sheetId = keySheet(key);
+      this.graph.forEachReader(sheetId, keyRow(key), keyCol(key), this.mark);
+      // Whatever reads the cells its array spilled into depends on it too.
+      const spill = this.graph.spillTarget(key);
+      if (!spill) continue;
+      const cells = this.sheet(sheetId)?.cells;
+      for (let row = spill.top; row <= spill.bottom; row++)
+        for (let col = spill.left; col <= spill.right; col++)
+          if (cells?.get(row)?.get(col)?.spillFrom)
+            this.graph.forEachReader(sheetId, row, col, this.mark);
+    }
     this.queue.length = 0;
   }
 
@@ -144,15 +188,25 @@ export class Calculator implements EvalHost {
     }
   }
 
-  /** Stops tracking a formula that is no longer there. */
+  /** Stops tracking a formula that is no longer there, emptying the cells it spilled into. */
   forget(key: number): void {
     this.dirty.delete(key);
     this.circular.delete(key);
     this.loops.delete(key);
+    const sheet = this.sheet(keySheet(key));
+    const cell = sheet?.cells.get(keyRow(key))?.get(keyCol(key));
+    if (sheet && cell) this.clearSpill(sheet, key, cell);
   }
 
-  private run(order: readonly number[]): void {
-    for (const key of order) if (this.dirty.has(key)) this.compute(key);
+  private run(order: number[]): void {
+    this.passOrder = order;
+    this.remarks.clear();
+    try {
+      // Formulas marked mid-pass are appended to `order`; for-of reaches them.
+      for (const key of order) if (this.dirty.has(key)) this.compute(key);
+    } finally {
+      this.passOrder = undefined;
+    }
   }
 
   /** Calculates the loops found with iteration on again, until they settle. */
@@ -301,13 +355,108 @@ export class Calculator implements EvalHost {
     return stack.length > before;
   }
 
-  /** Puts a formula's result in its cell. */
+  /** Puts a formula's result in its cell, spilling an array into the cells beside it. */
   private store(formula: FormulaCell, result: Scalar | ArrayValue): void {
-    const value = result instanceof ArrayValue ? (result.get(0, 0) ?? 0) : result;
-    const cell = this.sheet(formula.sheetId)?.cells.get(formula.row)?.get(formula.col);
-    if (!cell || cell.value === value) return;
+    const sheet = this.sheet(formula.sheetId);
+    const cell = sheet?.cells.get(formula.row)?.get(formula.col);
+    if (!sheet || !cell) return;
+    let value: Scalar;
+    if (result instanceof ArrayValue) value = this.spill(sheet, formula, cell, result);
+    else {
+      this.graph.setSpillTarget(formula.key, undefined);
+      this.clearSpill(sheet, formula.key, cell);
+      value = result;
+    }
+    if (cell.value === value) return;
     cell.value = value;
     this.changed.add(formula.key);
+  }
+
+  /**
+   * Writes an array result over the cells it covers, as Excel's dynamic
+   * arrays do, and gives the value for the formula's own cell: the array's
+   * first, or #SPILL! when something is in the way (a value, a formula,
+   * another spill or a merge) or the array runs off the sheet.
+   */
+  private spill(sheet: Sheet, formula: FormulaCell, cell: Cell, array: ArrayValue): Scalar {
+    const { key, sheetId, row, col } = formula;
+    const bottom = row + array.rows - 1;
+    const right = col + array.cols - 1;
+    if (bottom >= MAX_ROWS || right >= MAX_COLS) {
+      this.graph.setSpillTarget(key, undefined);
+      this.clearSpill(sheet, key, cell);
+      return SPILL;
+    }
+    const area: Area = { sheetId, top: row, left: col, bottom, right };
+    // Kept while blocked too, so clearing what is in the way spills it again.
+    this.graph.setSpillTarget(key, area);
+    if (this.blocked(sheet, formula, area)) {
+      this.clearSpill(sheet, key, cell);
+      return SPILL;
+    }
+    const old = cell.spill;
+    if (old)
+      for (let r = row; r < row + old.rows; r++)
+        for (let c = col; c < col + old.cols; c++)
+          if (r > bottom || c > right) this.clearSpilled(sheet, key, r, c);
+    cell.spill = { rows: array.rows, cols: array.cols };
+    for (let r = row; r <= bottom; r++)
+      for (let c = col; c <= right; c++) {
+        if (r === row && c === col) continue;
+        const value = array.get(r - row, c - col) ?? 0;
+        const target = sheet.cells.get(r)?.get(c);
+        if (target?.spillFrom && target.value === value) continue;
+        if (target) {
+          target.value = value;
+          target.spillFrom = { row, col };
+        } else putCell(sheet, r, c, { value, spillFrom: { row, col } });
+        this.changed.add(cellKey(sheetId, r, c));
+        this.graph.forEachReader(sheetId, r, c, this.mark);
+      }
+    this.propagate();
+    return array.get(0, 0) ?? 0;
+  }
+
+  /** Whether something other than this formula's own spill is in the way of `area`. */
+  private blocked(sheet: Sheet, formula: FormulaCell, area: Area): boolean {
+    if (sheet.merges.some((merge) => rangesOverlap(merge, area))) return true;
+    const state = { blocked: false };
+    forEachCellIn(sheet, area, (cell, row, col) => {
+      if (row === formula.row && col === formula.col) return true;
+      const own = cell.spillFrom?.row === formula.row && cell.spillFrom.col === formula.col;
+      if (own || !hasContent(cell)) return true;
+      state.blocked = true;
+      return false;
+    });
+    return state.blocked;
+  }
+
+  /** Empties the cells an array formula spilled into. */
+  private clearSpill(sheet: Sheet, key: number, cell: Cell): void {
+    const old = cell.spill;
+    if (!old) return;
+    delete cell.spill;
+    const row = keyRow(key);
+    const col = keyCol(key);
+    for (let r = row; r < row + old.rows; r++)
+      for (let c = col; c < col + old.cols; c++)
+        if (r !== row || c !== col) this.clearSpilled(sheet, key, r, c);
+    this.propagate();
+  }
+
+  /** Empties one cell spilled from the formula at `key`, if it still is. */
+  private clearSpilled(sheet: Sheet, key: number, row: number, col: number): void {
+    const target = sheet.cells.get(row)?.get(col);
+    if (target?.spillFrom?.row !== keyRow(key) || target.spillFrom.col !== keyCol(key)) return;
+    delete target.spillFrom;
+    target.value = null;
+    if (isEmptyCell(target)) removeCell(sheet, row, col);
+    this.changed.add(cellKey(sheet.id, row, col));
+    this.graph.forEachReader(sheet.id, row, col, this.mark);
+    // An array formula this one was in the way of may spill now.
+    this.graph.forEachSpillOver(sheet.id, row, col, (anchor) => {
+      if (anchor !== key) this.mark(anchor);
+    });
   }
 
   // ---- EvalHost ----
@@ -345,8 +494,10 @@ export class Calculator implements EvalHost {
   cellValue(sheetId: number, row: number, col: number): Scalar {
     const cell = this.sheetsById.get(sheetId)?.cells.get(row)?.get(col);
     if (!cell) return null;
-    if (cell.formula !== undefined && this.dirty.size > 0 && !this.stale)
-      if (this.mustWait(cellKey(sheetId, row, col))) throw PENDING;
+    if (this.dirty.size > 0 && !this.stale) {
+      const source = sourceKey(cell, sheetId, row, col);
+      if (source !== undefined && this.mustWait(source)) throw PENDING;
+    }
     return cell.value;
   }
 
@@ -361,9 +512,10 @@ export class Calculator implements EvalHost {
     // calculated in one go; a loop only counts if nothing is pending.
     const state = { pending: false, circular: false };
     forEachCellIn(sheet, area, (cell, row, col) => {
-      if (check && cell.formula !== undefined) {
+      const source = check ? sourceKey(cell, area.sheetId, row, col) : undefined;
+      if (source !== undefined) {
         try {
-          if (this.mustWait(cellKey(area.sheetId, row, col))) {
+          if (this.mustWait(source)) {
             state.pending = true;
             return true;
           }
@@ -380,8 +532,21 @@ export class Calculator implements EvalHost {
     if (state.circular) throw CIRCULAR;
   }
 
-  spillArea(): Area | undefined {
-    return undefined;
+  /** The cells an array formula spilled into, for `A1#`; #SPILL! while it is blocked. */
+  spillArea(sheetId: number, row: number, col: number): Area | CellError | undefined {
+    const cell = this.sheetsById.get(sheetId)?.cells.get(row)?.get(col);
+    if (cell?.formula === undefined) return undefined;
+    if (this.dirty.size > 0 && !this.stale && this.mustWait(cellKey(sheetId, row, col)))
+      throw PENDING;
+    if (cell.spill)
+      return {
+        sheetId,
+        top: row,
+        left: col,
+        bottom: row + cell.spill.rows - 1,
+        right: col + cell.spill.cols - 1,
+      };
+    return cell.value === SPILL ? SPILL : undefined;
   }
 
   definedName(name: string, sheetId: number): Node | undefined {
@@ -403,4 +568,14 @@ export class Calculator implements EvalHost {
   random(): number {
     return this.options.random?.() ?? Math.random();
   }
+}
+
+/**
+ * The formula a cell's value comes from, by cellKey: its own, or the one
+ * that spilled into it. Undefined for a constant.
+ */
+function sourceKey(cell: Cell, sheetId: number, row: number, col: number): number | undefined {
+  if (cell.formula !== undefined) return cellKey(sheetId, row, col);
+  if (cell.spillFrom) return cellKey(sheetId, cell.spillFrom.row, cell.spillFrom.col);
+  return undefined;
 }

@@ -37,8 +37,11 @@ export interface EvalHost {
     area: Area,
     visit: (value: Exclude<Scalar, null>, row: number, col: number) => unknown,
   ): void;
-  /** The area a formula's array spilled into, for `A1#`; undefined when it didn't spill. */
-  spillArea(sheetId: number, row: number, col: number): Area | undefined;
+  /**
+   * The area a formula's array spilled into, for `A1#`: an error when the
+   * spill is blocked, undefined when the cell holds no array formula.
+   */
+  spillArea(sheetId: number, row: number, col: number): Area | CellError | undefined;
   /** The parsed formula of a defined name visible from `sheetId`, or undefined. */
   definedName(name: string, sheetId: number): Node | undefined;
   now(): number;
@@ -210,6 +213,7 @@ export class Evaluator {
         const anchor = ref instanceof RefValue && ref.isCell ? ref.area : undefined;
         if (!anchor) return isCellError(ref) ? ref : REF;
         const area = this.host.spillArea(anchor.sheetId, anchor.top, anchor.left);
+        if (isCellError(area)) return area;
         return area ? new RefValue([area]) : REF;
       }
       case 'name':
