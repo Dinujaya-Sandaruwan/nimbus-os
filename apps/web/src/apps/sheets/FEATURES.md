@@ -49,7 +49,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [ ] Workbook model: sheets, sparse cells, values and errors, interned cell
       styles, column widths, row heights, hidden rows and columns, merged
       cells, defined names
-- [ ] A1 addressing: column letters, absolute and mixed references, ranges,
+- [x] A1 addressing: column letters, absolute and mixed references, ranges,
       whole rows and columns, sheet-qualified and quoted sheet names
 - [ ] Formula engine: lexer, parser, evaluator with Excel's coercion rules,
       operators (`+ - * / ^ & = <> < > <= >= %`, unary minus, range `:`, union
