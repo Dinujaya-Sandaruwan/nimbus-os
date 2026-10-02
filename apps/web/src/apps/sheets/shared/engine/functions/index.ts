@@ -20,4 +20,5 @@ import './reference';
 import './reshape';
 import './statistical';
 import './text';
+import './trig';
 import './xlookup';
