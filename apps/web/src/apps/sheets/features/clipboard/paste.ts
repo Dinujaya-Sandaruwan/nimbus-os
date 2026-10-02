@@ -277,7 +277,7 @@ function pasteContent(
     return;
   }
   if (!clipHasContent(clip)) return;
-  const source = clip?.text !== undefined ? clip.text : (clip?.value ?? null);
+  const source = clip?.text ?? clip?.value ?? null;
   const sourceNumber =
     clip?.text !== undefined && /^-?\d+(\.\d+)?$/.test(clip.text.trim())
       ? Number(clip.text)

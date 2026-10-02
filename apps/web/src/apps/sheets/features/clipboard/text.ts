@@ -170,7 +170,7 @@ export function parseTabText(text: string): string[][] {
   let quoted = false;
   let started = true;
   while (i < text.length) {
-    const ch = text[i] as string;
+    const ch = text.charAt(i);
     if (quoted) {
       if (ch === '"' && text[i + 1] === '"') {
         field += '"';
@@ -260,7 +260,7 @@ function hexColor(css: string | undefined): string | null {
   if (short)
     return `#${short
       .slice(1)
-      .map((d) => `${d ?? ''}${d ?? ''}`)
+      .map((d) => `${d}${d}`)
       .join('')}`.toUpperCase();
   if (/^#[0-9a-f]{6}$/.test(value)) return value.toUpperCase();
   const rgb = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(value);
@@ -285,7 +285,7 @@ function hexColor(css: string | undefined): string | null {
 }
 
 /** Reads `name:value;...` CSS into a map, later rules winning. */
-function readCss(text: string, into: Map<string, string> = new Map()): Map<string, string> {
+function readCss(text: string, into = new Map<string, string>()): Map<string, string> {
   for (const rule of text.split(';')) {
     const colon = rule.indexOf(':');
     if (colon < 0) continue;
@@ -343,7 +343,7 @@ function classRules(doc: Document): Map<string, string> {
 function cellContent(cell: HTMLTableCellElement): string {
   const copy = cell.cloneNode(true) as HTMLElement;
   for (const br of Array.from(copy.querySelectorAll('br'))) br.replaceWith('\n');
-  return (copy.textContent ?? '').replace(/ /g, ' ').replace(/^\s*\n|\n\s*$/g, '');
+  return copy.textContent.replace(/\u00a0/g, ' ').replace(/^\s*\n|\n\s*$/g, '');
 }
 
 /**

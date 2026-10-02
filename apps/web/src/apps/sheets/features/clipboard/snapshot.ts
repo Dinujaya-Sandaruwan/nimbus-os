@@ -105,7 +105,7 @@ export function copyRange(workbook: Workbook, sheet: Sheet, range: RangeRef): Sn
     if (!copied && style === undefined) return;
     const r = row - range.top;
     let line = cells.get(r);
-    if (!line) cells.set(r, (line = new Map()));
+    if (!line) cells.set(r, (line = new Map<number, ClipCell>()));
     line.set(col - range.left, {
       row,
       col,
@@ -188,12 +188,13 @@ export function copyRanges(
   );
   if (!sameRows && !sameCols) return MULTIPLE_SELECTIONS;
   const sorted = [...ranges].sort((a, b) => (sameRows ? a.left - b.left : a.top - b.top));
-  for (let i = 1; i < sorted.length; i++) {
-    const before = sorted[i - 1] as RangeRef;
-    const range = sorted[i] as RangeRef;
-    if (sameRows ? range.left <= before.right : range.top <= before.bottom)
-      return MULTIPLE_SELECTIONS;
-  }
+  const overlaps = sorted.some((range, i) => {
+    const before = i > 0 ? sorted[i - 1] : undefined;
+    return (
+      before !== undefined && (sameRows ? range.left <= before.right : range.top <= before.bottom)
+    );
+  });
+  if (overlaps) return MULTIPLE_SELECTIONS;
   const parts = sorted.map((range) => copyRange(workbook, sheet, range));
   return joinSnapshots(parts, sameRows ? 'across' : 'down');
 }
@@ -245,7 +246,7 @@ function joinSnapshots(parts: Snapshot[], way: 'across' | 'down'): Snapshot {
 /** Puts a cell in a snapshot. */
 export function putClip(snapshot: Snapshot, r: number, c: number, cell: ClipCell): void {
   let line = snapshot.cells.get(r);
-  if (!line) snapshot.cells.set(r, (line = new Map()));
+  if (!line) snapshot.cells.set(r, (line = new Map<number, ClipCell>()));
   line.set(c, cell);
 }
 
