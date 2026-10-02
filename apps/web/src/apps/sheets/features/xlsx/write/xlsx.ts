@@ -1,0 +1,88 @@
+import type { Workbook } from '../../../shared/model/workbook';
+import { CONTENT_TYPES, REL } from '../parts';
+
+import { XlsxPackage } from './package';
+import { appPart, corePart } from './properties';
+import { SharedStrings } from './strings';
+import { StylesWriter } from './styles';
+import { themePart } from './theme';
+import { workbookElements, workbookPart } from './workbook';
+import { worksheetElements, worksheetPart } from './worksheet';
+
+export interface WriteXlsxOptions {
+  /** The time saved as the file's modified (and, for a new workbook, created) date. */
+  now?: Date;
+}
+
+const WORKBOOK = 'xl/workbook.xml';
+
+const WORKSHEET_ORDER = [
+  'sheetPr',
+  'dimension',
+  'sheetViews',
+  'sheetFormatPr',
+  'cols',
+  'sheetData',
+  'mergeCells',
+  'pageMargins',
+];
+
+const WORKBOOK_ORDER = [
+  'fileVersion',
+  'workbookPr',
+  'bookViews',
+  'sheets',
+  'definedNames',
+  'calcPr',
+];
+
+/**
+ * A workbook as an Excel file (`.xlsx`): the workbook part and a worksheet
+ * part per sheet, with the shared strings, styles and theme they use, and
+ * the document properties. Formulas are saved with their calculated
+ * values, so Excel shows them without calculating; one without a value
+ * makes Excel calculate the workbook when it opens it.
+ */
+export function writeXlsx(workbook: Workbook, options: WriteXlsxOptions = {}): Uint8Array {
+  const pkg = new XlsxPackage();
+  const strings = new SharedStrings();
+  const styles = new StylesWriter();
+  let stale = false;
+
+  pkg.addRel('', REL.officeDocument, WORKBOOK);
+  pkg.addRel('', REL.core, 'docProps/core.xml');
+  pkg.addRel('', REL.app, 'docProps/app.xml');
+
+  const sheetRels = workbook.sheets.map((sheet, index) => {
+    const path = `xl/worksheets/sheet${String(index + 1)}.xml`;
+    const state = {
+      strings,
+      xfOf: (id: number | undefined) => styles.xfOf(id),
+      stale: false,
+      active: sheet.id === workbook.activeSheet,
+    };
+    const elements = worksheetElements(sheet, state);
+    stale ||= state.stale;
+    pkg.addPart(path, CONTENT_TYPES.worksheet, worksheetPart(elements, WORKSHEET_ORDER));
+    return pkg.addRel(WORKBOOK, REL.worksheet, path);
+  });
+
+  const elements = workbookElements(workbook, {
+    sheetRels,
+    formula: (formula) => formula,
+    fullCalcOnLoad: stale,
+  });
+  pkg.addPart(WORKBOOK, CONTENT_TYPES.workbook, workbookPart(elements, WORKBOOK_ORDER));
+  pkg.addRel(WORKBOOK, REL.theme, 'xl/theme/theme1.xml');
+  pkg.addPart('xl/theme/theme1.xml', CONTENT_TYPES.theme, themePart(workbook.theme));
+  pkg.addRel(WORKBOOK, REL.styles, 'xl/styles.xml');
+  pkg.addPart('xl/styles.xml', CONTENT_TYPES.styles, styles.part());
+  if (strings.size) {
+    pkg.addRel(WORKBOOK, REL.sharedStrings, 'xl/sharedStrings.xml');
+    pkg.addPart('xl/sharedStrings.xml', CONTENT_TYPES.sharedStrings, strings.part());
+  }
+  const now = options.now ?? new Date();
+  pkg.addPart('docProps/core.xml', CONTENT_TYPES.core, corePart(workbook.properties, now));
+  pkg.addPart('docProps/app.xml', CONTENT_TYPES.app, appPart(workbook.properties));
+  return pkg.zip();
+}

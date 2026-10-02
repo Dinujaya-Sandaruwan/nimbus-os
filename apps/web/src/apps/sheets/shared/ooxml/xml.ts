@@ -70,6 +70,7 @@ export const part = (root: string): string => XML_HEADER + root;
 
 /**
  * Cell text as `.xlsx` stores it (ST_Xstring): characters XML can't hold
+ * (carriage returns too, which XML parsers turn into line feeds)
  * become `_xHHHH_`, and an underscore that would read as such an escape
  * becomes `_x005F_`.
  */
@@ -78,7 +79,7 @@ export function encodeXString(value: string): string {
     value
       .replace(/_(x[0-9A-Fa-f]{4}_)/g, '_x005F_$1')
       // eslint-disable-next-line no-control-regex
-      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, (ch) => {
+      .replace(/[\u0000-\u0008\u000b-\u001f￾￿]/g, (ch) => {
         const code = ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0');
         return `_x${code}_`;
       })

@@ -1,0 +1,147 @@
+import type { DefinedName, Workbook } from '../../../shared/model/workbook';
+import { el, NS, part, text, type Markup } from '../../../shared/ooxml/xml';
+import { BUILTIN_NAME_PREFIX } from '../read/names';
+
+/** Excel's own names, which a file spells with `_xlnm.` in front. */
+const BUILTIN_NAMES = new Set(
+  [
+    'Consolidate_Area',
+    'Auto_Open',
+    'Auto_Close',
+    'Extract',
+    'Database',
+    'Criteria',
+    'Print_Area',
+    'Print_Titles',
+    'Recorder',
+    'Data_Form',
+    'Auto_Activate',
+    'Auto_Deactivate',
+    'Sheet_Title',
+    '_FilterDatabase',
+  ].map((name) => name.toUpperCase()),
+);
+
+export const fileName = (name: string) =>
+  BUILTIN_NAMES.has(name.toUpperCase()) ? BUILTIN_NAME_PREFIX + name : name;
+
+export interface WorkbookWriteState {
+  /** Each sheet's relationship id from the workbook part, in order. */
+  sheetRels: string[];
+  /** A name's or formula's text as the file stores it. */
+  formula: (formula: string) => string;
+  /** Excel should calculate everything when opening the file. */
+  fullCalcOnLoad: boolean;
+}
+
+function definedNames(workbook: Workbook, state: WorkbookWriteState): Markup {
+  const local = new Map(workbook.sheets.map((sheet, index) => [sheet.id, index]));
+  const names = workbook.names.filter(
+    (name: DefinedName) => name.scope === undefined || local.has(name.scope),
+  );
+  return (
+    names.length > 0 &&
+    el(
+      'definedNames',
+      {},
+      names.map((name) =>
+        el(
+          'definedName',
+          {
+            name: fileName(name.name),
+            comment: name.comment === '' ? undefined : name.comment,
+            localSheetId: name.scope === undefined ? undefined : local.get(name.scope),
+            hidden: name.hidden ? 1 : undefined,
+          },
+          text(state.formula(name.formula)),
+        ),
+      ),
+    )
+  );
+}
+
+/** workbook.xml's own elements by name, which the part is assembled from in the schema's order. */
+export function workbookElements(
+  workbook: Workbook,
+  state: WorkbookWriteState,
+): Map<string, Markup> {
+  // Excel wants a visible sheet in front, and at least one visible.
+  const visible = workbook.sheets.map(
+    (sheet, index) => sheet.visibility === 'visible' || index === 0,
+  );
+  const anyVisible = workbook.sheets.some((sheet) => sheet.visibility === 'visible');
+  const shown = (index: number) =>
+    anyVisible ? workbook.sheets[index]?.visibility === 'visible' : visible[index];
+  const active = workbook.sheets.findIndex((sheet) => sheet.id === workbook.activeSheet);
+  const activeTab = shown(active)
+    ? active
+    : Math.max(
+        0,
+        workbook.sheets.findIndex((_, index) => shown(index)),
+      );
+  const { calc } = workbook;
+  return new Map<string, Markup>([
+    [
+      'fileVersion',
+      el('fileVersion', { appName: 'xl', lastEdited: 7, lowestEdited: 7, rupBuild: 27328 }),
+    ],
+    [
+      'workbookPr',
+      el('workbookPr', {
+        date1904: workbook.date1904 ? 1 : undefined,
+        defaultThemeVersion: 166925,
+      }),
+    ],
+    [
+      'bookViews',
+      el(
+        'bookViews',
+        {},
+        el('workbookView', {
+          xWindow: 0,
+          yWindow: 0,
+          windowWidth: 28800,
+          windowHeight: 12300,
+          activeTab: activeTab || undefined,
+        }),
+      ),
+    ],
+    [
+      'sheets',
+      el(
+        'sheets',
+        {},
+        workbook.sheets.map((sheet, index) =>
+          el('sheet', {
+            name: sheet.name,
+            sheetId: sheet.id,
+            state: shown(index) ? undefined : sheet.visibility,
+            'r:id': state.sheetRels[index],
+          }),
+        ),
+      ),
+    ],
+    ['definedNames', definedNames(workbook, state)],
+    [
+      'calcPr',
+      el('calcPr', {
+        calcId: 191029,
+        calcMode: calc.mode === 'manual' ? 'manual' : undefined,
+        fullCalcOnLoad: state.fullCalcOnLoad ? 1 : undefined,
+        iterate: calc.iterate ? 1 : undefined,
+        iterateCount: calc.iterate && calc.maxIterations !== 100 ? calc.maxIterations : undefined,
+        iterateDelta: calc.iterate && calc.maxChange !== 0.001 ? calc.maxChange : undefined,
+      }),
+    ],
+  ]);
+}
+
+export function workbookPart(elements: Map<string, Markup>, order: readonly string[]): string {
+  return part(
+    el(
+      'workbook',
+      { xmlns: NS.main, 'xmlns:r': NS.r },
+      order.map((name) => elements.get(name)),
+    ),
+  );
+}
