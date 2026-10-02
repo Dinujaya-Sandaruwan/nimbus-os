@@ -67,7 +67,7 @@ import { SOUNDS, type SoundName } from './sounds';
 
 export type Status = 'ready' | 'playing' | 'paused' | 'cleared' | 'over';
 
-const PADDLE_Y = HEIGHT - 46;
+export const PADDLE_Y = HEIGHT - 46;
 const PADDLE_W = 92;
 const WIDE_W = 144;
 /** Paddle speed with the keys, units per second. */
@@ -95,7 +95,7 @@ const CLEAR_TIME = 2;
 
 type Phase = 'play' | 'lost' | 'clearing';
 
-interface Ball {
+export interface Ball {
   x: number;
   y: number;
   /** Where it was before the last update, to draw between. */
@@ -113,7 +113,7 @@ interface Ball {
   trailCount: number;
 }
 
-interface Capsule {
+export interface Capsule {
   x: number;
   y: number;
   type: PowerType;
@@ -205,6 +205,28 @@ export class BrickBreakerGame implements CanvasGame {
 
   constructor(private readonly options: BrickBreakerOptions) {
     this.loadLevel(1);
+  }
+
+  /** What a player sees, for a computer player: the paddle, balls, bricks and capsules. */
+  get paddle(): { readonly x: number; readonly width: number } {
+    return { x: this.paddleX, width: this.paddleW };
+  }
+
+  get ballsInPlay(): readonly Readonly<Ball>[] {
+    return this.balls;
+  }
+
+  get bricksStanding(): readonly Readonly<Brick>[] {
+    return this.bricks;
+  }
+
+  get fallingCapsules(): readonly Readonly<Capsule>[] {
+    return this.capsules;
+  }
+
+  /** Seconds left on each timed power. */
+  get powerTimers(): Readonly<Record<PowerType, number>> {
+    return this.timers;
   }
 
   /** Starts a new game from the first level. */
