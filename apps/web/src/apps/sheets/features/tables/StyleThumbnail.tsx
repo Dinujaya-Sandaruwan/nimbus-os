@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import type { OfficeTheme } from '@/components/office/theme';
 
 import type { BorderEdge, BorderStyle } from '../../shared/model/styles';
@@ -26,26 +28,38 @@ function sample(name: string | null, options: ThumbnailOptions): Table {
   };
 }
 
-function line(edge: BorderEdge | null | undefined, x1: number, y1: number, x2: number, y2: number) {
-  if (!edge) return null;
-  return (
-    <line
-      key={`${String(x1)},${String(y1)},${String(x2)},${String(y2)}`}
-      x1={x1}
-      y1={y1}
-      x2={x2}
-      y2={y2}
-      stroke={typeof edge.color === 'string' ? edge.color : undefined}
-      strokeWidth={WIDTH[edge.style] ?? 0.75}
-    />
-  );
+/** Path data gathered per paint, so a thumbnail is a handful of elements, not hundreds. */
+class Paths {
+  readonly fills = new Map<string, string>();
+  readonly strokes = new Map<string, string>();
+
+  fill(color: string, x: number, y: number) {
+    this.fills.set(
+      color,
+      `${this.fills.get(color) ?? ''}M${String(x)} ${String(y)}h${String(W)}v${String(H)}h-${String(W)}z`,
+    );
+  }
+
+  stroke(color: string, width: number, x1: number, y1: number, x2: number, y2: number) {
+    const key = `${color} ${String(width)}`;
+    this.strokes.set(
+      key,
+      `${this.strokes.get(key) ?? ''}M${String(x1)} ${String(y1)}L${String(x2)} ${String(y2)}`,
+    );
+  }
+
+  edge(edge: BorderEdge | null | undefined, x1: number, y1: number, x2: number, y2: number) {
+    if (edge && typeof edge.color === 'string')
+      this.stroke(edge.color, WIDTH[edge.style] ?? 0.75, x1, y1, x2, y2);
+  }
 }
 
 /**
  * A table style drawn as the gallery draws it: a few rows and columns
- * with their fills and borders, and a dash for each cell's text.
+ * with their fills and borders, and a dash for each cell's text. Memoised,
+ * since picking a style redraws the gallery's sixty thumbnails otherwise.
  */
-export function StyleThumbnail({
+export const StyleThumbnail = memo(function StyleThumbnail({
   name,
   options,
   theme,
@@ -55,31 +69,28 @@ export function StyleThumbnail({
   theme: OfficeTheme;
 }) {
   const table = sample(name, options);
-  const cells = [];
+  const paint = new Paths();
   for (let row = 0; row < ROWS; row++)
     for (let col = 0; col < COLS; col++) {
       const format = tableCellFormat(table, row, col, theme);
       const [x, y] = [col * W, row * H];
       const fill = format.fill?.color;
       const ink = typeof format.fontColor === 'string' ? format.fontColor : theme.colors.dk1;
-      cells.push(
-        <g key={`${String(row)}-${String(col)}`}>
-          {typeof fill === 'string' && <rect x={x} y={y} width={W} height={H} fill={fill} />}
-          <line
-            x1={x + 3}
-            y1={y + H / 2}
-            x2={x + W - 4}
-            y2={y + H / 2}
-            stroke={ink}
-            strokeWidth={format.bold ? 1.6 : 1}
-          />
-          {line(format.borderTop, x, y, x + W, y)}
-          {line(format.borderBottom, x, y + H, x + W, y + H)}
-          {line(format.borderLeft, x, y, x, y + H)}
-          {line(format.borderRight, x + W, y, x + W, y + H)}
-        </g>,
-      );
+      if (typeof fill === 'string') paint.fill(fill, x, y);
+      paint.stroke(ink, format.bold ? 1.6 : 1, x + 3, y + H / 2, x + W - 4, y + H / 2);
+      paint.edge(format.borderTop, x, y, x + W, y);
+      paint.edge(format.borderBottom, x, y + H, x + W, y + H);
+      paint.edge(format.borderLeft, x, y, x, y + H);
+      paint.edge(format.borderRight, x + W, y, x + W, y + H);
     }
+  const paths = [
+    ...[...paint.fills].map(([color, d]) => <path key={`fill ${color}`} d={d} fill={color} />),
+    ...[...paint.strokes].map(([key, d]) => {
+      const [color, width] = key.split(' ');
+      return <path key={key} d={d} fill="none" stroke={color} strokeWidth={width} />;
+    }),
+  ];
+
   return (
     <svg
       viewBox={`-1 -1 ${String(COLS * W + 2)} ${String(ROWS * H + 2)}`}
@@ -88,7 +99,7 @@ export function StyleThumbnail({
       aria-hidden
     >
       <rect x={0} y={0} width={COLS * W} height={ROWS * H} fill={theme.colors.lt1} />
-      {cells}
+      {paths}
     </svg>
   );
-}
+});

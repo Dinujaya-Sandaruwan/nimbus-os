@@ -15,18 +15,19 @@ describe('TableStyleGallery', () => {
     const onPick = vi.fn();
     const more = commands();
     render(<TableStyleGallery onPick={onPick} {...more} />);
-    const sections = screen.getAllByRole('region');
+    // Role queries walk every thumbnail's SVG, which is slow in jsdom; titles are cheap.
+    const sections = [...document.querySelectorAll('section[aria-label]')];
     expect(sections.map((section) => section.getAttribute('aria-label'))).toEqual([
       'Light',
       'Medium',
       'Dark',
     ]);
-    expect(within(sections[1]!).getAllByRole('button')).toHaveLength(28);
-    expect(screen.queryByRole('button', { name: 'None' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Medium 9' }));
+    expect(sections[1]?.querySelectorAll('button')).toHaveLength(28);
+    expect(screen.queryByTitle('None')).toBeNull();
+    fireEvent.click(screen.getByTitle('Medium 9'));
     expect(onPick).toHaveBeenCalledWith('TableStyleMedium9');
-    fireEvent.click(screen.getByRole('button', { name: 'New Table Style…' }));
-    fireEvent.click(screen.getByRole('button', { name: 'New PivotTable Style…' }));
+    fireEvent.click(screen.getByText('New Table Style…'));
+    fireEvent.click(screen.getByText('New PivotTable Style…'));
     expect(more.onNewTableStyle).toHaveBeenCalled();
     expect(more.onNewPivotTableStyle).toHaveBeenCalled();
   });
@@ -34,12 +35,10 @@ describe('TableStyleGallery', () => {
   it("marks a table's style and offers None and Clear", () => {
     const onPick = vi.fn();
     render(<TableStyleGallery selected="TableStyleLight9" onPick={onPick} {...commands()} />);
-    expect(screen.getByRole('button', { name: 'Light 9' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByTitle('Light 9').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByText('Clear'));
     expect(onPick).toHaveBeenCalledWith(null);
-    expect(screen.getByRole('button', { name: 'None' })).toBeTruthy();
+    expect(screen.getByTitle('None')).toBeTruthy();
   });
 
   it('spins on the picked style while it applies, ignoring other picks', async () => {
@@ -47,17 +46,17 @@ describe('TableStyleGallery', () => {
     let finish: () => void = () => undefined;
     const onPick = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
     render(<TableStyleGallery onPick={onPick} {...commands()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Dark 1' }));
+    fireEvent.click(screen.getByTitle('Dark 1'));
     act(() => {
       vi.advanceTimersByTime(150);
     });
     expect(within(screen.getByTitle('Dark 1')).getByRole('status')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Dark 2' }));
+    fireEvent.click(screen.getByTitle('Dark 2'));
     expect(onPick).toHaveBeenCalledTimes(1);
     await act(async () => {
       finish();
       await Promise.resolve();
     });
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(document.querySelector('[role="status"]')).toBeNull();
   });
 });

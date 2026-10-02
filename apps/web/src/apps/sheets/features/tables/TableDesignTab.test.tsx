@@ -83,10 +83,8 @@ describe('TableDesignTab', () => {
     );
     const props = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Quick Styles' }));
-    expect(screen.getByRole('button', { name: 'Medium 2' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Dark 3' }));
+    expect(screen.getByTitle('Medium 2').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByTitle('Dark 3'));
     expect(props.onStyle).toHaveBeenCalledWith('TableStyleDark3');
     await screen.findByRole('button', { name: 'Quick Styles' });
   });
