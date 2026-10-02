@@ -16,8 +16,11 @@ import {
 } from '../features/sizing/SizeDialogs';
 import { MOVE_OR_COPY, SHEET_NAME_PROBLEM, UNHIDE_SHEET } from '../features/sheetTabs/tabMenu';
 import { ZOOM_DIALOG, ZoomDialog } from '../features/status/ZoomDialog';
+import { ALERT } from '../shared/store/alert';
 import { FORMULA_PROBLEM } from '../shared/store/editKeys';
 import { useSheets, useSheetsStore } from '../shared/store/store';
+
+import { Alert } from './Alert';
 
 /**
  * Every dialog a feature can open, by the name it opens it with through
@@ -35,6 +38,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [ROW_HEIGHT]: RowHeight,
   [STANDARD_WIDTH]: StandardWidth,
   [MERGE_WARNING]: MergeWarning,
+  [ALERT]: Alert,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */
