@@ -1,5 +1,17 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import styles from '@/components/office/Dialog.module.css';
+import {
+  Check,
+  ColorField,
+  Field,
+  ListPicker,
+  Section,
+  Select,
+  type PickerOption,
+} from '@/components/office/DialogFields';
+
 import { selectionRun, setRun } from '../../shared/editor/format';
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { themeVars, runDeclarations } from '../../shared/model/css';
@@ -9,17 +21,6 @@ import { FONT_SIZES, fontStack, resolveFont } from '../../shared/model/fonts';
 import type { RunPatch } from '../../shared/model/runs';
 import type { RunProps, UnderlineStyle } from '../../shared/model/types';
 import { declarationsStyle } from '../../shared/ui/declarations';
-import { Dialog } from '../../shared/ui/Dialog';
-import styles from '../../shared/ui/Dialog.module.css';
-import {
-  Check,
-  ColorField,
-  Field,
-  ListPicker,
-  Section,
-  Select,
-  type PickerOption,
-} from '../../shared/ui/DialogFields';
 
 const TABS = [
   { id: 'font', label: 'Font' },

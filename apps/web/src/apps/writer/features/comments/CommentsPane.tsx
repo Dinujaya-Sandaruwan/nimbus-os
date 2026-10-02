@@ -1,10 +1,11 @@
 import { CircleCheck, MessageSquarePlus, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 
+import { DialogButton } from '@/components/office/Dialog';
+import { TaskPane } from '@/components/office/TaskPane';
+
 import { useWriter } from '../../shared/editor/store';
 import type { CommentReply, CommentThread } from '../../shared/model/types';
-import { DialogButton } from '../../shared/ui/Dialog';
-import { TaskPane } from '../../shared/ui/TaskPane';
 
 import {
   commentAt,

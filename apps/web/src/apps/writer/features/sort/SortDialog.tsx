@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import { Check, Radio, Section, Select } from '@/components/office/DialogFields';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
-import { Dialog } from '../../shared/ui/Dialog';
-import { Check, Radio, Section, Select } from '../../shared/ui/DialogFields';
 
 import {
   guessType,

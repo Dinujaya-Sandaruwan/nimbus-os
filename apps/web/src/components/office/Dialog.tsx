@@ -33,7 +33,7 @@ interface Props {
   buttons?: ReactNode;
   /**
    * Leaves the document free to click and type in while it shows, as
-   * Word's Find and Replace does; it sits at the top, out of the text's way.
+   * Find and Replace does; it sits at the top, out of the text's way.
    */
   modeless?: boolean;
   width?: number;
@@ -45,7 +45,7 @@ interface Offset {
 }
 
 /**
- * Moves a dialog by its title bar, as Word's dialogs move, keeping the
+ * Moves a dialog by its title bar, as Office dialogs move, keeping the
  * title bar inside the window so it can always be caught again.
  */
 function useDrag(dialog: RefObject<HTMLDivElement | null>) {
@@ -90,7 +90,7 @@ function useDrag(dialog: RefObject<HTMLDivElement | null>) {
 }
 
 /**
- * The frame Writer's dialogs share. It sits over the window, takes the
+ * The frame the Office apps' dialogs share. It sits over the window, takes the
  * keyboard (Enter is OK, Escape Cancel) and keeps keys from the document.
  */
 export function Dialog({

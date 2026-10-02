@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import styles from './TaskPane.module.css';
 
 /**
- * The frame Word's task panes share, docked at the window's right: a
+ * The frame the Office apps' task panes share, docked at the window's right: a
  * title, a close button, the pane itself and anything along its foot.
  */
 export function TaskPane({

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import { Check, Section, Select } from '@/components/office/DialogFields';
+import { SpinField } from '@/components/office/SpinField';
+
 import { useWriter } from '../../shared/editor/store';
 import type { TabLeader } from '../../shared/model/types';
-import { Dialog } from '../../shared/ui/Dialog';
-import { Check, Section, Select } from '../../shared/ui/DialogFields';
-import { SpinField } from '../../shared/ui/SpinField';
 
 import { afterLayout } from './afterLayout';
 import styles from './Toc.module.css';

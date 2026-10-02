@@ -1,11 +1,12 @@
 import { useEffect, useId, useState } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import styles from '@/components/office/Dialog.module.css';
+import { Field } from '@/components/office/DialogFields';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { displayName } from '../../shared/model/resolve';
-import { Dialog } from '../../shared/ui/Dialog';
-import styles from '../../shared/ui/Dialog.module.css';
-import { Field } from '../../shared/ui/DialogFields';
 
 import { nameProblem, renameStyle } from './edit';
 

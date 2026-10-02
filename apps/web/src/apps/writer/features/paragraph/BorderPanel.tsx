@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 import { resolveColor } from '@/components/office/color';
+import { ColorField, Select } from '@/components/office/DialogFields';
 
 import { borderCss } from '../../shared/model/css';
 import type { Border, Theme } from '../../shared/model/types';
-import { ColorField, Select } from '../../shared/ui/DialogFields';
 
 import { drawn } from './borderGroups';
 import { BorderIcon } from './BorderIcon';

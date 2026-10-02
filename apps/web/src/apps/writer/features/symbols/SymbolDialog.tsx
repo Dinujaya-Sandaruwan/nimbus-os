@@ -1,12 +1,12 @@
 import { useId, useState } from 'react';
 
+import { Dialog, DialogButton } from '@/components/office/Dialog';
+import dialog from '@/components/office/Dialog.module.css';
+import { Field, Select } from '@/components/office/DialogFields';
 import { keyLabel } from '@/components/office/keys';
 
 import { useWriter } from '../../shared/editor/store';
 import { FONTS, fontStack } from '../../shared/model/fonts';
-import { Dialog, DialogButton } from '../../shared/ui/Dialog';
-import { Field, Select } from '../../shared/ui/DialogFields';
-import dialog from '../../shared/ui/Dialog.module.css';
 
 import { useRecentSymbols } from './recent';
 import styles from './SymbolDialog.module.css';

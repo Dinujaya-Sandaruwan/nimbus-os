@@ -1,8 +1,9 @@
 import { useId, useState } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import { Radio } from '@/components/office/DialogFields';
+
 import { useWriter } from '../../shared/editor/store';
-import { Dialog } from '../../shared/ui/Dialog';
-import { Radio } from '../../shared/ui/DialogFields';
 
 import { updateToc } from './toc';
 

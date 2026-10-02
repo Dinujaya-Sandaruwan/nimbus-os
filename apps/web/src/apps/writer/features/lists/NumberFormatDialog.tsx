@@ -1,10 +1,11 @@
 import { useId, useState } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import { Field, Section, Select } from '@/components/office/DialogFields';
+
 import { listKind, selectionList } from '../../shared/editor/lists';
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { formatNumber, numberLevels } from '../../shared/model/numbering';
-import { Dialog } from '../../shared/ui/Dialog';
-import { Field, Section, Select } from '../../shared/ui/DialogFields';
 
 import styles from './FormatDialog.module.css';
 import {

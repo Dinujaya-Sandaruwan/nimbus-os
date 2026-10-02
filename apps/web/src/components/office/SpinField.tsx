@@ -1,17 +1,17 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useId, useState, type KeyboardEvent } from 'react';
 
-import { spinStep } from '@/components/office/spin';
-
+import { spinStep } from './spin';
 import styles from './Dialog.module.css';
 import { Field } from './DialogFields';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /**
- * Word's spin box: a number typed with its unit, or stepped with the arrows
- * beside it or the up and down keys. What is typed takes effect as soon as
- * it reads as a number, and shows in the field's own format on leaving it.
+ * The Office dialogs' spin box: a number typed with its unit, or stepped
+ * with the arrows beside it or the up and down keys. What is typed takes
+ * effect as soon as it reads as a number, and shows in the field's own
+ * format on leaving it.
  */
 export function SpinField({
   label,

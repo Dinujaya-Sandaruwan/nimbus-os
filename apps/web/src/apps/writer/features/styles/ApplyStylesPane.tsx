@@ -1,13 +1,13 @@
 import { Pilcrow } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { Check } from '@/components/office/DialogFields';
 import { keyLabel } from '@/components/office/keys';
+import { TaskPane } from '@/components/office/TaskPane';
 
 import { activeEditor, openDialog, showPane, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { displayName } from '../../shared/model/resolve';
-import { Check } from '../../shared/ui/DialogFields';
-import { TaskPane } from '../../shared/ui/TaskPane';
 
 import { currentStyle } from './apply';
 import styles from './ApplyStylesPane.module.css';

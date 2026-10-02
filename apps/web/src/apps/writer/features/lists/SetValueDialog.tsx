@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import { Check, Field, Radio } from '@/components/office/DialogFields';
+import { SpinField } from '@/components/office/SpinField';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { formatNumber } from '../../shared/model/numbering';
-import { Dialog } from '../../shared/ui/Dialog';
-import { Check, Field, Radio } from '../../shared/ui/DialogFields';
-import { SpinField } from '../../shared/ui/SpinField';
 
 import { markerNumber } from './autoFormat';
 import { itemAfter, numberedItem, valueCommand, type ValueChoice } from './renumber';

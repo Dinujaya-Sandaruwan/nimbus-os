@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 
+import { Dialog, DialogButton } from '@/components/office/Dialog';
+import fieldStyles from '@/components/office/Dialog.module.css';
+import { Check, Field, Select } from '@/components/office/DialogFields';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
-import { Dialog, DialogButton } from '../../shared/ui/Dialog';
-import fieldStyles from '../../shared/ui/Dialog.module.css';
-import { Check, Field, Select } from '../../shared/ui/DialogFields';
 
 import { bookmarkList } from './bookmark';
 import { insertCrossReference, REF_SHOWS, type RefShows, type RefTarget } from './crossReference';

@@ -1,12 +1,13 @@
 import { useEffect, useId, useState } from 'react';
 
+import { Dialog, DialogButton } from '@/components/office/Dialog';
+import fields from '@/components/office/Dialog.module.css';
+import { Check, Field, Section, Select } from '@/components/office/DialogFields';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { displayName } from '../../shared/model/resolve';
 import type { StyleDef } from '../../shared/model/types';
-import { Dialog, DialogButton } from '../../shared/ui/Dialog';
-import fields from '../../shared/ui/Dialog.module.css';
-import { Check, Field, Section, Select } from '../../shared/ui/DialogFields';
 
 import {
   baseChoices,

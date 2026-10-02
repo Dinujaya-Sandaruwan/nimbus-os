@@ -1,5 +1,8 @@
 import { useId, useState } from 'react';
 
+import { Dialog, DialogButton } from '@/components/office/Dialog';
+import fieldStyles from '@/components/office/Dialog.module.css';
+import { Check, ColorField, Field, Radio, Select } from '@/components/office/DialogFields';
 import { useWindow } from '@/shell/window/WindowContext';
 import { showOpenDialog } from '@/stores/file-dialogs';
 import { notify } from '@/stores/notifications';
@@ -11,9 +14,6 @@ import { useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { FONTS } from '../../shared/model/fonts';
 import type { Watermark } from '../../shared/model/types';
-import { Dialog, DialogButton } from '../../shared/ui/Dialog';
-import fieldStyles from '../../shared/ui/Dialog.module.css';
-import { Check, ColorField, Field, Radio, Select } from '../../shared/ui/DialogFields';
 
 import {
   setWatermark,

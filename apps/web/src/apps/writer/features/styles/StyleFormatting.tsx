@@ -11,12 +11,13 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { ColorField } from '@/components/office/DialogFields';
+
 import { runDeclarations, themeVars } from '../../shared/model/css';
 import { FONT_NAMES, fontLabel } from '../../shared/model/fontBoxes';
 import { FONT_SIZES } from '../../shared/model/fonts';
 import type { Align, ParaProps, RunProps, Theme } from '../../shared/model/types';
 import { declarationsStyle } from '../../shared/ui/declarations';
-import { ColorField } from '../../shared/ui/DialogFields';
 
 import styles from './StyleDialog.module.css';
 

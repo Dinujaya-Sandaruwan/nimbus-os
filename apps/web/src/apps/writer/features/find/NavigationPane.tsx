@@ -1,8 +1,9 @@
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { TaskPane } from '@/components/office/TaskPane';
+
 import { useWriter, useWriterStore } from '../../shared/editor/store';
-import { TaskPane } from '../../shared/ui/TaskPane';
 
 import { findAgain, goToMatch } from './commands';
 import { HeadingsList } from './HeadingsList';

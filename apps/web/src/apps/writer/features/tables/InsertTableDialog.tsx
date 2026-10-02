@@ -1,9 +1,10 @@
 import { useState } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import { Check, Section } from '@/components/office/DialogFields';
+import { SpinField } from '@/components/office/SpinField';
+
 import { useWriter } from '../../shared/editor/store';
-import { Dialog } from '../../shared/ui/Dialog';
-import { Check, Section } from '../../shared/ui/DialogFields';
-import { SpinField } from '../../shared/ui/SpinField';
 
 import { FitSection } from './FitSection';
 import styles from './TableDialogs.module.css';

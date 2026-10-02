@@ -1,14 +1,15 @@
 import { useState } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import fields from '@/components/office/Dialog.module.css';
+import { Check, Radio, Section, Select } from '@/components/office/DialogFields';
+import { SpinField } from '@/components/office/SpinField';
+
 import { fitsText, pageOf, setPageSetup } from '../../shared/editor/pageSetup';
 import { useWriter } from '../../shared/editor/store';
 import { PAPER_SIZES, paperOf, withOrientation } from '../../shared/model/page';
 import type { Margins, PageSetup } from '../../shared/model/types';
 import { defaultUnit, formatLength, LENGTH_STEP, parseLength } from '../../shared/model/units';
-import { Dialog } from '../../shared/ui/Dialog';
-import fields from '../../shared/ui/Dialog.module.css';
-import { Check, Radio, Section, Select } from '../../shared/ui/DialogFields';
-import { SpinField } from '../../shared/ui/SpinField';
 
 import styles from './PageSetupDialog.module.css';
 import { MAX_PAGE, MIN_PAGE } from './pageSetup';

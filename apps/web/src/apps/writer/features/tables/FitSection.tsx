@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
+import { Radio, Section } from '@/components/office/DialogFields';
+import { SpinField } from '@/components/office/SpinField';
+
 import { defaultUnit, formatLength, parseLength } from '../../shared/model/units';
-import { Radio, Section } from '../../shared/ui/DialogFields';
-import { SpinField } from '../../shared/ui/SpinField';
 
 import styles from './TableDialogs.module.css';
 import type { TableFit } from './insertTable';

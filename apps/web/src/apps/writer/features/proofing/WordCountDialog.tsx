@@ -1,8 +1,9 @@
 import { Fragment, useMemo, useState } from 'react';
 
+import { Dialog, DialogButton } from '@/components/office/Dialog';
+import { Check, Section } from '@/components/office/DialogFields';
+
 import { useWriter } from '../../shared/editor/store';
-import { Dialog, DialogButton } from '../../shared/ui/Dialog';
-import { Check, Section } from '../../shared/ui/DialogFields';
 
 import { lineBoxes } from './lines';
 import styles from './WordCount.module.css';

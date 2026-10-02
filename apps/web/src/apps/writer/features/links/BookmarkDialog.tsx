@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
+import { Dialog, DialogButton } from '@/components/office/Dialog';
+import { Check, ListPicker, Radio } from '@/components/office/DialogFields';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
-import { Dialog, DialogButton } from '../../shared/ui/Dialog';
-import { Check, ListPicker, Radio } from '../../shared/ui/DialogFields';
 
 import {
   addBookmark,

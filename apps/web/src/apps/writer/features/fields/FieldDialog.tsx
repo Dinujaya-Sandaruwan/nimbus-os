@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import fieldStyles from '@/components/office/Dialog.module.css';
+import { Check, Field, ListPicker, Select } from '@/components/office/DialogFields';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { schema } from '../../shared/model/schema';
-import fieldStyles from '../../shared/ui/Dialog.module.css';
-import { Dialog } from '../../shared/ui/Dialog';
-import { Check, Field, ListPicker, Select } from '../../shared/ui/DialogFields';
 
 import {
   buildCode,

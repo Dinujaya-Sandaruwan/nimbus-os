@@ -1,8 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
+import { DialogButton } from '@/components/office/Dialog';
+import dialogStyles from '@/components/office/Dialog.module.css';
+
 import { useWriter, useWriterStore } from '../../shared/editor/store';
-import { DialogButton } from '../../shared/ui/Dialog';
-import dialogStyles from '../../shared/ui/Dialog.module.css';
 
 import { findMemory, rememberGoTo } from './findDialog';
 import styles from './FindReplaceDialog.module.css';

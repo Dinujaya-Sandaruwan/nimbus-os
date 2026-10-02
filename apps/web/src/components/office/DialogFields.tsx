@@ -10,12 +10,9 @@ import {
   type ReactNode,
 } from 'react';
 
-import { colorLabel, resolveColor } from '@/components/office/color';
-import { ColorPalette } from '@/components/office/ColorPalette';
-import { Popover } from '@/components/office/Popover';
-
-import type { Theme } from '../model/types';
-
+import { colorLabel, resolveColor, type ColorTheme } from './color';
+import { ColorPalette } from './ColorPalette';
+import { Popover } from './Popover';
 import styles from './Dialog.module.css';
 
 /** A control with its label above it. */
@@ -40,7 +37,7 @@ export function Field({
   );
 }
 
-/** A titled run of fields, with a rule after the title as Word draws it. */
+/** A titled run of fields, with a rule after the title as Office draws it. */
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className={styles.section} role="group" aria-label={title}>
@@ -57,7 +54,7 @@ export interface PickerOption {
 }
 
 /**
- * Word's dialog lists: a box to type in over a list that follows it, as
+ * The Office dialogs' lists: a box to type in over a list that follows it, as
  * the Font dialog's font, style and size.
  */
 export function ListPicker({
@@ -204,7 +201,7 @@ export function Check({
   );
 }
 
-/** One of a set of choices sharing a `name`, as Word's option buttons. */
+/** One of a set of choices sharing a `name`, as the Office dialogs' option buttons. */
 export function Radio({
   label,
   name,
@@ -244,7 +241,7 @@ export function ColorField({
   label: string;
   /** Undefined for a mixed selection. */
   value: string | undefined;
-  theme: Theme;
+  theme: ColorTheme;
   none: { label: string; value: string; swatch?: string };
   disabled?: boolean;
   onChange: (color: string) => void;

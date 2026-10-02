@@ -1,7 +1,7 @@
 /** The ribbon's labelled controls, as the Search box finds them by name. */
 export const RIBBON_CONTROLS = 'button[aria-label], input[aria-label], select[aria-label]';
 
-/** Marks a tab or title bar control with the letters Alt shows on it, as the Office apps' key tips. */
+/** Marks a tab or title bar control with the letters Alt shows on it, as Office's key tips. */
 export const KEY_TIP_ATTRIBUTE = 'data-keytip';
 
 export const keyTip = (letters: string) => ({ [KEY_TIP_ATTRIBUTE]: letters });

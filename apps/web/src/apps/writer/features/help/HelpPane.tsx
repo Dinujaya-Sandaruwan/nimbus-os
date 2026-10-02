@@ -2,8 +2,7 @@ import { Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { keyLabel } from '@/components/office/keys';
-
-import { TaskPane } from '../../shared/ui/TaskPane';
+import { TaskPane } from '@/components/office/TaskPane';
 
 import { searchHelp, type HelpTopic } from './help';
 import styles from './Help.module.css';

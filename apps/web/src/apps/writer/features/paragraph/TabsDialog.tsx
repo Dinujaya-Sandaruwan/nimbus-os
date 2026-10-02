@@ -1,5 +1,9 @@
 import { useState } from 'react';
 
+import { Dialog, DialogButton } from '@/components/office/Dialog';
+import { ListPicker, Radio, Section } from '@/components/office/DialogFields';
+import { SpinField } from '@/components/office/SpinField';
+
 import { selectionPara } from '../../shared/editor/paragraph';
 import { useWriterStore } from '../../shared/editor/store';
 import {
@@ -19,9 +23,6 @@ import {
   PT_PER_CM,
   PT_PER_INCH,
 } from '../../shared/model/units';
-import { Dialog, DialogButton } from '../../shared/ui/Dialog';
-import { ListPicker, Radio, Section } from '../../shared/ui/DialogFields';
-import { SpinField } from '../../shared/ui/SpinField';
 
 import styles from './TabsDialog.module.css';
 import { applyTabs, TAB_ALIGNS, TAB_LEADERS } from './tabsModel';

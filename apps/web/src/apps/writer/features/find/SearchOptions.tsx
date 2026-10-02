@@ -1,10 +1,9 @@
 import { ChevronDown } from 'lucide-react';
 
+import dialogStyles from '@/components/office/Dialog.module.css';
+import { Check, Section, Select } from '@/components/office/DialogFields';
 import { useContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
-
-import dialogStyles from '../../shared/ui/Dialog.module.css';
-import { Check, Section, Select } from '../../shared/ui/DialogFields';
 
 import { optionDisabled, type SearchDirection, type Special } from './findDialog';
 import styles from './FindReplaceDialog.module.css';

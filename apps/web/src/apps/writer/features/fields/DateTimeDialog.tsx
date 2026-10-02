@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
+import { Dialog, DialogButton } from '@/components/office/Dialog';
+import fieldStyles from '@/components/office/Dialog.module.css';
+import { Check, Field } from '@/components/office/DialogFields';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
-import { Dialog, DialogButton } from '../../shared/ui/Dialog';
-import fieldStyles from '../../shared/ui/Dialog.module.css';
-import { Check, Field } from '../../shared/ui/DialogFields';
 
 import styles from './DateTimeDialog.module.css';
 import { insertDateTime } from './fields';

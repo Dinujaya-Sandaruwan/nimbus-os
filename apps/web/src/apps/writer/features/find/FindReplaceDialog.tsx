@@ -2,11 +2,11 @@ import { ChevronDown } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { EditorState, Transaction } from 'prosemirror-state';
 
+import { Dialog, DialogButton } from '@/components/office/Dialog';
+import dialogStyles from '@/components/office/Dialog.module.css';
 import { useContextMenu } from '@/shell/menu/context-menu';
 
 import { useWriter, useWriterStore } from '../../shared/editor/store';
-import { Dialog, DialogButton } from '../../shared/ui/Dialog';
-import dialogStyles from '../../shared/ui/Dialog.module.css';
 
 import { selectedQuery } from './commands';
 import {

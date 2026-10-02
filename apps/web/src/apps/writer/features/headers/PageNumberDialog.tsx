@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import { Radio, Select } from '@/components/office/DialogFields';
+import { SpinField } from '@/components/office/SpinField';
+
 import { useWriter, useWriterStore } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import type { PageNumberFormat } from '../../shared/model/types';
-import { Dialog } from '../../shared/ui/Dialog';
-import { Radio, Select } from '../../shared/ui/DialogFields';
-import { SpinField } from '../../shared/ui/SpinField';
 
 import { formatPageNumbers } from './insert';
 import styles from './PageNumberDialog.module.css';

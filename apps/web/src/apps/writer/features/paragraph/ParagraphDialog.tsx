@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react';
 
+import { Dialog, DialogButton } from '@/components/office/Dialog';
+import { Check, Section, Select } from '@/components/office/DialogFields';
+import { SpinField } from '@/components/office/SpinField';
+
 import {
   selectionPara,
   setPara,
@@ -9,9 +13,6 @@ import {
 import { activeEditor, openDialog, useWriter } from '../../shared/editor/store';
 import type { Align, ParaProps } from '../../shared/model/types';
 import { defaultUnit, formatLength, LENGTH_STEP, parseLength } from '../../shared/model/units';
-import { Dialog, DialogButton } from '../../shared/ui/Dialog';
-import { Check, Section, Select } from '../../shared/ui/DialogFields';
-import { SpinField } from '../../shared/ui/SpinField';
 
 import {
   firstFor,

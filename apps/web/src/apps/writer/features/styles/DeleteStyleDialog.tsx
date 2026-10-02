@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
 import { displayName } from '../../shared/model/resolve';
-import { Dialog } from '../../shared/ui/Dialog';
 
 import { deleteStyle, owner } from './edit';
 

@@ -1,6 +1,8 @@
 import { ChevronDown, SquarePlus } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 
+import { Check } from '@/components/office/DialogFields';
+import { TaskPane } from '@/components/office/TaskPane';
 import { openContextMenu, useContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
@@ -15,8 +17,6 @@ import {
 } from '../../shared/model/resolve';
 import type { StyleDef, Styles, Theme } from '../../shared/model/types';
 import { declarationsStyle } from '../../shared/ui/declarations';
-import { Check } from '../../shared/ui/DialogFields';
-import { TaskPane } from '../../shared/ui/TaskPane';
 
 import { applyStyle, currentStyle, shownStyles, usedStyles } from './apply';
 import { describeDraft, draftOf, STYLE_DIALOG } from './define';

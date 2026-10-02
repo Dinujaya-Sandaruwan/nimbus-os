@@ -1,9 +1,10 @@
 import { useId, useState } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import { Radio, Section } from '@/components/office/DialogFields';
+import { SpinField } from '@/components/office/SpinField';
+
 import { useWriter, ZOOM_MAX, ZOOM_MIN, type ZoomFit } from '../../shared/editor/store';
-import { Dialog } from '../../shared/ui/Dialog';
-import { Radio, Section } from '../../shared/ui/DialogFields';
-import { SpinField } from '../../shared/ui/SpinField';
 
 import styles from './View.module.css';
 

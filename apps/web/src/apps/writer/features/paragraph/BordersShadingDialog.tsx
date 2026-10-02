@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
 import { resolveColor } from '@/components/office/color';
+import { Dialog } from '@/components/office/Dialog';
+import { ColorField, Select } from '@/components/office/DialogFields';
 
 import { selectionRun } from '../../shared/editor/format';
 import { selectionPara } from '../../shared/editor/paragraph';
 import { useWriter, useWriterStore } from '../../shared/editor/store';
 import { docAttrs } from '../../shared/model/document';
-import { Dialog } from '../../shared/ui/Dialog';
-import { ColorField, Select } from '../../shared/ui/DialogFields';
 
 import { BorderPanel } from './BorderPanel';
 import {

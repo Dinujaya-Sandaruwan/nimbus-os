@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
 
+import { Dialog } from '@/components/office/Dialog';
+import { Section, Select } from '@/components/office/DialogFields';
+import { SpinField } from '@/components/office/SpinField';
+
 import { activeEditor, useWriter } from '../../shared/editor/store';
 import { FONTS } from '../../shared/model/fonts';
 import { defaultUnit, formatLength, parseLength } from '../../shared/model/units';
-import { Dialog } from '../../shared/ui/Dialog';
-import { Section, Select } from '../../shared/ui/DialogFields';
-import { SpinField } from '../../shared/ui/SpinField';
 
 import { currentDropCap, DEFAULT_DROP_CAP, MAX_DISTANCE, MAX_LINES, setDropCap } from './dropCap';
 import styles from './DropCapDialog.module.css';
