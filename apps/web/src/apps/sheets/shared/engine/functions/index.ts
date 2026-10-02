@@ -8,6 +8,7 @@ import './convert';
 import './dateTime';
 import './dynamicArrays';
 import './engineering';
+import './financial';
 import './logical';
 import './lookup';
 import './math';
