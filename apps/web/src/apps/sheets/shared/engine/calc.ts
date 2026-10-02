@@ -13,7 +13,7 @@ import { cellError, type CellError } from '../model/values';
 import { findName, type DefinedName, type Workbook } from '../model/workbook';
 
 import type { Node } from './ast';
-import { ArrayValue, type Area, type Scalar } from './calcValues';
+import { ArrayValue, type Area, type Scalar, type Value } from './calcValues';
 import { cellKey, keyCol, keyRow, keySheet } from './deps';
 import { Evaluator, type EvalHost } from './evaluator';
 import type { CellLook, RowHidden } from './functions/registry';
@@ -265,6 +265,21 @@ export class Calculator implements EvalHost {
       this.stale = false;
     }
     this.dirty.delete(key);
+  }
+
+  /**
+   * Works out a formula no cell holds, as if it sat at `row`, `col`, from
+   * the values as they stand; references come back as references.
+   */
+  evaluateLoose(ast: Node, sheetId: number, row: number, col: number): Value {
+    const stale = this.stale;
+    if (!this.passOrder) this.passTime = this.options.now?.() ?? Date.now();
+    this.stale = true;
+    try {
+      return this.evaluator.evaluateTop(ast, sheetId, row, col);
+    } finally {
+      this.stale = stale;
+    }
   }
 
   private evaluate(formula: FormulaCell): Scalar | ArrayValue {

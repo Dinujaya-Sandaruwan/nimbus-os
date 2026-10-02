@@ -1,4 +1,11 @@
-import { MAX_COLS, MAX_ROWS, rangeContains, type RangeRef } from '../model/address';
+import {
+  MAX_COLS,
+  MAX_ROWS,
+  rangeContains,
+  rangeSize,
+  type CellRef,
+  type RangeRef,
+} from '../model/address';
 import { forEachCellIn, getCell, isEmptyCell, putCell, removeCell } from '../model/cells';
 import { isValidSheetName, type Sheet } from '../model/sheet';
 import { findTable, tableAt, tableColumnIndex } from '../model/table';
@@ -20,8 +27,8 @@ import {
   type ShiftEdit,
   type StructuralEdit,
 } from './adjust';
-import { walk } from './ast';
-import type { Area } from './calcValues';
+import { walk, type Node } from './ast';
+import { ArrayValue, LambdaValue, MAX_ARRAY_CELLS, RefValue, type Area } from './calcValues';
 import { Calculator, type CalcOptions } from './calc';
 import { cellKey, extractDeps, keyCol, keyRow, keySheet } from './deps';
 import './functions/index';
@@ -30,6 +37,7 @@ import { parseFormula } from './parser';
 import { printFormula } from './printer';
 import { clearSpills, moveCells, shiftSheet, wouldPushOff } from './structure';
 import { renameInFormula, type TableRename } from './tableRename';
+import { translateTree } from './translate';
 
 /** A cell of a workbook. */
 export interface CellAddress {
@@ -54,8 +62,12 @@ export type CellInput = CellValue | { formula: string };
 
 export type EngineOptions = CalcOptions;
 
+/** What `Engine.evaluate` gives: a value, or rows of values for a range or array. */
+export type FormulaResult = CellValue | CellValue[][];
+
 const NAME = cellError('#NAME?');
 const SPILL = cellError('#SPILL!');
+const VALUE = cellError('#VALUE!');
 
 /** Rows or columns from `start` to `end`, inclusive. */
 export interface Span {
@@ -90,6 +102,8 @@ export class Engine {
   private readonly graph = new DependencyGraph();
   private readonly calc: Calculator;
   private batchDepth = 0;
+  /** Parsed formulas no cell holds, for `evaluate`. */
+  private readonly looseAsts = new Map<string, Node | null>();
 
   constructor(workbook: Workbook = createWorkbook(), options: EngineOptions = {}) {
     this.workbook = workbook;
@@ -134,6 +148,62 @@ export class Engine {
     const keys = new Set<number>();
     this.graph.forEachReader(sheetId, row, col, (key) => keys.add(key));
     return [...keys].map(address);
+  }
+
+  /**
+   * Works out a formula no cell holds, as conditional formatting rules and
+   * data validation do: `formula` (with or without `=`) is written for
+   * cell `base` and read at `at` on sheet `sheetId`, its relative
+   * references shifted by the distance between them, as a copied formula's
+   * are. Values are taken as they stand, calculating nothing. A formula
+   * that can't be read gives #NAME?; a range or array gives its rows of
+   * values, empty cells of a range as null.
+   */
+  evaluate(sheetId: number, formula: string, at: CellRef, base: CellRef = at): FormulaResult {
+    const ast = this.looseAst(formula);
+    if (!ast) return NAME;
+    const value = this.calc.evaluateLoose(
+      translateTree(ast, at.row - base.row, at.col - base.col),
+      sheetId,
+      at.row,
+      at.col,
+    );
+    if (value instanceof RefValue) {
+      const area = value.area;
+      if (!area) return VALUE;
+      const sheet = this.calc.sheet(area.sheetId);
+      if (rangeSize(area) > MAX_ARRAY_CELLS) return cellError('#NUM!');
+      const rows: CellValue[][] = [];
+      for (let row = area.top; row <= area.bottom; row++) {
+        const cells = sheet?.cells.get(row);
+        const values: CellValue[] = [];
+        for (let col = area.left; col <= area.right; col++)
+          values.push(cells?.get(col)?.value ?? null);
+        rows.push(values);
+      }
+      return rows.length === 1 && rows[0]?.length === 1 ? (rows[0][0] ?? null) : rows;
+    }
+    if (value instanceof ArrayValue) {
+      if (value instanceof LambdaValue) return cellError('#CALC!');
+      if (value.rows === 1 && value.cols === 1) return value.get(0, 0);
+      return Array.from({ length: value.rows }, (_, r) =>
+        Array.from({ length: value.cols }, (_, c) => value.get(r, c)),
+      );
+    }
+    return value;
+  }
+
+  private looseAst(formula: string): Node | null {
+    const text = formula.startsWith('=') ? formula.slice(1) : formula;
+    let ast = this.looseAsts.get(text);
+    if (ast === undefined) {
+      const parsed = parseFormula(text);
+      ast = parsed.ok ? parsed.ast : null;
+      // Rules keep a handful of formulas; a bound keeps one-off ones from piling up.
+      if (this.looseAsts.size >= 1000) this.looseAsts.clear();
+      this.looseAsts.set(text, ast);
+    }
+    return ast;
   }
 
   // ---- Editing ----

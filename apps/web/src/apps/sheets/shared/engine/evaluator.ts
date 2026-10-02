@@ -223,12 +223,18 @@ export class Evaluator {
    * spill. A reference gives its values, blanks as 0; an empty result is 0.
    */
   evaluateFormula(ast: Node, sheetId: number, row: number, col: number): Scalar | ArrayValue {
+    return this.toResult(this.evaluateTop(ast, sheetId, row, col));
+  }
+
+  /**
+   * A formula's result before it goes in a cell: a reference stays one, for
+   * callers that read its cells as they are (a validation list's source).
+   */
+  evaluateTop(ast: Node, sheetId: number, row: number, col: number): Value {
     const frame: Frame = { sheetId, row, col, names: undefined };
-    const value =
-      ast.type === 'binary' && (ast.op === '+' || ast.op === '-')
-        ? this.binary(ast, frame, true)
-        : this.eval(ast, frame);
-    return this.toResult(value);
+    return ast.type === 'binary' && (ast.op === '+' || ast.op === '-')
+      ? this.binary(ast, frame, true)
+      : this.eval(ast, frame);
   }
 
   /** A value as a cell holds it; see evaluateFormula. */

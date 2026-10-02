@@ -376,3 +376,32 @@ describe('Engine', () => {
     });
   });
 });
+
+describe('Engine.evaluate', () => {
+  it('works out a formula at any cell, shifting its relative references', () => {
+    const { engine, set } = setupEngine();
+    set('A1', 3);
+    set('A3', 9);
+    set('B1', '=A1*2');
+    expect(engine.evaluate(1, 'A1>5', { row: 0, col: 0 })).toBe(false);
+    expect(engine.evaluate(1, '=A1>5', { row: 2, col: 0 }, { row: 0, col: 0 })).toBe(true);
+    expect(engine.evaluate(1, '$A$1+B1', { row: 1, col: 3 }, { row: 0, col: 3 })).toBe(3);
+    expect(engine.evaluate(1, 'B1', { row: 0, col: 0 })).toBe(6);
+  });
+
+  it('gives ranges and arrays as rows, and #NAME? for what it cannot read', () => {
+    const { engine, set } = setupEngine();
+    set('A1', 1);
+    set('B2', 'x');
+    expect(engine.evaluate(1, 'A1:B2', { row: 0, col: 0 })).toEqual([
+      [1, null],
+      [null, 'x'],
+    ]);
+    expect(engine.evaluate(1, '{1,2;3,4}', { row: 0, col: 0 })).toEqual([
+      [1, 2],
+      [3, 4],
+    ]);
+    expect(engine.evaluate(1, 'A1:A1', { row: 0, col: 0 })).toBe(1);
+    expect(engine.evaluate(1, '=SUM(', { row: 0, col: 0 })).toEqual(cellError('#NAME?'));
+  });
+});
