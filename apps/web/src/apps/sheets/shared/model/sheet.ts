@@ -1,5 +1,6 @@
 import { MAX_COLS, MAX_ROWS, rangeContains, type CellRef, type RangeRef } from './address';
 import type { Cell } from './cells';
+import type { CfRule } from './conditionalFormat';
 import type { AutoFilter } from './filter';
 import type { SortState } from './sort';
 import type { Color } from './styles';
@@ -50,6 +51,8 @@ export interface Sheet {
   filteredRows?: Set<number>;
   /** The Excel tables on the sheet. */
   tables?: Table[];
+  /** Home > Conditional Formatting's rules, in priority order: the first wins. */
+  conditionalFormats?: CfRule[];
 }
 
 export interface SheetSelection {
