@@ -16,8 +16,8 @@ import {
   useBestScore,
   useGameActive,
   useGameMenu,
-  useGamesStore,
   usePref,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import { DIFFICULTIES, LEVELS, type Difficulty } from './board';
@@ -52,7 +52,7 @@ export default function MinesweeperApp(_props: AppProps) {
   const finished = useSignal(game.finished);
   const best = useBestScore(GAME, difficulty);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
   const [dismissed, setDismissed] = useState(false);

@@ -120,3 +120,8 @@ export function usePref<T>(game: string, key: string, fallback: T): [T, (value: 
   const setPref = useGamesStore((s) => s.setPref);
   return [value ?? fallback, (next: T) => setPref(game, key, next)];
 }
+
+/** Adds a finished game's score to its table; see `record`. */
+export function useRecordScore(): GamesState['record'] {
+  return useGamesStore((s) => s.record);
+}

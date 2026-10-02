@@ -17,7 +17,7 @@ import {
   useBestScore,
   useGameActive,
   useGameMenu,
-  useGamesStore,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import { CHASERS } from './levels';
@@ -37,7 +37,7 @@ export default function MazeChaseApp(_props: AppProps) {
   const lives = useSignal(game.lives);
   const best = useBestScore(GAME);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
 

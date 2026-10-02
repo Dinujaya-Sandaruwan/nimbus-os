@@ -32,6 +32,7 @@ export {
   useBestScore,
   useGamesStore,
   usePref,
+  useRecordScore,
   useScores,
   type ScoreEntry,
   type ScoreOptions,

@@ -15,8 +15,8 @@ import {
   useBestScore,
   useGameActive,
   useGameMenu,
-  useGamesStore,
   usePref,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import { SolitaireGame } from './model';
@@ -43,7 +43,7 @@ export default function SolitaireApp(_props: AppProps) {
   const celebrating = useSignal(game.celebrating);
   const best = useBestScore(GAME, table);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
 

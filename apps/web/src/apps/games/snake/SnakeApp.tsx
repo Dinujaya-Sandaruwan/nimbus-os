@@ -17,8 +17,8 @@ import {
   useBestScore,
   useGameActive,
   useGameMenu,
-  useGamesStore,
   usePref,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import { SnakeGame } from './model';
@@ -36,7 +36,7 @@ export default function SnakeApp(_props: AppProps) {
   const length = useSignal(game.length);
   const best = useBestScore(GAME, table);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
 

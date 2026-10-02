@@ -19,6 +19,7 @@ import {
   useGameMenu,
   useGamesStore,
   usePref,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import { LEVELS } from './levels';
@@ -71,7 +72,7 @@ export default function PlatformerApp(_props: AppProps) {
   const best = useBestScore(GAME);
   const [reached] = usePref(GAME, 'reached', 0);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
 
