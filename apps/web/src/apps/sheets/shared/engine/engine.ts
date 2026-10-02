@@ -28,6 +28,11 @@ export interface CellAddress {
 export interface Changes {
   /** Cells whose value changed, edited or recalculated. */
   cells: CellAddress[];
+  /**
+   * Formulas found in a circular reference while calculating, with
+   * iteration off: they show 0, and Excel warns about them.
+   */
+  circular: CellAddress[];
 }
 
 /** What can be put in a cell: a constant (null clears it) or a formula, with or without `=`. */
@@ -86,6 +91,14 @@ export class Engine {
     return this.calc.dirty.size > 0;
   }
 
+  /**
+   * The formulas in circular references, as last calculated with iteration
+   * off, for the status bar's "Circular References: A1".
+   */
+  circularReferences(): CellAddress[] {
+    return [...this.calc.circular].map(address);
+  }
+
   /** The cells and ranges a formula reads (Trace Precedents), names followed. */
   precedents(sheetId: number, row: number, col: number): Area[] {
     return this.graph.precedents(cellKey(sheetId, row, col));
@@ -110,7 +123,7 @@ export class Engine {
     if (!sheet) throw new Error(`No sheet with id ${String(sheetId)}`);
     const key = cellKey(sheetId, row, col);
     this.graph.remove(key);
-    this.calc.dirty.delete(key);
+    this.calc.forget(key);
     const old = getCell(sheet, row, col);
     const cell = { ...(old?.style ? { style: old.style } : {}), value: null as CellValue };
     let enteredFormula = false;
@@ -245,19 +258,22 @@ export class Engine {
 
   private recalculate(): void {
     for (const key of this.graph.volatiles) this.calc.markFormula(key);
+    if (this.workbook.calc.iterate) for (const key of this.calc.loops) this.calc.markFormula(key);
     this.calc.calculate();
   }
 
   /** Ends an edit: recalculates in Automatic mode (unless inside `batch`) and reports. */
   private finish(): Changes {
-    if (this.batchDepth > 0) return { cells: [] };
+    if (this.batchDepth > 0) return { cells: [], circular: [] };
     if (this.workbook.calc.mode === 'auto') this.recalculate();
     return this.takeChanges();
   }
 
   private takeChanges(): Changes {
     const cells = [...this.calc.changed].map(address);
+    const circular = [...this.calc.foundCircular].map(address);
     this.calc.changed.clear();
-    return { cells };
+    this.calc.foundCircular.clear();
+    return { cells, circular };
   }
 }

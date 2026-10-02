@@ -56,7 +56,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       `,`, intersection space), error values (`#DIV/0!`, `#N/A`, `#NAME?`,
       `#NULL!`, `#NUM!`, `#REF!`, `#VALUE!`, `#SPILL!`, `#CALC!`), array
       constants
-- [ ] Dependency graph: recalculating only what a change affects, volatile
+- [x] Dependency graph: recalculating only what a change affects, volatile
       functions, circular reference warnings, iterative calculation option
 - [ ] Dynamic arrays: formulas that spill into neighbouring cells, `#` spill
       references and `#SPILL!` when blocked

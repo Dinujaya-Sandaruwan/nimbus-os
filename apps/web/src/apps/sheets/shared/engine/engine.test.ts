@@ -171,6 +171,73 @@ describe('Engine', () => {
     expect(engine.dependents(1, 1, 1)).toEqual([{ sheetId: 1, row: 0, col: 2 }]);
   });
 
+  describe('circular references', () => {
+    it('gives every cell of a loop 0 and reports it', () => {
+      const { set, get, engine } = setupEngine();
+      set('A1', 5);
+      set('B1', '=B3+A1');
+      set('B2', '=B1*2');
+      const changes = set('B3', '=B2+1');
+      expect([get('B1'), get('B2'), get('B3')]).toEqual([0, 0, 0]);
+      expect(changedNames({ cells: changes.circular, circular: [] })).toEqual(['B1', 'B2', 'B3']);
+      expect(engine.circularReferences()).toHaveLength(3);
+    });
+
+    it('calculates what depends on a loop from its 0s', () => {
+      const { set, get } = setupEngine();
+      set('A1', '=A1+1');
+      set('C1', '=A1+10');
+      expect([get('A1'), get('C1')]).toEqual([0, 10]);
+    });
+
+    it('finds loops through ranges and names', () => {
+      const { set, get, engine } = setupEngine();
+      engine.defineName({ name: 'Total', formula: 'Sheet1!$A$10' });
+      set('A1', 1);
+      set('A10', '=SUM(A1:A9)');
+      set('A5', '=Total/2');
+      expect(get('A10')).toBe(0);
+      expect(engine.circularReferences()).toHaveLength(2);
+    });
+
+    it('stops reporting a loop once it is broken', () => {
+      const { set, get, engine } = setupEngine();
+      set('A1', '=A2');
+      set('A2', '=A1');
+      expect(engine.circularReferences()).toHaveLength(2);
+      set('A2', 7);
+      expect(get('A1')).toBe(7);
+      expect(engine.circularReferences()).toEqual([]);
+    });
+
+    it('is not a loop when the formula never reads itself', () => {
+      const { set, get, engine } = setupEngine();
+      set('A1', '=IF(FALSE,A1,3)');
+      expect(get('A1')).toBe(3);
+      expect(engine.circularReferences()).toEqual([]);
+    });
+
+    it('iterates a loop up to Maximum Iterations', () => {
+      const { set, get, engine } = setupEngine();
+      engine.setCalcSettings({ iterate: true, maxIterations: 100 });
+      const changes = set('A1', '=A1+1');
+      expect(get('A1')).toBe(100);
+      expect(changes.circular).toEqual([]);
+      set('Z1', 1);
+      expect(get('A1')).toBe(200);
+    });
+
+    it('iterates until values move less than Maximum Change', () => {
+      const { set, get, engine } = setupEngine();
+      engine.setCalcSettings({ iterate: true, maxIterations: 1000, maxChange: 1e-9 });
+      set('B1', '=A1');
+      set('A1', '=B1/2+1');
+      expect(get('A1')).toBeCloseTo(2, 8);
+      set('C1', '=A1*10');
+      expect(get('C1')).toBeCloseTo(20, 7);
+    });
+  });
+
   describe('Manual mode', () => {
     it('marks formulas for F9 instead of calculating', () => {
       const { set, get, engine } = setupEngine();

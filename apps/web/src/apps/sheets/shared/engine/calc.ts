@@ -17,6 +17,14 @@ import { parseFormula } from './parser';
 class Pending extends Error {}
 const PENDING = new Pending('Cells must be calculated first');
 
+/**
+ * Thrown, with iteration off, by a read of a formula still being worked
+ * out further up the stack: a circular reference starting at
+ * `Calculator.cycleFrom`.
+ */
+class Circular extends Error {}
+const CIRCULAR = new Circular('Circular reference');
+
 export interface CalcOptions {
   /** The clock NOW and TODAY read, in milliseconds since 1970. */
   now?: () => number;
@@ -34,6 +42,12 @@ export interface CalcOptions {
  * still reads a dirty cell (through a reference only known as it runs) the
  * read throws `PENDING` and the cell goes on the stack too. Each formula is
  * evaluated about once, and a chain of 100,000 cells needs no recursion.
+ *
+ * Reading a formula that is itself waiting further down the stack means a
+ * circular reference. With iteration off, as Excel does, every cell of the
+ * loop gets 0 and is reported. With it on, the read takes the cell's last
+ * value, and the loop is calculated again until values move less than
+ * Maximum Change or Maximum Iterations runs out.
  */
 export class Calculator implements EvalHost {
   /** Formulas waiting to be calculated, by cellKey. */
@@ -42,7 +56,17 @@ export class Calculator implements EvalHost {
   readonly changed = new Set<number>();
   /** Formulas started but not finished: a read of one of these is a circular reference. */
   private readonly inProgress = new Set<number>();
+  /** The same formulas, each waiting on the next. */
+  private readonly chain: number[] = [];
   private readonly needs: number[] = [];
+  /** Where in `chain` the loop just found starts. */
+  private cycleFrom = Infinity;
+  /** Formulas in a circular reference, as last calculated with iteration off. */
+  readonly circular = new Set<number>();
+  /** Those found since `takeChanged`. */
+  readonly foundCircular = new Set<number>();
+  /** Formulas in loops, with iteration on: each calculation iterates them again. */
+  readonly loops = new Set<number>();
   private readonly evaluator: Evaluator;
   /** Reads take values as they stand, calculating nothing (manual mode's single cell). */
   private stale = false;
@@ -110,11 +134,51 @@ export class Calculator implements EvalHost {
     for (const key of this.dirty)
       if (sheetId === undefined || keySheet(key) === sheetId) order.push(key);
     try {
-      for (const key of order) if (this.dirty.has(key)) this.compute(key);
+      this.run(order);
+      if (this.loops.size && this.workbook.calc.iterate) this.iterate();
     } finally {
       this.inProgress.clear();
+      this.chain.length = 0;
       this.needs.length = 0;
+      this.cycleFrom = Infinity;
     }
+  }
+
+  /** Stops tracking a formula that is no longer there. */
+  forget(key: number): void {
+    this.dirty.delete(key);
+    this.circular.delete(key);
+    this.loops.delete(key);
+  }
+
+  private run(order: readonly number[]): void {
+    for (const key of order) if (this.dirty.has(key)) this.compute(key);
+  }
+
+  /** Calculates the loops found with iteration on again, until they settle. */
+  private iterate(): void {
+    const { maxIterations, maxChange } = this.workbook.calc;
+    for (let pass = 1; pass < maxIterations; pass++) {
+      const members = [...this.loops];
+      const before = members.map((key) => this.valueAt(key));
+      for (const key of members) this.markFormula(key);
+      this.run([...this.dirty]);
+      let change = 0;
+      members.forEach((key, i) => {
+        const a = before[i] ?? null;
+        const b = this.valueAt(key);
+        if (a === b) return;
+        change = Math.max(
+          change,
+          typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) : Infinity,
+        );
+      });
+      if (change < maxChange) return;
+    }
+  }
+
+  private valueAt(key: number): Scalar {
+    return this.sheet(keySheet(key))?.cells.get(keyRow(key))?.get(keyCol(key))?.value ?? null;
   }
 
   /**
@@ -149,12 +213,19 @@ export class Calculator implements EvalHost {
       }
       if (!this.inProgress.has(key)) {
         this.inProgress.add(key);
+        this.chain.push(key);
+        this.circular.delete(key);
+        this.loops.delete(key);
         if (this.pushDirtyPrecedents(formula, stack)) continue;
       }
       let result: Scalar | ArrayValue;
       try {
         result = this.evaluate(formula);
       } catch (error) {
+        if (error === CIRCULAR) {
+          this.breakCycle();
+          continue;
+        }
         if (error !== PENDING) throw error;
         for (const need of this.needs) if (!this.inProgress.has(need)) stack.push(need);
         this.needs.length = 0;
@@ -162,9 +233,39 @@ export class Calculator implements EvalHost {
       }
       stack.pop();
       this.inProgress.delete(key);
+      this.chain.pop();
       this.dirty.delete(key);
       this.store(formula, result);
     }
+  }
+
+  /** Gives every formula of the loop just found 0, as Excel does with iteration off. */
+  private breakCycle(): void {
+    const start = Math.min(this.cycleFrom, this.chain.length - 1);
+    this.cycleFrom = Infinity;
+    for (const key of this.chain.splice(start)) {
+      this.inProgress.delete(key);
+      this.dirty.delete(key);
+      this.circular.add(key);
+      this.foundCircular.add(key);
+      const formula = this.graph.formulas.get(key);
+      if (formula) this.store(formula, 0);
+    }
+  }
+
+  /**
+   * A read of a formula waiting further down the stack. With iteration on
+   * it takes the value as it stands and notes the loop; with it off the
+   * loop is broken.
+   */
+  private readInProgress(key: number): void {
+    if (!this.workbook.calc.iterate) {
+      this.cycleFrom = Math.min(this.cycleFrom, this.chain.lastIndexOf(key));
+      throw CIRCULAR;
+    }
+    const start = this.chain.lastIndexOf(key);
+    for (let i = Math.max(start, 0); i < this.chain.length; i++)
+      this.loops.add(this.chain[i] ?? key);
   }
 
   /** Pushes the dirty formulas a formula's references cover; whether there were any. */
@@ -227,21 +328,25 @@ export class Calculator implements EvalHost {
     return sheets.slice(Math.min(a, b), Math.max(a, b) + 1).map((sheet) => sheet.id);
   }
 
-  /** Whether reading the formula at `key` must wait for it to be calculated. */
-  private isPending(key: number): boolean {
-    return this.dirty.has(key) && !this.inProgress.has(key);
+  /**
+   * Checks a read of the formula at `key`: if it waits to be calculated,
+   * notes it in `needs` and says true; if it is in progress, it is a loop.
+   */
+  private mustWait(key: number): boolean {
+    if (!this.dirty.has(key)) return false;
+    if (this.inProgress.has(key)) {
+      this.readInProgress(key);
+      return false;
+    }
+    this.needs.push(key);
+    return true;
   }
 
   cellValue(sheetId: number, row: number, col: number): Scalar {
     const cell = this.sheetsById.get(sheetId)?.cells.get(row)?.get(col);
     if (!cell) return null;
-    if (cell.formula !== undefined && this.dirty.size > 0 && !this.stale) {
-      const key = cellKey(sheetId, row, col);
-      if (this.isPending(key)) {
-        this.needs.push(key);
-        throw PENDING;
-      }
-    }
+    if (cell.formula !== undefined && this.dirty.size > 0 && !this.stale)
+      if (this.mustWait(cellKey(sheetId, row, col))) throw PENDING;
     return cell.value;
   }
 
@@ -252,21 +357,27 @@ export class Calculator implements EvalHost {
     const sheet = this.sheetsById.get(area.sheetId);
     if (!sheet) return;
     const check = this.dirty.size > 0 && !this.stale;
-    // Once a pending cell turns up, keep looking for more so they are all calculated in one go.
-    const state = { pending: false };
+    // Once a pending cell turns up, keep looking for more so they are all
+    // calculated in one go; a loop only counts if nothing is pending.
+    const state = { pending: false, circular: false };
     forEachCellIn(sheet, area, (cell, row, col) => {
       if (check && cell.formula !== undefined) {
-        const key = cellKey(area.sheetId, row, col);
-        if (this.isPending(key)) {
-          this.needs.push(key);
-          state.pending = true;
+        try {
+          if (this.mustWait(cellKey(area.sheetId, row, col))) {
+            state.pending = true;
+            return true;
+          }
+        } catch (error) {
+          if (error !== CIRCULAR) throw error;
+          state.circular = true;
           return true;
         }
       }
-      if (state.pending || cell.value === null) return true;
+      if (state.pending || state.circular || cell.value === null) return true;
       return visit(cell.value, row, col);
     });
     if (state.pending) throw PENDING;
+    if (state.circular) throw CIRCULAR;
   }
 
   spillArea(): Area | undefined {
