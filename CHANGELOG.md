@@ -8,6 +8,21 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Saano, a friendly gamer who plays your games for you:
+  - **Visits:** opening Saano brings him to the right edge of the
+    desktop, where he asks what to play in a picker window. Clicking
+    him gets a remark, and a small button sends him home.
+  - **Playing:** the picked game opens in its own window beside him and
+    he plays it with its keys and mouse, like a good human player:
+    quick, but with a late turn or a fumbled jump now and then, more
+    often as he tires. He plays until the game is over, then asks for
+    another. Snake, Minesweeper, Block Drop, Space Rocks, Solitaire,
+    Brick Breaker, Invaders, Maze Muncher, Cloud Hopper and Space
+    Pinball are all his.
+  - **Talking:** comic speech bubbles about his lives, levels, scores,
+    close calls and slips, with friendly small talk in between. With
+    reduced motion he holds still and his lines appear at once.
+  - Games he plays don't go into the high scores or unlock levels.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
