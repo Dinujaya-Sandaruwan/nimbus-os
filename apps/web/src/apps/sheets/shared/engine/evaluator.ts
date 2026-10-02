@@ -1,7 +1,7 @@
 import { boundingRange, intersect } from '../model/address';
 import { cellError, isCellError, type CellError } from '../model/values';
 
-import type { BinaryNode, BinaryOp, Node, RefNode } from './ast';
+import type { BinaryNode, BinaryOp, Node, RefNode, TableNode } from './ast';
 import {
   ArrayValue,
   broadcastAt,
@@ -25,6 +25,7 @@ import {
   type CellLook,
   type RowHidden,
 } from './functions/registry';
+import { parseTableSpec, resolveTableSpec, type TableInfo } from './structured';
 
 /**
  * Calculates a formula's syntax tree. The evaluator knows Excel's
@@ -69,6 +70,16 @@ export interface EvalHost {
   sheetName?(sheetId: number): string | undefined;
   /** A cell's number format, alignment and protection, and its column's width, for CELL. */
   cellLook?(sheetId: number, row: number, col: number): CellLook | undefined;
+  /**
+   * The table called `name` (any case), or with no name the one holding
+   * the cell at `row`, `col` of `sheetId`, for structured references.
+   */
+  table?(
+    name: string | undefined,
+    sheetId: number,
+    row: number,
+    col: number,
+  ): TableInfo | undefined;
 }
 
 /** Where a formula is being calculated, and the LET names and LAMBDA parameters in force. */
@@ -281,8 +292,18 @@ export class Evaluator {
       case 'binary':
         return this.binary(node, frame, false);
       case 'table':
-        return NAME;
+        return this.table(node, frame);
     }
+  }
+
+  /** A structured reference: #REF! when its table, or what it asks of it, isn't there. */
+  private table(node: TableNode, frame: Frame): Value {
+    const { sheetId, row, col } = frame;
+    const table = this.host.table?.(node.table || undefined, sheetId, row, col);
+    const spec = parseTableSpec(node.spec);
+    if (!table || !spec) return REF;
+    const area = resolveTableSpec(table, spec, row);
+    return isCellError(area) ? area : new RefValue([area]);
   }
 
   private ref(node: RefNode, frame: Frame): Value {
@@ -306,6 +327,11 @@ export class Evaluator {
     const sheetId = sheet === undefined ? frame.sheetId : this.host.sheetId(sheet);
     if (sheetId === undefined) return REF;
     const ast = this.host.definedName(name, sheetId);
+    if (!ast && sheet === undefined) {
+      // A table's name on its own is its data rows, as Table1[].
+      const table = this.host.table?.(name, sheetId, frame.row, frame.col);
+      if (table) return this.table({ type: 'table', table: table.name, spec: '[]' }, frame);
+    }
     // A name defined in terms of itself has no value.
     if (!ast || this.namesInUse.has(key)) return NAME;
     this.namesInUse.add(key);

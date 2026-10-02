@@ -6,6 +6,7 @@ import { ArrayValue, type Area, type Scalar } from './calcValues';
 import { Evaluator, type EvalHost } from './evaluator';
 import type { CellLook, RowHidden } from './functions/registry';
 import { parseFormula } from './parser';
+import { pickTable, type TableInfo } from './structured';
 
 /**
  * For tests: a workbook of three sheets as a plain map, so formulas can be
@@ -21,6 +22,13 @@ export class TestHost implements EvalHost {
   readonly formulas = new Map<string, string>();
   /** Hidden rows, keyed `sheetId:row`. */
   readonly hiddenRows = new Map<string, Exclude<RowHidden, undefined>>();
+
+  /** Tables, for structured references. */
+  readonly tables: TableInfo[] = [];
+
+  table(name: string | undefined, sheetId: number, row: number, col: number) {
+    return pickTable(this.tables, name, sheetId, row, col);
+  }
 
   /** How cells look, by `sheetId:row:col`, for CELL. */
   readonly looks = new Map<string, Partial<CellLook>>();
