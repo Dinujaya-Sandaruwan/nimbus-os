@@ -1,0 +1,130 @@
+import { MAX_COLS, MAX_ROWS, rangeContains, type RangeRef } from './address';
+import type { Cell } from './cells';
+import type { Color } from './styles';
+
+/**
+ * A worksheet: 1,048,576 rows by 16,384 columns, of which only the cells
+ * holding something are stored. Sizes are in CSS pixels at 100% zoom;
+ * convert with the helpers below when reading or writing `.xlsx`, which
+ * keeps widths in characters and heights in points.
+ */
+export interface Sheet {
+  /** Stable for the workbook's life, never reused, and what formulas are bound to. */
+  readonly id: number;
+  name: string;
+  /** Cells by row, then column. A row's map is absent when it holds no cells. */
+  cells: Map<number, Map<number, Cell>>;
+  /** Column widths that differ from `defaultColWidth`, in pixels. */
+  colWidths: Map<number, number>;
+  /** Row heights that differ from `defaultRowHeight`, in pixels. */
+  rowHeights: Map<number, number>;
+  defaultColWidth: number;
+  defaultRowHeight: number;
+  hiddenRows: Set<number>;
+  hiddenCols: Set<number>;
+  /** Style ids given to whole columns and rows, used by cells that have none. */
+  colStyles: Map<number, number>;
+  rowStyles: Map<number, number>;
+  /** Merged areas; the top-left cell of each holds the content. */
+  merges: RangeRef[];
+  tabColor: Color | null;
+  visibility: 'visible' | 'hidden' | 'veryHidden';
+  /** Rows above and columns left of the split stay put when scrolling. */
+  freeze: { rows: number; cols: number } | null;
+  /** Percent, 10 to 400. */
+  zoom: number;
+  showGridlines: boolean;
+}
+
+/** Excel's default column width, 8.43 characters of Calibri 11. */
+export const DEFAULT_COL_WIDTH = 64;
+/** Excel's default row height, 15 points. */
+export const DEFAULT_ROW_HEIGHT = 20;
+/** Calibri 11's widest digit, which Excel measures column widths in. */
+const DIGIT_WIDTH = 7;
+/** Excel's limits: 255 characters wide, 409 points high. */
+export const MAX_COL_WIDTH = 255 * DIGIT_WIDTH + 5;
+export const MAX_ROW_HEIGHT = Math.round((409 * 96) / 72);
+
+export function createSheet(id: number, name: string): Sheet {
+  return {
+    id,
+    name,
+    cells: new Map(),
+    colWidths: new Map(),
+    rowHeights: new Map(),
+    defaultColWidth: DEFAULT_COL_WIDTH,
+    defaultRowHeight: DEFAULT_ROW_HEIGHT,
+    hiddenRows: new Set(),
+    hiddenCols: new Set(),
+    colStyles: new Map(),
+    rowStyles: new Map(),
+    merges: [],
+    tabColor: null,
+    visibility: 'visible',
+    freeze: null,
+    zoom: 100,
+    showGridlines: true,
+  };
+}
+
+/** A column's width in pixels as drawn: 0 when hidden. */
+export function columnWidth(sheet: Sheet, col: number): number {
+  if (sheet.hiddenCols.has(col)) return 0;
+  return sheet.colWidths.get(col) ?? sheet.defaultColWidth;
+}
+
+/** A row's height in pixels as drawn: 0 when hidden. */
+export function rowHeight(sheet: Sheet, row: number): number {
+  if (sheet.hiddenRows.has(row)) return 0;
+  return sheet.rowHeights.get(row) ?? sheet.defaultRowHeight;
+}
+
+/** Pixels for a width in characters, as `.xlsx` stores it (8.43 is 64). */
+export function charsToPx(chars: number): number {
+  return Math.trunc(chars * DIGIT_WIDTH + 5);
+}
+
+/** Characters for a width in pixels, to two places, as Format > Column Width shows. */
+export function pxToChars(px: number): number {
+  return Math.max(0, Math.round(((px - 5) / DIGIT_WIDTH) * 100) / 100);
+}
+
+export function pointsToPx(points: number): number {
+  return Math.round((points * 96) / 72);
+}
+
+export function pxToPoints(px: number): number {
+  return Math.round(((px * 72) / 96) * 100) / 100;
+}
+
+/** The merged area covering a cell, if any. */
+export function mergeAt(sheet: Sheet, row: number, col: number): RangeRef | undefined {
+  return sheet.merges.find((merge) => rangeContains(merge, row, col));
+}
+
+/** The whole sheet as a range. */
+export const SHEET_RANGE: Readonly<RangeRef> = Object.freeze({
+  top: 0,
+  left: 0,
+  bottom: MAX_ROWS - 1,
+  right: MAX_COLS - 1,
+});
+
+const BAD_SHEET_CHARS = /[:\\/?*[\]]/;
+
+/**
+ * Whether Excel accepts `name` for a sheet: 1 to 31 characters, none of
+ * `: \ / ? * [ ]`, not starting or ending with an apostrophe, and not
+ * "History", which Excel keeps for itself.
+ */
+export function isValidSheetName(name: string): boolean {
+  return (
+    name.length > 0 &&
+    name.length <= 31 &&
+    !BAD_SHEET_CHARS.test(name) &&
+    !name.startsWith("'") &&
+    !name.endsWith("'") &&
+    name.toLowerCase() !== 'history'
+  );
+}

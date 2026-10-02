@@ -46,7 +46,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [ ] App registered in the Office folder in the Launcher, with its own icon,
       opening `.xlsx`, `.xlsm`, `.xltx`, `.csv` and `.tsv` files from Files,
       which gain a spreadsheet file type and icon
-- [ ] Workbook model: sheets, sparse cells, values and errors, interned cell
+- [x] Workbook model: sheets, sparse cells, values and errors, interned cell
       styles, column widths, row heights, hidden rows and columns, merged
       cells, defined names
 - [x] A1 addressing: column letters, absolute and mixed references, ranges,
