@@ -1,4 +1,4 @@
-import type { CustomCondition, CustomFilter, CustomOperator } from '../../shared/model/filter';
+import type { CustomCondition, CustomOperator } from '../../shared/model/filter';
 
 import type { ColumnKind } from './checklist';
 
@@ -110,17 +110,15 @@ export type FilterPreset =
   | 'between'
   | 'custom';
 
-/** The Custom AutoFilter a menu item opens on. */
-export function presetFilter(preset: FilterPreset): CustomFilter {
+/**
+ * The comparisons a menu item opens Custom AutoFilter on, values left
+ * blank; Between is two bounds joined by And.
+ */
+export function presetConditions(preset: FilterPreset): OperatorCondition[] {
   if (preset === 'between')
-    return {
-      kind: 'custom',
-      and: true,
-      conditions: [
-        { operator: 'greaterThanOrEqual', value: '' },
-        { operator: 'lessThanOrEqual', value: '' },
-      ],
-    };
-  const operator: FilterOperator = preset === 'custom' ? 'equal' : preset;
-  return { kind: 'custom', and: true, conditions: [toCustomCondition({ operator, value: '' })] };
+    return [
+      { operator: 'greaterThanOrEqual', value: '' },
+      { operator: 'lessThanOrEqual', value: '' },
+    ];
+  return [{ operator: preset === 'custom' ? 'equal' : preset, value: '' }];
 }

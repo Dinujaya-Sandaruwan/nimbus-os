@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   fromCustomCondition,
   operatorOptions,
-  presetFilter,
+  presetConditions,
   toCustomCondition,
   type FilterOperator,
 } from './customOperators';
@@ -50,11 +50,12 @@ describe('custom operators', () => {
     });
   });
 
-  it('opens Between on two bounds joined by And', () => {
-    expect(presetFilter('between').conditions.map((c) => c.operator)).toEqual([
+  it('opens Between on two bounds and the rest on one blank comparison', () => {
+    expect(presetConditions('between').map((c) => c.operator)).toEqual([
       'greaterThanOrEqual',
       'lessThanOrEqual',
     ]);
-    expect(presetFilter('contains').conditions).toEqual([{ operator: 'equal', value: '**' }]);
+    expect(presetConditions('contains')).toEqual([{ operator: 'contains', value: '' }]);
+    expect(presetConditions('custom')).toEqual([{ operator: 'equal', value: '' }]);
   });
 });

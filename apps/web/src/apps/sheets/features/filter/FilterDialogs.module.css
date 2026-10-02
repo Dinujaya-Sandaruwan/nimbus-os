@@ -1,0 +1,42 @@
+/* Custom AutoFilter, Top 10 AutoFilter and Advanced Filter. */
+
+.stack {
+  display: grid;
+  gap: 10px;
+}
+
+.column {
+  font-weight: 600;
+}
+
+/* A condition: the comparison, then the value beside it. */
+.condition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+
+.joins {
+  display: flex;
+  gap: 16px;
+  padding-left: 24px;
+}
+
+.inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+
+.notes {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger, #c00);
+  font-size: var(--text-xs);
+}
