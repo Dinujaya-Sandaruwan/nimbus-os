@@ -18,6 +18,12 @@ describe('file types', () => {
       kind: 'Word Document',
     });
     expect(typeOfName('letter.odt').category).toBe('document');
+    expect(typeOfName('Budget.XLSX')).toMatchObject({
+      category: 'spreadsheet',
+      kind: 'Excel Workbook',
+    });
+    expect(typeOfName('sales.ods').category).toBe('spreadsheet');
+    expect(typeOfName('export.tsv')).toMatchObject({ category: 'data', kind: 'TSV Document' });
   });
 
   it('treats folders, executables and aliases specially', () => {

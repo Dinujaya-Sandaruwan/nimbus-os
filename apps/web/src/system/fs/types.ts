@@ -15,6 +15,8 @@ export type FileCategory =
   | 'design'
   /** Word processor documents. */
   | 'document'
+  /** Spreadsheet workbooks. */
+  | 'spreadsheet'
   | 'pdf'
   | 'audio'
   | 'video'
@@ -41,6 +43,7 @@ const TYPES: Record<string, TypeInfo> = {
   md: { category: 'markdown', kind: 'Markdown Document', mime: 'text/markdown' },
   markdown: { category: 'markdown', kind: 'Markdown Document', mime: 'text/markdown' },
   csv: { category: 'data', kind: 'CSV Document', mime: 'text/csv' },
+  tsv: { category: 'data', kind: 'TSV Document', mime: 'text/tab-separated-values' },
   json: { category: 'code', kind: 'JSON', mime: 'application/json' },
   yaml: { category: 'code', kind: 'YAML', mime: 'text/yaml' },
   yml: { category: 'code', kind: 'YAML', mime: 'text/yaml' },
@@ -90,6 +93,26 @@ const TYPES: Record<string, TypeInfo> = {
     mime: 'application/vnd.oasis.opendocument.text',
   },
   rtf: { category: 'document', kind: 'Rich Text Document', mime: 'application/rtf' },
+  xlsx: {
+    category: 'spreadsheet',
+    kind: 'Excel Workbook',
+    mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  },
+  xlsm: {
+    category: 'spreadsheet',
+    kind: 'Excel Macro-Enabled Workbook',
+    mime: 'application/vnd.ms-excel.sheet.macroEnabled.12',
+  },
+  xltx: {
+    category: 'spreadsheet',
+    kind: 'Excel Template',
+    mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.template',
+  },
+  ods: {
+    category: 'spreadsheet',
+    kind: 'OpenDocument Spreadsheet',
+    mime: 'application/vnd.oasis.opendocument.spreadsheet',
+  },
   pdf: { category: 'pdf', kind: 'PDF Document', mime: 'application/pdf' },
   mp3: { category: 'audio', kind: 'MP3 Audio', mime: 'audio/mpeg' },
   wav: { category: 'audio', kind: 'WAV Audio', mime: 'audio/wav' },
