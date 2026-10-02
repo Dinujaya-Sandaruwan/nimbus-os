@@ -2,8 +2,10 @@
  * Registers every worksheet function. Import this once (the engine does)
  * before calculating; each category file registers its own functions.
  */
+import './baseConversions';
 import './dateTime';
 import './dynamicArrays';
+import './engineering';
 import './logical';
 import './lookup';
 import './math';
