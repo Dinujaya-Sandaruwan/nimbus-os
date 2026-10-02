@@ -42,7 +42,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 
 ## Phase 1 — Foundation
 
-- [ ] The Office ribbon kit shared with Writer in `components/office/`
+- [x] The Office ribbon kit shared with Writer in `components/office/`
 - [ ] App registered in the Office folder in the Launcher, with its own icon,
       opening `.xlsx`, `.xlsm`, `.xltx`, `.csv` and `.tsv` files from Files,
       which gain a spreadsheet file type and icon
