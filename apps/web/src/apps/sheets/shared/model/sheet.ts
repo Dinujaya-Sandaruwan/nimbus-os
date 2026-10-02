@@ -3,6 +3,7 @@ import type { Cell } from './cells';
 import type { AutoFilter } from './filter';
 import type { SortState } from './sort';
 import type { Color } from './styles';
+import type { Table } from './table';
 
 /**
  * A worksheet: 1,048,576 rows by 16,384 columns, of which only the cells
@@ -47,6 +48,8 @@ export interface Sheet {
    * also in `hiddenRows`; SUBTOTAL tells them from rows hidden by hand.
    */
   filteredRows?: Set<number>;
+  /** The Excel tables on the sheet. */
+  tables?: Table[];
 }
 
 export interface SheetSelection {
