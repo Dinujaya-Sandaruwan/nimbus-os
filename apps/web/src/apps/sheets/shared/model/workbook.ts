@@ -1,3 +1,5 @@
+import { OFFICE_THEME, type OfficeTheme } from '@/components/office/theme';
+
 import { parseA1 } from './address';
 import { createSheet, isValidSheetName, type Sheet } from './sheet';
 import { createStyleTable, type StyleTable } from './styles';
@@ -18,6 +20,28 @@ export interface Workbook {
   date1904: boolean;
   /** The id the next sheet added gets. */
   nextSheetId: number;
+  /** The id of the sheet that opens in front; the first visible one when it is gone. */
+  activeSheet: number;
+  /** The colours and fonts theme colours resolve against (Page Layout > Themes). */
+  theme: OfficeTheme;
+  /** What File > Info shows, kept from the file the workbook was opened from. */
+  properties: WorkbookProperties;
+}
+
+/** A workbook's document properties, as `docProps/core.xml` and `app.xml` keep them. */
+export interface WorkbookProperties {
+  title?: string;
+  subject?: string;
+  creator?: string;
+  keywords?: string;
+  description?: string;
+  lastModifiedBy?: string;
+  /** ISO 8601 date and time. */
+  created?: string;
+  /** ISO 8601 date and time. */
+  modified?: string;
+  category?: string;
+  company?: string;
 }
 
 /** File > Options > Formulas > Calculation options. */
@@ -59,6 +83,9 @@ export function createWorkbook(): Workbook {
     calc: { ...DEFAULT_CALC },
     date1904: false,
     nextSheetId: 2,
+    activeSheet: 1,
+    theme: OFFICE_THEME,
+    properties: {},
   };
 }
 

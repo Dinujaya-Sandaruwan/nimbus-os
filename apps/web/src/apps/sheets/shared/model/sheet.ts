@@ -1,4 +1,4 @@
-import { MAX_COLS, MAX_ROWS, rangeContains, type RangeRef } from './address';
+import { MAX_COLS, MAX_ROWS, rangeContains, type CellRef, type RangeRef } from './address';
 import type { Cell } from './cells';
 import type { Color } from './styles';
 
@@ -34,6 +34,13 @@ export interface Sheet {
   /** Percent, 10 to 400. */
   zoom: number;
   showGridlines: boolean;
+  /** The selection the sheet was left with: the ranges selected and the active cell among them. */
+  selection: SheetSelection;
+}
+
+export interface SheetSelection {
+  active: CellRef;
+  ranges: RangeRef[];
 }
 
 /** Excel's default column width, 8.43 characters of Calibri 11. */
@@ -65,6 +72,7 @@ export function createSheet(id: number, name: string): Sheet {
     freeze: null,
     zoom: 100,
     showGridlines: true,
+    selection: { active: { row: 0, col: 0 }, ranges: [{ top: 0, left: 0, bottom: 0, right: 0 }] },
   };
 }
 
