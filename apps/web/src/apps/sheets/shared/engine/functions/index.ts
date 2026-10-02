@@ -16,6 +16,7 @@ import './logical';
 import './lookup';
 import './math';
 import './mathRounding';
+import './numerals';
 import './reference';
 import './reshape';
 import './statistical';
