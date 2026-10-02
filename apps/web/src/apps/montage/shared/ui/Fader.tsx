@@ -5,7 +5,7 @@
  */
 import { useRef, useState } from 'react';
 
-import { faderDb, faderPosition, formatDb, parseDb } from './fader';
+import { faderDb, faderPosition, formatDb, parseDb } from './faderScale';
 import styles from './Mixer.module.css';
 
 interface Props {

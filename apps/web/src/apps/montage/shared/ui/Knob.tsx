@@ -4,7 +4,7 @@
  */
 import { useRef } from 'react';
 
-import { panLabel } from './fader';
+import { panLabel } from './faderScale';
 import styles from './Mixer.module.css';
 
 /** Pixels of drag across the knob's whole range. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { faderDb, faderPosition, formatDb, panLabel, parseDb, SILENT } from './fader';
+import { faderDb, faderPosition, formatDb, panLabel, parseDb, SILENT } from './faderScale';
 
 describe('fader', () => {
   it('runs from silence to +6 dB, with 0 dB high on the throw', () => {
