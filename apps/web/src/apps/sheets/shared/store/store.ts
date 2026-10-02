@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { createStore, useStore, type StoreApi } from 'zustand';
 
 import { Engine } from '../engine/engine';
-import { frozenSize, scrollStart, sheetAxes } from '../layout/axes';
+import { frozenSize, scrollStart, sheetAxes, shownInSplit } from '../layout/axes';
 import { sheetById, type Workbook } from '../model/workbook';
 import type { Sheet } from '../model/sheet';
 
@@ -310,6 +310,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
         const frozen = frozenSize(sheet, axes);
         const origin = scrollStart(sheet, axes);
         const cell = clampCell(row, col);
+        const split = shownInSplit(sheet, axes, cell.row, cell.col);
         const fit = (start: number, end: number, from: number, room: number) => {
           if (room <= 0) return from;
           if (end - start > room || start < from) return start;
@@ -317,14 +318,14 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
           return from;
         };
         let { x, y } = state.scroll;
-        if (cell.col >= (sheet.freeze?.cols ?? 0))
+        if (cell.col >= (sheet.freeze?.cols ?? 0) && !split.col)
           x = fit(
             axes.cols.offset(cell.col) - origin.x,
             axes.cols.end(cell.col) - origin.x,
             x,
             width - frozen.width,
           );
-        if (cell.row >= (sheet.freeze?.rows ?? 0))
+        if (cell.row >= (sheet.freeze?.rows ?? 0) && !split.row)
           y = fit(
             axes.rows.offset(cell.row) - origin.y,
             axes.rows.end(cell.row) - origin.y,

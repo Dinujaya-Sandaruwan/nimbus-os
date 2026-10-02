@@ -71,4 +71,16 @@ describe('the View tab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'OK' }));
     expect(activeSheetOf(store.getState()).zoom).toBe(100);
   });
+
+  it('splits the window into panes with bars', () => {
+    const store = setup();
+    act(() => store.getState().select(rangeSelection({ top: 5, left: 2, bottom: 5, right: 2 })));
+    fireEvent.click(group('Window').getByRole('button', { name: /^Split/ }));
+    expect(activeSheetOf(store.getState()).split).toMatchObject({ x: 128, y: 100 });
+    expect(document.querySelectorAll('[data-pane]')).toHaveLength(4);
+    expect(screen.getAllByRole('separator', { name: /split bar/ })).toHaveLength(2);
+    fireEvent.doubleClick(screen.getByRole('separator', { name: 'Vertical split bar' }));
+    expect(activeSheetOf(store.getState()).split).toMatchObject({ x: 0, y: 100 });
+    expect(document.querySelectorAll('[data-pane]')).toHaveLength(2);
+  });
 });

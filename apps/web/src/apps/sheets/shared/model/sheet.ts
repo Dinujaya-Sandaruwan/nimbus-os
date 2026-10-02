@@ -86,6 +86,20 @@ export interface Sheet {
   showHeadings?: boolean;
   /** View > Workbook Views: how the sheet is drawn; Normal when absent. */
   view?: SheetViewMode;
+  /** View > Split: the window split into panes that scroll apart; never with `freeze`. */
+  split?: SheetSplit | null;
+}
+
+/**
+ * A split window. `x` and `y` are where the split bars sit, in pixels from
+ * the cells' top left (0 for no bar); `left` and `top` are where the left
+ * and top panes are scrolled to, in sheet pixels at the zoom.
+ */
+export interface SheetSplit {
+  x: number;
+  y: number;
+  left: number;
+  top: number;
 }
 
 /** Excel's workbook views: the grid, page breaks over it, or pages as printed. */

@@ -12,7 +12,9 @@ import { activeSheetOf, ZOOM_MAX, ZOOM_MIN, type Sheets, type SheetsStore } from
  */
 
 /** A sheet's view settings that View's commands change. */
-export type ViewPatch = Partial<Pick<Sheet, 'showGridlines' | 'showHeadings' | 'view' | 'freeze'>>;
+export type ViewPatch = Partial<
+  Pick<Sheet, 'showGridlines' | 'showHeadings' | 'view' | 'freeze' | 'split'>
+>;
 
 /** Changes how a sheet shows, redrawing it. */
 export function changeView(store: SheetsStore, sheetId: number, patch: ViewPatch): void {

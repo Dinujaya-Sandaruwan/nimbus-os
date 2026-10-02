@@ -32,10 +32,12 @@ import { PaneView } from './Pane';
 import { pressCells, pressCorner, pressHeaders, type CellPointerDown } from './pointer';
 import { alongStrip, boundaryAt, dragBoundary, fitBoundary, type ResizeDrag } from './resizing';
 import { ResizeGuide } from './ResizeGuide';
-import { panesOf, paneRows, type Pane } from './panes';
+import { panesOf, paneCols, paneRows, type Pane } from './panes';
 import { clampScroll } from './scrolling';
 import { VerticalScrollbar } from './Scrollbar';
 import { SelectionLayer } from './SelectionLayer';
+import { scrollSplit } from './split';
+import { SplitBars } from './SplitBars';
 import styles from './Grid.module.css';
 
 const NONE: readonly never[] = [];
@@ -66,7 +68,7 @@ export interface GridProps {
 }
 
 /** Scrolls with the wheel, or zooms with Ctrl, as Excel does. */
-function wheel(store: SheetsStore, event: WheelEvent) {
+function wheel(store: SheetsStore, event: WheelEvent, area: HTMLElement) {
   event.preventDefault();
   const state = store.getState();
   const sheet = activeSheetOf(state);
@@ -85,6 +87,16 @@ function wheel(store: SheetsStore, event: WheelEvent) {
     dy *= state.viewport.height;
   }
   if (event.shiftKey && !dx) [dx, dy] = [dy, 0];
+  const split = sheet.freeze ? null : sheet.split;
+  if (split) {
+    // A split window scrolls the panes under the pointer: the top ones down, the left across.
+    const rect = area.getBoundingClientRect();
+    const overLeft = event.clientX - rect.left < split.x;
+    const overTop = event.clientY - rect.top < split.y;
+    scrollSplit(store, overLeft ? dx : 0, overTop ? dy : 0);
+    if (overLeft) dx = 0;
+    if (overTop) dy = 0;
+  }
   const next = clampScroll(sheet, axes, state.viewport, state.scroll.x + dx, state.scroll.y + dy);
   state.scrollTo(next.x, next.y);
 }
@@ -169,7 +181,7 @@ export function Grid({
   useEffect(() => {
     const element = cells.current;
     if (!element) return;
-    const listener = (event: WheelEvent) => wheel(store, event);
+    const listener = (event: WheelEvent) => wheel(store, event, element);
     element.addEventListener('wheel', listener, { passive: false });
     store.getState().set({ focus: () => element.focus({ preventScroll: true }) });
     return () => element.removeEventListener('wheel', listener);
@@ -183,14 +195,27 @@ export function Grid({
     scale,
     cells: { left: headWidth, top: headHeight, width: viewport.width, height: viewport.height },
     rect: (range): Rect => {
+      const holds = (each: Pane) =>
+        range.top >= each.rowMin &&
+        range.top <= each.rowMax &&
+        range.left >= each.colMin &&
+        range.left <= each.colMax;
+      const shows = (each: Pane) => {
+        const rows = paneRows(each, axes);
+        const cols = paneCols(each, axes);
+        return (
+          range.top >= rows.first &&
+          range.top <= rows.last &&
+          range.left >= cols.first &&
+          range.left <= cols.last
+        );
+      };
+      // Split panes each hold the whole sheet: the main one showing the cell wins.
+      const order = [...panes].reverse();
       const pane =
-        panes.find(
-          (each) =>
-            range.top >= each.rowMin &&
-            range.top <= each.rowMax &&
-            range.left >= each.colMin &&
-            range.left <= each.colMax,
-        ) ?? panes[panes.length - 1];
+        order.find((each) => holds(each) && shows(each)) ??
+        order.find(holds) ??
+        panes[panes.length - 1];
       const x = axes.cols.offset(range.left);
       const y = axes.rows.offset(range.top);
       return {
@@ -314,6 +339,7 @@ export function Grid({
           />
         ))}
         {sheet.freeze && <FreezeLines panes={panes} />}
+        {!sheet.freeze && sheet.split && <SplitBars split={sheet.split} />}
       </div>
       {typeof children === 'function' ? children(geometry) : children}
       {resize && (

@@ -1,14 +1,16 @@
-import { frozenSize, type SheetAxes } from '../../shared/layout/axes';
+import { frozenSize, SPLIT_BAR, type SheetAxes } from '../../shared/layout/axes';
 import type { Axis } from '../../shared/layout/axis';
 import type { RangeRef } from '../../shared/model/address';
-import type { Sheet } from '../../shared/model/sheet';
+import type { Sheet, SheetSplit } from '../../shared/model/sheet';
 import type { PaneGeometry, Rect } from '../../shared/grid/contracts';
 import type { Scroll } from '../../shared/store/store';
 
 /**
  * The grid's panes. Without frozen panes there is one; freezing rows,
  * columns or both splits the cell area into up to four, of which only the
- * bottom-right one scrolls both ways.
+ * bottom-right one scrolls both ways. Splitting the window makes up to four
+ * that each show the whole sheet: the top ones scroll across with the
+ * main one and down on their own, the left ones the other way round.
  */
 
 export type PaneKey = 'corner' | 'top' | 'left' | 'main';
@@ -52,6 +54,7 @@ export function panesOf(
   width: number,
   height: number,
 ): Pane[] {
+  if (sheet.split && !sheet.freeze) return splitPanes(sheet.split, axes, scroll, width, height);
   const frozenRows = sheet.freeze?.rows ?? 0;
   const frozenCols = sheet.freeze?.cols ?? 0;
   // Panes frozen while scrolled show from the row and column at the top left then.
@@ -124,6 +127,64 @@ export function panesOf(
     colMax: lastCol,
   });
   return panes;
+}
+
+/** A split window's panes, the bars between them taking `SPLIT_BAR` pixels. */
+function splitPanes(
+  split: SheetSplit,
+  axes: SheetAxes,
+  scroll: Scroll,
+  width: number,
+  height: number,
+): Pane[] {
+  const sx = Math.min(width, split.x);
+  const sy = Math.min(height, split.y);
+  const mx = sx > 0 ? Math.min(width, sx + SPLIT_BAR) : 0;
+  const my = sy > 0 ? Math.min(height, sy + SPLIT_BAR) : 0;
+  const whole = { rowMin: 0, rowMax: axes.rows.count - 1, colMin: 0, colMax: axes.cols.count - 1 };
+  const all: Pane[] = [
+    {
+      key: 'corner',
+      left: 0,
+      top: 0,
+      width: sx,
+      height: sy,
+      originX: split.left,
+      originY: split.top,
+      ...whole,
+    },
+    {
+      key: 'top',
+      left: mx,
+      top: 0,
+      width: width - mx,
+      height: sy,
+      originX: scroll.x,
+      originY: split.top,
+      ...whole,
+    },
+    {
+      key: 'left',
+      left: 0,
+      top: my,
+      width: sx,
+      height: height - my,
+      originX: split.left,
+      originY: scroll.y,
+      ...whole,
+    },
+    {
+      key: 'main',
+      left: mx,
+      top: my,
+      width: width - mx,
+      height: height - my,
+      originX: scroll.x,
+      originY: scroll.y,
+      ...whole,
+    },
+  ];
+  return all.filter((pane) => pane.width > 0 && pane.height > 0);
 }
 
 /** The rows a pane shows. */

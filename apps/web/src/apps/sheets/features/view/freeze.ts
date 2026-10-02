@@ -38,7 +38,8 @@ function freezeAt(store: SheetsStore, freeze: Freeze | null): void {
   const axes = sheetAxes(sheet, state.revisions.layout(sheet.id));
   // What showed at the top left before, as a sheet position.
   const shown = topLeft(store);
-  changeView(store, sheet.id, { freeze });
+  // Freezing takes the place of a split, as in Excel.
+  changeView(store, sheet.id, { freeze, split: null });
   if (!freeze) {
     state.scrollTo(axes.cols.offset(shown.col), axes.rows.offset(shown.row));
     return;
