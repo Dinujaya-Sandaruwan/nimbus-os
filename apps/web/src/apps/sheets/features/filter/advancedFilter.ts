@@ -27,6 +27,9 @@ export const EXTRACT_NAME_MESSAGE = 'The extract range has a missing or invalid 
 export const LIST_RANGE_MESSAGE =
   'The command requires at least two rows of source data. You cannot use the command on a selection in only one row.';
 
+/** Excel's message when a range box of Advanced Filter holds no reference. */
+export const REFERENCE_MESSAGE = "Reference isn't valid.";
+
 export interface AdvancedFilterRequest {
   /** The list: its header row and the records under it. */
   list: RangeRef;
