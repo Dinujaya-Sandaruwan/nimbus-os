@@ -70,3 +70,23 @@
   flex-direction: column;
   background: #fff;
 }
+
+/* The strip under the grid: sheet tabs, then the horizontal scroll bar. */
+.bottom {
+  display: flex;
+  height: 24px;
+  flex: none;
+  border-top: 1px solid #d4d4d4;
+  background: #f3f3f3;
+}
+
+.tabs {
+  min-width: 0;
+  flex: 1 1 60%;
+}
+
+.hscroll {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 40%;
+}

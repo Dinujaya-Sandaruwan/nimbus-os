@@ -75,7 +75,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [ ] Excel's window: green title bar with Quick Access Toolbar, the ribbon
       with its tabs, the Name Box, the formula bar, the grid, sheet tabs and
       the status bar
-- [ ] Grid: column and row headers, gridlines, scrolling across the whole
+- [x] Grid: column and row headers, gridlines, scrolling across the whole
       sheet with only visible cells drawn, smooth with large data
 - [ ] Selection: cells, ranges, whole rows and columns, select all, several
       ranges with Ctrl, extending with Shift, the active cell inside the range

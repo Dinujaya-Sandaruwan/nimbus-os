@@ -1,6 +1,8 @@
 import { useMemo, type KeyboardEvent } from 'react';
 
 import { Backstage, FileTab } from '../features/file/Backstage';
+import { Grid } from '../features/grid/Grid';
+import { HorizontalScrollbar } from '../features/grid/Scrollbar';
 import { useSheets, useSheetsStore, type SheetsStore } from '../shared/store/store';
 
 import { DialogHost } from './DialogHost';
@@ -35,7 +37,15 @@ export function Workspace() {
       <div className={styles.stage}>
         <Ribbon tabs={tabs} start={<FileTab />} />
         <div className={styles.main}>
-          <div className={styles.sheet} />
+          <div className={styles.sheet}>
+            <Grid />
+            <div className={styles.bottom}>
+              <div className={styles.tabs} />
+              <div className={styles.hscroll}>
+                <HorizontalScrollbar />
+              </div>
+            </div>
+          </div>
           <PaneHost />
         </div>
         {backstage && <Backstage />}
