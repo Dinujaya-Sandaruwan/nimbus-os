@@ -40,6 +40,25 @@ const wrongFormat = (name: string) =>
     'The file format or file extension is not valid. Verify that the file has not been corrupted and that the file extension matches the format of the file.',
   );
 
+/** A workbook read from a file's bytes, told apart by its `name`. */
+export async function readWorkbook(
+  bytes: Uint8Array,
+  name: string,
+  formats: WorkbookFormats,
+): Promise<OpenedFile> {
+  if (!isExcelFile(name) && !isTextFile(name)) throw wrongFormat(name);
+  if (isTextFile(name)) return formats.readText(new TextDecoder().decode(bytes), name);
+  try {
+    return await formats.readXlsx(bytes);
+  } catch (error) {
+    if (!formats.isDamaged(error)) throw error;
+    throw new OpenProblem(
+      `We found a problem with some content in ‘${name}’.`,
+      `${error instanceof Error ? error.message : String(error)} Sheets couldn’t recover it.`,
+    );
+  }
+}
+
 /** A workbook opened from `path`, the file then heading the Recent list. */
 export async function loadWorkbook(path: string, formats: WorkbookFormats): Promise<OpenedFile> {
   const name = basename(path);
@@ -52,21 +71,7 @@ export async function loadWorkbook(path: string, formats: WorkbookFormats): Prom
   if (!isExcelFile(name) && !isTextFile(name)) throw wrongFormat(name);
   if (entry.size > MAX_BYTES)
     throw new OpenProblem(`‘${name}’ is too large to open.`, 'Sheets opens files of up to 128 MB.');
-  const bytes = await fs.read(path);
-  let opened: OpenedFile;
-  if (isTextFile(name)) {
-    opened = formats.readText(new TextDecoder().decode(bytes), name);
-  } else {
-    try {
-      opened = await formats.readXlsx(bytes);
-    } catch (error) {
-      if (!formats.isDamaged(error)) throw error;
-      throw new OpenProblem(
-        `We found a problem with some content in ‘${name}’.`,
-        `${error instanceof Error ? error.message : String(error)} Sheets couldn’t recover it.`,
-      );
-    }
-  }
+  const opened = await readWorkbook(await fs.read(path), name, formats);
   // A template opens as a new workbook, so saving doesn't overwrite it.
   if (!isTemplate(name)) useRecentFiles.getState().used(path);
   return opened;
