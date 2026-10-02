@@ -51,7 +51,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       cells, defined names
 - [x] A1 addressing: column letters, absolute and mixed references, ranges,
       whole rows and columns, sheet-qualified and quoted sheet names
-- [ ] Formula engine: lexer, parser, evaluator with Excel's coercion rules,
+- [x] Formula engine: lexer, parser, evaluator with Excel's coercion rules,
       operators (`+ - * / ^ & = <> < > <= >= %`, unary minus, range `:`, union
       `,`, intersection space), error values (`#DIV/0!`, `#N/A`, `#NAME?`,
       `#NULL!`, `#NUM!`, `#REF!`, `#VALUE!`, `#SPILL!`, `#CALC!`), array

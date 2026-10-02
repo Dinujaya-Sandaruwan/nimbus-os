@@ -1,83 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseA1 } from '../model/address';
-import { cellError, type CellValue } from '../model/values';
+import { cellError } from '../model/values';
 
-import type { Node } from './ast';
-import { ArrayValue, RefValue, type Area, type Lazy, type Scalar } from './calcValues';
+import { ArrayValue, RefValue, type Lazy, type Scalar } from './calcValues';
 import { compareValues, parseNumberText, toBool, toNumber, toText } from './coerce';
-import { Evaluator, type EvalHost } from './evaluator';
 import { registerFunctions } from './functions/registry';
-import { parseFormula } from './parser';
-
-/** A workbook of two sheets as a plain map, for evaluating formulas without the engine. */
-class TestHost implements EvalHost {
-  readonly date1904 = false;
-  readonly cells = new Map<string, Scalar>();
-  readonly sheets = ['Sheet1', 'Sheet2', 'Sheet3'];
-  readonly names = new Map<string, string>();
-  readonly spills = new Map<string, Area>();
-
-  set(a1: string, value: CellValue, sheetId = 1): void {
-    const ref = parseA1(a1);
-    if (!ref) throw new Error(a1);
-    this.cells.set(`${sheetId}:${ref.top}:${ref.left}`, value);
-  }
-
-  sheetId(name: string): number | undefined {
-    const index = this.sheets.findIndex((sheet) => sheet.toUpperCase() === name.toUpperCase());
-    return index < 0 ? undefined : index + 1;
-  }
-
-  sheetSpan(first: string, last: string): number[] | undefined {
-    const a = this.sheetId(first);
-    const b = this.sheetId(last);
-    if (a === undefined || b === undefined) return undefined;
-    const ids: number[] = [];
-    for (let id = Math.min(a, b); id <= Math.max(a, b); id++) ids.push(id);
-    return ids;
-  }
-
-  cellValue(sheetId: number, row: number, col: number): Scalar {
-    return this.cells.get(`${sheetId}:${row}:${col}`) ?? null;
-  }
-
-  forEachValue(
-    area: Area,
-    visit: (value: Exclude<Scalar, null>, row: number, col: number) => unknown,
-  ): void {
-    for (const [key, value] of this.cells) {
-      const [sheetId = 0, row = 0, col = 0] = key.split(':').map(Number);
-      if (
-        value !== null &&
-        sheetId === area.sheetId &&
-        row >= area.top &&
-        row <= area.bottom &&
-        col >= area.left &&
-        col <= area.right
-      )
-        visit(value, row, col);
-    }
-  }
-
-  spillArea(sheetId: number, row: number, col: number): Area | undefined {
-    return this.spills.get(`${sheetId}:${row}:${col}`);
-  }
-
-  definedName(name: string): Node | undefined {
-    const formula = this.names.get(name.toUpperCase());
-    const parsed = formula === undefined ? undefined : parseFormula(formula);
-    return parsed?.ok ? parsed.ast : undefined;
-  }
-
-  now(): number {
-    return 0;
-  }
-
-  random(): number {
-    return 0.5;
-  }
-}
+import { setupEvaluator } from './testHost';
 
 registerFunctions([
   {
@@ -134,25 +62,6 @@ registerFunctions([
   },
 ]);
 
-function setup() {
-  const host = new TestHost();
-  const evaluator = new Evaluator(host);
-  const calc = (formula: string, at = 'A1'): Scalar | ArrayValue => {
-    const parsed = parseFormula(formula);
-    if (!parsed.ok) throw new Error(parsed.error.message);
-    const cell = parseA1(at);
-    return evaluator.evaluateFormula(parsed.ast, 1, cell?.top ?? 0, cell?.left ?? 0);
-  };
-  const rows = (formula: string) => {
-    const result = calc(formula);
-    if (!(result instanceof ArrayValue)) throw new Error(`${formula} did not give an array`);
-    return Array.from({ length: result.rows }, (_, r) =>
-      Array.from({ length: result.cols }, (_, c) => result.get(r, c)),
-    );
-  };
-  return { host, calc, rows };
-}
-
 const err = cellError;
 
 describe('coercion', () => {
@@ -194,7 +103,7 @@ describe('coercion', () => {
 
 describe('operators', () => {
   it('coerces operands as Excel does', () => {
-    const { calc } = setup();
+    const { calc } = setupEvaluator();
     expect(calc('="1"+1')).toBe(2);
     expect(calc('=TRUE+1')).toBe(2);
     expect(calc('="a"+1')).toBe(err('#VALUE!'));
@@ -210,7 +119,7 @@ describe('operators', () => {
   });
 
   it('gives Excel’s errors', () => {
-    const { calc } = setup();
+    const { calc } = setupEvaluator();
     expect(calc('=1/0')).toBe(err('#DIV/0!'));
     expect(calc('=0^0')).toBe(err('#NUM!'));
     expect(calc('=0^-1')).toBe(err('#DIV/0!'));
@@ -224,7 +133,7 @@ describe('operators', () => {
   });
 
   it('limits text to 32767 characters', () => {
-    const { host, calc } = setup();
+    const { host, calc } = setupEvaluator();
     host.set('B1', 'x'.repeat(32767));
     expect(calc('=LEN_OK&B1&""')).toBe(err('#NAME?'));
     expect(calc('=B1&""')).toBe('x'.repeat(32767));
@@ -232,7 +141,7 @@ describe('operators', () => {
   });
 
   it('shows floating-point noise in a final sum as 0', () => {
-    const { calc } = setup();
+    const { calc } = setupEvaluator();
     expect(calc('=0.3-0.2-0.1')).toBe(0);
     expect(calc('=1*(0.3-0.2-0.1)')).not.toBe(0);
   });
@@ -240,7 +149,7 @@ describe('operators', () => {
 
 describe('references', () => {
   it('reads cells, blanks as 0 at the top', () => {
-    const { host, calc } = setup();
+    const { host, calc } = setupEvaluator();
     host.set('B1', 5);
     host.set('B2', 'x', 2);
     expect(calc('=B1*2')).toBe(10);
@@ -252,7 +161,7 @@ describe('references', () => {
   });
 
   it('broadcasts ranges and arrays', () => {
-    const { host, rows } = setup();
+    const { host, rows } = setupEvaluator();
     host.set('B1', 1);
     host.set('B2', 2);
     host.set('B3', 3);
@@ -268,7 +177,7 @@ describe('references', () => {
   });
 
   it('applies the range, intersection and union operators', () => {
-    const { host, calc } = setup();
+    const { host, calc } = setupEvaluator();
     host.set('B2', 7);
     host.set('C3', 1);
     expect(calc('=T_ROWS(A1:B2:B5)')).toBe(5);
@@ -279,7 +188,7 @@ describe('references', () => {
   });
 
   it('sums across sheets with 3D references', () => {
-    const { host, calc } = setup();
+    const { host, calc } = setupEvaluator();
     host.set('A1', 1, 1);
     host.set('A1', 2, 2);
     host.set('A1', 4, 3);
@@ -288,7 +197,7 @@ describe('references', () => {
   });
 
   it('intersects implicitly with @', () => {
-    const { host, calc } = setup();
+    const { host, calc } = setupEvaluator();
     host.set('B5', 'five');
     expect(calc('=@B1:B10', 'A5')).toBe('five');
     expect(calc('=@B1:B10', 'A20')).toBe(err('#VALUE!'));
@@ -296,7 +205,7 @@ describe('references', () => {
   });
 
   it('reads a spilled range with #', () => {
-    const { host, calc } = setup();
+    const { host, calc } = setupEvaluator();
     host.set('B1', 1);
     host.set('B2', 2);
     host.spills.set('1:0:1', { sheetId: 1, top: 0, left: 1, bottom: 1, right: 1 });
@@ -305,7 +214,7 @@ describe('references', () => {
   });
 
   it('evaluates defined names', () => {
-    const { host, calc } = setup();
+    const { host, calc } = setupEvaluator();
     host.set('B1', 0.2);
     host.names.set('RATE', 'Sheet1!$B$1');
     host.names.set('LOOP', 'LOOP+1');
@@ -316,7 +225,7 @@ describe('references', () => {
 
 describe('function calls', () => {
   it('passes arguments by kind', () => {
-    const { calc } = setup();
+    const { calc } = setupEvaluator();
     expect(calc('=T_ROWS(A1:A4)')).toBe(4);
     expect(calc('=T_ROWS(1)')).toBe(err('#VALUE!'));
     expect(calc('=T_ISERR(1/0)')).toBe(true);
@@ -326,7 +235,7 @@ describe('function calls', () => {
   });
 
   it('calls value functions once per element of an array', () => {
-    const { rows } = setup();
+    const { rows } = setupEvaluator();
     expect(rows('=T_ABS({-1,2;-3,#N/A})')).toEqual([
       [1, 2],
       [3, err('#N/A')],
