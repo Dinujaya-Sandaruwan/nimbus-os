@@ -46,7 +46,7 @@ const WORKBOOK_ORDER = [
 export function writeXlsx(workbook: Workbook, options: WriteXlsxOptions = {}): Uint8Array {
   const pkg = new XlsxPackage();
   const strings = new SharedStrings();
-  const styles = new StylesWriter();
+  const styles = new StylesWriter(workbook.styles, workbook.theme.fonts.minor);
   let stale = false;
 
   pkg.addRel('', REL.officeDocument, WORKBOOK);
@@ -57,7 +57,7 @@ export function writeXlsx(workbook: Workbook, options: WriteXlsxOptions = {}): U
     const path = `xl/worksheets/sheet${String(index + 1)}.xml`;
     const state = {
       strings,
-      xfOf: (id: number | undefined) => styles.xfOf(id),
+      xfOf: styles.xfOf,
       stale: false,
       active: sheet.id === workbook.activeSheet,
     };
