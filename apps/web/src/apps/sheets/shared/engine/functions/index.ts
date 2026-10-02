@@ -3,6 +3,7 @@
  * before calculating; each category file registers its own functions.
  */
 import './dateTime';
+import './dynamicArrays';
 import './logical';
 import './lookup';
 import './math';
