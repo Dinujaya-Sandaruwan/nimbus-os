@@ -1,0 +1,149 @@
+/* Insert Chart and Change Chart Type. */
+
+.split {
+  display: flex;
+  gap: 16px;
+  height: 440px;
+  min-height: 0;
+}
+
+.thumbList,
+.families {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px;
+  overflow-y: auto;
+}
+
+.thumbList {
+  width: 172px;
+}
+
+.families {
+  width: 150px;
+  gap: 1px;
+}
+
+.thumb,
+.subtype,
+.preview {
+  display: grid;
+  padding: 4px;
+  border: 1px solid var(--separator);
+  border-radius: 3px;
+  background: #fff;
+  place-items: center;
+}
+
+.thumb:hover,
+.subtype:hover,
+.preview:hover {
+  border-color: #9cc3eb;
+}
+
+.thumb[aria-selected='true'],
+.subtype[aria-selected='true'],
+.preview[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.family {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+}
+
+.family:hover {
+  background: var(--hover);
+}
+
+.family[aria-selected='true'] {
+  background: var(--active);
+  font-weight: 600;
+}
+
+.detail {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.heading {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.large {
+  align-self: flex-start;
+  border: 1px solid var(--separator);
+}
+
+.description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.subtypes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.subtype {
+  padding: 2px;
+}
+
+.previews {
+  display: flex;
+  gap: 12px;
+}
+
+.combo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-xs);
+}
+
+.comboTitle {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.comboTable {
+  border-collapse: collapse;
+}
+
+.comboTable th {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--separator);
+  color: var(--text-secondary);
+  font-weight: 400;
+  text-align: left;
+}
+
+.comboTable td {
+  padding: 3px 6px;
+}
+
+.comboTable select {
+  width: 100%;
+  font: inherit;
+}
