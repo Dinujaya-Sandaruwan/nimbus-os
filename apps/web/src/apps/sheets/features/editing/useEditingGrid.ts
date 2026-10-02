@@ -1,11 +1,12 @@
 import type { HTMLAttributes, PointerEvent as ReactPointerEvent } from 'react';
 
 import { cellRange, type CellRef } from '../../shared/model/address';
+import { finishEdit, type OnProblem } from '../../shared/store/editKeys';
 import { startEdit } from '../../shared/store/editing';
 import { pointAt, pointSpot, pointTo } from '../../shared/store/pointing';
 import { useSheetsStore } from '../../shared/store/store';
 
-import { finishEdit, gridKeyDown, type OnProblem } from './keys';
+import { gridKeyDown } from './keys';
 
 /** A drag the grid hands over, in the shape features/grid's CellDrag has. */
 export interface EditDrag {

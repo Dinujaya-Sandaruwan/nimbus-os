@@ -1,7 +1,7 @@
 import { useCallback, type ComponentType } from 'react';
 
 import { FormulaProblem } from '../features/editing/FormulaProblem';
-import { FORMULA_PROBLEM } from '../features/editing/keys';
+import { FORMULA_PROBLEM } from '../shared/store/editKeys';
 import { useSheets, useSheetsStore } from '../shared/store/store';
 
 /**

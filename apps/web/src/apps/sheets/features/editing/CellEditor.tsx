@@ -11,11 +11,11 @@ import { cssColor } from '../../shared/render/colors';
 import { measureText } from '../../shared/render/measure';
 import { textPad } from '../../shared/render/cellText';
 import { updateEdit } from '../../shared/store/editing';
+import { editorKeyDown, type OnProblem } from '../../shared/store/editKeys';
 import type { EditState } from '../../shared/store/edit';
 import { colouredRuns, formulaRefs } from '../../shared/store/formulaRefs';
 import { useSheets, useSheetsStore } from '../../shared/store/store';
 
-import { editorKeyDown, type OnProblem } from './keys';
 import styles from './Editing.module.css';
 import { FormulaTips } from './FormulaTips';
 
