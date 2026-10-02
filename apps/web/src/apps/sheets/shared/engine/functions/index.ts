@@ -29,5 +29,6 @@ import './statTests';
 import './subtotal';
 import './text';
 import './textFormat';
+import './textSplit';
 import './trig';
 import './xlookup';

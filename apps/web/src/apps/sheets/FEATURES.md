@@ -156,7 +156,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       LARGE, SMALL, RANK, PERCENTILE, QUARTILE, STDEV, VAR and their .S and .P
       forms, CORREL, FORECAST, TREND, SLOPE, INTERCEPT, RSQ, the normal, t,
       binomial, Poisson and chi-squared distributions, and more
-- [ ] Text: CONCAT, CONCATENATE, TEXTJOIN, LEFT, RIGHT, MID, LEN, FIND,
+- [x] Text: CONCAT, CONCATENATE, TEXTJOIN, LEFT, RIGHT, MID, LEN, FIND,
       SEARCH, REPLACE, SUBSTITUTE, UPPER, LOWER, PROPER, TRIM, CLEAN, TEXT,
       VALUE, NUMBERVALUE, FIXED, DOLLAR, REPT, EXACT, CHAR, CODE, UNICHAR,
       UNICODE, TEXTBEFORE, TEXTAFTER, TEXTSPLIT, and more
