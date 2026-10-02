@@ -253,9 +253,25 @@ export function getApp(id: string): AppManifest | undefined {
 type AppComponent = LazyExoticComponent<ComponentType<AppProps>>;
 
 /** Lazily loaded app components, created once so React keeps their state. */
-const components = new Map<string, AppComponent>(APPS.map((app) => [app.id, lazy(app.load)]));
+const components = new Map<string, AppComponent>(APPS.map((app) => [app.id, lazyApp(app)]));
 /** Dynamic apps usually share one component (and so one loader). */
 const byLoader = new WeakMap<AppManifest['load'], AppComponent>();
+
+/**
+ * Loads `app` when first shown. React keeps a lazy component that failed to
+ * load failed for good, so a failed one is forgotten and the next window of
+ * the app loads it afresh.
+ */
+function lazyApp(app: AppManifest): AppComponent {
+  const component: AppComponent = lazy(() =>
+    app.load().catch((error: unknown) => {
+      if (components.get(app.id) === component) components.delete(app.id);
+      if (byLoader.get(app.load) === component) byLoader.delete(app.load);
+      throw error;
+    }),
+  );
+  return component;
+}
 
 export function getAppComponent(id: string): AppComponent | undefined {
   const builtIn = components.get(id);
@@ -264,7 +280,7 @@ export function getAppComponent(id: string): AppComponent | undefined {
   if (!app) return undefined;
   let component = byLoader.get(app.load);
   if (!component) {
-    component = lazy(app.load);
+    component = lazyApp(app);
     byLoader.set(app.load, component);
   }
   return component;
