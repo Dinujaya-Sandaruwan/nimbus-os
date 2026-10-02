@@ -3,6 +3,10 @@ import type { ReactNode } from 'react';
 
 import { OfficeTitleBar, QuickButton } from '@/components/office/OfficeTitleBar';
 
+import { useFileContext } from '../features/file/context';
+import { Spinner } from '../features/file/Spinner';
+import { usePending } from '../features/file/usePending';
+import { saveFile } from '../features/file/save';
 import { isDirty, useSheets } from '../shared/store/store';
 
 /** Save, Undo and Redo, as the Quick Access Toolbar has them. */
@@ -12,16 +16,18 @@ function QuickAccess() {
   const undo = useSheets((state) => state.undo);
   const redo = useSheets((state) => state.redo);
   const focus = useSheets((state) => state.focus);
+  const file = useFileContext();
+  const saving = usePending();
   return (
     <>
       <QuickButton
-        label="Save (arrives with file support)"
+        label="Save"
         keys="Mod-s"
         tip="1"
-        disabled
-        onClick={() => undefined}
+        disabled={saving.busy}
+        onClick={() => saving.run(() => saveFile(file))}
       >
-        <Save size={15} />
+        {saving.spinning ? <Spinner size={13} label="Saving" /> : <Save size={15} />}
       </QuickButton>
       <QuickButton
         label={undoLabel ? `Undo ${undoLabel}` : 'Undo'}

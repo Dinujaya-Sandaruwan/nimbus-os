@@ -2,22 +2,31 @@
  * Sheets: a spreadsheet modelled on Microsoft Excel. Opens the workbook
  * it was launched with, or a blank one.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type { AppProps } from '@/apps/types';
 import { useWindow } from '@/shell/window/WindowContext';
 import { basename } from '@/system/fs/paths';
 
+import { FileContextValue } from '../features/file/context';
 import { describeProblem, loadWorkbook, openedAs } from '../features/file/load';
+import { SaveGuard } from '../features/file/SaveGuard';
 import { createSheetsStore, isDirty, SheetsContext, type SheetsStore } from '../shared/store/store';
 
 import { FILE_FORMATS } from './fileFormats';
 import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
 
-/** A window with its store: keeps the window's title on the workbook's name. */
-export function Sheets({ store }: { store: SheetsStore }) {
+/**
+ * A window with its store: keeps the window's title on the workbook's name.
+ * `children` render inside, as the app's close guard.
+ */
+export function Sheets({ store, children }: { store: SheetsStore; children?: ReactNode }) {
   const window = useWindow();
+  const file = useMemo(
+    () => ({ store, windowId: window.id, formats: FILE_FORMATS }),
+    [store, window.id],
+  );
 
   useEffect(() => {
     const title = () => {
@@ -37,7 +46,10 @@ export function Sheets({ store }: { store: SheetsStore }) {
 
   return (
     <SheetsContext.Provider value={store}>
-      <Workspace />
+      <FileContextValue.Provider value={file}>
+        <Workspace />
+        {children}
+      </FileContextValue.Provider>
     </SheetsContext.Provider>
   );
 }
@@ -68,7 +80,12 @@ export default function SheetsApp({ args }: AppProps) {
     };
   }, [path]);
 
-  if (opening && 'store' in opening) return <Sheets store={opening.store} />;
+  if (opening && 'store' in opening)
+    return (
+      <Sheets store={opening.store}>
+        <SaveGuard />
+      </Sheets>
+    );
   const name = path ? basename(path) : '';
   return (
     <div

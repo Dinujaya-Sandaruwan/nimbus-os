@@ -238,7 +238,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       number formats, merges, widths and heights, freeze panes, names,
       conditional formats, validation, tables, comments, charts, hyperlinks),
       unsaved changes guard, recent files, Edited in the title
-- [ ] CSV and TSV: open with delimiter and type detection, save the active
+- [x] CSV and TSV: open with delimiter and type detection, save the active
       sheet
 - [ ] Print: print preview with pages laid out as Excel would, print area,
       scaling, gridlines and headings, titles repeated, PDF export
