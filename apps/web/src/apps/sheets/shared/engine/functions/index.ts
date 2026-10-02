@@ -23,6 +23,7 @@ import './reference';
 import './reshape';
 import './statDescriptive';
 import './statRegression';
+import './statTests';
 import './statistical';
 import './subtotal';
 import './text';
