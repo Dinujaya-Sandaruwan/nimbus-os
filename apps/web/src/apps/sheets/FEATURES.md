@@ -177,7 +177,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [ ] Information: ISBLANK, ISNUMBER, ISTEXT, ISLOGICAL, ISERROR, ISERR,
       ISNA, ISREF, ISFORMULA, ISEVEN, ISODD, N, NA, TYPE, ERROR.TYPE, CELL,
       SHEET, SHEETS
-- [ ] Engineering: CONVERT, DEC2BIN, BIN2DEC, DEC2HEX, HEX2DEC, DEC2OCT,
+- [x] Engineering: CONVERT, DEC2BIN, BIN2DEC, DEC2HEX, HEX2DEC, DEC2OCT,
       OCT2DEC and the rest of the base conversions, BITAND, BITOR, BITXOR,
       DELTA, GESTEP, ERF, the complex number functions
 - [ ] Database: DSUM, DAVERAGE, DCOUNT, DCOUNTA, DMAX, DMIN, DGET, DPRODUCT,
