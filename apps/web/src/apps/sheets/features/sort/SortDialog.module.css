@@ -1,0 +1,133 @@
+/* Sort, Sort Options, Sort Warning and Custom Lists. */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.toolbar .headers {
+  margin-left: auto;
+}
+
+.tool {
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.tool:disabled {
+  opacity: 0.5;
+}
+
+.levels {
+  display: grid;
+  max-height: 260px;
+  overflow: auto;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 4px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+/* A level: its name, then Column, Sort On and Order side by side. */
+.level {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 8px;
+  align-items: end;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.level[data-selected] {
+  background: var(--accent-soft);
+}
+
+.levelName {
+  padding-bottom: 5px;
+  color: var(--text-secondary);
+}
+
+.order {
+  display: flex;
+  gap: 6px;
+  align-items: end;
+}
+
+.order > * {
+  min-width: 0;
+  flex: 1;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+}
+
+/* No Cell Color and Automatic: a white chip struck through. */
+.swatch[data-none] {
+  background: linear-gradient(to top right, #fff 46%, #c00 48% 52%, #fff 54%);
+}
+
+.error {
+  margin-top: 8px;
+  color: var(--danger, #c00);
+  font-size: var(--text-xs);
+}
+
+.stack {
+  display: grid;
+  gap: 10px;
+}
+
+/* Custom Lists: the lists on the left, the selected list's entries on the right. */
+.lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.list,
+.entries {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  resize: none;
+}
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding-top: 18px;
+}
+
+.import {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: end;
+}
+
+.warning {
+  margin: 0 0 10px;
+  line-height: 1.4;
+}
