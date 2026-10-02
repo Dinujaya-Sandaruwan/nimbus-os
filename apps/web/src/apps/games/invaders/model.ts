@@ -52,22 +52,22 @@ export type Status = 'ready' | 'playing' | 'paused' | 'over';
 /** Within a game: the wave appearing, fighting, the cannon hit, the wave beaten. */
 type Phase = 'spawning' | 'play' | 'dying' | 'cleared';
 
-const SAUCER_Y = 22;
-const SAUCER_W = 16;
+export const SAUCER_Y = 22;
+export const SAUCER_W = 16;
 const SAUCER_H = 7;
-const SAUCER_SPEED = 38;
+export const SAUCER_SPEED = 38;
 const MYSTERY = [50, 100, 100, 150, 150, 200, 300];
 
 const SHIELD_Y = 176;
 const SHIELD_XS = [27, 76, 125, 174];
-const PLAYER_Y = 200;
-const PLAYER_W = widthOf(PLAYER);
-const PLAYER_SPEED = 75;
+export const PLAYER_Y = 200;
+export const PLAYER_W = widthOf(PLAYER);
+export const PLAYER_SPEED = 75;
 const GROUND_Y = 214;
 const LIVES_Y = 222;
 
-const SHOT_SPEED = 250;
-const SHOT_H = 4;
+export const SHOT_SPEED = 250;
+export const SHOT_H = 4;
 const FIRE = ['Space', 'ArrowUp', 'KeyZ', 'KeyW'];
 /** Bomb speeds by kind: plunger, zig-zag, bolt. */
 const BOMB_SPEED = [62, 74, 115];
@@ -81,7 +81,7 @@ const CLEAR_TIME = 2.4;
 /** The march's four descending bass notes. */
 const BEAT = ['A2', 'G2', 'F2', 'E2'].map(note);
 
-interface Bomb {
+export interface Bomb {
   x: number;
   y: number;
   kind: number;
@@ -196,6 +196,39 @@ export class InvadersGame implements CanvasGame {
     this.booms = [];
     this.phase = 'spawning';
     this.phaseTime = 0;
+  }
+
+  // ─── What's on screen, to read (e.g. for a computer player) ────────────
+
+  /** The cannon's left edge. */
+  get cannonX(): number {
+    return this.playerX;
+  }
+
+  /** Whether the cannon's shot is still on its way up. */
+  get shotFlying(): boolean {
+    return this.shot !== null;
+  }
+
+  get fallingBombs(): readonly Readonly<Bomb>[] {
+    return this.bombs;
+  }
+
+  get mysteryShip(): Readonly<{ x: number; dir: number }> | null {
+    return this.saucer;
+  }
+
+  get invaders(): readonly Readonly<Alien>[] {
+    return this.formation.aliens;
+  }
+
+  get bunkers(): readonly Shield[] {
+    return this.shields;
+  }
+
+  /** Whether the fight is on (not between lives or waves). */
+  get fighting(): boolean {
+    return this.active();
   }
 
   /** Whether the fight is on (not between lives or waves). */
