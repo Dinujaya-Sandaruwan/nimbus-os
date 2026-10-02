@@ -28,7 +28,14 @@ import {
   type StructuralEdit,
 } from './adjust';
 import { walk, type Node } from './ast';
-import { ArrayValue, LambdaValue, MAX_ARRAY_CELLS, RefValue, type Area } from './calcValues';
+import {
+  ArrayValue,
+  LambdaValue,
+  MAX_ARRAY_CELLS,
+  RefValue,
+  type Area,
+  type Value,
+} from './calcValues';
 import { Calculator, type CalcOptions } from './calc';
 import { cellKey, extractDeps, keyCol, keyRow, keySheet } from './deps';
 import './functions/index';
@@ -204,6 +211,15 @@ export class Engine {
       this.looseAsts.set(text, ast);
     }
     return ast;
+  }
+
+  /**
+   * Works out part of a formula as if it stood in a cell, from the values
+   * as they stand, changing nothing: what Function Arguments, Evaluate
+   * Formula and the Watch Window show. A reference stays a reference.
+   */
+  evaluateNode(ast: Node, sheetId: number, row: number, col: number): Value {
+    return this.calc.evaluateStale(ast, sheetId, row, col);
   }
 
   // ---- Editing ----

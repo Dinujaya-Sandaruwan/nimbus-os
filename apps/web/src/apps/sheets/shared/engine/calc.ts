@@ -284,6 +284,20 @@ export class Calculator implements EvalHost {
     }
   }
 
+  /**
+   * Works out `ast` as if it stood in the cell at `row`, `col`, from the
+   * values as they stand, changing nothing; a reference stays one.
+   */
+  evaluateStale(ast: Node, sheetId: number, row: number, col: number): Value {
+    this.passTime = this.options.now?.() ?? Date.now();
+    this.stale = true;
+    try {
+      return this.evaluator.eval(ast, { sheetId, row, col, names: undefined });
+    } finally {
+      this.stale = false;
+    }
+  }
+
   private evaluate(formula: FormulaCell): Scalar | ArrayValue {
     return this.evaluator.evaluateFormula(formula.ast, formula.sheetId, formula.row, formula.col);
   }
