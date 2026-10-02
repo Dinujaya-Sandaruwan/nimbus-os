@@ -71,6 +71,7 @@ export function shiftSheet(sheet: Sheet, edit: ShiftEdit): void {
       sheet.rowHeights = shiftMap(sheet.rowHeights, edit);
       sheet.rowStyles = shiftMap(sheet.rowStyles, edit);
       sheet.hiddenRows = shiftSet(sheet.hiddenRows, edit);
+      if (sheet.filteredRows) sheet.filteredRows = shiftSet(sheet.filteredRows, edit);
     } else {
       sheet.colWidths = shiftMap(sheet.colWidths, edit);
       sheet.colStyles = shiftMap(sheet.colStyles, edit);

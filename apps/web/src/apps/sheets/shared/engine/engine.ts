@@ -19,6 +19,7 @@ import {
   type ShiftEdit,
   type StructuralEdit,
 } from './adjust';
+import { walk } from './ast';
 import type { Area } from './calcValues';
 import { Calculator, type CalcOptions } from './calc';
 import { cellKey, extractDeps, keyCol, keyRow, keySheet } from './deps';
@@ -342,6 +343,23 @@ export class Engine {
     sheets.splice(Math.max(0, Math.min(index, sheets.length)), 0, sheet);
     this.workbook.sheets = sheets;
     return this.reload();
+  }
+
+  /**
+   * Says rows were hidden or shown (by hand, or a filter through the
+   * sheet's `filteredRows`): SUBTOTAL and AGGREGATE, which skip hidden
+   * rows, calculate again.
+   */
+  rowsHidden(): Changes {
+    for (const [key, formula] of this.graph.formulas) {
+      const calls: string[] = [];
+      walk(formula.ast, (node) => {
+        if (node.type === 'call') calls.push(node.name);
+      });
+      if (calls.some((name) => /^(?:_xlfn\.)?(?:SUBTOTAL|AGGREGATE)$/i.test(name)))
+        this.calc.markFormula(key);
+    }
+    return this.finish();
   }
 
   // ---- Internals ----

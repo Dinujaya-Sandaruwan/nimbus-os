@@ -171,6 +171,40 @@ describe('Engine', () => {
     expect(engine.dependents(1, 1, 1)).toEqual([{ sheetId: 1, row: 0, col: 2 }]);
   });
 
+  it('recalculates SUBTOTAL as rows are filtered or hidden by hand', () => {
+    const { engine, workbook, set, get } = setupEngine();
+    for (const [a1, value] of [
+      ['A1', 1],
+      ['A2', 10],
+      ['A3', 100],
+    ] as const)
+      set(a1, value);
+    set('B1', '=SUBTOTAL(9,A1:A3)');
+    set('B2', '=SUBTOTAL(109,A1:A3)');
+    set('B3', '=AGGREGATE(9,5,A1:A3)');
+    set('B4', '=SUM(A1:A3)');
+    const sheet = workbook.sheets[0]!;
+    sheet.hiddenRows.add(1);
+    sheet.filteredRows = new Set([1]);
+    sheet.hiddenRows.add(2);
+    expect(engine.rowsHidden().cells.length).toBe(3);
+    expect([get('B1'), get('B2'), get('B3'), get('B4')]).toEqual([101, 1, 1, 111]);
+    sheet.hiddenRows.clear();
+    sheet.filteredRows.clear();
+    engine.rowsHidden();
+    expect([get('B1'), get('B2'), get('B3')]).toEqual([111, 111, 111]);
+  });
+
+  it('moves filtered rows with inserted and deleted rows', () => {
+    const { engine, workbook } = setupEngine();
+    const sheet = workbook.sheets[0]!;
+    sheet.filteredRows = new Set([3, 6]);
+    engine.insertRows(1, 4, 2);
+    expect([...sheet.filteredRows]).toEqual([3, 8]);
+    engine.deleteRows(1, 3, 1);
+    expect([...sheet.filteredRows]).toEqual([7]);
+  });
+
   describe('circular references', () => {
     it('gives every cell of a loop 0 and reports it', () => {
       const { set, get, engine } = setupEngine();

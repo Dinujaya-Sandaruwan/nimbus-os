@@ -546,9 +546,11 @@ export class Calculator implements EvalHost {
     return this.graph.formulas.get(cellKey(sheetId, row, col))?.ast;
   }
 
-  /** Hidden rows; the sheet model doesn't yet tell filtered rows from rows hidden by hand. */
+  /** Hidden rows, telling those a filter hid from those hidden by hand. */
   rowHidden(sheetId: number, row: number): RowHidden {
-    return this.sheetsById.get(sheetId)?.hiddenRows.has(row) ? 'hidden' : undefined;
+    const sheet = this.sheetsById.get(sheetId);
+    if (!sheet?.hiddenRows.has(row)) return undefined;
+    return sheet.filteredRows?.has(row) ? 'filtered' : 'hidden';
   }
 
   /** The cells an array formula spilled into, for `A1#`; #SPILL! while it is blocked. */
