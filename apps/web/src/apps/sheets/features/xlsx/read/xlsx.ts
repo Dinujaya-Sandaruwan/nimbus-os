@@ -1,9 +1,12 @@
 import { createSheet, type Sheet } from '../../../shared/model/sheet';
 import { styleId } from '../../../shared/model/styles';
 import { createWorkbook, type Workbook } from '../../../shared/model/workbook';
+import { kid } from '../../../shared/ooxml/xml';
 import { isRel, REL } from '../parts';
 
+import { readDefinedNames } from './names';
 import { openPackage, relOfType, XlsxError } from './package';
+import { readProperties } from './properties';
 import { readSharedStrings } from './strings';
 import { readStyles } from './styles';
 import { readTheme } from './theme';
@@ -47,6 +50,7 @@ export async function readXlsx(bytes: Uint8Array): Promise<OpenedWorkbook> {
   const workbook = createWorkbook();
   workbook.sheets = [];
   workbook.date1904 = info.date1904;
+  workbook.calc = info.calc;
   workbook.theme = readTheme(partOf(REL.theme));
   const styles = readStyles(partOf(REL.styles));
   // Model style ids by cellXfs index. A cell without `s` has xf 0, which
@@ -86,6 +90,15 @@ export async function readXlsx(bytes: Uint8Array): Promise<OpenedWorkbook> {
     readWorksheet(doc?.documentElement, sheet, ctx);
   });
   workbook.nextSheetId = workbook.sheets.length + 1;
+  workbook.names = readDefinedNames(
+    kid(root, 'definedNames'),
+    (at) => worksheets.find((entry) => entry.at === at)?.sheet?.id,
+  );
+  const docProp = (type: string) => {
+    const rel = relOfType(pkg.rels(''), (relType) => isRel(relType, type));
+    return rel ? pkg.xml(rel.target) : null;
+  };
+  workbook.properties = readProperties(docProp(REL.core), docProp(REL.app));
 
   // Excel needs a visible sheet in front.
   if (!workbook.sheets.some((sheet) => sheet.visibility === 'visible') && workbook.sheets[0])
@@ -96,5 +109,5 @@ export async function readXlsx(bytes: Uint8Array): Promise<OpenedWorkbook> {
       ? active.id
       : (workbook.sheets.find((sheet) => sheet.visibility === 'visible')?.id ?? 1);
 
-  return { workbook, recalculate: ctx.stale };
+  return { workbook, recalculate: ctx.stale || info.fullCalcOnLoad };
 }

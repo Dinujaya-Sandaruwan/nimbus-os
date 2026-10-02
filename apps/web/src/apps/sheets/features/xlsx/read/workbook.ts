@@ -1,4 +1,5 @@
 import { isValidSheetName } from '../../../shared/model/sheet';
+import { DEFAULT_CALC, type CalcSettings } from '../../../shared/model/workbook';
 import { attr, boolAttr, kid, kidAt, kids, numAttr, relAttr } from '../../../shared/ooxml/xml';
 
 /** A `<sheet>` of workbook.xml: what the tab is called and where its part is. */
@@ -13,10 +14,14 @@ export interface WorkbookInfo {
   date1904: boolean;
   /** The position of the tab that was in front. */
   activeTab: number;
+  calc: CalcSettings;
+  /** The file asks to be calculated in full when opened. */
+  fullCalcOnLoad: boolean;
 }
 
 /** workbook.xml's list of sheets and its settings. */
 export function readWorkbookInfo(root: Element | undefined): WorkbookInfo {
+  const calcPr = kid(root, 'calcPr');
   const sheets = kids(kid(root, 'sheets'), 'sheet').map((node): SheetEntry => {
     const state = attr(node, 'state');
     return {
@@ -29,6 +34,23 @@ export function readWorkbookInfo(root: Element | undefined): WorkbookInfo {
     sheets,
     date1904: boolAttr(kid(root, 'workbookPr'), 'date1904', false),
     activeTab: numAttr(kidAt(root, 'bookViews', 'workbookView'), 'activeTab') ?? 0,
+    calc: readCalc(calcPr),
+    fullCalcOnLoad: boolAttr(calcPr, 'fullCalcOnLoad', false),
+  };
+}
+
+/** `<calcPr>`: Automatic or Manual, and iterative calculation. */
+function readCalc(calcPr: Element | undefined): CalcSettings {
+  const count = numAttr(calcPr, 'iterateCount');
+  const delta = numAttr(calcPr, 'iterateDelta');
+  return {
+    mode: attr(calcPr, 'calcMode') === 'manual' ? 'manual' : 'auto',
+    iterate: boolAttr(calcPr, 'iterate', DEFAULT_CALC.iterate),
+    maxIterations:
+      count !== undefined && count >= 1
+        ? Math.min(32767, Math.trunc(count))
+        : DEFAULT_CALC.maxIterations,
+    maxChange: delta !== undefined && delta >= 0 ? delta : DEFAULT_CALC.maxChange,
   };
 }
 
