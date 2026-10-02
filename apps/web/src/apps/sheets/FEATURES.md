@@ -137,7 +137,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       Fill Down, Right, Up, Left, Series dialog, Flash Fill
 - [ ] Clear: all, formats, contents, comments and notes, hyperlinks
 - [ ] Sort & Filter: sort ascending and descending, Custom Sort with levels by
-      value, cell colour, font colour and custom lists, AutoFilter
+      value, cell colour, font colour and custom lists, AutoFilter (logic, file IO and dialogs done; wiring pending)
 - [ ] Find & Select: Find and Replace (within sheet or workbook, by formulas,
       values or comments, match case and entire cell, Find All), Go To (F5),
       Go To Special (blanks, constants, formulas, errors, visible cells,
