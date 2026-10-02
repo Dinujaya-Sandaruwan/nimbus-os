@@ -15,6 +15,7 @@ import './financialBonds';
 import './logical';
 import './lookup';
 import './math';
+import './mathRounding';
 import './reference';
 import './reshape';
 import './statistical';

@@ -19,7 +19,7 @@ const VALUE = cellError('#VALUE!');
 const CALC = cellError('#CALC!');
 
 /** `n` times ten to the `k`, exactly as decimal text would give it. */
-function shiftDecimal(n: number, k: number): number {
+export function shiftDecimal(n: number, k: number): number {
   const [mantissa = '0', exponent = '0'] = String(n).split('e');
   return Number(`${mantissa}e${Number(exponent) + k}`);
 }
