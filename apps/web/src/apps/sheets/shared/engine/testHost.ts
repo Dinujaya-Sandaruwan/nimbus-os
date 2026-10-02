@@ -12,7 +12,7 @@ import { parseFormula } from './parser';
  * evaluated without the engine.
  */
 export class TestHost implements EvalHost {
-  readonly date1904 = false;
+  date1904 = false;
   readonly cells = new Map<string, Scalar>();
   readonly sheets = ['Sheet1', 'Sheet2', 'Sheet3'];
   readonly names = new Map<string, string>();
