@@ -9,16 +9,18 @@ import type { Sheet } from '../model/sheet';
 import type { EditState } from './edit';
 import { Revisions } from './revisions';
 import { cellSelection, clampCell, type Selection } from './selection';
-import { createTx, touchChanges, type Tx } from './tx';
+import { History, recordingTx, redoSteps, undoSteps, type Mark } from './history';
+import { createTx, touchChanges, type Step, type Tx } from './tx';
 
 /**
  * One Sheets window's state: the workbook (inside its calculation engine),
  * what's selected and being typed, and what the window shows around it.
  *
  * Every change to the workbook goes through `transact`, which redraws
- * what changed and marks the file edited. The grid doesn't watch the
- * workbook itself: it watches `revision`, which bumps once per change,
- * and each row asks `revisions` whether it's the one that changed.
+ * what changed, marks the file edited and records how to undo it (see
+ * history.ts). The grid doesn't watch the workbook itself: it watches
+ * `revision`, which bumps once per change, and each row asks `revisions`
+ * whether it's the one that changed.
  */
 
 export type RibbonTab =
@@ -58,6 +60,9 @@ export interface SheetsState {
   /** Counts edits; the workbook is unsaved while it differs from `savedVersion`. */
   version: number;
   savedVersion: number;
+  /** What Undo and Redo would do, by the label it was made with; null when there is nothing to. */
+  undoLabel: string | null;
+  redoLabel: string | null;
   tab: RibbonTab;
   /** The File tab's page, covering the window while it's open. */
   backstage: string | null;
@@ -90,6 +95,9 @@ export interface SheetsActions {
    * the change for Undo's tip, e.g. "Typing 'Total' in A1".
    */
   transact: <T>(label: string, change: (tx: Tx) => T) => T;
+  /** Takes back the last transaction, selecting what it changed. */
+  undo: () => void;
+  redo: () => void;
   select: (selection: Selection, options?: SelectOptions) => void;
   /** Shows another sheet, with the selection and scroll it had last time. */
   setActiveSheet: (sheetId: number) => void;
@@ -133,7 +141,52 @@ export interface CreateOptions {
 export function createSheetsStore(workbook?: Workbook, options: CreateOptions = {}): SheetsStore {
   const engine = new Engine(workbook, options.engine);
   return createStore<Sheets>()((set, get) => {
-    let depth = 0;
+    let history = new History();
+    /** The Tx of the transaction running, which nested ones join. */
+    let current: Tx | null = null;
+    /** Hands out versions, never reused, so undoing back to a save reads as saved. */
+    let versions = 0;
+
+    const labels = () => ({
+      undoLabel: history.undoLabels[0] ?? null,
+      redoLabel: history.redoLabels[0] ?? null,
+    });
+    const mark = (state: SheetsState): Mark => ({
+      sheetId: state.activeSheet,
+      selection: state.selection,
+      version: state.version,
+    });
+
+    /** Puts in a new engine around `workbook`, as undoing a structural change does. */
+    const replace = (workbook: Workbook) => {
+      const next = new Engine(workbook, options.engine);
+      // Copies are taken mid-transaction, before it recalculated.
+      next.calculateFull();
+      const { revisions, activeSheet } = get();
+      for (const sheet of workbook.sheets) revisions.touchLayout(sheet.id);
+      set({
+        engine: next,
+        ...(!sheetById(workbook, activeSheet) && {
+          activeSheet: firstVisible(workbook),
+          selection: START.selection,
+          scroll: START.scroll,
+        }),
+      });
+    };
+
+    /** Runs undo or redo steps, recalculating once if the engine stays the same. */
+    const replay = (run: () => void) => {
+      const { engine: before, revisions } = get();
+      touchChanges(revisions, before.batch(run));
+    };
+
+    /** Shows the sheet and selection of a mark after undo or redo. */
+    const goBack = (to: Mark) => {
+      const state = get();
+      if (sheetById(state.engine.workbook, to.sheetId)) state.setActiveSheet(to.sheetId);
+      set((s) => ({ revision: s.revision + 1, version: to.version, ...labels() }));
+      get().select(to.selection);
+    };
 
     return {
       engine,
@@ -149,6 +202,8 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       name: options.name ?? 'Book1',
       version: 0,
       savedVersion: 0,
+      undoLabel: null,
+      redoLabel: null,
       tab: 'home',
       backstage: null,
       ribbonCollapsed: false,
@@ -162,23 +217,52 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
 
       set: (patch) => set(patch),
 
-      transact: (_label, change) => {
-        const { revisions } = get();
-        const scoped = createTx({ engine: () => get().engine, revisions });
-        // Nested transactions join the outer one.
-        if (depth > 0) return change(scoped);
-        depth++;
+      transact: (label, change) => {
+        if (current) return change(current);
+        const state = get();
+        const steps: Step[] = [];
+        const raw = createTx({ engine: () => get().engine, revisions: state.revisions });
+        const tx = recordingTx(raw, { replace }, (step) => steps.push(step));
+        const before = mark(state);
+        current = tx;
         let result!: { value: ReturnType<typeof change> };
         try {
-          const changes = get().engine.batch(() => {
-            result = { value: change(scoped) };
+          const changes = state.engine.batch(() => {
+            result = { value: change(tx) };
           });
-          touchChanges(revisions, changes);
+          touchChanges(state.revisions, changes);
+        } catch (error) {
+          replay(() => undoSteps(steps));
+          throw error;
         } finally {
-          depth--;
-          set((state) => ({ revision: state.revision + 1, version: state.version + 1 }));
+          current = null;
         }
+        if (steps.length === 0) {
+          set((s) => ({ revision: s.revision + 1 }));
+          return result.value;
+        }
+        const version = ++versions;
+        history.push({ label, steps, before, after: { ...mark(get()), version } });
+        set((s) => ({ revision: s.revision + 1, version, ...labels() }));
         return result.value;
+      },
+
+      undo: () => {
+        if (current) return;
+        const entry = history.undo();
+        if (!entry) return;
+        set({ edit: null });
+        replay(() => undoSteps(entry.steps));
+        goBack(entry.before);
+      },
+
+      redo: () => {
+        if (current) return;
+        const entry = history.redo();
+        if (!entry) return;
+        set({ edit: null });
+        replay(() => redoSteps(entry.steps));
+        goBack(entry.after);
       },
 
       select: (selection, options = {}) => {
@@ -265,6 +349,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
         set((state) => ({ pane: name, paneTarget: target, paneShown: state.paneShown + 1 })),
 
       load: (next, path, name) => {
+        history = new History();
         const loaded = new Engine(next, options.engine);
         const revisions = new Revisions();
         set((state) => ({
@@ -280,6 +365,8 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
           name,
           version: 0,
           savedVersion: 0,
+          undoLabel: null,
+          redoLabel: null,
         }));
       },
 

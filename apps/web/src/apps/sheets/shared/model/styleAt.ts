@@ -26,3 +26,24 @@ export function setStyleIdAt(sheet: Sheet, row: number, col: number, id: number)
   } else if (cell) cell.style = id;
   else putCell(sheet, row, col, { value: null, style: id });
 }
+
+/**
+ * Puts back a cell's own style exactly as it was, none included, as undo
+ * does: unlike setStyleIdAt it doesn't tidy an id equal to the row's or
+ * column's away.
+ */
+export function restoreStyleAt(
+  sheet: Sheet,
+  row: number,
+  col: number,
+  style: number | undefined,
+): void {
+  const cell = getCell(sheet, row, col);
+  if (style !== undefined) {
+    if (cell) cell.style = style;
+    else putCell(sheet, row, col, { value: null, style });
+  } else if (cell) {
+    delete cell.style;
+    if (isEmptyCell(cell)) removeCell(sheet, row, col);
+  }
+}
