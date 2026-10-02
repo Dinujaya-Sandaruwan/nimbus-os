@@ -137,3 +137,24 @@ describe('layoutRow', () => {
     expect(layoutRow(input({ axes: sheetAxes(sheet, 1) }))).toEqual([]);
   });
 });
+
+describe('layoutRow: alignment', () => {
+  it('centres text across the empty cells set to Center Across Selection', () => {
+    const { workbook, sheet, input } = setup();
+    const across = patchStyle(workbook.styles, 0, { hAlign: 'centerContinuous' });
+    putCell(sheet, 0, 1, { value: 'Title', style: across });
+    putCell(sheet, 0, 2, { value: null, style: across });
+    putCell(sheet, 0, 3, { value: null, style: across });
+    const [text] = of(layoutRow(input()), 'text');
+    expect(text).toMatchObject({ clipLeft: 64, clipWidth: 192, cellWidth: 192 });
+    expect(text!.text.align).toBe('center');
+  });
+
+  it('wraps distributed text and spreads it across the cell', () => {
+    const { workbook, sheet, input } = setup();
+    const spread = patchStyle(workbook.styles, 0, { hAlign: 'distributed', indent: 1 });
+    putCell(sheet, 0, 0, { value: 'a b', style: spread });
+    const [text] = of(layoutRow(input()), 'text');
+    expect(text!.text).toMatchObject({ align: 'distributed', wrap: true, indent: 9 });
+  });
+});

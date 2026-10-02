@@ -256,19 +256,28 @@ export function layoutRow(input: RowInput): RowItem[] {
       : decorators.length
         ? lookOf(decorators, sheet, row, col, cell, style)
         : null;
-    const text = cellText(cell, style, look, width, scale, dateSystem, filled(col));
+    // Center Across Selection: the empty cells to the right set the same way join in.
+    let span = width;
+    let last = col;
+    if (style.hAlign === 'centerContinuous')
+      for (let c = col + 1; c < axes.cols.count && c <= col + OVERFLOW_REACH; c++) {
+        if (blocks(c) || styleAt(c, cells.get(c)).hAlign !== 'centerContinuous') break;
+        span += axes.cols.size(c);
+        last = c;
+      }
+    const text = cellText(cell, style, look, span, scale, dateSystem, filled(col));
     if (!text) continue;
     const left = x(col);
     let clipLeft = left;
-    let clipRight = left + width;
+    let clipRight = left + span;
     if (text.overflows) {
-      const need = text.width + 2 * pad + text.indent - width;
+      const need = text.width + 2 * pad + text.indent - span;
       if (need > 0) {
         const wantLeft = text.align === 'right' ? need : text.align === 'center' ? need / 2 : 0;
         const wantRight = text.align === 'left' ? need : text.align === 'center' ? need / 2 : 0;
         let reach = 0;
         for (
-          let c = col + 1;
+          let c = last + 1;
           reach < wantRight && c < axes.cols.count && c <= col + OVERFLOW_REACH;
           c++
         ) {
@@ -282,14 +291,20 @@ export function layoutRow(input: RowInput): RowItem[] {
           reach += axes.cols.size(c);
         }
         clipLeft -= Math.min(reach, wantLeft);
-        // The gridlines the text crosses, where no fill already hides them.
-        for (let c = axes.cols.indexAt(clipLeft + baseX); c <= colTo + 1; c++) {
-          const boundary = x(c);
-          if (boundary > clipRight) break;
-          if (boundary <= clipLeft || boundary >= clipRight) continue;
-          if (filled(c - 1) === undefined && filled(c) === undefined)
-            items.push({ kind: 'mask', key: `m${col}:${c}`, left: boundary - 1 });
-        }
+      }
+    }
+    if (clipRight - clipLeft > width) {
+      // The gridlines the text crosses, where no fill already hides them.
+      const middle = left + span / 2;
+      const half = text.width / 2 + pad;
+      const from = text.align === 'center' ? Math.max(clipLeft, middle - half) : clipLeft;
+      const to = text.align === 'center' ? Math.min(clipRight, middle + half) : clipRight;
+      for (let c = axes.cols.indexAt(from + baseX); c <= colTo + 1; c++) {
+        const boundary = x(c);
+        if (boundary > to) break;
+        if (boundary <= from || boundary >= to) continue;
+        if (filled(c - 1) === undefined && filled(c) === undefined)
+          items.push({ kind: 'mask', key: `m${col}:${c}`, left: boundary - 1 });
       }
     }
     if (clipRight < x(colFrom) || clipLeft > x(colTo + 1)) continue;
@@ -299,7 +314,7 @@ export function layoutRow(input: RowInput): RowItem[] {
       clipLeft,
       clipWidth: clipRight - clipLeft,
       cellLeft: left - clipLeft,
-      cellWidth: width,
+      cellWidth: span,
       text,
       pad,
     });

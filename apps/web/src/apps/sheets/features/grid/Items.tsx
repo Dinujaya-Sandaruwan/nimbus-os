@@ -26,15 +26,18 @@ export function TextBox({
     left: cellLeft,
     width: cellWidth,
     height,
-    paddingLeft: pad + (text.align === 'left' ? text.indent : 0),
-    paddingRight: pad + (text.align === 'right' ? text.indent : 0),
+    paddingLeft: pad + (text.align === 'left' || text.align === 'distributed' ? text.indent : 0),
+    paddingRight: pad + (text.align === 'right' || text.align === 'distributed' ? text.indent : 0),
     justifyContent: text.wrap ? undefined : justify,
     alignItems:
       text.vAlign === 'top' ? 'flex-start' : text.vAlign === 'center' ? 'center' : 'flex-end',
     font: text.font,
     color: text.color,
     textDecoration: text.decoration,
-    textAlign: text.wrap ? (text.align === 'justify' ? 'justify' : text.align) : undefined,
+    textAlign: text.wrap ? (text.align === 'distributed' ? 'justify' : text.align) : undefined,
+    // Distributed spreads the last line too; a lone word sits in the middle.
+    textAlignLast:
+      text.align === 'distributed' ? (/\s/.test(text.text) ? 'justify' : 'center') : undefined,
   };
   const rotated =
     text.rotation === 255

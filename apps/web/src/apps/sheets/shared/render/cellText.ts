@@ -21,7 +21,8 @@ export interface CellText {
   decoration?: string;
   /** Points, before zooming, for AutoFit and row heights. */
   fontSize: number;
-  align: 'left' | 'center' | 'right' | 'justify';
+  /** Distributed spreads every line, the last too, across the cell. */
+  align: 'left' | 'center' | 'right' | 'justify' | 'distributed';
   vAlign: 'top' | 'center' | 'bottom';
   wrap: boolean;
   /** Pixels added on the aligned side by the indent. */
@@ -53,9 +54,9 @@ function alignOf(
     case 'right':
     case 'justify':
     case 'fill':
+    case 'distributed':
       return style.hAlign;
     case 'centerContinuous':
-    case 'distributed':
       return 'center';
     default:
       return general;
@@ -132,8 +133,19 @@ export function cellText(
     decoration,
     fontSize: style.fontSize,
     align: align === 'fill' ? 'left' : align,
-    vAlign: style.vAlign === 'top' ? 'top' : style.vAlign === 'bottom' ? 'bottom' : 'center',
-    wrap: style.wrap || style.hAlign === 'justify' || style.hAlign === 'distributed',
+    vAlign:
+      style.vAlign === 'top' || style.vAlign === 'justify'
+        ? 'top'
+        : style.vAlign === 'bottom'
+          ? 'bottom'
+          : 'center',
+    // Excel wraps justified and distributed text, either way.
+    wrap:
+      style.wrap ||
+      style.hAlign === 'justify' ||
+      style.hAlign === 'distributed' ||
+      style.vAlign === 'justify' ||
+      style.vAlign === 'distributed',
     indent: style.indent * INDENT * scale,
     rotation: style.rotation,
     width: measureText(text, font),
