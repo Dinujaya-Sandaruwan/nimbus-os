@@ -16,6 +16,9 @@
   --office-pressed-border: rgb(33 115 70 / 0.35);
   --office-control-border: rgb(0 0 0 / 0.08);
   --sh-desk: #fff;
+  --sh-chrome: #f3f3f3;
+  --sh-chrome-border: #d4d4d4;
+  --sh-field: #fff;
 
   position: absolute;
   inset: 0;
@@ -36,6 +39,9 @@
   --office-pressed-border: rgb(127 209 161 / 0.4);
   --office-control-border: rgb(255 255 255 / 0.1);
   --sh-desk: #1b1b1d;
+  --sh-chrome: #252528;
+  --sh-chrome-border: #3a3a3d;
+  --sh-field: #1e1e20;
 }
 
 .placeholder {

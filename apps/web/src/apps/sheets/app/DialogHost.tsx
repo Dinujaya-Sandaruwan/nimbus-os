@@ -1,6 +1,8 @@
 import { useCallback, type ComponentType } from 'react';
 
 import { FormulaProblem } from '../features/editing/FormulaProblem';
+import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
+import { InvalidReference } from '../features/formulaBar/InvalidReference';
 import { FORMULA_PROBLEM } from '../shared/store/editKeys';
 import { useSheets, useSheetsStore } from '../shared/store/store';
 
@@ -11,6 +13,7 @@ import { useSheets, useSheetsStore } from '../shared/store/store';
  */
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [FORMULA_PROBLEM]: FormulaProblem,
+  [INVALID_REFERENCE]: InvalidReference,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

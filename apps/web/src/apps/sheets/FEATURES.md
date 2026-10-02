@@ -84,12 +84,12 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       within a selection, Shift+Space and Ctrl+Space
 - [x] Editing: typing replaces, F2 edits in the cell, Enter, Tab, Escape,
       Alt+Enter for a new line, Ctrl+Enter fills the selection, Delete clears
-- [ ] Formula bar: shows and edits the active cell, expands for long
+- [x] Formula bar: shows and edits the active cell, expands for long
       formulas, Cancel, Enter and Insert Function buttons
 - [x] Formula editing: references coloured and outlined on the grid, pointing
       at cells and ranges with the mouse or arrows to insert them, F4 cycling
       absolute references, function autocomplete with argument tips
-- [ ] Name Box: shows the selection or name, goes to an address or name typed
+- [x] Name Box: shows the selection or name, goes to an address or name typed
 - [ ] Sheet tabs: add, rename, delete, move and copy, tab colour, hide and
       unhide, scrolling through many tabs, Ctrl+Page Up and Down
 - [ ] Status bar: Ready, Enter, Edit and Point modes, Average, Count and Sum

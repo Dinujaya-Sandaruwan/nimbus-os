@@ -1,6 +1,7 @@
 import { useMemo, type KeyboardEvent } from 'react';
 
 import { Backstage, FileTab } from '../features/file/Backstage';
+import { FormulaBar } from '../features/formulaBar/FormulaBar';
 import { HorizontalScrollbar } from '../features/grid/Scrollbar';
 import { useSheets, useSheetsStore, type SheetsStore } from '../shared/store/store';
 
@@ -36,6 +37,7 @@ export function Workspace() {
       <TitleBar />
       <div className={styles.stage}>
         <Ribbon tabs={tabs} start={<FileTab />} />
+        <FormulaBar />
         <div className={styles.main}>
           <div className={styles.sheet}>
             <SheetGrid />
