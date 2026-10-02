@@ -8,3 +8,4 @@ import './lookup';
 import './math';
 import './statistical';
 import './text';
+import './xlookup';
