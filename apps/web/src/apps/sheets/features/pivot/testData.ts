@@ -4,7 +4,9 @@ import {
   type PivotDataField,
   type PivotTable,
 } from '../../shared/model/pivot';
+import { putCell } from '../../shared/model/cells';
 import type { CellValue } from '../../shared/model/values';
+import { createWorkbook, type Workbook } from '../../shared/model/workbook';
 import type { PivotRender } from './render';
 
 /** Region, Product, Month, Sales, Qty: a small source for PivotTable tests. */
@@ -55,4 +57,17 @@ export function grid(render: PivotRender, withPages = false): CellValue[][] {
     if (line && cell.col >= left && cell.col <= right) line[cell.col - left] = cell.value;
   }
   return rows;
+}
+
+/** A workbook whose first sheet holds `rows` from `at` (A1 by default). */
+export function workbookWith(rows: CellValue[][], at = { row: 0, col: 0 }): Workbook {
+  const workbook = createWorkbook();
+  const sheet = workbook.sheets[0];
+  if (!sheet) throw new Error('no sheet');
+  rows.forEach((line, r) =>
+    line.forEach((value, c) => {
+      if (value !== null) putCell(sheet, at.row + r, at.col + c, { value });
+    }),
+  );
+  return workbook;
 }
