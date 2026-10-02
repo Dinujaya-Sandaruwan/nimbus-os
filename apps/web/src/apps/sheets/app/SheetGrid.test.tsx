@@ -69,6 +69,7 @@ describe('editing in the cell', () => {
     fireEvent.keyDown(grid, { key: 'a' });
     fireEvent.keyDown(editor(), { key: 'Enter', altKey: true });
     expect(store.getState().edit?.text).toBe('a\n');
+    expect(store.getState().edit?.selStart).toBe(2);
     fireEvent.keyDown(editor(), { key: 'ArrowRight' });
     expect(valueAt(store, 0, 0)).toBe('a\n');
     expect(store.getState().selection.active).toEqual({ row: 0, col: 1 });

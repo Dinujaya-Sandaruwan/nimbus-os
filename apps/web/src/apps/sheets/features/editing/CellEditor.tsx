@@ -122,8 +122,9 @@ function EditorBox({ edit, geometry, onProblem }: CellEditorProps & { edit: Edit
         onSelect={(event) => {
           const target = event.currentTarget;
           const current = store.getState().edit;
+          // A key that changed the text fires this before React has drawn the new text.
           if (
-            current &&
+            current?.text === target.value &&
             (current.selStart !== target.selectionStart || current.selEnd !== target.selectionEnd)
           )
             updateEdit(store, { selStart: target.selectionStart, selEnd: target.selectionEnd });
