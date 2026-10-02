@@ -76,6 +76,12 @@ function polyfit(xs: number[], ys: number[], order: number, intercept?: number):
   const coefficients = Array.from({ length: order + 1 }, () => 0);
   if (intercept !== undefined) coefficients[0] = intercept;
   powers.forEach((p, i) => (coefficients[p] = (solved[i] ?? 0) / scale ** p));
+  // Rounding leaves terms like 5E-15 where the fit is exact; a term that
+  // moves the curve by less than a trillionth of the data is zero.
+  const size = Math.max(...ys.map(Math.abs)) || 1;
+  powers.forEach((p) => {
+    if (Math.abs((coefficients[p] ?? 0) * scale ** p) < size * 1e-12) coefficients[p] = 0;
+  });
   return coefficients;
 }
 

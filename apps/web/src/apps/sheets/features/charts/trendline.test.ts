@@ -32,6 +32,11 @@ describe('fitTrendline', () => {
     expect(line.rSquared).toBeCloseTo(1);
   });
 
+  it('drops the rounding noise an exact fit leaves', () => {
+    const line = fit(fitTrendline({ type: 'linear' }, [1, 2, 3], [2, 4, 6]));
+    expect(equationText(line.equation)).toBe('y = 2x');
+  });
+
   it('fits polynomials up to the sixth order', () => {
     const ys = xs.map((x) => x * x - 2 * x + 3);
     const curve = fit(fitTrendline({ type: 'polynomial', order: 2 }, xs, ys));
