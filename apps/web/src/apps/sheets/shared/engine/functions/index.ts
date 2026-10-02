@@ -22,6 +22,7 @@ import './reference';
 import './reshape';
 import './statDescriptive';
 import './statistical';
+import './subtotal';
 import './text';
 import './trig';
 import './xlookup';
