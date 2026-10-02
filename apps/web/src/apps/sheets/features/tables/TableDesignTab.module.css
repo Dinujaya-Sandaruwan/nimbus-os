@@ -1,0 +1,51 @@
+.name {
+  display: grid;
+  gap: 2px;
+  padding: 0 4px;
+}
+
+.nameInput {
+  width: 120px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--office-field-border, var(--separator));
+  border-radius: 2px;
+  outline: none;
+  background: var(--office-field, var(--surface));
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.nameInput:focus {
+  border-color: var(--office-tab-current, #217346);
+}
+
+.checks {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+
+.checkColumn {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.spinner {
+  position: absolute;
+  top: 2px;
+  right: -14px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--office-tab-current, #217346);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
