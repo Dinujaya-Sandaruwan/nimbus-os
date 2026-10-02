@@ -1,6 +1,7 @@
 import { MAX_COLS, MAX_ROWS, rangeContains, type RangeRef } from '../model/address';
 import { forEachCellIn, getCell, isEmptyCell, putCell, removeCell } from '../model/cells';
 import { isValidSheetName, type Sheet } from '../model/sheet';
+import { findTable, tableAt, tableColumnIndex } from '../model/table';
 import {
   addSheet as addSheetTo,
   createWorkbook,
@@ -28,6 +29,7 @@ import { DependencyGraph } from './graph';
 import { parseFormula } from './parser';
 import { printFormula } from './printer';
 import { clearSpills, moveCells, shiftSheet, wouldPushOff } from './structure';
+import { renameInFormula, type TableRename } from './tableRename';
 
 /** A cell of a workbook. */
 export interface CellAddress {
@@ -367,13 +369,65 @@ export class Engine {
   /**
    * Says sheets' tables were added, removed, resized or restyled, or their
    * header or total rows turned on or off: structured references find
-   * their cells afresh and everything calculates again.
+   * their cells afresh and everything calculates again. Rename with
+   * renameTable and renameTableColumn, which rewrite formulas too.
    */
   tablesChanged(): Changes {
     return this.reload();
   }
 
+  /** Renames a table and every structured reference and formula naming it. */
+  renameTable(name: string, to: string): Changes {
+    const found = findTable(this.workbook.sheets, name);
+    if (!found) throw new Error(`No table called ${name}`);
+    if (!isValidName(to)) throw new Error(`Invalid table name: ${to}`);
+    const taken = findTable(this.workbook.sheets, to);
+    const key = to.toUpperCase();
+    if (
+      (taken && taken.table !== found.table) ||
+      this.workbook.names.some((entry) => entry.name.toUpperCase() === key)
+    )
+      throw new Error(`The name ${to} is taken`);
+    this.renameInTables({ table: found.table.name, name: to });
+    found.table.name = to;
+    return this.reload();
+  }
+
+  /** Renames a table's column and the structured references to it. */
+  renameTableColumn(tableName: string, from: string, to: string): Changes {
+    const found = findTable(this.workbook.sheets, tableName);
+    const index = found ? tableColumnIndex(found.table, from) : -1;
+    const column = found?.table.columns[index];
+    if (!found || !column) throw new Error(`No column ${from} in ${tableName}`);
+    const other = tableColumnIndex(found.table, to);
+    if (other >= 0 && other !== index) throw new Error(`${tableName} already has a column ${to}`);
+    this.renameInTables({ table: found.table.name, column: { from: column.name, to } });
+    column.name = to;
+    return this.reload();
+  }
+
   // ---- Internals ----
+
+  /** Rewrites the formulas of cells, names and table columns for a renamed table or column. */
+  private renameInTables(rename: TableRename): void {
+    for (const sheet of this.workbook.sheets) {
+      for (const [row, cols] of sheet.cells)
+        for (const [col, cell] of cols) {
+          if (cell.formula === undefined) continue;
+          const own = tableAt(sheet.tables, row, col)?.name;
+          cell.formula = renameInFormula(cell.formula, own, rename);
+        }
+      for (const table of sheet.tables ?? [])
+        for (const column of table.columns) {
+          if (column.formula !== undefined)
+            column.formula = renameInFormula(column.formula, table.name, rename);
+          if (column.totalsFormula !== undefined)
+            column.totalsFormula = renameInFormula(column.totalsFormula, table.name, rename);
+        }
+    }
+    for (const entry of this.workbook.names)
+      entry.formula = renameInFormula(entry.formula, undefined, rename);
+  }
 
   private sheetOrThrow(sheetId: number): Sheet {
     const sheet = this.calc.sheet(sheetId);

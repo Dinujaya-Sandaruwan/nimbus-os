@@ -4,6 +4,7 @@ import { DEFAULT_TABLE_STYLE, type Table } from '../model/table';
 import { cellError } from '../model/values';
 
 import { setupEngine } from './engineTestUtils';
+import { renameInFormula } from './tableRename';
 
 /** Sales on Sheet1!A1:B4: Region and Amount, three rows of data, no total row. */
 function setup() {
@@ -82,5 +83,47 @@ describe('structured references in the engine', () => {
     workbook.sheets[0]!.tables = [];
     engine.tablesChanged();
     expect(get('D1')).toEqual(cellError('#REF!'));
+  });
+});
+
+describe('renaming tables and columns', () => {
+  it('rewrites references to a renamed table, keeping how they were written', () => {
+    const { engine, set, get } = setup();
+    set('D1', '=SUM(Sales[Amount])+ROWS(Sales)');
+    set('D2', '=COUNTA(sales[[#Headers],[Region]])');
+    engine.renameTable('Sales', 'Orders');
+    expect(engine.getFormula(1, 0, 3)).toBe('=SUM(Orders[Amount])+ROWS(Orders)');
+    expect(engine.getFormula(1, 1, 3)).toBe('=COUNTA(Orders[[#Headers],[Region]])');
+    expect(get('D1')).toBe(63);
+  });
+
+  it('turns down a name in use or not allowed', () => {
+    const { engine } = setup();
+    engine.defineName({ name: 'Taken', formula: '1' });
+    expect(() => engine.renameTable('Sales', 'Taken')).toThrow();
+    expect(() => engine.renameTable('Sales', 'A1')).toThrow();
+    expect(() => engine.renameTable('Nope', 'Fine')).toThrow();
+  });
+
+  it('rewrites references to a renamed column, in and out of the table', () => {
+    const { engine, set, get, table } = setup();
+    set('D1', '=SUM(Sales[Amount])');
+    engine.renameTableColumn('Sales', 'amount', 'Total Sales');
+    expect(table.columns[1]?.name).toBe('Total Sales');
+    expect(engine.getFormula(1, 0, 3)).toBe('=SUM(Sales[Total Sales])');
+    expect(get('D1')).toBe(60);
+    expect(() => engine.renameTableColumn('Sales', 'Region', 'total sales')).toThrow();
+  });
+});
+
+describe('renameInFormula', () => {
+  it('renames unqualified references only inside their own table', () => {
+    const rename = { table: 'Sales', column: { from: 'Amount', to: 'Unit Price' } };
+    expect(renameInFormula('[@Amount]*2', 'Sales', rename)).toBe('[@[Unit Price]]*2');
+    expect(renameInFormula('[@Amount]*2', 'Other', rename)).toBe('[@Amount]*2');
+    expect(renameInFormula('Other[Amount]', 'Sales', rename)).toBe('Other[Amount]');
+    expect(renameInFormula('SUM(Sales[[Region]:[Amount]])', undefined, rename)).toBe(
+      'SUM(Sales[[Region]:[Unit Price]])',
+    );
   });
 });
