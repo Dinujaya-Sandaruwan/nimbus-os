@@ -315,6 +315,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- An app that crashed or failed to load blanked the whole desktop. Its
+  window now says the app quit unexpectedly, with Close and Reopen, and
+  everything else keeps running. Windows also show a spinner while a slow
+  app loads.
+- Montage's audio mixer and Writer's Tabs dialog failed to load on macOS
+  and Windows, whose disks don't tell capital letters apart.
 - Linux programs that draw with OpenGL, such as GNOME 2048, crashed
   because Mesa's software renderer was missing. The image now includes
   it, App Center adds it to older systems, and X restarts to load it.
