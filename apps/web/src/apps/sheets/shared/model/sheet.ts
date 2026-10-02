@@ -5,6 +5,7 @@ import type { AutoFilter } from './filter';
 import type { SortState } from './sort';
 import type { Color } from './styles';
 import type { Table } from './table';
+import type { Outline } from './outline';
 import type { DataValidation } from './validation';
 
 /**
@@ -56,6 +57,8 @@ export interface Sheet {
   conditionalFormats?: CfRule[];
   /** Data > Data Validation's rules; a cell takes the first rule covering it. */
   validations?: DataValidation[];
+  /** Grouped rows and columns, when any are. */
+  outline?: Outline;
 }
 
 export interface SheetSelection {
