@@ -19,6 +19,16 @@ import {
  *   `listItems(rule, at, ctx)` the drop-down's entries when
  *   `rule.type === 'list' && rule.inCellDropdown`.
  * - Circle Invalid Data: `invalidCells(sheet, ctx)`.
+ *
+ * UI: before opening, `selectionValidation(rules, selection)`: 'mixed'
+ * asks MIXED_QUESTION (Yes opens on `createValidation(selection)`), a
+ * partial 'one' asks PARTIAL_QUESTION (Yes extends it, No opens on the
+ * covered cells only). `DataValidationDialog` opens on that rule, and OK
+ * stores `setValidation(rules, selection, rule, applyToAll ? { before } : undefined)`;
+ * Clear All on the ribbon menu is `clearValidationIn(rules, selection)`.
+ * `ValidationAlertDialog` shows `alertFor(rule)`; `InputMessageTip` renders
+ * `inputMessageFor(rule)` beside the active cell; `ValidationDropdown` drops
+ * from the List cell's arrow button.
  */
 export {
   checkValidation,
@@ -36,6 +46,20 @@ export {
   type AlertOutcome,
   type ValidationAlert,
 } from './logic/alerts';
+
+export { keepsRule, sameSettings } from './logic/dialog';
+export {
+  clearValidationIn,
+  MIXED_QUESTION,
+  PARTIAL_QUESTION,
+  selectionValidation,
+  setValidation,
+  type SelectionValidation,
+} from './logic/rules';
+export { DataValidationDialog } from './components/DataValidationDialog';
+export { ValidationAlertDialog } from './components/ValidationAlertDialog';
+export { InputMessageTip } from './components/InputMessageTip';
+export { ValidationDropdown } from './components/ValidationDropdown';
 
 /** Data validation in `.xlsx`; pass it in `extensions` to `readXlsx` and `writeXlsx`. */
 export const validationXlsx: XlsxExtension = {
