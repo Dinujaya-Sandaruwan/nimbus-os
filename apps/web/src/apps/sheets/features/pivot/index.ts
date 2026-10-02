@@ -1,0 +1,73 @@
+/**
+ * PivotTables: the cache read from a source, the table's layout, what it
+ * shows cell by cell, and its dialogs and Fields pane. Nothing here keeps
+ * state; the app holds the workbook and calls these.
+ *
+ * - Insert > PivotTable: `CreatePivotDialog`, then `newPivot(...)`; pass
+ *   `pivotXlsx` in the xlsx extensions so the parts round-trip.
+ * - Each change to a table (Fields pane, dialogs, filter menus) answers a
+ *   new `PivotTable` for the app to put back in `sheet.pivots`.
+ * - `computePivot` / `renderOf` give the cells to paint; `pivotDataSource`
+ *   is the engine's GETPIVOTDATA hook.
+ */
+export {
+  cacheFromWorkbook,
+  currentRegion,
+  nextCacheId,
+  nextPivotName,
+  PivotSourceError,
+  sourceText,
+} from './cache';
+export { computePivot, type ComputeOptions } from './compute';
+export {
+  addField,
+  applyRecommendation,
+  fieldName,
+  fieldUsed,
+  moveField,
+  newPivot,
+  recommendPivots,
+  refreshPivot,
+  removeField,
+  setDataField,
+  toggleField,
+  type AreaSlot,
+  type NewPivot,
+  type PivotArea,
+  type Recommendation,
+} from './definition';
+export { clearFieldFilters, fieldFiltered, setFieldFilter } from './filters';
+export {
+  CANNOT_GROUP,
+  defaultGroupSpec,
+  groupField,
+  refreshGroups,
+  ungroupField,
+  type GroupSpec,
+} from './group';
+export { fieldItems, fieldKind } from './items';
+export {
+  drillThrough,
+  pivotAt,
+  pivotDataSource,
+  renderOf,
+  type DrillThrough,
+  type PivotHit,
+} from './query';
+export type { PivotCell, PivotRender } from './render';
+export {
+  INVALID_DESTINATION,
+  parseLocationText,
+  parseSourceText,
+  type PivotPlace,
+} from './sourceText';
+export { PIVOT_STYLE_NAMES, pivotStyleOverlay } from './styles';
+export { CreatePivotDialog, type CreatePivotChoice } from './ui/CreatePivotDialog';
+export { FieldSettingsDialog } from './ui/FieldSettingsDialog';
+export { GroupingDialog } from './ui/GroupingDialog';
+export { PivotFieldsPane } from './ui/PivotFieldsPane';
+export { PivotFilterMenu } from './ui/PivotFilterMenu';
+export { PivotOptionsDialog, type PivotOptionsChange } from './ui/PivotOptionsDialog';
+export { RecommendedPivotsDialog } from './ui/RecommendedPivotsDialog';
+export { ValueFieldSettingsDialog } from './ui/ValueFieldSettingsDialog';
+export { pivotXlsx } from './xlsx/pivotXlsx';
