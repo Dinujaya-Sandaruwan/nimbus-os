@@ -12,6 +12,7 @@ import { findTable, tableAt, tableColumnIndex } from '../model/table';
 import {
   addSheet as addSheetTo,
   createWorkbook,
+  findName,
   isValidName,
   sheetByName,
   type CalcSettings,
@@ -27,7 +28,7 @@ import {
   type ShiftEdit,
   type StructuralEdit,
 } from './adjust';
-import { walk, type Node } from './ast';
+import { mapTree, walk, type Node } from './ast';
 import {
   ArrayValue,
   LambdaValue,
@@ -39,6 +40,7 @@ import {
 import { Calculator, type CalcOptions } from './calc';
 import { cellKey, extractDeps, keyCol, keyRow, keySheet } from './deps';
 import './functions/index';
+import { getFunction } from './functions/registry';
 import { DependencyGraph } from './graph';
 import { parseFormula } from './parser';
 import { printFormula } from './printer';
@@ -303,6 +305,45 @@ export class Engine {
     this.removeName(name, scope);
     this.nameChanged(name);
     return this.finish();
+  }
+
+  /**
+   * Renames a defined name, and the formulas and names that use it, as
+   * Name Manager's Edit does. Formulas meaning another name of the same
+   * name, local to their sheet, are left alone.
+   */
+  renameName(name: string, scope: number | undefined, to: string): Changes {
+    if (!isValidName(to)) throw new Error(`Invalid name: ${to}`);
+    const key = name.toUpperCase();
+    const entry = this.workbook.names.find(
+      (each) => each.name.toUpperCase() === key && each.scope === scope,
+    );
+    if (!entry) throw new Error(`No name ${name}`);
+    const taken = this.workbook.names.some(
+      (each) =>
+        each !== entry && each.name.toUpperCase() === to.toUpperCase() && each.scope === scope,
+    );
+    if (taken) throw new Error(`A name is already called ${to}`);
+    const means = (sheetId: number | undefined) => findName(this.workbook, name, sheetId) === entry;
+    const rewrite = (text: string, sheetId: number | undefined) => {
+      const parsed = parseFormula(text);
+      if (!parsed.ok) return text;
+      const renamed = mapTree(parsed.ast, (node) => {
+        if (node.type === 'call' && node.name === key && !getFunction(key) && means(sheetId))
+          return { ...node, name: to };
+        if (node.type !== 'name' || node.name.toUpperCase() !== key) return node;
+        const target = node.sheet === undefined ? sheetId : this.calc.sheetId(node.sheet);
+        return means(target) ? { ...node, name: to } : node;
+      });
+      return renamed === parsed.ast ? text : printFormula(renamed);
+    };
+    for (const sheet of this.workbook.sheets)
+      for (const cols of sheet.cells.values())
+        for (const cell of cols.values())
+          if (cell.formula !== undefined) cell.formula = rewrite(cell.formula, sheet.id);
+    for (const each of this.workbook.names) each.formula = rewrite(each.formula, each.scope);
+    entry.name = to;
+    return this.reload();
   }
 
   /** Changes calculation options; switching to Automatic calculates what waits. */

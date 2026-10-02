@@ -2,7 +2,7 @@ import type { CellInput } from '../engine/engine';
 import type { RangeRef } from '../model/address';
 import { forEachCellIn, getCell, type Cell } from '../model/cells';
 import { restoreStyleAt } from '../model/styleAt';
-import type { Workbook } from '../model/workbook';
+import { nameIn, type Workbook } from '../model/workbook';
 
 import type { Selection } from './selection';
 import { cloneWorkbook } from './snapshot';
@@ -191,6 +191,26 @@ export function recordingTx(raw: Tx, context: RecordContext, push: (step: Step) 
         redo: () => raw.setMerges(sheetId, after),
       });
       raw.setMerges(sheetId, after);
+    },
+    defineName(definition) {
+      const found = nameIn(raw.workbook, definition.name, definition.scope);
+      const before = found && { ...found };
+      const after = { ...definition };
+      push({
+        undo: () => (before ? raw.defineName(before) : raw.deleteName(after.name, after.scope)),
+        redo: () => raw.defineName(after),
+      });
+      raw.defineName(after);
+    },
+    deleteName(name, scope) {
+      const found = nameIn(raw.workbook, name, scope);
+      const before = found && { ...found };
+      if (!before) return;
+      push({
+        undo: () => raw.defineName(before),
+        redo: () => raw.deleteName(name, scope),
+      });
+      raw.deleteName(name, scope);
     },
     updateSheet(sheetId, patch) {
       const target = sheet(sheetId);

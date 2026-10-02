@@ -159,3 +159,13 @@ export function findName(
   }
   return global;
 }
+
+/** The name defined in exactly `scope`, a sheet's id or undefined for the workbook, any case. */
+export function nameIn(
+  workbook: Workbook,
+  name: string,
+  scope: number | undefined,
+): DefinedName | undefined {
+  const key = name.toUpperCase();
+  return workbook.names.find((entry) => entry.name.toUpperCase() === key && entry.scope === scope);
+}

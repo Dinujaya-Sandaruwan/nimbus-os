@@ -5,7 +5,7 @@ import { forEachCellIn, getCell } from '../model/cells';
 import { type Sheet } from '../model/sheet';
 import { setStyleIdAt, styleIdAt } from '../model/styleAt';
 import { getStyle, patchStyle, type CellStyle } from '../model/styles';
-import { sheetById, type Workbook } from '../model/workbook';
+import { sheetById, type DefinedName, type Workbook } from '../model/workbook';
 
 import { type Revisions } from './revisions';
 import { isWholeColumns, isWholeRows } from './selection';
@@ -81,6 +81,10 @@ export interface Tx {
   /** Replaces the sheet's merged areas. */
   setMerges(sheetId: number, merges: RangeRef[]): void;
   updateSheet(sheetId: number, patch: SheetPatch): void;
+  /** Adds a defined name, or replaces the one of that name in its scope (Define Name). */
+  defineName(definition: DefinedName): void;
+  /** Removes a defined name from a sheet's scope, or the workbook's when `scope` is undefined. */
+  deleteName(name: string, scope?: number): void;
   /**
    * Runs a change that reshapes the workbook through the engine, such as
    * inserting rows or deleting a sheet; everything is redrawn after, and
@@ -276,6 +280,12 @@ export function createTx(context: TxContext): Tx {
     setMerges(sheetId, merges) {
       sheet(sheetId).merges = merges.map((merge) => ({ ...merge }));
       revisions.touchSheet(sheetId);
+    },
+    defineName(definition) {
+      touchChanges(revisions, engine().defineName(definition));
+    },
+    deleteName(name, scope) {
+      touchChanges(revisions, engine().deleteName(name, scope));
     },
     updateSheet(sheetId, patch) {
       Object.assign(sheet(sheetId), patch);
