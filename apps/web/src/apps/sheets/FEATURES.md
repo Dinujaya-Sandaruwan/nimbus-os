@@ -180,7 +180,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [x] Engineering: CONVERT, DEC2BIN, BIN2DEC, DEC2HEX, HEX2DEC, DEC2OCT,
       OCT2DEC and the rest of the base conversions, BITAND, BITOR, BITXOR,
       DELTA, GESTEP, ERF, the complex number functions
-- [ ] Database: DSUM, DAVERAGE, DCOUNT, DCOUNTA, DMAX, DMIN, DGET, DPRODUCT,
+- [x] Database: DSUM, DAVERAGE, DCOUNT, DCOUNTA, DMAX, DMIN, DGET, DPRODUCT,
       DSTDEV, DVAR
 - [ ] Function Library on the ribbon, one menu per category, and the Insert
       Function dialog (Shift+F3) with search and Function Arguments

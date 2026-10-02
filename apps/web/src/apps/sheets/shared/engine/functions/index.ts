@@ -5,6 +5,7 @@
 import './baseConversions';
 import './complex';
 import './convert';
+import './database';
 import './dateTime';
 import './depreciation';
 import './dynamicArrays';
