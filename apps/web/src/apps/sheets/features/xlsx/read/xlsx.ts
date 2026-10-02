@@ -1,12 +1,14 @@
 import { createSheet, type Sheet } from '../../../shared/model/sheet';
+import { styleId } from '../../../shared/model/styles';
 import { createWorkbook, type Workbook } from '../../../shared/model/workbook';
-import { kid } from '../../../shared/ooxml/xml';
 import { isRel, REL } from '../parts';
 
-import { readSheetData, type CellContext } from './cells';
 import { openPackage, relOfType, XlsxError } from './package';
 import { readSharedStrings } from './strings';
+import { readStyles } from './styles';
+import { readTheme } from './theme';
 import { readWorkbookInfo, uniqueSheetNames } from './workbook';
+import { readWorksheet, type WorksheetContext } from './worksheet';
 
 /** A workbook read from a file, and whether it needs calculating before it's shown as current. */
 export interface OpenedWorkbook {
@@ -45,9 +47,23 @@ export async function readXlsx(bytes: Uint8Array): Promise<OpenedWorkbook> {
   const workbook = createWorkbook();
   workbook.sheets = [];
   workbook.date1904 = info.date1904;
-  const ctx: CellContext = {
+  workbook.theme = readTheme(partOf(REL.theme));
+  const styles = readStyles(partOf(REL.styles));
+  // Model style ids by cellXfs index. A cell without `s` has xf 0, which
+  // isn't always Calibri 11 (LibreOffice's is Arial 10), so it's looked up too.
+  const styleIds = new Map<number, number>();
+  const ctx: WorksheetContext = {
     strings: readSharedStrings(partOf(REL.sharedStrings)),
-    style: () => 0,
+    readColor: styles.readColor,
+    style: (xf = 0) => {
+      let id = styleIds.get(xf);
+      if (id === undefined) {
+        const style = styles.xfs[xf] ?? styles.xfs[0];
+        id = style ? styleId(workbook.styles, style) : 0;
+        styleIds.set(xf, id);
+      }
+      return id;
+    },
     dateSystem: info.date1904 ? 1904 : 1900,
     stale: false,
   };
@@ -67,7 +83,7 @@ export async function readXlsx(bytes: Uint8Array): Promise<OpenedWorkbook> {
     entry.sheet = sheet;
     workbook.sheets.push(sheet);
     const doc = pkg.xml(entry.target);
-    readSheetData(kid(doc?.documentElement, 'sheetData'), sheet, ctx);
+    readWorksheet(doc?.documentElement, sheet, ctx);
   });
   workbook.nextSheetId = workbook.sheets.length + 1;
 
