@@ -5,6 +5,7 @@ import { isAction, type MenuEntry } from '@/shell/menu/types';
 import { useAppMenus } from '@/shell/menubar/app-menus';
 import { useWindow } from '@/shell/window/WindowContext';
 
+import { usePilot } from './pilot';
 import { useGamesStore } from './store';
 
 function subscribeVisibility(listener: () => void) {
@@ -13,13 +14,15 @@ function subscribeVisibility(listener: () => void) {
 }
 
 /**
- * Whether the game has the player's attention: its window is focused and
- * the page is showing. Action games pause when it turns false.
+ * Whether the game has the player's attention: its window is focused (or
+ * a pilot is playing it) and the page is showing. Action games pause when
+ * it turns false.
  */
 export function useGameActive(): boolean {
   const { focused } = useWindow();
+  const piloted = usePilot() !== undefined;
   const visible = useSyncExternalStore(subscribeVisibility, () => !document.hidden);
-  return focused && visible;
+  return (focused || piloted) && visible;
 }
 
 /** Calls `pause` when the player looks away while the game is playing. */
