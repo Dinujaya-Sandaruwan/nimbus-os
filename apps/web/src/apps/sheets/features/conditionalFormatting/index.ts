@@ -1,3 +1,8 @@
+import type { XlsxExtension } from '../../shared/ooxml/extension';
+
+import { readConditionalFormats, readX14ConditionalFormats } from './xlsx/read';
+import { writeConditionalFormats, writeX14ConditionalFormats, X14_CF_URI } from './xlsx/write';
+
 /**
  * Home > Conditional Formatting: rules that format cells by their values.
  * Rules live on `Sheet.conditionalFormats`, in priority order.
@@ -10,3 +15,18 @@
 export { createCfEvaluator, type CfContext, type CfLook, type CfLookup } from './logic/evaluate';
 export type { CfBar } from './logic/visuals';
 export { resolveColor } from './logic/colors';
+
+/**
+ * Conditional formats in `.xlsx`: `<conditionalFormatting>`, with Excel
+ * 2010's data bar settings and icons in the worksheet's extLst. Pass it in
+ * `extensions` to `readXlsx` and `writeXlsx`.
+ */
+export const conditionalFormattingXlsx: XlsxExtension = {
+  name: 'conditionalFormatting',
+  worksheet: {
+    conditionalFormatting: { read: readConditionalFormats, write: writeConditionalFormats },
+  },
+  worksheetExt: {
+    [X14_CF_URI]: { read: readX14ConditionalFormats, write: writeX14ConditionalFormats },
+  },
+};
