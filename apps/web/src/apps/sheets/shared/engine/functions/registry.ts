@@ -66,6 +66,9 @@ export type ArgKind = 'value' | 'valueOrError' | 'any' | 'ref' | 'lazy';
 /** An argument as `call` receives it. */
 export type Arg = Value | Lazy;
 
+/** How a row is hidden, if it is (see `CallContext.rowHidden`). */
+export type RowHidden = 'filtered' | 'hidden' | undefined;
+
 /** What a function can ask of the cell calling it. */
 export interface CallContext {
   /** Where the formula is. */
@@ -86,6 +89,13 @@ export interface CallContext {
    * formula against each record.
    */
   cellFormula(sheetId: number, row: number, col: number): Node | undefined;
+  /**
+   * Whether a row is hidden: 'filtered' when a filter hides it, 'hidden'
+   * when hidden by hand, undefined when shown. SUBTOTAL's 1-11 skip
+   * filtered rows; SUBTOTAL's 101-111 and AGGREGATE's options 1, 3, 5 and
+   * 7 skip both.
+   */
+  rowHidden(sheetId: number, row: number): RowHidden;
   /**
    * Visits the non-empty cells of a reference, row by row within each
    * area. Empty cells are skipped, so whole columns cost only what they

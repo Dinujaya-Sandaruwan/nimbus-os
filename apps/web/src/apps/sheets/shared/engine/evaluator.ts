@@ -16,7 +16,13 @@ import {
   type Value,
 } from './calcValues';
 import { checkNumber, checkText, compareValues, toNumber, toText } from './coerce';
-import { argKind, getFunction, type Arg, type CallContext } from './functions/registry';
+import {
+  argKind,
+  getFunction,
+  type Arg,
+  type CallContext,
+  type RowHidden,
+} from './functions/registry';
 
 /**
  * Calculates a formula's syntax tree. The evaluator knows Excel's
@@ -46,6 +52,12 @@ export interface EvalHost {
   definedName(name: string, sheetId: number): Node | undefined;
   /** The parsed formula a cell holds, or undefined for a constant (hosts may leave this out). */
   cellFormula?(sheetId: number, row: number, col: number): Node | undefined;
+  /**
+   * Whether a row is hidden, for SUBTOTAL and AGGREGATE: 'filtered' when a
+   * filter hides it, 'hidden' when hidden by hand, undefined when shown
+   * (hosts may leave this out: every row then counts as shown).
+   */
+  rowHidden?(sheetId: number, row: number): RowHidden;
   now(): number;
   random(): number;
 }
@@ -424,6 +436,7 @@ export class Evaluator {
       random: () => host.random(),
       cellValue: (sheetId, row, col) => host.cellValue(sheetId, row, col),
       cellFormula: (sheetId, row, col) => host.cellFormula?.(sheetId, row, col),
+      rowHidden: (sheetId, row) => host.rowHidden?.(sheetId, row),
       forEachValue: (ref, visit) => {
         const state = { stopped: false };
         for (const area of ref.areas) {

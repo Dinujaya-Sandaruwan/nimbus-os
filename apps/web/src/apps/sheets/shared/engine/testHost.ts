@@ -4,6 +4,7 @@ import type { CellValue } from '../model/values';
 import type { Node } from './ast';
 import { ArrayValue, type Area, type Scalar } from './calcValues';
 import { Evaluator, type EvalHost } from './evaluator';
+import type { RowHidden } from './functions/registry';
 import { parseFormula } from './parser';
 
 /**
@@ -16,6 +17,10 @@ export class TestHost implements EvalHost {
   readonly sheets = ['Sheet1', 'Sheet2', 'Sheet3'];
   readonly names = new Map<string, string>();
   readonly spills = new Map<string, Area>();
+  /** Formulas behind cells, keyed as `cells` is; their values still go in `cells`. */
+  readonly formulas = new Map<string, string>();
+  /** Hidden rows, keyed `sheetId:row`. */
+  readonly hiddenRows = new Map<string, Exclude<RowHidden, undefined>>();
 
   set(a1: string, value: CellValue, sheetId = 1): void {
     const ref = parseA1(a1);
@@ -57,6 +62,16 @@ export class TestHost implements EvalHost {
       )
         visit(value, row, col);
     }
+  }
+
+  cellFormula(sheetId: number, row: number, col: number): Node | undefined {
+    const formula = this.formulas.get(`${sheetId}:${row}:${col}`);
+    const parsed = formula === undefined ? undefined : parseFormula(formula);
+    return parsed?.ok ? parsed.ast : undefined;
+  }
+
+  rowHidden(sheetId: number, row: number): RowHidden {
+    return this.hiddenRows.get(`${sheetId}:${row}`);
   }
 
   spillArea(sheetId: number, row: number, col: number): Area | undefined {

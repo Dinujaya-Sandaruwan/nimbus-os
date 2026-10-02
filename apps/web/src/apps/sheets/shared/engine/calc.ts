@@ -15,6 +15,7 @@ import type { Node } from './ast';
 import { ArrayValue, type Area, type Scalar } from './calcValues';
 import { cellKey, keyCol, keyRow, keySheet } from './deps';
 import { Evaluator, type EvalHost } from './evaluator';
+import type { RowHidden } from './functions/registry';
 import type { DependencyGraph, FormulaCell } from './graph';
 import { parseFormula } from './parser';
 
@@ -542,6 +543,11 @@ export class Calculator implements EvalHost {
 
   cellFormula(sheetId: number, row: number, col: number): Node | undefined {
     return this.graph.formulas.get(cellKey(sheetId, row, col))?.ast;
+  }
+
+  /** Hidden rows; the sheet model doesn't yet tell filtered rows from rows hidden by hand. */
+  rowHidden(sheetId: number, row: number): RowHidden {
+    return this.sheetsById.get(sheetId)?.hiddenRows.has(row) ? 'hidden' : undefined;
   }
 
   /** The cells an array formula spilled into, for `A1#`; #SPILL! while it is blocked. */
