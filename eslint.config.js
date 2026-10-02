@@ -124,6 +124,7 @@ export default tseslint.config(
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   layeredApp('writer'),
+  layeredApp('sheets'),
   {
     files: ['apps/relay/**/*.ts', 'apps/*/scripts/**', 'tools/**/*.{ts,js,mjs}', '*.js'],
     languageOptions: { globals: globals.node },
