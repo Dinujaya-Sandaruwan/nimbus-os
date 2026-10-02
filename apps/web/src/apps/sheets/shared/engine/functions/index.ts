@@ -9,6 +9,7 @@ import './dateTime';
 import './dynamicArrays';
 import './engineering';
 import './financial';
+import './financialBonds';
 import './logical';
 import './lookup';
 import './math';
