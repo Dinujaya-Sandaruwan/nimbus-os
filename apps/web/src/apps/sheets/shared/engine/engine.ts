@@ -362,6 +362,17 @@ export class Engine {
     return this.finish();
   }
 
+  // ---- Tables ----
+
+  /**
+   * Says sheets' tables were added, removed, resized or restyled, or their
+   * header or total rows turned on or off: structured references find
+   * their cells afresh and everything calculates again.
+   */
+  tablesChanged(): Changes {
+    return this.reload();
+  }
+
   // ---- Internals ----
 
   private sheetOrThrow(sheetId: number): Sheet {
@@ -436,7 +447,7 @@ export class Engine {
     const parsed = cell?.formula === undefined ? undefined : parseFormula(cell.formula);
     if (!cell || !parsed?.ok) return;
     const key = cellKey(sheetId, row, col);
-    const deps = extractDeps(parsed.ast, sheetId, this.calc);
+    const deps = extractDeps(parsed.ast, sheetId, this.calc, { row, col });
     this.graph.add({ key, sheetId, row, col, ast: parsed.ast, deps });
     if (cell.spill) {
       const bottom = row + cell.spill.rows - 1;

@@ -1,9 +1,11 @@
 import { boundingRange, MAX_COLS, MAX_ROWS } from '../model/address';
+import { isCellError } from '../model/values';
 
 import type { Node } from './ast';
 import type { Area } from './calcValues';
 import './functions/index';
 import { getFunction } from './functions/registry';
+import { parseTableSpec, resolveTableSpec, type TableInfo } from './structured';
 
 const SHEET_CELLS = MAX_ROWS * MAX_COLS;
 
@@ -41,17 +43,33 @@ export interface DepsResolver {
   sheetId(name: string): number | undefined;
   sheetSpan(first: string, last: string): number[] | undefined;
   definedName(name: string, sheetId: number): Node | undefined;
+  /** Tables, for structured references, as EvalHost.table finds them. */
+  table?(
+    name: string | undefined,
+    sheetId: number,
+    row: number,
+    col: number,
+  ): TableInfo | undefined;
 }
 
 /**
  * What a formula on sheet `sheetId` reads. Names are followed to what they
  * refer to. The range operator's result isn't known until it runs (as in
  * `A1:INDEX(B:B,5)`), so it counts as reading the box around everything
- * its operands mention, which always contains it.
+ * its operands mention, which always contains it. Structured references
+ * read their table's cells; `at`, the formula's cell, finds the table of
+ * one like `[@Sales]` and the row it reads.
  */
-export function extractDeps(ast: Node, sheetId: number, resolver: DepsResolver): Deps {
+export function extractDeps(
+  ast: Node,
+  sheetId: number,
+  resolver: DepsResolver,
+  at?: { row: number; col: number },
+): Deps {
   const deps: Deps = { cells: [], ranges: [], names: [], volatile: false };
   const namesSeen = new Set<string>();
+  const row = at?.row ?? -1;
+  const col = at?.col ?? -1;
   let areas: Area[] = [];
 
   const visit = (node: Node): void => {
@@ -75,6 +93,19 @@ export function extractDeps(ast: Node, sheetId: number, resolver: DepsResolver):
         const scope = node.sheet === undefined ? sheetId : resolver.sheetId(node.sheet);
         const target = scope === undefined ? undefined : resolver.definedName(node.name, scope);
         if (target) visit(target);
+        else if (node.sheet === undefined) visit({ type: 'table', table: node.name, spec: '[]' });
+        return;
+      }
+      case 'table': {
+        const table = resolver.table?.(node.table || undefined, sheetId, row, col);
+        const spec = parseTableSpec(node.spec);
+        if (!table || !spec) return;
+        const area = resolveTableSpec(table, spec, row);
+        // Not knowing the formula's row, #This Row may read any data row.
+        const read = isCellError(area)
+          ? resolveTableSpec(table, { ...spec, items: [] }, row)
+          : area;
+        if (!isCellError(read)) areas.push(read);
         return;
       }
       case 'call': {

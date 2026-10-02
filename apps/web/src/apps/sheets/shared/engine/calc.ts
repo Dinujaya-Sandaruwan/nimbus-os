@@ -19,6 +19,7 @@ import { Evaluator, type EvalHost } from './evaluator';
 import type { CellLook, RowHidden } from './functions/registry';
 import type { DependencyGraph, FormulaCell } from './graph';
 import { parseFormula } from './parser';
+import { pickTable, tableInfo, type TableInfo } from './structured';
 
 /**
  * Thrown by a read of a formula cell that this pass hasn't calculated yet;
@@ -93,6 +94,7 @@ export class Calculator implements EvalHost {
   private passTime = 0;
   private sheetsById = new Map<number, Sheet>();
   private sheetsByName = new Map<string, Sheet>();
+  private tables: TableInfo[] = [];
   private readonly nameAsts = new WeakMap<DefinedName, { formula: string; ast?: Node }>();
   /** Dirty marking work list. */
   private readonly queue: number[] = [];
@@ -110,11 +112,14 @@ export class Calculator implements EvalHost {
     this.sheetsChanged();
   }
 
-  /** Re-reads the workbook's sheet list after sheets are added, removed or renamed. */
+  /** Re-reads the workbook's sheet list (and tables) after sheets are added, removed or renamed. */
   sheetsChanged(): void {
     this.sheetsById = new Map(this.workbook.sheets.map((sheet) => [sheet.id, sheet]));
     this.sheetsByName = new Map(
       this.workbook.sheets.map((sheet) => [sheet.name.toUpperCase(), sheet]),
+    );
+    this.tables = this.workbook.sheets.flatMap((sheet) =>
+      (sheet.tables ?? []).map((table) => tableInfo(sheet.id, table)),
     );
   }
 
@@ -580,6 +585,10 @@ export class Calculator implements EvalHost {
       this.nameAsts.set(entry, cached);
     }
     return cached.ast;
+  }
+
+  table(name: string | undefined, sheetId: number, row: number, col: number) {
+    return pickTable(this.tables, name, sheetId, row, col);
   }
 
   formula(sheetId: number, row: number, col: number): string | undefined {
