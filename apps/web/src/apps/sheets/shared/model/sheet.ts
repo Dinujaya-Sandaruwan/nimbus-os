@@ -1,6 +1,7 @@
 import { MAX_COLS, MAX_ROWS, rangeContains, type CellRef, type RangeRef } from './address';
 import type { Cell } from './cells';
 import type { CfRule } from './conditionalFormat';
+import type { Chart } from './charts';
 import type { AutoFilter } from './filter';
 import type { PivotTable } from './pivot';
 import type { SortState } from './sort';
@@ -72,6 +73,8 @@ export interface Sheet {
   scenarios?: ScenarioSet;
   /** What-If Analysis: the sheet's data tables. */
   dataTables?: DataTable[];
+  /** Charts floating over the sheet (Insert > Charts), in drawing order. */
+  charts?: Chart[];
 }
 
 export interface SheetSelection {
