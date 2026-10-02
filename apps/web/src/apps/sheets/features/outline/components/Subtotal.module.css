@@ -1,0 +1,15 @@
+.checklist {
+  display: flex;
+  flex-direction: column;
+  height: 108px;
+  margin-bottom: 10px;
+  padding: 2px 6px;
+  overflow-y: auto;
+  border: 1px solid var(--office-border, #c8c8c8);
+  background: var(--office-field, #ffffff);
+}
+
+.listLabel {
+  display: block;
+  margin-bottom: 4px;
+}
