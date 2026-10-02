@@ -1,6 +1,7 @@
 import { OFFICE_THEME, type OfficeTheme } from '@/components/office/theme';
 
 import { parseA1 } from './address';
+import type { PivotCache } from './pivot';
 import { createSheet, isValidSheetName, type Sheet } from './sheet';
 import type { WorkbookProtection } from './protection';
 import { createStyleTable, type StyleTable } from './styles';
@@ -29,6 +30,8 @@ export interface Workbook {
   properties: WorkbookProperties;
   /** Review > Protect Workbook, when it's on. */
   protection?: WorkbookProtection;
+  /** The record caches the workbook's PivotTables are built from, shared between them. */
+  pivotCaches?: PivotCache[];
 }
 
 /** A workbook's document properties, as `docProps/core.xml` and `app.xml` keep them. */

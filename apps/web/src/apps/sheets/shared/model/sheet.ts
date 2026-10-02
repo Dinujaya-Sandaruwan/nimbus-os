@@ -2,6 +2,7 @@ import { MAX_COLS, MAX_ROWS, rangeContains, type CellRef, type RangeRef } from '
 import type { Cell } from './cells';
 import type { CfRule } from './conditionalFormat';
 import type { AutoFilter } from './filter';
+import type { PivotTable } from './pivot';
 import type { SortState } from './sort';
 import type { Color } from './styles';
 import type { Table } from './table';
@@ -64,6 +65,8 @@ export interface Sheet {
   protection?: SheetProtection;
   /** Review > Allow Edit Ranges: cells that may change while the sheet is protected. */
   protectedRanges?: ProtectedRange[];
+  /** The PivotTables on the sheet (Insert > PivotTable). */
+  pivotTables?: PivotTable[];
 }
 
 export interface SheetSelection {
