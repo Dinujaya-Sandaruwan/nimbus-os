@@ -118,6 +118,17 @@ describe('operators', () => {
     expect(calc('=+"x"')).toBe('x');
   });
 
+  it('reads dates, times, percentages, currency and fractions in text', () => {
+    const { calc } = setupEvaluator();
+    expect(calc('="3/4/2026"+0')).toBe(46085);
+    expect(calc('="12%"*1')).toBe(0.12);
+    expect(calc('="$1,000.50"+0')).toBe(1000.5);
+    expect(calc('="1 1/2"*2')).toBe(3);
+    expect(calc('="6:00 PM"*24')).toBe(18);
+    expect(calc('="TRUE"+0')).toBe(err('#VALUE!'));
+    expect(calc('="2/30/2026"+0')).toBe(err('#VALUE!'));
+  });
+
   it('gives Excel’s errors', () => {
     const { calc } = setupEvaluator();
     expect(calc('=1/0')).toBe(err('#DIV/0!'));

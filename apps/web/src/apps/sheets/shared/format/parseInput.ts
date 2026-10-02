@@ -167,3 +167,19 @@ export function parseInput(text: string, options: ParseInputOptions = {}): Parse
   const format = settle(existing, constant.format);
   return format === existing ? { value } : { value, format };
 }
+
+/**
+ * The number `text` stands for when a formula calculates with it, as Excel
+ * reads text in `="3/4/2026"+0` or VALUE: numbers, percentages, currency,
+ * fractions, and dates and times as serial numbers. Undefined for anything
+ * else, logicals and errors included.
+ */
+export function readNumberText(
+  text: string,
+  dateSystem: DateSystem = 1900,
+  today: TypedToday = currentYear(),
+): number | undefined {
+  const trimmed = text.trim();
+  if (trimmed === '') return undefined;
+  return parseNumber(trimmed)?.value ?? parseTypedDateTime(trimmed, today, dateSystem)?.serial;
+}

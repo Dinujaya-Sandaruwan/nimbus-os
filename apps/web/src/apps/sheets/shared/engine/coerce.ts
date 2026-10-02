@@ -1,3 +1,5 @@
+import type { DateSystem } from '../format/dates';
+import { readNumberText } from '../format/parseInput';
 import { cellError, isCellError, type CellError } from '../model/values';
 
 import type { Scalar } from './calcValues';
@@ -14,16 +16,13 @@ export const MAX_TEXT_LENGTH = 32767;
 const VALUE = cellError('#VALUE!');
 const NUM = cellError('#NUM!');
 
-/** Reads text as a number, or gives undefined. */
-export type TextNumberParser = (text: string) => number | undefined;
-
 const NUMBER_TEXT =
   /^(\()?\s*([+-])?\s*(\$)?\s*([+-])?\s*(\d{1,3}(?:,\d{3})+(?:\.\d*)?|\d+(?:\.\d*)?|\.\d+)(e[+-]?\d+)?\s*(%)?\s*(\))?$/i;
 
 /**
  * Reads text the way Excel reads it in arithmetic: `"1.5"`, `" 2 "`,
- * `"1,000"`, `"$5"`, `"-$5"`, `"50%"`, `"(3)"` for -3, `"1e3"`. Dates and
- * times are added by the format module through setTextNumberParser.
+ * `"1,000"`, `"$5"`, `"-$5"`, `"50%"`, `"(3)"` for -3, `"1e3"`, allowing
+ * spaces between the parts. textToNumber adds dates, times and fractions.
  */
 export function parseNumberText(text: string): number | undefined {
   const m = NUMBER_TEXT.exec(text.trim());
@@ -36,20 +35,15 @@ export function parseNumberText(text: string): number | undefined {
   return Number.isFinite(n) ? (negative ? -n : n) : undefined;
 }
 
-let textNumberParser: TextNumberParser = parseNumberText;
-
 /**
- * Replaces how text is read as a number in arithmetic, criteria and
- * VALUE, so the format module can add dates, times and fractions. The
- * replacement should fall back on parseNumberText.
+ * Text as a number, as arithmetic, criteria and VALUE read it: what
+ * parseNumberText reads, then dates, times and fractions as the format
+ * module reads typed input (`="3/4/2026"+0` is the date's serial number).
+ * Operators don't know the workbook, so dates count from 1900 unless
+ * `dateSystem` says otherwise.
  */
-export function setTextNumberParser(parser: TextNumberParser): void {
-  textNumberParser = parser;
-}
-
-/** Text as a number by the current parser, or undefined. */
-export function textToNumber(text: string): number | undefined {
-  return textNumberParser(text);
+export function textToNumber(text: string, dateSystem: DateSystem = 1900): number | undefined {
+  return parseNumberText(text) ?? readNumberText(text, dateSystem);
 }
 
 /** A value as a number, as `+` sees it: blank is 0, TRUE 1, text is read or #VALUE!. */

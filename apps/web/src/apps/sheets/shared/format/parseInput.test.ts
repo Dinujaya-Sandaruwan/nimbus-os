@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { cellError } from '../model/values';
-import { type ParsedInput, parseInput, type ParseInputOptions } from './parseInput';
+import { type ParsedInput, parseInput, type ParseInputOptions, readNumberText } from './parseInput';
 
 const today = { year: 2026 };
 const parse = (text: string, options: ParseInputOptions = {}) =>
@@ -197,5 +197,22 @@ describe('typing into a formatted cell', () => {
     ['0.00', '=1+1', { formula: '=1+1' }],
   ])('in a %j cell reads %j', (format, text, expected) => {
     expect(parse(text, { format })).toEqual(expected);
+  });
+});
+
+describe('readNumberText', () => {
+  it('reads what VALUE reads: numbers, percentages, currency, fractions, dates and times', () => {
+    const today = { year: 2012 };
+    expect(readNumberText(' 1,234.5 ')).toBe(1234.5);
+    expect(readNumberText('12%')).toBe(0.12);
+    expect(readNumberText('($5.25)')).toBe(-5.25);
+    expect(readNumberText('1 1/2')).toBe(1.5);
+    expect(readNumberText('3/14/2012')).toBe(MAR_14_2012);
+    expect(readNumberText('3/14', 1900, today)).toBe(MAR_14_2012);
+    expect(readNumberText('3/14/2012', 1904)).toBe(MAR_14_2012 - 1462);
+    expect(readNumberText('6:00 PM')).toBe(0.75);
+    expect(readNumberText('3/14/2012 12:00')).toBe(MAR_14_2012 + 0.5);
+    for (const text of ['', ' ', 'TRUE', '#N/A', 'abc', '1 2', '2/30/2012'])
+      expect(readNumberText(text)).toBeUndefined();
   });
 });
