@@ -1,0 +1,420 @@
+.panel {
+  --split: 60%;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+  font-size: var(--text-xs);
+}
+
+.empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.header {
+  display: grid;
+  flex: none;
+  grid-template-columns: var(--split) 1fr;
+  border-bottom: 1px solid var(--separator);
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 4px 8px;
+}
+
+.clipTitle {
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ruler {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 4px 3px;
+  border-left: 1px solid var(--separator);
+  background: var(--surface-sunken);
+  color: var(--text-tertiary);
+  font-size: 10px;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.rulerHead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--accent);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.content {
+  position: relative;
+  min-height: 100%;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.kindHeading {
+  padding: 6px 8px 2px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--split) 1fr;
+  min-height: 24px;
+}
+
+.row[data-header] {
+  cursor: default;
+}
+
+.row[data-header]:hover .setting {
+  background: var(--hover);
+}
+
+.row[data-mask] .setting {
+  cursor: default;
+}
+
+.row[data-mask]:hover .setting {
+  background: var(--hover);
+}
+
+.row[data-header][aria-selected='true'] .setting,
+.row[data-mask][aria-selected='true'] .setting {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.row[data-disabled] .name {
+  color: var(--text-tertiary);
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 6px 0 8px;
+}
+
+.lane {
+  position: relative;
+  border-left: 1px solid var(--separator);
+  background: color-mix(in srgb, var(--surface-sunken) 60%, transparent);
+}
+
+.disclosure,
+.fx,
+.stopwatch,
+.iconButton,
+.keyNav button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.disclosure {
+  width: 16px;
+  height: 16px;
+}
+
+.disclosure svg {
+  transition: transform 0.1s;
+}
+
+.disclosure[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.fx {
+  width: 20px;
+  height: 16px;
+  font: italic 600 11px/1 serif;
+  color: var(--text-tertiary);
+}
+
+.fx[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.effectName {
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.maskButtons {
+  display: flex;
+  gap: 2px;
+}
+
+.iconButton,
+.stopwatch {
+  width: 18px;
+  height: 18px;
+}
+
+.iconButton:hover,
+.stopwatch:hover,
+.keyNav button:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.iconButton[aria-pressed='true'],
+.stopwatch[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.stopwatchSpace {
+  flex: none;
+  width: 18px;
+}
+
+.name {
+  flex: 0 1 45%;
+  min-width: 40px;
+  overflow: hidden;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.text {
+  width: 100%;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font: inherit;
+  outline: none;
+}
+
+.check {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.select {
+  max-width: 100%;
+  height: 20px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.keyNav {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.keyNav button {
+  width: 14px;
+  height: 18px;
+}
+
+.keyNav button[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.inverted {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+}
+
+.keyframe {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid var(--text-secondary);
+  background: var(--surface-sunken);
+  transform: translate(-50%, -50%) rotate(45deg);
+  cursor: ew-resize;
+}
+
+.keyframe:hover {
+  border-color: var(--accent);
+}
+
+.keyframe[data-shape='bezier'] {
+  border-radius: 50%;
+}
+
+.keyframe[data-shape='hold'] {
+  border-radius: 0 50% 0 50%;
+}
+
+/* An animated setting's value and velocity graphs, under its row. */
+.graphScale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 2px 8px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.graph {
+  height: 72px;
+}
+
+.row[data-graph='velocity'] .graph {
+  height: 48px;
+}
+
+.graph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.graphCurve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.graphZero {
+  stroke: var(--separator);
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.graphArm {
+  stroke: var(--text-tertiary);
+  vector-effect: non-scaling-stroke;
+}
+
+.graphKey,
+.graphHandle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+
+.graphKey {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--text-secondary);
+  background: var(--surface-sunken);
+  transform: translate(-50%, -50%) rotate(45deg);
+  cursor: ns-resize;
+}
+
+.graphKey:hover {
+  border-color: var(--accent);
+}
+
+.graphHandle {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: ew-resize;
+}
+
+.footer {
+  flex: none;
+  padding: 2px 8px;
+  border-top: 1px solid var(--separator);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A selected transition's lane: clip A above, clip B below, the transition across both. */
+.diagramClip {
+  position: absolute;
+  top: 50%;
+  bottom: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--clip-video, #4f7bd6) 55%, var(--surface));
+  color: white;
+  font-size: 9px;
+  line-height: 10px;
+  text-indent: 3px;
+}
+
+.diagramClip[data-top] {
+  top: 2px;
+  bottom: 50%;
+}
+
+.diagramTransition {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border: 1px solid white;
+  border-radius: 2px;
+  background: color-mix(in srgb, #9a86d8 60%, transparent);
+}
+
+/* What the Save Preset dialog's type does. */
+.note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}

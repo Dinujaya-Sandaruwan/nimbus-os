@@ -3,14 +3,20 @@ import { type FrameRate } from '../time';
 import { DEFAULT_LABELS } from './labels';
 import type {
   Bin,
+  Caption,
+  CaptionStyle,
+  CaptionTrack,
   Clip,
   Effect,
+  GeneratedItem,
+  GeneratorKind,
   Id,
   MediaInfo,
   MediaItem,
   Param,
   ParamValue,
   Project,
+  ProjectSettings,
   Sequence,
   SourceItem,
   Track,
@@ -23,12 +29,14 @@ export function newId(): Id {
   return Array.from(bytes, (b) => (b % 36).toString(36)).join('');
 }
 
-export function createProject(): Project {
-  return {
-    version: 1,
-    items: {},
-    settings: { stillDuration: 5, videoTransitionDuration: 1, audioTransitionDuration: 1 },
-  };
+export const DEFAULT_PROJECT_SETTINGS: ProjectSettings = {
+  stillDuration: 5,
+  videoTransitionDuration: 1,
+  audioTransitionDuration: 1,
+};
+
+export function createProject(settings: ProjectSettings = DEFAULT_PROJECT_SETTINGS): Project {
+  return { version: 1, items: {}, settings: { ...settings } };
 }
 
 export function createBin(name: string, binId: Id | null = null): Bin {
@@ -37,6 +45,33 @@ export function createBin(name: string, binId: Id | null = null): Bin {
 
 function baseName(path: string): string {
   return path.slice(path.lastIndexOf('/') + 1);
+}
+
+/** The picture a generated item makes, how long it runs when placed, and its colour. */
+export interface GeneratedSpec {
+  width: number;
+  height: number;
+  rate: FrameRate;
+  duration: number;
+  color: string;
+}
+
+export function createGenerated(
+  generator: GeneratorKind,
+  name: string,
+  spec: GeneratedSpec,
+  binId: Id | null = null,
+): GeneratedItem {
+  return {
+    kind: 'generated',
+    id: newId(),
+    name,
+    binId,
+    label: DEFAULT_LABELS.generated,
+    generator,
+    ...spec,
+    rate: { ...spec.rate },
+  };
 }
 
 export function mediaLabel(info: MediaInfo): MediaItem['label'] {
@@ -111,7 +146,37 @@ export function createSequence(
     inPoint: null,
     outPoint: null,
     markers: [],
+    captionTracks: [],
   };
+}
+
+export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
+  font: '"Inter Variable", Inter, system-ui, sans-serif',
+  weight: '500',
+  italic: false,
+  size: 54,
+  color: [1, 1, 1],
+  align: 'center',
+  background: true,
+  backgroundColor: [0, 0, 0],
+  backgroundOpacity: 60,
+  placement: 'bottom',
+  margin: 8,
+};
+
+export function createCaptionTrack(number: number): CaptionTrack {
+  return {
+    id: newId(),
+    name: `Subtitle ${String(number)}`,
+    captions: [],
+    shown: true,
+    locked: false,
+    style: DEFAULT_CAPTION_STYLE,
+  };
+}
+
+export function createCaption(start: number, duration: number, text: string): Caption {
+  return { id: newId(), start, duration, text };
 }
 
 export function param(value: ParamValue): Param {
@@ -142,8 +207,9 @@ export function sourceSize(item: SourceItem): { width: number; height: number } 
 }
 
 /**
- * Motion and Opacity, which every video clip has. Position is in sequence
- * pixels and the anchor point in the source's own pixels, both centred.
+ * Motion, Opacity and Time Remapping, which every video clip has. Position
+ * is in sequence pixels and the anchor point in the source's own pixels,
+ * both centred.
  */
 export function videoIntrinsics(sequence: Sequence, item: SourceItem): Effect[] {
   const size = sourceSize(item);
@@ -162,6 +228,7 @@ export function videoIntrinsics(sequence: Sequence, item: SourceItem): Effect[] 
       true,
     ),
     createEffect('opacity', { opacity: 100, blendMode: 'normal' }, true),
+    createEffect('time-remap', { speed: 100 }, true),
   ];
 }
 
@@ -201,7 +268,10 @@ export function createClip(
     groupId: null,
     label: item.label,
     gain: 0,
+    soundType: null,
     effects: kind === 'video' ? videoIntrinsics(sequence, item) : audioIntrinsics(),
     markers: [],
+    transitionIn: null,
+    transitionOut: null,
   };
 }

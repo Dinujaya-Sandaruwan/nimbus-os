@@ -1,0 +1,100 @@
+.mixer {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tracks {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: auto hidden;
+}
+
+.strip {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 78px;
+  padding: 8px 4px 6px;
+  border-right: 1px solid var(--border);
+}
+
+.strip[data-master] {
+  width: 96px;
+  border-right: 0;
+  border-left: 1px solid var(--border);
+}
+
+.knobSpace {
+  height: 64px;
+}
+
+.buttons {
+  display: flex;
+  gap: 3px;
+}
+
+.toggle {
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.toggle[data-kind='mute'][aria-pressed='true'] {
+  border-color: #3a8f5c;
+  background: #3a8f5c;
+  color: white;
+}
+
+.toggle[data-kind='keyframes'][aria-pressed='true'] {
+  border-color: #3d7fd9;
+  background: #3d7fd9;
+  color: white;
+}
+
+.toggle:disabled {
+  opacity: 0.4;
+}
+
+/* A Clip Mixer strip with no clip under the playhead. */
+.strip[data-empty] :is([role='slider']) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.toggle[data-kind='solo'][aria-pressed='true'] {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: black;
+}
+
+.name {
+  width: 100%;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name strong {
+  color: var(--text-primary);
+}
+
+.empty {
+  padding: 12px;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}

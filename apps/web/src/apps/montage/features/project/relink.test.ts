@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createMediaItem, createProject } from '../../shared/model/create';
 import type { MediaInfo } from '../../shared/model/types';
-import { addItems } from './items';
+import { addItems } from '../../shared/model/items';
 import { relinkPath, siblingGuesses } from './relink';
 
 const INFO: MediaInfo = {

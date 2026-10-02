@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { fs, fsEvents } from '@/system/fs';
 import { dirname } from '@/system/fs/paths';
 
-import type { Id, Project } from '../../shared/model/types';
+import type { Id, Project } from '../model/types';
 
 /** The media files the project links to, sorted, as one string to compare cheaply. */
 function mediaPaths(project: Project): string {

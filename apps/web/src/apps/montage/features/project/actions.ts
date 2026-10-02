@@ -1,8 +1,8 @@
 /**
  * What the Project panel and the File menu do with the project: import,
- * make bins, delete, relink, make subclips and sequences. These talk to
- * the store, dialogs and filesystem; the edits themselves are in items.ts,
- * import.ts, relink.ts and derive.ts.
+ * make bins, delete, relink, make subclips, sequences and proxies. These
+ * talk to the store, dialogs and filesystem; the edits themselves are in
+ * items.ts, import.ts, relink.ts, derive.ts and proxies.ts.
  */
 import { confirm, showDialog } from '@/stores/dialogs';
 import { showOpenDialog } from '@/stores/file-dialogs';
@@ -12,12 +12,18 @@ import { importEntries, importFiles } from '@/system/fs/operations';
 import { basename, dirname, join } from '@/system/fs/paths';
 
 import { draggedItems } from '../../shared/dnd';
+import { getInput } from '../../shared/media/input';
 import { isImportable, probeMedia } from '../../shared/media/probe';
+import { proxyFolder, proxyName, transcodeProxy } from '../../shared/media/proxy';
+import { addItems } from '../../shared/model/items';
 import type { Id, MediaInfo } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
-import { canSubclip, makeSubclip, sequenceFromClip, sequenceSources } from './derive';
+import { sequenceFromClip } from '../../shared/edit/new-sequence';
+import { canSubclip, makeSubclip, sequenceSources } from './derive';
 import { importPaths, type ImportFailure } from './import';
-import { addItems, countUses, deleteItems, moveItems, newBin, withContents } from './items';
+import { countUses, deleteItems, moveItems, newBin, withContents } from './items';
+import { cameraSources } from './multicam';
+import { attachProxy, detachProxies, hasProxies, proxyFiles } from './proxies';
 import { relinkPath, siblingGuesses } from './relink';
 
 /** Where files dropped in from the host computer are copied, since Montage links to files. */
@@ -204,7 +210,9 @@ export async function linkMedia(
 /** The selected item, if exactly one is selected. */
 function selectedOne(store: MontageStore) {
   const { project, selectedItems } = store.getState();
-  return selectedItems.length === 1 && selectedItems[0] ? project.items[selectedItems[0]] : undefined;
+  return selectedItems.length === 1 && selectedItems[0]
+    ? project.items[selectedItems[0]]
+    : undefined;
 }
 
 export function canMakeSubclip(store: MontageStore): boolean {
@@ -235,4 +243,108 @@ export function newSequenceFromClip(store: MontageStore): void {
   state.commit('New Sequence From Clip', project);
   state.set({ selectedItems: [sequence.id] });
   state.openSequence(sequence.id);
+}
+
+/**
+ * Opening a video from Files: imports it and cuts it into a sequence of
+ * its own, ready to edit.
+ */
+export async function openMedia(
+  store: MontageStore,
+  windowId: string,
+  path: string,
+): Promise<void> {
+  await importInto(store, [path], null, windowId);
+  if (canSequenceFromClip(store)) newSequenceFromClip(store);
+}
+
+export function canCreateMultiCamera(store: MontageStore): boolean {
+  const { project, selectedItems } = store.getState();
+  return cameraSources(project, selectedItems).length >= 2;
+}
+
+/** Asks how to line up the selected video files as angles of a multi-camera sequence. */
+export function openMultiCamera(store: MontageStore): void {
+  const { project, selectedItems, set } = store.getState();
+  const itemIds = cameraSources(project, selectedItems).map((item) => item.id);
+  set({ dialog: { kind: 'multi-camera-source', itemIds } });
+}
+
+/** Windows making proxies now; one batch at a time each. */
+const makingProxies = new WeakSet<MontageStore>();
+
+export function canCreateProxies(store: MontageStore): boolean {
+  const { project, selectedItems } = store.getState();
+  return !makingProxies.has(store) && proxyFiles(project, selectedItems).length > 0;
+}
+
+/** A proxy file name in `folder` no other file has yet. */
+async function freeProxyPath(folder: string, name: string): Promise<string> {
+  for (let n = 1; ; n++) {
+    const path = join(folder, proxyName(name, n));
+    if (!(await fs.stat(path).catch(() => null))) return path;
+  }
+}
+
+/**
+ * Proxy › Create Proxies: makes a small copy of each selected video file
+ * in ~/Videos/Proxies, one after another with progress in the panel's
+ * status, and attaches them all as one History step.
+ */
+export async function createProxies(store: MontageStore, windowId: string): Promise<void> {
+  const { project, selectedItems } = store.getState();
+  const files = proxyFiles(project, selectedItems);
+  if (!files.length || makingProxies.has(store)) return;
+  makingProxies.add(store);
+  const made: { path: string; proxy: string }[] = [];
+  const failures: ImportFailure[] = [];
+  try {
+    const folder = proxyFolder();
+    for (const dir of [dirname(folder), folder]) if (!(await fs.stat(dir))) await fs.mkdir(dir);
+    for (const [i, path] of files.entries()) {
+      const count = files.length > 1 ? ` ${String(i + 1)} of ${String(files.length)}` : '';
+      const status = (progress: number) => {
+        const percent = String(Math.round(progress * 100));
+        store.getState().set({ status: `Creating proxy${count}… ${percent}%` });
+      };
+      status(0);
+      try {
+        const data = await transcodeProxy(await getInput(path), status);
+        const proxy = await freeProxyPath(folder, basename(path));
+        await fs.write(proxy, data);
+        made.push({ path, proxy });
+      } catch (error) {
+        failures.push({ path, message: error instanceof Error ? error.message : String(error) });
+      }
+    }
+  } finally {
+    makingProxies.delete(store);
+    store.getState().set({ status: null });
+  }
+  const state = store.getState();
+  const next = made.reduce((p, { path, proxy }) => attachProxy(p, path, proxy), state.project);
+  if (next !== state.project) state.commit('Create Proxies', next);
+  if (!failures.length) return;
+  const shown = failures.map((f) => `${basename(f.path)}: ${f.message}`);
+  await showDialog({
+    title:
+      failures.length === 1
+        ? 'A proxy couldn’t be created'
+        : `${String(failures.length)} proxies couldn’t be created`,
+    message: shown.join('\n'),
+    windowId,
+    buttons: [{ label: 'OK', value: undefined, role: 'default' }],
+  });
+}
+
+export function canDetachProxies(store: MontageStore): boolean {
+  const { project, selectedItems } = store.getState();
+  return hasProxies(project, selectedItems);
+}
+
+/** Proxy › Detach Proxies: the selected items play from their files again; the proxy files stay. */
+export function detachSelectedProxies(store: MontageStore): void {
+  const { project, selectedItems, commit } = store.getState();
+  const next = detachProxies(project, selectedItems);
+  if (next !== project) commit('Detach Proxies', next);
 }

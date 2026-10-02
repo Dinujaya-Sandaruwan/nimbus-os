@@ -1,10 +1,12 @@
 /**
  * Audio waveforms: the loudest sample in each short slice of a file, per
- * channel, worked out once by decoding the whole track and then kept.
+ * channel, worked out once by decoding the whole track and then kept. The
+ * same pass measures the file's loudness, which Essential Sound reads.
  */
 import { AudioBufferSink } from 'mediabunny';
 
 import { getInput } from './input';
+import { LoudnessMeter } from './loudness';
 
 /** Slices per second of audio. */
 export const PEAKS_PER_SECOND = 100;
@@ -14,12 +16,18 @@ export interface Peaks {
   channels: Float32Array[];
   /** Slices per second. */
   rate: number;
+  /** K-weighted power per 100 ms (see loudness.ts); null until measured. */
+  loudness: Float32Array | null;
 }
 
 /** Makes empty peaks long enough for `duration` seconds. */
 export function emptyPeaks(channels: number, duration: number, rate = PEAKS_PER_SECOND): Peaks {
   const length = Math.max(1, Math.ceil(duration * rate));
-  return { channels: Array.from({ length: channels }, () => new Float32Array(length)), rate };
+  return {
+    channels: Array.from({ length: channels }, () => new Float32Array(length)),
+    rate,
+    loudness: null,
+  };
 }
 
 /** Adds decoded samples that start at `start` seconds to the peaks. */
@@ -50,13 +58,19 @@ async function compute(path: string): Promise<Peaks | null> {
   const track = await input.getPrimaryAudioTrack();
   if (!track || !(await track.canDecode())) return null;
   const channels = await track.getNumberOfChannels();
-  const peaks = emptyPeaks(channels, await input.computeDuration());
+  const duration = await input.computeDuration();
+  const peaks = emptyPeaks(channels, duration);
+  // Made at the first buffer, when the sample rate the decoder gives is known.
+  let meter: LoudnessMeter | null = null;
   for await (const { buffer, timestamp } of new AudioBufferSink(track).buffers()) {
     const data = Array.from({ length: buffer.numberOfChannels }, (_, c) =>
       buffer.getChannelData(c),
     );
     addSamples(peaks, data, timestamp, buffer.sampleRate);
+    meter ??= new LoudnessMeter(channels, buffer.sampleRate, duration);
+    meter.add(data, timestamp);
   }
+  peaks.loudness = meter?.finish() ?? null;
   return peaks;
 }
 

@@ -89,6 +89,27 @@ export function linkedClips(sequence: Sequence, clip: Clip): ClipRef[] {
   return allClips(sequence).filter((ref) => ref.clip.linkId === clip.linkId);
 }
 
+/** `ids` plus their grouped clips, and their linked clips when linked selection is on. */
+export function expandSelection(sequence: Sequence, ids: readonly Id[], linked: boolean): Id[] {
+  const refs = allClips(sequence);
+  const picked = new Set(ids);
+  const links = new Set<Id>();
+  const groups = new Set<Id>();
+  for (const { clip } of refs) {
+    if (!picked.has(clip.id)) continue;
+    if (linked && clip.linkId) links.add(clip.linkId);
+    if (clip.groupId) groups.add(clip.groupId);
+  }
+  return refs
+    .filter(
+      ({ clip }) =>
+        picked.has(clip.id) ||
+        (clip.linkId !== null && links.has(clip.linkId)) ||
+        (clip.groupId !== null && groups.has(clip.groupId)),
+    )
+    .map(({ clip }) => clip.id);
+}
+
 export function clipEnd(clip: Clip): number {
   return clip.start + clip.duration;
 }
@@ -122,7 +143,7 @@ export function sourceTime(clip: Clip, sequence: Sequence, frame: number): numbe
  * How long a source item plays, in seconds; Infinity for stills and
  * generated items, which stretch to any length.
  */
-export function sourceDuration(project: Project, item: SourceItem): number {
+export function sourceDuration(item: SourceItem): number {
   if (item.kind === 'media') {
     if (item.info.still) return Infinity;
     return item.range ? item.range.end - item.range.start : item.info.duration;
@@ -138,7 +159,7 @@ export function sourceStart(item: SourceItem): number {
 
 /** A source's length in frames of `sequence`, for placing it whole. */
 export function sourceFrames(project: Project, item: SourceItem, sequence: Sequence): number {
-  const seconds = sourceDuration(project, item);
+  const seconds = sourceDuration(item);
   const length = Number.isFinite(seconds) ? seconds : project.settings.stillDuration;
   return Math.max(1, secondsToFrames(length, sequence.rate));
 }

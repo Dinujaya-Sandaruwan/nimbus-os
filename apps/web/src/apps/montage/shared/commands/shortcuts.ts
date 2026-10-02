@@ -82,22 +82,66 @@ export function matches(spec: KeySpec, event: KeyboardEvent): boolean {
 
 /** The enabled entry whose shortcut the event is, searching submenus too. */
 export function findShortcut(menus: MontageMenu[], event: KeyboardEvent): MontageAction | null {
-  const search = (entries: MontageEntry[]): MontageAction | null => {
+  return search(menus, event, false);
+}
+
+/**
+ * Whether the keys belong to a Montage entry, even one that's off right
+ * now, so they can be kept from the browser (Ctrl+R would reload the page).
+ */
+export function ownsShortcut(menus: MontageMenu[], event: KeyboardEvent): boolean {
+  return search(menus, event, true) !== null;
+}
+
+function search(
+  menus: MontageMenu[],
+  event: KeyboardEvent,
+  disabledToo: boolean,
+): MontageAction | null {
+  const find = (entries: MontageEntry[]): MontageAction | null => {
     for (const entry of entries) {
       if (entry.type === 'separator' || entry.type === 'header') continue;
       if (entry.submenu) {
-        const found = search(entry.submenu);
+        const found = find(entry.submenu);
         if (found) return found;
       }
-      if (!entry.disabled && entry.keys?.some((spec) => matches(spec, event))) return entry;
+      const usable = disabledToo || !entry.disabled;
+      if (usable && entry.keys?.some((spec) => matches(spec, event))) return entry;
     }
     return null;
   };
   for (const menu of menus) {
-    const found = search(menu.entries);
+    const found = find(menu.entries);
     if (found) return found;
   }
   return null;
+}
+
+export interface ShortcutRow {
+  /** The entry's label, after its submenus': "Tools › Razor". */
+  command: string;
+  keys: string[];
+}
+
+export interface ShortcutGroup {
+  menu: string;
+  rows: ShortcutRow[];
+}
+
+/** Every entry that has keys, by menu, with the keys written out. */
+export function shortcutGroups(menus: MontageMenu[]): ShortcutGroup[] {
+  const rows = (entries: MontageEntry[], path: string): ShortcutRow[] =>
+    entries.flatMap((entry) => {
+      if (entry.type === 'separator' || entry.type === 'header') return [];
+      const command = path + entry.label;
+      return [
+        ...(entry.keys?.length ? [{ command, keys: entry.keys.map(formatKeys) }] : []),
+        ...(entry.submenu ? rows(entry.submenu, `${command} › `) : []),
+      ];
+    });
+  return menus
+    .map((menu) => ({ menu: menu.label, rows: rows(menu.entries, '') }))
+    .filter((group) => group.rows.length > 0);
 }
 
 /** Plain menu bar menus, with the shortcuts written out. */

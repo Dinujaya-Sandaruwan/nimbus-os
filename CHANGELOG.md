@@ -23,6 +23,139 @@ All notable changes to this project are documented here. The format follows
     close calls and slips, with friendly small talk in between. With
     reduced motion he holds still and his lines appear at once.
   - Games he plays don't go into the high scores or unlock levels.
+- Montage, a video editor in the spirit of Premiere Pro:
+  - **Project:** import video, audio and stills into bins, make
+    sequences, subclips and holds, and undo any edit.
+  - **Monitors:** Source and Program monitors play at any shuttle
+    speed (J, K, L), set in and out points and loop, with safe margins
+    and playback resolution in a View menu. Either monitor can play full
+    screen. Drag the Source monitor's picture onto the Timeline, or only
+    its video or audio with the Drag Video Only and Drag Audio Only
+    handles. In the Program monitor, click a clip's picture to select it,
+    drag it to move it, drag its corners to scale it and just outside
+    them to rotate it. Playback decodes a few frames ahead of the
+    playhead, and frames just shown stay ready to step or scrub back to.
+  - **Proxies:** Proxy › Create Proxies in the Project panel makes a
+    small copy of each selected video file in ~/Videos/Proxies, and
+    Toggle Proxies in either monitor plays from them, so heavy footage
+    scrubs and plays smoothly. Export always reads the original files.
+    Detach Proxies goes back to the files alone.
+  - **Multi-camera editing:** Create Multi-Camera Source Sequence in the
+    Project panel lines up video files of the same moment by their In
+    Points, Out Points or first clip marker, one angle per track, with
+    the sound of the camera you pick. Cut the sequence into an edit and
+    turn on Multi-Camera in the Program monitor's wrench menu to see
+    every angle beside the program: click one or press 1 to 9 to cut to
+    it while playing, or to change the clip's angle while stopped.
+    Clip › Multi-Camera switches the selected clips too.
+  - **Timeline:** video and audio tracks with insert and overwrite
+    edits, ripple, roll, slip, slide, razor and rate stretch tools,
+    snapping, linked clips, and track mute, solo and lock. Drag a video
+    clip's Opacity band on the Timeline, or click it with the pen to add
+    a keyframe. Sequence
+    audio plays through clip, track and master levels. Replace With Clip
+    swaps a clip's media for the Source monitor's clip, its match frame
+    or the item picked in the bin.
+  - **Sequences:** File › New › Sequence (Ctrl+N) makes a sequence from
+    a preset, among them 1080p, 720p, 4K, vertical and square, or from a
+    custom frame size, frame rate, sample rate and track count.
+    Sequence › Sequence Settings renames one and changes its size and
+    sample rate, and its frame rate while it is empty.
+  - **Markers:** the Markers panel lists the sequence's markers with
+    their colour, name, in and out, duration and comments, all editable
+    in place. Search them, show only some colours, click one to jump to
+    it, and recolour, retype or clear them from the right-click menu.
+  - **Effects:** 43 video effects in an Effects panel, among them
+    colour corrections, blurs, Ultra, colour, luma and track matte keys, crops,
+    flips, distortions, gradients, shapes, drop shadows and timecode
+    burn-ins. Drag one onto a clip or double-click it to apply it.
+    Right-click to keep effects and transitions in a Favourites folder,
+    and save a clip's effects as a preset whose keyframes scale to the
+    clip or stay anchored to its in or out point.
+  - **Effect Controls:** set Motion, Opacity and every applied effect
+    at the playhead, animate any setting with keyframes and their
+    interpolation, shape the animation in value and velocity graphs
+    (drag keyframes and Bezier handles), add ellipse and polygon masks,
+    draw free masks point by point on the Program monitor, and reorder
+    or reset effects. Pick a mask to reshape it in the Program monitor:
+    drag its points or the whole mask, and add or remove points on a
+    free mask. Adjustment layers apply their effects to everything
+    below.
+  - **Transitions:** video transitions such as dissolves, dips, wipes,
+    irises, pushes and slides, and audio crossfades. Drag one onto a
+    clip's end, apply the defaults with Ctrl+D, Ctrl+Shift+D and
+    Shift+D, resize it on the Timeline, and set its duration, alignment
+    and settings in Effect Controls.
+  - **Audio:** Audio Meters with peak hold and clip lamps, an Audio
+    Track Mixer with a fader, pan knob, mute and solo per track and a
+    master fader, and 17 audio effects, among them Amplify, channel
+    swaps, bass, treble and pass filters, a Parametric Equalizer,
+    Dynamics with gate, compressor and limiter, Delay, Reverb and a
+    Pitch Shifter. They play live and follow keyframes. Audio Gain (G)
+    sets, adjusts or normalizes the peaks of selected clips. Volume
+    rubber bands on audio clips can be dragged and keyframed, and an
+    Audio Clip Mixer mixes the clip under the playhead on each track.
+  - **Essential Sound:** tag audio as Dialogue, Music, SFX or Ambience,
+    Auto-Match its loudness in LUFS, and generate keyframes that duck
+    music under dialogue.
+  - **Speed/Duration:** Ctrl+R sets clip speed or length, reverses clips
+    and ripples the clips after them. Time Remapping in Effect Controls
+    keyframes a video clip's Speed to ramp it up, slow it down or freeze
+    it within the clip.
+  - **Scene Edit Detection:** Clip › Scene Edit Detection looks through
+    the selected clips for changes of shot, then cuts them there (with
+    their linked audio), marks each change or makes a subclip of each
+    scene in the bin.
+  - **Export:** Ctrl+M exports the sequence, its In to Out or a custom
+    range to MP4 or WebM in H.264, HEVC, VP9 or AV1 where the browser
+    can encode them, or to WAV, at a chosen size, frame rate and quality
+    or target bitrate, with a progress bar and Cancel. Ctrl+Shift+E or
+    the Program monitor's camera button saves the frame at the playhead
+    as a PNG or JPEG. Exports go into Files or download to the host
+    computer.
+  - **Projects:** Save, Save As, Open and Revert `.montage` files, which
+    reopen with the Timelines that were open and where each was left.
+    Opening a video from Files starts a project with it in a sequence.
+    File › Open Recent lists the last ten projects, and closing a window
+    with unsaved changes asks first. Double-click a `.montage` file in
+    Files to open it.
+  - **Preferences and Auto Save:** Edit › Preferences sets new projects'
+    default still and transition durations, and how often unsaved
+    projects are copied to ~/Videos/Montage Auto-Save and how many copies
+    are kept.
+  - **Keyboard Shortcuts:** Help › Keyboard Shortcuts (Ctrl+Alt+K) lists
+    every shortcut by menu, with a search.
+  - **New items:** File › New makes colour mattes, black video, bars and
+    tone, counting leaders, transparent video and adjustment layers.
+  - **Lumetri Color:** grade the selected clip from Basic Correction,
+    Creative, Curves, Color Wheels, HSL Secondary and Vignette sections.
+    Creative applies a built-in look or a `.cube` LUT at any intensity,
+    and Curves draws RGB, Hue vs Saturation, Hue vs Hue, Hue vs Luma and
+    Luma vs Saturation curves.
+  - **Lumetri Scopes:** a waveform (luma or RGB), RGB parade, vectorscope
+    and histogram of the Program picture.
+  - **Voice-over:** a mic button on each audio track counts down in the
+    Program monitor, records while the sequence plays and lays the take
+    over the track, saved as a WAV in ~/Videos/Voice-overs.
+  - **Graphics:** the Type tool (T) types titles straight onto the
+    Program monitor, the Rectangle and Ellipse tools draw shapes, and the
+    Pen tool draws a shape point by point (click the first point, double-
+    click or press Enter to close it).
+    Click a layer to pick it, drag it to move it, drag a corner to scale
+    it, double-click text to edit it and press Delete to remove it. The
+    Essential Graphics panel lists a graphic's layers to add, reorder,
+    hide and delete, and edits the picked one's text, font, shape,
+    alignment, fill, stroke, background, shadow and roll or crawl. Its
+    Browse tab holds lower thirds, titles, a chapter card, a quote,
+    rolling credits and a news crawl, fitted to the sequence, to click
+    in at the playhead or drag onto a track.
+  - **Captions:** caption tracks above the video tracks hold timed
+    captions that show over the Program monitor. Add them at the
+    playhead, drag them to move them or their edges to retime them, and
+    type their words in the Text panel, which also sets the track's
+    font, size, colour, background and position. File › Import Captions
+    reads SubRip (`.srt`) and WebVTT (`.vtt`) files, File › Export ›
+    Captions writes them, and exports can burn captions into the video.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,

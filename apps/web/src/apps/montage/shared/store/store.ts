@@ -17,7 +17,11 @@ import {
   type History,
 } from '../history';
 import type { MontageDialog } from '../dialogs';
+import type { ClipBoard } from '../edit/clipboard';
+import type { SourcePatch } from '../edit/source';
+import type { ProjectFile } from '../model/file';
 import type { Id, Project } from '../model/types';
+import { DEFAULT_TRANSITION } from '../transitions/registry';
 import type { PanelId } from '../panels';
 import type { ToolId } from './tools';
 
@@ -28,9 +32,61 @@ export interface SequenceView {
   zoom: number;
   /** Timeline scroll from the start, in pixels. */
   scroll: number;
+  /** Tracks targeted for edits at the playhead; null for all of them. */
+  targets: Id[] | null;
+  /** Tracks the Source monitor's video and audio go on; null for V1 and A1. */
+  patch: SourcePatch | null;
 }
 
-export const DEFAULT_VIEW: SequenceView = { playhead: 0, zoom: 2, scroll: 0 };
+export type MonitorId = 'source' | 'program';
+
+/** A monitor's view settings, from its wrench menu. */
+export interface MonitorSettings {
+  /** Playback resolution: 1 is full, 0.5 half, down to 0.125. */
+  resolution: number;
+  /** Resolution while paused. */
+  pausedResolution: number;
+  /** Start again from the beginning (or the in point) at the end. */
+  loop: boolean;
+  safeMargins: boolean;
+  /** The Program monitor's Multi-Camera view: every angle beside the program. */
+  multiCamera: boolean;
+  /** Fit the frame in the monitor, or show it at a percentage of its size. */
+  zoom: 'fit' | number;
+}
+
+export const DEFAULT_MONITOR: MonitorSettings = {
+  resolution: 0.5,
+  pausedResolution: 1,
+  loop: false,
+  safeMargins: false,
+  multiCamera: false,
+  zoom: 'fit',
+};
+
+/** What's playing: which monitor, and how fast (negative plays backwards). */
+export interface Playback {
+  monitor: MonitorId;
+  rate: number;
+}
+
+/** A voice-over being recorded onto an audio track. */
+export interface Recording {
+  sequenceId: Id;
+  trackId: Id;
+  /** Seconds left before recording starts, or null once it has. */
+  countdown: number | null;
+  /** The frame the take starts at. */
+  from: number;
+}
+
+export const DEFAULT_VIEW: SequenceView = {
+  playhead: 0,
+  zoom: 2,
+  scroll: 0,
+  targets: null,
+  patch: null,
+};
 
 export interface MontageState {
   project: Project;
@@ -45,6 +101,27 @@ export interface MontageState {
   views: Record<Id, SequenceView>;
   /** Selected timeline clips in the active sequence. */
   selectedClips: Id[];
+  /** Selected captions in the active sequence; selecting clips drops them. */
+  selectedCaptions: Id[];
+  /** The transition selected in the timeline; selecting clips drops it. */
+  selectedTransition: Id | null;
+  /**
+   * The graphic layer picked in the Program monitor or Essential Graphics:
+   * an effect on a graphic clip. It counts only while that clip is selected.
+   */
+  selectedLayer: { clipId: Id; effectId: Id } | null;
+  /**
+   * The mask picked in Effect Controls, which the Program monitor outlines
+   * for reshaping. Selecting clips drops it.
+   */
+  selectedMask: { clipId: Id; effectId: Id; maskId: Id } | null;
+  /**
+   * The effect a mask is being drawn for, point by point in the Program
+   * monitor, after Create Free Draw Bezier. Selecting clips drops it.
+   */
+  drawingMask: { clipId: Id; effectId: Id } | null;
+  /** What Apply Default Transition puts in, by type. */
+  defaultTransitions: { video: string; audio: string };
   /** Selected items in the Project panel. */
   selectedItems: Id[];
   /** The Project panel's open bin. */
@@ -60,7 +137,14 @@ export interface MontageState {
   tool: ToolId;
   snapping: boolean;
   linkedSelection: boolean;
+  /** Timeline clips last copied or cut. */
+  clipboard: ClipBoard | null;
   status: string | null;
+  playback: Playback | null;
+  recording: Recording | null;
+  monitors: Record<MonitorId, MonitorSettings>;
+  /** Toggle Proxies: the monitors play video from its proxies, where it has them. */
+  proxies: boolean;
 }
 
 export interface CommitOptions {
@@ -76,6 +160,8 @@ export interface MontageActions {
   jumpToHistory: (index: number) => void;
   /** Marks the current project as saved at `path`. */
   markSaved: (path: string, name: string) => void;
+  /** Starts over on an opened project, its Timelines as they were saved. */
+  load: (file: ProjectFile, path: string | null, name: string) => void;
   openSequence: (id: Id) => void;
   closeSequence: (id: Id) => void;
   updateView: (sequenceId: Id, patch: Partial<SequenceView>) => void;
@@ -109,6 +195,42 @@ function reconcile(state: MontageState, project: Project): Partial<MontageState>
   };
 }
 
+/** A window's state on a project just made or opened. */
+function initialState(project: Project, path: string | null, name: string): MontageState {
+  return {
+    project,
+    history: createHistory(project),
+    saved: project,
+    path,
+    name,
+    openSequences: [],
+    activeSequenceId: null,
+    views: {},
+    selectedClips: [],
+    selectedCaptions: [],
+    selectedTransition: null,
+    selectedLayer: null,
+    selectedMask: null,
+    drawingMask: null,
+    defaultTransitions: { ...DEFAULT_TRANSITION },
+    selectedItems: [],
+    currentBin: null,
+    renamingItem: null,
+    dialog: null,
+    source: { itemId: null, time: 0 },
+    focusedPanel: null,
+    tool: 'selection',
+    snapping: true,
+    linkedSelection: true,
+    clipboard: null,
+    status: null,
+    playback: null,
+    recording: null,
+    monitors: { source: DEFAULT_MONITOR, program: DEFAULT_MONITOR },
+    proxies: false,
+  };
+}
+
 export function createMontageStore(
   project: Project,
   path: string | null,
@@ -121,25 +243,7 @@ export function createMontageStore(
       set({ history, ...reconcile(state, currentProject(history)) });
     };
     return {
-      project,
-      history: createHistory(project),
-      saved: project,
-      path,
-      name,
-      openSequences: [],
-      activeSequenceId: null,
-      views: {},
-      selectedClips: [],
-      selectedItems: [],
-      currentBin: null,
-      renamingItem: null,
-      dialog: null,
-      source: { itemId: null, time: 0 },
-      focusedPanel: null,
-      tool: 'selection',
-      snapping: true,
-      linkedSelection: true,
-      status: null,
+      ...initialState(project, path, name),
 
       commit: (label, next, options = {}) => {
         const { history } = get();
@@ -159,6 +263,25 @@ export function createMontageStore(
       markSaved: (savedPath, savedName) => {
         set((state) => ({ saved: state.project, path: savedPath, name: savedName }));
       },
+      load: ({ project: opened, session }, openedPath, openedName) => {
+        const { monitors, proxies, focusedPanel, tool, snapping, linkedSelection } = get();
+        const views: Record<Id, SequenceView> = {};
+        for (const [id, view] of Object.entries(session.views))
+          views[id] = { ...DEFAULT_VIEW, ...view };
+        set({
+          ...initialState(opened, openedPath, openedName),
+          openSequences: session.openSequences,
+          activeSequenceId: session.activeSequenceId,
+          views,
+          // The tools and monitor setup belong to the window, not the project.
+          monitors,
+          proxies,
+          focusedPanel,
+          tool,
+          snapping,
+          linkedSelection,
+        });
+      },
       openSequence: (id) => {
         set((state) => ({
           openSequences: state.openSequences.includes(id)
@@ -166,6 +289,8 @@ export function createMontageStore(
             : [...state.openSequences, id],
           activeSequenceId: id,
           selectedClips: state.activeSequenceId === id ? state.selectedClips : [],
+          selectedCaptions: state.activeSequenceId === id ? state.selectedCaptions : [],
+          selectedTransition: state.activeSequenceId === id ? state.selectedTransition : null,
         }));
       },
       closeSequence: (id) => {
@@ -174,7 +299,13 @@ export function createMontageStore(
           const openSequences = state.openSequences.filter((s) => s !== id);
           if (state.activeSequenceId !== id) return { openSequences };
           const next = openSequences[Math.min(index, openSequences.length - 1)] ?? null;
-          return { openSequences, activeSequenceId: next, selectedClips: [] };
+          return {
+            openSequences,
+            activeSequenceId: next,
+            selectedClips: [],
+            selectedCaptions: [],
+            selectedTransition: null,
+          };
         });
       },
       updateView: (sequenceId, patch) => {
@@ -189,7 +320,18 @@ export function createMontageStore(
         set({ tool });
       },
       set: (patch) => {
-        set(patch);
+        // A new clip selection replaces a selected transition, as in
+        // Premiere, selected captions, a graphic layer picked in the
+        // Program monitor, and a mask picked or being drawn.
+        const clips = 'selectedClips' in patch;
+        set({
+          ...patch,
+          ...(clips && !('selectedCaptions' in patch) && { selectedCaptions: [] }),
+          ...(clips && !('selectedTransition' in patch) && { selectedTransition: null }),
+          ...(clips && !('selectedLayer' in patch) && { selectedLayer: null }),
+          ...(clips && !('selectedMask' in patch) && { selectedMask: null }),
+          ...(clips && !('drawingMask' in patch) && { drawingMask: null }),
+        });
       },
     };
   });

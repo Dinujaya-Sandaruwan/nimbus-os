@@ -73,6 +73,11 @@ export interface MediaItem extends ItemBase {
   inPoint: number | null;
   outPoint: number | null;
   markers: Marker[];
+  /**
+   * A small copy of the file the monitors can play instead, made by
+   * Create Proxies; export always reads the file itself.
+   */
+  proxy?: string;
 }
 
 export type GeneratorKind =
@@ -81,7 +86,9 @@ export type GeneratorKind =
   | 'black-video'
   | 'transparent-video'
   | 'adjustment-layer'
-  | 'counting-leader';
+  | 'counting-leader'
+  /** Text and shapes, drawn by its clip's graphic layers over transparency. */
+  | 'graphic';
 
 /** An item Montage makes itself (File › New): mattes, bars, leaders. */
 export interface GeneratedItem extends ItemBase {
@@ -120,7 +127,7 @@ export interface Mask {
   id: Id;
   name: string;
   shape: 'ellipse' | 'rectangle' | 'path';
-  /** Closed path points in sequence pixels (rectangles and ellipses fit their bounds). */
+  /** Closed path as flat [x, y, …] in the clip's own pixels; rectangles and ellipses fill the bounds of theirs. */
   path: Param;
   feather: Param;
   opacity: Param;
@@ -138,6 +145,30 @@ export interface Effect {
   params: Record<string, Param>;
   masks: Mask[];
 }
+
+/**
+ * A transition at one end of a clip. Where another clip ends right where
+ * this one starts, the transition at its start mixes the two; otherwise it
+ * fades the clip in (or out) on its own.
+ */
+export interface Transition {
+  id: Id;
+  /** The transition's kind, e.g. `cross-dissolve`. */
+  type: string;
+  /** Length in sequence frames. */
+  duration: number;
+  /**
+   * How many of its frames come before the cut: 0 starts at the cut, half
+   * its length centres on it, all of it ends at it.
+   */
+  offset: number;
+  /** Plays it backwards, e.g. an iris closing instead of opening. */
+  reversed: boolean;
+  params: Record<string, ParamValue>;
+}
+
+/** Essential Sound's kinds of audio. */
+export type SoundType = 'dialogue' | 'music' | 'sfx' | 'ambience';
 
 export interface Clip {
   id: Id;
@@ -160,8 +191,19 @@ export interface Clip {
   label: LabelColor;
   /** Audio clip gain in dB, applied before effects. */
   gain: number;
+  /** What Essential Sound treats the audio as; null until it's tagged. */
+  soundType: SoundType | null;
   effects: Effect[];
   markers: Marker[];
+  /** The transition at its first frame, into it from the clip before. */
+  transitionIn: Transition | null;
+  /** A transition out of it at its last frame, used when no clip follows with one of its own. */
+  transitionOut: Transition | null;
+  /**
+   * The camera it shows, when it plays a multi-camera source sequence:
+   * the index of that sequence's video track. Camera 1 when unset.
+   */
+  camera?: number;
 }
 
 export type TrackKind = 'video' | 'audio';
@@ -185,6 +227,45 @@ export interface Track {
   pan: number;
 }
 
+/** Words shown over the picture for a while, on a caption track. */
+export interface Caption {
+  id: Id;
+  /** Sequence frames. */
+  start: number;
+  duration: number;
+  text: string;
+}
+
+/** How a caption track's words look, as Premiere's track style sets them. */
+export interface CaptionStyle {
+  /** A CSS font stack, from the graphics fonts. */
+  font: string;
+  weight: string;
+  italic: boolean;
+  /** Font size in pixels on a picture 1080 tall; other sizes scale it. */
+  size: number;
+  color: readonly number[];
+  align: 'left' | 'center' | 'right';
+  background: boolean;
+  backgroundColor: readonly number[];
+  backgroundOpacity: number;
+  placement: 'top' | 'bottom';
+  /** Space between the words and the picture's edge, as a percentage of its height. */
+  margin: number;
+}
+
+/** Captions for a sequence, drawn over its picture while the track is shown. */
+export interface CaptionTrack {
+  id: Id;
+  name: string;
+  /** In time order, never overlapping. */
+  captions: Caption[];
+  /** Only one caption track shows at a time, as in Premiere. */
+  shown: boolean;
+  locked: boolean;
+  style: CaptionStyle;
+}
+
 export interface Sequence extends ItemBase {
   kind: 'sequence';
   width: number;
@@ -201,6 +282,13 @@ export interface Sequence extends ItemBase {
   inPoint: number | null;
   outPoint: number | null;
   markers: Marker[];
+  /** Top first, drawn above the video tracks. */
+  captionTracks: CaptionTrack[];
+  /**
+   * A multi-camera source sequence: each video track is a camera angle,
+   * and a clip playing it shows only the angle it's cut to.
+   */
+  multiCamera?: boolean;
 }
 
 export type ProjectItem = Bin | MediaItem | GeneratedItem | Sequence;
