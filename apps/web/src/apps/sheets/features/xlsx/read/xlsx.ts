@@ -1,3 +1,4 @@
+import { builtinFormatCode } from '../../../shared/format/catalog';
 import { createSheet, type Sheet } from '../../../shared/model/sheet';
 import { styleId } from '../../../shared/model/styles';
 import { createWorkbook, type Workbook } from '../../../shared/model/workbook';
@@ -131,6 +132,7 @@ export async function readXlsx(
       path: main.target,
       rels,
       dxfs: styles.dxfs,
+      numFmtCode: (id) => styles.numFmts.get(id) ?? builtinFormatCode(id),
       sheetAt,
     };
     for (const { target, sheet, root: sheetRoot } of worksheets)

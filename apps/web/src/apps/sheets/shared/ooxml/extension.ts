@@ -86,6 +86,8 @@ export interface WorkbookReadContext {
   rels: Map<string, Rel>;
   /** styles.xml's differential formats, by index. */
   dxfs: Element[];
+  /** The format code a `numFmtId` stands for: styles.xml's own, or a built-in one. */
+  numFmtCode?: (id: number) => string | undefined;
   /** The sheet id each `localSheetId` (a position among the workbook's sheets) means. */
   sheetAt: (index: number) => Sheet | undefined;
 }
@@ -104,6 +106,8 @@ export interface WorkbookWriteContext {
   addDxf: (markup: string) => number;
   /** The `cellXfs` index a model style id is written as. */
   xfOf: (styleId: number | undefined) => number;
+  /** The `numFmtId` a number format code is written as, adding it to styles.xml when custom. */
+  numFmtId?: (code: string) => number;
   /** A relationship from the workbook part. */
   addRel: (type: string, target: string, external?: boolean) => string;
 }

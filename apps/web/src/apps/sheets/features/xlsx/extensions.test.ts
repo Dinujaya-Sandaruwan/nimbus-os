@@ -85,9 +85,17 @@ function testExtension(read: Record<string, unknown>): XlsxExtension {
     },
     writePackage: (ctx) => {
       ctx.pkg.addPart('customXml/item1.xml', 'application/xml', '<data>kept</data>');
+      ctx.pkg.addPart(
+        'customXml/item2.xml',
+        'application/xml',
+        `<fmt id="${String(ctx.numFmtId?.('0.0" kg"'))}"/>`,
+      );
     },
     readPackage: (ctx) => {
       read.custom = ctx.pkg.xml('customXml/item1.xml')?.documentElement.textContent;
+      const id = Number(ctx.pkg.xml('customXml/item2.xml')?.documentElement.getAttribute('id'));
+      read.numFmt = ctx.numFmtCode?.(id);
+      read.builtin = ctx.numFmtCode?.(10);
     },
   };
 }
@@ -135,6 +143,8 @@ describe('xlsx extensions', () => {
       locked: '1',
       firstSheet: 'Sheet1',
       custom: 'kept',
+      numFmt: '0.0" kg"',
+      builtin: '0.00%',
     });
   });
 

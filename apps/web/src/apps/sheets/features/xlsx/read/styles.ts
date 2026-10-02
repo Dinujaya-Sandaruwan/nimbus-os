@@ -27,6 +27,8 @@ export interface ReadStyles {
   xfs: CellStyle[];
   /** The `<dxf>` differential formats (conditional formatting and tables use them), as they are. */
   dxfs: Element[];
+  /** Custom number formats by `numFmtId`. */
+  numFmts: Map<number, string>;
   readColor: ReadColor;
 }
 
@@ -237,5 +239,5 @@ export function readStyles(doc: Document | null): ReadStyles {
     borders: kids(kid(root, 'borders'), 'border').map((border) => readBorder(border, readColor)),
   };
   const xfs = kids(kid(root, 'cellXfs'), 'xf').map((xf) => readXf(xf, parts, numFmts));
-  return { xfs, dxfs: kids(kid(root, 'dxfs'), 'dxf'), readColor };
+  return { xfs, dxfs: kids(kid(root, 'dxfs'), 'dxf'), numFmts, readColor };
 }

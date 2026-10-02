@@ -47,6 +47,7 @@ export function writeXlsx(workbook: Workbook, options: WriteXlsxOptions = {}): U
     path: WORKBOOK,
     addDxf: styles.addDxf,
     xfOf: styles.xfOf,
+    numFmtId: styles.numFmtId,
     addRel: (type, target, external) => pkg.addRel(WORKBOOK, type, target, external),
   };
 

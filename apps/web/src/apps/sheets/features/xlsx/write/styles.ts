@@ -186,7 +186,8 @@ export class StylesWriter {
   /** Adds a differential format (a whole `<dxf>`) and returns its index. */
   addDxf = (markup: string): number => this.dxfs.push(markup) - 1;
 
-  private numFmtId(code: string): number {
+  /** The `numFmtId` a format code is written as, adding custom codes to `numFmts`. */
+  numFmtId = (code: string): number => {
     const builtin = builtinFormatId(code);
     if (builtin !== undefined) return builtin;
     let id = this.numFmts.get(code);
@@ -195,7 +196,7 @@ export class StylesWriter {
       this.numFmts.set(code, id);
     }
     return id;
-  }
+  };
 
   private xfXml(style: CellStyle): string {
     const font = fontXml(style, style.fontName === this.minorFont);
