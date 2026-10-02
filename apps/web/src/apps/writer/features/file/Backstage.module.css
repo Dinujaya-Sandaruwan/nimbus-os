@@ -4,15 +4,15 @@
   margin: 3px 6px 3px 0;
   border: 0;
   border-radius: 4px;
-  background: var(--wr-brand);
-  color: var(--wr-brand-text);
+  background: var(--office-brand);
+  color: var(--office-brand-text);
   font: inherit;
   font-size: var(--text-md);
   white-space: nowrap;
 }
 
 .fileTab:hover {
-  background: var(--wr-brand-strong);
+  background: var(--office-brand-strong);
 }
 
 /* Covers the ribbon, pages and status bar; the title bar stays. */
@@ -32,8 +32,8 @@
   flex: none;
   flex-direction: column;
   padding: 8px 0;
-  background: var(--wr-brand);
-  color: var(--wr-brand-text);
+  background: var(--office-brand);
+  color: var(--office-brand-text);
   overflow-y: auto;
 }
 
@@ -65,17 +65,17 @@
 
 .back:hover,
 .railButton:hover {
-  background: var(--wr-brand-hover);
+  background: var(--office-brand-hover);
 }
 
 .railButton[aria-current='page'] {
-  background: var(--wr-brand-strong);
-  box-shadow: inset 3px 0 0 var(--wr-brand-text);
+  background: var(--office-brand-strong);
+  box-shadow: inset 3px 0 0 var(--office-brand-text);
 }
 
 .back:focus-visible,
 .railButton:focus-visible {
-  outline: 2px solid var(--wr-brand-text);
+  outline: 2px solid var(--office-brand-text);
   outline-offset: -2px;
 }
 
@@ -126,7 +126,7 @@
 }
 
 .template:hover {
-  border-color: var(--wr-control-border);
+  border-color: var(--office-control-border);
   background: var(--hover);
 }
 
@@ -180,7 +180,7 @@
 
 .fileIcon {
   grid-area: icon;
-  color: var(--wr-tab-current);
+  color: var(--office-tab-current);
 }
 
 .recentName,
@@ -260,7 +260,7 @@
 }
 
 .place[aria-current='true'] {
-  background: var(--wr-pressed);
+  background: var(--office-pressed);
 }
 
 .openList {
@@ -313,11 +313,11 @@
 }
 
 .property:hover {
-  border-color: var(--wr-control-border);
+  border-color: var(--office-control-border);
 }
 
 .property:focus {
-  border-color: var(--wr-tab-current);
+  border-color: var(--office-tab-current);
   outline: none;
   background: var(--surface);
 }

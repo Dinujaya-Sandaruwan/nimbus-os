@@ -151,7 +151,7 @@
 .input {
   min-height: 44px;
   padding: 6px 8px;
-  border: 0.5px solid var(--wr-control-border);
+  border: 0.5px solid var(--office-control-border);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text-primary);
@@ -172,7 +172,7 @@
 
 .reply {
   padding: 5px 8px;
-  border: 0.5px solid var(--wr-control-border);
+  border: 0.5px solid var(--office-control-border);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text-secondary);

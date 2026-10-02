@@ -7,7 +7,7 @@
   flex: none;
   flex-direction: column;
   border-left: 0.5px solid var(--separator);
-  background: var(--wr-ribbon);
+  background: var(--office-ribbon);
   color: var(--text-primary);
   font-size: var(--text-sm);
 }

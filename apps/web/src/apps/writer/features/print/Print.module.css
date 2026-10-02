@@ -33,7 +33,7 @@
   gap: 6px;
   width: 96px;
   padding: 12px 8px;
-  border: 1px solid var(--wr-control-border);
+  border: 1px solid var(--office-control-border);
   border-radius: 4px;
   background: var(--surface);
   color: inherit;
@@ -51,7 +51,7 @@
 }
 
 .bigButton svg {
-  color: var(--wr-brand);
+  color: var(--office-brand);
 }
 
 .field {
@@ -67,7 +67,7 @@
 .field select,
 .field input {
   padding: 5px 6px;
-  border: 1px solid var(--wr-control-border);
+  border: 1px solid var(--office-control-border);
   border-radius: 3px;
   background: var(--surface);
   color: inherit;
@@ -171,7 +171,7 @@
 }
 
 .kind[aria-current='true'] {
-  background: var(--wr-tab-current, var(--hover));
+  background: var(--office-tab-current, var(--hover));
 }
 
 .exportBody {

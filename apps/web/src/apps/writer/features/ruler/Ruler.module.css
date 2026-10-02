@@ -51,7 +51,7 @@
 }
 
 .corner:hover {
-  background: var(--wr-pressed);
+  background: var(--office-pressed);
 }
 
 .band,
@@ -165,7 +165,7 @@
 }
 
 .indent:hover .shape {
-  fill: var(--wr-pressed-border);
+  fill: var(--office-pressed-border);
 }
 
 /* The dotted line across the page as a marker or margin is dragged. */

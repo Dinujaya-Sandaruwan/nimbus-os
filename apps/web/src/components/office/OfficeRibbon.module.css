@@ -1,8 +1,20 @@
+/*
+ * The Office ribbon. The kit takes its colours from tokens each Office
+ * app sets on its window, so Writer is Word blue and Sheets Excel green:
+ *   --office-brand, --office-brand-strong, --office-brand-hover and
+ *   --office-brand-text: the title bar and File's backstage;
+ *   --office-ribbon: the ribbon's and task panes' background;
+ *   --office-tab-current: the current tab, focused fields and ticks;
+ *   --office-contextual: contextual tabs, as Table Design;
+ *   --office-pressed and --office-pressed-border: toggles that are on;
+ *   --office-control-border: hovered buttons' edges;
+ *   --office-field, --office-field-border and --office-icon (optional).
+ */
 .ribbon {
   position: relative;
   z-index: 2;
   flex: none;
-  background: var(--wr-ribbon);
+  background: var(--office-ribbon);
   border-bottom: 1px solid var(--separator);
 }
 
@@ -29,7 +41,7 @@
 }
 
 .tab[data-current] {
-  color: var(--wr-tab-current);
+  color: var(--office-tab-current);
   font-weight: 600;
 }
 
@@ -41,12 +53,12 @@
   left: 10px;
   height: 3px;
   border-radius: 2px;
-  background: var(--wr-tab-current);
+  background: var(--office-tab-current);
   content: '';
 }
 
 .tab[data-contextual] {
-  color: var(--wr-contextual);
+  color: var(--office-contextual);
 }
 
 .tabsEnd {
@@ -70,7 +82,7 @@
   top: 100%;
   right: 0;
   left: 0;
-  background: var(--wr-ribbon);
+  background: var(--office-ribbon);
   box-shadow: var(--shadow-md);
 }
 

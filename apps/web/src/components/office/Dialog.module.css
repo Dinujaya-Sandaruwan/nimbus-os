@@ -81,7 +81,7 @@
 }
 
 .tab[aria-selected='true'] {
-  border-bottom-color: var(--wr-tab-current, var(--accent));
+  border-bottom-color: var(--office-tab-current, var(--accent));
   color: var(--text-primary);
   font-weight: 600;
 }

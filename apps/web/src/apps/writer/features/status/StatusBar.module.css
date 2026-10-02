@@ -7,7 +7,7 @@
   gap: 12px;
   padding: 0 8px;
   border-top: 1px solid var(--separator);
-  background: var(--wr-ribbon);
+  background: var(--office-ribbon);
   color: var(--text-secondary);
   font-size: 12px;
   white-space: nowrap;
@@ -60,7 +60,7 @@
 }
 
 .icon[aria-pressed='true'] {
-  background: var(--wr-pressed);
+  background: var(--office-pressed);
   color: var(--text-primary);
 }
 
@@ -121,6 +121,6 @@
 }
 
 .slider:focus-visible {
-  outline: 2px solid var(--wr-tab-current);
+  outline: 2px solid var(--office-tab-current);
   outline-offset: 1px;
 }

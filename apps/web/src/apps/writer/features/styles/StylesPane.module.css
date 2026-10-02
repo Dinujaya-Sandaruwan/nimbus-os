@@ -19,8 +19,8 @@
 }
 
 .entry[data-current] {
-  border-color: var(--wr-pressed-border);
-  background: var(--wr-pressed);
+  border-color: var(--office-pressed-border);
+  background: var(--office-pressed);
 }
 
 .apply {

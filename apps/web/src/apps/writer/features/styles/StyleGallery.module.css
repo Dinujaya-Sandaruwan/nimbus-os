@@ -7,7 +7,7 @@
   display: flex;
   height: 66px;
   align-self: center;
-  border: 1px solid var(--wr-field-border, rgb(0 0 0 / 0.22));
+  border: 1px solid var(--office-field-border, rgb(0 0 0 / 0.22));
   border-radius: 3px;
   background: #fff;
   color: #000;

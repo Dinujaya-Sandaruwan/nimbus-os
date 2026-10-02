@@ -6,8 +6,8 @@
   gap: 8px;
   height: 52px;
   padding: 0 12px 0 84px;
-  background: var(--wr-brand);
-  color: var(--wr-brand-text);
+  background: var(--office-brand);
+  color: var(--office-brand-text);
 }
 
 .toolbar {
@@ -30,7 +30,7 @@
 }
 
 .quick:hover:not(:disabled) {
-  background: var(--wr-brand-hover);
+  background: var(--office-brand-hover);
 }
 
 .quick:active:not(:disabled) {
