@@ -82,6 +82,25 @@ export class ArrayValue implements Matrix {
   }
 }
 
+/**
+ * A function made by LAMBDA. It is a value like any other: LET and defined
+ * names can name it, functions like MAP take it, and `(...)` after it (or
+ * after its name) calls it. Anywhere a plain value is wanted it reads as a
+ * 1-by-1 array holding #CALC!, which is what a LAMBDA left uncalled in a
+ * cell shows in Excel; so only code that looks for a LambdaValue can call it.
+ */
+export class LambdaValue extends ArrayValue {
+  constructor(
+    /** The parameter names, upper case. */
+    readonly params: readonly string[],
+    readonly body: Node,
+    /** The LET names and parameters in force where LAMBDA was written, keyed upper case. */
+    readonly closure: ReadonlyMap<string, Value> | undefined,
+  ) {
+    super(1, 1, [cellError('#CALC!')]);
+  }
+}
+
 /** Anything evaluating part of a formula can give. */
 export type Value = Scalar | RefValue | ArrayValue;
 

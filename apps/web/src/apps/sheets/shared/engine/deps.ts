@@ -77,8 +77,16 @@ export function extractDeps(ast: Node, sheetId: number, resolver: DepsResolver):
         if (target) visit(target);
         return;
       }
-      case 'call':
-        if (getFunction(node.name)?.volatile) deps.volatile = true;
+      case 'call': {
+        const def = getFunction(node.name);
+        if (def?.volatile) deps.volatile = true;
+        // Not a worksheet function: a LAMBDA called by name, maybe a defined one.
+        if (!def) visit({ type: 'name', name: node.name });
+        for (const arg of node.args) visit(arg);
+        return;
+      }
+      case 'invoke':
+        visit(node.callee);
         for (const arg of node.args) visit(arg);
         return;
       case 'unary':

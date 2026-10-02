@@ -186,7 +186,7 @@ class Parser {
       case 'table':
         return { type: 'table', table: token.table, spec: token.spec };
       case 'func':
-        return { type: 'call', name: token.name, args: this.parseArgs(token) };
+        return this.invocations({ type: 'call', name: token.name, args: this.parseArgs(token) });
       case '(': {
         let inner = this.parseExpression();
         this.skipWs();
@@ -194,7 +194,7 @@ class Parser {
           inner = { type: 'binary', op: ',', left: inner, right: this.parseExpression() };
         this.skipWs();
         if (!this.take(')')) this.fail('A parenthesis is missing', this.peek());
-        return { type: 'paren', inner };
+        return this.invocations({ type: 'paren', inner });
       }
       case '{':
         return this.parseArray(token);
@@ -204,6 +204,19 @@ class Parser {
           token,
         );
     }
+  }
+
+  /**
+   * Argument lists straight after a call or parentheses, each calling the
+   * LAMBDA before it: `LAMBDA(x,x+1)(2)`, `LAMBDA(x,LAMBDA(y,x+y))(1)(2)`.
+   */
+  private invocations(callee: Node): Node {
+    let node = callee;
+    for (let open = this.peek(); open?.kind === '('; open = this.peek()) {
+      this.pos++;
+      node = { type: 'invoke', callee: node, args: this.parseArgs(open) };
+    }
+    return node;
   }
 
   private parseArgs(open: Token): Node[] {

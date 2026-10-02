@@ -40,6 +40,8 @@ export function printFormula(node: Node): string {
       return (node.sheet === undefined ? '' : sheetPrefix(node.sheet)) + node.name;
     case 'call':
       return `${node.name}(${node.args.map(printFormula).join(',')})`;
+    case 'invoke':
+      return `${printFormula(node.callee)}(${node.args.map(printFormula).join(',')})`;
     case 'unary':
       return node.op + printFormula(node.operand);
     case 'percent':

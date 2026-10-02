@@ -14,6 +14,7 @@ import './dynamicArrays';
 import './engineering';
 import './financial';
 import './financialBonds';
+import './lambda';
 import './logical';
 import './lookup';
 import './math';

@@ -7,6 +7,7 @@ import {
   broadcastAt,
   broadcastShape,
   isScalar,
+  LambdaValue,
   MAX_ARRAY_CELLS,
   RefValue,
   type Area,
@@ -62,13 +63,21 @@ export interface EvalHost {
   random(): number;
 }
 
-/** Where a formula is being calculated, and the LET names in force. */
+/** Where a formula is being calculated, and the LET names and LAMBDA parameters in force. */
 export interface Frame {
   sheetId: number;
   row: number;
   col: number;
   names: ReadonlyMap<string, Value> | undefined;
+  /** The parameters of the LAMBDA being calculated that its call left out (ISOMITTED). */
+  omitted?: ReadonlySet<string> | undefined;
 }
+
+/**
+ * How deep LAMBDAs may call each other before the result is #NUM!, as
+ * Excel stops runaway recursion. Running out of stack sooner is #NUM! too.
+ */
+const MAX_LAMBDA_DEPTH = 1000;
 
 const VALUE = cellError('#VALUE!');
 const REF = cellError('#REF!');
@@ -176,6 +185,8 @@ function lift(matrices: readonly Matrix[], fn: (row: number, col: number) => Sca
 /** Evaluates syntax trees against an EvalHost; see EvalHost. */
 export class Evaluator {
   private readonly namesInUse = new Set<string>();
+  /** How many LAMBDA calls are being calculated, one inside another. */
+  private lambdaDepth = 0;
 
   constructor(readonly host: EvalHost) {}
 
@@ -234,6 +245,11 @@ export class Evaluator {
         return this.name(node.name, node.sheet, frame);
       case 'call':
         return this.call(node.name, node.args, frame);
+      case 'invoke': {
+        const callee = this.eval(node.callee, frame);
+        if (callee instanceof LambdaValue) return this.invoke(callee, node.args, frame);
+        return isCellError(callee) ? callee : VALUE;
+      }
       case 'paren':
         return this.eval(node.inner, frame);
       case 'array':
@@ -277,7 +293,7 @@ export class Evaluator {
     if (!ast || this.namesInUse.has(key)) return NAME;
     this.namesInUse.add(key);
     try {
-      return this.eval(ast, { ...frame, names: undefined });
+      return this.eval(ast, { ...frame, names: undefined, omitted: undefined });
     } finally {
       this.namesInUse.delete(key);
     }
@@ -372,7 +388,12 @@ export class Evaluator {
 
   private call(name: string, argNodes: readonly Node[], frame: Frame): Value {
     const def = getFunction(name);
-    if (!def) return NAME;
+    if (!def) {
+      // A LAMBDA named by LET, a parameter or a defined name; #NAME? when there is none.
+      const named = this.name(name, undefined, frame);
+      if (named instanceof LambdaValue) return this.invoke(named, argNodes, frame);
+      return isCellError(named) ? named : VALUE;
+    }
     if (argNodes.length < def.minArgs || argNodes.length > def.maxArgs) return VALUE;
     const ctx = this.context(frame);
     const args: Arg[] = [];
@@ -417,6 +438,42 @@ export class Evaluator {
     );
   }
 
+  /** Calls a LAMBDA with arguments written in the formula; an empty one is left out. */
+  private invoke(lambda: LambdaValue, argNodes: readonly Node[], frame: Frame): Value {
+    if (argNodes.length !== lambda.params.length) return VALUE;
+    const args = argNodes.map((node) =>
+      node.type === 'missing' ? undefined : this.eval(node, frame),
+    );
+    return this.callLambda(lambda, args, frame);
+  }
+
+  /**
+   * Calculates a LAMBDA's body with its parameters bound to `args`
+   * (undefined for one left out, which ISOMITTED sees), on top of the names
+   * in force where the LAMBDA was written. Arguments arrive as evaluated,
+   * errors and references included. The wrong number of them is #VALUE!.
+   */
+  callLambda(lambda: LambdaValue, args: readonly (Value | undefined)[], frame: Frame): Value {
+    if (args.length !== lambda.params.length) return VALUE;
+    if (this.lambdaDepth >= MAX_LAMBDA_DEPTH) return NUM;
+    const names = new Map(lambda.closure);
+    const omitted = new Set<string>();
+    lambda.params.forEach((param, i) => {
+      const arg = args[i];
+      if (arg === undefined) omitted.add(param);
+      names.set(param, arg ?? null);
+    });
+    this.lambdaDepth++;
+    try {
+      return this.eval(lambda.body, { ...frame, names, omitted });
+    } catch (error) {
+      if (error instanceof RangeError) return NUM;
+      throw error;
+    } finally {
+      this.lambdaDepth--;
+    }
+  }
+
   /** A function's result reduced to one value, for one element of a lifted call. */
   private toScalar(value: Value, frame: Frame): Scalar {
     if (isScalar(value)) return value;
@@ -432,6 +489,8 @@ export class Evaluator {
       col: frame.col,
       date1904: host.date1904,
       names: frame.names,
+      omitted: frame.omitted,
+      callLambda: (lambda, args) => this.callLambda(lambda, args, frame),
       now: () => host.now(),
       random: () => host.random(),
       cellValue: (sheetId, row, col) => host.cellValue(sheetId, row, col),

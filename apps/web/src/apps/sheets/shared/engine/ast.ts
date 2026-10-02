@@ -14,6 +14,7 @@ export type Node =
   | RefNode
   | NameNode
   | CallNode
+  | InvokeNode
   | UnaryNode
   | PercentNode
   | BinaryNode
@@ -60,10 +61,21 @@ export interface NameNode {
   sheet?: string;
 }
 
-/** A function call; `name` is upper case, without `_xlfn.` and similar prefixes. */
+/**
+ * A function call; `name` is upper case, without `_xlfn.` and similar
+ * prefixes. A name that isn't a worksheet function calls the LAMBDA a LET
+ * variable, parameter or defined name of that name holds.
+ */
 export interface CallNode {
   type: 'call';
   name: string;
+  args: Node[];
+}
+
+/** A call of the LAMBDA another expression gives, as `LAMBDA(x,x+1)(2)`. */
+export interface InvokeNode {
+  type: 'invoke';
+  callee: Node;
   args: Node[];
 }
 
@@ -134,6 +146,10 @@ export function walk(node: Node, visit: (node: Node) => void): void {
     case 'call':
       for (const arg of node.args) walk(arg, visit);
       break;
+    case 'invoke':
+      walk(node.callee, visit);
+      for (const arg of node.args) walk(arg, visit);
+      break;
     case 'unary':
     case 'percent':
       walk(node.operand, visit);
@@ -162,6 +178,12 @@ export function mapTree(node: Node, fn: (node: Node) => Node): Node {
     case 'call': {
       const args = node.args.map((arg) => mapTree(arg, fn));
       return fn(args.every((arg, i) => arg === node.args[i]) ? node : { ...node, args });
+    }
+    case 'invoke': {
+      const callee = mapTree(node.callee, fn);
+      const args = node.args.map((arg) => mapTree(arg, fn));
+      const same = callee === node.callee && args.every((arg, i) => arg === node.args[i]);
+      return fn(same ? node : { ...node, callee, args });
     }
     case 'unary':
     case 'percent': {

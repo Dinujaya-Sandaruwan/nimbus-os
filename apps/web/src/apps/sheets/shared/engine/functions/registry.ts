@@ -1,6 +1,6 @@
 import type { CellError } from '../../model/values';
 import type { Node } from '../ast';
-import type { Lazy, Matrix, RefValue, Scalar, Value } from '../calcValues';
+import type { LambdaValue, Lazy, Matrix, RefValue, Scalar, Value } from '../calcValues';
 
 /**
  * The worksheet functions the formula engine knows.
@@ -109,8 +109,16 @@ export interface CallContext {
   matrix(value: Value): Matrix | CellError;
   /** Evaluates a node where the function was called, with LET names added. */
   evaluate(node: Node, names?: ReadonlyMap<string, Value>): Value;
-  /** The LET names in force where the function was called, keyed in upper case. */
+  /** The LET names and LAMBDA parameters in force where the function was called, keyed in upper case. */
   readonly names: ReadonlyMap<string, Value> | undefined;
+  /** The parameters, upper case, that the call of the LAMBDA being calculated left out. */
+  readonly omitted: ReadonlySet<string> | undefined;
+  /**
+   * Calls a LAMBDA (MAP, REDUCE, ...): its body calculated with the
+   * parameters bound to `args`, undefined for one left out. The wrong
+   * number of arguments is #VALUE!; runaway recursion #NUM!.
+   */
+  callLambda(lambda: LambdaValue, args: readonly (Value | undefined)[]): Value;
 }
 
 /** A worksheet function; see the top of this file. */

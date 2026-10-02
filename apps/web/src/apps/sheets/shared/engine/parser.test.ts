@@ -29,6 +29,8 @@ function shape(node: Node): unknown {
       return printFormula(node);
     case 'call':
       return [node.name, ...node.args.map(shape)];
+    case 'invoke':
+      return ['call', shape(node.callee), ...node.args.map(shape)];
     case 'unary':
       return [`${node.op}x`, shape(node.operand)];
     case 'percent':
@@ -135,6 +137,12 @@ describe('parser', () => {
     expect(parsed('=ROUND(1.5,)')).toEqual(['ROUND', 1.5, '<missing>']);
     expect(parsed('=NOW()')).toEqual(['NOW']);
     expect(parsed('=PI( )')).toEqual(['PI']);
+  });
+
+  it('reads calls of the LAMBDA a call or parentheses give', () => {
+    expect(parsed('=LAMBDA(x,x+1)(2)')).toEqual(['call', ['LAMBDA', 'x', ['+', 'x', 1]], 2]);
+    expect(parsed('=(f)(1)(2,)')).toEqual(['call', ['call', ['()', 'f'], 1], 2, '<missing>']);
+    expect(parsed('=LAMBDA(x,x)()')).toEqual(['call', ['LAMBDA', 'x', 'x']]);
   });
 
   it('reads array constants', () => {
