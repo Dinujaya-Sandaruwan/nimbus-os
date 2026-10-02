@@ -33,3 +33,26 @@ export const conditionalFormattingXlsx: XlsxExtension = {
 
 /** Draws a cell's icon (`CfLook.icon`) as SVG, 16px unless `size` says otherwise. */
 export { CfIconGlyph } from './components/CfIconGlyph';
+
+/**
+ * The Conditional Formatting menu and its dialogs. The app wires them:
+ *
+ * - `CfMenu` under the ribbon button; `onPick(action)`:
+ *   - `quick` opens `QuickRuleDialog` with that kind;
+ *   - `dataBar`, `colorScale`, `iconSet`: add `galleryRule(action, selection)`;
+ *     `onPreview` takes the same rule for hover preview;
+ *   - `moreRules` / `newRule` open `RuleDialog` (`startKind`: cellValue → 'contains',
+ *     topBottom → 'topBottom', values or New Rule → 'values');
+ *   - `clear` sets `clearRulesIn(rules, selection)` or `[]` for the sheet;
+ *   - `manage` opens `RulesManager`.
+ * - New rules go on with `addRule(rules, rule)`; the manager's `onApply`
+ *   replaces the sheet's list.
+ */
+export { CfMenu } from './components/CfMenu';
+export { QuickRuleDialog } from './components/QuickRuleDialog';
+export { RuleDialog } from './components/rule/RuleDialog';
+export { RulesManager } from './components/RulesManager';
+export { galleryRule, type CfMenuAction } from './logic/menuActions';
+export { addRule, clearRulesIn, describeRule } from './logic/rules';
+export type { RuleKind } from './logic/ruleKinds';
+export type { QuickKind } from './logic/quick';
