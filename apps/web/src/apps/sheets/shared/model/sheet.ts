@@ -1,5 +1,6 @@
 import { MAX_COLS, MAX_ROWS, rangeContains, type CellRef, type RangeRef } from './address';
 import type { Cell } from './cells';
+import type { SortState } from './sort';
 import type { Color } from './styles';
 
 /**
@@ -36,6 +37,8 @@ export interface Sheet {
   showGridlines: boolean;
   /** The selection the sheet was left with: the ranges selected and the active cell among them. */
   selection: SheetSelection;
+  /** The last sort of a range outside a table or AutoFilter (Data > Sort). */
+  sortState?: SortState;
 }
 
 export interface SheetSelection {
