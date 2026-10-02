@@ -1,9 +1,15 @@
 import { createSheet, type Sheet } from '../../../shared/model/sheet';
 import { styleId } from '../../../shared/model/styles';
 import { createWorkbook, type Workbook } from '../../../shared/model/workbook';
+import {
+  checkExtensions,
+  type WorkbookReadContext,
+  type XlsxExtension,
+} from '../../../shared/ooxml/extension';
 import { kid } from '../../../shared/ooxml/xml';
 import { isRel, REL } from '../parts';
 
+import { readSheetHooks, readWorkbookHooks } from './extensions';
 import { readDefinedNames } from './names';
 import { openPackage, relOfType, XlsxError } from './package';
 import { readProperties } from './properties';
@@ -24,6 +30,11 @@ export interface OpenedWorkbook {
   recalculate: boolean;
 }
 
+export interface ReadXlsxOptions {
+  /** Features' shares of the file (see shared/ooxml/extension.ts). */
+  extensions?: readonly XlsxExtension[];
+}
+
 /**
  * An Excel workbook (`.xlsx`, `.xlsm`, `.xltx`) as a Workbook: the package's
  * root relationships lead to workbook.xml, whose relationships lead to the
@@ -33,8 +44,13 @@ export interface OpenedWorkbook {
  * chart sheets. Throws an `XlsxError`, saying why, when the file can't be
  * read at all.
  */
-export async function readXlsx(bytes: Uint8Array): Promise<OpenedWorkbook> {
+export async function readXlsx(
+  bytes: Uint8Array,
+  options: ReadXlsxOptions = {},
+): Promise<OpenedWorkbook> {
   await Promise.resolve();
+  const extensions = options.extensions ?? [];
+  checkExtensions(extensions);
   const pkg = openPackage(bytes);
   const main = relOfType(pkg.rels(''), (type) => isRel(type, REL.officeDocument));
   const root = main ? pkg.xml(main.target)?.documentElement : undefined;
@@ -73,7 +89,7 @@ export async function readXlsx(bytes: Uint8Array): Promise<OpenedWorkbook> {
   };
 
   // Chart sheets and dialog sheets are left out; positions still count them.
-  const worksheets: { at: number; target: string; sheet?: Sheet }[] = [];
+  const worksheets: { at: number; target: string; sheet?: Sheet; root?: Element }[] = [];
   info.sheets.forEach((entry, at) => {
     const rel = entry.relId === null ? undefined : rels.get(entry.relId);
     if (rel && !rel.external && isRel(rel.type, REL.worksheet))
@@ -86,14 +102,12 @@ export async function readXlsx(bytes: Uint8Array): Promise<OpenedWorkbook> {
     sheet.visibility = info.sheets[entry.at]?.visibility ?? 'visible';
     entry.sheet = sheet;
     workbook.sheets.push(sheet);
-    const doc = pkg.xml(entry.target);
-    readWorksheet(doc?.documentElement, sheet, ctx);
+    entry.root = pkg.xml(entry.target)?.documentElement;
+    readWorksheet(entry.root, sheet, ctx);
   });
   workbook.nextSheetId = workbook.sheets.length + 1;
-  workbook.names = readDefinedNames(
-    kid(root, 'definedNames'),
-    (at) => worksheets.find((entry) => entry.at === at)?.sheet?.id,
-  );
+  const sheetAt = (at: number) => worksheets.find((entry) => entry.at === at)?.sheet;
+  workbook.names = readDefinedNames(kid(root, 'definedNames'), (at) => sheetAt(at)?.id);
   const docProp = (type: string) => {
     const rel = relOfType(pkg.rels(''), (relType) => isRel(relType, type));
     return rel ? pkg.xml(rel.target) : null;
@@ -108,6 +122,27 @@ export async function readXlsx(bytes: Uint8Array): Promise<OpenedWorkbook> {
     active?.visibility === 'visible'
       ? active.id
       : (workbook.sheets.find((sheet) => sheet.visibility === 'visible')?.id ?? 1);
+
+  if (extensions.length) {
+    // Once every sheet is in, so hooks can refer to any of them.
+    const base: WorkbookReadContext = {
+      workbook,
+      pkg,
+      path: main.target,
+      rels,
+      dxfs: styles.dxfs,
+      sheetAt,
+    };
+    for (const { target, sheet, root: sheetRoot } of worksheets)
+      if (sheet)
+        readSheetHooks(sheetRoot, extensions, {
+          ...base,
+          sheet,
+          path: target,
+          rels: pkg.rels(target),
+        });
+    readWorkbookHooks(root, extensions, base);
+  }
 
   return { workbook, recalculate: ctx.stale || info.fullCalcOnLoad };
 }

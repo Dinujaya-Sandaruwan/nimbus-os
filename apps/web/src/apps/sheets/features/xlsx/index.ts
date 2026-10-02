@@ -6,7 +6,10 @@
  *   `recalculate` is set, call `engine.calculateFull()` once an Engine has
  *   the workbook. It rejects with an `XlsxError` when the file can't be read.
  * - `writeXlsx(workbook, options?)` returns the file's bytes.
+ * - Both take `options.extensions`: features' own shares of the file
+ *   (hyperlinks, conditional formats, comments), as
+ *   shared/ooxml/extension.ts describes.
  */
-export { readXlsx, type OpenedWorkbook } from './read/xlsx';
+export { readXlsx, type OpenedWorkbook, type ReadXlsxOptions } from './read/xlsx';
 export { XlsxError } from './read/package';
 export { writeXlsx, type WriteXlsxOptions } from './write/xlsx';

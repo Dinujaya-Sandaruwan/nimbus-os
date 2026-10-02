@@ -6,6 +6,7 @@ import {
   pxToPoints,
   type Sheet,
 } from '../../../shared/model/sheet';
+import { inSchemaOrder, WORKSHEET_ORDER } from '../../../shared/ooxml/extension';
 import { el, NS, part, type Markup } from '../../../shared/ooxml/xml';
 
 import { refOf, sheetDataXml, type CellWriteContext } from './cells';
@@ -145,12 +146,8 @@ export function worksheetElements(sheet: Sheet, state: SheetWriteState): Map<str
 }
 
 /** The worksheet part, its children in `order`. */
-export function worksheetPart(elements: Map<string, Markup>, order: readonly string[]): string {
+export function worksheetPart(elements: ReadonlyMap<string, Markup>): string {
   return part(
-    el(
-      'worksheet',
-      { xmlns: NS.main, 'xmlns:r': NS.r },
-      order.map((name) => elements.get(name)),
-    ),
+    el('worksheet', { xmlns: NS.main, 'xmlns:r': NS.r }, inSchemaOrder(WORKSHEET_ORDER, elements)),
   );
 }

@@ -1,4 +1,5 @@
 import type { DefinedName, Workbook } from '../../../shared/model/workbook';
+import { inSchemaOrder, WORKBOOK_ORDER } from '../../../shared/ooxml/extension';
 import { el, NS, part, text, type Markup } from '../../../shared/ooxml/xml';
 import { BUILTIN_NAME_PREFIX } from '../read/names';
 
@@ -136,12 +137,8 @@ export function workbookElements(
   ]);
 }
 
-export function workbookPart(elements: Map<string, Markup>, order: readonly string[]): string {
+export function workbookPart(elements: ReadonlyMap<string, Markup>): string {
   return part(
-    el(
-      'workbook',
-      { xmlns: NS.main, 'xmlns:r': NS.r },
-      order.map((name) => elements.get(name)),
-    ),
+    el('workbook', { xmlns: NS.main, 'xmlns:r': NS.r }, inSchemaOrder(WORKBOOK_ORDER, elements)),
   );
 }

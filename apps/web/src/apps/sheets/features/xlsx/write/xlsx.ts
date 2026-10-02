@@ -1,8 +1,14 @@
 import type { Workbook } from '../../../shared/model/workbook';
+import {
+  checkExtensions,
+  type WorkbookWriteContext,
+  type XlsxExtension,
+} from '../../../shared/ooxml/extension';
 import { CONTENT_TYPES, REL } from '../parts';
 
 import { XlsxPackage } from './package';
 import { formulaToFile, metadataPart } from './formulas';
+import { writeSheetHooks, writeWorkbookHooks } from './extensions';
 import { appPart, corePart } from './properties';
 import { SharedStrings } from './strings';
 import { StylesWriter } from './styles';
@@ -13,29 +19,11 @@ import { worksheetElements, worksheetPart } from './worksheet';
 export interface WriteXlsxOptions {
   /** The time saved as the file's modified (and, for a new workbook, created) date. */
   now?: Date;
+  /** Features' shares of the file (see shared/ooxml/extension.ts). */
+  extensions?: readonly XlsxExtension[];
 }
 
 const WORKBOOK = 'xl/workbook.xml';
-
-const WORKSHEET_ORDER = [
-  'sheetPr',
-  'dimension',
-  'sheetViews',
-  'sheetFormatPr',
-  'cols',
-  'sheetData',
-  'mergeCells',
-  'pageMargins',
-];
-
-const WORKBOOK_ORDER = [
-  'fileVersion',
-  'workbookPr',
-  'bookViews',
-  'sheets',
-  'definedNames',
-  'calcPr',
-];
 
 /**
  * A workbook as an Excel file (`.xlsx`): the workbook part and a worksheet
@@ -45,11 +33,22 @@ const WORKBOOK_ORDER = [
  * makes Excel calculate the workbook when it opens it.
  */
 export function writeXlsx(workbook: Workbook, options: WriteXlsxOptions = {}): Uint8Array {
+  const extensions = options.extensions ?? [];
+  checkExtensions(extensions);
   const pkg = new XlsxPackage();
   const strings = new SharedStrings();
   const styles = new StylesWriter(workbook.styles, workbook.theme.fonts.minor);
   // What writing the sheets found that the workbook part must say.
   const found = { stale: false, dynamicArrays: false };
+
+  const base: WorkbookWriteContext = {
+    workbook,
+    pkg,
+    path: WORKBOOK,
+    addDxf: styles.addDxf,
+    xfOf: styles.xfOf,
+    addRel: (type, target, external) => pkg.addRel(WORKBOOK, type, target, external),
+  };
 
   pkg.addRel('', REL.officeDocument, WORKBOOK);
   pkg.addRel('', REL.core, 'docProps/core.xml');
@@ -66,9 +65,16 @@ export function writeXlsx(workbook: Workbook, options: WriteXlsxOptions = {}): U
       active: sheet.id === workbook.activeSheet,
     };
     const elements = worksheetElements(sheet, state);
+    writeSheetHooks(elements, extensions, {
+      ...base,
+      sheet,
+      index,
+      path,
+      addRel: (type, target, external) => pkg.addRel(path, type, target, external),
+    });
     found.stale ||= state.stale;
     found.dynamicArrays ||= state.dynamicArrays;
-    pkg.addPart(path, CONTENT_TYPES.worksheet, worksheetPart(elements, WORKSHEET_ORDER));
+    pkg.addPart(path, CONTENT_TYPES.worksheet, worksheetPart(elements));
     return pkg.addRel(WORKBOOK, REL.worksheet, path);
   });
 
@@ -77,11 +83,10 @@ export function writeXlsx(workbook: Workbook, options: WriteXlsxOptions = {}): U
     formula: (text) => formulaToFile(text).text,
     fullCalcOnLoad: found.stale,
   });
-  pkg.addPart(WORKBOOK, CONTENT_TYPES.workbook, workbookPart(elements, WORKBOOK_ORDER));
+  writeWorkbookHooks(elements, extensions, base);
+  pkg.addPart(WORKBOOK, CONTENT_TYPES.workbook, workbookPart(elements));
   pkg.addRel(WORKBOOK, REL.theme, 'xl/theme/theme1.xml');
   pkg.addPart('xl/theme/theme1.xml', CONTENT_TYPES.theme, themePart(workbook.theme));
-  pkg.addRel(WORKBOOK, REL.styles, 'xl/styles.xml');
-  pkg.addPart('xl/styles.xml', CONTENT_TYPES.styles, styles.part());
   if (found.dynamicArrays) {
     pkg.addRel(WORKBOOK, REL.sheetMetadata, 'xl/metadata.xml');
     pkg.addPart('xl/metadata.xml', CONTENT_TYPES.sheetMetadata, metadataPart());
@@ -90,6 +95,10 @@ export function writeXlsx(workbook: Workbook, options: WriteXlsxOptions = {}): U
     pkg.addRel(WORKBOOK, REL.sharedStrings, 'xl/sharedStrings.xml');
     pkg.addPart('xl/sharedStrings.xml', CONTENT_TYPES.sharedStrings, strings.part());
   }
+  for (const extension of extensions) extension.writePackage?.(base);
+  // Last, as hooks add the differential formats it holds.
+  pkg.addRel(WORKBOOK, REL.styles, 'xl/styles.xml');
+  pkg.addPart('xl/styles.xml', CONTENT_TYPES.styles, styles.part());
   const now = options.now ?? new Date();
   pkg.addPart('docProps/core.xml', CONTENT_TYPES.core, corePart(workbook.properties, now));
   pkg.addPart('docProps/app.xml', CONTENT_TYPES.app, appPart(workbook.properties));
