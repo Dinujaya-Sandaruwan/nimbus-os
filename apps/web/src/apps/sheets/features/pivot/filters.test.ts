@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PivotFilter } from '../../shared/model/pivot';
-import { passesLabelFilter, passingValues } from './filters';
+import { createPivotField, type PivotFilter } from '../../shared/model/pivot';
+import {
+  clearFieldFilters,
+  fieldFiltered,
+  passesLabelFilter,
+  passingValues,
+  setFieldFilter,
+} from './filters';
 import type { PivotItem } from './items';
+import { salesTable } from './testData';
 
 const item = (label: string, value: PivotItem['value'] = label): PivotItem => ({
   value,
@@ -66,5 +73,27 @@ describe('pivot filters', () => {
       true,
       true,
     ]);
+  });
+});
+
+describe('setFieldFilter and clearFieldFilters', () => {
+  const label: PivotFilter = { field: 0, type: 'captionBeginsWith', value1: 'E' };
+  const value: PivotFilter = { field: 0, type: 'valueGreaterThan', value1: 5, dataField: 0 };
+
+  it('keeps one filter per field, or one of each kind when allowed', () => {
+    const table = salesTable({ filters: [label, { ...label, field: 1 }] });
+    expect(setFieldFilter(table, value).filters).toEqual([{ ...label, field: 1 }, value]);
+    const multiple = { ...table, options: { ...table.options, multipleFilters: true } };
+    expect(setFieldFilter(multiple, value).filters).toEqual([label, { ...label, field: 1 }, value]);
+  });
+
+  it('clears a field’s filters and unticked items', () => {
+    const table = salesTable({ filters: [label, value] });
+    table.fields[0] = { ...createPivotField(), hidden: ['West'] };
+    expect(fieldFiltered(table, 0)).toBe(true);
+    const cleared = clearFieldFilters(table, 0);
+    expect(cleared.filters).toEqual([]);
+    expect(cleared.fields[0]?.hidden).toEqual([]);
+    expect(fieldFiltered(cleared, 0)).toBe(false);
   });
 });

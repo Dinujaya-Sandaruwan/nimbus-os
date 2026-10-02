@@ -1,6 +1,6 @@
 import { compareText } from '../../shared/engine/coerce';
 import { wildcardRegExp } from '../../shared/engine/functions/criteria';
-import type { PivotFilter, PivotFilterType } from '../../shared/model/pivot';
+import type { PivotFilter, PivotFilterType, PivotTable } from '../../shared/model/pivot';
 import type { CellValue } from '../../shared/model/values';
 import type { PivotItem } from './items';
 
@@ -149,4 +149,40 @@ export function passingValues(filter: PivotFilter, totals: readonly CellValue[])
         return true;
     }
   });
+}
+
+/**
+ * Applies a filter from the field's drop-down. A field holds one filter,
+ * replacing any before it; with Allow multiple filters per field, one
+ * label filter and one value filter.
+ */
+export function setFieldFilter(table: PivotTable, filter: PivotFilter): PivotTable {
+  const kind = isLabelFilter(filter.type);
+  const kept = table.filters.filter(
+    (f) =>
+      f.field !== filter.field || (table.options.multipleFilters && isLabelFilter(f.type) !== kind),
+  );
+  return { ...table, filters: [...kept, filter] };
+}
+
+/** Clear Filter From "Field": its label and value filters, and its unticked items. */
+export function clearFieldFilters(table: PivotTable, field: number): PivotTable {
+  const options = table.fields[field];
+  return {
+    ...table,
+    filters: table.filters.filter((f) => f.field !== field),
+    fields: options
+      ? table.fields.map((o, i) => (i === field ? { ...o, hidden: [], pageItem: undefined } : o))
+      : table.fields,
+  };
+}
+
+/** Whether a field has anything to clear: a filter, or unticked items. */
+export function fieldFiltered(table: PivotTable, field: number): boolean {
+  const options = table.fields[field];
+  return (
+    table.filters.some((f) => f.field === field) ||
+    Boolean(options?.hidden.length) ||
+    options?.pageItem !== undefined
+  );
 }
