@@ -131,3 +131,25 @@ export function forEachMatchingNumber(
   });
   return error;
 }
+
+/** The variance of a list: sample (n - 1) or population (n); NaN when too short. */
+export function variance(xs: readonly number[], sample: boolean): number {
+  const n = xs.length - (sample ? 1 : 0);
+  return n > 0 ? sumSquares(xs) / n : NaN;
+}
+
+/** A sorted copy of a list, smallest first. */
+export function ascending(xs: readonly number[]): number[] {
+  return [...xs].sort((a, b) => a - b);
+}
+
+/**
+ * The value at a fractional 0-based position of a sorted list,
+ * interpolating linearly between neighbours, as PERCENTILE does.
+ */
+export function interpolateAt(sorted: readonly number[], position: number): number {
+  const i = Math.floor(position);
+  const low = sorted[i] ?? NaN;
+  const fraction = position - i;
+  return fraction === 0 ? low : low + fraction * ((sorted[i + 1] ?? low) - low);
+}

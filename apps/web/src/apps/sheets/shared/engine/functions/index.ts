@@ -20,6 +20,7 @@ import './matrix';
 import './numerals';
 import './reference';
 import './reshape';
+import './statDescriptive';
 import './statistical';
 import './text';
 import './trig';
