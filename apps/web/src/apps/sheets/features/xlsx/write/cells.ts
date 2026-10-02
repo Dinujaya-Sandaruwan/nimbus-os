@@ -4,6 +4,7 @@ import { pxToPoints, type Sheet } from '../../../shared/model/sheet';
 import { isCellError } from '../../../shared/model/values';
 import { el, encodeXString, text, type AttrValue, type Markup } from '../../../shared/ooxml/xml';
 
+import type { FileFormula } from './formulas';
 import type { SharedStrings } from './strings';
 
 /** What writing a sheet's cells needs from the rest of the workbook. */
@@ -12,6 +13,10 @@ export interface CellWriteContext {
   xfOf: (styleId: number | undefined) => number;
   /** Set when a formula is written without a value, so Excel should calculate on opening. */
   stale: boolean;
+  /** A formula as the file stores it (see `formulaToFile`). */
+  formula: (formula: string) => FileFormula;
+  /** Set when a cell is written as a dynamic array, which needs xl/metadata.xml. */
+  dynamicArrays: boolean;
 }
 
 /** A range as `sqref` and `ref` attributes spell it: `A1`, or `A1:C3`. */
@@ -28,9 +33,25 @@ function cellXml(sheet: Sheet, row: number, col: number, cell: Cell, ctx: CellWr
   const attrs: Record<string, AttrValue> = {
     r: cellName(row, col),
     s: ctx.xfOf(style) || undefined,
+    t: undefined,
+    cm: undefined,
   };
-  const formula = cell.formula ? el('f', {}, text(cell.formula)) : null;
-  const { value } = cell;
+  let { value } = cell;
+  let formula: Markup | null = null;
+  const file = cell.formula ? ctx.formula(cell.formula) : undefined;
+  if (cell.formula && file && !file.ok && isCellError(value) && value.error === '#NAME?')
+    // Excel refuses a file with a formula it can't read: keep what was typed as text.
+    value = `=${cell.formula}`;
+  else if (file && (cell.spill || file.dynamic)) {
+    // Excel 365's spills are array formulas over the spill range, marked
+    // dynamic by cell metadata 1 (`cm`); older Excels show them as
+    // Ctrl+Shift+Enter arrays.
+    const { rows = 1, cols = 1 } = cell.spill ?? {};
+    const ref = refOf({ top: row, left: col, bottom: row + rows - 1, right: col + cols - 1 });
+    attrs.cm = 1;
+    ctx.dynamicArrays = true;
+    formula = el('f', { t: 'array', ref }, text(file.text));
+  } else if (file) formula = el('f', {}, text(file.text));
   let v: string | null = null;
   if (typeof value === 'number') {
     if (Number.isFinite(value)) v = String(value);

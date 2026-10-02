@@ -2,6 +2,7 @@ import type { Workbook } from '../../../shared/model/workbook';
 import { CONTENT_TYPES, REL } from '../parts';
 
 import { XlsxPackage } from './package';
+import { formulaToFile, metadataPart } from './formulas';
 import { appPart, corePart } from './properties';
 import { SharedStrings } from './strings';
 import { StylesWriter } from './styles';
@@ -47,7 +48,8 @@ export function writeXlsx(workbook: Workbook, options: WriteXlsxOptions = {}): U
   const pkg = new XlsxPackage();
   const strings = new SharedStrings();
   const styles = new StylesWriter(workbook.styles, workbook.theme.fonts.minor);
-  let stale = false;
+  // What writing the sheets found that the workbook part must say.
+  const found = { stale: false, dynamicArrays: false };
 
   pkg.addRel('', REL.officeDocument, WORKBOOK);
   pkg.addRel('', REL.core, 'docProps/core.xml');
@@ -59,24 +61,31 @@ export function writeXlsx(workbook: Workbook, options: WriteXlsxOptions = {}): U
       strings,
       xfOf: styles.xfOf,
       stale: false,
+      formula: formulaToFile,
+      dynamicArrays: false,
       active: sheet.id === workbook.activeSheet,
     };
     const elements = worksheetElements(sheet, state);
-    stale ||= state.stale;
+    found.stale ||= state.stale;
+    found.dynamicArrays ||= state.dynamicArrays;
     pkg.addPart(path, CONTENT_TYPES.worksheet, worksheetPart(elements, WORKSHEET_ORDER));
     return pkg.addRel(WORKBOOK, REL.worksheet, path);
   });
 
   const elements = workbookElements(workbook, {
     sheetRels,
-    formula: (formula) => formula,
-    fullCalcOnLoad: stale,
+    formula: (text) => formulaToFile(text).text,
+    fullCalcOnLoad: found.stale,
   });
   pkg.addPart(WORKBOOK, CONTENT_TYPES.workbook, workbookPart(elements, WORKBOOK_ORDER));
   pkg.addRel(WORKBOOK, REL.theme, 'xl/theme/theme1.xml');
   pkg.addPart('xl/theme/theme1.xml', CONTENT_TYPES.theme, themePart(workbook.theme));
   pkg.addRel(WORKBOOK, REL.styles, 'xl/styles.xml');
   pkg.addPart('xl/styles.xml', CONTENT_TYPES.styles, styles.part());
+  if (found.dynamicArrays) {
+    pkg.addRel(WORKBOOK, REL.sheetMetadata, 'xl/metadata.xml');
+    pkg.addPart('xl/metadata.xml', CONTENT_TYPES.sheetMetadata, metadataPart());
+  }
   if (strings.size) {
     pkg.addRel(WORKBOOK, REL.sharedStrings, 'xl/sharedStrings.xml');
     pkg.addPart('xl/sharedStrings.xml', CONTENT_TYPES.sharedStrings, strings.part());
