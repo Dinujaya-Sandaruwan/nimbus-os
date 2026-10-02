@@ -8,9 +8,10 @@ import type { AppProps } from '@/apps/types';
 import { useWindow } from '@/shell/window/WindowContext';
 import { basename } from '@/system/fs/paths';
 
-import { loadWorkbook } from '../features/file/load';
+import { describeProblem, loadWorkbook, openedAs } from '../features/file/load';
 import { createSheetsStore, isDirty, SheetsContext, type SheetsStore } from '../shared/store/store';
 
+import { FILE_FORMATS } from './fileFormats';
 import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
 
@@ -41,7 +42,7 @@ export function Sheets({ store }: { store: SheetsStore }) {
   );
 }
 
-type Opening = { store: SheetsStore } | { error: string } | null;
+type Opening = { store: SheetsStore } | { title: string; message: string } | null;
 
 export default function SheetsApp({ args }: AppProps) {
   const window = useWindow();
@@ -53,13 +54,13 @@ export default function SheetsApp({ args }: AppProps) {
   useEffect(() => {
     if (!path) return;
     let live = true;
-    loadWorkbook(path).then(
-      (workbook) => {
+    loadWorkbook(path, FILE_FORMATS).then(
+      ({ workbook, recalculate }) => {
         if (live)
-          setOpening({ store: createSheetsStore(workbook, { path, name: basename(path) }) });
+          setOpening({ store: createSheetsStore(workbook, { ...openedAs(path), recalculate }) });
       },
       (error: unknown) => {
-        if (live) setOpening({ error: error instanceof Error ? error.message : String(error) });
+        if (live) setOpening(describeProblem(error, path));
       },
     );
     return () => {
@@ -76,7 +77,14 @@ export default function SheetsApp({ args }: AppProps) {
       onDoubleClick={() => window.toggleMaximize()}
     >
       <div className={styles.placeholder} role={opening ? 'alert' : 'status'}>
-        {opening ? `“${name}” couldn’t be opened. ${opening.error}` : `Opening “${name}”…`}
+        {opening ? (
+          <div>
+            <strong>{opening.title}</strong>
+            <p>{opening.message}</p>
+          </div>
+        ) : (
+          `Opening “${name}”…`
+        )}
       </div>
     </div>
   );
