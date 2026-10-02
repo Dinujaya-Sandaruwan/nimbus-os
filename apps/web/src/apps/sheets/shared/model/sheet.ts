@@ -5,6 +5,7 @@ import type { Chart } from './charts';
 import type { AutoFilter } from './filter';
 import type { PivotTable } from './pivot';
 import type { SortState } from './sort';
+import type { SparklineGroup } from './sparklines';
 import type { Color } from './styles';
 import type { Table } from './table';
 import type { Outline } from './outline';
@@ -75,6 +76,8 @@ export interface Sheet {
   dataTables?: DataTable[];
   /** Charts floating over the sheet (Insert > Charts), in drawing order. */
   charts?: Chart[];
+  /** Sparklines drawn in cells (Insert > Sparklines), by group. */
+  sparklineGroups?: SparklineGroup[];
 }
 
 export interface SheetSelection {
