@@ -14,6 +14,7 @@ import {
 import type { Sheet } from '../../shared/model/sheet';
 import { sheetByName, type Workbook } from '../../shared/model/workbook';
 import { chartStyle } from './chartStyles';
+import type { ChartPart } from './geometry/types';
 import {
   chartSourceRange,
   otherPlotBy,
@@ -505,4 +506,59 @@ export function switchRowColumn(workbook: Workbook, chart: Chart): Chart {
   const source = chartDataSource(workbook, chart);
   if (!source) return chart;
   return setChartData(workbook, chart, source.sheet, source.range, otherPlotBy(source.plotBy));
+}
+
+// ---- Delete ----
+
+/** The axis key a part's axis is kept under. */
+const partAxisKey = (axis: 'category' | 'value' | 'secondaryValue') =>
+  axis === 'category' ? 'categoryAxis' : axis === 'value' ? 'valueAxis' : 'secondaryValueAxis';
+
+/**
+ * The chart with a selected element deleted, as pressing Delete does: a
+ * title, legend, axis, gridlines, labels, trendline or a whole series.
+ * Null when the part can't go on its own (the chart area or plot area),
+ * so Delete removes the chart instead or does nothing.
+ */
+export function deletePart(chart: Chart, part: ChartPart): Chart | null {
+  switch (part.kind) {
+    case 'title':
+      return { ...chart, title: null };
+    case 'legend':
+      return part.series === undefined ? { ...chart, legend: null } : null;
+    case 'axis':
+    case 'axisTitle':
+    case 'gridlines': {
+      const key = partAxisKey(part.axis);
+      const axis = chart[key];
+      if (!axis) return null;
+      const patch: Partial<ChartAxis> =
+        part.kind === 'axis'
+          ? { visible: false }
+          : part.kind === 'axisTitle'
+            ? { title: null }
+            : { majorGridlines: false, minorGridlines: false };
+      return { ...chart, [key]: { ...axis, ...patch } };
+    }
+    case 'dataLabels':
+      // An empty set of labels on the series overrides the chart's.
+      return {
+        ...chart,
+        series: chart.series.map((s, i) => (i === part.series ? { ...s, dataLabels: {} } : s)),
+      };
+    case 'trendline':
+      return {
+        ...chart,
+        series: chart.series.map((s, i) =>
+          i === part.series
+            ? { ...s, trendlines: (s.trendlines ?? []).filter((_, t) => t !== part.index) }
+            : s,
+        ),
+      };
+    case 'series':
+      return { ...chart, series: chart.series.filter((_, i) => i !== part.series) };
+    case 'chartArea':
+    case 'plotArea':
+      return null;
+  }
 }

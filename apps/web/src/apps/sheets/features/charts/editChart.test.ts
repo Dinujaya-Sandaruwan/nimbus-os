@@ -10,6 +10,7 @@ import {
   axisLabel,
   canSwitchRowColumn,
   chartElementsFor,
+  deletePart,
   hasElement,
   setElement,
   switchRowColumn,
@@ -115,5 +116,18 @@ describe('switchRowColumn', () => {
     const typed = createChart(1, anchor, 'column', 'clustered', [{ values: { literal: [1, 2] } }]);
     expect(canSwitchRowColumn(workbook, typed)).toBe(false);
     expect(switchRowColumn(workbook, typed)).toBe(typed);
+  });
+});
+
+describe('deletePart', () => {
+  it('deletes the selected element as the Delete key does', () => {
+    const c = { ...chart(), title: {}, legend: { position: 'bottom' as const } };
+    expect(deletePart(c, { kind: 'title' })?.title).toBeNull();
+    expect(deletePart(c, { kind: 'legend' })?.legend).toBeNull();
+    expect(deletePart(c, { kind: 'gridlines', axis: 'value' })?.valueAxis.majorGridlines).toBe(
+      false,
+    );
+    expect(deletePart(c, { kind: 'series', series: 1 })?.series).toHaveLength(c.series.length - 1);
+    expect(deletePart(c, { kind: 'chartArea' })).toBeNull();
   });
 });
