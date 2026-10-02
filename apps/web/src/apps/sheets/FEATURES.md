@@ -63,7 +63,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [ ] References that follow edits: inserting, deleting and moving rows,
       columns, cells and sheets rewrites every formula, `#REF!` when a
       reference is deleted; copying a formula shifts its relative references
-- [ ] Number formats: Excel's format code language with sections,
+- [x] Number formats: Excel's format code language with sections,
       conditions, colours, dates and times, elapsed time, fractions,
       scientific, text and literal parts, and the General format
 - [ ] Typed input read as numbers, percentages, currency, dates, times,

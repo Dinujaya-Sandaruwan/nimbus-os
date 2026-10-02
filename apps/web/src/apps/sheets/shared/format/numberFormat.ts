@@ -7,6 +7,7 @@ import {
   compileFormat,
   type FormatSection,
 } from './formatCode';
+import { renderDate } from './formatDate';
 import { type FormattedValue, TextBuilder } from './formattedText';
 import { renderNumber } from './formatNumber';
 import { formatGeneral } from './generalFormat';
@@ -107,7 +108,7 @@ function formatNumber(
   let shownOk = true;
   if (section.kind === 'number') renderNumber(section, shown, out);
   else if (section.kind === 'date')
-    shownOk = renderGeneral(GENERAL.numbers[0] ?? section, shown, options.width, out);
+    shownOk = renderDate(section, shown, options.dateSystem ?? 1900, out);
   else shownOk = renderGeneral(section, shown, options.width, out);
   return shownOk ? out.result('right', section.color) : OVERFLOW;
 }

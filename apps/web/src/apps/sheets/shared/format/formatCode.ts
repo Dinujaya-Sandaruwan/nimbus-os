@@ -191,8 +191,9 @@ function lex(code: string): RawSection[] {
     } else if (code.slice(i, i + 5).toLowerCase() === 'am/pm') {
       push({
         kind: 'ampm',
-        am: code.slice(i, i + 2),
-        pm: code.slice(i + 3, i + 5),
+        // Excel shows AM and PM in capitals however the code spells them.
+        am: 'AM',
+        pm: 'PM',
         start,
         end: (i += 5),
       });
@@ -492,9 +493,18 @@ function compileSection(raw: RawSection): FormatSection {
   return compileNumber(raw);
 }
 
+// [$-F800] and [$-F400] stand for the system's long date and time, which
+// on en-US are these whatever the rest of the section says.
+const SYSTEM_FORMATS: [RegExp, string][] = [
+  [/\[\$-F800\][^;]*/i, '[$-F800]dddd, mmmm d, yyyy'],
+  [/\[\$-F400\][^;]*/i, '[$-F400]h:mm:ss AM/PM'],
+];
+
 /** Compiles a format code, throwing FormatCodeError for one Excel refuses. */
 export function compileFormat(code: string): CompiledFormat {
-  const raws = lex(code.trim() === '' ? 'General' : code);
+  let source = code.trim() === '' ? 'General' : code;
+  for (const [pattern, format] of SYSTEM_FORMATS) source = source.replace(pattern, format);
+  const raws = lex(source);
   if (raws.length > 4) throw new FormatCodeError('A format has at most four sections', code.length);
   const sections = raws.map(compileSection);
   let numbers = sections;
