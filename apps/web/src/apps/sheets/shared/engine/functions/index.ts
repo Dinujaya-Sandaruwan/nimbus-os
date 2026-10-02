@@ -3,6 +3,7 @@
  * before calculating; each category file registers its own functions.
  */
 import './baseConversions';
+import './cellInfo';
 import './complex';
 import './convert';
 import './database';

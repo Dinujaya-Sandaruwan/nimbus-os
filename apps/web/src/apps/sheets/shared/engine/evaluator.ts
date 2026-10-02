@@ -22,6 +22,7 @@ import {
   getFunction,
   type Arg,
   type CallContext,
+  type CellLook,
   type RowHidden,
 } from './functions/registry';
 
@@ -61,6 +62,13 @@ export interface EvalHost {
   rowHidden?(sheetId: number, row: number): RowHidden;
   now(): number;
   random(): number;
+  /** A cell's formula without its `=`; undefined for a constant. Optional, as are the rest. */
+  formula?(sheetId: number, row: number, col: number): string | undefined;
+  /** The sheet ids in tab order. */
+  sheetIds?(): readonly number[];
+  sheetName?(sheetId: number): string | undefined;
+  /** A cell's number format, alignment and protection, and its column's width, for CELL. */
+  cellLook?(sheetId: number, row: number, col: number): CellLook | undefined;
 }
 
 /** Where a formula is being calculated, and the LET names and LAMBDA parameters in force. */
@@ -78,6 +86,15 @@ export interface Frame {
  * Excel stops runaway recursion. Running out of stack sooner is #NUM! too.
  */
 const MAX_LAMBDA_DEPTH = 1000;
+
+/** CELL's view of a cell when the host doesn't describe it: Normal, in a default-width column. */
+const DEFAULT_LOOK: CellLook = {
+  numFmt: 'General',
+  hAlign: 'general',
+  locked: true,
+  width: 8.43,
+  defaultWidth: true,
+};
 
 const VALUE = cellError('#VALUE!');
 const REF = cellError('#REF!');
@@ -491,6 +508,14 @@ export class Evaluator {
       names: frame.names,
       omitted: frame.omitted,
       callLambda: (lambda, args) => this.callLambda(lambda, args, frame),
+      formula: (sheetId, row, col) => {
+        const formula = host.formula?.(sheetId, row, col);
+        return formula === undefined ? undefined : `=${formula}`;
+      },
+      sheetIds: () => host.sheetIds?.() ?? [frame.sheetId],
+      sheetName: (sheetId) => host.sheetName?.(sheetId),
+      sheetNamed: (name) => host.sheetId(name),
+      cellLook: (sheetId, row, col) => host.cellLook?.(sheetId, row, col) ?? DEFAULT_LOOK,
       now: () => host.now(),
       random: () => host.random(),
       cellValue: (sheetId, row, col) => host.cellValue(sheetId, row, col),

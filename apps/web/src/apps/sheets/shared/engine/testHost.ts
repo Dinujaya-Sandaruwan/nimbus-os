@@ -4,7 +4,7 @@ import type { CellValue } from '../model/values';
 import type { Node } from './ast';
 import { ArrayValue, type Area, type Scalar } from './calcValues';
 import { Evaluator, type EvalHost } from './evaluator';
-import type { RowHidden } from './functions/registry';
+import type { CellLook, RowHidden } from './functions/registry';
 import { parseFormula } from './parser';
 
 /**
@@ -17,15 +17,49 @@ export class TestHost implements EvalHost {
   readonly sheets = ['Sheet1', 'Sheet2', 'Sheet3'];
   readonly names = new Map<string, string>();
   readonly spills = new Map<string, Area>();
-  /** Formulas behind cells, keyed as `cells` is; their values still go in `cells`. */
+  /** Formulas behind cells (with or without `=`), keyed as `cells` is; their values still go in `cells`. */
   readonly formulas = new Map<string, string>();
   /** Hidden rows, keyed `sheetId:row`. */
   readonly hiddenRows = new Map<string, Exclude<RowHidden, undefined>>();
+
+  /** How cells look, by `sheetId:row:col`, for CELL. */
+  readonly looks = new Map<string, Partial<CellLook>>();
+
+  formula(sheetId: number, row: number, col: number): string | undefined {
+    return this.formulas.get(`${sheetId}:${row}:${col}`)?.replace(/^=/, '');
+  }
+
+  sheetIds(): readonly number[] {
+    return this.sheets.map((_, i) => i + 1);
+  }
+
+  sheetName(sheetId: number): string | undefined {
+    return this.sheets[sheetId - 1];
+  }
+
+  cellLook(sheetId: number, row: number, col: number): CellLook {
+    const look = this.looks.get(`${sheetId}:${row}:${col}`);
+    return {
+      numFmt: 'General',
+      hAlign: 'general',
+      locked: true,
+      width: 8.43,
+      defaultWidth: true,
+      ...look,
+    };
+  }
 
   set(a1: string, value: CellValue, sheetId = 1): void {
     const ref = parseA1(a1);
     if (!ref) throw new Error(a1);
     this.cells.set(`${sheetId}:${ref.top}:${ref.left}`, value);
+  }
+
+  /** Puts a formula (without `=`) and the value it gave in a cell. */
+  setFormula(a1: string, formula: string, value: CellValue, sheetId = 1): void {
+    this.set(a1, value, sheetId);
+    const ref = parseA1(a1);
+    if (ref) this.formulas.set(`${sheetId}:${ref.top}:${ref.left}`, formula);
   }
 
   sheetId(name: string): number | undefined {

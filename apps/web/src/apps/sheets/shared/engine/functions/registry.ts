@@ -1,3 +1,4 @@
+import type { HorizontalAlign } from '../../model/styles';
 import type { CellError } from '../../model/values';
 import type { Node } from '../ast';
 import type { LambdaValue, Lazy, Matrix, RefValue, Scalar, Value } from '../calcValues';
@@ -119,6 +120,27 @@ export interface CallContext {
    * number of arguments is #VALUE!; runaway recursion #NUM!.
    */
   callLambda(lambda: LambdaValue, args: readonly (Value | undefined)[]): Value;
+  /** A cell's formula with its `=`, or undefined for a constant or empty cell (FORMULATEXT). */
+  formula(sheetId: number, row: number, col: number): string | undefined;
+  /** The workbook's sheet ids in tab order, hidden sheets included (SHEET, SHEETS). */
+  sheetIds(): readonly number[];
+  /** A sheet's name, or undefined. */
+  sheetName(sheetId: number): string | undefined;
+  /** The id of the sheet called `name` (any case), or undefined. */
+  sheetNamed(name: string): number | undefined;
+  /** How a cell looks, for CELL: Normal and the default width when the host doesn't say. */
+  cellLook(sheetId: number, row: number, col: number): CellLook;
+}
+
+/** What CELL reports of a cell's formatting and its column. */
+export interface CellLook {
+  /** Number format code, as `#,##0.00` or `General`. */
+  numFmt: string;
+  hAlign: HorizontalAlign;
+  locked: boolean;
+  /** The column's width in characters, and whether it is the sheet's default. */
+  width: number;
+  defaultWidth: boolean;
 }
 
 /** A worksheet function; see the top of this file. */

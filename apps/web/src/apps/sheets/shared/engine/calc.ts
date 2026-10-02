@@ -7,7 +7,8 @@ import {
   removeCell,
   type Cell,
 } from '../model/cells';
-import type { Sheet } from '../model/sheet';
+import { columnWidth, pxToChars, type Sheet } from '../model/sheet';
+import { getStyle } from '../model/styles';
 import { cellError, type CellError } from '../model/values';
 import { findName, type DefinedName, type Workbook } from '../model/workbook';
 
@@ -15,7 +16,7 @@ import type { Node } from './ast';
 import { ArrayValue, type Area, type Scalar } from './calcValues';
 import { cellKey, keyCol, keyRow, keySheet } from './deps';
 import { Evaluator, type EvalHost } from './evaluator';
-import type { RowHidden } from './functions/registry';
+import type { CellLook, RowHidden } from './functions/registry';
 import type { DependencyGraph, FormulaCell } from './graph';
 import { parseFormula } from './parser';
 
@@ -577,6 +578,33 @@ export class Calculator implements EvalHost {
       this.nameAsts.set(entry, cached);
     }
     return cached.ast;
+  }
+
+  formula(sheetId: number, row: number, col: number): string | undefined {
+    return this.sheetsById.get(sheetId)?.cells.get(row)?.get(col)?.formula;
+  }
+
+  sheetIds(): readonly number[] {
+    return this.workbook.sheets.map((sheet) => sheet.id);
+  }
+
+  sheetName(sheetId: number): string | undefined {
+    return this.sheetsById.get(sheetId)?.name;
+  }
+
+  cellLook(sheetId: number, row: number, col: number): CellLook | undefined {
+    const sheet = this.sheetsById.get(sheetId);
+    if (!sheet) return undefined;
+    const id =
+      sheet.cells.get(row)?.get(col)?.style ?? sheet.rowStyles.get(row) ?? sheet.colStyles.get(col);
+    const { numFmt, hAlign, locked } = getStyle(this.workbook.styles, id);
+    return {
+      numFmt,
+      hAlign,
+      locked,
+      width: pxToChars(columnWidth(sheet, col)),
+      defaultWidth: !sheet.colWidths.has(col),
+    };
   }
 
   now(): number {
