@@ -115,3 +115,70 @@ describe('LAMBDA', () => {
     expect(calc('=LET(y,1,ISOMITTED(y))')).toBe(false);
   });
 });
+
+describe('MAP, REDUCE, SCAN, BYROW, BYCOL and MAKEARRAY', () => {
+  it('MAKEARRAY builds an array from row and column numbers', () => {
+    const { calc, rows } = setupEvaluator();
+    expect(rows('=MAKEARRAY(3,3,LAMBDA(r,c,r*c))')).toEqual([
+      [1, 2, 3],
+      [2, 4, 6],
+      [3, 6, 9],
+    ]);
+    expect(rows('=MAKEARRAY(1,2,LAMBDA(r,c,c))')).toEqual([[1, 2]]);
+    expect(calc('=MAKEARRAY(0,2,LAMBDA(r,c,c))')).toBe(err('#VALUE!'));
+    expect(calc('=MAKEARRAY(2,2,LAMBDA(r,r))')).toBe(err('#VALUE!'));
+    expect(calc('=MAKEARRAY(2,2,5)')).toBe(err('#VALUE!'));
+    expect(rows('=MAKEARRAY(1,2,LAMBDA(r,c,{1,2}))')).toEqual([[err('#CALC!'), err('#CALC!')]]);
+  });
+
+  it('REDUCE folds an array into one value', () => {
+    const { calc, host } = setupEvaluator();
+    host.set('B1', 1);
+    host.set('B2', 2);
+    host.set('B3', 3);
+    expect(calc('=REDUCE(,{1,2,3},LAMBDA(a,b,a+b))')).toBe(6);
+    expect(calc('=REDUCE(1,{1,2;3,4},LAMBDA(a,b,a*b))')).toBe(24);
+    expect(calc('=REDUCE(0,B1:B3,LAMBDA(a,b,IF(b>1,a+b^2,a)))')).toBe(13);
+    expect(calc('=REDUCE("",{"a","b"},LAMBDA(a,b,a&b))')).toBe('ab');
+    expect(calc('=REDUCE(0,{1,2},LAMBDA(a,a))')).toBe(err('#VALUE!'));
+  });
+
+  it('SCAN gives every step of the fold, in the array’s shape', () => {
+    const { rows } = setupEvaluator();
+    expect(rows('=SCAN(0,{1,2,3},LAMBDA(a,b,a+b))')).toEqual([[1, 3, 6]]);
+    expect(rows('=SCAN("",{"a","b";"c","d"},LAMBDA(t,i,t&i))')).toEqual([
+      ['a', 'ab'],
+      ['abc', 'abcd'],
+    ]);
+  });
+
+  it('BYROW and BYCOL call the LAMBDA with each row or column', () => {
+    const { calc, rows, host } = setupEvaluator();
+    host.set('B1', 1);
+    host.set('C1', 2);
+    host.set('B2', 3);
+    host.set('C2', 4);
+    expect(rows('=BYROW(B1:C2,LAMBDA(r,SUM(r)))')).toEqual([[3], [7]]);
+    expect(rows('=BYCOL(B1:C2,LAMBDA(c,MAX(c)))')).toEqual([[3, 4]]);
+    expect(rows('=BYROW({1,2;3,4},LAMBDA(r,SUM(r)))')).toEqual([[3], [7]]);
+    expect(rows('=BYROW(B1:C2,LAMBDA(r,ROW(r)))')).toEqual([[1], [2]]);
+    expect(calc('=BYROW({1,2},LAMBDA(r,r))')).toBe(err('#CALC!'));
+    expect(rows('=BYCOL({1,2},LAMBDA(c,c))')).toEqual([[1, 2]]);
+  });
+
+  it('MAP calls the LAMBDA with the elements at each position', () => {
+    const { calc, rows, host } = setupEvaluator();
+    host.set('B1', 1);
+    host.set('B2', 5);
+    expect(rows('=MAP({1,2;3,4},LAMBDA(a,a*2))')).toEqual([
+      [2, 4],
+      [6, 8],
+    ]);
+    expect(rows('=MAP({1,2},{10,20},LAMBDA(a,b,a+b))')).toEqual([[11, 22]]);
+    expect(rows('=MAP({1,2,3},10,LAMBDA(a,b,a*b))')).toEqual([[10, 20, 30]]);
+    expect(rows('=MAP({1,2,3},{1,2},LAMBDA(a,b,a+b))')).toEqual([[2, 4, err('#N/A')]]);
+    expect(rows('=MAP(B1:B2,LAMBDA(c,ROW(c)*10+c))')).toEqual([[11], [25]]);
+    expect(calc('=MAP({1,2},LAMBDA(a,b,a))')).toBe(err('#VALUE!'));
+    expect(rows('=MAP({1,2},LAMBDA(a,IF(a>1,a)))')).toEqual([[false, 2]]);
+  });
+});
