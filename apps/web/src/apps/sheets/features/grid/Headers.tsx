@@ -43,6 +43,7 @@ export function ColumnHeaders({ axes, panes, fontSize, state }: HeaderProps) {
         <div
           key={col}
           className={`${styles.colHead} ${stateClass(state?.(col) ?? 'none')}`}
+          data-hidden-before={col > 0 && axes.cols.size(col - 1) === 0 ? '' : undefined}
           data-state={shownState(state?.(col))}
           style={{ left: axes.cols.offset(col) - pane.originX, width }}
           data-col={col}
@@ -81,6 +82,7 @@ export function RowHeaders({ axes, panes, fontSize, state }: HeaderProps) {
         <div
           key={row}
           className={`${styles.rowHead} ${stateClass(state?.(row) ?? 'none')}`}
+          data-hidden-before={row > 0 && axes.rows.size(row - 1) === 0 ? '' : undefined}
           data-state={shownState(state?.(row))}
           style={{ top: axes.rows.offset(row) - pane.originY, height }}
           data-row={row}

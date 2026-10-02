@@ -95,7 +95,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [x] Status bar: Ready, Enter, Edit and Point modes, Average, Count and Sum
       of the selection (Min, Max and Numerical Count to choose), view buttons
       and the zoom slider
-- [ ] Column widths and row heights by dragging, double-click to AutoFit,
+- [x] Column widths and row heights by dragging, double-click to AutoFit,
       hiding and unhiding
 
 ## Phase 3 — Home

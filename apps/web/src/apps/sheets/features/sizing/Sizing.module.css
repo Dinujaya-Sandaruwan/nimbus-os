@@ -1,0 +1,16 @@
+/* The sizing dialogs' one field. */
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  font: inherit;
+}
+
+.input[data-invalid] {
+  outline: 1px solid #c42b1c;
+}
+
+.problem {
+  margin: 8px 0 0;
+  color: #c42b1c;
+}

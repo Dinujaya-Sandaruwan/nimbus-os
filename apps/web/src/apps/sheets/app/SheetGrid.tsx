@@ -1,18 +1,37 @@
+import type { HTMLAttributes } from 'react';
+
 import { CellEditor } from '../features/editing/CellEditor';
 import { RefOutlines } from '../features/editing/RefOutlines';
 import { useEditingGrid } from '../features/editing/useEditingGrid';
 import { Grid } from '../features/grid/Grid';
+import { sizingKeyDown } from '../features/sizing/sizingMenu';
 import type { GridOverlay } from '../shared/grid/contracts';
+import { useSheetsStore } from '../shared/store/store';
+
+import { openHeaderMenu } from './gridMenus';
 
 /** Drawn over the cells in every pane, in this order. */
 const OVERLAYS: readonly GridOverlay[] = [RefOutlines];
 
-/** The grid, with what the features add to it: the cell editor, its keys and its outlines. */
+/**
+ * The grid, with what the features add to it: the cell editor, its keys
+ * and its outlines, the header menus and the keys that hide rows and columns.
+ */
 export function SheetGrid() {
+  const store = useSheetsStore();
   const editing = useEditingGrid();
+  const cellProps: HTMLAttributes<HTMLDivElement> = {
+    ...editing.cellProps,
+    onKeyDown: (event) => {
+      editing.cellProps.onKeyDown?.(event);
+      if (!event.defaultPrevented && sizingKeyDown(store, event)) event.preventDefault();
+    },
+  };
   return (
     <Grid
-      cellProps={editing.cellProps}
+      cellProps={cellProps}
+      colHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'cols', event) }}
+      rowHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'rows', event) }}
       onCellPointerDown={editing.onCellPointerDown}
       overlays={OVERLAYS}
     >

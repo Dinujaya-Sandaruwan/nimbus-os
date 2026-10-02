@@ -4,11 +4,14 @@ import {
   useRef,
   useState,
   type HTMLAttributes,
+  type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
 
 import type { CellDecorator, GridGeometry, GridOverlay, Rect } from '../../shared/grid/contracts';
+import type { LineAxis } from '../../shared/store/sizing';
 import { sheetAxes } from '../../shared/layout/axes';
 import { MAX_COLS, MAX_ROWS } from '../../shared/model/address';
 import { navigateByKey } from '../../shared/store/navigate';
@@ -26,6 +29,8 @@ import { columnHeaderHeight, rowHeaderWidth } from './headerSize';
 import { ColumnHeaders, RowHeaders, type HeaderState } from './Headers';
 import { PaneView } from './Pane';
 import { pressCells, pressCorner, pressHeaders, type CellPointerDown } from './pointer';
+import { alongStrip, boundaryAt, dragBoundary, fitBoundary, type ResizeDrag } from './resizing';
+import { ResizeGuide } from './ResizeGuide';
 import { panesOf, paneRows, type Pane } from './panes';
 import { clampScroll } from './scrolling';
 import { VerticalScrollbar } from './Scrollbar';
@@ -128,6 +133,7 @@ export function Grid({
   const layout = useSheets((state) => state.revisions.layout(state.activeSheet));
   const selection = useSheets((state) => state.selection);
   const fonts = useFontsLoaded();
+  const [resize, setResize] = useState<ResizeDrag | null>(null);
   const own = useRef<HTMLDivElement>(null);
   const cells = cellsRef ?? own;
 
@@ -194,6 +200,30 @@ export function Grid({
     },
   };
 
+  /** Header strip handlers that drag a boundary, AutoFit on double-click and show the resize cursor. */
+  const boundary = (axis: LineAxis, props: HTMLAttributes<HTMLDivElement> | undefined) => ({
+    onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
+      props?.onPointerMove?.(event);
+      const strip = event.currentTarget;
+      const hit = event.buttons === 0 && boundaryAt(store, axis, alongStrip(event, strip, axis));
+      strip.style.cursor = hit ? (axis === 'cols' ? 'col-resize' : 'row-resize') : '';
+    },
+    onDoubleClick: (event: MouseEvent<HTMLDivElement>) => {
+      props?.onDoubleClick?.(event);
+      const hit = boundaryAt(store, axis, alongStrip(event, event.currentTarget, axis));
+      if (hit) fitBoundary(store, axis, hit.index);
+    },
+  });
+  /** A press on a boundary starts dragging it, before the headers would select. */
+  const grab = (axis: LineAxis, event: PointerEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.button !== 0) return false;
+    const hit = boundaryAt(store, axis, alongStrip(event, event.currentTarget, axis));
+    if (!hit) return false;
+    event.preventDefault();
+    dragBoundary(store, axis, hit, event, setResize);
+    return true;
+  };
+
   const top = (pane: Pane) => pane.top === 0;
   const left = (pane: Pane) => pane.left === 0;
   return (
@@ -219,8 +249,10 @@ export function Grid({
       <div
         className={styles.colHeads}
         {...colHeaderProps}
+        {...boundary('cols', colHeaderProps)}
         onPointerDown={(event) => {
           colHeaderProps?.onPointerDown?.(event);
+          if (grab('cols', event)) return;
           const element = area();
           if (element) pressHeaders(store, element, event, 'cols');
         }}
@@ -233,8 +265,10 @@ export function Grid({
       <div
         className={styles.rowHeads}
         {...rowHeaderProps}
+        {...boundary('rows', rowHeaderProps)}
         onPointerDown={(event) => {
           rowHeaderProps?.onPointerDown?.(event);
+          if (grab('rows', event)) return;
           const element = area();
           if (element) pressHeaders(store, element, event, 'rows');
         }}
@@ -279,6 +313,9 @@ export function Grid({
         {sheet.freeze && <FreezeLines panes={panes} />}
       </div>
       {typeof children === 'function' ? children(geometry) : children}
+      {resize && (
+        <ResizeGuide drag={resize} head={{ width: headWidth, height: headHeight }} scale={scale} />
+      )}
     </div>
   );
 }

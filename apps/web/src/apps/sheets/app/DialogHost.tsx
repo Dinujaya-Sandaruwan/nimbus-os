@@ -4,6 +4,14 @@ import { FormulaProblem } from '../features/editing/FormulaProblem';
 import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
 import { InvalidReference } from '../features/formulaBar/InvalidReference';
 import { MoveOrCopy, SheetNameProblem, UnhideSheet } from '../features/sheetTabs/SheetDialogs';
+import {
+  COLUMN_WIDTH,
+  ColumnWidth,
+  ROW_HEIGHT,
+  RowHeight,
+  STANDARD_WIDTH,
+  StandardWidth,
+} from '../features/sizing/SizeDialogs';
 import { MOVE_OR_COPY, SHEET_NAME_PROBLEM, UNHIDE_SHEET } from '../features/sheetTabs/tabMenu';
 import { ZOOM_DIALOG, ZoomDialog } from '../features/status/ZoomDialog';
 import { FORMULA_PROBLEM } from '../shared/store/editKeys';
@@ -21,6 +29,9 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [UNHIDE_SHEET]: UnhideSheet,
   [SHEET_NAME_PROBLEM]: SheetNameProblem,
   [ZOOM_DIALOG]: ZoomDialog,
+  [COLUMN_WIDTH]: ColumnWidth,
+  [ROW_HEIGHT]: RowHeight,
+  [STANDARD_WIDTH]: StandardWidth,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

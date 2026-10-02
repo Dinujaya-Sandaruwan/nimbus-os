@@ -300,3 +300,45 @@
   pointer-events: auto;
   cursor: crosshair;
 }
+
+/* Dragging a header boundary: where it would go, and the size. */
+.guideCol,
+.guideRow {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.guideCol {
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed #444;
+}
+
+.guideRow {
+  right: 0;
+  left: 0;
+  border-top: 1px dashed #444;
+}
+
+.resizeTip {
+  position: absolute;
+  z-index: 5;
+  padding: 2px 6px;
+  border: 1px solid #bbb;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+  color: #333;
+  font-size: 12px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* A header beside hidden columns or rows shows a double line where they are. */
+.colHead[data-hidden-before] {
+  border-left: 3px double var(--sheet-head-line);
+}
+
+.rowHead[data-hidden-before] {
+  border-top: 3px double var(--sheet-head-line);
+}
