@@ -1,4 +1,11 @@
-import { MAX_COLS, MAX_ROWS, rangeContains, rangesOverlap, type RangeRef } from '../model/address';
+import {
+  MAX_COLS,
+  MAX_ROWS,
+  rangeContains,
+  rangesOverlap,
+  type CellRef,
+  type RangeRef,
+} from '../model/address';
 import {
   forEachCellIn,
   hasContent,
@@ -7,11 +14,47 @@ import {
   removeCell,
   type Cell,
 } from '../model/cells';
-import type { Note } from '../model/note';
 import type { Outline } from '../model/outline';
 import type { Sheet } from '../model/sheet';
 
 import { shiftRange, type ShiftEdit } from './adjust';
+
+/** Items pinned to one cell, as notes are, where they go when rows or columns come and go. */
+function shiftPinned<T extends CellRef>(items: T[], edit: ShiftEdit): T[] {
+  return items.flatMap((item) => {
+    const at = shiftRange(
+      { top: item.row, left: item.col, bottom: item.row, right: item.col },
+      edit,
+    );
+    if (!at) return [];
+    return at.top === item.row && at.left === item.col
+      ? [item]
+      : [{ ...item, row: at.top, col: at.left }];
+  });
+}
+
+/**
+ * Items pinned to one cell moved with the cells of `from` to `dest`: those
+ * inside `from` go along, and those already in `dest` are pasted over.
+ */
+function movePinned<T extends CellRef>(
+  source: T[] | undefined,
+  target: T[] | undefined,
+  from: RangeRef,
+  dest: RangeRef,
+): [T[], T[]] {
+  const inside = (item: T) => rangeContains(from, item.row, item.col);
+  const moved = (source ?? [])
+    .filter(inside)
+    .map((item) => ({
+      ...item,
+      row: item.row - from.top + dest.top,
+      col: item.col - from.left + dest.left,
+    }));
+  const kept = (source ?? []).filter((item) => !inside(item));
+  const landed = source === target ? kept : (target ?? []);
+  return [kept, [...landed.filter((item) => !rangeContains(dest, item.row, item.col)), ...moved]];
+}
 
 /**
  * Where a row or column index goes when rows or columns are inserted or
@@ -115,17 +158,7 @@ export function shiftSheet(sheet: Sheet, edit: ShiftEdit): void {
       const range = shiftRange(link.range, edit);
       return range ? [range === link.range ? link : { ...link, range }] : [];
     });
-  if (sheet.notes)
-    sheet.notes = sheet.notes.flatMap((note) => {
-      const at = shiftRange(
-        { top: note.row, left: note.col, bottom: note.row, right: note.col },
-        edit,
-      );
-      if (!at) return [];
-      return at.top === note.row && at.left === note.col
-        ? [note]
-        : [{ ...note, row: at.top, col: at.left }];
-    });
+  if (sheet.notes) sheet.notes = shiftPinned(sheet.notes, edit);
 }
 
 /**
@@ -169,17 +202,8 @@ export function moveCells(
   }));
   source.merges = source.merges.filter((merge) => !within(merge));
   target.merges = [...target.merges.filter((merge) => !rangesOverlap(merge, dest)), ...movedMerges];
-  if (source.notes || target.notes) {
-    const inside = (note: Note) => rangeContains(from, note.row, note.col);
-    const movedNotes = (source.notes ?? [])
-      .filter(inside)
-      .map((note) => ({ ...note, row: note.row + dRow, col: note.col + dCol }));
-    source.notes = (source.notes ?? []).filter((note) => !inside(note));
-    target.notes = [
-      ...(target.notes ?? []).filter((note) => !rangeContains(dest, note.row, note.col)),
-      ...movedNotes,
-    ];
-  }
+  if (source.notes || target.notes)
+    [source.notes, target.notes] = movePinned(source.notes, target.notes, from, dest);
   if (!source.hyperlinks && !target.hyperlinks) return;
   const movedLinks = (source.hyperlinks ?? [])
     .filter((link) => within(link.range))
