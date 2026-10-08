@@ -21,7 +21,7 @@ import {
   type PivotStyleOption,
 } from '../design';
 
-import { BusyIcon } from './BusyIcon';
+import { BusyIcon } from '../../../shared/ui/BusyIcon';
 import styles from './PivotDesignTab.module.css';
 import { PivotStyleGallery } from './PivotStyleGallery';
 

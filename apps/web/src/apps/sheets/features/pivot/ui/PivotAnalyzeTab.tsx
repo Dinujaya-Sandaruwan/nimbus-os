@@ -30,7 +30,7 @@ import {
 import { PIVOT_FIELDS_PANE } from '../commands';
 import { fieldName } from '../definition';
 
-import { BusyIcon } from './BusyIcon';
+import { BusyIcon } from '../../../shared/ui/BusyIcon';
 import styles from './PivotAnalyzeTab.module.css';
 
 /** PivotTable Name: renames the table on Enter or on leaving the box. */
