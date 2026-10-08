@@ -67,3 +67,4 @@ export {
   type CreateTableTarget,
 } from './tableCommands';
 export { CreateTableHost, FormatAsTableButton, InsertTableButton } from './TableHosts';
+export { tableShifter, useTableShifts } from './tableShifter';
