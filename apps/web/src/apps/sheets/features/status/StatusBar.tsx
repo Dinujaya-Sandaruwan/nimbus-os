@@ -7,7 +7,9 @@ import type { MenuEntry } from '@/shell/menu/types';
 import { formatValue } from '../../shared/format/numberFormat';
 import { styleIdAt } from '../../shared/model/styleAt';
 import { getStyle } from '../../shared/model/styles';
+import type { SheetViewMode } from '../../shared/model/sheet';
 import { activeSheetOf, useSheets, useSheetsStore } from '../../shared/store/store';
+import { setWorkbookView, workbookViewOf } from '../../shared/store/view';
 
 import {
   aggregate,
@@ -22,6 +24,13 @@ import { sliderAt, SLIDER_STEPS, zoomAt, zoomStep } from './zoom';
 import { ZOOM_DIALOG } from './ZoomDialog';
 
 const MODES = { enter: 'Enter', edit: 'Edit', point: 'Point' } as const;
+
+/** The view buttons, in Excel's order. */
+const VIEWS: { view: SheetViewMode; label: string; Icon: typeof FileText }[] = [
+  { view: 'normal', label: 'Normal', Icon: LayoutGrid },
+  { view: 'pageLayout', label: 'Page Layout', Icon: FileText },
+  { view: 'pageBreakPreview', label: 'Page Break Preview', Icon: Rows3 },
+];
 
 /**
  * The bar along the bottom of the window, as Excel's: the cell mode at the
@@ -83,33 +92,20 @@ export function StatusBar() {
       <span className={styles.mode}>{mode ? MODES[mode] : 'Ready'}</span>
       <Figures figures={figures} shown={shown} show={show} />
       <div className={styles.views} role="group" aria-label="Views">
-        <button
-          type="button"
-          className={styles.icon}
-          aria-label="Normal"
-          aria-pressed
-          title="Normal"
-        >
-          <LayoutGrid size={14} />
-        </button>
-        <button
-          type="button"
-          className={styles.icon}
-          aria-label="Page Layout"
-          title="Page Layout"
-          disabled
-        >
-          <FileText size={14} />
-        </button>
-        <button
-          type="button"
-          className={styles.icon}
-          aria-label="Page Break Preview"
-          title="Page Break Preview"
-          disabled
-        >
-          <Rows3 size={14} />
-        </button>
+        {VIEWS.map(({ view, label, Icon }) => (
+          <button
+            key={view}
+            type="button"
+            className={styles.icon}
+            aria-label={label}
+            aria-pressed={workbookViewOf(sheet) === view}
+            title={label}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setWorkbookView(store, view)}
+          >
+            <Icon size={14} />
+          </button>
+        ))}
       </div>
       <div className={styles.zoom}>
         <button

@@ -9,6 +9,7 @@ import { FindSelectButton } from '../../features/find/FindSelectButton';
 import { FormatGroups } from '../../features/format/FormatGroups';
 import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
 import { ShowGroup } from '../../features/view/ShowGroup';
+import { ViewsGroup } from '../../features/view/ViewsGroup';
 import { WindowGroup } from '../../features/view/WindowGroup';
 import { ZoomGroup } from '../../features/view/ZoomGroup';
 
@@ -57,6 +58,7 @@ export function ribbonTabs(): TabDef[] {
       keyTip: 'W',
       content: (
         <ViewTab
+          views={<ViewsGroup />}
           show={<ShowGroup />}
           zoom={<ZoomGroup dialog={ZOOM_DIALOG} />}
           window={<WindowGroup />}

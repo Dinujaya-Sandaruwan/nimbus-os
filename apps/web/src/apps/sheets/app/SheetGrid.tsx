@@ -15,13 +15,14 @@ import { findKeyDown } from '../features/find/find';
 import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
+import { PageBreakPreview } from '../features/view/PageBreakPreview';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
 
 import { openHeaderMenu } from './gridMenus';
 
 /** Drawn over the cells in every pane, in this order. */
-const OVERLAYS: readonly GridOverlay[] = [RefOutlines, CopyAnts, FillHandle];
+const OVERLAYS: readonly GridOverlay[] = [RefOutlines, PageBreakPreview, CopyAnts, FillHandle];
 
 /**
  * The grid, with what the features add to it: the cell editor, its keys

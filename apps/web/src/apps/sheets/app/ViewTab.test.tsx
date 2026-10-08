@@ -83,4 +83,24 @@ describe('the View tab', () => {
     expect(activeSheetOf(store.getState()).split).toMatchObject({ x: 0, y: 100 });
     expect(document.querySelectorAll('[data-pane]')).toHaveLength(2);
   });
+
+  it('shows the sheet in Page Break Preview from the ribbon or the status bar', () => {
+    const store = setup();
+    act(() =>
+      store.getState().transact('Type', (tx) => {
+        tx.enter(store.getState().activeSheet, 0, 0, 'x');
+        tx.enter(store.getState().activeSheet, 59, 2, 'x');
+      }),
+    );
+    fireEvent.click(group('Workbook Views').getByRole('button', { name: /^Page Break Preview/ }));
+    expect(activeSheetOf(store.getState()).view).toBe('pageBreakPreview');
+    expect(screen.getAllByText('Page 1').length).toBeGreaterThan(0);
+    act(() => store.getState().scrollTo(0, 800));
+    expect(screen.getByRole('separator', { name: 'Page break above row 46' })).toBeTruthy();
+    const status = within(screen.getByRole('group', { name: 'Views' }));
+    expect(status.getByRole('button', { name: 'Page Break Preview' }).ariaPressed).toBe('true');
+    fireEvent.click(status.getByRole('button', { name: 'Normal' }));
+    expect(activeSheetOf(store.getState()).view).toBeUndefined();
+    expect(screen.queryByText('Page 1')).toBeNull();
+  });
 });

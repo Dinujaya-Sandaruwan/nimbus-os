@@ -1,6 +1,6 @@
 import { sheetAxes } from '../layout/axes';
 import { boundingRange, type RangeRef } from '../model/address';
-import type { Sheet } from '../model/sheet';
+import type { Sheet, SheetViewMode } from '../model/sheet';
 
 import { activeRangeOf } from './selection';
 import { activeSheetOf, ZOOM_MAX, ZOOM_MIN, type Sheets, type SheetsStore } from './store';
@@ -78,3 +78,13 @@ export function scrollToSelection(store: SheetsStore): void {
       : state.scroll.y;
   state.scrollTo(x, y);
 }
+
+/** View > Workbook Views and the status bar's view buttons: Normal, Page Break Preview or Page Layout. */
+export function setWorkbookView(store: SheetsStore, view: SheetViewMode): void {
+  const sheet = activeSheetOf(store.getState());
+  if ((sheet.view ?? 'normal') === view) return;
+  changeView(store, sheet.id, { view: view === 'normal' ? undefined : view });
+}
+
+/** The workbook view a sheet shows in. */
+export const workbookViewOf = (sheet: Sheet): SheetViewMode => sheet.view ?? 'normal';
