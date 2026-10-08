@@ -5,6 +5,8 @@
  */
 export { ChangeChartTypeHost, InsertChartHost, SelectDataHost } from './ChartHosts';
 export { ChartDesign } from './ChartDesignTab';
+export { ChartFormat } from './ChartFormatTab';
+export { FormatChartHost } from './FormatChartHost';
 export { ChartLayer } from './ChartLayer';
 export { InsertChartButtons } from './InsertChartButtons';
 export {

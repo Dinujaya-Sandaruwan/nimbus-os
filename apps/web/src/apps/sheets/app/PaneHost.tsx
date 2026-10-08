@@ -1,5 +1,6 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { FORMAT_CHART_PANE, FormatChartHost } from '../features/charts';
 import { PIVOT_FIELDS_PANE, PivotFieldsHost } from '../features/pivot';
 import { useSheets, useSheetsStore } from '../shared/store/store';
 
@@ -9,6 +10,7 @@ import { useSheets, useSheetsStore } from '../shared/store/store';
  */
 const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {
   [PIVOT_FIELDS_PANE]: PivotFieldsHost,
+  [FORMAT_CHART_PANE]: FormatChartHost,
 };
 
 /** Docks the task pane the store names at the window's right. */
