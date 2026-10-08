@@ -1,0 +1,24 @@
+/* A hit area a little larger than the grid's 7px handle, over it. */
+.handle {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  cursor: crosshair;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* The cells the drag will fill, outlined grey as Excel does while dragging. */
+.preview {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed #8a8a8a;
+  pointer-events: none;
+}
+
+/* Cells dragging back over will clear. */
+.clearing {
+  position: absolute;
+  background: rgb(128 128 128 / 35%);
+  pointer-events: none;
+}

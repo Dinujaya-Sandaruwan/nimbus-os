@@ -9,6 +9,8 @@ import { CellEditor } from '../features/editing/CellEditor';
 import { RefOutlines } from '../features/editing/RefOutlines';
 import { useEditingGrid } from '../features/editing/useEditingGrid';
 import { fillKeyDown } from '../features/fill/fill';
+import { FillHandle } from '../features/fill/FillHandle';
+import { fillHandleDown } from '../features/fill/handleDrag';
 import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
@@ -18,7 +20,7 @@ import { useSheetsStore } from '../shared/store/store';
 import { openHeaderMenu } from './gridMenus';
 
 /** Drawn over the cells in every pane, in this order. */
-const OVERLAYS: readonly GridOverlay[] = [RefOutlines, CopyAnts];
+const OVERLAYS: readonly GridOverlay[] = [RefOutlines, CopyAnts, FillHandle];
 
 /**
  * The grid, with what the features add to it: the cell editor, its keys
@@ -51,7 +53,9 @@ export function SheetGrid() {
       cellProps={cellProps}
       colHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'cols', event) }}
       rowHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'rows', event) }}
-      onCellPointerDown={editing.onCellPointerDown}
+      onCellPointerDown={(cell, event) =>
+        fillHandleDown(store, cell, event) ?? editing.onCellPointerDown(cell, event)
+      }
       overlays={OVERLAYS}
       cellsRef={cellsRef}
     >
