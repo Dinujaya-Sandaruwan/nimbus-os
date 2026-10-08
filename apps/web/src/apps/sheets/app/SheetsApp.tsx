@@ -13,6 +13,7 @@ import { describeProblem, loadWorkbook, openedAs } from '../features/file/load';
 import { templateBookName } from '../features/file/open';
 import { SaveGuard } from '../features/file/SaveGuard';
 import { templateById } from '../features/file/templates';
+import { pivotDataSource } from '../features/pivot';
 import { createSheetsStore, isDirty, SheetsContext, type SheetsStore } from '../shared/store/store';
 
 import { FILE_FORMATS } from './fileFormats';
@@ -58,15 +59,20 @@ export function Sheets({ store, children }: { store: SheetsStore; children?: Rea
 
 type Opening = { store: SheetsStore } | { title: string; message: string } | null;
 
+/** The engine's hooks into features: GETPIVOTDATA reads the workbook's PivotTables. */
+const ENGINE = { pivotData: pivotDataSource };
+
 export default function SheetsApp({ args }: AppProps) {
   const window = useWindow();
   const path = typeof args?.path === 'string' ? args.path : null;
   const [opening, setOpening] = useState<Opening>(() => {
     if (path) return null;
     const template = templateById(args?.template);
-    if (!template) return { store: createSheetsStore() };
+    if (!template) return { store: createSheetsStore(undefined, { engine: ENGINE }) };
     const name = templateBookName(template);
-    return { store: createSheetsStore(template.build(), { name, recalculate: true }) };
+    return {
+      store: createSheetsStore(template.build(), { name, recalculate: true, engine: ENGINE }),
+    };
   });
 
   useEffect(() => {
@@ -75,7 +81,9 @@ export default function SheetsApp({ args }: AppProps) {
     loadWorkbook(path, FILE_FORMATS).then(
       ({ workbook, recalculate }) => {
         if (live)
-          setOpening({ store: createSheetsStore(workbook, { ...openedAs(path), recalculate }) });
+          setOpening({
+            store: createSheetsStore(workbook, { ...openedAs(path), recalculate, engine: ENGINE }),
+          });
       },
       (error: unknown) => {
         if (live) setOpening(describeProblem(error, path));
