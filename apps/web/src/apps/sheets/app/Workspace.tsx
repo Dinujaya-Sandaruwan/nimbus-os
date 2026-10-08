@@ -1,4 +1,6 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
+
+import { KeyTips } from '@/components/office/KeyTips';
 
 import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
@@ -39,7 +41,7 @@ function windowKeyDown(store: SheetsStore, event: KeyboardEvent) {
   event.preventDefault();
 }
 
-/** A Sheets window: title bar, ribbon, the sheet with its panes, and the status bar. */
+/** A Sheets window: title bar, ribbon, the sheet with its panes, and the status bar, with Alt's key tips. */
 export function Workspace() {
   const store = useSheetsStore();
   const file = useFileContext();
@@ -47,8 +49,10 @@ export function Workspace() {
   const formulaBar = useSheets((state) => state.showFormulaBar);
   const tabs = useRibbonTabs();
   const [tabShare, setTabShare] = useState(TAB_SHARE);
+  const workspace = useRef<HTMLDivElement>(null);
   return (
     <div
+      ref={workspace}
       className={styles.workspace}
       onKeyDown={(event) => {
         if (!fileKeyDown(file, event)) windowKeyDown(store, event);
@@ -84,6 +88,7 @@ export function Workspace() {
         {backstage && <Backstage protect={<InfoProtect />} />}
       </div>
       <DialogHost />
+      <KeyTips root={workspace} />
     </div>
   );
 }
