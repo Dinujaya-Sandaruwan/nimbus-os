@@ -3,6 +3,9 @@
  * shows cell by cell, and its dialogs and Fields pane. Nothing here keeps
  * state; the app holds the workbook and calls these.
  *
+ * - Making, changing, refreshing, moving and deleting a table in a window,
+ *   each one undoable step: `createPivot`, `updatePivot`, `refreshCache`
+ *   and the rest of commands.ts.
  * - Insert > PivotTable: `CreatePivotDialog`, then `newPivot(...)`; pass
  *   `pivotXlsx` in the xlsx extensions so the parts round-trip.
  * - Each change to a table (Fields pane, dialogs, filter menus) answers a
@@ -18,6 +21,21 @@ export {
   PivotSourceError,
   sourceText,
 } from './cache';
+export {
+  changeSource,
+  clearPivot,
+  createPivot,
+  deletePivot,
+  movePivot,
+  PIVOT_FIELDS_PANE,
+  PIVOT_OVERLAP,
+  proposedSource,
+  refreshAll,
+  refreshCache,
+  selectedPivot,
+  updatePivot,
+  type PivotResult,
+} from './commands';
 export { computePivot, type ComputeOptions } from './compute';
 export {
   addField,
