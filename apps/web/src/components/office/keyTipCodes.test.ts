@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { keyTipCodes, matchKeyTip } from './codes';
+import { keyTipCodes, matchKeyTip } from './keyTipCodes';
 
 describe('keyTipCodes', () => {
   it('gives a lone initial alone and shared ones a second letter', () => {

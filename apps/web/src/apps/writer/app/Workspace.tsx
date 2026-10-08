@@ -1,6 +1,8 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import { useCallback, useMemo, useRef } from 'react';
 
+import { KeyTips } from '@/components/office/KeyTips';
+
 import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
 import { findInDocument } from '../features/find/commands';
@@ -17,7 +19,6 @@ import { PrintPage } from '../features/print/PrintPage';
 import { TABS_DIALOG } from '../features/paragraph/tabsModel';
 import { WORD_COUNT_DIALOG, wordCount } from '../features/proofing/wordCount';
 import { Rulers } from '../features/ruler/Rulers';
-import { KeyTips } from '../features/keytips/KeyTips';
 import { isSearchKey } from '../features/search/key';
 import { SearchBox } from '../features/search/SearchBox';
 import { StatusBar } from '../features/status/StatusBar';

@@ -1,12 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-import {
-  isSplitArrow,
-  KEY_TIP_ATTRIBUTE,
-  RIBBON_CONTROLS,
-} from '@/components/office/ribbonControls';
+import { isSplitArrow, KEY_TIP_ATTRIBUTE, RIBBON_CONTROLS } from './ribbonControls';
 
-import { keyTipCodes, matchKeyTip } from './codes';
+import { keyTipCodes, matchKeyTip } from './keyTipCodes';
 import styles from './KeyTips.module.css';
 
 interface Tip {
@@ -64,7 +60,7 @@ function collect(root: HTMLElement, level: Level): Tip[] {
 }
 
 /**
- * Word's key tips: pressing and letting go of Alt, or F10, labels the
+ * Office's key tips: pressing and letting go of Alt, or F10, labels the
  * ribbon's tabs and the title bar's controls with letters, and typing a
  * tab's letters labels the controls on it. Typing a control's letters
  * runs it as a click would. Escape goes back a level; a click, or the
