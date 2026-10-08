@@ -51,6 +51,19 @@ export {
   togglePivotOption,
 } from './analyze';
 export {
+  setBlankRows,
+  setGrandTotals,
+  setPivotStyle,
+  setRepeatLabels,
+  setReportLayout,
+  setStyleOption,
+  setSubtotals,
+  subtotalPlacement,
+  type GrandTotals,
+  type PivotStyleOption,
+  type SubtotalPlacement,
+} from './design';
+export {
   draftPivot,
   insertRecommendedPivot,
   openRecommendedPivots,
