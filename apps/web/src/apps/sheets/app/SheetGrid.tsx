@@ -19,6 +19,7 @@ import { PageBreakPreview } from '../features/view/PageBreakPreview';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
 
+import { formulasKeyDown } from './formulaKeys';
 import { openHeaderMenu } from './gridMenus';
 
 /** Drawn over the cells in every pane, in this order. */
@@ -46,7 +47,8 @@ export function SheetGrid() {
         fillKeyDown(store, event) ||
         findKeyDown(store, event) ||
         sizingKeyDown(store, event) ||
-        formatKeyDown(store, event)
+        formatKeyDown(store, event) ||
+        formulasKeyDown(store, event)
       )
         event.preventDefault();
     },

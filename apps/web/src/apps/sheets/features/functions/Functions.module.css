@@ -1,0 +1,152 @@
+/* Insert Function, Function Arguments and the Function Library menus. */
+.label {
+  display: block;
+  margin: 6px 0 4px;
+}
+
+.searchRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.search {
+  flex: 1;
+  padding: 4px 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
+
+.categoryRow {
+  margin-top: 6px;
+}
+
+.list {
+  height: 150px;
+  overflow: auto;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  outline: none;
+}
+
+.list:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.option {
+  padding: 1px 6px;
+  cursor: default;
+  white-space: nowrap;
+}
+
+.option[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.about {
+  min-height: 56px;
+  margin-top: 8px;
+}
+
+.about p {
+  margin: 4px 0 0;
+}
+
+.helpLink {
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+
+.helpLink:disabled {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.args {
+  display: grid;
+  max-height: 150px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  gap: 4px 6px;
+  grid-template-columns: max-content minmax(0, 1fr) minmax(0, 0.8fr);
+  overflow-y: auto;
+}
+
+.argName {
+  text-align: right;
+}
+
+.argName[data-required] {
+  font-weight: 600;
+}
+
+.argInput {
+  min-width: 0;
+  padding: 2px 4px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.collapse {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  place-items: center;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.collapse:hover {
+  background: var(--hover);
+}
+
+.argValue {
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.callResult {
+  margin: 4px 0 0;
+  text-align: right;
+}
+
+.collapsedRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.collapsedRow .argInput {
+  flex: 1;
+}
+
+.argHelp {
+  min-height: 34px;
+  margin: 6px 0 0 16px;
+}
+
+.result {
+  margin: 8px 0 0;
+}

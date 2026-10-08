@@ -31,7 +31,14 @@ import { Stub } from './Stub';
  * feature that opens its dialog; the function menus follow the function
  * library.
  */
-export function FormulasTab({ insertFunction }: { insertFunction?: ReactNode }) {
+export function FormulasTab({
+  insertFunction,
+  functionMenus,
+}: {
+  insertFunction?: ReactNode;
+  /** Recently Used to More Functions, after AutoSum. */
+  functionMenus?: ReactNode;
+}) {
   return (
     <>
       <RibbonGroup label="Function Library">
@@ -39,14 +46,18 @@ export function FormulasTab({ insertFunction }: { insertFunction?: ReactNode }) 
           <Stub label="Insert Function" icon={<FunctionSquare size={22} />} size="large" />
         )}
         <Stub label="AutoSum" icon={<Sigma size={22} />} size="large" />
-        <Stub label="Recently Used" icon={<Clock size={22} />} size="large" />
-        <Stub label="Financial" icon={<DollarSign size={22} />} size="large" />
-        <Stub label="Logical" icon={<CircleHelp size={22} />} size="large" />
-        <Stub label="Text" icon={<Type size={22} />} size="large" />
-        <Stub label="Date & Time" icon={<CalendarDays size={22} />} size="large" />
-        <Stub label="Lookup & Reference" icon={<Search size={22} />} size="large" />
-        <Stub label="Math & Trig" icon={<Hash size={22} />} size="large" />
-        <Stub label="More Functions" icon={<BookOpen size={22} />} size="large" />
+        {functionMenus ?? (
+          <>
+            <Stub label="Recently Used" icon={<Clock size={22} />} size="large" />
+            <Stub label="Financial" icon={<DollarSign size={22} />} size="large" />
+            <Stub label="Logical" icon={<CircleHelp size={22} />} size="large" />
+            <Stub label="Text" icon={<Type size={22} />} size="large" />
+            <Stub label="Date & Time" icon={<CalendarDays size={22} />} size="large" />
+            <Stub label="Lookup & Reference" icon={<Search size={22} />} size="large" />
+            <Stub label="Math & Trig" icon={<Hash size={22} />} size="large" />
+            <Stub label="More Functions" icon={<BookOpen size={22} />} size="large" />
+          </>
+        )}
       </RibbonGroup>
       <RibbonGroup label="Defined Names">
         <Stub label="Name Manager" icon={<Tags size={22} />} size="large" />

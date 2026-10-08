@@ -10,6 +10,8 @@ import { SeriesDialog } from '../features/fill/SeriesDialog';
 import { FIND_DIALOG, GO_TO_DIALOG, GO_TO_SPECIAL } from '../features/find/find';
 import { FindReplaceDialog } from '../features/find/FindReplaceDialog';
 import { GoToDialog, GoToSpecialDialog } from '../features/find/GoToDialogs';
+import { FunctionArguments } from '../features/functions/FunctionArguments';
+import { InsertFunction } from '../features/functions/InsertFunction';
 import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
 import { InvalidReference } from '../features/formulaBar/InvalidReference';
 import { FORMAT_CELLS } from '../features/format/cells/formatCells';
@@ -29,6 +31,7 @@ import { MOVE_OR_COPY, SHEET_NAME_PROBLEM, UNHIDE_SHEET } from '../features/shee
 import { ZOOM_DIALOG, ZoomDialog } from '../features/status/ZoomDialog';
 import { ALERT } from '../shared/store/alert';
 import { FORMULA_PROBLEM } from '../shared/store/editKeys';
+import { FUNCTION_ARGUMENTS, INSERT_FUNCTION } from '../shared/store/formulaInsert';
 import { useSheets, useSheetsStore } from '../shared/store/store';
 
 import { Alert } from './Alert';
@@ -58,6 +61,8 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [GO_TO_DIALOG]: GoToDialog,
   [GO_TO_SPECIAL]: GoToSpecialDialog,
   [FORMAT_CELLS]: FormatCellsDialog,
+  [INSERT_FUNCTION]: InsertFunction,
+  [FUNCTION_ARGUMENTS]: FunctionArguments,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

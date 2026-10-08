@@ -2,13 +2,15 @@ import type { KeyboardEvent } from 'react';
 
 import { cancelEdit, commitEdit, updateEdit } from './editing';
 import { acceptCompletion, dismissCompletion, moveCompletion } from './formulaHelp';
+import { openInsertFunction } from './formulaInsert';
 import { navigateByKey } from './navigate';
 import { pointByKey, toggleAbsolute } from './pointing';
 import type { SheetsStore } from './store';
 
 /**
  * The keys of a box an edit is typed in, the cell's or the formula bar's:
- * Enter, Tab, Escape, Alt+Enter, Ctrl+Enter, F2, F4, AutoComplete's keys
+ * Enter, Tab, Escape, Alt+Enter, Ctrl+Enter, F2, Shift+F3 (Insert
+ * Function), F4, AutoComplete's keys
  * and, in the cell, the arrows that point or move on.
  */
 
@@ -92,6 +94,10 @@ export function editorKeyDown(
       return true;
     case 'F4':
       return !mod && toggleAbsolute(store);
+    case 'F3':
+      if (mod || event.altKey || !event.shiftKey) return false;
+      openInsertFunction(store);
+      return true;
     default:
       if (
         edit.where === 'cell' &&

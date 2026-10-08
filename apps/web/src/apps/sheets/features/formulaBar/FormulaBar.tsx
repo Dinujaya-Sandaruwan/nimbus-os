@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 
 import { editorKeyDown, finishEdit } from '../../shared/store/editKeys';
 import { cancelEdit, editText, startEdit, updateEdit } from '../../shared/store/editing';
+import { openInsertFunction } from '../../shared/store/formulaInsert';
 import { activeSheetOf, useSheets, useSheetsStore, type Sheets } from '../../shared/store/store';
 
 import styles from './FormulaBar.module.css';
@@ -47,9 +48,7 @@ export function FormulaBar() {
   }, [selStart, selEnd, text]);
 
   const insertFunction = () => {
-    const state = store.getState();
-    if (!state.edit) startEdit(store, { text: '=', mode: 'enter', where: 'bar' });
-    else if (!state.edit.text.startsWith('=')) return;
+    openInsertFunction(store, 'bar');
     box.current?.focus();
   };
 
