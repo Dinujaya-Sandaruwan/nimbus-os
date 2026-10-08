@@ -12,7 +12,6 @@ import { PendingButton } from './PendingButton';
 import styles from './SeriesDialog.module.css';
 import { usePending } from './usePending';
 
-
 const AXES = [
   ['rows', 'Rows'],
   ['cols', 'Columns'],
