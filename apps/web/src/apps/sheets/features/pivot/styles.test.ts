@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PIVOT_STYLE } from '../../shared/model/pivot';
 import { computePivot } from './compute';
-import { PIVOT_STYLE_NAMES, parseStyleName, pivotStyleOverlay } from './styles';
+import {
+  PIVOT_STYLE_NAMES,
+  parseStyleName,
+  pivotStyleOverlay,
+  pivotStyleThumbnail,
+} from './styles';
 import { salesCache, salesTable, sumOf } from './testData';
 
 describe('pivotStyleOverlay', () => {
@@ -61,5 +66,23 @@ describe('pivotStyleOverlay', () => {
     const overlay = pivotStyleOverlay(render, { ...DEFAULT_PIVOT_STYLE, name: '' });
     expect(overlay.get('2,0')).toBeUndefined();
     expect(overlay.get('6,0')).toEqual({ bold: true });
+  });
+});
+
+describe('pivotStyleThumbnail', () => {
+  const { name: _name, ...options } = DEFAULT_PIVOT_STYLE;
+
+  it('draws None as plain cells', () => {
+    const cells = pivotStyleThumbnail('', options);
+    expect(cells).toHaveLength(5);
+    expect(cells.flat().every((cell) => Object.keys(cell).length === 0)).toBe(true);
+  });
+
+  it('fills the header and bands rows when the option is on', () => {
+    const plain = pivotStyleThumbnail('PivotStyleMedium2', { ...options, rowStripes: false });
+    const banded = pivotStyleThumbnail('PivotStyleMedium2', { ...options, rowStripes: true });
+    expect(plain[0]?.[1]?.fill?.pattern).toBe('solid');
+    expect(banded[3]?.[1]?.fill).toBeTruthy();
+    expect(banded[3]?.[1]).not.toEqual(plain[3]?.[1]);
   });
 });

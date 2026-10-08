@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 
 import type { TabDef } from '@/components/office/OfficeRibbon';
 
-import { PivotAnalyze, selectedPivot } from '../../features/pivot';
+import { PivotAnalyze, PivotDesign, selectedPivot } from '../../features/pivot';
 import { TableDesign, useActiveTable } from '../../features/tables';
 import { useSheets, useSheetsStore } from '../../shared/store/store';
 
@@ -28,12 +28,19 @@ const PIVOT_TABS: TabDef[] = [
     contextual: true,
     content: <PivotAnalyze />,
   },
+  {
+    id: 'pivot-design',
+    label: 'Design',
+    keyTip: 'JY',
+    contextual: true,
+    content: <PivotDesign />,
+  },
 ];
 
 /**
  * The ribbon's tabs: the standard ones, then the contextual tabs for what
  * the selection is in, as Table Design while it's in a table and
- * PivotTable Analyze while it's in a PivotTable. When a contextual tab
+ * PivotTable Analyze and Design while it's in a PivotTable. When a contextual tab
  * that was showing goes, Home shows instead.
  */
 export function useRibbonTabs(): TabDef[] {

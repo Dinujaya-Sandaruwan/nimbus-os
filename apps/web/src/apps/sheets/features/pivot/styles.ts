@@ -185,3 +185,42 @@ function clean(patch: Partial<CellStyle>): Partial<CellStyle> {
     if (value !== undefined) (out as Record<string, unknown>)[key] = value;
   return out;
 }
+
+/** The rows of a gallery thumbnail: a header, a group with two items, then the grand total. */
+const THUMBNAIL_ROWS = ['header', 'group', 'item', 'item', 'grand'] as const;
+
+/**
+ * A style as the Design tab's gallery draws it: five rows of four cells
+ * (labels, then three value columns) with the parts the style options
+ * turn on, or plain cells for None.
+ */
+export function pivotStyleThumbnail(
+  name: string,
+  options: Omit<PivotStyleInfo, 'name'>,
+): Partial<CellStyle>[][] {
+  const parsed = parseStyleName(name);
+  if (!parsed) return THUMBNAIL_ROWS.map(() => [{}, {}, {}, {}]);
+  const parts = styleParts(parsed.group, parsed.n);
+  let item = 0;
+  return THUMBNAIL_ROWS.map((kind) => {
+    if (kind === 'item') item++;
+    const row =
+      kind === 'header'
+        ? options.colHeaders
+          ? parts.header
+          : { bold: true }
+        : kind === 'grand'
+          ? parts.grand
+          : kind === 'group'
+            ? options.rowHeaders
+              ? parts.rowSubheading
+              : {}
+            : options.rowStripes && item % 2 === 0
+              ? { ...parts.body, ...parts.stripe }
+              : parts.body;
+    return [0, 1, 2, 3].map((col) => {
+      if (kind !== 'item' || col === 0 || !options.colStripes || col % 2 === 0) return clean(row);
+      return clean({ ...row, ...parts.stripe });
+    });
+  });
+}

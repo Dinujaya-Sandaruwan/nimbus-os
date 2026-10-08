@@ -34,7 +34,8 @@ export type RibbonTab =
   | 'view'
   | 'help'
   | 'table-design'
-  | 'pivot-analyze';
+  | 'pivot-analyze'
+  | 'pivot-design';
 
 /** Where a sheet is scrolled to, in pixels past its frozen rows and columns. */
 export interface Scroll {
