@@ -1,4 +1,5 @@
 import { rangesOverlap, type RangeRef } from '../model/address';
+import { withoutLinks } from '../model/hyperlink';
 import { DEFAULT_STYLE } from '../model/styles';
 
 import { sheetOf, type Tx } from './tx';
@@ -15,8 +16,17 @@ export function clearFormats(tx: Tx, sheetId: number, ranges: readonly RangeRef[
   if (kept.length !== merges.length) tx.setMerges(sheetId, kept);
 }
 
-/** Clears cells' contents and formatting, as Clear All does. */
+/** Clears cells' contents, formatting and links, as Clear All does. */
 export function clearAll(tx: Tx, sheetId: number, ranges: readonly RangeRef[]): void {
   tx.clearContents(sheetId, ranges);
   clearFormats(tx, sheetId, ranges);
+  clearLinks(tx, sheetId, ranges);
+}
+
+/** Takes links off cells, leaving their contents and formatting. */
+export function clearLinks(tx: Tx, sheetId: number, ranges: readonly RangeRef[]): void {
+  const links = sheetOf(tx.workbook, sheetId).hyperlinks;
+  if (!links) return;
+  const kept = withoutLinks(links, ranges);
+  if (kept !== links) tx.updateSheet(sheetId, { hyperlinks: kept });
 }

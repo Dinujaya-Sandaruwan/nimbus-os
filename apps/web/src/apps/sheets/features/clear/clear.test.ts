@@ -51,10 +51,32 @@ describe('Clear', () => {
     expect(styleIdAt(sheet, 0, 0)).not.toBe(0);
   });
 
+  it('clears hyperlinks keeping their look, or removes them with it', () => {
+    const { store, sheet } = setup();
+    const link = {
+      range: { top: 0, left: 0, bottom: 1, right: 0 },
+      address: 'https://example.com/',
+    };
+    store.getState().transact('x', (tx) => tx.updateSheet(sheet.id, { hyperlinks: [link] }));
+    clearSelection(store, 'hyperlinks');
+    expect(sheet.hyperlinks).toEqual([
+      { ...link, range: { top: 1, left: 0, bottom: 1, right: 0 } },
+    ]);
+    expect(styleIdAt(sheet, 0, 0)).not.toBe(0);
+    store.getState().undo();
+    expect(sheet.hyperlinks).toEqual([link]);
+    clearSelection(store, 'removeHyperlinks');
+    expect(sheet.hyperlinks).toHaveLength(1);
+    expect(styleIdAt(sheet, 0, 0)).toBe(0);
+    expect(getValue(sheet, 0, 0)).toBe(1);
+  });
+
   it("lists Excel's items, greying those Sheets keeps nothing for", () => {
     const { store } = setup();
     const labels = clearMenu(store).map((entry) =>
-      'label' in entry ? `${entry.label}${'disabled' in entry && entry.disabled ? ' (off)' : ''}` : '-',
+      'label' in entry
+        ? `${entry.label}${'disabled' in entry && entry.disabled ? ' (off)' : ''}`
+        : '-',
     );
     expect(labels).toEqual([
       'Clear All',
@@ -62,8 +84,8 @@ describe('Clear', () => {
       'Clear Contents',
       'Clear Comments and Notes (off)',
       '-',
-      'Clear Hyperlinks (off)',
-      'Remove Hyperlinks (off)',
+      'Clear Hyperlinks',
+      'Remove Hyperlinks',
     ]);
   });
 });

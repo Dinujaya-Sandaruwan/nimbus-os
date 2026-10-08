@@ -1,4 +1,5 @@
-import { rangeContains, type RangeRef } from './address';
+import { rangeContains, rangesOverlap, type RangeRef } from './address';
+import { subtractRanges } from './rangeList';
 
 /**
  * Insert > Link: cells that open somewhere when clicked. A link goes
@@ -27,4 +28,16 @@ export function hyperlinkAt(
     if (link && rangeContains(link.range, row, col)) return link;
   }
   return undefined;
+}
+
+/**
+ * `links` with the cells of `ranges` taken out: links wholly there go, and
+ * links partly there keep the rest of their cells. The same list when no
+ * link is touched.
+ */
+export function withoutLinks(links: Hyperlink[], ranges: readonly RangeRef[]): Hyperlink[] {
+  if (!links.some((link) => ranges.some((range) => rangesOverlap(link.range, range)))) return links;
+  return links.flatMap((link) =>
+    subtractRanges([link.range], ranges).map((range) => ({ ...link, range })),
+  );
 }

@@ -1,15 +1,17 @@
 import type { MenuEntry } from '@/shell/menu/types';
 
-import { clearAll, clearFormats } from '../../shared/store/clearing';
+import { clearAll, clearFormats, clearLinks } from '../../shared/store/clearing';
 import type { SheetsStore } from '../../shared/store/store';
 
 /** What Home's Clear can take away from the selected cells. */
-export type ClearKind = 'all' | 'formats' | 'contents';
+export type ClearKind = 'all' | 'formats' | 'contents' | 'hyperlinks' | 'removeHyperlinks';
 
 const LABELS: Record<ClearKind, string> = {
   all: 'Clear All',
   formats: 'Clear Formats',
   contents: 'Clear Contents',
+  hyperlinks: 'Clear Hyperlinks',
+  removeHyperlinks: 'Remove Hyperlinks',
 };
 
 /** Clears the selection as Home > Clear's item does, in one undoable step. */
@@ -20,13 +22,18 @@ export function clearSelection(store: SheetsStore, kind: ClearKind): void {
   state.transact(LABELS[kind], (tx) => {
     if (kind === 'all') clearAll(tx, sheetId, selection.ranges);
     else if (kind === 'formats') clearFormats(tx, sheetId, selection.ranges);
-    else tx.clearContents(sheetId, selection.ranges);
+    else if (kind === 'contents') tx.clearContents(sheetId, selection.ranges);
+    else {
+      clearLinks(tx, sheetId, selection.ranges);
+      if (kind === 'removeHyperlinks') clearFormats(tx, sheetId, selection.ranges);
+    }
   });
 }
 
 /**
- * Home > Clear's menu, in Excel's order. Sheets keeps no comments, notes
- * or hyperlinks yet, so their items show greyed.
+ * Home > Clear's menu, in Excel's order. Clear Hyperlinks keeps the
+ * cells' link formatting; Remove Hyperlinks takes it off too. Sheets keeps
+ * no comments or notes yet, so that item shows greyed.
  */
 export function clearMenu(store: SheetsStore): MenuEntry[] {
   return [
@@ -35,7 +42,7 @@ export function clearMenu(store: SheetsStore): MenuEntry[] {
     { label: 'Clear Contents', onSelect: () => clearSelection(store, 'contents') },
     { label: 'Clear Comments and Notes', disabled: true },
     { type: 'separator' },
-    { label: 'Clear Hyperlinks', disabled: true },
-    { label: 'Remove Hyperlinks', disabled: true },
+    { label: 'Clear Hyperlinks', onSelect: () => clearSelection(store, 'hyperlinks') },
+    { label: 'Remove Hyperlinks', onSelect: () => clearSelection(store, 'removeHyperlinks') },
   ];
 }
