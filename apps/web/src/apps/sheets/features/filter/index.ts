@@ -72,6 +72,7 @@ export {
   toggleAutoFilter,
 } from './filterCommands';
 export { FilterButtons } from './FilterButtons';
+export { filterPatch, ownedFilter, ownedRange, tableOf } from './owner';
 export { ADVANCED_FILTER, runAdvancedFilter } from './advancedCommands';
 export { AdvancedFilterHost, CustomFilterHost, Top10FilterHost } from './FilterDialogHosts';
 export {

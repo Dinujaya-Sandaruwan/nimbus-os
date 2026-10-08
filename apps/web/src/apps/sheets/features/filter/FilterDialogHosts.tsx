@@ -4,11 +4,11 @@ import { activeSheetOf, useSheets, useSheetsStore } from '../../shared/store/sto
 
 import { advancedInitial, readRange, runAdvancedFilter } from './advancedCommands';
 import { AdvancedFilterDialog } from './AdvancedFilterDialog';
-import { growFilterRange } from './applyFilter';
 import { columnChecklist } from './checklist';
 import type { FilterPreset } from './customOperators';
 import { CustomFilterDialog } from './CustomFilterDialog';
 import { columnName, columnOf, filterColumn, filterContextOf } from './filterCommands';
+import { ownedFilter, ownedRange, tableOf } from './owner';
 import { Top10Dialog } from './Top10Dialog';
 
 /** The menu item a Custom AutoFilter target names, which fills in its comparisons. */
@@ -29,20 +29,22 @@ function useFilterColumn() {
   const target = useSheets((state) => state.dialogTarget);
   const sheet = useSheets(activeSheetOf);
   const col = columnOf(target);
+  const table = tableOf(target);
   return useMemo(() => {
-    const filter = sheet.autoFilter;
+    const filter = ownedFilter(sheet, table);
     if (!filter || col === null) return null;
     const ctx = filterContextOf(store);
-    const grown = { ...filter, range: growFilterRange(sheet, filter.range) };
+    const grown = ownedRange(sheet, filter, table);
     const checklist = columnChecklist(sheet, grown, col, ctx);
     return {
       col,
+      table,
       name: columnName(sheet, filter, col, ctx),
       checklist,
       criteria: filter.columns.find((column) => column.col === col)?.criteria,
       preset: presetOf(target),
     };
-  }, [store, sheet, col, target]);
+  }, [store, sheet, col, table, target]);
 }
 
 /** Custom AutoFilter, from a drop-down's Text, Number or Date Filters. */
@@ -50,7 +52,7 @@ export function CustomFilterHost({ onClose }: { onClose: () => void }) {
   const store = useSheetsStore();
   const column = useFilterColumn();
   if (!column) return null;
-  const { col, criteria, preset } = column;
+  const { criteria, preset } = column;
   return (
     <CustomFilterDialog
       column={column.name}
@@ -60,7 +62,7 @@ export function CustomFilterHost({ onClose }: { onClose: () => void }) {
       {...(preset ? { preset } : {})}
       onOk={(filter) => {
         onClose();
-        filterColumn(store, col, filter);
+        filterColumn(store, column.col, filter, column.table);
       }}
       onCancel={onClose}
     />
@@ -72,13 +74,13 @@ export function Top10FilterHost({ onClose }: { onClose: () => void }) {
   const store = useSheetsStore();
   const column = useFilterColumn();
   if (!column) return null;
-  const { col, criteria } = column;
+  const { criteria } = column;
   return (
     <Top10Dialog
       {...(criteria?.kind === 'top10' ? { initial: criteria } : {})}
       onOk={(filter) => {
         onClose();
-        filterColumn(store, col, filter);
+        filterColumn(store, column.col, filter, column.table);
       }}
       onCancel={onClose}
     />

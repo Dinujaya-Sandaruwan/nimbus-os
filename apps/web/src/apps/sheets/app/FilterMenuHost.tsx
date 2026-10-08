@@ -10,7 +10,9 @@ import {
   filterButtonState,
   filterColumn,
   filterContextOf,
-  growFilterRange,
+  ownedFilter,
+  ownedRange,
+  tableOf,
   type MenuSort,
 } from '../features/filter';
 import { applySort, openSortDialog } from '../features/sort';
@@ -37,10 +39,12 @@ function menuAt(target: string | null): MenuAt | null {
   }
 }
 
-/** Sorts the AutoFilter's data by column `col` (from 0), as the drop-down's sorts do. */
-function sortFilterColumn(store: SheetsStore, col: number, sort: MenuSort): void {
-  const filter = activeSheetOf(store.getState()).autoFilter;
-  if (!filter) return;
+/** Sorts an AutoFilter's data by column `col` (from 0), as the drop-down's sorts do; a table's with `table`. */
+function sortFilterColumn(store: SheetsStore, col: number, sort: MenuSort, table?: number): void {
+  const sheet = activeSheetOf(store.getState());
+  const filter = ownedFilter(sheet, table);
+  const owner = table === undefined ? undefined : sheet.tables?.find((each) => each.id === table);
+  if (!filter || (table !== undefined && !owner)) return;
   const data = { ...filter.range, top: filter.range.top + 1 };
   if (data.bottom < data.top) return;
   const key = { ...data, left: data.left + col, right: data.left + col };
@@ -54,7 +58,11 @@ function sortFilterColumn(store: SheetsStore, col: number, sort: MenuSort): void
       ...(sort.iconId === undefined ? {} : { iconId: sort.iconId }),
     };
   else condition = { ...valueCondition(key), sortBy: sort.by, color: sort.color };
-  applySort(store, createSortState(data, [condition]), { kind: 'autoFilter' });
+  applySort(
+    store,
+    createSortState(data, [condition]),
+    owner ? { kind: 'table', table: owner } : { kind: 'autoFilter' },
+  );
 }
 
 /**
@@ -66,11 +74,12 @@ export function FilterMenuHost({ onClose }: { onClose: () => void }) {
   const target = useSheets((state) => state.dialogTarget);
   const sheet = useSheets(activeSheetOf);
   const at = useMemo(() => menuAt(target), [target]);
+  const table = tableOf(target);
   const column = useMemo(() => {
-    const filter = sheet.autoFilter;
+    const filter = ownedFilter(sheet, table);
     if (!filter || !at) return null;
     const ctx = filterContextOf(store);
-    const grown = { ...filter, range: growFilterRange(sheet, filter.range) };
+    const grown = ownedRange(sheet, filter, table);
     const name = columnName(sheet, filter, at.col, ctx);
     return {
       name,
@@ -79,11 +88,16 @@ export function FilterMenuHost({ onClose }: { onClose: () => void }) {
       criteria: filter.columns.find((each) => each.col === at.col)?.criteria,
       sort: filterButtonState(filter, at.col, name).sort,
     };
-  }, [store, sheet, at]);
+  }, [store, sheet, at, table]);
   if (!at || !column) return null;
   const { col } = at;
   const open = (dialog: string, extra: object = {}) =>
-    store.getState().openDialog(dialog, JSON.stringify({ col, ...extra }));
+    store
+      .getState()
+      .openDialog(
+        dialog,
+        JSON.stringify({ col, ...(table === undefined ? {} : { table }), ...extra }),
+      );
   return (
     <FilterMenu
       position={{ x: at.x, y: at.y }}
@@ -95,11 +109,11 @@ export function FilterMenuHost({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       onFilter={(criteria) => {
         onClose();
-        filterColumn(store, col, criteria);
+        filterColumn(store, col, criteria, table);
       }}
       onSort={(sort) => {
         onClose();
-        sortFilterColumn(store, col, sort);
+        sortFilterColumn(store, col, sort, table);
       }}
       onCustomSort={() => {
         onClose();

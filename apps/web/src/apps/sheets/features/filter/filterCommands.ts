@@ -10,13 +10,13 @@ import type { Tx } from '../../shared/store/tx';
 import {
   applyAutoFilter,
   clearFilters,
-  growFilterRange,
   reapplyAutoFilter,
   setColumnFilter,
   showFilterResult,
   showFilteredRows,
 } from './applyFilter';
 import { cellLook, filterContext, type FilterContext } from './cellLook';
+import { filterPatch, ownedFilter, ownedRange } from './owner';
 
 /** The dialog names the filter commands open; each target is JSON naming the column. */
 export const FILTER_MENU = 'filterMenu';
@@ -51,7 +51,8 @@ export function columnName(sheet: Sheet, filter: AutoFilter, col: number, ctx: F
  * Puts a filter and the rows it shows on the sheet in one undoable step.
  * `rows` works on a copy of the sheet's hidden and filtered rows; what it
  * changes is written through the transaction, so SUBTOTAL counts again;
- * `also` makes more changes in the same step.
+ * `also` makes more changes in the same step. With `table`, the filter is
+ * that table's.
  */
 export function commitFilter(
   store: SheetsStore,
@@ -60,6 +61,7 @@ export function commitFilter(
   filter: AutoFilter | undefined,
   rows?: (draft: Sheet) => void,
   also?: (tx: Tx) => void,
+  table?: number,
 ): void {
   const draft: Sheet = {
     ...sheet,
@@ -70,7 +72,10 @@ export function commitFilter(
   const show = [...sheet.hiddenRows].filter((row) => !draft.hiddenRows.has(row));
   const hide = [...draft.hiddenRows].filter((row) => !sheet.hiddenRows.has(row));
   store.getState().transact(label, (tx) => {
-    tx.updateSheet(sheet.id, { autoFilter: filter, filteredRows: draft.filteredRows });
+    tx.updateSheet(sheet.id, {
+      ...filterPatch(sheet, filter, table),
+      filteredRows: draft.filteredRows,
+    });
     if (show.length) tx.setHidden(sheet.id, 'rows', show, false);
     if (hide.length) tx.setHidden(sheet.id, 'rows', hide, true);
     also?.(tx);
@@ -125,20 +130,26 @@ export function reapplyFilter(store: SheetsStore): void {
   commitFilter(store, 'Reapply', sheet, result.filter, (draft) => showFilterResult(draft, result));
 }
 
-/** Filters column `col` (from 0 in the range) by `criteria`, or clears it when undefined. */
+/** Filters column `col` (from 0 in the range) by `criteria`, or clears it when undefined; a table's with `table`. */
 export function filterColumn(
   store: SheetsStore,
   col: number,
   criteria: FilterCriteria | undefined,
+  table?: number,
 ): void {
   const sheet = activeSheetOf(store.getState());
-  const filter = sheet.autoFilter;
+  const filter = ownedFilter(sheet, table);
   if (!filter) return;
-  const range = growFilterRange(sheet, filter.range);
-  const next = setColumnFilter({ ...filter, range }, col, criteria);
+  const next = setColumnFilter(ownedRange(sheet, filter, table), col, criteria);
   const result = applyAutoFilter(sheet, next, filterContextOf(store));
-  commitFilter(store, criteria ? 'Filter' : 'Clear Filter', sheet, result.filter, (draft) =>
-    showFilterResult(draft, result),
+  commitFilter(
+    store,
+    criteria ? 'Filter' : 'Clear Filter',
+    sheet,
+    result.filter,
+    (draft) => showFilterResult(draft, result),
+    undefined,
+    table,
   );
 }
 
