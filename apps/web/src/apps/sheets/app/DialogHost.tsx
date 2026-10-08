@@ -34,6 +34,10 @@ import {
   DuplicatesExpandHost,
   REMOVE_DUPLICATES,
   RemoveDuplicatesHost,
+  TEXT_REPLACE,
+  TEXT_TO_COLUMNS,
+  TextReplaceHost,
+  TextToColumnsHost,
 } from '../features/datatools';
 import { MERGE_WARNING } from '../features/format/merge';
 import { MergeWarning } from '../features/format/MergeWarning';
@@ -108,6 +112,8 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [ADVANCED_FILTER]: AdvancedFilterHost,
   [REMOVE_DUPLICATES]: RemoveDuplicatesHost,
   [DUPLICATES_EXPAND]: DuplicatesExpandHost,
+  [TEXT_TO_COLUMNS]: TextToColumnsHost,
+  [TEXT_REPLACE]: TextReplaceHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

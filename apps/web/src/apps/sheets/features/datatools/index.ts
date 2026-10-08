@@ -46,11 +46,19 @@ export { TextToColumnsWizard } from './TextToColumnsWizard';
 export {
   DUPLICATES_EXPAND,
   REMOVE_DUPLICATES,
+  TEXT_REPLACE,
+  TEXT_TO_COLUMNS,
   applyWrites,
   flashFillKeyDown,
   openRemoveDuplicates,
+  openTextToColumns,
   runFlashFill,
   runRemoveDuplicates,
 } from './dataToolCommands';
-export { FlashFillButton, RemoveDuplicatesButton } from './DataToolButtons';
-export { DuplicatesExpandHost, RemoveDuplicatesHost } from './DataToolHosts';
+export { FlashFillButton, RemoveDuplicatesButton, TextToColumnsButton } from './DataToolButtons';
+export {
+  DuplicatesExpandHost,
+  RemoveDuplicatesHost,
+  TextReplaceHost,
+  TextToColumnsHost,
+} from './DataToolHosts';

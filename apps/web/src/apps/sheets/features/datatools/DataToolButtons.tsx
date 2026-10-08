@@ -1,10 +1,10 @@
-import { CopyMinus, Zap } from 'lucide-react';
+import { Columns2, CopyMinus, Zap } from 'lucide-react';
 
 import { RibbonButton } from '@/components/office/RibbonButton';
 
 import { useSheetsStore } from '../../shared/store/store';
 
-import { openRemoveDuplicates, runFlashFill } from './dataToolCommands';
+import { openRemoveDuplicates, openTextToColumns, runFlashFill } from './dataToolCommands';
 
 /** Data > Flash Fill: fills the active cell's column from the examples typed in it. */
 export function FlashFillButton() {
@@ -29,6 +29,20 @@ export function RemoveDuplicatesButton() {
       icon={<CopyMinus size={14} />}
       tip="Remove Duplicates: delete duplicate rows from a sheet. You can choose which columns should be checked for duplicate information."
       onClick={() => openRemoveDuplicates(store)}
+    />
+  );
+}
+
+/** Data > Text to Columns: splits one column's text into several. */
+export function TextToColumnsButton() {
+  const store = useSheetsStore();
+  return (
+    <RibbonButton
+      label="Text to Columns"
+      icon={<Columns2 size={22} />}
+      size="large"
+      tip="Text to Columns: split a single column of text into multiple columns. For example, separate a column of full names into first and last name columns."
+      onClick={() => openTextToColumns(store)}
     />
   );
 }
