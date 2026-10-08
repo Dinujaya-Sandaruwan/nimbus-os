@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { legacyHash } from '../features/protection/logic/password';
-import { setSheetProtection } from '../features/protection';
+import { InfoProtect, setSheetProtection } from '../features/protection';
 import { cellRange } from '../shared/model/address';
 import { DEFAULT_PERMISSIONS } from '../shared/model/protection';
 import { activeSheetOf, createSheetsStore, SheetsContext } from '../shared/store/store';
@@ -146,5 +146,20 @@ describe('Review > Protect', () => {
     ]);
     act(() => store.getState().undo());
     expect(ranges()).toBeUndefined();
+  });
+
+  it('lists the protected sheets on File › Info, each with Unprotect', () => {
+    const store = createSheetsStore();
+    setSheetProtection(store, store.getState().activeSheet, { allow: { ...DEFAULT_PERMISSIONS } });
+    render(
+      <SheetsContext.Provider value={store}>
+        <InfoProtect />
+      </SheetsContext.Provider>,
+    );
+    const list = screen.getByRole('list', { name: 'Protected sheets' });
+    expect(list.textContent).toContain('Sheet1');
+    fireEvent.click(screen.getByRole('button', { name: 'Unprotect' }));
+    expect(activeSheetOf(store.getState()).protection).toBeUndefined();
+    expect(screen.queryByRole('list', { name: 'Protected sheets' })).toBeNull();
   });
 });

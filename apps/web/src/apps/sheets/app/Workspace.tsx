@@ -6,6 +6,7 @@ import { DataLossBar } from '../features/file/DataLossBar';
 import { canDrop, dropFiles } from '../features/file/open';
 import { FormulaBar } from '../features/formulaBar/FormulaBar';
 import { HorizontalScrollbar } from '../features/grid/Scrollbar';
+import { InfoProtect } from '../features/protection';
 import { SheetTabs } from '../features/sheetTabs/SheetTabs';
 import { Splitter, TAB_SHARE } from '../features/sheetTabs/Splitter';
 import { StatusBar } from '../features/status/StatusBar';
@@ -80,7 +81,7 @@ export function Workspace() {
           <PaneHost />
         </div>
         <StatusBar />
-        {backstage && <Backstage />}
+        {backstage && <Backstage protect={<InfoProtect />} />}
       </div>
       <DialogHost />
     </div>
