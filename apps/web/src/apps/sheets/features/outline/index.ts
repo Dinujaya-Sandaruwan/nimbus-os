@@ -60,3 +60,11 @@ export { GroupDialog } from './components/GroupDialog';
 export { OUTLINE_STEP, OutlineBar, outlineBarSize } from './components/OutlineBar';
 export { OutlineSettingsDialog, type OutlineDirection } from './components/OutlineSettingsDialog';
 export { SubtotalDialog, type SubtotalChoice } from './components/SubtotalDialog';
+export { OutlineRibbonGroup } from './components/OutlineRibbonGroup';
+export { OutlineGroupHost, OutlineSettingsHost, SubtotalHost } from './components/OutlineHosts';
+export {
+  OUTLINE_GROUP,
+  OUTLINE_SETTINGS,
+  SUBTOTAL_DIALOG,
+  outlineKeyDown,
+} from './outlineCommands';

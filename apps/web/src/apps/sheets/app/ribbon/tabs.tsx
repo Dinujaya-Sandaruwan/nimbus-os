@@ -20,6 +20,7 @@ import { FindSelectButton } from '../../features/find/FindSelectButton';
 import { FormatGroups } from '../../features/format/FormatGroups';
 import { FunctionMenus, InsertFunctionButton } from '../../features/functions/FunctionLibrary';
 import { DefinedNames } from '../../features/names/DefinedNames';
+import { OutlineRibbonGroup } from '../../features/outline';
 import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
 import { QuickSortButtons, SortButton } from '../../features/sort';
 import { FormatAsTableButton, InsertTableButton } from '../../features/tables';
@@ -104,6 +105,7 @@ export function ribbonTabs(): TabDef[] {
           removeDuplicates={<RemoveDuplicatesButton />}
           textToColumns={<TextToColumnsButton />}
           dataValidation={<DataValidationButton />}
+          outline={<OutlineRibbonGroup />}
         />
       ),
     },

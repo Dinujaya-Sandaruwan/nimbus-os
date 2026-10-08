@@ -42,6 +42,7 @@ export function DataTab({
   removeDuplicates,
   textToColumns,
   dataValidation,
+  outline,
 }: {
   /** Sort A to Z and Sort Z to A, stacked. */
   quickSort?: ReactNode;
@@ -57,6 +58,8 @@ export function DataTab({
   removeDuplicates?: ReactNode;
   textToColumns?: ReactNode;
   dataValidation?: ReactNode;
+  /** The Outline group: Group, Ungroup, Subtotal, Show and Hide Detail. */
+  outline?: ReactNode;
 }) {
   return (
     <>
@@ -102,11 +105,13 @@ export function DataTab({
         <Stub label="What-If Analysis" icon={<CircleHelp size={22} />} size="large" />
         <Stub label="Forecast Sheet" icon={<TrendingUp size={22} />} size="large" />
       </RibbonGroup>
-      <RibbonGroup label="Outline">
-        <Stub label="Group" icon={<Group size={22} />} size="large" />
-        <Stub label="Ungroup" icon={<Ungroup size={22} />} size="large" />
-        <Stub label="Subtotal" icon={<Sigma size={22} />} size="large" />
-      </RibbonGroup>
+      {outline ?? (
+        <RibbonGroup label="Outline">
+          <Stub label="Group" icon={<Group size={22} />} size="large" />
+          <Stub label="Ungroup" icon={<Ungroup size={22} />} size="large" />
+          <Stub label="Subtotal" icon={<Sigma size={22} />} size="large" />
+        </RibbonGroup>
+      )}
     </>
   );
 }

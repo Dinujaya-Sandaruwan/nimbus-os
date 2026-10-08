@@ -13,6 +13,7 @@ import { RefOutlines } from '../features/editing/RefOutlines';
 import { useEditingGrid } from '../features/editing/useEditingGrid';
 import { fillKeyDown } from '../features/fill/fill';
 import { FilterButtons, filterKeyDown } from '../features/filter';
+import { outlineKeyDown } from '../features/outline';
 import { FillHandle } from '../features/fill/FillHandle';
 import { fillHandleDown } from '../features/fill/handleDrag';
 import { findKeyDown } from '../features/find/find';
@@ -71,6 +72,7 @@ export function SheetGrid() {
         sizingKeyDown(store, event) ||
         formatKeyDown(store, event) ||
         filterKeyDown(store, event) ||
+        outlineKeyDown(store, event) ||
         flashFillKeyDown(store, event) ||
         listKeyDown(store, event) ||
         tableKeyDown(store, event) ||
