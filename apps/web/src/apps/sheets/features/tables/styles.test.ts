@@ -3,12 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { OFFICE_THEME } from '@/components/office/theme';
 
 import {
+  bakedFormat,
   resolveColor,
   TABLE_STYLE_GROUPS,
   tableCellFormat,
   tableStyleDefinition,
   tableStyleLabel,
 } from './styles';
+import { getStyle } from '../../shared/model/styles';
+
 import { salesTable } from './testTable';
 
 const thin = (theme: number, tint?: number) => ({
@@ -70,5 +73,30 @@ describe('table styles', () => {
     expect(resolveColor({ theme: 0, tint: -0.15 }, OFFICE_THEME)).toBe('#D9D9D9');
     const { table } = salesTable([['A'], [1]]);
     expect(tableCellFormat(table, 0, 0, OFFICE_THEME).fill?.color).toBe('#4472c4');
+  });
+});
+
+describe('bakedFormat', () => {
+  const { workbook, table } = salesTable([
+    ['Name', 'Sales'],
+    ['Ann', 10],
+    ['Bo', 20],
+  ]);
+  const plain = getStyle(workbook.styles, 0);
+
+  it("gives a cell the table's look where it has none of its own", () => {
+    expect(bakedFormat(table, 0, 0, plain)).toEqual(tableCellFormat(table, 0, 0));
+    expect(bakedFormat(table, 0, 0, plain).bold).toBe(true);
+  });
+
+  it("leaves the cell's own formatting be", () => {
+    const own = { ...plain, bold: true, fill: { pattern: 'solid' as const, color: '#FF0000' } };
+    const baked = bakedFormat(table, 0, 0, own);
+    expect(baked.bold).toBeUndefined();
+    expect(baked.fill).toBeUndefined();
+  });
+
+  it('gives cells outside the table nothing', () => {
+    expect(bakedFormat(table, 5, 5, plain)).toEqual({});
   });
 });

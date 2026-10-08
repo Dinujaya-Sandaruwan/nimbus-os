@@ -182,6 +182,29 @@ export function tableCellFormat(
   return theme ? resolveFormat(out, theme) : out;
 }
 
+/**
+ * What Convert to Range gives a cell so it keeps the look `table` lent
+ * it: the table's format wherever the cell has none of its own, as the
+ * grid draws it. Theme colours stay theme colours.
+ */
+export function bakedFormat(
+  table: Table,
+  row: number,
+  col: number,
+  style: Readonly<CellStyle>,
+): Partial<CellStyle> {
+  const format = tableCellFormat(table, row, col);
+  const out: Partial<CellStyle> = {};
+  if (format.fill && !style.fill) out.fill = format.fill;
+  if (format.fontColor && style.fontColor === null) out.fontColor = format.fontColor;
+  if (format.bold && !style.bold) out.bold = true;
+  for (const edge of ['borderTop', 'borderBottom', 'borderLeft', 'borderRight'] as const) {
+    const border = format[edge];
+    if (border && !style[edge]) out[edge] = border;
+  }
+  return out;
+}
+
 function resolveFormat(format: TableCellFormat, theme: OfficeTheme): TableCellFormat {
   const out = { ...format };
   if (out.fontColor) out.fontColor = resolveColor(out.fontColor, theme);

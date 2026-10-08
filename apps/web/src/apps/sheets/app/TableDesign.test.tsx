@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { createTable } from '../features/tables';
 import { getCell } from '../shared/model/cells';
+import { styleIdAt } from '../shared/model/styleAt';
+import { getStyle } from '../shared/model/styles';
 import { activeSheetOf, createSheetsStore, SheetsContext } from '../shared/store/store';
 
 import { DialogHost } from './DialogHost';
@@ -114,8 +116,8 @@ describe('Table Design', () => {
     expect(cell(1, 4)?.formula).toBe('SUM(Sales[Sales])');
   });
 
-  it('converts the table to a range, its formulas taking A1 references', async () => {
-    const { table, cell } = setup();
+  it('converts the table to a range keeping its look, its formulas taking A1 references', async () => {
+    const { store, table, cell } = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Convert to Range' }));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
@@ -124,5 +126,7 @@ describe('Table Design', () => {
     expect(table()).toBeUndefined();
     expect(cell(1, 4)?.formula).toBe('SUM($C$3:$C$4)');
     expect(cell(1, 4)?.value).toBe(30);
+    const { styles } = store.getState().engine.workbook;
+    expect(getStyle(styles, styleIdAt(activeSheetOf(store.getState()), 1, 1)).bold).toBe(true);
   });
 });

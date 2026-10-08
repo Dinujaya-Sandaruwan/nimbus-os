@@ -1,5 +1,5 @@
 import type { ShiftEdit } from '../../shared/engine/adjust';
-import type { RangeRef } from '../../shared/model/address';
+import { cellRange, type RangeRef } from '../../shared/model/address';
 import type { Table } from '../../shared/model/table';
 import { shift, shiftProblem } from '../../shared/store/shifting';
 import { activeSheetOf, type SheetsStore } from '../../shared/store/store';
@@ -10,6 +10,7 @@ import { filterRange } from './edits';
 import { setHeaderRow } from './header';
 import { tableNameError } from './names';
 import { planResize } from './resize';
+import { bakedFormat, tableCellFormat } from './styles';
 import type { TableToggle } from './TableDesignTab';
 import { setTotalsRow, type TableEdit } from './totals';
 
@@ -125,11 +126,13 @@ export function toggleTable(
 }
 
 /**
- * Convert to Range: the table goes, its cells stay, and formulas
- * and names that referred to it take A1 references instead.
+ * Convert to Range: the table goes, its cells stay with its look as their
+ * own formatting, and formulas and names that referred to it take A1
+ * references instead.
  */
 export function convertToRange(store: SheetsStore, table: Table): void {
   const state = store.getState();
+  const sheet = activeSheetOf(state);
   const plan = planConvertToRange(state.engine.workbook, table);
   if (!plan) return;
   state.transact('Convert to Range', (tx) => {
@@ -140,5 +143,14 @@ export function convertToRange(store: SheetsStore, table: Table): void {
       engine.tablesChanged();
     });
     for (const { sheetId, row, col, input } of plan.cells) tx.setCell(sheetId, row, col, input);
+    // The cells keep the table's look as formatting of their own.
+    const { range } = table;
+    for (let row = range.top; row <= range.bottom; row++)
+      for (let col = range.left; col <= range.right; col++) {
+        if (!Object.keys(tableCellFormat(table, row, col)).length) continue;
+        tx.patchStyle(sheet.id, [cellRange(row, col)], (style) =>
+          bakedFormat(table, row, col, style),
+        );
+      }
   });
 }
