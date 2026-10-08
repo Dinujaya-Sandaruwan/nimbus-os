@@ -4,12 +4,30 @@
  * workbook the core format doesn't (page setup, charts, tables) add their
  * XlsxExtension to XLSX_EXTENSIONS.
  */
+import { chartsDrawing } from '../features/charts/xlsx/chartsDrawing';
+import { conditionalFormattingXlsx } from '../features/conditionalFormatting';
 import { readCsv, writeCsv } from '../features/csv';
 import type { WorkbookFormats } from '../features/file/formats';
+import { filterXlsx } from '../features/filter';
+import { pivotXlsx } from '../features/pivot';
+import { protectionXlsx } from '../features/protection/xlsx/protectionXml';
+import { sortXlsx } from '../features/sort';
+import { tablesXlsx } from '../features/tables';
+import { validationXlsx } from '../features/validation';
 import { readXlsx, writeXlsx, XlsxError } from '../features/xlsx';
+import { drawingsXlsx } from '../shared/ooxml/drawing';
 import type { XlsxExtension } from '../shared/ooxml/extension';
 
-export const XLSX_EXTENSIONS: readonly XlsxExtension[] = [];
+export const XLSX_EXTENSIONS: readonly XlsxExtension[] = [
+  conditionalFormattingXlsx,
+  validationXlsx,
+  sortXlsx,
+  filterXlsx,
+  tablesXlsx,
+  protectionXlsx,
+  pivotXlsx,
+  drawingsXlsx([chartsDrawing]),
+];
 
 export const FILE_FORMATS: WorkbookFormats = {
   readXlsx: (bytes) => readXlsx(bytes, { extensions: XLSX_EXTENSIONS }),
