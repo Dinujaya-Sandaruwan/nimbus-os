@@ -6,11 +6,11 @@ import { Check, Field, Radio, Section } from '@/components/office/DialogFields';
 
 import { activeRangeOf, rangeSelection } from '../../shared/store/selection';
 import { activeSheetOf, useSheetsStore } from '../../shared/store/store';
+import { PendingButton } from '../../shared/ui/PendingButton';
+import { usePending } from '../../shared/ui/usePending';
 
 import { defaultSeriesOptions, fillSeries, type SeriesOptions } from './fillSeries';
-import { PendingButton } from './PendingButton';
 import styles from './SeriesDialog.module.css';
-import { usePending } from './usePending';
 
 const AXES = [
   ['rows', 'Rows'],
