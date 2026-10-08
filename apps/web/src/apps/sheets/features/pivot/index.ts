@@ -38,6 +38,19 @@ export {
 } from './commands';
 export { computePivot, type ComputeOptions } from './compute';
 export {
+  activePivotCell,
+  clearActivePivot,
+  openActiveFieldSettings,
+  PIVOT_NAME_EMPTY,
+  PIVOT_NAME_TAKEN,
+  PIVOT_OPTIONS,
+  refreshActivePivot,
+  refreshAllPivots,
+  setPivotOptions,
+  toggleFieldList,
+  togglePivotOption,
+} from './analyze';
+export {
   draftPivot,
   insertRecommendedPivot,
   openRecommendedPivots,
