@@ -324,6 +324,11 @@ All notable changes to this project are documented here. The format follows
     value checklists, Custom and Top 10 filters, Advanced Filter, Text to
     Columns, Remove Duplicates, and Data Validation with input messages,
     list drop-downs, error alerts and Circle Invalid Data.
+  - **What-If Analysis:** Goal Seek, which finds the input that gives a
+    formula the value wanted and can be paused and stepped; Data Tables
+    with one or two input cells, worked out again as the sheet changes;
+    and Scenario Manager, to save sets of input values and show them in
+    turn.
   - **Outline:** group and ungroup rows and columns up to eight levels,
     Auto Outline, Subtotal with sum, count, average and other functions
     at each change in a column, and an outline bar beside the headers
