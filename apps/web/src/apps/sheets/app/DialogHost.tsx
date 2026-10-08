@@ -71,8 +71,10 @@ import {
   FieldSettingsHost,
   PIVOT_CREATE,
   PIVOT_FIELD_SETTINGS,
+  PIVOT_OPTIONS,
   PIVOT_RECOMMENDED,
   PIVOT_VALUE_SETTINGS,
+  PivotOptionsHost,
   RecommendedPivotsHost,
   ValueFieldSettingsHost,
 } from '../features/pivot';
@@ -150,6 +152,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [PIVOT_RECOMMENDED]: RecommendedPivotsHost,
   [PIVOT_FIELD_SETTINGS]: FieldSettingsHost,
   [PIVOT_VALUE_SETTINGS]: ValueFieldSettingsHost,
+  [PIVOT_OPTIONS]: PivotOptionsHost,
   [OUTLINE_SETTINGS]: OutlineSettingsHost,
   [SUBTOTAL_DIALOG]: SubtotalHost,
 };

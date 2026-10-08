@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { showAlert } from '../../../shared/store/alert';
 import { activeSheetOf, useSheets, useSheetsStore } from '../../../shared/store/store';
+import { setPivotOptions } from '../analyze';
 import { createPivot, proposedSource, selectedPivot, updatePivot } from '../commands';
 import { setDataField } from '../definition';
 import {
@@ -15,6 +16,7 @@ import {
 import { CreatePivotDialog } from './CreatePivotDialog';
 import { FieldSettingsDialog } from './FieldSettingsDialog';
 import { PivotFieldsPane } from './PivotFieldsPane';
+import { PivotOptionsDialog } from './PivotOptionsDialog';
 import { RecommendedPivotsDialog } from './RecommendedPivotsDialog';
 import { ValueFieldSettingsDialog } from './ValueFieldSettingsDialog';
 
@@ -141,6 +143,23 @@ export function PivotFieldsHost({ onClose }: { onClose: () => void }) {
       onFieldSettings={(field) => open(PIVOT_FIELD_SETTINGS, field)}
       onValueFieldSettings={(index) => open(PIVOT_VALUE_SETTINGS, index)}
       onClose={onClose}
+    />
+  );
+}
+
+/** PivotTable Analyze > Options for the table at the active cell; it stays open on a refused name. */
+export function PivotOptionsHost({ onClose }: { onClose: () => void }) {
+  const { store, hit } = usePivotAtOpen();
+  if (!hit) return null;
+  return (
+    <PivotOptionsDialog
+      table={hit.table}
+      onOk={(change) => {
+        const problem = setPivotOptions(store, hit, change);
+        if (!problem) onClose();
+        return problem;
+      }}
+      onCancel={onClose}
     />
   );
 }
