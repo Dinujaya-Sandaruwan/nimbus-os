@@ -5,17 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { createDocument } from '../../shared/model/document';
 import { schema } from '../../shared/model/schema';
 
-import {
-  destination,
-  linkAt,
-  markFollowed,
-  mailto,
-  normalizeAddress,
-  parseMailto,
-  removeLink,
-  setLink,
-  type LinkInput,
-} from './link';
+import { destination, linkAt, markFollowed, removeLink, setLink, type LinkInput } from './link';
 
 const link = (href: string) => [
   schema.marks.link.create({ href }),
@@ -59,23 +49,6 @@ function runs(state: EditorState) {
   });
   return out;
 }
-
-describe('normalizeAddress', () => {
-  it('adds the scheme Word assumes, and leaves paths alone', () => {
-    expect(normalizeAddress(' www.example.com ')).toBe('http://www.example.com');
-    expect(normalizeAddress('example.org/page')).toBe('http://example.org/page');
-    expect(normalizeAddress('me@example.com')).toBe('mailto:me@example.com');
-    expect(normalizeAddress('https://x.test')).toBe('https://x.test');
-    expect(normalizeAddress('/home/user/notes.txt')).toBe('/home/user/notes.txt');
-    expect(normalizeAddress('notes')).toBe('notes');
-  });
-
-  it('writes and reads e-mail links with a subject', () => {
-    const href = mailto('me@example.com', 'Hi there');
-    expect(href).toBe('mailto:me@example.com?subject=Hi%20there');
-    expect(parseMailto(href)).toEqual({ address: 'me@example.com', subject: 'Hi there' });
-  });
-});
 
 describe('setLink', () => {
   it('links the selected text in the Hyperlink style, cursor after it', () => {

@@ -5,6 +5,7 @@ import { useId, useMemo, useState, type ReactNode } from 'react';
 import { Dialog, DialogButton } from '@/components/office/Dialog';
 import fieldStyles from '@/components/office/Dialog.module.css';
 import { Field } from '@/components/office/DialogFields';
+import { mailto, normalizeAddress, parseMailto } from '@/components/office/linkAddress';
 import { useWindow } from '@/shell/window/WindowContext';
 import { showOpenDialog } from '@/stores/file-dialogs';
 
@@ -14,9 +15,6 @@ import { schema } from '../../shared/model/schema';
 
 import {
   linkAt,
-  mailto,
-  normalizeAddress,
-  parseMailto,
   places,
   removeLink,
   setLink,

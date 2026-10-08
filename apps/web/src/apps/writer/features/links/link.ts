@@ -80,35 +80,6 @@ export function linkAt(state: EditorState): LinkRun | null {
   return mark ? runAround(state.doc, from, to, mark) : null;
 }
 
-const SCHEME = /^[a-z][a-z\d+.-]*:/i;
-const EMAIL = /^[^\s@/:]+@[^\s@/:]+\.[^\s@/:]+$/;
-const DOMAIN = /^(www\.|[\w-]+(\.[\w-]+)*\.[a-z]{2,}([/:?#]|$))/i;
-
-/**
- * What Word makes of a typed address: an e-mail address gains `mailto:`,
- * a web address without a scheme `http://`; paths stay as they are.
- */
-export function normalizeAddress(text: string): string {
-  const address = text.trim();
-  if (!address || address.startsWith('/') || SCHEME.test(address)) return address;
-  if (EMAIL.test(address)) return `mailto:${address}`;
-  if (DOMAIN.test(address)) return `http://${address}`;
-  return address;
-}
-
-/** An e-mail link's address, with the subject Word puts after it. */
-export function mailto(address: string, subject: string): string {
-  const to = address.trim().replace(/^mailto:/i, '');
-  return `mailto:${to}${subject.trim() ? `?subject=${encodeURIComponent(subject.trim())}` : ''}`;
-}
-
-/** The address and subject of a `mailto:` link. */
-export function parseMailto(href: string): { address: string; subject: string } {
-  const [address = '', query = ''] = href.replace(/^mailto:/i, '').split('?');
-  const subject = new URLSearchParams(query).get('subject') ?? '';
-  return { address: decodeURIComponent(address), subject };
-}
-
 /** Where a link to `anchor` goes: the top of the document or its bookmark. */
 export function anchorPosition(doc: PMNode, anchor: string): number | null {
   if (anchor === TOP_ANCHOR) return Selection.atStart(doc).from;
