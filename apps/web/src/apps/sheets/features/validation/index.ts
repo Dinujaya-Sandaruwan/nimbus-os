@@ -72,6 +72,13 @@ export {
 } from './components/ValidationHosts';
 export { ValidationLayer } from './components/ValidationLayer';
 export { listKeyDown } from './listKeys';
+export { ValidationCircles } from './components/ValidationCircles';
+export {
+  TOO_MANY_CIRCLES_MESSAGE,
+  circleInvalidData,
+  circled,
+  clearValidationCircles,
+} from './circles';
 export { VALIDATION_ALERT, entryCheck, useEntryCheck, validationContext } from './entryCheck';
 export { DataValidationButton } from './components/ValidationButton';
 export { InputMessageTip } from './components/InputMessageTip';

@@ -2,7 +2,8 @@ import { ShieldCheck } from 'lucide-react';
 
 import { RibbonButton } from '@/components/office/RibbonButton';
 
-import { useSheetsStore } from '../../../shared/store/store';
+import { activeSheetOf, useSheetsStore } from '../../../shared/store/store';
+import { circleInvalidData, circled, clearValidationCircles } from '../circles';
 import { openDataValidation } from '../validationCommands';
 
 /** Data > Data Validation: the dialog, and a menu with the circles for invalid data. */
@@ -17,8 +18,12 @@ export function DataValidationButton() {
       onClick={() => openDataValidation(store)}
       menu={() => [
         { label: 'Data Validation...', onSelect: () => openDataValidation(store) },
-        { label: 'Circle Invalid Data', disabled: true },
-        { label: 'Clear Validation Circles', disabled: true },
+        { label: 'Circle Invalid Data', onSelect: () => circleInvalidData(store) },
+        {
+          label: 'Clear Validation Circles',
+          disabled: !circled(store, activeSheetOf(store.getState()).id),
+          onSelect: () => clearValidationCircles(store),
+        },
       ]}
     />
   );

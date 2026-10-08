@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { cellRange } from '../shared/model/address';
 import { createValidation, type DataValidation } from '../shared/model/validation';
+import { circleInvalidData, clearValidationCircles } from '../features/validation';
 import { cellSelection } from '../shared/store/selection';
 import { activeSheetOf, createSheetsStore, SheetsContext } from '../shared/store/store';
 import { getCell } from '../shared/model/cells';
@@ -93,5 +94,33 @@ describe('Data Validation in the grid', () => {
     cleanup();
     setup({ type: 'list', formula1: '"Yes,No"', inCellDropdown: false }).select(1, 1);
     expect(screen.queryByRole('button', { name: 'Pick from the list' })).toBeNull();
+  });
+
+  it('circles the cells breaking their rule until they are put right or cleared', () => {
+    const { store } = setup({
+      ranges: [{ top: 1, left: 1, bottom: 3, right: 1 }],
+      type: 'whole',
+      formula1: '1',
+      formula2: '5',
+    });
+    const id = store.getState().activeSheet;
+    act(() =>
+      store.getState().transact('Typing', (tx) => {
+        tx.enter(id, 1, 1, '3');
+        tx.enter(id, 2, 1, '9');
+        tx.enter(id, 3, 1, '7');
+      }),
+    );
+    const circles = () =>
+      [...document.querySelectorAll('[data-circle]')].map((each) =>
+        each.getAttribute('data-circle'),
+      );
+    expect(circles()).toEqual([]);
+    act(() => circleInvalidData(store));
+    expect(circles()).toEqual(['2,1', '3,1']);
+    act(() => store.getState().transact('Typing', (tx) => tx.enter(id, 2, 1, '2')));
+    expect(circles()).toEqual(['3,1']);
+    act(() => clearValidationCircles(store));
+    expect(circles()).toEqual([]);
   });
 });

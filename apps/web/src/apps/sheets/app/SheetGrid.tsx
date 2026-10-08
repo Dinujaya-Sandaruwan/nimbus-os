@@ -18,7 +18,12 @@ import { findKeyDown } from '../features/find/find';
 import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
-import { ValidationLayer, listKeyDown, useEntryCheck } from '../features/validation';
+import {
+  ValidationCircles,
+  ValidationLayer,
+  listKeyDown,
+  useEntryCheck,
+} from '../features/validation';
 import { PageBreakPreview } from '../features/view/PageBreakPreview';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
@@ -33,6 +38,7 @@ const OVERLAYS: readonly GridOverlay[] = [
   CopyAnts,
   FillHandle,
   FilterButtons,
+  ValidationCircles,
 ];
 
 /**
