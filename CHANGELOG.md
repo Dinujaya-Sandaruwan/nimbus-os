@@ -333,6 +333,12 @@ All notable changes to this project are documented here. The format follows
     and values, filter and sort drop-downs on the sheet, GETPIVOTDATA,
     and the PivotTable Analyze and Design tabs for Options, Refresh,
     Clear, subtotals, grand totals, report layouts and 84 styles.
+  - **Charts:** Insert > Recommended Charts and drop-downs of column,
+    bar, line, area, pie and scatter charts made from the selection,
+    drawn on the sheet to pick, move, resize and delete, with Chart
+    Design and Format tabs for layouts, styles, colours, elements, Switch
+    Row/Column, Select Data, Change Chart Type and size, and a Format
+    pane for each part of the chart.
   - **Tables:** Insert > Table (Ctrl+T) and Format as Table in Excel's 60
     styles, a Table Design tab to rename, resize, style and convert them
     to ranges, filter buttons on their header rows, a total row whose
