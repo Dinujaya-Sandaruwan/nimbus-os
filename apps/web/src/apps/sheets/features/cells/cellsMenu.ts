@@ -1,0 +1,57 @@
+import type { MenuEntry } from '@/shell/menu/types';
+
+import { showAlert } from '../../shared/store/alert';
+import { deleteSheet, insertSheet, visibleSheets } from '../../shared/store/sheetOps';
+import type { LineAxis } from '../../shared/store/sizing';
+import type { SheetsStore } from '../../shared/store/store';
+
+import { DELETE_CELLS, deleteLines, INSERT_CELLS, insertLines } from './cells';
+
+export const LAST_SHEET = 'A workbook must contain at least one visible worksheet.';
+
+/** Insert's menu, with what others add (Insert Copied Cells) at the top. */
+export function insertMenu(store: SheetsStore, extra: MenuEntry[] = []): MenuEntry[] {
+  return [
+    ...extra,
+    { label: 'Insert Cells...', onSelect: () => store.getState().openDialog(INSERT_CELLS) },
+    { label: 'Insert Sheet Rows', onSelect: () => insertLines(store, 'rows') },
+    { label: 'Insert Sheet Columns', onSelect: () => insertLines(store, 'cols') },
+    { type: 'separator' },
+    { label: 'Insert Sheet', onSelect: () => insertSheet(store) },
+  ];
+}
+
+/** Delete Sheet: the sheet showing, but never the last visible one. */
+export function deleteActiveSheet(store: SheetsStore): void {
+  const state = store.getState();
+  if (visibleSheets(state.engine.workbook).length < 2) showAlert(store, LAST_SHEET);
+  else deleteSheet(store, state.activeSheet);
+}
+
+/** Delete's menu. */
+export function deleteMenu(store: SheetsStore): MenuEntry[] {
+  return [
+    { label: 'Delete Cells...', onSelect: () => store.getState().openDialog(DELETE_CELLS) },
+    { label: 'Delete Sheet Rows', onSelect: () => deleteLines(store, 'rows') },
+    { label: 'Delete Sheet Columns', onSelect: () => deleteLines(store, 'cols') },
+    { type: 'separator' },
+    { label: 'Delete Sheet', onSelect: () => deleteActiveSheet(store) },
+  ];
+}
+
+/** What Insert and Delete add to the column and row header menus. */
+export function cellsHeaderMenu(store: SheetsStore, axis: LineAxis): MenuEntry[] {
+  return [
+    { label: 'Insert', onSelect: () => insertLines(store, axis) },
+    { label: 'Delete', onSelect: () => deleteLines(store, axis) },
+    {
+      label: 'Clear Contents',
+      onSelect: () => {
+        const state = store.getState();
+        state.transact('Clear', (tx) =>
+          tx.clearContents(state.activeSheet, state.selection.ranges),
+        );
+      },
+    },
+  ];
+}

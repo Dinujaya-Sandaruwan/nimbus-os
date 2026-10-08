@@ -52,11 +52,11 @@ function StylesGroup() {
 }
 
 /** Insert, Delete and Format for cells, rows, columns and sheets. */
-function CellsGroup() {
+function CellsGroup({ insert, remove }: { insert?: ReactNode; remove?: ReactNode }) {
   return (
     <RibbonGroup label="Cells">
-      <Stub label="Insert" icon={<BetweenHorizontalStart size={22} />} size="large" />
-      <Stub label="Delete" icon={<ListMinus size={22} />} size="large" />
+      {insert ?? <Stub label="Insert" icon={<BetweenHorizontalStart size={22} />} size="large" />}
+      {remove ?? <Stub label="Delete" icon={<ListMinus size={22} />} size="large" />}
       <Stub label="Format" icon={<Rows3 size={22} />} size="large" />
     </RibbonGroup>
   );
@@ -112,6 +112,8 @@ export function HomeTab({
   clear,
   paste,
   cutCopy,
+  cellsInsert,
+  cellsDelete,
 }: {
   /** The Font, Alignment and Number groups. */
   format?: ReactNode;
@@ -120,13 +122,16 @@ export function HomeTab({
   /** The Paste button, and Cut and Copy. */
   paste?: ReactNode;
   cutCopy?: ReactNode;
+  /** Insert and Delete in the Cells group. */
+  cellsInsert?: ReactNode;
+  cellsDelete?: ReactNode;
 }) {
   return (
     <>
       <ClipboardGroup paste={paste} cutCopy={cutCopy} />
       {format ?? <FormatStubs />}
       <StylesGroup />
-      <CellsGroup />
+      <CellsGroup insert={cellsInsert} remove={cellsDelete} />
       <EditingGroup autoSum={autoSum} clear={clear} />
     </>
   );

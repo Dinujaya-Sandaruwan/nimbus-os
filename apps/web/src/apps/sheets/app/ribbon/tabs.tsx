@@ -1,5 +1,6 @@
 import type { TabDef } from '@/components/office/OfficeRibbon';
 
+import { DeleteButton, InsertButton } from '../../features/cells/CellsButtons';
 import { CutCopyButtons, PasteButton } from '../../features/clipboard/ClipboardButtons';
 import { FormatGroups } from '../../features/format/FormatGroups';
 
@@ -24,7 +25,13 @@ export function ribbonTabs(): TabDef[] {
       label: 'Home',
       keyTip: 'H',
       content: (
-        <HomeTab format={<FormatGroups />} paste={<PasteButton />} cutCopy={<CutCopyButtons />} />
+        <HomeTab
+          format={<FormatGroups />}
+          paste={<PasteButton />}
+          cutCopy={<CutCopyButtons />}
+          cellsInsert={<InsertButton />}
+          cellsDelete={<DeleteButton />}
+        />
       ),
     },
     { id: 'insert', label: 'Insert', keyTip: 'N', content: <InsertTab /> },
