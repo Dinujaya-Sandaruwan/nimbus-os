@@ -2,14 +2,13 @@ import {
   Eraser,
   LayoutList,
   ListTree,
-  LoaderCircle,
   PanelRight,
   RefreshCw,
   Settings2,
   SlidersHorizontal,
   SquarePlus,
 } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 
 import { RibbonButton } from '@/components/office/RibbonButton';
 import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
@@ -31,18 +30,8 @@ import {
 import { PIVOT_FIELDS_PANE } from '../commands';
 import { fieldName } from '../definition';
 
+import { BusyIcon } from './BusyIcon';
 import styles from './PivotAnalyzeTab.module.css';
-
-/** An icon that turns into a spinner, after a moment, while its button's work runs. */
-function BusyIcon({ busy, children }: { busy: boolean; children: ReactNode }) {
-  if (!busy) return children;
-  return (
-    <span className={styles.busy} role="status" aria-label="Working">
-      <span className={styles.idle}>{children}</span>
-      <LoaderCircle className={styles.spinner} size={22} />
-    </span>
-  );
-}
 
 /** PivotTable Name: renames the table on Enter or on leaving the box. */
 function PivotNameField({ name, onRename }: { name: string; onRename: (name: string) => void }) {
