@@ -118,3 +118,21 @@ describe('sheet operations', () => {
     expect(showing(store)).toBe('Sheet2');
   });
 });
+
+describe('a protected workbook structure', () => {
+  it('keeps every sheet where and as it is', () => {
+    const store = threeSheets();
+    store.getState().engine.workbook.protection = { structure: true, windows: false };
+    const before = names(store);
+    expect(insertSheet(store)).toBeUndefined();
+    expect(deleteSheet(store, 2)).toBe(false);
+    expect(renameSheet(store, 2, 'Data')).toBeNull();
+    moveSheet(store, 2, 0);
+    expect(copySheet(store, 2, 3)).toBeNull();
+    setTabColor(store, 2, '#FF0000');
+    expect(hideSheet(store, 2)).toBe(false);
+    expect(names(store)).toEqual(before);
+    expect(store.getState().engine.workbook.sheets[1]?.tabColor).toBeNull();
+    expect(store.getState().engine.workbook.sheets[1]?.visibility).toBe('visible');
+  });
+});

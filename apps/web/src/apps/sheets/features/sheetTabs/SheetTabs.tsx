@@ -12,6 +12,7 @@ import {
   insertSheet,
   moveSheet,
   renameSheet,
+  sheetsFixed,
   visibleSheets,
 } from '../../shared/store/sheetOps';
 import { useSheets, useSheetsStore, type SheetsStore } from '../../shared/store/store';
@@ -104,6 +105,8 @@ export function SheetTabs() {
   const [drag, setDrag] = useState<Drag | null>(null);
   const strip = useRef<HTMLDivElement>(null);
   const sheets = visibleSheets(workbook);
+  // Protect Workbook: no adding, renaming or dragging sheets about.
+  const fixed = sheetsFixed(store);
 
   // The tab showing scrolls into view, as after Ctrl+Page Down past the last one in sight.
   useLayoutEffect(() => {
@@ -113,6 +116,7 @@ export function SheetTabs() {
 
   const rename = (sheetId: number) => {
     showSheet(store, sheetId);
+    if (fixed) return;
     setRenaming(sheetId);
   };
 
@@ -133,6 +137,7 @@ export function SheetTabs() {
   const onPointerDown = (event: PointerEvent<HTMLElement>, sheetId: number) => {
     if (event.button !== 0 || renaming === sheetId) return;
     showSheet(store, sheetId);
+    if (fixed) return;
     const tab = event.currentTarget;
     if ('setPointerCapture' in tab) tab.setPointerCapture(event.pointerId);
     setDrag({
@@ -238,6 +243,7 @@ export function SheetTabs() {
         type="button"
         className={styles.add}
         aria-label="New sheet"
+        disabled={fixed}
         title="New sheet (Shift+F11)"
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {

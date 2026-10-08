@@ -1,7 +1,7 @@
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { showAlert } from '../../shared/store/alert';
-import { deleteSheet, insertSheet, visibleSheets } from '../../shared/store/sheetOps';
+import { deleteSheet, insertSheet, sheetsFixed, visibleSheets } from '../../shared/store/sheetOps';
 import type { LineAxis } from '../../shared/store/sizing';
 import type { SheetsStore } from '../../shared/store/store';
 
@@ -17,7 +17,7 @@ export function insertMenu(store: SheetsStore, extra: MenuEntry[] = []): MenuEnt
     { label: 'Insert Sheet Rows', onSelect: () => insertLines(store, 'rows') },
     { label: 'Insert Sheet Columns', onSelect: () => insertLines(store, 'cols') },
     { type: 'separator' },
-    { label: 'Insert Sheet', onSelect: () => insertSheet(store) },
+    { label: 'Insert Sheet', disabled: sheetsFixed(store), onSelect: () => insertSheet(store) },
   ];
 }
 
@@ -35,7 +35,11 @@ export function deleteMenu(store: SheetsStore): MenuEntry[] {
     { label: 'Delete Sheet Rows', onSelect: () => deleteLines(store, 'rows') },
     { label: 'Delete Sheet Columns', onSelect: () => deleteLines(store, 'cols') },
     { type: 'separator' },
-    { label: 'Delete Sheet', onSelect: () => deleteActiveSheet(store) },
+    {
+      label: 'Delete Sheet',
+      disabled: sheetsFixed(store),
+      onSelect: () => deleteActiveSheet(store),
+    },
   ];
 }
 

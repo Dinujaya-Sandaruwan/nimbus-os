@@ -1,4 +1,5 @@
 import { putCell } from '../model/cells';
+import { structureLocked } from '../model/protection';
 import { isValidSheetName, type Sheet } from '../model/sheet';
 import type { Color } from '../model/styles';
 import { sheetById, sheetByName, type Workbook } from '../model/workbook';
@@ -8,8 +9,13 @@ import { activeSheetOf, type SheetsStore } from './store';
 /**
  * What the sheet tabs and the Home tab's Insert, Delete and Format do to
  * whole sheets: add, delete, rename, move, copy, colour, hide and unhide.
- * Each is one undoable step.
+ * Each is one undoable step. While Protect Workbook locks the structure
+ * each does nothing, as Excel greys them all out.
  */
+
+/** Whether Protect Workbook keeps the sheets as they are. */
+export const sheetsFixed = (store: SheetsStore): boolean =>
+  structureLocked(store.getState().engine.workbook);
 
 /** The sheets with tabs showing, in order. */
 export const visibleSheets = (workbook: Workbook): Sheet[] =>
@@ -28,6 +34,7 @@ export function showNextSheet(store: SheetsStore, by: 1 | -1): boolean {
 
 /** Adds an empty sheet at `index` (after the one showing by default) and shows it. */
 export function insertSheet(store: SheetsStore, index?: number): number | undefined {
+  if (sheetsFixed(store)) return undefined;
   const state = store.getState();
   const { sheets } = state.engine.workbook;
   const at = index ?? sheets.findIndex((sheet) => sheet.id === state.activeSheet) + 1;
@@ -54,6 +61,7 @@ function survivor(workbook: Workbook, active: number, ids: ReadonlySet<number>):
 
 /** Deletes a sheet. Returns false when it's the last one showing, which a workbook keeps. */
 export function deleteSheet(store: SheetsStore, sheetId: number): boolean {
+  if (sheetsFixed(store)) return false;
   const state = store.getState();
   const next = survivor(state.engine.workbook, state.activeSheet, new Set([sheetId]));
   if (next === null) return false;
@@ -86,6 +94,7 @@ export const SHEET_NAME_RULES = [
 
 /** Renames a sheet and every reference to it. Returns why not when Excel wouldn't. */
 export function renameSheet(store: SheetsStore, sheetId: number, name: string): string | null {
+  if (sheetsFixed(store)) return null;
   const state = store.getState();
   const sheet = sheetById(state.engine.workbook, sheetId);
   if (!sheet || sheet.name === name) return null;
@@ -102,6 +111,7 @@ export function renameSheet(store: SheetsStore, sheetId: number, name: string): 
  * workbook's order (the end for the length), as dropping its tab there does.
  */
 export function moveSheet(store: SheetsStore, sheetId: number, index: number): void {
+  if (sheetsFixed(store)) return;
   const state = store.getState();
   const { sheets } = state.engine.workbook;
   const from = sheets.findIndex((sheet) => sheet.id === sheetId);
@@ -126,6 +136,7 @@ export function copyName(workbook: Workbook, name: string): string {
  * before the sheet at `index`, and shows the copy.
  */
 export function copySheet(store: SheetsStore, sheetId: number, index: number): number | null {
+  if (sheetsFixed(store)) return null;
   const state = store.getState();
   const source = sheetById(state.engine.workbook, sheetId);
   if (!source) return null;
@@ -169,11 +180,13 @@ export function copySheet(store: SheetsStore, sheetId: number, index: number): n
 
 /** Gives a sheet's tab a colour, or takes it away with null. */
 export function setTabColor(store: SheetsStore, sheetId: number, color: Color | null): void {
+  if (sheetsFixed(store)) return;
   store.getState().transact('Tab Color', (tx) => tx.updateSheet(sheetId, { tabColor: color }));
 }
 
 /** Hides a sheet's tab. Returns false for the last one showing, which Excel keeps. */
 export function hideSheet(store: SheetsStore, sheetId: number): boolean {
+  if (sheetsFixed(store)) return false;
   const state = store.getState();
   const next = survivor(state.engine.workbook, state.activeSheet, new Set([sheetId]));
   if (next === null) return false;
@@ -187,6 +200,7 @@ export function hideSheet(store: SheetsStore, sheetId: number): boolean {
 
 /** Shows a hidden sheet's tab again, and the sheet. */
 export function unhideSheet(store: SheetsStore, sheetId: number): void {
+  if (sheetsFixed(store)) return;
   const state = store.getState();
   state.transact('Unhide Sheet', (tx) => {
     tx.updateSheet(sheetId, { visibility: 'visible' });

@@ -10,6 +10,7 @@ import {
   hideSheet,
   insertSheet,
   setTabColor,
+  sheetsFixed,
   visibleSheets,
 } from '../../shared/store/sheetOps';
 import type { SheetsStore } from '../../shared/store/store';
@@ -51,7 +52,8 @@ function colorEntries(store: SheetsStore, sheetId: number): MenuEntry[] {
 
 /**
  * What right-clicking a sheet tab offers, as Excel's tab menu: Insert,
- * Delete, Rename, Move or Copy, Tab Color, Hide and Unhide.
+ * Delete, Rename, Move or Copy, Tab Color, Hide and Unhide, all greyed
+ * while Protect Workbook keeps the sheets as they are.
  */
 export function tabMenu(
   store: SheetsStore,
@@ -59,23 +61,25 @@ export function tabMenu(
   rename: (sheetId: number) => void,
 ): MenuEntry[] {
   const { workbook } = store.getState().engine;
-  const lastShowing = visibleSheets(workbook).length <= 1;
+  const fixed = sheetsFixed(store);
+  const lastShowing = fixed || visibleSheets(workbook).length <= 1;
   const index = workbook.sheets.findIndex((sheet) => sheet.id === sheetId);
   return [
-    { label: 'Insert Sheet', onSelect: () => insertSheet(store, index) },
+    { label: 'Insert Sheet', disabled: fixed, onSelect: () => insertSheet(store, index) },
     { label: 'Delete', disabled: lastShowing, onSelect: () => deleteSheet(store, sheetId) },
-    { label: 'Rename', onSelect: () => rename(sheetId) },
+    { label: 'Rename', disabled: fixed, onSelect: () => rename(sheetId) },
     {
       label: 'Move or Copy...',
+      disabled: fixed,
       onSelect: () => store.getState().openDialog(MOVE_OR_COPY, String(sheetId)),
     },
     { type: 'separator' },
-    { label: 'Tab Color', submenu: colorEntries(store, sheetId) },
+    { label: 'Tab Color', disabled: fixed, submenu: colorEntries(store, sheetId) },
     { type: 'separator' },
     { label: 'Hide', disabled: lastShowing, onSelect: () => hideSheet(store, sheetId) },
     {
       label: 'Unhide...',
-      disabled: hiddenSheets(workbook).length === 0,
+      disabled: fixed || hiddenSheets(workbook).length === 0,
       onSelect: () => store.getState().openDialog(UNHIDE_SHEET),
     },
   ];
