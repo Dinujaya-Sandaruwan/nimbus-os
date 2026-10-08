@@ -18,6 +18,7 @@ import { findKeyDown } from '../features/find/find';
 import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
+import { useEntryCheck } from '../features/validation';
 import { PageBreakPreview } from '../features/view/PageBreakPreview';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
@@ -42,6 +43,7 @@ const OVERLAYS: readonly GridOverlay[] = [
 export function SheetGrid() {
   const store = useSheetsStore();
   const editing = useEditingGrid();
+  useEntryCheck();
   const cellsRef = useRef<HTMLDivElement>(null);
   const decorators = useMemo(() => [cfDecorator(store)], [store]);
   useClipboardEvents(store, cellsRef);

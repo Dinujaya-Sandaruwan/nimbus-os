@@ -1,11 +1,14 @@
 import { useMemo } from 'react';
 
 import { useSheets, useSheetsStore } from '../../../shared/store/store';
-import type { ValidationAlert } from '../logic/alerts';
+import { cancelEdit, updateEdit } from '../../../shared/store/editing';
+import { finishEdit } from '../../../shared/store/editKeys';
+import { alertOutcome, type ValidationAlert } from '../logic/alerts';
 import {
   DATA_VALIDATION,
   QUESTIONS,
   saveValidation,
+  alertTargetOf,
   questionTargetOf,
   validationTargetOf,
   type ValidationTarget,
@@ -54,6 +57,32 @@ export function ValidationQuestionHost({ onClose }: { onClose: () => void }) {
         if (button === 'yes') open(target.yes);
         else if (button === 'no' && target.no) open(target.no);
         else onClose();
+      }}
+    />
+  );
+}
+
+/** The Error Alert for a value typed against its cell's rule: keeps it, edits it again or drops it. */
+export function ValidationAlertHost({ onClose }: { onClose: () => void }) {
+  const store = useSheetsStore();
+  const raw = useSheets((state) => state.dialogTarget);
+  const target = useMemo(() => alertTargetOf(raw), [raw]);
+  if (!target) return null;
+  return (
+    <ValidationAlertDialog
+      alert={target.alert}
+      onButton={(button) => {
+        onClose();
+        const outcome = alertOutcome(button);
+        if (outcome === 'accept')
+          finishEdit(store, target.move, { fill: target.fill, unchecked: true });
+        else if (outcome === 'discard') cancelEdit(store);
+        else {
+          // Retry and No go back to the value with all of it selected, as Excel does.
+          const length = store.getState().edit?.text.length ?? 0;
+          updateEdit(store, { selStart: 0, selEnd: length });
+        }
+        store.getState().focus();
       }}
     />
   );

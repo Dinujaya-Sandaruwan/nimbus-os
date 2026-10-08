@@ -65,7 +65,12 @@ export {
   openDataValidation,
   saveValidation,
 } from './validationCommands';
-export { DataValidationHost, ValidationQuestionHost } from './components/ValidationHosts';
+export {
+  DataValidationHost,
+  ValidationAlertHost,
+  ValidationQuestionHost,
+} from './components/ValidationHosts';
+export { VALIDATION_ALERT, entryCheck, useEntryCheck, validationContext } from './entryCheck';
 export { DataValidationButton } from './components/ValidationButton';
 export { InputMessageTip } from './components/InputMessageTip';
 export { ValidationDropdown } from './components/ValidationDropdown';

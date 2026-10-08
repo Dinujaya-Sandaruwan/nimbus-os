@@ -2,6 +2,7 @@ import { intersect, type RangeRef } from '../../shared/model/address';
 import { createValidation, type DataValidation } from '../../shared/model/validation';
 import { activeSheetOf, type SheetsStore } from '../../shared/store/store';
 
+import type { AlertTarget } from './entryCheck';
 import {
   MIXED_QUESTION,
   PARTIAL_QUESTION,
@@ -51,6 +52,8 @@ export const validationTargetOf = (target: string | null) =>
 
 export const questionTargetOf = (target: string | null) =>
   parseTarget(target) as QuestionTarget | null;
+
+export const alertTargetOf = (target: string | null) => parseTarget(target) as AlertTarget | null;
 
 /**
  * Data > Data Validation: opens the dialog on the selection's rule, asking

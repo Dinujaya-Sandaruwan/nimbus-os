@@ -43,7 +43,9 @@ import { MERGE_WARNING } from '../features/format/merge';
 import {
   DATA_VALIDATION,
   DataValidationHost,
+  VALIDATION_ALERT,
   VALIDATION_QUESTION,
+  ValidationAlertHost,
   ValidationQuestionHost,
 } from '../features/validation';
 import { MergeWarning } from '../features/format/MergeWarning';
@@ -122,6 +124,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [TEXT_REPLACE]: TextReplaceHost,
   [DATA_VALIDATION]: DataValidationHost,
   [VALIDATION_QUESTION]: ValidationQuestionHost,
+  [VALIDATION_ALERT]: ValidationAlertHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */
