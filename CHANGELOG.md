@@ -320,6 +320,12 @@ All notable changes to this project are documented here. The format follows
     shown on hover; step through notes, show one or all of them, and
     delete or clear them. Notes move with their cells and are kept in
     Excel files.
+  - **Comments:** Review > New Comment, Ctrl+Shift+F2 and the
+    right-click menu start a conversation on a cell, marked by a purple
+    corner; reply, edit, resolve, reopen and delete posts, step through
+    threads with Previous and Next Comment, and see every thread in the
+    Comments pane. Threads move with their cells and are kept in Excel
+    files.
   - **Formulas:** Excel's operators and over 400 functions, among them
     XLOOKUP, FILTER, SORT, LET, LAMBDA, the statistical, financial,
     engineering, database and text functions, spilled arrays,
