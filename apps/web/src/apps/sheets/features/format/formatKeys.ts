@@ -2,6 +2,7 @@ import type { SheetsStore } from '../../shared/store/store';
 
 import { applyBorders } from './borders';
 import { setNumberFormat, toggleFont, toggleUnderline } from './cellFormat';
+import { openFormatCells } from './cells/formatCells';
 
 /** The shortcuts the ribbon's tips show. */
 export const FORMAT_KEYS = {
@@ -25,6 +26,7 @@ const SHIFTED: Readonly<Record<string, (store: SheetsStore) => void>> = {
 };
 
 const PLAIN: Readonly<Record<string, (store: SheetsStore) => void>> = {
+  Digit1: (store) => openFormatCells(store),
   KeyB: (store) => toggleFont(store, 'bold'),
   Digit2: (store) => toggleFont(store, 'bold'),
   KeyI: (store) => toggleFont(store, 'italic'),
@@ -35,10 +37,10 @@ const PLAIN: Readonly<Record<string, (store: SheetsStore) => void>> = {
 };
 
 /**
- * Excel's formatting keys on the grid: Ctrl+B, I, U and 5, and Ctrl+Shift
- * with ~ ! @ # $ % ^ for number formats, & for an outline and _ to take
- * borders off. Keys are read by `code`, so they work on any layout. True
- * when the key was one of them.
+ * Excel's formatting keys on the grid: Ctrl+1 for Format Cells, Ctrl+B, I,
+ * U and 5, and Ctrl+Shift with ~ ! @ # $ % ^ for number formats, & for an
+ * outline and _ to take borders off. Keys are read by `code`, so they work
+ * on any layout. True when the key was one of them.
  */
 export function formatKeyDown(
   store: SheetsStore,

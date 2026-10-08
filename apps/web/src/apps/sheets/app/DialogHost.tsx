@@ -12,6 +12,8 @@ import { FindReplaceDialog } from '../features/find/FindReplaceDialog';
 import { GoToDialog, GoToSpecialDialog } from '../features/find/GoToDialogs';
 import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
 import { InvalidReference } from '../features/formulaBar/InvalidReference';
+import { FORMAT_CELLS } from '../features/format/cells/formatCells';
+import { FormatCellsDialog } from '../features/format/cells/FormatCellsDialog';
 import { MERGE_WARNING } from '../features/format/merge';
 import { MergeWarning } from '../features/format/MergeWarning';
 import { MoveOrCopy, SheetNameProblem, UnhideSheet } from '../features/sheetTabs/SheetDialogs';
@@ -55,6 +57,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [FIND_DIALOG]: FindReplaceDialog,
   [GO_TO_DIALOG]: GoToDialog,
   [GO_TO_SPECIAL]: GoToSpecialDialog,
+  [FORMAT_CELLS]: FormatCellsDialog,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */
