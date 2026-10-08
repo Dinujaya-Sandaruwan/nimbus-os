@@ -10,6 +10,7 @@ import { isDirty } from '../../shared/store/store';
 import { isExcelFile, isTextFile, openable, type OpenedFile } from './formats';
 import { describeProblem, documentsFolder, loadWorkbook, openedAs } from './load';
 import { alertFailure, type FileContext } from './save';
+import type { Template } from './templates';
 
 /**
  * New, Open and Close. A workbook opens in the window it's asked from
@@ -96,6 +97,18 @@ export function dropFiles(ctx: FileContext, data: DataTransfer): boolean {
 /** File › New › Blank workbook: a new window, as Excel opens one. */
 export function newWorkbook(args?: Record<string, unknown>): void {
   launchApp('sheets', args);
+}
+
+/** A template's new workbook takes its name, numbered as Excel does: "Invoice1". */
+export const templateBookName = (template: Template): string => `${template.name}1`;
+
+/** File › New › a template: here when the window is untouched, else in a new window. */
+export function newFromTemplate(ctx: FileContext, template: Template): void {
+  if (!untouched(ctx)) {
+    launchApp('sheets', { template: template.id });
+    return;
+  }
+  show(ctx, { workbook: template.build(), recalculate: true }, null, templateBookName(template));
 }
 
 /** File › Close: closes the window, asking about unsaved changes first. */

@@ -10,7 +10,9 @@ import { basename } from '@/system/fs/paths';
 
 import { FileContextValue } from '../features/file/context';
 import { describeProblem, loadWorkbook, openedAs } from '../features/file/load';
+import { templateBookName } from '../features/file/open';
 import { SaveGuard } from '../features/file/SaveGuard';
+import { templateById } from '../features/file/templates';
 import { createSheetsStore, isDirty, SheetsContext, type SheetsStore } from '../shared/store/store';
 
 import { FILE_FORMATS } from './fileFormats';
@@ -59,9 +61,13 @@ type Opening = { store: SheetsStore } | { title: string; message: string } | nul
 export default function SheetsApp({ args }: AppProps) {
   const window = useWindow();
   const path = typeof args?.path === 'string' ? args.path : null;
-  const [opening, setOpening] = useState<Opening>(() =>
-    path ? null : { store: createSheetsStore() },
-  );
+  const [opening, setOpening] = useState<Opening>(() => {
+    if (path) return null;
+    const template = templateById(args?.template);
+    if (!template) return { store: createSheetsStore() };
+    const name = templateBookName(template);
+    return { store: createSheetsStore(template.build(), { name, recalculate: true }) };
+  });
 
   useEffect(() => {
     if (!path) return;

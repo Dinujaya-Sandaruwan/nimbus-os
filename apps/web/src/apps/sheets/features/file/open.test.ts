@@ -28,7 +28,8 @@ const { PATHS_MIME } = await import('@/system/fs/dnd');
 const { launchApp } = await import('@/system/launch');
 const { addSheet, createWorkbook } = await import('../../shared/model/workbook');
 const { createSheetsStore } = await import('../../shared/store/store');
-const { dropFiles, openFile, openPath } = await import('./open');
+const { dropFiles, newFromTemplate, openFile, openPath } = await import('./open');
+const { templateById } = await import('./templates');
 const { useRecentFiles } = await import('./recent');
 
 const formats: WorkbookFormats = {
@@ -123,5 +124,24 @@ describe('dropping', () => {
     const file = new File(['x'], 'Report.xlsx');
     expect(dropFiles(ctx, dataTransfer({ files: [file] }))).toBe(true);
     await vi.waitFor(() => expect(ctx.store.getState().path).toBe('/home/u/Documents/Report.xlsx'));
+  });
+});
+
+describe('templates', () => {
+  it('starts an untouched window on a template, its formulas worked out', () => {
+    const ctx = context();
+    newFromTemplate(ctx, templateById('budget')!);
+    const state = ctx.store.getState();
+    expect(state.name).toBe('Monthly budget1');
+    expect(state.path).toBeNull();
+    expect(state.engine.getValue(state.activeSheet, 7, 2)).toBe(4950);
+  });
+
+  it('opens a template in a window of its own when this one holds work', () => {
+    const ctx = context();
+    const { activeSheet } = ctx.store.getState();
+    ctx.store.getState().transact('Typing', (tx) => tx.enter(activeSheet, 0, 0, '1'));
+    newFromTemplate(ctx, templateById('invoice')!);
+    expect(launchApp).toHaveBeenCalledWith('sheets', { template: 'invoice' });
   });
 });
