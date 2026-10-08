@@ -315,6 +315,11 @@ All notable changes to this project are documented here. The format follows
     e-mail addresses and places in the workbook, with ScreenTips; click
     a link to follow it, and edit, open or remove it from the
     right-click menu or Home > Clear.
+  - **Notes:** Review > Notes, Shift+F2 and the right-click menu add a
+    note signed with your name to a cell, marked by a red triangle and
+    shown on hover; step through notes, show one or all of them, and
+    delete or clear them. Notes move with their cells and are kept in
+    Excel files.
   - **Formulas:** Excel's operators and over 400 functions, among them
     XLOOKUP, FILTER, SORT, LET, LAMBDA, the statistical, financial,
     engineering, database and text functions, spilled arrays,
