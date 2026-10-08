@@ -1,4 +1,8 @@
-import type { SheetProtection, WorkbookProtection } from '../../shared/model/protection';
+import {
+  openRange,
+  type SheetProtection,
+  type WorkbookProtection,
+} from '../../shared/model/protection';
 import { showAlert } from '../../shared/store/alert';
 import type { SheetsState, SheetsStore } from '../../shared/store/store';
 import { sheetOf } from '../../shared/store/tx';
@@ -115,5 +119,28 @@ export async function unprotectWith(
   }
   if (what === 'sheet') setSheetProtection(store, sheetId, undefined);
   else setWorkbookProtection(store, undefined);
+  return true;
+}
+
+/**
+ * Unlock Range: once `password` is shown to be the Allow Edit Range's (on
+ * the sheet showing, by its title), its cells can change until the
+ * workbook closes; otherwise says so. Whether it opened.
+ */
+export async function unlockRangeWith(
+  store: SheetsStore,
+  title: string,
+  password: string,
+): Promise<boolean> {
+  const range = sheetOf(
+    store.getState().engine.workbook,
+    store.getState().activeSheet,
+  ).protectedRanges?.find((each) => each.name === title);
+  if (!range) return true;
+  if (!(await checkPassword(password, range.password))) {
+    showAlert(store, WRONG_PASSWORD);
+    return false;
+  }
+  openRange(range);
   return true;
 }

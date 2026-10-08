@@ -31,6 +31,9 @@ import { sheetOf } from './tx';
 export const PROTECTED_MESSAGE =
   "The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet. You might be requested to enter a password.";
 
+/** The dialog asking for an Allow Edit Range's password, by the name DialogHost knows it by. */
+export const UNLOCK_RANGE = 'unlockRange';
+
 /** Thrown inside a transaction to refuse its change. */
 export class Protected extends Error {
   constructor(readonly lock: CellLock) {
@@ -194,8 +197,13 @@ export function guardingTx(inner: Tx): Tx {
   };
 }
 
-/** Says why a protected sheet refused a change: the app's way when it has one, else Excel's message. */
+/**
+ * Says why a protected sheet refused a change: the app's way when it has
+ * one, else Unlock Range asking for the password of the Allow Edit Range
+ * the cell is in (by its title), else Excel's message.
+ */
 export function sayProtected(state: Sheets, lock: CellLock): void {
   if (state.onProtected) state.onProtected(lock);
+  else if (lock.kind === 'range') state.openDialog(UNLOCK_RANGE, lock.range.name);
   else state.openDialog(ALERT, PROTECTED_MESSAGE);
 }

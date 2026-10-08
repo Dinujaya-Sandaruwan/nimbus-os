@@ -274,20 +274,29 @@ export function ProtectWorkbookDialog({
   );
 }
 
-/** Unprotect Sheet or Unprotect Workbook's password prompt; `onUnprotect` says whether it was right. */
+/**
+ * Unprotect Sheet, Unprotect Workbook or Unlock Range's password prompt;
+ * `onUnprotect` says whether it was right.
+ */
 export function UnprotectDialog({
   title,
+  message,
+  label = 'Password:',
   onUnprotect,
   onClose,
 }: {
   title: string;
+  /** What comes before the box, as Unlock Range explains itself. */
+  message?: string;
+  label?: string;
   onUnprotect: (password: string) => Promise<boolean>;
   onClose: () => void;
 }) {
   const [password, setPassword] = useState('');
   return (
     <WorkDialog title={title} width={260} onClose={onClose} work={() => onUnprotect(password)}>
-      <PasswordField label="Password:" value={password} onChange={setPassword} />
+      {message && <p className={styles.message}>{message}</p>}
+      <PasswordField label={label} value={password} onChange={setPassword} />
     </WorkDialog>
   );
 }

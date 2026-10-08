@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { legacyHash } from '../features/protection/logic/password';
 import { setSheetProtection } from '../features/protection';
+import { cellRange } from '../shared/model/address';
 import { DEFAULT_PERMISSIONS } from '../shared/model/protection';
 import { activeSheetOf, createSheetsStore, SheetsContext } from '../shared/store/store';
 
@@ -94,5 +95,29 @@ describe('Review > Protect', () => {
     expect(button.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(button);
     expect(store.getState().engine.workbook.protection).toBeUndefined();
+  });
+
+  it('asks for an Allow Edit Range’s password before its cells change', async () => {
+    const { store } = setup();
+    const sheetId = store.getState().activeSheet;
+    activeSheetOf(store.getState()).protectedRanges = [
+      { name: 'Budget', ranges: [cellRange(0, 0)], password: { legacy: legacyHash('open') } },
+    ];
+    setSheetProtection(store, sheetId, { allow: { ...DEFAULT_PERMISSIONS } });
+    const typeInA1 = () =>
+      act(() => store.getState().transact('Typing', (tx) => tx.enter(sheetId, 0, 0, 'x')));
+    typeInA1();
+    await screen.findByRole('dialog', { name: 'Unlock Range' });
+    type('Enter password to change this cell:', 'shut');
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    expect(await screen.findByText(/The password you supplied is not correct/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    typeInA1();
+    await screen.findByRole('dialog', { name: 'Unlock Range' });
+    type('Enter password to change this cell:', 'open');
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    typeInA1();
+    expect(store.getState().engine.getValue(sheetId, 0, 0)).toBe('x');
   });
 });

@@ -7,6 +7,7 @@ import {
   PASSWORDS_DIFFER,
   setSheetProtection,
   setWorkbookProtection,
+  unlockRangeWith,
   unprotectWith,
 } from './commands';
 import { hashPassword } from './logic/password';
@@ -65,6 +66,21 @@ export function UnprotectWorkbookHost({ onClose }: { onClose: () => void }) {
     <UnprotectDialog
       title="Unprotect Workbook"
       onUnprotect={(password) => unprotectWith(store, 'workbook', password)}
+      onClose={onClose}
+    />
+  );
+}
+
+/** Unlock Range, for the Allow Edit Range a change was refused in (its title the dialog's target). */
+export function UnlockRangeHost({ onClose }: { onClose: () => void }) {
+  const store = useSheetsStore();
+  const [title] = useState(() => store.getState().dialogTarget ?? '');
+  return (
+    <UnprotectDialog
+      title="Unlock Range"
+      message="A cell you are trying to change is password protected."
+      label="Enter password to change this cell:"
+      onUnprotect={(password) => unlockRangeWith(store, title, password)}
       onClose={onClose}
     />
   );

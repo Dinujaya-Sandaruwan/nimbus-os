@@ -104,6 +104,7 @@ import {
   PROTECT_WORKBOOK,
   ProtectSheetHost,
   ProtectWorkbookHost,
+  UnlockRangeHost,
   UNPROTECT_SHEET,
   UNPROTECT_WORKBOOK,
   UnprotectSheetHost,
@@ -111,6 +112,7 @@ import {
 } from '../features/protection';
 import { ALERT } from '../shared/store/alert';
 import { FORMULA_PROBLEM } from '../shared/store/editKeys';
+import { UNLOCK_RANGE } from '../shared/store/guard';
 import { FUNCTION_ARGUMENTS, INSERT_FUNCTION, PASTE_NAME } from '../shared/store/formulaInsert';
 import { useSheets, useSheetsStore } from '../shared/store/store';
 
@@ -180,6 +182,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [UNPROTECT_SHEET]: UnprotectSheetHost,
   [PROTECT_WORKBOOK]: ProtectWorkbookHost,
   [UNPROTECT_WORKBOOK]: UnprotectWorkbookHost,
+  [UNLOCK_RANGE]: UnlockRangeHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */
