@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MAX_ROWS } from '../model/address';
+import { createOutline } from '../model/outline';
 import { cellError } from '../model/values';
 import { sheetById } from '../model/workbook';
 
@@ -134,6 +135,37 @@ describe('Engine rows and columns', () => {
     expect([...sheet.hiddenRows]).toEqual([8]);
     engine.deleteRows(1, 10, 1);
     expect(sheet.merges).toEqual([{ top: 6, left: 0, bottom: 7, right: 1 }]);
+  });
+
+  it('moves outline groups with their rows, taking in rows inserted inside one', () => {
+    const { engine, workbook } = setup();
+    const sheet = sheetById(workbook, 1);
+    if (!sheet) throw new Error('no sheet');
+    sheet.outline = {
+      ...createOutline(),
+      rows: new Map([
+        [2, 1],
+        [3, 1],
+        [4, 1],
+      ]),
+      collapsedRows: new Set([5]),
+    };
+    engine.insertRows(1, 0, 1);
+    engine.insertRows(1, 4, 2);
+    expect([...sheet.outline.rows]).toEqual([
+      [3, 1],
+      [6, 1],
+      [7, 1],
+      [4, 1],
+      [5, 1],
+    ]);
+    expect([...sheet.outline.collapsedRows]).toEqual([8]);
+    engine.deleteRows(1, 3, 2);
+    expect([...sheet.outline.rows].sort(([a], [b]) => a - b)).toEqual([
+      [3, 1],
+      [4, 1],
+      [5, 1],
+    ]);
   });
 
   it('refuses to push content off the sheet', () => {

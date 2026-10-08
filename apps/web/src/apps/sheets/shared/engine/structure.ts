@@ -7,6 +7,7 @@ import {
   removeCell,
   type Cell,
 } from '../model/cells';
+import type { Outline } from '../model/outline';
 import type { Sheet } from '../model/sheet';
 
 import { shiftRange, type ShiftEdit } from './adjust';
@@ -42,8 +43,32 @@ function shiftSet(set: Set<number>, edit: ShiftEdit): Set<number> {
 }
 
 /**
+ * Moves an outline's levels and collapsed summaries with their rows (or
+ * columns). Rows inserted inside a group join it, as in Excel: at the
+ * shallower level of the rows either side.
+ */
+function shiftOutline(outline: Outline, edit: ShiftEdit): void {
+  const rows = edit.axis === 'rows';
+  const levels = rows ? outline.rows : outline.cols;
+  const next = shiftMap(levels, edit);
+  if (edit.type === 'insert') {
+    const level = Math.min(levels.get(edit.at - 1) ?? 0, levels.get(edit.at) ?? 0);
+    const max = rows ? MAX_ROWS : MAX_COLS;
+    for (let index = edit.at; level && index < edit.at + edit.count && index < max; index++)
+      next.set(index, level);
+  }
+  if (rows) {
+    outline.rows = next;
+    outline.collapsedRows = shiftSet(outline.collapsedRows, edit);
+  } else {
+    outline.cols = next;
+    outline.collapsedCols = shiftSet(outline.collapsedCols, edit);
+  }
+}
+
+/**
  * Inserts or deletes rows or columns of a sheet's data: cells, and for
- * whole rows or columns their sizes, hidden flags and styles too. Merged
+ * whole rows or columns their sizes, hidden flags, outline and styles too. Merged
  * areas move, grow and shrink like references, and go when they shrink to
  * one cell. Formulas are left as they are; adjust them first.
  */
@@ -77,6 +102,7 @@ export function shiftSheet(sheet: Sheet, edit: ShiftEdit): void {
       sheet.colStyles = shiftMap(sheet.colStyles, edit);
       sheet.hiddenCols = shiftSet(sheet.hiddenCols, edit);
     }
+    if (sheet.outline) shiftOutline(sheet.outline, edit);
   }
   sheet.merges = sheet.merges.flatMap((merge) => {
     const moved = shiftRange(merge, edit);
