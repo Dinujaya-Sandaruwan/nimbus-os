@@ -5,6 +5,8 @@ import { GOAL_SEEK, INVALID_VALUE, SINGLE_CELL } from '../features/whatIf/comman
 import { INPUT_NOT_VALID } from '../features/whatIf/dataTable';
 import { DATA_TABLE, useDataTables } from '../features/whatIf/dataTableCommands';
 import { MUST_CONTAIN_FORMULA } from '../features/whatIf/goalSeek';
+import { SCENARIO_MANAGER } from '../features/whatIf/scenarioCommands';
+import { NAME_TAKEN } from '../features/whatIf/scenarios';
 import { DEFAULT_PERMISSIONS } from '../shared/model/protection';
 import { PART_OF_DATA_TABLE } from '../shared/model/whatIf';
 import { ALERT } from '../shared/store/alert';
@@ -185,5 +187,92 @@ describe('Data > What-If Analysis > Data Table', () => {
     type('Row input cell:', '');
     click('OK');
     expect(screen.getByRole('alert').textContent).toBe(INPUT_NOT_VALID);
+  });
+});
+
+/** B1 =A1*2 over A1 holding 1, with A1 selected and Scenario Manager open. */
+function scenarioSetup() {
+  const store = createSheetsStore();
+  const sheetId = store.getState().activeSheet;
+  store.getState().transact('Typing', (tx) => {
+    tx.enter(sheetId, 0, 0, '1');
+    tx.enter(sheetId, 0, 1, '=A1*2');
+  });
+  store.getState().select(cellSelection(0, 0));
+  render(
+    <SheetsContext.Provider value={store}>
+      <DialogHost />
+    </SheetsContext.Provider>,
+  );
+  act(() => store.getState().openDialog(SCENARIO_MANAGER));
+  const value = (row: number, col: number) => store.getState().engine.getValue(sheetId, row, col);
+  const scenarios = () => activeSheetOf(store.getState()).scenarios?.scenarios ?? [];
+  return { store, value, scenarios };
+}
+
+/** Add..., a name, OK, a value for A1, OK. */
+function addScenario(name: string, a1: string) {
+  click('Add...');
+  type('Scenario name:', name);
+  click('OK');
+  type('1: $A$1', a1);
+  click('OK');
+}
+
+describe('Data > What-If Analysis > Scenario Manager', () => {
+  it('adds scenarios and shows them, each change a step Undo takes back', () => {
+    const { store, value, scenarios } = scenarioSetup();
+    expect(screen.getByText(/No Scenarios defined/)).toBeDefined();
+    addScenario('Best', '5');
+    addScenario('Worst', '-1');
+    expect(scenarios().map((each) => each.name)).toEqual(['Best', 'Worst']);
+    expect(scenarios()[0]).toMatchObject({ cells: [{ row: 0, col: 0, value: '5' }], locked: true });
+    expect(screen.getByText('$A$1')).toBeDefined();
+    fireEvent.click(screen.getByRole('option', { name: 'Best' }));
+    click('Show');
+    expect(value(0, 1)).toBe(10);
+    expect(store.getState().undoLabel).toBe('Show Scenario');
+    act(() => store.getState().undo());
+    expect(value(0, 0)).toBe(1);
+  });
+
+  it('refuses a name taken and edits and deletes a scenario', () => {
+    const { scenarios } = scenarioSetup();
+    addScenario('Best', '5');
+    click('Add...');
+    type('Scenario name:', 'best');
+    click('OK');
+    expect(screen.getByRole('alert').textContent).toBe(NAME_TAKEN);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' }).at(-1)!);
+    click('Edit...');
+    expect(screen.getByLabelText('Comment:')).toHaveProperty(
+      'value',
+      expect.stringMatching(/\nModified (by .+ )?on /),
+    );
+    click('OK');
+    expect(screen.getByLabelText('1: $A$1')).toHaveProperty('value', '5');
+    type('1: $A$1', '7');
+    click('OK');
+    expect(scenarios()[0]?.cells[0]?.value).toBe('7');
+    click('Delete');
+    expect(scenarios()).toEqual([]);
+  });
+
+  it('keeps hidden scenarios out of the list and locked ones fixed on a protected sheet', () => {
+    const { store } = scenarioSetup();
+    act(() => {
+      const sheet = activeSheetOf(store.getState());
+      sheet.scenarios = {
+        scenarios: [
+          { name: 'Shown', cells: [{ row: 0, col: 0, value: '2' }], locked: true, hidden: false },
+          { name: 'Secret', cells: [{ row: 0, col: 0, value: '3' }], locked: false, hidden: true },
+        ],
+      };
+      sheet.protection = { allow: { ...DEFAULT_PERMISSIONS } };
+      store.getState().openDialog(SCENARIO_MANAGER);
+    });
+    expect(screen.queryByRole('option', { name: 'Secret' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Edit...' })).toHaveProperty('disabled', true);
   });
 });

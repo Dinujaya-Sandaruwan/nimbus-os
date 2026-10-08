@@ -103,6 +103,8 @@ import { GOAL_SEEK } from '../features/whatIf/commands';
 import { GoalSeekHost } from '../features/whatIf/GoalSeekDialogs';
 import { DATA_TABLE } from '../features/whatIf/dataTableCommands';
 import { DataTableHost } from '../features/whatIf/DataTableDialog';
+import { SCENARIO_MANAGER } from '../features/whatIf/scenarioCommands';
+import { ScenarioManagerHost } from '../features/whatIf/ScenarioManager';
 import {
   ALLOW_EDIT_RANGES,
   AllowEditRangesHost,
@@ -147,6 +149,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [ALERT]: Alert,
   [GOAL_SEEK]: GoalSeekHost,
   [DATA_TABLE]: DataTableHost,
+  [SCENARIO_MANAGER]: ScenarioManagerHost,
   [PASTE_SPECIAL]: PasteSpecial,
   [INSERT_CELLS]: InsertCells,
   [DELETE_CELLS]: DeleteCells,

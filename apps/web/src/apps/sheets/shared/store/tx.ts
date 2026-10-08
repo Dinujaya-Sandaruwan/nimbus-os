@@ -33,6 +33,7 @@ export type SheetPatch = Partial<
     | 'validations'
     | 'outline'
     | 'dataTables'
+    | 'scenarios'
   >
 >;
 
