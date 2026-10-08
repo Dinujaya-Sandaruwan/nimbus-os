@@ -8,6 +8,7 @@ import { PasteOptions } from '../features/clipboard/PasteOptions';
 import { CellEditor } from '../features/editing/CellEditor';
 import { RefOutlines } from '../features/editing/RefOutlines';
 import { useEditingGrid } from '../features/editing/useEditingGrid';
+import { fillKeyDown } from '../features/fill/fill';
 import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
@@ -38,6 +39,7 @@ export function SheetGrid() {
         clipboardKeyDown(store, event) ||
         cellsKeyDown(store, event) ||
         autoSumKeyDown(store, event) ||
+        fillKeyDown(store, event) ||
         sizingKeyDown(store, event) ||
         formatKeyDown(store, event)
       )
