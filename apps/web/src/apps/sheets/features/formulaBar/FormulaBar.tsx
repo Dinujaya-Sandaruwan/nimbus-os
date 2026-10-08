@@ -1,6 +1,7 @@
 import { Check, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 
+import { formulaHidden } from '../../shared/model/protection';
 import { editorKeyDown, finishEdit } from '../../shared/store/editKeys';
 import { cancelEdit, editText, startEdit, updateEdit } from '../../shared/store/editing';
 import { openInsertFunction } from '../../shared/store/formulaInsert';
@@ -9,11 +10,16 @@ import { activeSheetOf, useSheets, useSheetsStore, type Sheets } from '../../sha
 import styles from './FormulaBar.module.css';
 import { NameBox } from './NameBox';
 
-/** What the active cell holds, as the formula bar shows it while nothing is being typed. */
+/**
+ * What the active cell holds, as the formula bar shows it while nothing is
+ * being typed: nothing for a Hidden cell on a protected sheet.
+ */
 function activeText(state: Sheets): string {
   const { row, col } = state.selection.active;
   const { workbook } = state.engine;
-  return editText(activeSheetOf(state), workbook.styles, row, col, workbook.date1904);
+  const sheet = activeSheetOf(state);
+  if (formulaHidden(sheet, workbook.styles, row, col)) return '';
+  return editText(sheet, workbook.styles, row, col, workbook.date1904);
 }
 
 /** Keeps a press on a button from taking the keyboard from what's being typed in. */

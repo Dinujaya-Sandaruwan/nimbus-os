@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { FormulaBar } from '../features/formulaBar/FormulaBar';
 import { getCell } from '../shared/model/cells';
+import { DEFAULT_PERMISSIONS } from '../shared/model/protection';
 import { activeSheetOf, createSheetsStore, SheetsContext } from '../shared/store/store';
 
 import { DialogHost } from './DialogHost';
@@ -27,6 +28,26 @@ const bar = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Form
 const nameBox = () => screen.getByRole<HTMLInputElement>('combobox', { name: 'Name Box' });
 
 describe('the formula bar', () => {
+  it('keeps a Hidden cell’s formula to itself on a protected sheet', () => {
+    const { store, grid } = setup();
+    const state = store.getState();
+    act(() =>
+      state.transact('Typing', (tx) => {
+        tx.enter(state.activeSheet, 0, 0, '=6*7');
+        tx.enter(state.activeSheet, 1, 0, '=1+1');
+        tx.patchStyle(state.activeSheet, [{ top: 0, left: 0, bottom: 0, right: 0 }], {
+          hidden: true,
+        });
+      }),
+    );
+    expect(bar().value).toBe('=6*7');
+    activeSheetOf(store.getState()).protection = { allow: { ...DEFAULT_PERMISSIONS } };
+    fireEvent.keyDown(grid, { key: 'ArrowDown' });
+    expect(bar().value).toBe('=1+1');
+    fireEvent.keyDown(grid, { key: 'ArrowUp' });
+    expect(bar().value).toBe('');
+  });
+
   it("shows the active cell's formula as written", () => {
     const { store } = setup();
     const state = store.getState();
