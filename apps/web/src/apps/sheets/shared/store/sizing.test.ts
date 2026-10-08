@@ -96,4 +96,23 @@ describe('column widths and row heights', () => {
     expect(sheet().rowHeights.get(1)).toBeGreaterThan(40);
     expect(store.getState().undoLabel).toBe('AutoFit Row Height');
   });
+
+  it('counts SUBTOTAL again when rows are hidden, shown and the hiding undone', () => {
+    const { store } = setup();
+    const state = store.getState();
+    const id = state.activeSheet;
+    state.transact('Typing', (tx) => {
+      for (const [row, text] of ['1', '2', '3'].entries()) tx.enter(id, row, 0, text);
+      tx.enter(id, 3, 0, '=SUBTOTAL(109,A1:A3)');
+    });
+    const total = () => store.getState().engine.getValue(id, 3, 0);
+    expect(total()).toBe(6);
+    hideLines(store, 'rows', [[1, 1]]);
+    expect(total()).toBe(4);
+    store.getState().undo();
+    expect(total()).toBe(6);
+    store.getState().redo();
+    unhideLines(store, 'rows', [[1, 1]]);
+    expect(total()).toBe(6);
+  });
 });

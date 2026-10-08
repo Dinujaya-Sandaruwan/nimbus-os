@@ -276,6 +276,7 @@ export function createTx(context: TxContext): Tx {
         if (hidden) set.add(index);
         else set.delete(index);
       }
+      if (axis === 'rows') touchChanges(revisions, engine().rowsHidden());
       revisions.touchLayout(sheetId);
     },
     setMerges(sheetId, merges) {
