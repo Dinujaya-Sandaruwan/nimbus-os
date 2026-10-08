@@ -17,7 +17,13 @@ export type StylePatch = Partial<CellStyle> | ((style: Readonly<CellStyle>) => P
 export type SheetPatch = Partial<
   Pick<
     Sheet,
-    'tabColor' | 'visibility' | 'freeze' | 'showGridlines' | 'defaultColWidth' | 'defaultRowHeight'
+    | 'tabColor'
+    | 'visibility'
+    | 'freeze'
+    | 'showGridlines'
+    | 'defaultColWidth'
+    | 'defaultRowHeight'
+    | 'pageBreaks'
   >
 >;
 

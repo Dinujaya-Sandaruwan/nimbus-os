@@ -39,6 +39,8 @@ export interface Sheet {
   /** Merged areas; the top-left cell of each holds the content. */
   merges: RangeRef[];
   tabColor: Color | null;
+  /** Manual page breaks: each row and column that starts a new printed page. */
+  pageBreaks?: { rows: number[]; cols: number[] };
   visibility: 'visible' | 'hidden' | 'veryHidden';
   /**
    * Rows above and columns left of the split stay put when scrolling.
