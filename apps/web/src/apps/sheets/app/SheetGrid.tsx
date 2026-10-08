@@ -4,6 +4,7 @@ import { autoSumKeyDown } from '../features/autosum/autoSum';
 import { cellsKeyDown } from '../features/cells/cells';
 import { clipboardKeyDown, useClipboardEvents } from '../features/clipboard/clipboardGrid';
 import { cfDecorator } from '../features/conditionalFormatting';
+import { flashFillKeyDown } from '../features/datatools';
 import { CopyAnts } from '../features/clipboard/CopyAnts';
 import { PasteOptions } from '../features/clipboard/PasteOptions';
 import { CellEditor } from '../features/editing/CellEditor';
@@ -58,6 +59,7 @@ export function SheetGrid() {
         sizingKeyDown(store, event) ||
         formatKeyDown(store, event) ||
         filterKeyDown(store, event) ||
+        flashFillKeyDown(store, event) ||
         formulasKeyDown(store, event)
       )
         event.preventDefault();

@@ -5,7 +5,7 @@ import { DeleteButton, InsertButton } from '../../features/cells/CellsButtons';
 import { CutCopyButtons, PasteButton } from '../../features/clipboard/ClipboardButtons';
 import { ClearButton } from '../../features/clear/ClearButton';
 import { ConditionalFormattingButton } from '../../features/conditionalFormatting';
-import { FillButton } from '../../features/fill/FillButton';
+import { FlashFillButton } from '../../features/datatools';
 import {
   AdvancedFilterButton,
   ClearFilterButton,
@@ -23,6 +23,7 @@ import { ViewsGroup } from '../../features/view/ViewsGroup';
 import { WindowGroup } from '../../features/view/WindowGroup';
 import { ZoomGroup } from '../../features/view/ZoomGroup';
 
+import { HomeFillButton } from '../HomeFillButton';
 import { SortFilterButton } from '../SortFilterMenu';
 
 import { DataTab } from './DataTab';
@@ -53,7 +54,7 @@ export function ribbonTabs(): TabDef[] {
           cellsInsert={<InsertButton />}
           cellsDelete={<DeleteButton />}
           autoSum={<AutoSumButton />}
-          fill={<FillButton />}
+          fill={<HomeFillButton />}
           clear={<ClearButton />}
           sortFilter={<SortFilterButton />}
           findSelect={<FindSelectButton />}
@@ -87,6 +88,7 @@ export function ribbonTabs(): TabDef[] {
           clearFilter={<ClearFilterButton />}
           reapplyFilter={<ReapplyFilterButton />}
           advancedFilter={<AdvancedFilterButton />}
+          flashFill={<FlashFillButton />}
         />
       ),
     },

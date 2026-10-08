@@ -43,3 +43,5 @@ export {
   type TextToColumnsResult,
 } from './textToColumns';
 export { TextToColumnsWizard } from './TextToColumnsWizard';
+export { applyWrites, flashFillKeyDown, runFlashFill } from './dataToolCommands';
+export { FlashFillButton } from './DataToolButtons';
