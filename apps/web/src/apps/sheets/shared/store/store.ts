@@ -6,7 +6,7 @@ import { frozenSize, scrollStart, sheetAxes, shownInSplit } from '../layout/axes
 import { sheetById, type Workbook } from '../model/workbook';
 import type { Sheet } from '../model/sheet';
 
-import type { EditState } from './edit';
+import type { EditState, EntryCheck } from './edit';
 import { Revisions } from './revisions';
 import { cellSelection, clampCell, type Selection } from './selection';
 import { History, recordingTx, redoSteps, undoSteps, type Mark } from './history';
@@ -87,6 +87,8 @@ export interface SheetsState {
    * is done: to the grid, or the cell being typed in. The grid sets it.
    */
   focus: () => void;
+  /** Looks at what was typed before it goes in its cell; the app sets it, for Data Validation. */
+  checkEntry: EntryCheck | null;
 }
 
 /** Options for `select`. */
@@ -228,6 +230,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       paneTarget: null,
       paneShown: 0,
       focus: () => undefined,
+      checkEntry: null,
 
       set: (patch) => set(patch),
 

@@ -1,9 +1,9 @@
 import type { KeyboardEvent } from 'react';
 
-import { cancelEdit, commitEdit, updateEdit } from './editing';
+import { cancelEdit, checkEdit, commitEdit, updateEdit } from './editing';
 import { acceptCompletion, dismissCompletion, moveCompletion } from './formulaHelp';
 import { openInsertFunction, pastableNames, PASTE_NAME } from './formulaInsert';
-import { navigateByKey } from './navigate';
+import { navigateByKey, type NavKeys } from './navigate';
 import { pointByKey, toggleAbsolute } from './pointing';
 import type { SheetsStore } from './store';
 
@@ -28,13 +28,22 @@ const showProblem: OnProblem = (store) => {
 
 /**
  * Puts the edit in its cell and, when it went in, moves on as the key
- * that ended it says (Enter down, Tab across, an arrow its way).
+ * that ended it says (Enter down, Tab across, an arrow its way). The
+ * store's `checkEntry` looks at it first, unless `unchecked`.
  */
 export function finishEdit(
   store: SheetsStore,
-  move: Parameters<typeof navigateByKey>[1] | null,
-  options: { fill?: boolean; onProblem?: OnProblem } = {},
+  move: NavKeys | null,
+  options: { fill?: boolean; onProblem?: OnProblem; unchecked?: boolean } = {},
 ): boolean {
+  const { edit, checkEntry } = store.getState();
+  if (edit && checkEntry && !options.unchecked) {
+    const checked = checkEdit(edit.text);
+    const { sheetId, row, col } = edit;
+    const text = checked.formula ?? edit.text;
+    if (checked.ok && !checkEntry({ sheetId, row, col, text, move, fill: !!options.fill }))
+      return false;
+  }
   const result = commitEdit(store, { fill: options.fill });
   if (!result.ok) {
     (options.onProblem ?? showProblem)(store);

@@ -1,5 +1,7 @@
 import type { RangeRef } from '../model/address';
 
+import type { NavKeys } from './navigate';
+
 /**
  * Excel's cell modes, shown at the left of the status bar. Enter: typing
  * into a cell replaced its contents, and the arrow keys commit and move.
@@ -40,3 +42,21 @@ export interface EditState {
    */
   pick?: number | null;
 }
+
+/** What was typed, about to go in its cell, and how the key that ended it moves on. */
+export interface Entry {
+  sheetId: number;
+  row: number;
+  col: number;
+  /** The text as it will go in, formulas' parentheses closed. */
+  text: string;
+  move: NavKeys | null;
+  /** Ctrl+Enter, filling every selected cell. */
+  fill: boolean;
+}
+
+/**
+ * Looks at an entry before it goes in, as Data Validation does; false
+ * holds it in the editor, the check having taken over (with a dialog).
+ */
+export type EntryCheck = (entry: Entry) => boolean;
