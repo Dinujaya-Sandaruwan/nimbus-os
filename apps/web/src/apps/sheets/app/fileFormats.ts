@@ -12,6 +12,7 @@ import { filterXlsx } from '../features/filter';
 import { pivotXlsx } from '../features/pivot';
 import { protectionXlsx } from '../features/protection/xlsx/protectionXml';
 import { linksXlsx } from '../features/links';
+import { notesXlsx } from '../features/notes';
 import { sortXlsx } from '../features/sort';
 import { tablesXlsx } from '../features/tables';
 import { validationXlsx } from '../features/validation';
@@ -24,6 +25,7 @@ export const XLSX_EXTENSIONS: readonly XlsxExtension[] = [
   validationXlsx,
   sortXlsx,
   linksXlsx,
+  notesXlsx,
   filterXlsx,
   tablesXlsx,
   protectionXlsx,
