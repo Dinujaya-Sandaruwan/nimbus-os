@@ -36,6 +36,7 @@ export type SheetPatch = Partial<
     | 'scenarios'
     | 'hyperlinks'
     | 'notes'
+    | 'comments'
   >
 >;
 

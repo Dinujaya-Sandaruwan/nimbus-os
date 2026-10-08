@@ -183,6 +183,18 @@ describe('Engine rows and columns', () => {
     expect(sheet.notes).toEqual([note(8, 1, 'a')]);
   });
 
+  it('moves comment threads with their cells', () => {
+    const { engine, workbook } = setup();
+    const sheet = sheetById(workbook, 1);
+    if (!sheet) throw new Error('no sheet');
+    const thread = (row: number, col: number) => ({ row, col, posts: [] });
+    sheet.comments = [thread(2, 0), thread(6, 1)];
+    engine.insertRows(1, 5, 2);
+    expect(sheet.comments).toEqual([thread(2, 0), thread(8, 1)]);
+    engine.moveRange(1, { top: 2, left: 0, bottom: 2, right: 0 }, 1, 8, 1);
+    expect(sheet.comments).toEqual([thread(8, 1)]);
+  });
+
   it('moves outline groups with their rows, taking in rows inserted inside one', () => {
     const { engine, workbook } = setup();
     const sheet = sheetById(workbook, 1);

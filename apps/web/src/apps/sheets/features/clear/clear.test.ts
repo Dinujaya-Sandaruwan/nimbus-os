@@ -71,12 +71,18 @@ describe('Clear', () => {
     expect(getValue(sheet, 0, 0)).toBe(1);
   });
 
-  it('clears notes, leaving contents and formats', () => {
+  it('clears comments and notes, leaving contents and formats', () => {
     const { store, sheet } = setup();
     const note = (row: number) => ({ row, col: 0, author: 'Ada', text: 'Hi' });
-    store.getState().transact('x', (tx) => tx.updateSheet(sheet.id, { notes: [note(0), note(1)] }));
+    const thread = (row: number) => ({ row, col: 1, posts: [] });
+    store
+      .getState()
+      .transact('x', (tx) =>
+        tx.updateSheet(sheet.id, { notes: [note(0), note(1)], comments: [thread(0), thread(1)] }),
+      );
     clearSelection(store, 'notes');
     expect(sheet.notes).toEqual([note(1)]);
+    expect(sheet.comments).toEqual([thread(1)]);
     expect(getValue(sheet, 0, 0)).toBe(1);
     expect(styleIdAt(sheet, 0, 0)).not.toBe(0);
   });

@@ -1,4 +1,5 @@
 import { rangesOverlap, type RangeRef } from '../model/address';
+import { withoutComments } from '../model/comment';
 import { withoutLinks } from '../model/hyperlink';
 import { withoutNotes } from '../model/note';
 import { DEFAULT_STYLE } from '../model/styles';
@@ -17,12 +18,13 @@ export function clearFormats(tx: Tx, sheetId: number, ranges: readonly RangeRef[
   if (kept.length !== merges.length) tx.setMerges(sheetId, kept);
 }
 
-/** Clears cells' contents, formatting, links and notes, as Clear All does. */
+/** Clears cells' contents, formatting, links, notes and comments, as Clear All does. */
 export function clearAll(tx: Tx, sheetId: number, ranges: readonly RangeRef[]): void {
   tx.clearContents(sheetId, ranges);
   clearFormats(tx, sheetId, ranges);
   clearLinks(tx, sheetId, ranges);
   clearNotes(tx, sheetId, ranges);
+  clearComments(tx, sheetId, ranges);
 }
 
 /** Takes links off cells, leaving their contents and formatting. */
@@ -39,4 +41,12 @@ export function clearNotes(tx: Tx, sheetId: number, ranges: readonly RangeRef[])
   if (!notes) return;
   const kept = withoutNotes(notes, ranges);
   if (kept !== notes) tx.updateSheet(sheetId, { notes: kept });
+}
+
+/** Takes comment threads off cells, as Clear Comments and Notes does. */
+export function clearComments(tx: Tx, sheetId: number, ranges: readonly RangeRef[]): void {
+  const threads = sheetOf(tx.workbook, sheetId).comments;
+  if (!threads) return;
+  const kept = withoutComments(threads, ranges);
+  if (kept !== threads) tx.updateSheet(sheetId, { comments: kept });
 }

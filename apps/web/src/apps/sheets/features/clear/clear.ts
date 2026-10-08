@@ -1,6 +1,12 @@
 import type { MenuEntry } from '@/shell/menu/types';
 
-import { clearAll, clearFormats, clearLinks, clearNotes } from '../../shared/store/clearing';
+import {
+  clearAll,
+  clearComments,
+  clearFormats,
+  clearLinks,
+  clearNotes,
+} from '../../shared/store/clearing';
 import type { SheetsStore } from '../../shared/store/store';
 
 /** What Home's Clear can take away from the selected cells. */
@@ -25,8 +31,10 @@ export function clearSelection(store: SheetsStore, kind: ClearKind): void {
     if (kind === 'all') clearAll(tx, sheetId, selection.ranges);
     else if (kind === 'formats') clearFormats(tx, sheetId, selection.ranges);
     else if (kind === 'contents') tx.clearContents(sheetId, selection.ranges);
-    else if (kind === 'notes') clearNotes(tx, sheetId, selection.ranges);
-    else {
+    else if (kind === 'notes') {
+      clearNotes(tx, sheetId, selection.ranges);
+      clearComments(tx, sheetId, selection.ranges);
+    } else {
       clearLinks(tx, sheetId, selection.ranges);
       if (kind === 'removeHyperlinks') clearFormats(tx, sheetId, selection.ranges);
     }

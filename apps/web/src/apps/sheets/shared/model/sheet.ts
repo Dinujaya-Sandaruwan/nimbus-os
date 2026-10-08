@@ -2,6 +2,7 @@ import { MAX_COLS, MAX_ROWS, rangeContains, type CellRef, type RangeRef } from '
 import type { Cell } from './cells';
 import type { CfRule } from './conditionalFormat';
 import type { Chart } from './charts';
+import type { CommentThread } from './comment';
 import type { AutoFilter } from './filter';
 import type { Hyperlink } from './hyperlink';
 import type { Note } from './note';
@@ -91,6 +92,8 @@ export interface Sheet {
   hyperlinks?: Hyperlink[];
   /** Review > Notes' notes, one a cell at most. */
   notes?: Note[];
+  /** Review > Comments' threads, one a cell at most, and never on a cell with a note. */
+  comments?: CommentThread[];
   /** Sparklines drawn in cells (Insert > Sparklines), by group. */
   sparklineGroups?: SparklineGroup[];
   /** View > Headings: false hides the row numbers and column letters. */

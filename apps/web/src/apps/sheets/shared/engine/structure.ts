@@ -44,13 +44,11 @@ function movePinned<T extends CellRef>(
   dest: RangeRef,
 ): [T[], T[]] {
   const inside = (item: T) => rangeContains(from, item.row, item.col);
-  const moved = (source ?? [])
-    .filter(inside)
-    .map((item) => ({
-      ...item,
-      row: item.row - from.top + dest.top,
-      col: item.col - from.left + dest.left,
-    }));
+  const moved = (source ?? []).filter(inside).map((item) => ({
+    ...item,
+    row: item.row - from.top + dest.top,
+    col: item.col - from.left + dest.left,
+  }));
   const kept = (source ?? []).filter((item) => !inside(item));
   const landed = source === target ? kept : (target ?? []);
   return [kept, [...landed.filter((item) => !rangeContains(dest, item.row, item.col)), ...moved]];
@@ -159,6 +157,7 @@ export function shiftSheet(sheet: Sheet, edit: ShiftEdit): void {
       return range ? [range === link.range ? link : { ...link, range }] : [];
     });
   if (sheet.notes) sheet.notes = shiftPinned(sheet.notes, edit);
+  if (sheet.comments) sheet.comments = shiftPinned(sheet.comments, edit);
 }
 
 /**
@@ -204,6 +203,8 @@ export function moveCells(
   target.merges = [...target.merges.filter((merge) => !rangesOverlap(merge, dest)), ...movedMerges];
   if (source.notes || target.notes)
     [source.notes, target.notes] = movePinned(source.notes, target.notes, from, dest);
+  if (source.comments || target.comments)
+    [source.comments, target.comments] = movePinned(source.comments, target.comments, from, dest);
   if (!source.hyperlinks && !target.hyperlinks) return;
   const movedLinks = (source.hyperlinks ?? [])
     .filter((link) => within(link.range))
