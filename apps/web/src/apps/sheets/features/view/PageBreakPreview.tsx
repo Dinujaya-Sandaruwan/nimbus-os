@@ -2,9 +2,9 @@ import { useMemo, useState, type PointerEvent } from 'react';
 
 import type { PaneGeometry } from '../../shared/grid/contracts';
 import { pageNumber, pagesOf, type PageBand } from '../../shared/layout/pages';
+import { moveBreak, type BreakAxis } from '../../shared/store/pageBreaks';
 import { useSheets, useSheetsStore } from '../../shared/store/store';
 
-import { moveBreak, type BreakAxis } from './pageBreaks';
 import styles from './PageBreakPreview.module.css';
 
 interface Drag {

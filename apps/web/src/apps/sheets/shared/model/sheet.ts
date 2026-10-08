@@ -4,6 +4,7 @@ import type { CfRule } from './conditionalFormat';
 import type { Chart } from './charts';
 import type { AutoFilter } from './filter';
 import type { PivotTable } from './pivot';
+import type { SheetPageSetup } from './pageSetup';
 import type { SortState } from './sort';
 import type { SparklineGroup } from './sparklines';
 import type { Color } from './styles';
@@ -41,6 +42,8 @@ export interface Sheet {
   tabColor: Color | null;
   /** Manual page breaks: each row and column that starts a new printed page. */
   pageBreaks?: { rows: number[]; cols: number[] };
+  /** How the sheet prints (Page Layout, Page Setup); Excel's defaults when absent. */
+  pageSetup?: SheetPageSetup;
   visibility: 'visible' | 'hidden' | 'veryHidden';
   /**
    * Rows above and columns left of the split stay put when scrolling.

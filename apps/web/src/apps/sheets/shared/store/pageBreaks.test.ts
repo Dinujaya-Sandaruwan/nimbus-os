@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { activeSheetOf, createSheetsStore } from '../../shared/store/store';
+import { activeSheetOf, createSheetsStore } from './store';
 
 import { moveBreak } from './pageBreaks';
 

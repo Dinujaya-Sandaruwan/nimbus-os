@@ -1,17 +1,22 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { putCell } from '../model/cells';
-import { createSheet } from '../model/sheet';
+import { DEFAULT_PAGE_SETUP, type SheetPageSetup } from '../model/pageSetup';
+import { createSheet, type Sheet } from '../model/sheet';
 
-import {
-  DEFAULT_PAGE_SETUP,
-  pageNumber,
-  pagesOf,
-  printableSize,
-  setPageSetupSource,
-} from './pages';
+import { pageNumber, pagesOf, printableSize, printedNumber, printPages } from './pages';
 
-afterEach(() => setPageSetupSource(null));
+/** A sheet with something in A1 and at `row`, `col`. */
+function filled(row: number, col: number, setup?: Partial<SheetPageSetup>): Sheet {
+  const sheet = createSheet(1, 'Sheet1');
+  putCell(sheet, 0, 0, { value: 1 });
+  putCell(sheet, row, col, { value: 1 });
+  if (setup) sheet.pageSetup = { ...DEFAULT_PAGE_SETUP, ...setup };
+  return sheet;
+}
+
+const spans = (bands: { first: number; last: number }[]) =>
+  bands.map((band) => [band.first, band.last]);
 
 describe('pages', () => {
   it('fits US Letter less Normal margins', () => {
@@ -21,23 +26,26 @@ describe('pages', () => {
     expect(size.height).toBe(912);
   });
 
+  it('turns the paper for landscape', () => {
+    const size = printableSize({ ...DEFAULT_PAGE_SETUP, orientation: 'landscape' });
+    expect(size.width).toBeCloseTo(9.6 * 96);
+    expect(size.height).toBe(7 * 96);
+  });
+
   it('prints nothing from an empty sheet', () => {
     expect(pagesOf(createSheet(1, 'Sheet1'))).toBeNull();
   });
 
   it('breaks the used range into pages, numbered down then over', () => {
-    const sheet = createSheet(1, 'Sheet1');
-    putCell(sheet, 0, 0, { value: 1 });
-    putCell(sheet, 99, 19, { value: 1 });
-    const pages = pagesOf(sheet)!;
+    const pages = pagesOf(filled(99, 19))!;
     expect(pages.area).toEqual({ top: 0, left: 0, bottom: 99, right: 19 });
     // 912 / 20 is 45 rows a page; 681.6 / 64 is 10 columns.
-    expect(pages.rows.map((band) => [band.first, band.last])).toEqual([
+    expect(spans(pages.rows)).toEqual([
       [0, 44],
       [45, 89],
       [90, 99],
     ]);
-    expect(pages.cols.map((band) => [band.first, band.last])).toEqual([
+    expect(spans(pages.cols)).toEqual([
       [0, 9],
       [10, 19],
     ]);
@@ -45,28 +53,63 @@ describe('pages', () => {
     expect(pageNumber(pages, 0, 1)).toBe(4);
   });
 
+  it('numbers over then down when asked', () => {
+    const pages = pagesOf(filled(99, 19, { pageOrder: 'overThenDown' }))!;
+    expect(pageNumber(pages, 0, 1)).toBe(2);
+    expect(printPages(pages).map((page) => [page.rowBand, page.colBand])).toEqual([
+      [0, 0],
+      [0, 1],
+      [1, 0],
+      [1, 1],
+      [2, 0],
+      [2, 1],
+    ]);
+  });
+
+  it('starts numbering at the first page number', () => {
+    const pages = pagesOf(filled(99, 0, { firstPageNumber: 5 }))!;
+    expect(printPages(pages).map((page) => printedNumber(pages, page))).toEqual([5, 6, 7]);
+  });
+
   it('starts a page at each manual break', () => {
-    const sheet = createSheet(1, 'Sheet1');
-    putCell(sheet, 0, 0, { value: 1 });
-    putCell(sheet, 49, 0, { value: 1 });
+    const sheet = filled(49, 0);
     sheet.pageBreaks = { rows: [10], cols: [] };
-    const pages = pagesOf(sheet)!;
-    expect(pages.rows).toEqual([
+    expect(pagesOf(sheet)!.rows).toEqual([
       { first: 0, last: 9, manual: false },
       { first: 10, last: 49, manual: true },
     ]);
   });
 
-  it('takes the page setup from a source swapped in', () => {
-    const sheet = createSheet(1, 'Sheet1');
-    putCell(sheet, 0, 0, { value: 1 });
-    setPageSetupSource(() => ({
-      ...DEFAULT_PAGE_SETUP,
-      printArea: { top: 0, left: 0, bottom: 9, right: 1 },
-      scale: 50,
-    }));
+  it('prints only the print area, at the scale set', () => {
+    const pages = pagesOf(
+      filled(0, 0, { printArea: { top: 0, left: 0, bottom: 99, right: 1 }, scale: 50 }),
+    )!;
+    expect(pages.area).toEqual({ top: 0, left: 0, bottom: 99, right: 1 });
+    // At 50% a page holds 1824 pixels: 91 rows.
+    expect(spans(pages.rows)).toEqual([
+      [0, 90],
+      [91, 99],
+    ]);
+  });
+
+  it('shrinks to fit the pages wide and tall, ignoring manual breaks', () => {
+    const sheet = filled(99, 19, { fitTo: { wide: 1, tall: 0 } });
+    sheet.pageBreaks = { rows: [], cols: [5] };
     const pages = pagesOf(sheet)!;
-    expect(pages.area).toEqual({ top: 0, left: 0, bottom: 9, right: 1 });
-    expect(pages.rows).toHaveLength(1);
+    expect(pages.cols).toHaveLength(1);
+    expect(pages.scale).toBeLessThanOrEqual(53);
+    expect(pages.scale).toBeGreaterThan(45);
+    expect(pagesOf(filled(10, 1, { fitTo: { wide: 1, tall: 1 } }))!.scale).toBe(100);
+  });
+
+  it('leaves room for titles on the pages they repeat on', () => {
+    const pages = pagesOf(filled(99, 0, { titleRows: { first: 0, last: 1 } }))!;
+    // The first page holds its own titles; later ones lose two rows to them.
+    expect(spans(pages.rows)).toEqual([
+      [0, 44],
+      [45, 87],
+      [88, 99],
+    ]);
+    expect(pages.titleRows).toEqual({ first: 0, last: 1 });
   });
 });

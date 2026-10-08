@@ -24,6 +24,7 @@ export type SheetPatch = Partial<
     | 'defaultColWidth'
     | 'defaultRowHeight'
     | 'pageBreaks'
+    | 'pageSetup'
   >
 >;
 

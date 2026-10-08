@@ -1,84 +1,30 @@
 import type { RangeRef } from '../model/address';
 import { usedRange } from '../model/cells';
+import {
+  pageSetupOf,
+  paperSizeOf,
+  SCALE_MIN,
+  type IndexSpan,
+  type SheetPageSetup,
+} from '../model/pageSetup';
 import { columnWidth, rowHeight, type Sheet } from '../model/sheet';
 
 /**
- * How a sheet falls into printed pages, for Page Break Preview and Page
- * Layout view. Pages come from the column widths and row heights at 100%,
- * fitted to the paper less its margins at the print scale, with manual
- * breaks forcing a new page; they are numbered down, then over, as Excel
- * prints by default.
+ * How a sheet falls into printed pages, shared by Page Break Preview, Page
+ * Layout view and Print. Pages come from the column widths and row heights
+ * at 100%, fitted to the paper less its margins at the print scale (or the
+ * scale Fit to works out), with manual breaks starting new pages and print
+ * titles taking room on the pages they repeat on.
  *
- * Where the paper, margins, scale, print area and manual breaks come from
- * is swappable (`setPageSetupSource`): until sheets have a page setup
- * model, the default source gives US Letter portrait at 100% with Excel's
- * Normal margins, and the manual breaks in `sheet.pageBreaks`.
+ *   const pages = pagesOf(sheet);           // null when nothing prints
+ *   for (const page of printPages(pages))   // in print order
+ *     draw(page.rows, page.cols, page.number);
+ *
+ * Sizes here are sheet pixels at 100% zoom unless they say inches.
  */
 
 /** Pixels per inch: sheet sizes are CSS pixels at 100%. */
 export const PX_PER_INCH = 96;
-
-export interface PageMargins {
-  /** In inches, as Page Setup shows them. */
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-  header: number;
-  footer: number;
-}
-
-export interface PageSetup {
-  /** The paper's size in inches, already turned for landscape. */
-  paper: { width: number; height: number };
-  margins: PageMargins;
-  /** Percent the sheet is printed at, 10 to 400. */
-  scale: number;
-  /** What prints; the used range when absent. */
-  printArea: RangeRef | null;
-  /** Manual breaks: each row or column that starts a new page. */
-  rowBreaks: readonly number[];
-  colBreaks: readonly number[];
-}
-
-/** Excel's Normal margins. */
-export const NORMAL_MARGINS: PageMargins = {
-  top: 0.75,
-  bottom: 0.75,
-  left: 0.7,
-  right: 0.7,
-  header: 0.3,
-  footer: 0.3,
-};
-
-/** The page setup Sheets uses before a sheet has its own. */
-export const DEFAULT_PAGE_SETUP: PageSetup = {
-  paper: { width: 8.5, height: 11 },
-  margins: NORMAL_MARGINS,
-  scale: 100,
-  printArea: null,
-  rowBreaks: [],
-  colBreaks: [],
-};
-
-/** Reads a sheet's page setup. */
-export type PageSetupSource = (sheet: Sheet) => PageSetup;
-
-const fromSheet: PageSetupSource = (sheet) => {
-  const breaks = sheet.pageBreaks;
-  return breaks
-    ? { ...DEFAULT_PAGE_SETUP, rowBreaks: breaks.rows, colBreaks: breaks.cols }
-    : DEFAULT_PAGE_SETUP;
-};
-
-let source: PageSetupSource = fromSheet;
-
-/** Takes page setups from elsewhere, as a page setup model will; null restores the default. */
-export function setPageSetupSource(next: PageSetupSource | null): void {
-  source = next ?? fromSheet;
-}
-
-export const pageSetupOf = (sheet: Sheet): PageSetup => source(sheet);
 
 /** A run of rows or columns printed on the same pages. */
 export interface PageBand {
@@ -89,17 +35,39 @@ export interface PageBand {
 }
 
 export interface SheetPages {
-  /** What prints. */
+  /** What prints: the print area, or the used range. */
   area: RangeRef;
   /** The pages' rows, top to bottom, and columns, left to right. */
   rows: PageBand[];
   cols: PageBand[];
-  setup: PageSetup;
+  setup: SheetPageSetup;
+  /** The percent it prints at: Adjust to's, or what Fit to worked out. */
+  scale: number;
+  /** The paper in inches, turned for landscape. */
+  paper: { width: number; height: number };
+  /** Rows printed again at the top of each page, and columns at the left. */
+  titleRows: IndexSpan | null;
+  titleCols: IndexSpan | null;
 }
 
-/** The printable size of a page, in sheet pixels at 100%. */
-export function printableSize(setup: PageSetup): { width: number; height: number } {
-  const { paper, margins, scale } = setup;
+/** One printed page. */
+export interface PrintPage {
+  /** 1-based, in print order, before the first page number is applied. */
+  index: number;
+  /** Which band of `rows` and of `cols` it prints. */
+  rowBand: number;
+  colBand: number;
+  rows: PageBand;
+  cols: PageBand;
+}
+
+/** The room on a page for cells at `scale` percent, in sheet pixels. */
+export function printableSize(
+  setup: SheetPageSetup,
+  scale: number = setup.scale,
+): { width: number; height: number } {
+  const { margins } = setup;
+  const paper = paperSizeOf(setup);
   const ratio = PX_PER_INCH / (scale / 100);
   return {
     width: Math.max(1, (paper.width - margins.left - margins.right) * ratio),
@@ -107,26 +75,40 @@ export function printableSize(setup: PageSetup): { width: number; height: number
   };
 }
 
-/** Splits `first`..`last` into pages `room` pixels long, starting a page at each break. */
-function bands(
+/** What repeating titles take from each page they print on. */
+interface Titles {
+  last: number;
+  length: number;
+}
+
+/**
+ * Splits `first`..`last` into pages `room` pixels long, starting a page at
+ * each break. A page starting past the titles has their length less room.
+ */
+export function splitBands(
   first: number,
   last: number,
   size: (index: number) => number,
   room: number,
   breaks: ReadonlySet<number>,
+  titles: Titles | null = null,
 ): PageBand[] {
+  const roomFrom = (start: number) =>
+    titles && start > titles.last ? Math.max(1, room - titles.length) : room;
   const out: PageBand[] = [];
   let start = first;
   let used = 0;
   let manual = false;
+  let space = roomFrom(first);
   for (let index = first; index <= last; index++) {
     const length = size(index);
     const forced = index > start && breaks.has(index);
-    if (forced || (index > start && used + length > room)) {
+    if (forced || (index > start && used + length > space)) {
       out.push({ first: start, last: index - 1, manual });
       start = index;
       used = 0;
       manual = forced;
+      space = roomFrom(index);
     }
     used += length;
   }
@@ -134,31 +116,101 @@ function bands(
   return out;
 }
 
-/** A sheet's pages, or null when nothing on it prints. */
-export function pagesOf(sheet: Sheet, setup: PageSetup = pageSetupOf(sheet)): SheetPages | null {
-  const area = setup.printArea ?? usedRange(sheet);
-  if (!area) return null;
-  const room = printableSize(setup);
+function spanLength(span: IndexSpan, size: (index: number) => number): number {
+  let total = 0;
+  for (let index = span.first; index <= span.last; index++) total += size(index);
+  return total;
+}
+
+/** Titles that repeat on pages of `area`: those on rows or columns before its end. */
+function titlesFor(span: IndexSpan | null, end: number): IndexSpan | null {
+  return span && span.first <= end ? span : null;
+}
+
+function paginate(sheet: Sheet, area: RangeRef, setup: SheetPageSetup, scale: number) {
+  const room = printableSize(setup, scale);
+  const height = (row: number) => rowHeight(sheet, row);
+  const width = (col: number) => columnWidth(sheet, col);
+  // Fit to ignores manual breaks, as Excel's does.
+  const breaks = setup.fitTo ? undefined : sheet.pageBreaks;
+  const titleRows = titlesFor(setup.titleRows, area.bottom);
+  const titleCols = titlesFor(setup.titleCols, area.right);
   return {
-    area,
-    rows: bands(
+    rows: splitBands(
       area.top,
       area.bottom,
-      (row) => rowHeight(sheet, row),
+      height,
       room.height,
-      new Set(setup.rowBreaks),
+      new Set(breaks?.rows),
+      titleRows && { last: titleRows.last, length: spanLength(titleRows, height) },
     ),
-    cols: bands(
+    cols: splitBands(
       area.left,
       area.right,
-      (col) => columnWidth(sheet, col),
+      width,
       room.width,
-      new Set(setup.colBreaks),
+      new Set(breaks?.cols),
+      titleCols && { last: titleCols.last, length: spanLength(titleCols, width) },
     ),
-    setup,
+    titleRows,
+    titleCols,
   };
 }
 
-/** The 1-based number of the page at a row band and column band: down, then over. */
-export const pageNumber = (pages: SheetPages, rowBand: number, colBand: number): number =>
-  colBand * pages.rows.length + rowBand + 1;
+/**
+ * The largest whole percent, at most 100, at which `area` fits Fit to's
+ * pages wide and tall; 10 when nothing smaller fits.
+ */
+function fitScale(sheet: Sheet, area: RangeRef, setup: SheetPageSetup): number {
+  const { wide, tall } = setup.fitTo ?? { wide: 0, tall: 0 };
+  const room = printableSize(setup, 100);
+  let scale = 100;
+  // A first guess from the total size; the loop below makes it exact.
+  if (wide > 0) {
+    const total = spanLength({ first: area.left, last: area.right }, (c) => columnWidth(sheet, c));
+    scale = Math.min(scale, Math.floor((100 * wide * room.width) / Math.max(1, total)));
+  }
+  if (tall > 0) {
+    const total = spanLength({ first: area.top, last: area.bottom }, (r) => rowHeight(sheet, r));
+    scale = Math.min(scale, Math.floor((100 * tall * room.height) / Math.max(1, total)));
+  }
+  scale = Math.max(SCALE_MIN, scale);
+  for (; scale > SCALE_MIN; scale--) {
+    const { rows, cols } = paginate(sheet, area, setup, scale);
+    if ((wide <= 0 || cols.length <= wide) && (tall <= 0 || rows.length <= tall)) break;
+  }
+  return scale;
+}
+
+/** A sheet's pages, or null when nothing on it prints. */
+export function pagesOf(
+  sheet: Sheet,
+  setup: SheetPageSetup = pageSetupOf(sheet),
+): SheetPages | null {
+  const area = setup.printArea ?? usedRange(sheet);
+  if (!area) return null;
+  const scale = setup.fitTo ? fitScale(sheet, area, setup) : setup.scale;
+  return { area, setup, scale, paper: paperSizeOf(setup), ...paginate(sheet, area, setup, scale) };
+}
+
+/** The 1-based place in print order of the page at a row band and column band. */
+export function pageNumber(pages: SheetPages, rowBand: number, colBand: number): number {
+  return pages.setup.pageOrder === 'overThenDown'
+    ? rowBand * pages.cols.length + colBand + 1
+    : colBand * pages.rows.length + rowBand + 1;
+}
+
+/** Every page, in print order: down then over, or over then down. */
+export function printPages(pages: SheetPages): PrintPage[] {
+  const out: PrintPage[] = [];
+  pages.rows.forEach((rows, rowBand) =>
+    pages.cols.forEach((cols, colBand) =>
+      out.push({ index: pageNumber(pages, rowBand, colBand), rowBand, colBand, rows, cols }),
+    ),
+  );
+  return out.sort((a, b) => a.index - b.index);
+}
+
+/** The number a page prints with (&P): its place counted from the first page number. */
+export const printedNumber = (pages: SheetPages, page: PrintPage): number =>
+  (pages.setup.firstPageNumber ?? 1) + page.index - 1;
