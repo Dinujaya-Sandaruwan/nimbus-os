@@ -1,4 +1,4 @@
-import type { MarkerSymbol } from '../../../shared/model/charts';
+import type { ChartPart, MarkerSymbol } from '../../../shared/model/charts';
 
 /**
  * A chart laid out: marks in pixels, in the order they're painted, each
@@ -13,21 +13,7 @@ export interface Rect {
   height: number;
 }
 
-/** Which axis a part belongs to. */
-export type AxisId = 'category' | 'value' | 'secondaryValue';
-
-/** A part of a chart, as a click selects it and the Format pane edits it. */
-export type ChartPart =
-  | { kind: 'chartArea' }
-  | { kind: 'plotArea' }
-  | { kind: 'title' }
-  | { kind: 'legend'; series?: number; point?: number; trendline?: number }
-  | { kind: 'axis'; axis: AxisId }
-  | { kind: 'axisTitle'; axis: AxisId }
-  | { kind: 'gridlines'; axis: AxisId }
-  | { kind: 'series'; series: number; point?: number }
-  | { kind: 'dataLabels'; series: number; point?: number }
-  | { kind: 'trendline'; series: number; index: number };
+export type { AxisId, ChartPart } from '../../../shared/model/charts';
 
 interface MarkBase {
   part: ChartPart;
