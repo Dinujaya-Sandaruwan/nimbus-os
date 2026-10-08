@@ -5,7 +5,7 @@ import { Engine } from '../engine/engine';
 import { frozenSize, scrollStart, sheetAxes, shownInSplit } from '../layout/axes';
 import { sheetById, type Workbook } from '../model/workbook';
 import type { ChartPart } from '../model/charts';
-import type { CellLock } from '../model/protection';
+import { canSelect, type CellLock } from '../model/protection';
 import type { Sheet } from '../model/sheet';
 
 import type { EditState, EntryCheck, EntryFollower } from './edit';
@@ -326,6 +326,10 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       },
 
       select: (selection, options = {}) => {
+        // Protect Sheet without Select locked cells: clicks and keys on locked cells do nothing.
+        const state = get();
+        if (!canSelect(activeSheetOf(state), state.engine.workbook.styles, selection.ranges))
+          return;
         set({ selection, drawing: null });
         if (options.reveal !== false) get().reveal(selection.active.row, selection.active.col);
       },

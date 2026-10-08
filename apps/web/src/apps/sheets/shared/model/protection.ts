@@ -189,3 +189,17 @@ export function lockIn(
 export function formulaHidden(sheet: Sheet, styles: StyleTable, row: number, col: number): boolean {
   return sheet.protection !== undefined && getStyle(styles, styleIdAt(sheet, row, col)).hidden;
 }
+
+/**
+ * Whether a protected sheet lets `ranges` be selected: with Select locked
+ * cells off only cells that can change (unlocked, or in an Allow Edit
+ * Range, which asks its password when typed in), and with Select unlocked
+ * cells off too, none at all.
+ */
+export function canSelect(sheet: Sheet, styles: StyleTable, ranges: readonly RangeRef[]): boolean {
+  const allow = sheet.protection?.allow;
+  if (!allow || allow.selectLockedCells) return true;
+  if (!allow.selectUnlockedCells) return false;
+  const lock = lockIn(sheet, styles, ranges);
+  return lock === null || lock.kind === 'range';
+}

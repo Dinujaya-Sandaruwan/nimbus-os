@@ -91,4 +91,12 @@ describe('protected sheets', () => {
     store.getState().select(cellSelection(1, 1));
     expect(startEdit(store)).toBe(true);
   });
+
+  it('keeps locked cells from being selected without Select locked cells', () => {
+    const { store } = setup({ selectLockedCells: false });
+    store.getState().select(cellSelection(1, 1));
+    expect(store.getState().selection.active).toEqual({ row: 1, col: 1 });
+    store.getState().select(cellSelection(0, 0));
+    expect(store.getState().selection.active).toEqual({ row: 1, col: 1 });
+  });
 });
