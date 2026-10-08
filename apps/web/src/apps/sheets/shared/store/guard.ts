@@ -186,6 +186,7 @@ export function guardingTx(inner: Tx): Tx {
         if ('autoFilter' in patch || 'filteredRows' in patch) forbid(sheetId, 'autoFilter');
         if ('sortState' in patch) forbid(sheetId, 'sort');
         if ('hyperlinks' in patch) forbid(sheetId, 'insertHyperlinks');
+        if ('notes' in patch) forbid(sheetId, 'objects');
         if ('defaultColWidth' in patch) forbid(sheetId, 'formatColumns');
         if ('defaultRowHeight' in patch) forbid(sheetId, 'formatRows');
       }

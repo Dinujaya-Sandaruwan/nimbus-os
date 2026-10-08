@@ -1,4 +1,4 @@
-import { MAX_COLS, MAX_ROWS, rangesOverlap, type RangeRef } from '../model/address';
+import { MAX_COLS, MAX_ROWS, rangeContains, rangesOverlap, type RangeRef } from '../model/address';
 import {
   forEachCellIn,
   hasContent,
@@ -7,6 +7,7 @@ import {
   removeCell,
   type Cell,
 } from '../model/cells';
+import type { Note } from '../model/note';
 import type { Outline } from '../model/outline';
 import type { Sheet } from '../model/sheet';
 
@@ -114,12 +115,23 @@ export function shiftSheet(sheet: Sheet, edit: ShiftEdit): void {
       const range = shiftRange(link.range, edit);
       return range ? [range === link.range ? link : { ...link, range }] : [];
     });
+  if (sheet.notes)
+    sheet.notes = sheet.notes.flatMap((note) => {
+      const at = shiftRange(
+        { top: note.row, left: note.col, bottom: note.row, right: note.col },
+        edit,
+      );
+      if (!at) return [];
+      return at.top === note.row && at.left === note.col
+        ? [note]
+        : [{ ...note, row: at.top, col: at.left }];
+    });
 }
 
 /**
  * Cuts the cells of `from` on one sheet and pastes them at `toRow`,
- * `toCol` on another (or the same), replacing what was there, merges
- * and links included. Formulas are left as they are; adjust them first.
+ * `toCol` on another (or the same), replacing what was there, merges,
+ * links and notes included. Formulas are left as they are; adjust them first.
  */
 export function moveCells(
   source: Sheet,
@@ -157,6 +169,17 @@ export function moveCells(
   }));
   source.merges = source.merges.filter((merge) => !within(merge));
   target.merges = [...target.merges.filter((merge) => !rangesOverlap(merge, dest)), ...movedMerges];
+  if (source.notes || target.notes) {
+    const inside = (note: Note) => rangeContains(from, note.row, note.col);
+    const movedNotes = (source.notes ?? [])
+      .filter(inside)
+      .map((note) => ({ ...note, row: note.row + dRow, col: note.col + dCol }));
+    source.notes = (source.notes ?? []).filter((note) => !inside(note));
+    target.notes = [
+      ...(target.notes ?? []).filter((note) => !rangeContains(dest, note.row, note.col)),
+      ...movedNotes,
+    ];
+  }
   if (!source.hyperlinks && !target.hyperlinks) return;
   const movedLinks = (source.hyperlinks ?? [])
     .filter((link) => within(link.range))

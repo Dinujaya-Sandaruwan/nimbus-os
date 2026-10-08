@@ -170,6 +170,19 @@ describe('Engine rows and columns', () => {
     ]);
   });
 
+  it('moves notes with their cells, dropping those deleted or pasted over', () => {
+    const { engine, workbook } = setup();
+    const sheet = sheetById(workbook, 1);
+    if (!sheet) throw new Error('no sheet');
+    const note = (row: number, col: number, text: string) => ({ row, col, author: 'Ada', text });
+    sheet.notes = [note(2, 0, 'a'), note(6, 1, 'b'), note(9, 3, 'c')];
+    engine.insertRows(1, 5, 2);
+    engine.deleteCols(1, 3, 1);
+    expect(sheet.notes).toEqual([note(2, 0, 'a'), note(8, 1, 'b')]);
+    engine.moveRange(1, { top: 2, left: 0, bottom: 2, right: 0 }, 1, 8, 1);
+    expect(sheet.notes).toEqual([note(8, 1, 'a')]);
+  });
+
   it('moves outline groups with their rows, taking in rows inserted inside one', () => {
     const { engine, workbook } = setup();
     const sheet = sheetById(workbook, 1);
