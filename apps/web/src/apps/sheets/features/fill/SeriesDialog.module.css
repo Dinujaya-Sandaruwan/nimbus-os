@@ -1,0 +1,28 @@
+/* Series in, Type and Date unit side by side, as Excel lays them out. */
+.groups {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 16px;
+}
+
+.values {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.values > * {
+  flex: 1;
+}
+
+.error {
+  margin-top: 8px;
+  color: var(--danger, #c00);
+  font-size: var(--text-xs);
+}
+
+@media (width <= 420px) {
+  .groups {
+    grid-template-columns: 1fr;
+  }
+}

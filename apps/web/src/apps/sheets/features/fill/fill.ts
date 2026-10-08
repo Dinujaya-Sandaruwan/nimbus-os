@@ -11,6 +11,9 @@ import type { Tx } from '../../shared/store/tx';
 
 import { extendLine, type FillItem, type FillMode, type Source } from './series';
 
+/** Opens Home > Fill > Series. */
+export const SERIES_DIALOG = 'fillSeries';
+
 /** Which way cells fill from the ones they extend. */
 export type FillWay = 'down' | 'right' | 'up' | 'left';
 

@@ -63,12 +63,20 @@ function CellsGroup({ insert, remove }: { insert?: ReactNode; remove?: ReactNode
 }
 
 /** AutoSum, Fill, Clear, Sort & Filter and Find & Select. */
-export function EditingGroup({ autoSum, clear }: { autoSum?: ReactNode; clear?: ReactNode }) {
+export function EditingGroup({
+  autoSum,
+  fill,
+  clear,
+}: {
+  autoSum?: ReactNode;
+  fill?: ReactNode;
+  clear?: ReactNode;
+}) {
   return (
     <RibbonGroup label="Editing">
       <Rows>
         {autoSum ?? <Stub label="AutoSum" icon={<Sigma size={14} />} showLabel />}
-        <Stub label="Fill" icon={<ArrowDownToLine size={14} />} showLabel />
+        {fill ?? <Stub label="Fill" icon={<ArrowDownToLine size={14} />} showLabel />}
         {clear ?? <Stub label="Clear" icon={<Eraser size={14} />} showLabel />}
       </Rows>
       <Stub label="Sort & Filter" icon={<ArrowUpDown size={22} />} size="large" />
@@ -109,6 +117,7 @@ function FormatStubs() {
 export function HomeTab({
   format,
   autoSum,
+  fill,
   clear,
   paste,
   cutCopy,
@@ -118,6 +127,7 @@ export function HomeTab({
   /** The Font, Alignment and Number groups. */
   format?: ReactNode;
   autoSum?: ReactNode;
+  fill?: ReactNode;
   clear?: ReactNode;
   /** The Paste button, and Cut and Copy. */
   paste?: ReactNode;
@@ -132,7 +142,7 @@ export function HomeTab({
       {format ?? <FormatStubs />}
       <StylesGroup />
       <CellsGroup insert={cellsInsert} remove={cellsDelete} />
-      <EditingGroup autoSum={autoSum} clear={clear} />
+      <EditingGroup autoSum={autoSum} fill={fill} clear={clear} />
     </>
   );
 }

@@ -5,6 +5,8 @@ import { DeleteCells, InsertCells } from '../features/cells/CellsDialogs';
 import { PASTE_SPECIAL } from '../features/clipboard/clipboardGrid';
 import { PasteSpecial } from '../features/clipboard/PasteSpecial';
 import { FormulaProblem } from '../features/editing/FormulaProblem';
+import { SERIES_DIALOG } from '../features/fill/fill';
+import { SeriesDialog } from '../features/fill/SeriesDialog';
 import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
 import { InvalidReference } from '../features/formulaBar/InvalidReference';
 import { MERGE_WARNING } from '../features/format/merge';
@@ -46,6 +48,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [PASTE_SPECIAL]: PasteSpecial,
   [INSERT_CELLS]: InsertCells,
   [DELETE_CELLS]: DeleteCells,
+  [SERIES_DIALOG]: SeriesDialog,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

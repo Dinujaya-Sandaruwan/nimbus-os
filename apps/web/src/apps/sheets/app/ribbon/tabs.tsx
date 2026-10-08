@@ -4,6 +4,7 @@ import { AutoSumButton } from '../../features/autosum/AutoSumButton';
 import { DeleteButton, InsertButton } from '../../features/cells/CellsButtons';
 import { CutCopyButtons, PasteButton } from '../../features/clipboard/ClipboardButtons';
 import { ClearButton } from '../../features/clear/ClearButton';
+import { FillButton } from '../../features/fill/FillButton';
 import { FormatGroups } from '../../features/format/FormatGroups';
 
 import { DataTab } from './DataTab';
@@ -34,6 +35,7 @@ export function ribbonTabs(): TabDef[] {
           cellsInsert={<InsertButton />}
           cellsDelete={<DeleteButton />}
           autoSum={<AutoSumButton />}
+          fill={<FillButton />}
           clear={<ClearButton />}
         />
       ),
