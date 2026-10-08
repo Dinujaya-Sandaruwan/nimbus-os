@@ -10,6 +10,7 @@ import {
   MessageSquare,
   MessageSquarePlus,
   SpellCheck,
+  SquarePen,
   StickyNote,
   Trash2,
 } from 'lucide-react';
@@ -23,10 +24,12 @@ import { Stub } from './Stub';
 export function ReviewTab({
   protectSheet,
   protectWorkbook,
+  allowEditRanges,
 }: {
   /** Protect Sheet, and Unprotect Sheet on a protected one. */
   protectSheet?: ReactNode;
   protectWorkbook?: ReactNode;
+  allowEditRanges?: ReactNode;
 }) {
   return (
     <>
@@ -59,6 +62,9 @@ export function ReviewTab({
         {protectSheet ?? <Stub label="Protect Sheet" icon={<Lock size={22} />} size="large" />}
         {protectWorkbook ?? (
           <Stub label="Protect Workbook" icon={<LockKeyhole size={22} />} size="large" />
+        )}
+        {allowEditRanges ?? (
+          <Stub label="Allow Edit Ranges" icon={<SquarePen size={22} />} size="large" />
         )}
       </RibbonGroup>
     </>

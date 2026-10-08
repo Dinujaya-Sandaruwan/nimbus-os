@@ -1,4 +1,4 @@
-import { Lock, LockKeyhole, LockOpen } from 'lucide-react';
+import { Lock, LockKeyhole, LockOpen, SquarePen } from 'lucide-react';
 
 import { RibbonButton } from '@/components/office/RibbonButton';
 
@@ -6,6 +6,7 @@ import { useSheets, useSheetsStore } from '../../shared/store/store';
 
 import {
   activeProtection,
+  ALLOW_EDIT_RANGES,
   PROTECT_SHEET,
   PROTECT_WORKBOOK,
   unprotectSheet,
@@ -50,6 +51,22 @@ export function ProtectWorkbookButton() {
         if (on) unprotectWorkbook(store);
         else store.getState().openDialog(PROTECT_WORKBOOK);
       }}
+    />
+  );
+}
+
+/** Review > Allow Edit Ranges, which only works while the sheet showing isn't protected. */
+export function AllowEditRangesButton() {
+  const store = useSheetsStore();
+  const on = useSheets((state) => activeProtection(state) !== undefined);
+  return (
+    <RibbonButton
+      label="Allow Edit Ranges"
+      icon={<SquarePen size={22} />}
+      size="large"
+      disabled={on}
+      tip="Allow specific people to edit ranges of cells in a protected workbook."
+      onClick={() => store.getState().openDialog(ALLOW_EDIT_RANGES)}
     />
   );
 }

@@ -120,4 +120,31 @@ describe('Review > Protect', () => {
     typeInA1();
     expect(store.getState().engine.getValue(sheetId, 0, 0)).toBe('x');
   });
+
+  it('lists the ranges that may change while the sheet is protected', async () => {
+    const { store } = setup();
+    const ranges = () => activeSheetOf(store.getState()).protectedRanges;
+    fireEvent.click(screen.getByRole('button', { name: 'Allow Edit Ranges' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New...' }));
+    expect(screen.getByLabelText<HTMLInputElement>('Title:').value).toBe('Range1');
+    expect(screen.getByLabelText<HTMLInputElement>('Refers to cells:').value).toBe('=$A$1');
+    type('Refers to cells:', 'A1:B2');
+    fireEvent.click(screen.getAllByRole('button', { name: 'OK' }).at(-1)!);
+    expect(await screen.findByText('=$A$1:$B$2')).toBeTruthy();
+
+    // A second range can't share its title.
+    fireEvent.click(screen.getByRole('button', { name: 'New...' }));
+    type('Title:', 'range1');
+    fireEvent.click(screen.getAllByRole('button', { name: 'OK' }).at(-1)!);
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' }).at(-1)!);
+
+    expect(ranges()).toBeUndefined();
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    expect(ranges()).toEqual([
+      { name: 'Range1', ranges: [{ top: 0, left: 0, bottom: 1, right: 1 }] },
+    ]);
+    act(() => store.getState().undo());
+    expect(ranges()).toBeUndefined();
+  });
 });

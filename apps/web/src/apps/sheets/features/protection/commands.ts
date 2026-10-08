@@ -1,5 +1,6 @@
 import {
   openRange,
+  type ProtectedRange,
   type SheetProtection,
   type WorkbookProtection,
 } from '../../shared/model/protection';
@@ -19,6 +20,7 @@ export const PROTECT_SHEET = 'protectSheet';
 export const UNPROTECT_SHEET = 'unprotectSheet';
 export const PROTECT_WORKBOOK = 'protectWorkbook';
 export const UNPROTECT_WORKBOOK = 'unprotectWorkbook';
+export const ALLOW_EDIT_RANGES = 'allowEditRanges';
 
 /** Excel's words when a password typed to unprotect doesn't match. */
 export const WRONG_PASSWORD =
@@ -50,6 +52,25 @@ export function setSheetProtection(
     };
     apply(protection);
     tx.record({ undo: () => apply(before), redo: () => apply(protection) });
+  });
+}
+
+/** Puts a sheet's Allow Edit Ranges in place of those it had. */
+export function setProtectedRanges(
+  store: SheetsStore,
+  sheetId: number,
+  ranges: ProtectedRange[],
+): void {
+  store.getState().transact('Allow Edit Ranges', (tx) => {
+    const before = sheetOf(tx.workbook, sheetId).protectedRanges;
+    const apply = (value: ProtectedRange[] | undefined) => {
+      const target = sheetOf(store.getState().engine.workbook, sheetId);
+      if (value?.length) target.protectedRanges = value;
+      else delete target.protectedRanges;
+      tx.touch(sheetId);
+    };
+    apply(ranges);
+    tx.record({ undo: () => apply(before), redo: () => apply(ranges) });
   });
 }
 

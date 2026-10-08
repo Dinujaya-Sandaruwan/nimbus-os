@@ -100,6 +100,8 @@ import { MOVE_OR_COPY, SHEET_NAME_PROBLEM, UNHIDE_SHEET } from '../features/shee
 import { CREATE_TABLE, CreateTableHost } from '../features/tables';
 import { ZOOM_DIALOG, ZoomDialog } from '../features/status/ZoomDialog';
 import {
+  ALLOW_EDIT_RANGES,
+  AllowEditRangesHost,
   PROTECT_SHEET,
   PROTECT_WORKBOOK,
   ProtectSheetHost,
@@ -183,6 +185,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [PROTECT_WORKBOOK]: ProtectWorkbookHost,
   [UNPROTECT_WORKBOOK]: UnprotectWorkbookHost,
   [UNLOCK_RANGE]: UnlockRangeHost,
+  [ALLOW_EDIT_RANGES]: AllowEditRangesHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

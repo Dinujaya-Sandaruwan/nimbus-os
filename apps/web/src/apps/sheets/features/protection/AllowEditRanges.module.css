@@ -1,0 +1,64 @@
+.caption {
+  margin: 0 0 6px;
+}
+
+/* The list beside New, Modify and Delete. */
+.body {
+  display: flex;
+  gap: 8px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer {
+  display: flex;
+  margin-top: 10px;
+}
+
+.table {
+  height: 160px;
+  flex: 1;
+  overflow: auto;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  outline: none;
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  padding: 3px 6px;
+  border-bottom: 0.5px solid var(--separator);
+  background: var(--surface-raised);
+  font-weight: 400;
+  text-align: left;
+}
+
+.table td {
+  overflow: hidden;
+  padding: 2px 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table tr[aria-selected='true'] td {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.problem {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-xs);
+}

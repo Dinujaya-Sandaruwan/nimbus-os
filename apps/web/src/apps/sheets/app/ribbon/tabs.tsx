@@ -25,7 +25,11 @@ import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
 import { QuickSortButtons, SortButton } from '../../features/sort';
 import { PivotTableButton, RecommendedPivotsButton } from '../../features/pivot';
 import { InsertChartButtons } from '../../features/charts';
-import { ProtectSheetButton, ProtectWorkbookButton } from '../../features/protection';
+import {
+  AllowEditRangesButton,
+  ProtectSheetButton,
+  ProtectWorkbookButton,
+} from '../../features/protection';
 import { FormatAsTableButton, InsertTableButton } from '../../features/tables';
 import { DataValidationButton } from '../../features/validation';
 import { ShowGroup } from '../../features/view/ShowGroup';
@@ -127,6 +131,7 @@ export function ribbonTabs(): TabDef[] {
         <ReviewTab
           protectSheet={<ProtectSheetButton />}
           protectWorkbook={<ProtectWorkbookButton />}
+          allowEditRanges={<AllowEditRangesButton />}
         />
       ),
     },

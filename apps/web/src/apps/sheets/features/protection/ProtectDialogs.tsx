@@ -40,7 +40,7 @@ const CAUTION =
   'Caution: If you lose or forget the password, it cannot be recovered. It is advisable to keep a list of passwords and their corresponding workbook and sheet names in a safe place. (Remember that passwords are case-sensitive.)';
 
 /** A password box with its label. */
-function PasswordField({
+export function PasswordField({
   label,
   value,
   onChange,
@@ -65,7 +65,7 @@ function PasswordField({
 }
 
 /** A dialog whose OK runs `work`, spinning until it's done, then closes. */
-function WorkDialog({
+export function WorkDialog({
   title,
   width,
   ready = true,
@@ -121,7 +121,7 @@ function WorkDialog({
  * Asks for a new password a second time; `onDone` takes it when both
  * match, and `onMismatch` says they didn't (Excel shows a message).
  */
-function ConfirmPassword({
+export function ConfirmPassword({
   first,
   onDone,
   onMismatch,
