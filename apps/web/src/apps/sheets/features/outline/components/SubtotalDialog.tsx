@@ -4,7 +4,7 @@ import { Dialog, DialogButton } from '@/components/office/Dialog';
 import dialogStyles from '@/components/office/Dialog.module.css';
 import { Check, Select } from '@/components/office/DialogFields';
 
-import { PendingButton } from '../../../shared/ui/PendingButton';
+import { RunButton } from '../../../shared/ui/RunButton';
 import { SUBTOTAL_FUNCTIONS, type SubtotalOptions } from '../logic/subtotal';
 
 import styles from './Subtotal.module.css';
@@ -66,11 +66,11 @@ export function SubtotalDialog({
       buttons={
         <>
           <div className={dialogStyles.left}>
-            <PendingButton onClick={onRemoveAll}>Remove All</PendingButton>
+            <RunButton onClick={onRemoveAll}>Remove All</RunButton>
           </div>
-          <PendingButton primary disabled={!choice.columns.length} onClick={ok}>
+          <RunButton primary disabled={!choice.columns.length} onClick={ok}>
             OK
-          </PendingButton>
+          </RunButton>
           <DialogButton onClick={onCancel}>Cancel</DialogButton>
         </>
       }

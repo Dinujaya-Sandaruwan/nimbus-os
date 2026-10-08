@@ -1,18 +1,19 @@
-.pending {
+/* The label stays in place, hidden, so the button keeps its size while it spins. */
+.button {
   position: relative;
 }
 
-.pending[data-showing] .label {
+.button[data-spinning] .label {
   visibility: hidden;
 }
 
 .spinner {
   position: absolute;
   inset: 0;
-  margin: auto;
   width: 12px;
   height: 12px;
-  border: 2px solid currentColor;
+  margin: auto;
+  border: 2px solid currentcolor;
   border-right-color: transparent;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -20,6 +21,12 @@
 
 @keyframes spin {
   to {
-    transform: rotate(360deg);
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
   }
 }

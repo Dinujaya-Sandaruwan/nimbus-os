@@ -4,7 +4,7 @@ import { Dialog, DialogButton } from '@/components/office/Dialog';
 import dialogStyles from '@/components/office/Dialog.module.css';
 import { Check, Section } from '@/components/office/DialogFields';
 
-import { PendingButton } from '../../../shared/ui/PendingButton';
+import { RunButton } from '../../../shared/ui/RunButton';
 
 /** Where an outline's summaries sit: below the rows and right of the columns they sum. */
 export interface OutlineDirection {
@@ -37,7 +37,7 @@ export function OutlineSettingsDialog({
       buttons={
         <>
           <div className={dialogStyles.left}>
-            <PendingButton onClick={() => onCreate(direction)}>Create</PendingButton>
+            <RunButton onClick={() => onCreate(direction)}>Create</RunButton>
           </div>
           <DialogButton primary onClick={() => onOk(direction)}>
             OK

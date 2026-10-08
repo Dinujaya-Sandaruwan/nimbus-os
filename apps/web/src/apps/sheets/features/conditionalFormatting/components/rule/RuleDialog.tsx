@@ -6,7 +6,7 @@ import type { OfficeTheme } from '@/components/office/theme';
 
 import type { RangeRef } from '../../../../shared/model/address';
 import type { CfRule } from '../../../../shared/model/conditionalFormat';
-import { PendingButton } from '../../../../shared/ui/PendingButton';
+import { RunButton } from '../../../../shared/ui/RunButton';
 import {
   defaultRule,
   kindOf,
@@ -94,9 +94,9 @@ export function RuleDialog({
         onCancel={onCancel}
         buttons={
           <>
-            <PendingButton primary disabled={problem !== undefined} onClick={ok}>
+            <RunButton primary disabled={problem !== undefined} onClick={ok}>
               OK
-            </PendingButton>
+            </RunButton>
             <DialogButton onClick={onCancel}>Cancel</DialogButton>
           </>
         }

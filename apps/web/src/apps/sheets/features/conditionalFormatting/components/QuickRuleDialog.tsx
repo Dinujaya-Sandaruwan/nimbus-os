@@ -8,7 +8,7 @@ import type { OfficeTheme } from '@/components/office/theme';
 
 import type { RangeRef } from '../../../shared/model/address';
 import type { CfRule, DiffFormat, TimePeriod } from '../../../shared/model/conditionalFormat';
-import { PendingButton } from '../../../shared/ui/PendingButton';
+import { RunButton } from '../../../shared/ui/RunButton';
 import { QUICK_DIALOGS, quickRule, type QuickAnswers, type QuickKind } from '../logic/quick';
 import { FORMAT_PRESETS } from '../logic/rules';
 
@@ -105,10 +105,10 @@ export function QuickRuleDialog({
         onCancel={cancel}
         buttons={
           <>
-            <PendingButton primary disabled={!rule} onClick={ok}>
+            <RunButton primary disabled={!rule} onClick={ok}>
               OK
-            </PendingButton>
-            <PendingButton onClick={cancel}>Cancel</PendingButton>
+            </RunButton>
+            <RunButton onClick={cancel}>Cancel</RunButton>
           </>
         }
       >

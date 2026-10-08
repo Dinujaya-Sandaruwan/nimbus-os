@@ -1,46 +1,49 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-/** How long work may run before its spinner shows, so quick work doesn't flash one. */
-export const PENDING_DELAY = 150;
+/** How long work runs before its spinner shows, so quick work never flashes one. */
+export const SPINNER_DELAY = 150;
 
 /**
- * Runs work a click starts, once at a time: while a returned promise is
- * unsettled `pending` is set and further runs are ignored, and `showing`
- * turns on after PENDING_DELAY for the spinner. Synchronous work runs
- * and finishes without either.
+ * Runs an action that may take a while: while its promise is unsettled,
+ * repeat calls are ignored, and after `SPINNER_DELAY` ms `spinning` turns
+ * on so the control that started it can show a spinner.
  */
-export function usePending() {
+export function usePending(action: () => unknown): {
+  run: () => void;
+  pending: boolean;
+  spinning: boolean;
+} {
   const [pending, setPending] = useState(false);
-  const [showing, setShowing] = useState(false);
+  const [spinning, setSpinning] = useState(false);
   const busy = useRef(false);
-  const alive = useRef(true);
+  const live = useRef(true);
 
   useEffect(() => {
-    alive.current = true;
+    live.current = true;
     return () => {
-      alive.current = false;
+      live.current = false;
     };
   }, []);
 
-  const run = useCallback((work: () => unknown) => {
+  const run = () => {
     if (busy.current) return;
-    const result = work();
+    const result = action();
     if (!(result instanceof Promise)) return;
     busy.current = true;
     setPending(true);
     const timer = setTimeout(() => {
-      if (alive.current) setShowing(true);
-    }, PENDING_DELAY);
+      if (live.current) setSpinning(true);
+    }, SPINNER_DELAY);
     void result
-      .catch(() => undefined)
+      .catch((error: unknown) => console.error(error))
       .finally(() => {
         clearTimeout(timer);
         busy.current = false;
-        if (!alive.current) return;
+        if (!live.current) return;
         setPending(false);
-        setShowing(false);
+        setSpinning(false);
       });
-  }, []);
+  };
 
-  return { pending, showing, run };
+  return { run, pending, spinning };
 }

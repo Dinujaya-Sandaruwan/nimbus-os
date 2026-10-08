@@ -1,39 +1,44 @@
 import type { ReactNode } from 'react';
 
-import dialogStyles from '@/components/office/Dialog.module.css';
+import dialog from '@/components/office/Dialog.module.css';
 
 import styles from './PendingButton.module.css';
-import { usePending } from './usePending';
 
 /**
- * A dialog footer button for work that may take a while: from its click
- * until `onClick`'s promise settles it ignores further clicks, and after
- * a moment shows a spinner over its label, keeping its size.
+ * A dialog footer button for work that may take a while: it keeps its size,
+ * shows a spinner over its label once `spinning`, and is busy (ignoring
+ * clicks) while `pending`.
  */
 export function PendingButton({
   children,
   primary,
   disabled,
+  pending,
+  spinning,
   onClick,
 }: {
   children: ReactNode;
   primary?: boolean;
   disabled?: boolean;
-  onClick: () => unknown;
+  pending: boolean;
+  spinning: boolean;
+  onClick: () => void;
 }) {
-  const { pending, showing, run } = usePending();
   return (
     <button
       type="button"
-      className={`${dialogStyles.button ?? ''} ${styles.pending ?? ''}`}
+      className={`${dialog.button} ${styles.button}`}
       data-primary={primary || undefined}
-      data-showing={showing || undefined}
-      aria-busy={pending || undefined}
+      data-spinning={spinning || undefined}
       disabled={disabled}
-      onClick={() => run(onClick)}
+      aria-busy={pending || undefined}
+      aria-disabled={pending || undefined}
+      onClick={() => {
+        if (!pending) onClick();
+      }}
     >
       <span className={styles.label}>{children}</span>
-      {showing && <span className={styles.spinner} role="progressbar" aria-label="Working" />}
+      {spinning && <span className={styles.spinner} aria-hidden="true" />}
     </button>
   );
 }

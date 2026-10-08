@@ -8,7 +8,7 @@ import type { OfficeTheme } from '@/components/office/theme';
 import type { RangeRef } from '../../../shared/model/address';
 import type { CfRule } from '../../../shared/model/conditionalFormat';
 import { formatRangeList } from '../../../shared/model/rangeList';
-import { PendingButton } from '../../../shared/ui/PendingButton';
+import { RunButton } from '../../../shared/ui/RunButton';
 import {
   canStopIfTrue,
   entriesToRules,
@@ -102,11 +102,11 @@ export function RulesManager({
         onCancel={onClose}
         buttons={
           <>
-            <PendingButton primary onClick={ok}>
+            <RunButton primary onClick={ok}>
               OK
-            </PendingButton>
+            </RunButton>
             <DialogButton onClick={onClose}>Close</DialogButton>
-            <PendingButton onClick={save}>Apply</PendingButton>
+            <RunButton onClick={save}>Apply</RunButton>
           </>
         }
       >

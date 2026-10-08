@@ -11,7 +11,7 @@ import {
   type ValidationOperator,
   type ValidationType,
 } from '../../../shared/model/validation';
-import { PendingButton } from '../../../shared/ui/PendingButton';
+import { RunButton } from '../../../shared/ui/RunButton';
 import {
   boxLabels,
   boxText,
@@ -140,9 +140,9 @@ export function DataValidationDialog({
             <div className={dialogStyles.left}>
               <DialogButton onClick={clearAll}>Clear All</DialogButton>
             </div>
-            <PendingButton primary onClick={ok}>
+            <RunButton primary onClick={ok}>
               OK
-            </PendingButton>
+            </RunButton>
             <DialogButton onClick={onCancel}>Cancel</DialogButton>
           </>
         }
