@@ -60,7 +60,7 @@ describe('Find', () => {
 
   it('keeps to a selection, and goes round the workbook from the active sheet', () => {
     const { store, sheet } = book();
-    const other = insertSheet(store);
+    const other = insertSheet(store)!;
     store.getState().transact('x', (tx) => tx.setCell(other, 3, 3, 'apple'));
     const workbook = store.getState().engine.workbook;
     const within = [{ top: 0, left: 1, bottom: 5, right: 5 }];

@@ -53,7 +53,7 @@ function setup() {
     rows.forEach((cells, row) => cells.forEach((text, col) => tx.enter(sheetId, row, col, text)));
   });
   store.getState().select(cellSelection(0, 0));
-  const chart = insertChart(store, draftSelectionChart(store.getState()));
+  const chart = insertChart(store, draftSelectionChart(store.getState()))!;
   render(
     <SheetsContext.Provider value={store}>
       <ChartLayer pane={paneOf(store)} />

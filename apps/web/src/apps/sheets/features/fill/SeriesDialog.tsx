@@ -76,7 +76,7 @@ export function SeriesDialog({ onClose }: { onClose: () => void }) {
         ...(stopValue !== undefined && { stop: stopValue }),
       };
       const filled = state.transact('Series', (tx) => fillSeries(tx, sheet, range, chosen));
-      if (filled !== range) state.select(rangeSelection(filled, selection.active));
+      if (filled && filled !== range) state.select(rangeSelection(filled, selection.active));
       onClose();
     });
   });

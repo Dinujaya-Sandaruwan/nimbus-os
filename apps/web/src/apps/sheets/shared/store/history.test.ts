@@ -142,7 +142,7 @@ describe('undo and redo', () => {
     const { store, sheetId } = setup();
     const added = store
       .getState()
-      .transact('Insert Sheet', (tx) => tx.structure((engine) => engine.addSheet())).sheetId;
+      .transact('Insert Sheet', (tx) => tx.structure((engine) => engine.addSheet()))!.sheetId;
     store.getState().setActiveSheet(added);
     store.getState().undo();
     expect(store.getState().activeSheet).toBe(sheetId);

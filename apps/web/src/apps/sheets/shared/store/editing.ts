@@ -7,10 +7,12 @@ import { boundingRange, cellName, cellRange, forEachInRange, intersect } from '.
 import { getCell, usedRange } from '../model/cells';
 import type { Sheet } from '../model/sheet';
 import { styleIdAt } from '../model/styleAt';
+import { cellLock } from '../model/protection';
 import { getStyle, type StyleTable } from '../model/styles';
 import { sheetById } from '../model/workbook';
 
 import type { EditMode, EditState } from './edit';
+import { sayProtected } from './guard';
 import { isWholeColumns, isWholeRows } from './selection';
 import { activeSheetOf, type SheetsStore } from './store';
 
@@ -66,11 +68,19 @@ export interface StartOptions {
   caret?: number;
 }
 
-/** Starts editing the active cell. Returns false when it can't be, as on a hidden sheet. */
+/**
+ * Starts editing the active cell. Returns false when it can't be: a locked
+ * cell on a protected sheet says so instead, as Excel does at the first key.
+ */
 export function startEdit(store: SheetsStore, options: StartOptions = {}): boolean {
   const state = store.getState();
   const sheet = activeSheetOf(state);
   const { row, col } = state.selection.active;
+  const lock = cellLock(sheet, state.engine.workbook.styles, row, col);
+  if (lock) {
+    sayProtected(state, lock);
+    return false;
+  }
   const text =
     options.text ??
     editText(sheet, state.engine.workbook.styles, row, col, state.engine.workbook.date1904);

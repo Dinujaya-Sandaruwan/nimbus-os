@@ -96,7 +96,7 @@ describe('Sheets store', () => {
     const { store, sheetId } = setup();
     const added = store
       .getState()
-      .transact('Insert Sheet', (tx) => tx.structure((engine) => engine.addSheet())).sheetId;
+      .transact('Insert Sheet', (tx) => tx.structure((engine) => engine.addSheet()))!.sheetId;
     store.getState().select(cellSelection(5, 5), { reveal: false });
     store.getState().scrollTo(100, 40);
     store.getState().setActiveSheet(added);

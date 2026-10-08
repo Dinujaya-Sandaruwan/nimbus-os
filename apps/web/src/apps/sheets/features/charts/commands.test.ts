@@ -42,7 +42,7 @@ describe('chart commands', () => {
 
   it('inserts a chart, picks it, and lets go when a cell is selected', () => {
     const { store, sheet } = setup();
-    const chart = insertChart(store, draftSelectionChart(store.getState()));
+    const chart = insertChart(store, draftSelectionChart(store.getState()))!;
     expect(sheet().charts).toHaveLength(1);
     expect(chart.name).toBe('Chart 1');
     expect(chart.series).toHaveLength(2);
@@ -53,15 +53,15 @@ describe('chart commands', () => {
 
   it('gives a second chart its own id', () => {
     const { store, sheet } = setup();
-    const first = insertChart(store, draftSelectionChart(store.getState()));
-    const second = insertChart(store, { ...first, name: '' });
+    const first = insertChart(store, draftSelectionChart(store.getState()))!;
+    const second = insertChart(store, { ...first, name: '' })!;
     expect(second.id).not.toBe(first.id);
     expect(sheet().charts?.map((each) => each.name)).toEqual(['Chart 1', 'Chart 2']);
   });
 
   it('changes, moves and deletes a chart, each undoably', () => {
     const { store, sheet } = setup();
-    const chart = insertChart(store, draftSelectionChart(store.getState()));
+    const chart = insertChart(store, draftSelectionChart(store.getState()))!;
     updateChart(store, { ...chart, style: 5 });
     expect(sheet().charts?.[0]?.style).toBe(5);
     moveChart(store, chart.id, { x: 64, y: 40, width: 300, height: 200 });

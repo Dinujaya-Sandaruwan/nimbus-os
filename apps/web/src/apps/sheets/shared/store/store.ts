@@ -5,9 +5,11 @@ import { Engine } from '../engine/engine';
 import { frozenSize, scrollStart, sheetAxes, shownInSplit } from '../layout/axes';
 import { sheetById, type Workbook } from '../model/workbook';
 import type { ChartPart } from '../model/charts';
+import type { CellLock } from '../model/protection';
 import type { Sheet } from '../model/sheet';
 
 import type { EditState, EntryCheck, EntryFollower } from './edit';
+import { guardingTx, Protected, sayProtected } from './guard';
 import type { Shifter } from './shifting';
 import { Revisions } from './revisions';
 import { cellSelection, clampCell, type Selection } from './selection';
@@ -116,6 +118,11 @@ export interface SheetsState {
   shifters: readonly Shifter[];
   /** What features do after an entry goes in its cell; the app sets them, for tables. */
   entryFollowers: readonly EntryFollower[];
+  /**
+   * Says why a protected sheet refused a change, when the app has more to
+   * say than Excel's message (an Allow Edit Range's password to type).
+   */
+  onProtected: ((lock: CellLock) => void) | null;
 }
 
 /** Options for `select`. */
@@ -130,8 +137,11 @@ export interface SheetsActions {
    * Changes the workbook: `change` makes its edits through the Tx it's
    * given, and they recalculate and redraw once it returns. `label` names
    * the change for Undo's tip, e.g. "Typing 'Total' in A1".
+   *
+   * A change a protected sheet doesn't allow (see guard.ts) is taken back
+   * whole and refused, saying why; the transaction then returns undefined.
    */
-  transact: <T>(label: string, change: (tx: Tx) => T) => T;
+  transact: <T>(label: string, change: (tx: Tx) => T) => T | undefined;
   /** Takes back the last transaction, selecting what it changed. */
   undo: () => void;
   redo: () => void;
@@ -261,6 +271,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       checkEntry: null,
       shifters: [],
       entryFollowers: [],
+      onProtected: null,
 
       set: (patch) => set(patch),
 
@@ -269,7 +280,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
         const state = get();
         const steps: Step[] = [];
         const raw = createTx({ engine: () => get().engine, revisions: state.revisions });
-        const tx = recordingTx(raw, { replace }, (step) => steps.push(step));
+        const tx = guardingTx(recordingTx(raw, { replace }, (step) => steps.push(step)));
         const before = mark(state);
         current = tx;
         let result!: { value: ReturnType<typeof change> };
@@ -280,7 +291,9 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
           touchChanges(state.revisions, changes);
         } catch (error) {
           replay(() => undoSteps(steps));
-          throw error;
+          if (!(error instanceof Protected)) throw error;
+          sayProtected(get(), error.lock);
+          return undefined;
         } finally {
           current = null;
         }

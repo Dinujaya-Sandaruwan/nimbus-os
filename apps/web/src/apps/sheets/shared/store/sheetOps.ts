@@ -27,7 +27,7 @@ export function showNextSheet(store: SheetsStore, by: 1 | -1): boolean {
 }
 
 /** Adds an empty sheet at `index` (after the one showing by default) and shows it. */
-export function insertSheet(store: SheetsStore, index?: number): number {
+export function insertSheet(store: SheetsStore, index?: number): number | undefined {
   const state = store.getState();
   const { sheets } = state.engine.workbook;
   const at = index ?? sheets.findIndex((sheet) => sheet.id === state.activeSheet) + 1;
@@ -129,7 +129,7 @@ export function copySheet(store: SheetsStore, sheetId: number, index: number): n
   const state = store.getState();
   const source = sheetById(state.engine.workbook, sheetId);
   if (!source) return null;
-  return state.transact('Copy Sheet', (tx) =>
+  const copied = state.transact('Copy Sheet', (tx) =>
     tx.structure((engine) => {
       const { sheetId: id } = engine.addSheet(copyName(engine.workbook, source.name), index);
       const copy = sheetById(engine.workbook, id);
@@ -164,6 +164,7 @@ export function copySheet(store: SheetsStore, sheetId: number, index: number): n
       return id;
     }),
   );
+  return copied ?? null;
 }
 
 /** Gives a sheet's tab a colour, or takes it away with null. */

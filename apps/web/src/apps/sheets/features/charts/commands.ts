@@ -86,7 +86,7 @@ export function draftSelectionChart(state: SheetsState, kind?: ChartKind): Chart
 }
 
 /** Puts a chart on the sheet showing and picks it, showing Chart Design, with a fresh id in case another took its own. */
-export function insertChart(store: SheetsStore, chart: Chart): Chart {
+export function insertChart(store: SheetsStore, chart: Chart): Chart | undefined {
   const sheetId = store.getState().activeSheet;
   const placed = store.getState().transact('Insert Chart', (tx) => {
     const charts = sheetOf(tx.workbook, sheetId).charts ?? [];
@@ -96,6 +96,7 @@ export function insertChart(store: SheetsStore, chart: Chart): Chart {
     setCharts(tx, sheetId, [...charts, next]);
     return next;
   });
+  if (!placed) return undefined;
   selectChart(store, placed.id);
   store.getState().set({ tab: 'chart-design' });
   return placed;
