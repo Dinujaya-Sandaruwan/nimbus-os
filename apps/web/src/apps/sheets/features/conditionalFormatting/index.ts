@@ -32,6 +32,7 @@ export const conditionalFormattingXlsx: XlsxExtension = {
 };
 
 /** Draws a cell's icon (`CfLook.icon`) as SVG, 16px unless `size` says otherwise. */
+export { cellLookOf, cfDecorator } from './cfDecorator';
 export { CfIconGlyph } from './components/CfIconGlyph';
 
 /**

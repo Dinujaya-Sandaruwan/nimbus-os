@@ -1,8 +1,9 @@
-import { useRef, type HTMLAttributes } from 'react';
+import { useMemo, useRef, type HTMLAttributes } from 'react';
 
 import { autoSumKeyDown } from '../features/autosum/autoSum';
 import { cellsKeyDown } from '../features/cells/cells';
 import { clipboardKeyDown, useClipboardEvents } from '../features/clipboard/clipboardGrid';
+import { cfDecorator } from '../features/conditionalFormatting';
 import { CopyAnts } from '../features/clipboard/CopyAnts';
 import { PasteOptions } from '../features/clipboard/PasteOptions';
 import { CellEditor } from '../features/editing/CellEditor';
@@ -26,14 +27,15 @@ import { openHeaderMenu } from './gridMenus';
 const OVERLAYS: readonly GridOverlay[] = [RefOutlines, PageBreakPreview, CopyAnts, FillHandle];
 
 /**
- * The grid, with what the features add to it: the cell editor, its keys
- * and its outlines, the header menus, and the keys that hide rows and
- * columns or format cells.
+ * The grid, with what the features add to it: conditional formats, the
+ * cell editor, its keys and its outlines, the header menus, and the keys
+ * that hide rows and columns or format cells.
  */
 export function SheetGrid() {
   const store = useSheetsStore();
   const editing = useEditingGrid();
   const cellsRef = useRef<HTMLDivElement>(null);
+  const decorators = useMemo(() => [cfDecorator(store)], [store]);
   useClipboardEvents(store, cellsRef);
   const cellProps: HTMLAttributes<HTMLDivElement> = {
     ...editing.cellProps,
@@ -62,6 +64,7 @@ export function SheetGrid() {
         fillHandleDown(store, cell, event) ?? editing.onCellPointerDown(cell, event)
       }
       overlays={OVERLAYS}
+      decorators={decorators}
       cellsRef={cellsRef}
     >
       {(geometry) => (
