@@ -25,6 +25,7 @@ export type SheetPatch = Partial<
     | 'defaultRowHeight'
     | 'pageBreaks'
     | 'pageSetup'
+    | 'conditionalFormats'
   >
 >;
 

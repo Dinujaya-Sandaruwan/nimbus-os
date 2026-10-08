@@ -33,6 +33,9 @@ export const conditionalFormattingXlsx: XlsxExtension = {
 
 /** Draws a cell's icon (`CfLook.icon`) as SVG, 16px unless `size` says otherwise. */
 export { cellLookOf, cfDecorator } from './cfDecorator';
+export { CF_MANAGE, CF_NEW_RULE, CF_QUICK_RULE, pickCfAction } from './cfCommands';
+export { CfManagerHost, CfNewRuleHost, CfQuickRuleHost } from './CfDialogHosts';
+export { ConditionalFormattingButton } from './ConditionalFormattingButton';
 export { CfIconGlyph } from './components/CfIconGlyph';
 
 /**

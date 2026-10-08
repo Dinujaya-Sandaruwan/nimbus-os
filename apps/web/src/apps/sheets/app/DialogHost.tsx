@@ -4,6 +4,14 @@ import { DELETE_CELLS, INSERT_CELLS } from '../features/cells/cells';
 import { DeleteCells, InsertCells } from '../features/cells/CellsDialogs';
 import { PASTE_SPECIAL } from '../features/clipboard/clipboardGrid';
 import { PasteSpecial } from '../features/clipboard/PasteSpecial';
+import {
+  CF_MANAGE,
+  CF_NEW_RULE,
+  CF_QUICK_RULE,
+  CfManagerHost,
+  CfNewRuleHost,
+  CfQuickRuleHost,
+} from '../features/conditionalFormatting';
 import { FormulaProblem } from '../features/editing/FormulaProblem';
 import { SERIES_DIALOG } from '../features/fill/fill';
 import { SeriesDialog } from '../features/fill/SeriesDialog';
@@ -47,6 +55,9 @@ import { Alert } from './Alert';
  * they meet only here.
  */
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
+  [CF_QUICK_RULE]: CfQuickRuleHost,
+  [CF_NEW_RULE]: CfNewRuleHost,
+  [CF_MANAGE]: CfManagerHost,
   [FORMULA_PROBLEM]: FormulaProblem,
   [INVALID_REFERENCE]: InvalidReference,
   [MOVE_OR_COPY]: MoveOrCopy,
