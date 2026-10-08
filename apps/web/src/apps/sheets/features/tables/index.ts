@@ -39,6 +39,7 @@ export { calculatedCells, planCalculatedColumn } from './calculated';
 export { planAutoExpand } from './expand';
 export { PARTIAL_SHIFT_ERROR, shiftTables, type SheetShift, type TablesShift } from './shift';
 export { planResize, RESIZE_ERROR } from './resize';
+export { setHeaderRow } from './header';
 export { planConvertToRange, type ConvertPlan, type SheetCellWrite } from './convert';
 export {
   resolveColor,
