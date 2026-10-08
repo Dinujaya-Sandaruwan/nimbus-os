@@ -18,7 +18,7 @@ import { findKeyDown } from '../features/find/find';
 import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
-import { ValidationLayer, useEntryCheck } from '../features/validation';
+import { ValidationLayer, listKeyDown, useEntryCheck } from '../features/validation';
 import { PageBreakPreview } from '../features/view/PageBreakPreview';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
@@ -62,6 +62,7 @@ export function SheetGrid() {
         formatKeyDown(store, event) ||
         filterKeyDown(store, event) ||
         flashFillKeyDown(store, event) ||
+        listKeyDown(store, event) ||
         formulasKeyDown(store, event)
       )
         event.preventDefault();

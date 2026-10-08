@@ -70,3 +70,24 @@
   background: #217346;
   color: #ffffff;
 }
+
+/* The arrow beside a List cell that opens its drop-down. */
+.arrow {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  padding: 0;
+  border: 0.5px solid var(--separator);
+  background: var(--surface);
+  color: var(--text-secondary);
+  pointer-events: auto;
+}
+
+.arrow:hover,
+.arrow[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}

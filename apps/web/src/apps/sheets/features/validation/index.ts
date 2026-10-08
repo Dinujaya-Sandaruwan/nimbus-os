@@ -71,6 +71,7 @@ export {
   ValidationQuestionHost,
 } from './components/ValidationHosts';
 export { ValidationLayer } from './components/ValidationLayer';
+export { listKeyDown } from './listKeys';
 export { VALIDATION_ALERT, entryCheck, useEntryCheck, validationContext } from './entryCheck';
 export { DataValidationButton } from './components/ValidationButton';
 export { InputMessageTip } from './components/InputMessageTip';
