@@ -5,6 +5,8 @@ import { useId, useMemo, useState, type ReactNode } from 'react';
 import { Dialog, DialogButton } from '@/components/office/Dialog';
 import fieldStyles from '@/components/office/Dialog.module.css';
 import { Field } from '@/components/office/DialogFields';
+import { LinkModes, ScreenTipDialog } from '@/components/office/LinkDialogParts';
+import styles from '@/components/office/LinkDialog.module.css';
 import { mailto, normalizeAddress, parseMailto } from '@/components/office/linkAddress';
 import { useWindow } from '@/shell/window/WindowContext';
 import { showOpenDialog } from '@/stores/file-dialogs';
@@ -22,7 +24,6 @@ import {
   type LinkInput,
   type LinkRun,
 } from './link';
-import styles from './LinkDialog.module.css';
 
 type Mode = 'web' | 'place' | 'mail';
 
@@ -185,22 +186,7 @@ export function LinkDialog({ onClose }: { onClose: () => void }) {
         }
       >
         <div className={styles.layout}>
-          <div className={styles.modes} role="tablist" aria-label="Link to">
-            <div className={fieldStyles.fieldLabel}>Link to:</div>
-            {MODES.map(([value, label, icon]) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                className={styles.mode}
-                aria-selected={mode === value}
-                onClick={() => setMode(value)}
-              >
-                {icon}
-                {label}
-              </button>
-            ))}
-          </div>
+          <LinkModes modes={MODES} mode={mode} onChange={setMode} />
           <div className={styles.main}>
             <div className={styles.inputRow}>
               <Field label="Text to display:" htmlFor={`${id}-text`} style={{ flex: 1 }}>
@@ -256,40 +242,5 @@ export function LinkDialog({ onClose }: { onClose: () => void }) {
         <ScreenTipDialog title={title} onDone={setTitle} onClose={() => setTipOpen(false)} />
       )}
     </>
-  );
-}
-
-/** ScreenTip…: the text shown when the pointer rests on the link. */
-function ScreenTipDialog({
-  title,
-  onDone,
-  onClose,
-}: {
-  title: string;
-  onDone: (title: string) => void;
-  onClose: () => void;
-}) {
-  const id = useId();
-  const [value, setValue] = useState(title);
-  return (
-    <Dialog
-      title="Set Hyperlink ScreenTip"
-      width={340}
-      onOk={() => {
-        onDone(value);
-        onClose();
-      }}
-      onCancel={onClose}
-    >
-      <Field label="ScreenTip text:" htmlFor={id}>
-        <input
-          id={id}
-          className={fieldStyles.input}
-          value={value}
-          data-autofocus
-          onChange={(event) => setValue(event.target.value)}
-        />
-      </Field>
-    </Dialog>
   );
 }

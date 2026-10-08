@@ -13,7 +13,7 @@ import {
   goToBookmark,
   validBookmarkName,
 } from './bookmark';
-import styles from './LinkDialog.module.css';
+import styles from './Bookmarks.module.css';
 
 /** Insert ▸ Links ▸ Bookmark: name a place to link and go to, or go to or delete one. */
 export function BookmarkDialog({ onClose }: { onClose: () => void }) {

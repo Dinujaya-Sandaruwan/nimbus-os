@@ -67,17 +67,3 @@
   color: var(--text-secondary);
   font-weight: 600;
 }
-
-/* The Bookmark dialog's Sort by, on one line as in Word. */
-.sortBy {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-
-/* Cross-reference's fields two to a row, as in Word. */
-.pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}

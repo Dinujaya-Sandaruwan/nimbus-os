@@ -3,13 +3,14 @@ import { useMemo, useState } from 'react';
 import { Dialog, DialogButton } from '@/components/office/Dialog';
 import fieldStyles from '@/components/office/Dialog.module.css';
 import { Check, Field, Select } from '@/components/office/DialogFields';
+import linkStyles from '@/components/office/LinkDialog.module.css';
 
 import { activeEditor, useWriter } from '../../shared/editor/store';
 
 import { bookmarkList } from './bookmark';
 import { insertCrossReference, REF_SHOWS, type RefShows, type RefTarget } from './crossReference';
 import { places } from './link';
-import styles from './LinkDialog.module.css';
+import styles from './Bookmarks.module.css';
 
 const KINDS: readonly (readonly [RefTarget['kind'], string])[] = [
   ['heading', 'Heading'],
@@ -95,7 +96,7 @@ export function CrossReferenceDialog({ onClose }: { onClose: () => void }) {
       </div>
       <Field label={kind === 'heading' ? 'For which heading:' : 'For which bookmark:'}>
         <div
-          className={`${fieldStyles.pickerList} ${styles.places}`}
+          className={`${fieldStyles.pickerList} ${linkStyles.places}`}
           role="listbox"
           aria-label={kind === 'heading' ? 'For which heading' : 'For which bookmark'}
         >
