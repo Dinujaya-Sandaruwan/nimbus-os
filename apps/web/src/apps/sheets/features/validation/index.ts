@@ -58,6 +58,15 @@ export {
 } from './logic/rules';
 export { DataValidationDialog } from './components/DataValidationDialog';
 export { ValidationAlertDialog } from './components/ValidationAlertDialog';
+export {
+  DATA_VALIDATION,
+  VALIDATION_QUESTION,
+  clearValidation,
+  openDataValidation,
+  saveValidation,
+} from './validationCommands';
+export { DataValidationHost, ValidationQuestionHost } from './components/ValidationHosts';
+export { DataValidationButton } from './components/ValidationButton';
 export { InputMessageTip } from './components/InputMessageTip';
 export { ValidationDropdown } from './components/ValidationDropdown';
 

@@ -40,6 +40,12 @@ import {
   TextToColumnsHost,
 } from '../features/datatools';
 import { MERGE_WARNING } from '../features/format/merge';
+import {
+  DATA_VALIDATION,
+  DataValidationHost,
+  VALIDATION_QUESTION,
+  ValidationQuestionHost,
+} from '../features/validation';
 import { MergeWarning } from '../features/format/MergeWarning';
 import {
   ADVANCED_FILTER,
@@ -114,6 +120,8 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [DUPLICATES_EXPAND]: DuplicatesExpandHost,
   [TEXT_TO_COLUMNS]: TextToColumnsHost,
   [TEXT_REPLACE]: TextReplaceHost,
+  [DATA_VALIDATION]: DataValidationHost,
+  [VALIDATION_QUESTION]: ValidationQuestionHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

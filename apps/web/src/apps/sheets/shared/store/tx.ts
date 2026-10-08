@@ -30,6 +30,7 @@ export type SheetPatch = Partial<
     | 'autoFilter'
     | 'tables'
     | 'filteredRows'
+    | 'validations'
   >
 >;
 

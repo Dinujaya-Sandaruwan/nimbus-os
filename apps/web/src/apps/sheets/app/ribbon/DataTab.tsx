@@ -41,6 +41,7 @@ export function DataTab({
   flashFill,
   removeDuplicates,
   textToColumns,
+  dataValidation,
 }: {
   /** Sort A to Z and Sort Z to A, stacked. */
   quickSort?: ReactNode;
@@ -55,6 +56,7 @@ export function DataTab({
   flashFill?: ReactNode;
   removeDuplicates?: ReactNode;
   textToColumns?: ReactNode;
+  dataValidation?: ReactNode;
 }) {
   return (
     <>
@@ -89,7 +91,7 @@ export function DataTab({
         <Rows>
           {flashFill ?? <Stub label="Flash Fill" icon={<Zap size={14} />} />}
           {removeDuplicates ?? <Stub label="Remove Duplicates" icon={<CopyMinus size={14} />} />}
-          <Stub label="Data Validation" icon={<ShieldCheck size={14} />} />
+          {dataValidation ?? <Stub label="Data Validation" icon={<ShieldCheck size={14} />} />}
         </Rows>
         <Rows>
           <Stub label="Consolidate" icon={<Combine size={14} />} />
