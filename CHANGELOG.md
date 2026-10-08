@@ -328,6 +328,11 @@ All notable changes to this project are documented here. The format follows
     Auto Outline, Subtotal with sum, count, average and other functions
     at each change in a column, and an outline bar beside the headers
     whose level and + / − buttons hide and show detail.
+  - **PivotTables:** Insert > PivotTable and Recommended PivotTables,
+    a PivotTable Fields pane to drag fields into rows, columns, filters
+    and values, filter and sort drop-downs on the sheet, GETPIVOTDATA,
+    and the PivotTable Analyze and Design tabs for Options, Refresh,
+    Clear, subtotals, grand totals, report layouts and 84 styles.
   - **Tables:** Insert > Table (Ctrl+T) and Format as Table in Excel's 60
     styles, a Table Design tab to rename, resize, style and convert them
     to ranges, filter buttons on their header rows, a total row whose
