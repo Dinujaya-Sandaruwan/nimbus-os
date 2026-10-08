@@ -11,11 +11,16 @@ export function selectionRef(state: Pick<SheetsState, 'engine' | 'activeSheet' |
 
 /**
  * A reference box's link to the sheet, as Excel's: while `active`, selecting
- * cells (on any sheet) writes them into the box through `onRef`.
+ * cells (on any sheet) writes them into the box through `onRef`, spelled
+ * by `format` (the selection as Refers to writes it, unless told).
  */
-export function useSelectionRef(active: boolean, onRef: (ref: string) => void): void {
+export function useSelectionRef(
+  active: boolean,
+  onRef: (ref: string) => void,
+  format: (state: SheetsState) => string = selectionRef,
+): void {
   const store = useSheetsStore();
-  const write = useEffectEvent((state: SheetsState) => onRef(selectionRef(state)));
+  const write = useEffectEvent((state: SheetsState) => onRef(format(state)));
   useEffect(() => {
     if (!active) return;
     return store.subscribe((state, previous) => {

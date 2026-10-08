@@ -43,6 +43,7 @@ export function DataTab({
   textToColumns,
   dataValidation,
   outline,
+  whatIf,
 }: {
   /** Sort A to Z and Sort Z to A, stacked. */
   quickSort?: ReactNode;
@@ -60,6 +61,8 @@ export function DataTab({
   dataValidation?: ReactNode;
   /** The Outline group: Group, Ungroup, Subtotal, Show and Hide Detail. */
   outline?: ReactNode;
+  /** What-If Analysis, a menu of Scenario Manager, Goal Seek and Data Table. */
+  whatIf?: ReactNode;
 }) {
   return (
     <>
@@ -102,7 +105,7 @@ export function DataTab({
         </Rows>
       </RibbonGroup>
       <RibbonGroup label="Forecast">
-        <Stub label="What-If Analysis" icon={<CircleHelp size={22} />} size="large" />
+        {whatIf ?? <Stub label="What-If Analysis" icon={<CircleHelp size={22} />} size="large" />}
         <Stub label="Forecast Sheet" icon={<TrendingUp size={22} />} size="large" />
       </RibbonGroup>
       {outline ?? (

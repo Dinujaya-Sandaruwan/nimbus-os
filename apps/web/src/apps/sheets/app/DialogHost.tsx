@@ -99,6 +99,8 @@ import {
 import { MOVE_OR_COPY, SHEET_NAME_PROBLEM, UNHIDE_SHEET } from '../features/sheetTabs/tabMenu';
 import { CREATE_TABLE, CreateTableHost } from '../features/tables';
 import { ZOOM_DIALOG, ZoomDialog } from '../features/status/ZoomDialog';
+import { GOAL_SEEK } from '../features/whatIf/commands';
+import { GoalSeekHost } from '../features/whatIf/GoalSeekDialogs';
 import {
   ALLOW_EDIT_RANGES,
   AllowEditRangesHost,
@@ -141,6 +143,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [STANDARD_WIDTH]: StandardWidth,
   [MERGE_WARNING]: MergeWarning,
   [ALERT]: Alert,
+  [GOAL_SEEK]: GoalSeekHost,
   [PASTE_SPECIAL]: PasteSpecial,
   [INSERT_CELLS]: InsertCells,
   [DELETE_CELLS]: DeleteCells,

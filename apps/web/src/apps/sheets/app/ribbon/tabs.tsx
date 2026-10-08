@@ -32,6 +32,7 @@ import {
 } from '../../features/protection';
 import { FormatAsTableButton, InsertTableButton } from '../../features/tables';
 import { DataValidationButton } from '../../features/validation';
+import { WhatIfButton } from '../../features/whatIf/WhatIfButton';
 import { ShowGroup } from '../../features/view/ShowGroup';
 import { ViewsGroup } from '../../features/view/ViewsGroup';
 import { WindowGroup } from '../../features/view/WindowGroup';
@@ -120,6 +121,7 @@ export function ribbonTabs(): TabDef[] {
           textToColumns={<TextToColumnsButton />}
           dataValidation={<DataValidationButton />}
           outline={<OutlineRibbonGroup />}
+          whatIf={<WhatIfButton />}
         />
       ),
     },
