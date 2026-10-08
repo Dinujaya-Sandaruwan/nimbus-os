@@ -3,6 +3,7 @@ import type { Chart, ChartPart } from '../../shared/model/charts';
 import type { Sheet } from '../../shared/model/sheet';
 import { sheetById } from '../../shared/model/workbook';
 import { activeSheetOf, type SheetsState, type SheetsStore } from '../../shared/store/store';
+import { refuseUnless } from '../../shared/store/guard';
 import { activeRangeOf } from '../../shared/store/selection';
 import { sheetOf, type Tx } from '../../shared/store/tx';
 import type { ChartKind } from './chartKinds';
@@ -44,9 +45,10 @@ export function deselectChart(store: SheetsStore): void {
   store.getState().focus();
 }
 
-/** Replaces a sheet's charts, undoably. */
+/** Replaces a sheet's charts, undoably, if its protection allows Edit objects. */
 function setCharts(tx: Tx, sheetId: number, charts: Chart[]): void {
   const sheet = () => sheetOf(tx.workbook, sheetId);
+  refuseUnless(sheet(), 'objects');
   const before = sheet().charts;
   const put = (value: Chart[] | undefined) => {
     sheet().charts = value?.length ? value : undefined;

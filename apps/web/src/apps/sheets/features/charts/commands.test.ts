@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { anchorRect } from '../../shared/model/anchor';
+import { DEFAULT_PERMISSIONS } from '../../shared/model/protection';
+import { ALERT } from '../../shared/store/alert';
 import { cellSelection, rangeSelection } from '../../shared/store/selection';
 import { activeSheetOf, createSheetsStore } from '../../shared/store/store';
 import {
@@ -89,5 +91,20 @@ describe('chart commands', () => {
     insertChart(store, draftSelectionChart(store.getState()));
     deselectChart(store);
     expect(store.getState().drawing).toBeNull();
+  });
+});
+
+describe('charts on a protected sheet', () => {
+  it('stay as they are unless Edit objects is allowed', () => {
+    const { store, sheet } = setup();
+    const chart = insertChart(store, draftSelectionChart(store.getState()))!;
+    sheet().protection = { allow: { ...DEFAULT_PERMISSIONS } };
+    expect(insertChart(store, draftSelectionChart(store.getState()))).toBeUndefined();
+    deleteChart(store, chart.id);
+    expect(sheet().charts).toHaveLength(1);
+    expect(store.getState().dialog).toBe(ALERT);
+    sheet().protection = { allow: { ...DEFAULT_PERMISSIONS, objects: true } };
+    deleteChart(store, chart.id);
+    expect(sheet().charts).toBeUndefined();
   });
 });

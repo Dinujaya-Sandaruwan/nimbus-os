@@ -1,5 +1,11 @@
 import type { RangeRef } from '../model/address';
-import { cellLock, lockIn, sheetForbids, type CellLock } from '../model/protection';
+import {
+  cellLock,
+  lockIn,
+  sheetForbids,
+  type CellLock,
+  type SheetPermissions,
+} from '../model/protection';
 import type { Sheet } from '../model/sheet';
 import type { StyleTable } from '../model/styles';
 import { ALERT } from './alert';
@@ -85,6 +91,14 @@ const FIXED: readonly (keyof SheetPatch)[] = [
   'tables',
   'outline',
 ];
+
+/**
+ * Refuses, inside a transaction, what a protected sheet doesn't allow and
+ * the Tx can't see: charts added, moved or deleted without Edit objects.
+ */
+export function refuseUnless(sheet: Sheet, action: keyof SheetPermissions): void {
+  if (permits === 0 && sheetForbids(sheet, action)) throw new Protected(LOCKED);
+}
 
 /** A Tx that refuses, by throwing `Protected`, what the sheets it changes don't allow. */
 export function guardingTx(inner: Tx): Tx {
