@@ -16,12 +16,12 @@ import type { Chart } from '../../shared/model/charts';
 import { ChartElementsMenu } from './ChartElementsMenu';
 import { ChartStylesMenu } from './ChartStylesMenu';
 import { ChartView } from './ChartView';
-import { deletePart, type ChartElement } from './editChart';
+import { deletePart } from './editChart';
 import { dragRect, HANDLES, SLOP, type Handle } from './dragRect';
 import { Flyout } from './Flyout';
 import type { ChartPart } from './geometry';
 import type { ResolvedChart } from './resolve';
-import { chartElements, nextSelection, samePart } from './selection';
+import { chartElements, elementPart, nextSelection, samePart } from './selection';
 import styles from './ChartFrame.module.css';
 
 interface Props {
@@ -53,26 +53,6 @@ interface Drag {
   pointer: { x: number; y: number };
   start: PixelRect;
   moved: boolean;
-}
-
-/** The part the Format pane opens at for an element of the "+" fly-out. */
-function elementPart(element: ChartElement): ChartPart {
-  switch (element) {
-    case 'axes':
-      return { kind: 'axis', axis: 'value' };
-    case 'axisTitles':
-      return { kind: 'axisTitle', axis: 'value' };
-    case 'chartTitle':
-      return { kind: 'title' };
-    case 'dataLabels':
-      return { kind: 'dataLabels', series: 0 };
-    case 'gridlines':
-      return { kind: 'gridlines', axis: 'value' };
-    case 'legend':
-      return { kind: 'legend' };
-    case 'trendline':
-      return { kind: 'trendline', series: 0, index: 0 };
-  }
 }
 
 /**

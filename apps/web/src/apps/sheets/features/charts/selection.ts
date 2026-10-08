@@ -1,5 +1,6 @@
 import { isPieType, isXYType, type Chart } from '../../shared/model/charts';
 import { axisName, chartTitleText, type AxisId, type ChartPart } from './geometry';
+import type { ChartElement } from './editChart';
 import type { ResolvedChart } from './resolve';
 
 /**
@@ -125,4 +126,24 @@ export function axisOf(chart: Chart, axis: AxisId) {
   if (axis === 'category') return chart.categoryAxis;
   if (axis === 'value') return chart.valueAxis;
   return chart.secondaryValueAxis;
+}
+
+/** The part the Format pane opens at for an element of the "+" fly-out or Add Chart Element. */
+export function elementPart(element: ChartElement): ChartPart {
+  switch (element) {
+    case 'axes':
+      return { kind: 'axis', axis: 'value' };
+    case 'axisTitles':
+      return { kind: 'axisTitle', axis: 'value' };
+    case 'chartTitle':
+      return { kind: 'title' };
+    case 'dataLabels':
+      return { kind: 'dataLabels', series: 0 };
+    case 'gridlines':
+      return { kind: 'gridlines', axis: 'value' };
+    case 'legend':
+      return { kind: 'legend' };
+    case 'trendline':
+      return { kind: 'trendline', series: 0, index: 0 };
+  }
 }
