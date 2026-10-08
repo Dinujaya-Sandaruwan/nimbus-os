@@ -4,6 +4,7 @@ import { autoSumKeyDown } from '../features/autosum/autoSum';
 import { cellsKeyDown } from '../features/cells/cells';
 import { clipboardKeyDown, useClipboardEvents } from '../features/clipboard/clipboardGrid';
 import { cfDecorator } from '../features/conditionalFormatting';
+import { tableDecorator } from '../features/tables';
 import { flashFillKeyDown } from '../features/datatools';
 import { CopyAnts } from '../features/clipboard/CopyAnts';
 import { PasteOptions } from '../features/clipboard/PasteOptions';
@@ -51,7 +52,7 @@ export function SheetGrid() {
   const editing = useEditingGrid();
   useEntryCheck();
   const cellsRef = useRef<HTMLDivElement>(null);
-  const decorators = useMemo(() => [cfDecorator(store)], [store]);
+  const decorators = useMemo(() => [tableDecorator(store), cfDecorator(store)], [store]);
   useClipboardEvents(store, cellsRef);
   const cellProps: HTMLAttributes<HTMLDivElement> = {
     ...editing.cellProps,

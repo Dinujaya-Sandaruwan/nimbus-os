@@ -49,6 +49,7 @@ export {
   type TableCellFormat,
 } from './styles';
 export { tablesXlsx } from './xlsx';
+export { tableDecorator } from './tableDecorator';
 
 export { CreateTableDialog } from './CreateTableDialog';
 export { ResizeTableDialog } from './ResizeTableDialog';
