@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from 'react';
 
-import { rangeToA1, sheetPrefix } from '../../shared/model/address';
-import { activeSheetOf, useSheetsStore, type SheetsState } from '../../shared/store/store';
+import { rangeToA1, sheetPrefix } from '../model/address';
+import { activeSheetOf, useSheetsStore, type SheetsState } from './store';
 
 /** The selection as a Refers to box writes it: `=Sheet1!$A$1:$B$4`, areas joined by commas. */
 export function selectionRef(state: Pick<SheetsState, 'engine' | 'activeSheet' | 'selection'>) {

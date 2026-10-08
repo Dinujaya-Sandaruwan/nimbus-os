@@ -9,7 +9,7 @@ import { activeSheetOf, useSheetsStore, type SheetsStore } from '../../shared/st
 import { cleanName, nameProblem, refersToProblem } from './nameRules';
 import { saveName } from './saveName';
 import styles from './Names.module.css';
-import { selectionRef, useSelectionRef } from './useSelectionRef';
+import { selectionRef, useSelectionRef } from '../../shared/store/useSelectionRef';
 
 /** The name Define Name suggests: the active cell's text, else the text left of it or above it. */
 function suggestedName(store: SheetsStore): string {

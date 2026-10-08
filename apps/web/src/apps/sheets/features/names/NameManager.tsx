@@ -11,7 +11,7 @@ import { NameEditor } from './NameEditor';
 import { nameHasError, nameValue, scopeLabel } from './nameRules';
 import { saveName } from './saveName';
 import styles from './Names.module.css';
-import { useSelectionRef } from './useSelectionRef';
+import { useSelectionRef } from '../../shared/store/useSelectionRef';
 
 type Filter = 'all' | 'sheet' | 'workbook' | 'errors' | 'noErrors' | 'defined' | 'tables';
 
