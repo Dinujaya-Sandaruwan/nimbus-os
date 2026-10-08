@@ -1,5 +1,6 @@
 import type { TabDef } from '@/components/office/OfficeRibbon';
 
+import { AutoSumButton } from '../../features/autosum/AutoSumButton';
 import { DeleteButton, InsertButton } from '../../features/cells/CellsButtons';
 import { CutCopyButtons, PasteButton } from '../../features/clipboard/ClipboardButtons';
 import { ClearButton } from '../../features/clear/ClearButton';
@@ -32,6 +33,7 @@ export function ribbonTabs(): TabDef[] {
           cutCopy={<CutCopyButtons />}
           cellsInsert={<InsertButton />}
           cellsDelete={<DeleteButton />}
+          autoSum={<AutoSumButton />}
           clear={<ClearButton />}
         />
       ),

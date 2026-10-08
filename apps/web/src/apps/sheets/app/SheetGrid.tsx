@@ -1,5 +1,6 @@
 import { useRef, type HTMLAttributes } from 'react';
 
+import { autoSumKeyDown } from '../features/autosum/autoSum';
 import { cellsKeyDown } from '../features/cells/cells';
 import { clipboardKeyDown, useClipboardEvents } from '../features/clipboard/clipboardGrid';
 import { CopyAnts } from '../features/clipboard/CopyAnts';
@@ -36,6 +37,7 @@ export function SheetGrid() {
       if (
         clipboardKeyDown(store, event) ||
         cellsKeyDown(store, event) ||
+        autoSumKeyDown(store, event) ||
         sizingKeyDown(store, event) ||
         formatKeyDown(store, event)
       )
