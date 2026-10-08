@@ -7,6 +7,7 @@ import { ALERT } from '../../shared/store/alert';
 import { cellSelection, rangeSelection } from '../../shared/store/selection';
 import { activeSheetOf, createSheetsStore, type SheetsStore } from '../../shared/store/store';
 
+import { axisOf, outlineGroups } from './logic/group';
 import {
   NO_LIST,
   OUTLINE_GROUP,
@@ -19,7 +20,9 @@ import {
   outlineKeyDown,
   removeAllSubtotals,
   setDetail,
+  showOutlineLevel,
   subtotalList,
+  toggleOutlineGroup,
 } from './outlineCommands';
 
 const rows = (top: number, bottom: number) =>
@@ -97,6 +100,22 @@ describe('Group and Ungroup', () => {
     expect(sheet(store).hiddenRows.size).toBe(0);
     store.getState().undo();
     expect(sheet(store).hiddenRows.size).toBe(2);
+  });
+
+  it('works the outline bar’s level and + / − buttons, undoably', () => {
+    const store = list();
+    store.getState().select(rows(1, 2));
+    groupSelection(store);
+    showOutlineLevel(store, 'rows', 1);
+    expect([...sheet(store).hiddenRows].sort()).toEqual([1, 2]);
+    const [only] = outlineGroups(axisOf(sheet(store), 'rows'));
+    expect(only?.collapsed).toBe(true);
+    if (only) toggleOutlineGroup(store, 'rows', only);
+    expect(sheet(store).hiddenRows.size).toBe(0);
+    store.getState().undo();
+    expect(sheet(store).hiddenRows.size).toBe(2);
+    showOutlineLevel(store, 'rows', 2);
+    expect(sheet(store).hiddenRows.size).toBe(0);
   });
 
   it('clears the outline, leaving hidden rows hidden', () => {

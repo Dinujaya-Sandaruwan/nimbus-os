@@ -18,9 +18,12 @@ import {
   hideDetail,
   sheetPatch,
   showDetail,
+  showLevel,
+  toggleGroup,
   ungroup,
   type Axis,
   type AxisOutline,
+  type OutlineGroup,
 } from './logic/group';
 import { subtotalPlan, subtotalRows } from './logic/subtotal';
 
@@ -135,6 +138,22 @@ export function setDetail(store: SheetsStore, show: boolean): void {
   const current = axisOf(activeSheetOf(state), axis);
   const next = show ? showDetail(current, index) : hideDetail(current, index);
   commitOutline(store, show ? 'Show Detail' : 'Hide Detail', [[axis, next]]);
+}
+
+/** A level button on the outline bar: shows the rows (or columns) above `level`. */
+export function showOutlineLevel(store: SheetsStore, axis: Axis, level: number): void {
+  const current = axisOf(activeSheetOf(store.getState()), axis);
+  commitOutline(store, level > 1 ? 'Show Detail' : 'Hide Detail', [
+    [axis, showLevel(current, level)],
+  ]);
+}
+
+/** A group's + or − button on the outline bar. */
+export function toggleOutlineGroup(store: SheetsStore, axis: Axis, target: OutlineGroup): void {
+  const current = axisOf(activeSheetOf(store.getState()), axis);
+  commitOutline(store, target.collapsed ? 'Show Detail' : 'Hide Detail', [
+    [axis, toggleGroup(current, target)],
+  ]);
 }
 
 /** Clear Outline: no more groups on either axis; rows already hidden stay hidden. */
