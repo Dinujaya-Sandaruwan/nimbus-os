@@ -11,6 +11,7 @@ import type { WorkbookFormats } from '../features/file/formats';
 import { filterXlsx } from '../features/filter';
 import { pivotXlsx } from '../features/pivot';
 import { protectionXlsx } from '../features/protection/xlsx/protectionXml';
+import { linksXlsx } from '../features/links';
 import { sortXlsx } from '../features/sort';
 import { tablesXlsx } from '../features/tables';
 import { validationXlsx } from '../features/validation';
@@ -22,6 +23,7 @@ export const XLSX_EXTENSIONS: readonly XlsxExtension[] = [
   conditionalFormattingXlsx,
   validationXlsx,
   sortXlsx,
+  linksXlsx,
   filterXlsx,
   tablesXlsx,
   protectionXlsx,

@@ -8,3 +8,4 @@ export {
   selectionHasLinks,
   setHyperlink,
 } from './links';
+export { linksXlsx } from './xlsx';
