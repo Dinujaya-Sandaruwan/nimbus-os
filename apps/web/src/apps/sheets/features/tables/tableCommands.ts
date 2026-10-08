@@ -1,5 +1,5 @@
 import type { RangeRef } from '../../shared/model/address';
-import type { TableStyleOptions } from '../../shared/model/table';
+import { DEFAULT_TABLE_STYLE, tableAt, type TableStyleOptions } from '../../shared/model/table';
 import { activeSheetOf, type SheetsStore } from '../../shared/store/store';
 import { sheetOf } from '../../shared/store/tx';
 
@@ -12,6 +12,8 @@ export const CREATE_TABLE = 'createTable';
 export interface CreateTableTarget {
   range: RangeRef;
   hasHeaders: boolean;
+  /** The style Format as Table picked; the default style without one. */
+  style?: string;
 }
 
 /** The Create Table dialog's target, from its JSON. */
@@ -29,9 +31,10 @@ export function createTableTargetOf(target: string | null): CreateTableTarget | 
 /**
  * Insert > Table (Ctrl+T): opens Create Table on the selection when it's
  * one range of several cells, otherwise on the current region around the
- * active cell, guessing whether its first row holds headers.
+ * active cell, guessing whether its first row holds headers. Format as
+ * Table opens it with the `style` picked.
  */
-export function openCreateTable(store: SheetsStore): void {
+export function openCreateTable(store: SheetsStore, style?: string): void {
   const state = store.getState();
   const sheet = activeSheetOf(state);
   const { ranges, active } = state.selection;
@@ -41,7 +44,7 @@ export function openCreateTable(store: SheetsStore): void {
     ranges.length === 1 &&
     (selected.bottom > selected.top || selected.right > selected.left);
   const range = several ? { ...selected } : currentRegion(sheet, active.row, active.col);
-  const target: CreateTableTarget = { range, hasHeaders: guessHeaders(sheet, range) };
+  const target: CreateTableTarget = { range, hasHeaders: guessHeaders(sheet, range), style };
   state.openDialog(CREATE_TABLE, JSON.stringify(target));
 }
 
@@ -87,4 +90,31 @@ export function tableKeyDown(
   if (event.code !== 'KeyT' || store.getState().edit) return false;
   openCreateTable(store);
   return true;
+}
+
+/** The style options Format as Table gives a new table of style `name`. */
+export function styleNamed(name: string | undefined): TableStyleOptions | undefined {
+  return name === undefined ? undefined : { ...DEFAULT_TABLE_STYLE, name };
+}
+
+/**
+ * Home > Format as Table: gives the table at the active cell the style
+ * picked, or opens Create Table to make one in that style.
+ */
+export function formatAsTable(store: SheetsStore, name: string): void {
+  const state = store.getState();
+  const sheet = activeSheetOf(state);
+  const { active } = state.selection;
+  const table = tableAt(sheet.tables, active.row, active.col);
+  if (!table) {
+    openCreateTable(store, name);
+    return;
+  }
+  state.transact('Table Style', (tx) =>
+    tx.updateSheet(sheet.id, {
+      tables: (sheet.tables ?? []).map((each) =>
+        each === table ? { ...each, style: { ...each.style, name } } : each,
+      ),
+    }),
+  );
 }

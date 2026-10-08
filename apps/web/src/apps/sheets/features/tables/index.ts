@@ -61,8 +61,9 @@ export { TotalRowMenu } from './TotalRowMenu';
 export {
   CREATE_TABLE,
   createTable,
+  formatAsTable,
   openCreateTable,
   tableKeyDown,
   type CreateTableTarget,
 } from './tableCommands';
-export { CreateTableHost, InsertTableButton } from './TableHosts';
+export { CreateTableHost, FormatAsTableButton, InsertTableButton } from './TableHosts';

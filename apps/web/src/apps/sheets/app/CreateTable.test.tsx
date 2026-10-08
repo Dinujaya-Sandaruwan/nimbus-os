@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { openCreateTable, tableKeyDown } from '../features/tables';
+import { formatAsTable, openCreateTable, tableKeyDown } from '../features/tables';
 import { getCell } from '../shared/model/cells';
 import { activeSheetOf, createSheetsStore, SheetsContext } from '../shared/store/store';
 
@@ -114,5 +114,35 @@ describe('Insert > Table', () => {
       expect(tableKeyDown(store, key('KeyT', { metaKey: true }))).toBe(true);
     });
     expect(screen.getByRole('dialog', { name: 'Create Table' })).toBeTruthy();
+  });
+});
+
+describe('Home > Format as Table', () => {
+  it('makes a table in the style picked', async () => {
+    const { store, sheet } = setup([
+      ['Name', 'Sales'],
+      ['Ann', 10],
+    ]);
+    act(() => formatAsTable(store, 'TableStyleLight9'));
+    expect(screen.getByRole('dialog', { name: 'Create Table' })).toBeTruthy();
+    await click('OK');
+    expect(sheet().tables?.[0]?.style).toMatchObject({
+      name: 'TableStyleLight9',
+      bandedRows: true,
+    });
+  });
+
+  it('restyles the table at the active cell, and undoes it', async () => {
+    const { store, sheet } = setup([
+      ['Name', 'Sales'],
+      ['Ann', 10],
+    ]);
+    act(() => openCreateTable(store));
+    await click('OK');
+    act(() => formatAsTable(store, 'TableStyleDark3'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(sheet().tables?.[0]?.style.name).toBe('TableStyleDark3');
+    act(() => store.getState().undo());
+    expect(sheet().tables?.[0]?.style.name).toBe('TableStyleMedium2');
   });
 });

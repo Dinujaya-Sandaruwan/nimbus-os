@@ -22,7 +22,7 @@ import { FunctionMenus, InsertFunctionButton } from '../../features/functions/Fu
 import { DefinedNames } from '../../features/names/DefinedNames';
 import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
 import { QuickSortButtons, SortButton } from '../../features/sort';
-import { InsertTableButton } from '../../features/tables';
+import { FormatAsTableButton, InsertTableButton } from '../../features/tables';
 import { DataValidationButton } from '../../features/validation';
 import { ShowGroup } from '../../features/view/ShowGroup';
 import { ViewsGroup } from '../../features/view/ViewsGroup';
@@ -65,6 +65,7 @@ export function ribbonTabs(): TabDef[] {
           sortFilter={<SortFilterButton />}
           findSelect={<FindSelectButton />}
           conditionalFormatting={<ConditionalFormattingButton />}
+          formatAsTable={<FormatAsTableButton />}
         />
       ),
     },

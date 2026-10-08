@@ -41,13 +41,19 @@ function ClipboardGroup({ paste, cutCopy }: { paste?: ReactNode; cutCopy?: React
 }
 
 /** Conditional Formatting, Format as Table and Cell Styles. */
-function StylesGroup({ conditionalFormatting }: { conditionalFormatting?: ReactNode }) {
+function StylesGroup({
+  conditionalFormatting,
+  formatAsTable,
+}: {
+  conditionalFormatting?: ReactNode;
+  formatAsTable?: ReactNode;
+}) {
   return (
     <RibbonGroup label="Styles">
       {conditionalFormatting ?? (
         <Stub label="Conditional Formatting" icon={<LayoutGrid size={22} />} size="large" />
       )}
-      <Stub label="Format as Table" icon={<Table2 size={22} />} size="large" />
+      {formatAsTable ?? <Stub label="Format as Table" icon={<Table2 size={22} />} size="large" />}
       <Stub label="Cell Styles" icon={<Palette size={22} />} size="large" />
     </RibbonGroup>
   );
@@ -132,6 +138,7 @@ export function HomeTab({
   sortFilter,
   findSelect,
   conditionalFormatting,
+  formatAsTable,
 }: {
   /** The Font, Alignment and Number groups. */
   format?: ReactNode;
@@ -149,12 +156,13 @@ export function HomeTab({
   findSelect?: ReactNode;
   /** Styles' Conditional Formatting. */
   conditionalFormatting?: ReactNode;
+  formatAsTable?: ReactNode;
 }) {
   return (
     <>
       <ClipboardGroup paste={paste} cutCopy={cutCopy} />
       {format ?? <FormatStubs />}
-      <StylesGroup conditionalFormatting={conditionalFormatting} />
+      <StylesGroup conditionalFormatting={conditionalFormatting} formatAsTable={formatAsTable} />
       <CellsGroup insert={cellsInsert} remove={cellsDelete} />
       <EditingGroup
         autoSum={autoSum}
