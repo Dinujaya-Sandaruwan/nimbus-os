@@ -57,3 +57,20 @@ export { FilterButton } from './FilterButton';
 export { FilterMenu, type FilterMenuProps } from './FilterMenu';
 export { type FilterMenuActions, type MenuSort } from './filterMenuEntries';
 export { Top10Dialog } from './Top10Dialog';
+export {
+  CUSTOM_FILTER,
+  FILTER_MENU,
+  NO_FILTER_RANGE_MESSAGE,
+  TOP10_FILTER,
+  clearAutoFilter,
+  columnName,
+  columnOf,
+  filterColumn,
+  filterContextOf,
+  filterKeyDown,
+  reapplyFilter,
+  toggleAutoFilter,
+} from './filterCommands';
+export { FilterButtons } from './FilterButtons';
+export { CustomFilterHost, Top10FilterHost } from './FilterDialogHosts';
+export { ClearFilterButton, FilterToggleButton, ReapplyFilterButton } from './FilterRibbon';

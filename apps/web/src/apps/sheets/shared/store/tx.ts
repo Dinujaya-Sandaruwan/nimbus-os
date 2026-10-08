@@ -29,6 +29,7 @@ export type SheetPatch = Partial<
     | 'sortState'
     | 'autoFilter'
     | 'tables'
+    | 'filteredRows'
   >
 >;
 

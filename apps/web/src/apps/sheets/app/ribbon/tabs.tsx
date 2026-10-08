@@ -6,6 +6,7 @@ import { CutCopyButtons, PasteButton } from '../../features/clipboard/ClipboardB
 import { ClearButton } from '../../features/clear/ClearButton';
 import { ConditionalFormattingButton } from '../../features/conditionalFormatting';
 import { FillButton } from '../../features/fill/FillButton';
+import { ClearFilterButton, FilterToggleButton, ReapplyFilterButton } from '../../features/filter';
 import { FindSelectButton } from '../../features/find/FindSelectButton';
 import { FormatGroups } from '../../features/format/FormatGroups';
 import { FunctionMenus, InsertFunctionButton } from '../../features/functions/FunctionLibrary';
@@ -70,7 +71,15 @@ export function ribbonTabs(): TabDef[] {
       id: 'data',
       label: 'Data',
       keyTip: 'A',
-      content: <DataTab quickSort={<QuickSortButtons />} sort={<SortButton />} />,
+      content: (
+        <DataTab
+          quickSort={<QuickSortButtons />}
+          sort={<SortButton />}
+          filter={<FilterToggleButton />}
+          clearFilter={<ClearFilterButton />}
+          reapplyFilter={<ReapplyFilterButton />}
+        />
+      ),
     },
     { id: 'review', label: 'Review', keyTip: 'R', content: <ReviewTab /> },
     {

@@ -10,6 +10,7 @@ import { CellEditor } from '../features/editing/CellEditor';
 import { RefOutlines } from '../features/editing/RefOutlines';
 import { useEditingGrid } from '../features/editing/useEditingGrid';
 import { fillKeyDown } from '../features/fill/fill';
+import { FilterButtons, filterKeyDown } from '../features/filter';
 import { FillHandle } from '../features/fill/FillHandle';
 import { fillHandleDown } from '../features/fill/handleDrag';
 import { findKeyDown } from '../features/find/find';
@@ -24,7 +25,13 @@ import { formulasKeyDown } from './formulaKeys';
 import { openHeaderMenu } from './gridMenus';
 
 /** Drawn over the cells in every pane, in this order. */
-const OVERLAYS: readonly GridOverlay[] = [RefOutlines, PageBreakPreview, CopyAnts, FillHandle];
+const OVERLAYS: readonly GridOverlay[] = [
+  RefOutlines,
+  PageBreakPreview,
+  CopyAnts,
+  FillHandle,
+  FilterButtons,
+];
 
 /**
  * The grid, with what the features add to it: conditional formats, the
@@ -50,6 +57,7 @@ export function SheetGrid() {
         findKeyDown(store, event) ||
         sizingKeyDown(store, event) ||
         formatKeyDown(store, event) ||
+        filterKeyDown(store, event) ||
         formulasKeyDown(store, event)
       )
         event.preventDefault();

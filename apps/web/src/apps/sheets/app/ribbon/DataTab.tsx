@@ -34,11 +34,18 @@ import { Stub } from './Stub';
 export function DataTab({
   quickSort,
   sort,
+  filter,
+  clearFilter,
+  reapplyFilter,
 }: {
   /** Sort A to Z and Sort Z to A, stacked. */
   quickSort?: ReactNode;
   /** Sort, which opens the Sort dialog. */
   sort?: ReactNode;
+  /** Filter, which turns the AutoFilter on and off. */
+  filter?: ReactNode;
+  clearFilter?: ReactNode;
+  reapplyFilter?: ReactNode;
 }) {
   return (
     <>
@@ -59,10 +66,10 @@ export function DataTab({
           </Rows>
         )}
         {sort ?? <Stub label="Sort" icon={<ArrowUpDown size={22} />} size="large" />}
-        <Stub label="Filter" icon={<Filter size={22} />} size="large" />
+        {filter ?? <Stub label="Filter" icon={<Filter size={22} />} size="large" />}
         <Rows>
-          <Stub label="Clear" icon={<FilterX size={14} />} showLabel />
-          <Stub label="Reapply" icon={<RefreshCw size={14} />} showLabel />
+          {clearFilter ?? <Stub label="Clear" icon={<FilterX size={14} />} showLabel />}
+          {reapplyFilter ?? <Stub label="Reapply" icon={<RefreshCw size={14} />} showLabel />}
           <Stub label="Advanced" icon={<Filter size={14} />} showLabel />
         </Rows>
       </RibbonGroup>

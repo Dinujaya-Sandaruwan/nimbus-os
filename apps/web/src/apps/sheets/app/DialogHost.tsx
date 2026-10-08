@@ -31,6 +31,13 @@ import { FORMAT_CELLS } from '../features/format/cells/formatCells';
 import { FormatCellsDialog } from '../features/format/cells/FormatCellsDialog';
 import { MERGE_WARNING } from '../features/format/merge';
 import { MergeWarning } from '../features/format/MergeWarning';
+import {
+  CUSTOM_FILTER,
+  CustomFilterHost,
+  FILTER_MENU,
+  TOP10_FILTER,
+  Top10FilterHost,
+} from '../features/filter';
 import { SORT_DIALOG, SORT_WARNING, SortHost, SortWarningHost } from '../features/sort';
 import { MoveOrCopy, SheetNameProblem, UnhideSheet } from '../features/sheetTabs/SheetDialogs';
 import {
@@ -49,6 +56,7 @@ import { FUNCTION_ARGUMENTS, INSERT_FUNCTION, PASTE_NAME } from '../shared/store
 import { useSheets, useSheetsStore } from '../shared/store/store';
 
 import { Alert } from './Alert';
+import { FilterMenuHost } from './FilterMenuHost';
 
 /**
  * Every dialog a feature can open, by the name it opens it with through
@@ -86,6 +94,9 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [PASTE_NAME]: PasteName,
   [SORT_DIALOG]: SortHost,
   [SORT_WARNING]: SortWarningHost,
+  [FILTER_MENU]: FilterMenuHost,
+  [CUSTOM_FILTER]: CustomFilterHost,
+  [TOP10_FILTER]: Top10FilterHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */
