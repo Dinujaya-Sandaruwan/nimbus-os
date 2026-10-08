@@ -36,7 +36,8 @@ describe('FILE_FORMATS', () => {
         errorStyle: 'stop',
       },
     ];
-    const opened = (await FILE_FORMATS.readXlsx(FILE_FORMATS.writeXlsx(workbook))).workbook.sheets[0];
+    const opened = (await FILE_FORMATS.readXlsx(FILE_FORMATS.writeXlsx(workbook))).workbook
+      .sheets[0];
     expect(opened?.autoFilter?.range).toEqual({ top: 0, left: 0, bottom: 1, right: 0 });
     expect(opened?.validations?.[0]).toMatchObject({ type: 'whole', formula1: '1', formula2: '9' });
   });
