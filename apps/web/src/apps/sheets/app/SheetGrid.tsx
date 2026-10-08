@@ -1,5 +1,6 @@
 import { useRef, type HTMLAttributes } from 'react';
 
+import { cellsKeyDown } from '../features/cells/cells';
 import { clipboardKeyDown, useClipboardEvents } from '../features/clipboard/clipboardGrid';
 import { CopyAnts } from '../features/clipboard/CopyAnts';
 import { PasteOptions } from '../features/clipboard/PasteOptions';
@@ -34,6 +35,7 @@ export function SheetGrid() {
       if (event.defaultPrevented) return;
       if (
         clipboardKeyDown(store, event) ||
+        cellsKeyDown(store, event) ||
         sizingKeyDown(store, event) ||
         formatKeyDown(store, event)
       )

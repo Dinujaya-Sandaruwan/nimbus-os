@@ -1,5 +1,7 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { DELETE_CELLS, INSERT_CELLS } from '../features/cells/cells';
+import { DeleteCells, InsertCells } from '../features/cells/CellsDialogs';
 import { PASTE_SPECIAL } from '../features/clipboard/clipboardGrid';
 import { PasteSpecial } from '../features/clipboard/PasteSpecial';
 import { FormulaProblem } from '../features/editing/FormulaProblem';
@@ -42,6 +44,8 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [MERGE_WARNING]: MergeWarning,
   [ALERT]: Alert,
   [PASTE_SPECIAL]: PasteSpecial,
+  [INSERT_CELLS]: InsertCells,
+  [DELETE_CELLS]: DeleteCells,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */
