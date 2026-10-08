@@ -31,6 +31,7 @@ export type SheetPatch = Partial<
     | 'tables'
     | 'filteredRows'
     | 'validations'
+    | 'outline'
   >
 >;
 
