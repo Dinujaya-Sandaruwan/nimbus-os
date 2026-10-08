@@ -13,6 +13,7 @@ import {
   shiftProblem,
   SPLITS_MERGE,
   wayFor,
+  type Shifter,
 } from './shifting';
 import { activeSheetOf, createSheetsStore } from './store';
 
@@ -80,5 +81,42 @@ describe('shifting cells', () => {
   it('finds ranges sharing rows or columns', () => {
     expect(overlapAlong([range(0, 0, 2, 0), range(1, 3, 4, 3)], 'down')).toBe(true);
     expect(overlapAlong([range(0, 0, 2, 0), range(1, 3, 4, 3)], 'right')).toBe(false);
+  });
+});
+
+describe('shifters', () => {
+  const edit = { type: 'insert', sheetId: 0, axis: 'rows', at: 1, count: 1 } as const;
+
+  it('take part in refusing a shift', () => {
+    const store = createSheetsStore();
+    const sheet = activeSheetOf(store.getState());
+    const refuses: Shifter = { problem: () => 'No.', prepare: () => ({}) };
+    expect(shiftProblem(sheet, { ...edit, sheetId: sheet.id }, [refuses])).toBe('No.');
+    expect(shiftProblem(sheet, { ...edit, sheetId: sheet.id })).toBeNull();
+  });
+
+  it('look before the cells move and change things after, undone with them', () => {
+    const store = createSheetsStore();
+    const id = store.getState().activeSheet;
+    store.getState().transact('Typing', (tx) => tx.setCell(id, 1, 0, 'moves'));
+    const seen: unknown[] = [];
+    const writes: Shifter = {
+      problem: () => null,
+      prepare: (sheet) => {
+        seen.push(getValue(sheet, 1, 0));
+        return {
+          engine: () => seen.push(getValue(activeSheetOf(store.getState()), 2, 0)),
+          tx: (tx) => tx.setCell(id, 1, 0, 'written'),
+        };
+      },
+    };
+    store.getState().transact('Insert', (tx) => shift(tx, { ...edit, sheetId: id }, [writes]));
+    const sheet = () => activeSheetOf(store.getState());
+    expect(seen).toEqual(['moves', 'moves']);
+    expect(getValue(sheet(), 1, 0)).toBe('written');
+    expect(getValue(sheet(), 2, 0)).toBe('moves');
+    store.getState().undo();
+    expect(getValue(sheet(), 1, 0)).toBe('moves');
+    expect(getValue(sheet(), 2, 0)).toBeNull();
   });
 });

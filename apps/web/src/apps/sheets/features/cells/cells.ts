@@ -52,7 +52,7 @@ function shiftRanges(
     // Last first, so each leaves the others where they were.
     .sort((a, b) => b.at - a.at);
   for (const edit of edits) {
-    const problem = shiftProblem(sheet, edit);
+    const problem = shiftProblem(sheet, edit, state.shifters);
     if (problem) {
       showAlert(store, problem);
       return false;
@@ -61,7 +61,7 @@ function shiftRanges(
   const selection = state.selection;
   state.set({ edit: null });
   state.transact(insert ? 'Insert' : 'Delete', (tx) => {
-    for (const edit of edits) shift(tx, edit);
+    for (const edit of edits) shift(tx, edit, state.shifters);
   });
   // The selection stays where it was, over the new cells or those that closed up.
   store.getState().select(selection, { reveal: false });

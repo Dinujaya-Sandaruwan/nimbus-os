@@ -7,6 +7,7 @@ import { sheetById, type Workbook } from '../model/workbook';
 import type { Sheet } from '../model/sheet';
 
 import type { EditState, EntryCheck } from './edit';
+import type { Shifter } from './shifting';
 import { Revisions } from './revisions';
 import { cellSelection, clampCell, type Selection } from './selection';
 import { History, recordingTx, redoSteps, undoSteps, type Mark } from './history';
@@ -89,6 +90,8 @@ export interface SheetsState {
   focus: () => void;
   /** Looks at what was typed before it goes in its cell; the app sets it, for Data Validation. */
   checkEntry: EntryCheck | null;
+  /** What features move along with cells inserted or deleted; the app sets them, for tables. */
+  shifters: readonly Shifter[];
 }
 
 /** Options for `select`. */
@@ -231,6 +234,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       paneShown: 0,
       focus: () => undefined,
       checkEntry: null,
+      shifters: [],
 
       set: (patch) => set(patch),
 

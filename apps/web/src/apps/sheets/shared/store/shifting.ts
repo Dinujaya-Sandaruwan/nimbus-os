@@ -1,4 +1,5 @@
 import type { ShiftEdit } from '../engine/adjust';
+import type { Engine } from '../engine/engine';
 import { wouldPushOff } from '../engine/structure';
 import { MAX_COLS, MAX_ROWS, type RangeRef } from '../model/address';
 import type { Sheet } from '../model/sheet';
@@ -23,6 +24,28 @@ export const PUSHED_OFF =
 export const SPLITS_MERGE = "We can't do that to a merged cell.";
 export const MULTIPLE_RANGES = "This command can't be used on multiple selections.";
 export const OVERLAPPING = "This command can't be used on overlapping selections.";
+
+/**
+ * A feature's part in inserting and deleting cells: what it refuses, and
+ * what it moves along with them (tables, say). Features put theirs in the
+ * store's `shifters`.
+ */
+export interface Shifter {
+  /** Why `edit` can't be made, in Excel's words, or null when it can. */
+  problem(sheet: Sheet, edit: ShiftEdit): string | null;
+  /**
+   * Looks at the sheet before the cells move and says what to change once
+   * they have: through the engine, in the same structure change, then
+   * through the transaction.
+   */
+  prepare(sheet: Sheet, edit: ShiftEdit): ShiftFollowUp;
+}
+
+/** What a Shifter changes after the cells move. */
+export interface ShiftFollowUp {
+  engine?: (engine: Engine) => void;
+  tx?: (tx: Tx) => void;
+}
 
 /** The engine edit that inserts or deletes `range` the `way` given. */
 export function shiftEditOf(
@@ -90,27 +113,40 @@ function splitsMerge(sheet: Sheet, edit: ShiftEdit): boolean {
 }
 
 /** Why `edit` can't be made, in Excel's words, or null when it can. */
-export function shiftProblem(sheet: Sheet, edit: ShiftEdit): string | null {
+export function shiftProblem(
+  sheet: Sheet,
+  edit: ShiftEdit,
+  shifters: readonly Shifter[] = [],
+): string | null {
   if (wouldPushOff(sheet, edit)) return PUSHED_OFF;
   if (splitsMerge(sheet, edit)) return SPLITS_MERGE;
+  for (const shifter of shifters) {
+    const problem = shifter.problem(sheet, edit);
+    if (problem) return problem;
+  }
   return null;
 }
 
 /**
  * Inserts or deletes as `edit` says, giving inserted cells the formatting
- * of the cells before them (above, or to the left), as Excel does.
+ * of the cells before them (above, or to the left), as Excel does, and
+ * letting `shifters` move what they keep along with the cells.
  */
-export function shift(tx: Tx, edit: ShiftEdit): void {
-  tx.structure((engine) => {
-    if (edit.axis === 'rows')
-      return edit.type === 'insert'
-        ? engine.insertRows(edit.sheetId, edit.at, edit.count, edit.span)
-        : engine.deleteRows(edit.sheetId, edit.at, edit.count, edit.span);
-    return edit.type === 'insert'
-      ? engine.insertCols(edit.sheetId, edit.at, edit.count, edit.span)
-      : engine.deleteCols(edit.sheetId, edit.at, edit.count, edit.span);
+export function shift(tx: Tx, edit: ShiftEdit, shifters: readonly Shifter[] = []): void {
+  const followUps = tx.structure((engine) => {
+    const sheet = sheetOf(engine.workbook, edit.sheetId);
+    const prepared = shifters.map((shifter) => shifter.prepare(sheet, edit));
+    if (edit.axis === 'rows') {
+      if (edit.type === 'insert') engine.insertRows(edit.sheetId, edit.at, edit.count, edit.span);
+      else engine.deleteRows(edit.sheetId, edit.at, edit.count, edit.span);
+    } else if (edit.type === 'insert')
+      engine.insertCols(edit.sheetId, edit.at, edit.count, edit.span);
+    else engine.deleteCols(edit.sheetId, edit.at, edit.count, edit.span);
+    for (const followUp of prepared) followUp.engine?.(engine);
+    return prepared;
   });
   if (edit.type === 'insert' && edit.at > 0) formatLikeBefore(tx, edit);
+  for (const followUp of followUps) followUp.tx?.(tx);
 }
 
 function formatLikeBefore(tx: Tx, edit: ShiftEdit): void {
