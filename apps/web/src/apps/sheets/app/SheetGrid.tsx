@@ -18,7 +18,7 @@ import { findKeyDown } from '../features/find/find';
 import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
-import { useEntryCheck } from '../features/validation';
+import { ValidationLayer, useEntryCheck } from '../features/validation';
 import { PageBreakPreview } from '../features/view/PageBreakPreview';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
@@ -83,6 +83,7 @@ export function SheetGrid() {
         <>
           <CellEditor geometry={geometry} />
           <PasteOptions geometry={geometry} />
+          <ValidationLayer geometry={geometry} />
         </>
       )}
     </Grid>
