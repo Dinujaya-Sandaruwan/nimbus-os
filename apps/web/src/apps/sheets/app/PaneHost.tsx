@@ -1,12 +1,15 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { PIVOT_FIELDS_PANE, PivotFieldsHost } from '../features/pivot';
 import { useSheets, useSheetsStore } from '../shared/store/store';
 
 /**
  * Every task pane a feature can show, by the name it shows it with
  * through `store.showPane(name)` or `store.togglePane(name)`.
  */
-const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {};
+const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {
+  [PIVOT_FIELDS_PANE]: PivotFieldsHost,
+};
 
 /** Docks the task pane the store names at the window's right. */
 export function PaneHost() {

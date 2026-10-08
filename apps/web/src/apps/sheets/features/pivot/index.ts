@@ -94,6 +94,14 @@ export { CreatePivotDialog, type CreatePivotChoice } from './ui/CreatePivotDialo
 export { FieldSettingsDialog } from './ui/FieldSettingsDialog';
 export { GroupingDialog } from './ui/GroupingDialog';
 export { PivotFieldsPane } from './ui/PivotFieldsPane';
+export {
+  CreatePivotHost,
+  FieldSettingsHost,
+  PivotFieldsHost,
+  RecommendedPivotsHost,
+  ValueFieldSettingsHost,
+} from './ui/PivotHosts';
+export { PivotTableButton, RecommendedPivotsButton } from './ui/PivotTableButtons';
 export { PivotFilterMenu } from './ui/PivotFilterMenu';
 export { PivotOptionsDialog, type PivotOptionsChange } from './ui/PivotOptionsDialog';
 export { RecommendedPivotsDialog } from './ui/RecommendedPivotsDialog';

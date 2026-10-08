@@ -23,6 +23,7 @@ import { DefinedNames } from '../../features/names/DefinedNames';
 import { OutlineRibbonGroup } from '../../features/outline';
 import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
 import { QuickSortButtons, SortButton } from '../../features/sort';
+import { PivotTableButton, RecommendedPivotsButton } from '../../features/pivot';
 import { FormatAsTableButton, InsertTableButton } from '../../features/tables';
 import { DataValidationButton } from '../../features/validation';
 import { ShowGroup } from '../../features/view/ShowGroup';
@@ -74,7 +75,13 @@ export function ribbonTabs(): TabDef[] {
       id: 'insert',
       label: 'Insert',
       keyTip: 'N',
-      content: <InsertTab table={<InsertTableButton />} />,
+      content: (
+        <InsertTab
+          pivotTable={<PivotTableButton />}
+          recommendedPivots={<RecommendedPivotsButton />}
+          table={<InsertTableButton />}
+        />
+      ),
     },
     { id: 'page-layout', label: 'Page Layout', keyTip: 'P', content: <PageLayoutTab /> },
     {

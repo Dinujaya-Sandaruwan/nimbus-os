@@ -66,6 +66,16 @@ import {
   SUBTOTAL_DIALOG,
   SubtotalHost,
 } from '../features/outline';
+import {
+  CreatePivotHost,
+  FieldSettingsHost,
+  PIVOT_CREATE,
+  PIVOT_FIELD_SETTINGS,
+  PIVOT_RECOMMENDED,
+  PIVOT_VALUE_SETTINGS,
+  RecommendedPivotsHost,
+  ValueFieldSettingsHost,
+} from '../features/pivot';
 import { SORT_DIALOG, SORT_WARNING, SortHost, SortWarningHost } from '../features/sort';
 import { MoveOrCopy, SheetNameProblem, UnhideSheet } from '../features/sheetTabs/SheetDialogs';
 import {
@@ -136,6 +146,10 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [VALIDATION_ALERT]: ValidationAlertHost,
   [CREATE_TABLE]: CreateTableHost,
   [OUTLINE_GROUP]: OutlineGroupHost,
+  [PIVOT_CREATE]: CreatePivotHost,
+  [PIVOT_RECOMMENDED]: RecommendedPivotsHost,
+  [PIVOT_FIELD_SETTINGS]: FieldSettingsHost,
+  [PIVOT_VALUE_SETTINGS]: ValueFieldSettingsHost,
   [OUTLINE_SETTINGS]: OutlineSettingsHost,
   [SUBTOTAL_DIALOG]: SubtotalHost,
 };
