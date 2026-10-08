@@ -31,6 +31,7 @@ import { FORMAT_CELLS } from '../features/format/cells/formatCells';
 import { FormatCellsDialog } from '../features/format/cells/FormatCellsDialog';
 import { MERGE_WARNING } from '../features/format/merge';
 import { MergeWarning } from '../features/format/MergeWarning';
+import { SORT_DIALOG, SORT_WARNING, SortHost, SortWarningHost } from '../features/sort';
 import { MoveOrCopy, SheetNameProblem, UnhideSheet } from '../features/sheetTabs/SheetDialogs';
 import {
   COLUMN_WIDTH,
@@ -83,6 +84,8 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [NEW_NAME]: NewName,
   [CREATE_NAMES]: CreateFromSelection,
   [PASTE_NAME]: PasteName,
+  [SORT_DIALOG]: SortHost,
+  [SORT_WARNING]: SortWarningHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

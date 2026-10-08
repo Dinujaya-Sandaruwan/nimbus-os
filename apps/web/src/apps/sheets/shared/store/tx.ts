@@ -26,6 +26,9 @@ export type SheetPatch = Partial<
     | 'pageBreaks'
     | 'pageSetup'
     | 'conditionalFormats'
+    | 'sortState'
+    | 'autoFilter'
+    | 'tables'
   >
 >;
 

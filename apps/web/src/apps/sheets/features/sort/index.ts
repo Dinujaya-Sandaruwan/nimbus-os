@@ -55,3 +55,14 @@ export { CustomListsDialog } from './CustomListsDialog';
 export { SortDialog, type SortDialogProps } from './SortDialog';
 export { SortOptionsDialog, type SortChoices } from './SortOptionsDialog';
 export { SORT_WARNING_MESSAGE, SortWarningDialog } from './SortWarningDialog';
+export {
+  SORT_DIALOG,
+  SORT_WARNING,
+  applySort,
+  openSortDialog,
+  quickSort,
+  runQuickSort,
+  type SortWarningTarget,
+} from './sortCommands';
+export { QuickSortButtons, SortButton } from './SortButtons';
+export { SortHost, SortWarningHost } from './SortDialogHosts';

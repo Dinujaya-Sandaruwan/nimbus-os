@@ -11,6 +11,7 @@ import { FormatGroups } from '../../features/format/FormatGroups';
 import { FunctionMenus, InsertFunctionButton } from '../../features/functions/FunctionLibrary';
 import { DefinedNames } from '../../features/names/DefinedNames';
 import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
+import { QuickSortButtons, SortButton } from '../../features/sort';
 import { ShowGroup } from '../../features/view/ShowGroup';
 import { ViewsGroup } from '../../features/view/ViewsGroup';
 import { WindowGroup } from '../../features/view/WindowGroup';
@@ -65,7 +66,12 @@ export function ribbonTabs(): TabDef[] {
         />
       ),
     },
-    { id: 'data', label: 'Data', keyTip: 'A', content: <DataTab /> },
+    {
+      id: 'data',
+      label: 'Data',
+      keyTip: 'A',
+      content: <DataTab quickSort={<QuickSortButtons />} sort={<SortButton />} />,
+    },
     { id: 'review', label: 'Review', keyTip: 'R', content: <ReviewTab /> },
     {
       id: 'view',

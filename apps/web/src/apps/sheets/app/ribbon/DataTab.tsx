@@ -20,12 +20,26 @@ import {
   CircleHelp,
 } from 'lucide-react';
 
+import type { ReactNode } from 'react';
+
 import { RibbonGroup, Rows } from '@/components/office/RibbonGroup';
 
 import { Stub } from './Stub';
 
-/** Data, in Excel's order: getting data, sorting and filtering, data tools and outline. */
-export function DataTab() {
+/**
+ * Data, in Excel's order: getting data, sorting and filtering, data tools
+ * and outline. The features' commands come in as slots; a command not
+ * passed stays a greyed-out stub.
+ */
+export function DataTab({
+  quickSort,
+  sort,
+}: {
+  /** Sort A to Z and Sort Z to A, stacked. */
+  quickSort?: ReactNode;
+  /** Sort, which opens the Sort dialog. */
+  sort?: ReactNode;
+}) {
   return (
     <>
       <RibbonGroup label="Get & Transform Data">
@@ -38,11 +52,13 @@ export function DataTab() {
         <Stub label="Refresh All" icon={<RefreshCw size={22} />} size="large" />
       </RibbonGroup>
       <RibbonGroup label="Sort & Filter">
-        <Rows>
-          <Stub label="Sort A to Z" icon={<ArrowDownAZ size={14} />} />
-          <Stub label="Sort Z to A" icon={<ArrowDownZA size={14} />} />
-        </Rows>
-        <Stub label="Sort" icon={<ArrowUpDown size={22} />} size="large" />
+        {quickSort ?? (
+          <Rows>
+            <Stub label="Sort A to Z" icon={<ArrowDownAZ size={14} />} />
+            <Stub label="Sort Z to A" icon={<ArrowDownZA size={14} />} />
+          </Rows>
+        )}
+        {sort ?? <Stub label="Sort" icon={<ArrowUpDown size={22} />} size="large" />}
         <Stub label="Filter" icon={<Filter size={22} />} size="large" />
         <Rows>
           <Stub label="Clear" icon={<FilterX size={14} />} showLabel />
