@@ -25,6 +25,7 @@ import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
 import { QuickSortButtons, SortButton } from '../../features/sort';
 import { PivotTableButton, RecommendedPivotsButton } from '../../features/pivot';
 import { InsertChartButtons } from '../../features/charts';
+import { LinkButton } from '../../features/links';
 import {
   AllowEditRangesButton,
   ProtectSheetButton,
@@ -88,6 +89,7 @@ export function ribbonTabs(): TabDef[] {
           recommendedPivots={<RecommendedPivotsButton />}
           table={<InsertTableButton />}
           charts={<InsertChartButtons />}
+          link={<LinkButton />}
         />
       ),
     },

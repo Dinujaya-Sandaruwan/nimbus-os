@@ -66,6 +66,7 @@ import {
   SUBTOTAL_DIALOG,
   SubtotalHost,
 } from '../features/outline';
+import { LINK_DIALOG, LinkDialog } from '../features/links';
 import {
   CreatePivotHost,
   FieldSettingsHost,
@@ -195,6 +196,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [UNPROTECT_WORKBOOK]: UnprotectWorkbookHost,
   [UNLOCK_RANGE]: UnlockRangeHost,
   [ALLOW_EDIT_RANGES]: AllowEditRangesHost,
+  [LINK_DIALOG]: LinkDialog,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

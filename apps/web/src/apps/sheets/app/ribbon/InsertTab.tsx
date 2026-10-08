@@ -35,6 +35,7 @@ export function InsertTab({
   recommendedPivots,
   table,
   charts,
+  link,
 }: {
   /** PivotTable, which opens Create PivotTable. */
   pivotTable?: ReactNode;
@@ -44,6 +45,8 @@ export function InsertTab({
   table?: ReactNode;
   /** Recommended Charts and the chart type drop-downs. */
   charts?: ReactNode;
+  /** Link, which opens Insert Hyperlink. */
+  link?: ReactNode;
 }) {
   return (
     <>
@@ -96,7 +99,7 @@ export function InsertTab({
         <Stub label="Timeline" icon={<Clock size={22} />} size="large" />
       </RibbonGroup>
       <RibbonGroup label="Links">
-        <Stub label="Link" icon={<Link size={22} />} size="large" />
+        {link ?? <Stub label="Link" icon={<Link size={22} />} size="large" />}
       </RibbonGroup>
       <RibbonGroup label="Comments">
         <Stub label="Comment" icon={<MessageSquarePlus size={22} />} size="large" />

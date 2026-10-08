@@ -4,6 +4,7 @@ import type { MenuEntry } from '@/shell/menu/types';
 import { cellsHeaderMenu, cellsMenu } from '../features/cells/cellsMenu';
 import { clipboardMenu } from '../features/clipboard/clipboardMenu';
 import { selectedCellFilterMenu } from '../features/filter';
+import { linkMenu } from '../features/links';
 import { openFormatCells } from '../features/format/cells/formatCells';
 import { NEW_NAME } from '../features/names/nameDialogs';
 import { sizingMenu } from '../features/sizing/sizingMenu';
@@ -39,6 +40,7 @@ const CELL_SECTIONS: readonly ((store: SheetsStore) => MenuEntry[])[] = [
   (store) => [
     ...formatMenu(store),
     { label: 'Define Name...', onSelect: () => store.getState().openDialog(NEW_NAME) },
+    ...linkMenu(store),
   ],
 ];
 

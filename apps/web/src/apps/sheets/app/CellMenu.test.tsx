@@ -79,6 +79,7 @@ describe('the cells’ right-click menu', () => {
       '-',
       'Format Cells...',
       'Define Name...',
+      'Link',
     ]);
     expect(item('Paste Special...').disabled).toBe(true);
   });

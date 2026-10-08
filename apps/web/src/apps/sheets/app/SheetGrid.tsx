@@ -21,6 +21,8 @@ import { fillHandleDown } from '../features/fill/handleDrag';
 import { findKeyDown } from '../features/find/find';
 import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
+import { cellAt } from '../features/grid/pointer';
+import { linkHover, linkKeyDown, linkPointerDown } from '../features/links';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
 import {
   ValidationCircles,
@@ -67,6 +69,11 @@ export function SheetGrid() {
   const cellProps: HTMLAttributes<HTMLDivElement> = {
     ...editing.cellProps,
     onContextMenu: (event) => openCellMenu(store, event),
+    onPointerMove: (event) => {
+      const box = event.currentTarget.getBoundingClientRect();
+      const cell = cellAt(store, event.clientX - box.left, event.clientY - box.top);
+      linkHover(store, cell, event.currentTarget);
+    },
     onKeyDown: (event) => {
       editing.cellProps.onKeyDown?.(event);
       if (event.defaultPrevented) return;
@@ -83,6 +90,7 @@ export function SheetGrid() {
         flashFillKeyDown(store, event) ||
         listKeyDown(store, event) ||
         tableKeyDown(store, event) ||
+        linkKeyDown(store, event) ||
         formulasKeyDown(store, event)
       )
         event.preventDefault();
@@ -95,7 +103,9 @@ export function SheetGrid() {
         colHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'cols', event) }}
         rowHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'rows', event) }}
         onCellPointerDown={(cell, event) =>
-          fillHandleDown(store, cell, event) ?? editing.onCellPointerDown(cell, event)
+          fillHandleDown(store, cell, event) ??
+          linkPointerDown(store, cell, event) ??
+          editing.onCellPointerDown(cell, event)
         }
         overlays={OVERLAYS}
         decorators={decorators}
