@@ -4,6 +4,7 @@ import { createStore, useStore, type StoreApi } from 'zustand';
 import { Engine } from '../engine/engine';
 import { frozenSize, scrollStart, sheetAxes, shownInSplit } from '../layout/axes';
 import { sheetById, type Workbook } from '../model/workbook';
+import type { ChartPart } from '../model/charts';
 import type { Sheet } from '../model/sheet';
 
 import type { EditState, EntryCheck, EntryFollower } from './edit';
@@ -43,6 +44,13 @@ export interface Scroll {
   y: number;
 }
 
+/** A chart picked on the sheet showing, in place of cells, and the part of it picked. */
+export interface DrawingSelection {
+  sheetId: number;
+  id: number;
+  part: ChartPart | null;
+}
+
 /** What each sheet remembers while another one is showing. */
 export interface SheetView {
   selection: Selection;
@@ -58,6 +66,8 @@ export interface SheetsState {
   activeSheet: number;
   /** What is selected on the sheet showing. */
   selection: Selection;
+  /** A chart picked over the cells, or null; selecting cells or another sheet lets go of it. */
+  drawing: DrawingSelection | null;
   scroll: Scroll;
   /** Other sheets' selection and scroll, by sheet id, for when they show again. */
   views: Readonly<Record<number, SheetView>>;
@@ -222,6 +232,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       revisions: new Revisions(),
       activeSheet: firstVisible(engine.workbook),
       selection: START.selection,
+      drawing: null,
       scroll: START.scroll,
       views: {},
       viewport: { width: 0, height: 0 },
@@ -300,7 +311,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       },
 
       select: (selection, options = {}) => {
-        set({ selection });
+        set({ selection, drawing: null });
         if (options.reveal !== false) get().reveal(selection.active.row, selection.active.col);
       },
 
@@ -312,7 +323,13 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
           [state.activeSheet]: { selection: state.selection, scroll: state.scroll },
         };
         const next = views[sheetId] ?? START;
-        set({ activeSheet: sheetId, views, selection: next.selection, scroll: next.scroll });
+        set({
+          activeSheet: sheetId,
+          views,
+          selection: next.selection,
+          drawing: null,
+          scroll: next.scroll,
+        });
       },
 
       scrollTo: (x, y) => {
@@ -395,6 +412,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
           revision: state.revision + 1,
           activeSheet: firstVisible(next),
           selection: START.selection,
+          drawing: null,
           scroll: START.scroll,
           views: {},
           edit: null,
