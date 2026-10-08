@@ -5,7 +5,7 @@ import { useSheets, useSheetsStore } from '../../shared/store/store';
 import { filterButtonState } from './buttonState';
 import { FilterButton } from './FilterButton';
 import { FILTER_MENU, columnName, columnOf, filterContextOf } from './filterCommands';
-import { tableOf } from './owner';
+import { ownedFilter, tableOf } from './owner';
 
 const SIZE = 16;
 const INSET = 2;
@@ -16,14 +16,20 @@ interface Owned {
   table?: number;
 }
 
-/** The AutoFilters on a sheet that draw buttons. */
+/** The AutoFilters on a sheet that draw buttons: its own, and those of tables showing a header row. */
 function filtersOf(pane: PaneGeometry): Owned[] {
-  const { autoFilter } = pane.sheet;
-  return autoFilter ? [{ filter: autoFilter }] : [];
+  const { autoFilter, tables = [] } = pane.sheet;
+  const owned: Owned[] = autoFilter ? [{ filter: autoFilter }] : [];
+  for (const table of tables)
+    if (table.headerRow) {
+      const filter = ownedFilter(pane.sheet, table.id);
+      if (filter) owned.push({ filter, table: table.id });
+    }
+  return owned;
 }
 
 /**
- * The AutoFilter's drop-down buttons, each in the bottom-right corner of
+ * The AutoFilters' drop-down buttons, the sheet's and its tables', each in the bottom-right corner of
  * its header cell; pressing one opens the column's drop-down under it. A
  * GridOverlay: the app hands it to the grid.
  */
