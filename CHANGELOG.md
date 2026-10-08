@@ -302,13 +302,19 @@ All notable changes to this project are documented here. The format follows
   - **Workspace:** Excel's title bar and ribbon, a formula bar with the
     Name Box, sheet tabs to add, rename, move, copy, colour and hide
     sheets, and a status bar that sums, counts and averages the
-    selection, with zoom. Every change can be undone and redone.
+    selection, with zoom. Right-click cells, headers and sheet tabs for
+    Excel's menus, and press Alt for key tips that reach every ribbon
+    command from the keyboard. Every change can be undone and redone.
   - **Cells:** select with the mouse and keyboard, type or edit in place,
     point at cells while writing formulas, resize, AutoFit and hide
     columns and rows, insert and delete cells, rows and columns, cut,
     copy and paste (with Paste Special and Paste Options), fill with
     Ctrl+D, Ctrl+R, Home > Fill and the fill handle, Flash Fill, AutoSum,
     Clear, and Find, Replace, Go To and Go To Special.
+  - **Links:** Insert > Link (Ctrl+K) links cells to web pages, files,
+    e-mail addresses and places in the workbook, with ScreenTips; click
+    a link to follow it, and edit, open or remove it from the
+    right-click menu or Home > Clear.
   - **Formulas:** Excel's operators and over 400 functions, among them
     XLOOKUP, FILTER, SORT, LET, LAMBDA, the statistical, financial,
     engineering, database and text functions, spilled arrays,
@@ -358,7 +364,7 @@ All notable changes to this project are documented here. The format follows
   - **View:** freeze and split panes, gridlines, headings and the formula
     bar shown or hidden, zoom to selection and Page Break Preview.
   - **Files:** opens and saves Excel workbooks (`.xlsx`) with their
-    formats, tables, filters and validation, opens templates and CSV
+    formats, tables, filters, validation and links, opens templates and CSV
     files, and starts new workbooks from budget, invoice, to-do, loan
     and calendar templates. The File tab's backstage has Home, New,
     Open, Info, Save As and Close, and Sheets asks before closing
