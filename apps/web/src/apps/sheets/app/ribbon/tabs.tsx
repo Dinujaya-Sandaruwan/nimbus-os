@@ -8,6 +8,7 @@ import { FillButton } from '../../features/fill/FillButton';
 import { FindSelectButton } from '../../features/find/FindSelectButton';
 import { FormatGroups } from '../../features/format/FormatGroups';
 import { FunctionMenus, InsertFunctionButton } from '../../features/functions/FunctionLibrary';
+import { DefinedNames } from '../../features/names/DefinedNames';
 import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
 import { ShowGroup } from '../../features/view/ShowGroup';
 import { ViewsGroup } from '../../features/view/ViewsGroup';
@@ -55,7 +56,11 @@ export function ribbonTabs(): TabDef[] {
       label: 'Formulas',
       keyTip: 'M',
       content: (
-        <FormulasTab insertFunction={<InsertFunctionButton />} functionMenus={<FunctionMenus />} />
+        <FormulasTab
+          insertFunction={<InsertFunctionButton />}
+          functionMenus={<FunctionMenus />}
+          definedNames={<DefinedNames />}
+        />
       ),
     },
     { id: 'data', label: 'Data', keyTip: 'A', content: <DataTab /> },

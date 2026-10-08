@@ -29,15 +29,18 @@ import { Stub } from './Stub';
 /**
  * Formulas, in Excel's order. Insert Function comes in as a prop from the
  * feature that opens its dialog; the function menus follow the function
- * library.
+ * library, and the Defined Names group comes whole from its feature.
  */
 export function FormulasTab({
   insertFunction,
   functionMenus,
+  definedNames,
 }: {
   insertFunction?: ReactNode;
   /** Recently Used to More Functions, after AutoSum. */
   functionMenus?: ReactNode;
+  /** Name Manager, Define Name, Use in Formula and Create from Selection. */
+  definedNames?: ReactNode;
 }) {
   return (
     <>
@@ -60,12 +63,16 @@ export function FormulasTab({
         )}
       </RibbonGroup>
       <RibbonGroup label="Defined Names">
-        <Stub label="Name Manager" icon={<Tags size={22} />} size="large" />
-        <Rows>
-          <Stub label="Define Name" icon={<Tag size={14} />} showLabel />
-          <Stub label="Use in Formula" icon={<TextCursorInput size={14} />} showLabel />
-          <Stub label="Create from Selection" icon={<Tags size={14} />} showLabel />
-        </Rows>
+        {definedNames ?? (
+          <>
+            <Stub label="Name Manager" icon={<Tags size={22} />} size="large" />
+            <Rows>
+              <Stub label="Define Name" icon={<Tag size={14} />} showLabel />
+              <Stub label="Use in Formula" icon={<TextCursorInput size={14} />} showLabel />
+              <Stub label="Create from Selection" icon={<Tags size={14} />} showLabel />
+            </Rows>
+          </>
+        )}
       </RibbonGroup>
       <RibbonGroup label="Formula Auditing">
         <Rows>

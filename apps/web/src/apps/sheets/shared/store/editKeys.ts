@@ -2,16 +2,16 @@ import type { KeyboardEvent } from 'react';
 
 import { cancelEdit, commitEdit, updateEdit } from './editing';
 import { acceptCompletion, dismissCompletion, moveCompletion } from './formulaHelp';
-import { openInsertFunction } from './formulaInsert';
+import { openInsertFunction, pastableNames, PASTE_NAME } from './formulaInsert';
 import { navigateByKey } from './navigate';
 import { pointByKey, toggleAbsolute } from './pointing';
 import type { SheetsStore } from './store';
 
 /**
  * The keys of a box an edit is typed in, the cell's or the formula bar's:
- * Enter, Tab, Escape, Alt+Enter, Ctrl+Enter, F2, Shift+F3 (Insert
- * Function), F4, AutoComplete's keys
- * and, in the cell, the arrows that point or move on.
+ * Enter, Tab, Escape, Alt+Enter, Ctrl+Enter, F2, F3 (Paste Name),
+ * Shift+F3 (Insert Function), F4, AutoComplete's keys and, in the cell,
+ * the arrows that point or move on.
  */
 
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -94,10 +94,18 @@ export function editorKeyDown(
       return true;
     case 'F4':
       return !mod && toggleAbsolute(store);
-    case 'F3':
-      if (mod || event.altKey || !event.shiftKey) return false;
-      openInsertFunction(store);
+    case 'F3': {
+      if (mod || event.altKey) return false;
+      if (event.shiftKey) {
+        openInsertFunction(store);
+        return true;
+      }
+      // Paste Name, when there are names to paste.
+      const state = store.getState();
+      if (!pastableNames(state.engine.workbook, edit.sheetId).length) return false;
+      state.openDialog(PASTE_NAME);
       return true;
+    }
     default:
       if (
         edit.where === 'cell' &&
