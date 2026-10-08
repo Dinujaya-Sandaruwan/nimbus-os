@@ -102,6 +102,7 @@ export {
   ValueFieldSettingsHost,
 } from './ui/PivotHosts';
 export { PivotTableButton, RecommendedPivotsButton } from './ui/PivotTableButtons';
+export { PivotButtons } from './ui/PivotButtons';
 export { PivotFilterMenu } from './ui/PivotFilterMenu';
 export { PivotOptionsDialog, type PivotOptionsChange } from './ui/PivotOptionsDialog';
 export { RecommendedPivotsDialog } from './ui/RecommendedPivotsDialog';

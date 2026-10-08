@@ -1,13 +1,32 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { PivotTableButton, RecommendedPivotsButton } from '../features/pivot';
+import {
+  applyRecommendation,
+  draftPivot,
+  insertRecommendedPivot,
+  PivotTableButton,
+  RecommendedPivotsButton,
+  recommendPivots,
+} from '../features/pivot';
 import { cellSelection } from '../shared/store/selection';
 import { activeSheetOf, createSheetsStore, SheetsContext } from '../shared/store/store';
 
 import { DialogHost } from './DialogHost';
 import { PaneHost } from './PaneHost';
+import { SheetGrid } from './SheetGrid';
 
+beforeAll(() => {
+  // The filter menu drops down in a Popover, which jsdom has no ResizeObserver for.
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+});
 afterEach(cleanup);
 
 /** Regions and sales under a header: East twice, then West. */
@@ -77,5 +96,30 @@ describe('Insert > PivotTable', () => {
     expect(store.getState().dialog).toBeNull();
     expect(sheet().id).not.toBe(id);
     expect([value(3, 0), value(3, 1)]).toEqual(['East', 30]);
+  });
+});
+
+describe('PivotTable drop-downs on the grid', () => {
+  it('filters a row field from its caption’s button', async () => {
+    const { store, value } = setup();
+    const draft = draftPivot(store);
+    if ('error' in draft) throw new Error(draft.error);
+    const [first] = recommendPivots(draft.made.cache);
+    if (!first) throw new Error('no recommendation');
+    insertRecommendedPivot(store, draft.source, applyRecommendation(draft.made.table, first));
+    store.getState().set({ viewport: { width: 640, height: 400 } });
+    render(
+      <SheetsContext.Provider value={store}>
+        <SheetGrid />
+      </SheetsContext.Provider>,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Region filter' }));
+      await Promise.resolve();
+    });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'West' }));
+    await click('OK');
+    expect([value(3, 0), value(4, 0)]).toEqual(['East', 'Grand Total']);
+    expect(value(4, 1)).toBe(30);
   });
 });

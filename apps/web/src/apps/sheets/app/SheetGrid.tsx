@@ -14,6 +14,7 @@ import { useEditingGrid } from '../features/editing/useEditingGrid';
 import { fillKeyDown } from '../features/fill/fill';
 import { FilterButtons, filterKeyDown } from '../features/filter';
 import { OutlineBars, OutlineFrame, outlineKeyDown } from '../features/outline';
+import { PivotButtons } from '../features/pivot';
 import { FillHandle } from '../features/fill/FillHandle';
 import { fillHandleDown } from '../features/fill/handleDrag';
 import { findKeyDown } from '../features/find/find';
@@ -41,6 +42,7 @@ const OVERLAYS: readonly GridOverlay[] = [
   CopyAnts,
   FillHandle,
   FilterButtons,
+  PivotButtons,
   ValidationCircles,
 ];
 
