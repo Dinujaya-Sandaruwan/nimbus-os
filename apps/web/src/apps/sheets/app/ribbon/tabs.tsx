@@ -18,6 +18,8 @@ import { ViewsGroup } from '../../features/view/ViewsGroup';
 import { WindowGroup } from '../../features/view/WindowGroup';
 import { ZoomGroup } from '../../features/view/ZoomGroup';
 
+import { SortFilterButton } from '../SortFilterMenu';
+
 import { DataTab } from './DataTab';
 import { FormulasTab } from './FormulasTab';
 import { HelpTab } from './HelpTab';
@@ -48,6 +50,7 @@ export function ribbonTabs(): TabDef[] {
           autoSum={<AutoSumButton />}
           fill={<FillButton />}
           clear={<ClearButton />}
+          sortFilter={<SortFilterButton />}
           findSelect={<FindSelectButton />}
           conditionalFormatting={<ConditionalFormattingButton />}
         />

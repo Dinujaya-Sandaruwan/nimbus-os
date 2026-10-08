@@ -69,11 +69,13 @@ export function EditingGroup({
   autoSum,
   fill,
   clear,
+  sortFilter,
   findSelect,
 }: {
   autoSum?: ReactNode;
   fill?: ReactNode;
   clear?: ReactNode;
+  sortFilter?: ReactNode;
   findSelect?: ReactNode;
 }) {
   return (
@@ -83,7 +85,7 @@ export function EditingGroup({
         {fill ?? <Stub label="Fill" icon={<ArrowDownToLine size={14} />} showLabel />}
         {clear ?? <Stub label="Clear" icon={<Eraser size={14} />} showLabel />}
       </Rows>
-      <Stub label="Sort & Filter" icon={<ArrowUpDown size={22} />} size="large" />
+      {sortFilter ?? <Stub label="Sort & Filter" icon={<ArrowUpDown size={22} />} size="large" />}
       {findSelect ?? <Stub label="Find & Select" icon={<Search size={22} />} size="large" />}
     </RibbonGroup>
   );
@@ -127,6 +129,7 @@ export function HomeTab({
   cutCopy,
   cellsInsert,
   cellsDelete,
+  sortFilter,
   findSelect,
   conditionalFormatting,
 }: {
@@ -141,6 +144,8 @@ export function HomeTab({
   /** Insert and Delete in the Cells group. */
   cellsInsert?: ReactNode;
   cellsDelete?: ReactNode;
+  /** Editing's Sort & Filter menu. */
+  sortFilter?: ReactNode;
   findSelect?: ReactNode;
   /** Styles' Conditional Formatting. */
   conditionalFormatting?: ReactNode;
@@ -151,7 +156,13 @@ export function HomeTab({
       {format ?? <FormatStubs />}
       <StylesGroup conditionalFormatting={conditionalFormatting} />
       <CellsGroup insert={cellsInsert} remove={cellsDelete} />
-      <EditingGroup autoSum={autoSum} fill={fill} clear={clear} findSelect={findSelect} />
+      <EditingGroup
+        autoSum={autoSum}
+        fill={fill}
+        clear={clear}
+        sortFilter={sortFilter}
+        findSelect={findSelect}
+      />
     </>
   );
 }
