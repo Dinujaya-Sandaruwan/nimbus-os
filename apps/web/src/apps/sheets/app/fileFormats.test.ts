@@ -37,10 +37,21 @@ describe('FILE_FORMATS', () => {
       },
     ];
     sheet.notes = [{ row: 1, col: 0, author: 'Ada', text: 'Ripe', visible: true }];
+    sheet.comments = [
+      {
+        row: 0,
+        col: 1,
+        posts: [
+          { id: '{A}', author: 'Ada', text: 'Price?', date: '2026-10-01T09:00:00.000Z' },
+          { id: '{B}', author: 'Bo', text: 'Fixed', date: '2026-10-01T10:00:00.000Z' },
+        ],
+      },
+    ];
     const opened = (await FILE_FORMATS.readXlsx(FILE_FORMATS.writeXlsx(workbook))).workbook
       .sheets[0];
     expect(opened?.autoFilter?.range).toEqual({ top: 0, left: 0, bottom: 1, right: 0 });
     expect(opened?.validations?.[0]).toMatchObject({ type: 'whole', formula1: '1', formula2: '9' });
     expect(opened?.notes).toEqual(sheet.notes);
+    expect(opened?.comments).toEqual(sheet.comments);
   });
 });

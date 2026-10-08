@@ -1,5 +1,5 @@
 import { cellName } from '../../shared/model/address';
-import { notesInOrder, type Note } from '../../shared/model/note';
+import type { Note } from '../../shared/model/note';
 import { parseSqref } from '../../shared/model/rangeList';
 import type {
   SheetReadContext,
@@ -19,12 +19,17 @@ import {
   textOf,
 } from '../../shared/ooxml/xml';
 
+import { isPlaceholder, placeholder, readThreads, writePersons, writeThreads } from './threadsXlsx';
+
 export const REL_COMMENTS =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments';
 export const REL_VML =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing';
 const COMMENTS_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml';
 const VML_TYPE = 'application/vnd.openxmlformats-officedocument.vmlDrawing';
+
+/** A legacy comment: a note, or a thread's stand-in. */
+type Legacy = Pick<Note, 'row' | 'col' | 'author' | 'text' | 'visible'>;
 
 /** The runs Excel writes a note as: its author in bold, then the text on the next line. */
 const FONT = el('sz', { val: 9 }) + el('color', { indexed: 81 }) + el('rFont', { val: 'Tahoma' });
@@ -36,7 +41,7 @@ const run = (value: string, bold = false) =>
     el('t', { 'xml:space': 'preserve' }, text(value)),
   );
 
-function writeComments(notes: readonly Note[]): string {
+function writeComments(notes: readonly Legacy[]): string {
   const authors = [...new Set(notes.map((note) => note.author))];
   return part(
     el(
@@ -66,7 +71,7 @@ function writeComments(notes: readonly Note[]): string {
  * The VML shapes Excel draws notes with: each note's yellow box, where it
  * sits and whether it shows all the time. Excel won't show notes without it.
  */
-function writeVml(notes: readonly Note[], index: number): string {
+function writeVml(notes: readonly Legacy[], index: number): string {
   const block = index + 1;
   const shapes = notes.map((note, i) => {
     const anchor = [
@@ -106,7 +111,12 @@ function writeVml(notes: readonly Note[], index: number): string {
 }
 
 function writeNotes(ctx: SheetWriteContext): string | undefined {
-  const notes = notesInOrder(ctx.sheet.notes ?? []);
+  const threads = ctx.sheet.comments ?? [];
+  if (threads.length) writeThreads(ctx, threads);
+  const notes: Legacy[] = [
+    ...(ctx.sheet.notes ?? []),
+    ...threads.map((thread) => ({ row: thread.row, col: thread.col, ...placeholder(thread) })),
+  ].sort((a, b) => a.row - b.row || a.col - b.col);
   if (!notes.length) return undefined;
   const comments = ctx.pkg.freePath('xl/comments', '.xml');
   ctx.pkg.addPart(comments, COMMENTS_TYPE, writeComments(notes));
@@ -151,6 +161,7 @@ function readNotes(elements: Element[], ctx: SheetReadContext): void {
       if (!ref) continue;
       const cell = { row: ref.top, col: ref.left };
       const author = authors[numAttr(comment, 'authorId') ?? -1] ?? '';
+      if (isPlaceholder(author)) continue;
       const runs = findAll(kids(comment, 'text')[0], 't').map(textOf).join('');
       const signed = author && runs.startsWith(`${author}:`);
       const text = signed ? runs.slice(author.length + 1).replace(/^\r?\n/, '') : runs;
@@ -164,6 +175,8 @@ function readNotes(elements: Element[], ctx: SheetReadContext): void {
     }
   }
   if (notes.length) ctx.sheet.notes = notes;
+  const threads = readThreads(ctx);
+  if (threads.length) ctx.sheet.comments = threads;
 }
 
 /**
@@ -178,4 +191,5 @@ export const notesXlsx: XlsxExtension = {
   worksheet: {
     legacyDrawing: { read: readNotes, write: writeNotes },
   },
+  writePackage: writePersons,
 };
