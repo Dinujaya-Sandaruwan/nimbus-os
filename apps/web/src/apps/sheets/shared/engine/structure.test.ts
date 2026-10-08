@@ -137,6 +137,39 @@ describe('Engine rows and columns', () => {
     expect(sheet.merges).toEqual([{ top: 6, left: 0, bottom: 7, right: 1 }]);
   });
 
+  it('moves links with their cells, growing them and dropping those deleted', () => {
+    const { engine, workbook } = setup();
+    const sheet = sheetById(workbook, 1);
+    if (!sheet) throw new Error('no sheet');
+    sheet.hyperlinks = [
+      { range: { top: 4, left: 0, bottom: 5, right: 0 }, address: 'https://a.example/' },
+      { range: { top: 8, left: 1, bottom: 8, right: 1 }, location: 'Sheet1!A1' },
+    ];
+    engine.insertRows(1, 5, 1);
+    expect(sheet.hyperlinks.map((link) => link.range)).toEqual([
+      { top: 4, left: 0, bottom: 6, right: 0 },
+      { top: 9, left: 1, bottom: 9, right: 1 },
+    ]);
+    engine.deleteRows(1, 9, 1);
+    expect(sheet.hyperlinks).toEqual([
+      { range: { top: 4, left: 0, bottom: 6, right: 0 }, address: 'https://a.example/' },
+    ]);
+  });
+
+  it('moves links cut and pasted, replacing those where they land', () => {
+    const { engine, workbook } = setup();
+    const sheet = sheetById(workbook, 1);
+    if (!sheet) throw new Error('no sheet');
+    sheet.hyperlinks = [
+      { range: { top: 0, left: 0, bottom: 0, right: 0 }, address: 'https://a.example/' },
+      { range: { top: 5, left: 2, bottom: 5, right: 2 }, address: 'https://b.example/' },
+    ];
+    engine.moveRange(1, { top: 0, left: 0, bottom: 1, right: 0 }, 1, 5, 2);
+    expect(sheet.hyperlinks).toEqual([
+      { range: { top: 5, left: 2, bottom: 5, right: 2 }, address: 'https://a.example/' },
+    ]);
+  });
+
   it('moves outline groups with their rows, taking in rows inserted inside one', () => {
     const { engine, workbook } = setup();
     const sheet = sheetById(workbook, 1);

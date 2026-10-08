@@ -3,6 +3,7 @@ import type { Cell } from './cells';
 import type { CfRule } from './conditionalFormat';
 import type { Chart } from './charts';
 import type { AutoFilter } from './filter';
+import type { Hyperlink } from './hyperlink';
 import type { PivotTable } from './pivot';
 import type { SheetPageSetup } from './pageSetup';
 import type { SortState } from './sort';
@@ -85,6 +86,8 @@ export interface Sheet {
   dataTables?: DataTable[];
   /** Charts floating over the sheet (Insert > Charts), in drawing order. */
   charts?: Chart[];
+  /** Insert > Link's links, later ones over earlier where they overlap. */
+  hyperlinks?: Hyperlink[];
   /** Sparklines drawn in cells (Insert > Sparklines), by group. */
   sparklineGroups?: SparklineGroup[];
   /** View > Headings: false hides the row numbers and column letters. */

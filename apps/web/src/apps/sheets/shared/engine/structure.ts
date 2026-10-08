@@ -69,8 +69,8 @@ function shiftOutline(outline: Outline, edit: ShiftEdit): void {
 /**
  * Inserts or deletes rows or columns of a sheet's data: cells, and for
  * whole rows or columns their sizes, hidden flags, outline and styles too. Merged
- * areas move, grow and shrink like references, and go when they shrink to
- * one cell. Formulas are left as they are; adjust them first.
+ * areas and links move, grow and shrink like references; merged areas go
+ * when they shrink to one cell. Formulas are left as they are; adjust them first.
  */
 export function shiftSheet(sheet: Sheet, edit: ShiftEdit): void {
   const rows = edit.axis === 'rows';
@@ -109,12 +109,17 @@ export function shiftSheet(sheet: Sheet, edit: ShiftEdit): void {
     if (!moved || (moved.top === moved.bottom && moved.left === moved.right)) return [];
     return [moved];
   });
+  if (sheet.hyperlinks)
+    sheet.hyperlinks = sheet.hyperlinks.flatMap((link) => {
+      const range = shiftRange(link.range, edit);
+      return range ? [range === link.range ? link : { ...link, range }] : [];
+    });
 }
 
 /**
  * Cuts the cells of `from` on one sheet and pastes them at `toRow`,
  * `toCol` on another (or the same), replacing what was there, merges
- * included. Formulas are left as they are; adjust them first.
+ * and links included. Formulas are left as they are; adjust them first.
  */
 export function moveCells(
   source: Sheet,
@@ -152,6 +157,23 @@ export function moveCells(
   }));
   source.merges = source.merges.filter((merge) => !within(merge));
   target.merges = [...target.merges.filter((merge) => !rangesOverlap(merge, dest)), ...movedMerges];
+  if (!source.hyperlinks && !target.hyperlinks) return;
+  const movedLinks = (source.hyperlinks ?? [])
+    .filter((link) => within(link.range))
+    .map((link) => ({
+      ...link,
+      range: {
+        top: link.range.top + dRow,
+        left: link.range.left + dCol,
+        bottom: link.range.bottom + dRow,
+        right: link.range.right + dCol,
+      },
+    }));
+  source.hyperlinks = (source.hyperlinks ?? []).filter((link) => !within(link.range));
+  target.hyperlinks = [
+    ...(target.hyperlinks ?? []).filter((link) => !rangesOverlap(link.range, dest)),
+    ...movedLinks,
+  ];
 }
 
 /**

@@ -34,6 +34,7 @@ export type SheetPatch = Partial<
     | 'outline'
     | 'dataTables'
     | 'scenarios'
+    | 'hyperlinks'
   >
 >;
 
