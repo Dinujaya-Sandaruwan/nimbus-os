@@ -29,7 +29,7 @@ import { PageBreakPreview } from '../features/view/PageBreakPreview';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
 
-import { tableKeyDown, useTableShifts } from '../features/tables';
+import { tableKeyDown, TotalRowLayer, useTableShifts } from '../features/tables';
 import { formulasKeyDown } from './formulaKeys';
 import { openHeaderMenu } from './gridMenus';
 
@@ -95,6 +95,7 @@ export function SheetGrid() {
           <CellEditor geometry={geometry} />
           <PasteOptions geometry={geometry} />
           <ValidationLayer geometry={geometry} />
+          <TotalRowLayer geometry={geometry} />
         </>
       )}
     </Grid>

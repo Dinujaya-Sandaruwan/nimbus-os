@@ -58,6 +58,7 @@ export { ConvertToRangeDialog } from './ConvertToRangeDialog';
 export type { DialogResult } from './RangeDialog';
 export { TableStyleGallery } from './TableStyleGallery';
 export { TableDesignTab, type TableToggle } from './TableDesignTab';
+export { TotalRowLayer } from './TotalRowLayer';
 export { TotalRowMenu } from './TotalRowMenu';
 export {
   CREATE_TABLE,
