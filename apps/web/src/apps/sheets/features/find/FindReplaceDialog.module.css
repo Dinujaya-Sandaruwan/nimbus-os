@@ -1,0 +1,88 @@
+/* Find what and Replace with, labels to the left as Excel lays them out. */
+.fields {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 10px;
+  align-items: center;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px 24px;
+  align-items: end;
+  margin-top: 12px;
+}
+
+.options select {
+  min-width: 120px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.results {
+  margin-top: 12px;
+}
+
+.list {
+  max-height: 160px;
+  overflow: auto;
+  border: 1px solid var(--separator);
+  font-size: var(--text-xs);
+}
+
+.head,
+.item {
+  display: grid;
+  grid-template-columns: 1fr 0.7fr 1.2fr 1.2fr;
+  gap: 8px;
+  padding: 2px 6px;
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  background: var(--surface-raised, var(--surface));
+  border-bottom: 1px solid var(--separator);
+  font-weight: 600;
+}
+
+.item {
+  cursor: default;
+}
+
+.item > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item:hover {
+  background: var(--hover);
+}
+
+.item[aria-selected='true'] {
+  background: var(--sheet-accent, var(--accent));
+  color: #fff;
+}
+
+.count {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+}
+
+.message {
+  margin: 0;
+}
+
+@media (width <= 420px) {
+  .options {
+    grid-template-columns: 1fr;
+  }
+}

@@ -45,6 +45,11 @@ export function findMemory(store: SheetsStore): { options: FindOptions; replace:
   return remembered;
 }
 
+/** Keeps a search for the dialog to open with and for Shift+F4. */
+export function rememberFind(store: SheetsStore, options: FindOptions, replace: string): void {
+  memory.set(store, { options, replace });
+}
+
 /** The ranges searched: the selection when it's more than one cell, else the whole sheet. */
 export function searchArea(
   state: Pick<SheetsState, 'selection' | 'engine' | 'activeSheet'>,
