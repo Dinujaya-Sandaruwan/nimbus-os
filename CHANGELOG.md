@@ -339,6 +339,12 @@ All notable changes to this project are documented here. The format follows
     Design and Format tabs for layouts, styles, colours, elements, Switch
     Row/Column, Select Data, Change Chart Type and size, and a Format
     pane for each part of the chart.
+  - **Protection:** Review > Protect Sheet with an optional password and
+    Excel's list of what everyone may still do, keeping locked cells,
+    formats, rows, columns and charts as they are; Allow Edit Ranges with
+    their own passwords; Hidden formulas kept out of the formula bar;
+    Protect Workbook to stop sheets being added, moved, renamed, hidden
+    or deleted; and the same from File › Info.
   - **Tables:** Insert > Table (Ctrl+T) and Format as Table in Excel's 60
     styles, a Table Design tab to rename, resize, style and convert them
     to ranges, filter buttons on their header rows, a total row whose
