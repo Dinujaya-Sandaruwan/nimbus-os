@@ -5,6 +5,7 @@ import type { Sheet } from '../../shared/model/sheet';
 import { showAlert } from '../../shared/store/alert';
 import { currentRegion } from '../../shared/store/navigate';
 import { activeSheetOf, type SheetsStore } from '../../shared/store/store';
+import type { Tx } from '../../shared/store/tx';
 
 import {
   applyAutoFilter,
@@ -49,14 +50,16 @@ export function columnName(sheet: Sheet, filter: AutoFilter, col: number, ctx: F
 /**
  * Puts a filter and the rows it shows on the sheet in one undoable step.
  * `rows` works on a copy of the sheet's hidden and filtered rows; what it
- * changes is written through the transaction, so SUBTOTAL counts again.
+ * changes is written through the transaction, so SUBTOTAL counts again;
+ * `also` makes more changes in the same step.
  */
-function commitFilter(
+export function commitFilter(
   store: SheetsStore,
   label: string,
   sheet: Sheet,
   filter: AutoFilter | undefined,
   rows?: (draft: Sheet) => void,
+  also?: (tx: Tx) => void,
 ): void {
   const draft: Sheet = {
     ...sheet,
@@ -70,6 +73,7 @@ function commitFilter(
     tx.updateSheet(sheet.id, { autoFilter: filter, filteredRows: draft.filteredRows });
     if (show.length) tx.setHidden(sheet.id, 'rows', show, false);
     if (hide.length) tx.setHidden(sheet.id, 'rows', hide, true);
+    also?.(tx);
   });
 }
 
@@ -97,11 +101,17 @@ export function toggleAutoFilter(store: SheetsStore): void {
   commitFilter(store, 'Filter', sheet, { range: { ...range }, columns: [] });
 }
 
-/** Data > Clear: shows every row and clears each column's criteria and the sort. */
+/**
+ * Data > Clear: shows every row and clears each column's criteria and the
+ * sort; with no AutoFilter it shows the rows an Advanced Filter hid.
+ */
 export function clearAutoFilter(store: SheetsStore): void {
   const sheet = activeSheetOf(store.getState());
   const filter = sheet.autoFilter;
-  if (!filter) return;
+  if (!filter) {
+    if (sheet.filteredRows) commitFilter(store, 'Clear Filter', sheet, undefined, showFilteredRows);
+    return;
+  }
   commitFilter(store, 'Clear Filter', sheet, clearFilters(filter), (draft) =>
     showFilteredRows(draft, filter.range),
   );

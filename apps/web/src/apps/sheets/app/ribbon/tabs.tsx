@@ -6,7 +6,12 @@ import { CutCopyButtons, PasteButton } from '../../features/clipboard/ClipboardB
 import { ClearButton } from '../../features/clear/ClearButton';
 import { ConditionalFormattingButton } from '../../features/conditionalFormatting';
 import { FillButton } from '../../features/fill/FillButton';
-import { ClearFilterButton, FilterToggleButton, ReapplyFilterButton } from '../../features/filter';
+import {
+  AdvancedFilterButton,
+  ClearFilterButton,
+  FilterToggleButton,
+  ReapplyFilterButton,
+} from '../../features/filter';
 import { FindSelectButton } from '../../features/find/FindSelectButton';
 import { FormatGroups } from '../../features/format/FormatGroups';
 import { FunctionMenus, InsertFunctionButton } from '../../features/functions/FunctionLibrary';
@@ -81,6 +86,7 @@ export function ribbonTabs(): TabDef[] {
           filter={<FilterToggleButton />}
           clearFilter={<ClearFilterButton />}
           reapplyFilter={<ReapplyFilterButton />}
+          advancedFilter={<AdvancedFilterButton />}
         />
       ),
     },

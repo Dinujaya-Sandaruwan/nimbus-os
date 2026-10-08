@@ -9,8 +9,11 @@ import { activeSheetOf, type SheetsStore, useSheetsStore } from '../shared/store
 
 /** Home > Editing > Sort & Filter's entries: the sort feature's sorts, then the filter's. */
 function sortFilterMenu(store: SheetsStore): MenuEntry[] {
-  const filter = activeSheetOf(store.getState()).autoFilter;
-  const filtered = filter?.columns.some((column) => column.criteria !== undefined) ?? false;
+  const sheet = activeSheetOf(store.getState());
+  const filter = sheet.autoFilter;
+  const filtered = filter
+    ? filter.columns.some((column) => column.criteria !== undefined)
+    : sheet.filteredRows !== undefined;
   return [
     { label: 'Sort A to Z', onSelect: () => quickSort(store, 'ascending') },
     { label: 'Sort Z to A', onSelect: () => quickSort(store, 'descending') },

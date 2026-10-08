@@ -72,5 +72,11 @@ export {
   toggleAutoFilter,
 } from './filterCommands';
 export { FilterButtons } from './FilterButtons';
-export { CustomFilterHost, Top10FilterHost } from './FilterDialogHosts';
-export { ClearFilterButton, FilterToggleButton, ReapplyFilterButton } from './FilterRibbon';
+export { ADVANCED_FILTER, runAdvancedFilter } from './advancedCommands';
+export { AdvancedFilterHost, CustomFilterHost, Top10FilterHost } from './FilterDialogHosts';
+export {
+  AdvancedFilterButton,
+  ClearFilterButton,
+  FilterToggleButton,
+  ReapplyFilterButton,
+} from './FilterRibbon';

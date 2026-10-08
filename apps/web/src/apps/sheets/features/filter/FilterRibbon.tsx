@@ -4,6 +4,7 @@ import { RibbonButton } from '@/components/office/RibbonButton';
 
 import { activeSheetOf, useSheets, useSheetsStore } from '../../shared/store/store';
 
+import { ADVANCED_FILTER } from './advancedCommands';
 import { clearAutoFilter, reapplyFilter, toggleAutoFilter } from './filterCommands';
 
 /** Data > Filter: turns the AutoFilter's buttons on or off, lit while on. */
@@ -27,11 +28,11 @@ export function FilterToggleButton() {
 /** Data > Clear: shows every row the filter hid and clears its criteria. */
 export function ClearFilterButton() {
   const store = useSheetsStore();
-  const filtered = useSheets(
-    (state) =>
-      activeSheetOf(state).autoFilter?.columns.some((column) => column.criteria !== undefined) ??
-      false,
-  );
+  const filtered = useSheets((state) => {
+    const sheet = activeSheetOf(state);
+    if (!sheet.autoFilter) return sheet.filteredRows !== undefined;
+    return sheet.autoFilter.columns.some((column) => column.criteria !== undefined);
+  });
   return (
     <RibbonButton
       label="Clear"
@@ -56,6 +57,20 @@ export function ReapplyFilterButton() {
       disabled={!on}
       tip="Reapply: reapply the filter and sort in the current range."
       onClick={() => reapplyFilter(store)}
+    />
+  );
+}
+
+/** Data > Advanced: opens Advanced Filter. */
+export function AdvancedFilterButton() {
+  const store = useSheetsStore();
+  return (
+    <RibbonButton
+      label="Advanced"
+      icon={<Filter size={14} />}
+      showLabel
+      tip="Advanced: filter using complex criteria, or copy the records that pass to another place."
+      onClick={() => store.getState().openDialog(ADVANCED_FILTER)}
     />
   );
 }

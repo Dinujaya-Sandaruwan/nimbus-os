@@ -1,7 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { activeSheetOf, useSheets, useSheetsStore } from '../../shared/store/store';
 
+import { advancedInitial, readRange, runAdvancedFilter } from './advancedCommands';
+import { AdvancedFilterDialog } from './AdvancedFilterDialog';
 import { growFilterRange } from './applyFilter';
 import { columnChecklist } from './checklist';
 import type { FilterPreset } from './customOperators';
@@ -77,6 +79,23 @@ export function Top10FilterHost({ onClose }: { onClose: () => void }) {
       onOk={(filter) => {
         onClose();
         filterColumn(store, col, filter);
+      }}
+      onCancel={onClose}
+    />
+  );
+}
+
+/** Data > Advanced: filters a list in place or copies its records, by a criteria range. */
+export function AdvancedFilterHost({ onClose }: { onClose: () => void }) {
+  const store = useSheetsStore();
+  const [initial] = useState(() => advancedInitial(store));
+  return (
+    <AdvancedFilterDialog
+      initial={initial}
+      parseRange={readRange}
+      onOk={(request) => {
+        onClose();
+        runAdvancedFilter(store, request);
       }}
       onCancel={onClose}
     />

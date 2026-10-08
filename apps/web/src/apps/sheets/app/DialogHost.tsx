@@ -32,6 +32,8 @@ import { FormatCellsDialog } from '../features/format/cells/FormatCellsDialog';
 import { MERGE_WARNING } from '../features/format/merge';
 import { MergeWarning } from '../features/format/MergeWarning';
 import {
+  ADVANCED_FILTER,
+  AdvancedFilterHost,
   CUSTOM_FILTER,
   CustomFilterHost,
   FILTER_MENU,
@@ -97,6 +99,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [FILTER_MENU]: FilterMenuHost,
   [CUSTOM_FILTER]: CustomFilterHost,
   [TOP10_FILTER]: Top10FilterHost,
+  [ADVANCED_FILTER]: AdvancedFilterHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

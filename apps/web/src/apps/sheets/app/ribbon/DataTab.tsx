@@ -37,6 +37,7 @@ export function DataTab({
   filter,
   clearFilter,
   reapplyFilter,
+  advancedFilter,
 }: {
   /** Sort A to Z and Sort Z to A, stacked. */
   quickSort?: ReactNode;
@@ -46,6 +47,8 @@ export function DataTab({
   filter?: ReactNode;
   clearFilter?: ReactNode;
   reapplyFilter?: ReactNode;
+  /** Advanced, which opens Advanced Filter. */
+  advancedFilter?: ReactNode;
 }) {
   return (
     <>
@@ -70,7 +73,7 @@ export function DataTab({
         <Rows>
           {clearFilter ?? <Stub label="Clear" icon={<FilterX size={14} />} showLabel />}
           {reapplyFilter ?? <Stub label="Reapply" icon={<RefreshCw size={14} />} showLabel />}
-          <Stub label="Advanced" icon={<Filter size={14} />} showLabel />
+          {advancedFilter ?? <Stub label="Advanced" icon={<Filter size={14} />} showLabel />}
         </Rows>
       </RibbonGroup>
       <RibbonGroup label="Data Tools">
