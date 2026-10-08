@@ -34,6 +34,7 @@ import {
   toggleFont,
   toggleUnderline,
 } from './cellFormat';
+import { openFormatCells } from './cells/formatCells';
 import { FORMAT_KEYS } from './formatKeys';
 
 import { completeFont, FONT_NAMES, THEME_FONTS } from './formatLists';
@@ -207,7 +208,10 @@ export function FontGroup() {
   ];
 
   return (
-    <RibbonGroup label="Font">
+    <RibbonGroup
+      label="Font"
+      launcher={{ label: 'Font Settings', onClick: () => openFormatCells(store, 'font') }}
+    >
       <Rows>
         <Row>
           <FontBoxes />

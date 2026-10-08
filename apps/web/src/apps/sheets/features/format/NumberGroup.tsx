@@ -16,8 +16,12 @@ import { getValue } from '../../shared/model/cells';
 import { activeSheetOf, useSheets, useSheetsStore, type Sheets } from '../../shared/store/store';
 
 import { activeStyle, setNumberFormat, stepDecimals } from './cellFormat';
+import { openFormatCells } from './cells/formatCells';
 
 import { CURRENCIES, formatCategoryLabel, typedFormat } from './formatLists';
+
+// The list's last entry, which opens Format Cells rather than being a format.
+const MORE_FORMATS = '\u0000more';
 
 const activeValue = (state: Sheets) =>
   getValue(activeSheetOf(state), state.selection.active.row, state.selection.active.col);
@@ -42,6 +46,7 @@ export function NumberGroup() {
         selected: style.numFmt === entry.code,
       })),
     },
+    { options: [{ value: MORE_FORMATS, text: 'More Number Formats...' }] },
   ];
   const currencyMenu = (): MenuEntry[] =>
     CURRENCIES.map(([label, code]) => ({
@@ -50,7 +55,10 @@ export function NumberGroup() {
     }));
 
   return (
-    <RibbonGroup label="Number">
+    <RibbonGroup
+      label="Number"
+      launcher={{ label: 'Number Format', onClick: () => openFormatCells(store, 'number') }}
+    >
       <Rows>
         <Row>
           <ComboBox
@@ -59,7 +67,10 @@ export function NumberGroup() {
             width={110}
             tip="Choose the format for your cells, such as percentage, currency, date or time."
             sections={sections}
-            onPick={(code) => setNumberFormat(store, code)}
+            onPick={(code) => {
+              if (code === MORE_FORMATS) openFormatCells(store, 'number');
+              else setNumberFormat(store, code);
+            }}
             onCommit={(text) => {
               const code = typedFormat(text);
               if (code) setNumberFormat(store, code);
