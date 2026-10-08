@@ -22,7 +22,7 @@ const { createWorkbook } = await import('../../shared/model/workbook');
 const { createSheetsStore, isDirty } = await import('../../shared/store/store');
 const { fileKeyDown } = await import('./context');
 const { fileNotices } = await import('./notices');
-const { useSheetsOptions } = await import('./options');
+const { useSheetsOptions } = await import('../../shared/store/options');
 const { useRecentFiles } = await import('./recent');
 const { confirmClose, saveFile, saveFileAs, savedProperties } = await import('./save');
 

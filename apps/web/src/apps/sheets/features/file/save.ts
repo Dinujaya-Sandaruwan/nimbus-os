@@ -6,6 +6,7 @@ import { canWrite } from '@/system/fs/access';
 import { basename, dirname } from '@/system/fs/paths';
 
 import type { Workbook, WorkbookProperties } from '../../shared/model/workbook';
+import { authorName, useSheetsOptions } from '../../shared/store/options';
 import { isDirty, type Sheets, type SheetsStore } from '../../shared/store/store';
 
 import {
@@ -16,7 +17,6 @@ import {
   type WorkbookFormats,
 } from './formats';
 import { documentsFolder } from './load';
-import { useSheetsOptions } from './options';
 import { useRecentFiles } from './recent';
 import { fileNotices } from './notices';
 
@@ -41,10 +41,6 @@ export async function alertFailure(ctx: FileContext, title: string, error: unkno
     buttons: [{ label: 'OK', value: null, role: 'default' }],
   });
 }
-
-/** The name saves are signed with: Excel Options' user name, else the signed-in user's. */
-export const authorName = (): string =>
-  useSheetsOptions.getState().userName.trim() || useSessionStore.getState().displayName;
 
 /** The properties a save records: the first save's author and date are kept. */
 export function savedProperties(

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { idbStorage } from '@/lib/idb-storage';
+import { useSessionStore } from '@/stores/session';
 
 /**
  * Excel Options that hold for every Sheets window, kept across sessions:
@@ -45,3 +46,7 @@ export const useSheetsOptions = create<OptionsStore>()(
     },
   ),
 );
+
+/** The name saves and notes are signed with: Excel Options' user name, else the signed-in user's. */
+export const authorName = (): string =>
+  useSheetsOptions.getState().userName.trim() || useSessionStore.getState().displayName;

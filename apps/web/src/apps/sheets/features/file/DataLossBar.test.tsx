@@ -7,7 +7,7 @@ import { createSheetsStore, SheetsContext } from '../../shared/store/store';
 import { FileContextValue } from './context';
 import { DataLossBar } from './DataLossBar';
 import { fileNotices } from './notices';
-import { useSheetsOptions } from './options';
+import { useSheetsOptions } from '../../shared/store/options';
 
 afterEach(cleanup);
 

@@ -3,7 +3,7 @@ import { useStore } from 'zustand';
 
 import { useFileContext } from './context';
 import { fileNotices } from './notices';
-import { useSheetsOptions } from './options';
+import { useSheetsOptions } from '../../shared/store/options';
 import { Spinner } from './Spinner';
 import { usePending } from './usePending';
 import { saveFileAs } from './save';
