@@ -5,7 +5,7 @@ import { DeleteButton, InsertButton } from '../../features/cells/CellsButtons';
 import { CutCopyButtons, PasteButton } from '../../features/clipboard/ClipboardButtons';
 import { ClearButton } from '../../features/clear/ClearButton';
 import { ConditionalFormattingButton } from '../../features/conditionalFormatting';
-import { FlashFillButton } from '../../features/datatools';
+import { FlashFillButton, RemoveDuplicatesButton } from '../../features/datatools';
 import {
   AdvancedFilterButton,
   ClearFilterButton,
@@ -89,6 +89,7 @@ export function ribbonTabs(): TabDef[] {
           reapplyFilter={<ReapplyFilterButton />}
           advancedFilter={<AdvancedFilterButton />}
           flashFill={<FlashFillButton />}
+          removeDuplicates={<RemoveDuplicatesButton />}
         />
       ),
     },

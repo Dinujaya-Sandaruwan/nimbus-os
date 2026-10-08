@@ -39,6 +39,7 @@ export function DataTab({
   reapplyFilter,
   advancedFilter,
   flashFill,
+  removeDuplicates,
 }: {
   /** Sort A to Z and Sort Z to A, stacked. */
   quickSort?: ReactNode;
@@ -51,6 +52,7 @@ export function DataTab({
   /** Advanced, which opens Advanced Filter. */
   advancedFilter?: ReactNode;
   flashFill?: ReactNode;
+  removeDuplicates?: ReactNode;
 }) {
   return (
     <>
@@ -82,7 +84,7 @@ export function DataTab({
         <Stub label="Text to Columns" icon={<Columns2 size={22} />} size="large" />
         <Rows>
           {flashFill ?? <Stub label="Flash Fill" icon={<Zap size={14} />} />}
-          <Stub label="Remove Duplicates" icon={<CopyMinus size={14} />} />
+          {removeDuplicates ?? <Stub label="Remove Duplicates" icon={<CopyMinus size={14} />} />}
           <Stub label="Data Validation" icon={<ShieldCheck size={14} />} />
         </Rows>
         <Rows>

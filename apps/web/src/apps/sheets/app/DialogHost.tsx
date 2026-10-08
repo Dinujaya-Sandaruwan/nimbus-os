@@ -29,6 +29,12 @@ import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
 import { InvalidReference } from '../features/formulaBar/InvalidReference';
 import { FORMAT_CELLS } from '../features/format/cells/formatCells';
 import { FormatCellsDialog } from '../features/format/cells/FormatCellsDialog';
+import {
+  DUPLICATES_EXPAND,
+  DuplicatesExpandHost,
+  REMOVE_DUPLICATES,
+  RemoveDuplicatesHost,
+} from '../features/datatools';
 import { MERGE_WARNING } from '../features/format/merge';
 import { MergeWarning } from '../features/format/MergeWarning';
 import {
@@ -100,6 +106,8 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [CUSTOM_FILTER]: CustomFilterHost,
   [TOP10_FILTER]: Top10FilterHost,
   [ADVANCED_FILTER]: AdvancedFilterHost,
+  [REMOVE_DUPLICATES]: RemoveDuplicatesHost,
+  [DUPLICATES_EXPAND]: DuplicatesExpandHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

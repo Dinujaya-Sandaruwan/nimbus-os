@@ -46,10 +46,7 @@ describe('Sheets window', () => {
     ]);
     expect(screen.getByRole('button', { name: 'File' })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Data' }));
-    expect(screen.getByRole('button', { name: /Remove Duplicates/ })).toHaveProperty(
-      'disabled',
-      true,
-    );
+    expect(screen.getByRole('button', { name: /Consolidate/ })).toHaveProperty('disabled', true);
   });
 
   it('undoes and redoes from the Quick Access Toolbar', () => {
