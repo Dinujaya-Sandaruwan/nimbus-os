@@ -7,8 +7,9 @@ import { PasteSpecial } from '../features/clipboard/PasteSpecial';
 import { FormulaProblem } from '../features/editing/FormulaProblem';
 import { SERIES_DIALOG } from '../features/fill/fill';
 import { SeriesDialog } from '../features/fill/SeriesDialog';
-import { FIND_DIALOG } from '../features/find/find';
+import { FIND_DIALOG, GO_TO_DIALOG, GO_TO_SPECIAL } from '../features/find/find';
 import { FindReplaceDialog } from '../features/find/FindReplaceDialog';
+import { GoToDialog, GoToSpecialDialog } from '../features/find/GoToDialogs';
 import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
 import { InvalidReference } from '../features/formulaBar/InvalidReference';
 import { MERGE_WARNING } from '../features/format/merge';
@@ -52,6 +53,8 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [DELETE_CELLS]: DeleteCells,
   [SERIES_DIALOG]: SeriesDialog,
   [FIND_DIALOG]: FindReplaceDialog,
+  [GO_TO_DIALOG]: GoToDialog,
+  [GO_TO_SPECIAL]: GoToSpecialDialog,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */
