@@ -6,6 +6,7 @@ import type { SortState } from './sort';
 import type { Color } from './styles';
 import type { Table } from './table';
 import type { Outline } from './outline';
+import type { ProtectedRange, SheetProtection } from './protection';
 import type { DataValidation } from './validation';
 
 /**
@@ -59,6 +60,10 @@ export interface Sheet {
   validations?: DataValidation[];
   /** Grouped rows and columns, when any are. */
   outline?: Outline;
+  /** Review > Protect Sheet, when it's on. */
+  protection?: SheetProtection;
+  /** Review > Allow Edit Ranges: cells that may change while the sheet is protected. */
+  protectedRanges?: ProtectedRange[];
 }
 
 export interface SheetSelection {

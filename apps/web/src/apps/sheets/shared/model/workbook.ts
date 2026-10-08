@@ -2,6 +2,7 @@ import { OFFICE_THEME, type OfficeTheme } from '@/components/office/theme';
 
 import { parseA1 } from './address';
 import { createSheet, isValidSheetName, type Sheet } from './sheet';
+import type { WorkbookProtection } from './protection';
 import { createStyleTable, type StyleTable } from './styles';
 
 /**
@@ -26,6 +27,8 @@ export interface Workbook {
   theme: OfficeTheme;
   /** What File > Info shows, kept from the file the workbook was opened from. */
   properties: WorkbookProperties;
+  /** Review > Protect Workbook, when it's on. */
+  protection?: WorkbookProtection;
 }
 
 /** A workbook's document properties, as `docProps/core.xml` and `app.xml` keep them. */
