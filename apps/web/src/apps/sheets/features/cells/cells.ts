@@ -1,5 +1,6 @@
 import { MAX_COLS, MAX_ROWS, type RangeRef } from '../../shared/model/address';
 import { showAlert } from '../../shared/store/alert';
+import { permitted, sayProtected, shiftLock } from '../../shared/store/guard';
 import { activeRangeOf, isWholeColumns, isWholeRows } from '../../shared/store/selection';
 import {
   OVERLAPPING,
@@ -47,6 +48,12 @@ function shiftRanges(
     showAlert(store, OVERLAPPING);
     return false;
   }
+  // A protected sheet says, before anything moves, when it keeps its rows and columns.
+  const lock = shiftLock(sheet, state.engine.workbook.styles, ranges, way, insert);
+  if (lock) {
+    sayProtected(state, lock);
+    return false;
+  }
   const edits = ranges
     .map((range) => shiftEditOf(sheet.id, range, way, insert))
     // Last first, so each leaves the others where they were.
@@ -60,9 +67,11 @@ function shiftRanges(
   }
   const selection = state.selection;
   state.set({ edit: null });
-  state.transact(insert ? 'Insert' : 'Delete', (tx) => {
-    for (const edit of edits) shift(tx, edit, state.shifters);
-  });
+  permitted(() =>
+    state.transact(insert ? 'Insert' : 'Delete', (tx) => {
+      for (const edit of edits) shift(tx, edit, state.shifters);
+    }),
+  );
   // The selection stays where it was, over the new cells or those that closed up.
   store.getState().select(selection, { reveal: false });
   return true;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { MAX_COLS } from '../../shared/model/address';
 import { getValue } from '../../shared/model/cells';
+import { DEFAULT_PERMISSIONS, type SheetPermissions } from '../../shared/model/protection';
 import { ALERT } from '../../shared/store/alert';
 import { cellSelection, rangeSelection } from '../../shared/store/selection';
 import { activeSheetOf, createSheetsStore, type SheetsStore } from '../../shared/store/store';
@@ -109,5 +110,57 @@ describe('inserting and deleting cells', () => {
     cellsKeyDown(store, { ...key, key: '-', code: 'Minus' });
     expect(value(store, 0, 0)).toBe(10);
     expect(cellsKeyDown(store, { ...key, ctrlKey: false })).toBe(false);
+  });
+});
+
+describe('on a protected sheet', () => {
+  /** The grid, row 2 formatted (as Insert copies) and protected with `allow`. */
+  function guarded(allow: Partial<SheetPermissions>) {
+    const store = grid();
+    const state = store.getState();
+    state.transact('Bold', (tx) =>
+      tx.patchStyle(state.activeSheet, [{ top: 1, left: 0, bottom: 1, right: 2 }], { bold: true }),
+    );
+    activeSheetOf(store.getState()).protection = { allow: { ...DEFAULT_PERMISSIONS, ...allow } };
+    return store;
+  }
+
+  it('inserts whole rows only when Insert rows is allowed', () => {
+    const refused = guarded({});
+    refused.getState().select(cellSelection(2, 0));
+    expect(insertLines(refused, 'rows')).toBe(false);
+    expect(refused.getState().dialog).toBe(ALERT);
+    expect(value(refused, 2, 0)).toBe(20);
+
+    const allowed = guarded({ insertRows: true });
+    allowed.getState().select(cellSelection(2, 0));
+    expect(insertLines(allowed, 'rows')).toBe(true);
+    expect(value(allowed, 3, 0)).toBe(20);
+    expect(allowed.getState().dialog).toBeNull();
+  });
+
+  it('never shifts cells on their own', () => {
+    const store = guarded({ insertRows: true, insertColumns: true });
+    store.getState().select(cellSelection(1, 1));
+    expect(insertCells(store, 'down')).toBe(false);
+    expect(value(store, 1, 1)).toBe(11);
+  });
+
+  it('deletes rows only when allowed and none of their cells are locked', () => {
+    const store = guarded({ deleteRows: true });
+    store.getState().select(cellSelection(0, 0));
+    expect(deleteLines(store, 'rows')).toBe(false);
+    expect(value(store, 0, 0)).toBe(0);
+    store.getState().set({ dialog: null });
+    const state = store.getState();
+    activeSheetOf(state).protection = undefined;
+    state.transact('Unlock', (tx) =>
+      tx.patchStyle(state.activeSheet, [{ top: 0, left: 0, bottom: 0, right: MAX_COLS - 1 }], {
+        locked: false,
+      }),
+    );
+    activeSheetOf(state).protection = { allow: { ...DEFAULT_PERMISSIONS, deleteRows: true } };
+    expect(deleteLines(store, 'rows')).toBe(true);
+    expect(value(store, 0, 0)).toBe(10);
   });
 });

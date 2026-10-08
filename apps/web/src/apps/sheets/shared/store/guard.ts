@@ -1,7 +1,10 @@
 import type { RangeRef } from '../model/address';
 import { cellLock, lockIn, sheetForbids, type CellLock } from '../model/protection';
+import type { Sheet } from '../model/sheet';
+import type { StyleTable } from '../model/styles';
 import { ALERT } from './alert';
 import type { Sheets } from './store';
+import type { ShiftWay } from './shifting';
 import type { SheetPatch, Tx } from './tx';
 import { sheetOf } from './tx';
 
@@ -14,7 +17,8 @@ import { sheetOf } from './tx';
  * is allowed; columns and rows keep their sizes unless Format columns or
  * Format rows is; merges, tables, conditional formats and validation stay
  * as they are. Reshaping (inserting rows) and drawings are left to the
- * commands that make them, which ask `sheetForbids` first.
+ * commands that make them, which ask `sheetForbids` (or `shiftLock`)
+ * first and then make their change `permitted`.
  */
 
 /** Excel's words for a change a protected sheet refuses. */
@@ -31,6 +35,49 @@ export class Protected extends Error {
 
 const LOCKED: CellLock = { kind: 'locked' };
 
+let permits = 0;
+
+/**
+ * Runs `change` with the guard standing aside, for a command that has
+ * already asked what the sheet allows: an allowed Insert rows copies
+ * formats and moves conditional formats along, which are part of it.
+ */
+export function permitted<T>(change: () => T): T {
+  permits++;
+  try {
+    return change();
+  } finally {
+    permits--;
+  }
+}
+
+/**
+ * What keeps cells from being inserted or deleted on a protected sheet:
+ * whole rows and columns go in when Insert rows or columns is allowed,
+ * and out when Delete rows or columns is and none of their cells are
+ * locked, as in Excel; cells shifted on their own never do.
+ */
+export function shiftLock(
+  sheet: Sheet,
+  styles: StyleTable,
+  ranges: readonly RangeRef[],
+  way: ShiftWay,
+  insert: boolean,
+): CellLock | null {
+  if (!sheet.protection) return null;
+  if (way !== 'rows' && way !== 'cols') return LOCKED;
+  const rows = way === 'rows';
+  const action = insert
+    ? rows
+      ? 'insertRows'
+      : 'insertColumns'
+    : rows
+      ? 'deleteRows'
+      : 'deleteColumns';
+  if (sheetForbids(sheet, action)) return LOCKED;
+  return insert ? null : lockIn(sheet, styles, ranges);
+}
+
 /** Sheet settings a protected sheet keeps, whatever it allows. */
 const FIXED: readonly (keyof SheetPatch)[] = [
   'conditionalFormats',
@@ -46,15 +93,19 @@ export function guardingTx(inner: Tx): Tx {
     if (lock) throw new Protected(lock);
   };
   const cell = (sheetId: number, row: number, col: number) =>
-    refuse(cellLock(sheet(sheetId), inner.workbook.styles, row, col));
+    permits === 0 && refuse(cellLock(sheet(sheetId), inner.workbook.styles, row, col));
   const cells = (sheetId: number, ranges: readonly RangeRef[]) =>
-    refuse(lockIn(sheet(sheetId), inner.workbook.styles, ranges));
+    permits === 0 && refuse(lockIn(sheet(sheetId), inner.workbook.styles, ranges));
   /** Formats of locked cells, unless Format cells is allowed. */
   const format = (sheetId: number, ranges: readonly RangeRef[]) => {
     if (sheetForbids(sheet(sheetId), 'formatCells')) cells(sheetId, ranges);
   };
   const forbid = (sheetId: number, ...actions: Parameters<typeof sheetForbids>[1][]) => {
-    if (actions.length > 0 && actions.every((action) => sheetForbids(sheet(sheetId), action)))
+    if (
+      permits === 0 &&
+      actions.length > 0 &&
+      actions.every((action) => sheetForbids(sheet(sheetId), action))
+    )
       throw new Protected(LOCKED);
   };
 
@@ -108,11 +159,11 @@ export function guardingTx(inner: Tx): Tx {
       inner.setHidden(sheetId, axis, indices, hidden);
     },
     setMerges(sheetId, merges) {
-      if (sheet(sheetId).protection) throw new Protected(LOCKED);
+      if (permits === 0 && sheet(sheetId).protection) throw new Protected(LOCKED);
       inner.setMerges(sheetId, merges);
     },
     updateSheet(sheetId, patch) {
-      if (sheet(sheetId).protection) {
+      if (permits === 0 && sheet(sheetId).protection) {
         if (FIXED.some((key) => key in patch)) throw new Protected(LOCKED);
         if ('autoFilter' in patch || 'filteredRows' in patch) forbid(sheetId, 'autoFilter');
         if ('sortState' in patch) forbid(sheetId, 'sort');
