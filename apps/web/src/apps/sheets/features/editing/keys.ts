@@ -32,6 +32,7 @@ export function gridKeyDown(store: SheetsStore, event: KeyboardEvent): boolean {
   if (event.ctrlKey || event.metaKey || event.altKey) return false;
   switch (event.key) {
     case 'F2':
+      if (event.shiftKey) return false;
       startEdit(store, { mode: 'edit' });
       return true;
     case 'Backspace':

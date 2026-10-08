@@ -25,11 +25,16 @@ export function ReviewTab({
   protectSheet,
   protectWorkbook,
   allowEditRanges,
+  notes,
+  deleteNote,
 }: {
   /** Protect Sheet, and Unprotect Sheet on a protected one. */
   protectSheet?: ReactNode;
   protectWorkbook?: ReactNode;
   allowEditRanges?: ReactNode;
+  notes?: ReactNode;
+  /** Comments' Delete, which deletes the selected cells' notes. */
+  deleteNote?: ReactNode;
 }) {
   return (
     <>
@@ -49,14 +54,14 @@ export function ReviewTab({
       <RibbonGroup label="Comments">
         <Stub label="New Comment" icon={<MessageSquarePlus size={22} />} size="large" />
         <Rows>
-          <Stub label="Delete" icon={<Trash2 size={14} />} showLabel />
+          {deleteNote ?? <Stub label="Delete" icon={<Trash2 size={14} />} showLabel />}
           <Stub label="Previous Comment" icon={<ArrowLeft size={14} />} showLabel />
           <Stub label="Next Comment" icon={<ArrowRight size={14} />} showLabel />
         </Rows>
         <Stub label="Show Comments" icon={<MessageSquare size={22} />} size="large" />
       </RibbonGroup>
       <RibbonGroup label="Notes">
-        <Stub label="Notes" icon={<StickyNote size={22} />} size="large" />
+        {notes ?? <Stub label="Notes" icon={<StickyNote size={22} />} size="large" />}
       </RibbonGroup>
       <RibbonGroup label="Protect">
         {protectSheet ?? <Stub label="Protect Sheet" icon={<Lock size={22} />} size="large" />}
