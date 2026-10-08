@@ -11,6 +11,7 @@ import { useEditingGrid } from '../features/editing/useEditingGrid';
 import { fillKeyDown } from '../features/fill/fill';
 import { FillHandle } from '../features/fill/FillHandle';
 import { fillHandleDown } from '../features/fill/handleDrag';
+import { findKeyDown } from '../features/find/find';
 import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
@@ -42,6 +43,7 @@ export function SheetGrid() {
         cellsKeyDown(store, event) ||
         autoSumKeyDown(store, event) ||
         fillKeyDown(store, event) ||
+        findKeyDown(store, event) ||
         sizingKeyDown(store, event) ||
         formatKeyDown(store, event)
       )

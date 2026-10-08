@@ -67,10 +67,12 @@ export function EditingGroup({
   autoSum,
   fill,
   clear,
+  findSelect,
 }: {
   autoSum?: ReactNode;
   fill?: ReactNode;
   clear?: ReactNode;
+  findSelect?: ReactNode;
 }) {
   return (
     <RibbonGroup label="Editing">
@@ -80,7 +82,7 @@ export function EditingGroup({
         {clear ?? <Stub label="Clear" icon={<Eraser size={14} />} showLabel />}
       </Rows>
       <Stub label="Sort & Filter" icon={<ArrowUpDown size={22} />} size="large" />
-      <Stub label="Find & Select" icon={<Search size={22} />} size="large" />
+      {findSelect ?? <Stub label="Find & Select" icon={<Search size={22} />} size="large" />}
     </RibbonGroup>
   );
 }
@@ -123,6 +125,7 @@ export function HomeTab({
   cutCopy,
   cellsInsert,
   cellsDelete,
+  findSelect,
 }: {
   /** The Font, Alignment and Number groups. */
   format?: ReactNode;
@@ -135,6 +138,7 @@ export function HomeTab({
   /** Insert and Delete in the Cells group. */
   cellsInsert?: ReactNode;
   cellsDelete?: ReactNode;
+  findSelect?: ReactNode;
 }) {
   return (
     <>
@@ -142,7 +146,7 @@ export function HomeTab({
       {format ?? <FormatStubs />}
       <StylesGroup />
       <CellsGroup insert={cellsInsert} remove={cellsDelete} />
-      <EditingGroup autoSum={autoSum} fill={fill} clear={clear} />
+      <EditingGroup autoSum={autoSum} fill={fill} clear={clear} findSelect={findSelect} />
     </>
   );
 }
