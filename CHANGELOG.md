@@ -297,6 +297,46 @@ All notable changes to this project are documented here. The format follows
     without a connection, and can be removed once played.
   - Saved episodes and listening history, with keyboard shortcuts and the
     menu bar for playback.
+- Sheets, a spreadsheet modelled on Microsoft Excel, in the Office
+  folder in the Launcher:
+  - **Workspace:** Excel's title bar and ribbon, a formula bar with the
+    Name Box, sheet tabs to add, rename, move, copy, colour and hide
+    sheets, and a status bar that sums, counts and averages the
+    selection, with zoom. Every change can be undone and redone.
+  - **Cells:** select with the mouse and keyboard, type or edit in place,
+    point at cells while writing formulas, resize, AutoFit and hide
+    columns and rows, insert and delete cells, rows and columns, cut,
+    copy and paste (with Paste Special and Paste Options), fill with
+    Ctrl+D, Ctrl+R, Home > Fill and the fill handle, Flash Fill, AutoSum,
+    Clear, and Find, Replace, Go To and Go To Special.
+  - **Formulas:** Excel's operators and over 400 functions, among them
+    XLOOKUP, FILTER, SORT, LET, LAMBDA, the statistical, financial,
+    engineering, database and text functions, spilled arrays,
+    structured references to tables and iterative calculation. The
+    Formulas tab has the Function Library, Insert Function, the Name
+    Manager and Evaluate Formula.
+  - **Formatting:** the Home tab's Font, Alignment and Number groups and a
+    Format Cells dialog (Ctrl+1), with Excel's number format codes, fill
+    patterns, gradients and borders, and Conditional Formatting with
+    highlight rules, data bars, colour scales, icon sets and a Rules
+    Manager.
+  - **Data:** sort by many levels, colours and icons, AutoFilter with
+    value checklists, Custom and Top 10 filters, Advanced Filter, Text to
+    Columns, Remove Duplicates, and Data Validation with input messages,
+    list drop-downs, error alerts and Circle Invalid Data.
+  - **Tables:** Insert > Table (Ctrl+T) and Format as Table in Excel's 60
+    styles, a Table Design tab to rename, resize, style and convert them
+    to ranges, filter buttons on their header rows, a total row whose
+    functions are picked from a drop-down, and calculated columns and
+    tables that grow as data is typed beside them.
+  - **View:** freeze and split panes, gridlines, headings and the formula
+    bar shown or hidden, zoom to selection and Page Break Preview.
+  - **Files:** opens and saves Excel workbooks (`.xlsx`) with their
+    formats, tables, filters and validation, opens templates and CSV
+    files, and starts new workbooks from budget, invoice, to-do, loan
+    and calendar templates. The File tab's backstage has Home, New,
+    Open, Info, Save As and Close, and Sheets asks before closing
+    unsaved changes. Files opens Excel workbooks in Sheets.
 
 ### Changed
 
