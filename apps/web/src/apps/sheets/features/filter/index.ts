@@ -81,3 +81,8 @@ export {
   FilterToggleButton,
   ReapplyFilterButton,
 } from './FilterRibbon';
+export {
+  filterBySelectedCell,
+  selectedCellFilterMenu,
+  type SelectedCellFilter,
+} from './selectedCellFilter';

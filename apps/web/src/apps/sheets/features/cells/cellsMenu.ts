@@ -5,7 +5,7 @@ import { deleteSheet, insertSheet, sheetsFixed, visibleSheets } from '../../shar
 import type { LineAxis } from '../../shared/store/sizing';
 import type { SheetsStore } from '../../shared/store/store';
 
-import { DELETE_CELLS, deleteLines, INSERT_CELLS, insertLines } from './cells';
+import { DELETE_CELLS, deleteLines, INSERT_CELLS, insertLines, insertOrAsk } from './cells';
 
 export const LAST_SHEET = 'A workbook must contain at least one visible worksheet.';
 
@@ -43,19 +43,26 @@ export function deleteMenu(store: SheetsStore): MenuEntry[] {
   ];
 }
 
+/** Clear Contents, from a right-click menu. */
+function clearContents(store: SheetsStore): void {
+  const state = store.getState();
+  state.transact('Clear', (tx) => tx.clearContents(state.activeSheet, state.selection.ranges));
+}
+
 /** What Insert and Delete add to the column and row header menus. */
 export function cellsHeaderMenu(store: SheetsStore, axis: LineAxis): MenuEntry[] {
   return [
     { label: 'Insert', onSelect: () => insertLines(store, axis) },
     { label: 'Delete', onSelect: () => deleteLines(store, axis) },
-    {
-      label: 'Clear Contents',
-      onSelect: () => {
-        const state = store.getState();
-        state.transact('Clear', (tx) =>
-          tx.clearContents(state.activeSheet, state.selection.ranges),
-        );
-      },
-    },
+    { label: 'Clear Contents', onSelect: () => clearContents(store) },
+  ];
+}
+
+/** And to the cells' menu: whole rows or columns go straight away, else a dialog asks which way. */
+export function cellsMenu(store: SheetsStore): MenuEntry[] {
+  return [
+    { label: 'Insert...', onSelect: () => insertOrAsk(store, true) },
+    { label: 'Delete...', onSelect: () => insertOrAsk(store, false) },
+    { label: 'Clear Contents', onSelect: () => clearContents(store) },
   ];
 }

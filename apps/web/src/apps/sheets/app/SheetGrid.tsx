@@ -35,7 +35,7 @@ import { useSheetsStore } from '../shared/store/store';
 
 import { tableKeyDown, TotalRowLayer, useTableEntries, useTableShifts } from '../features/tables';
 import { formulasKeyDown } from './formulaKeys';
-import { openHeaderMenu } from './gridMenus';
+import { openCellMenu, openHeaderMenu } from './gridMenus';
 
 /** Drawn over the cells in every pane, in this order. */
 const OVERLAYS: readonly GridOverlay[] = [
@@ -66,6 +66,7 @@ export function SheetGrid() {
   useClipboardEvents(store, cellsRef);
   const cellProps: HTMLAttributes<HTMLDivElement> = {
     ...editing.cellProps,
+    onContextMenu: (event) => openCellMenu(store, event),
     onKeyDown: (event) => {
       editing.cellProps.onKeyDown?.(event);
       if (event.defaultPrevented) return;

@@ -66,3 +66,4 @@ export {
 } from './sortCommands';
 export { QuickSortButtons, SortButton } from './SortButtons';
 export { SortHost, SortWarningHost } from './SortDialogHosts';
+export { sortCellMenu } from './sortMenu';
