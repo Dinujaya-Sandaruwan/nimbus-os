@@ -94,3 +94,28 @@ describe('an edit', () => {
     expect(getStyle(state.engine.workbook.styles, styleIdAt(sheet, 0, 0)).wrap).toBe(true);
   });
 });
+
+describe('entry followers', () => {
+  it('follow an entry in a step of their own, and skip Ctrl+Enter fills', () => {
+    const store = createSheetsStore();
+    const seen: string[] = [];
+    store.getState().set({
+      entryFollowers: [
+        (follower, { sheetId, row, col, text }) => {
+          seen.push(`${String(row)},${String(col)}:${text}`);
+          follower.getState().transact('Follow', (tx) => tx.setCell(sheetId, row, col + 1, 'next'));
+        },
+      ],
+    });
+    startEdit(store, { text: '5' });
+    commitEdit(store);
+    expect(seen).toEqual(['0,0:5']);
+    store.getState().undo();
+    const sheet = activeSheetOf(store.getState());
+    expect(getCell(sheet, 0, 1)).toBeUndefined();
+    expect(getCell(sheet, 0, 0)?.value).toBe(5);
+    startEdit(store, { text: '6' });
+    commitEdit(store, { fill: true });
+    expect(seen).toHaveLength(1);
+  });
+});

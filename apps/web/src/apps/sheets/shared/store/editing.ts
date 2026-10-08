@@ -200,5 +200,8 @@ export function commitEdit(store: SheetsStore, options: CommitOptions = {}): Com
     if (text.includes('\n') && !text.startsWith('='))
       tx.patchStyle(sheetId, [{ top: row, left: col, bottom: row, right: col }], { wrap: true });
   });
+  if (!options.fill)
+    for (const follow of store.getState().entryFollowers)
+      follow(store, { sheetId, row, col, text });
   return { ok: true };
 }

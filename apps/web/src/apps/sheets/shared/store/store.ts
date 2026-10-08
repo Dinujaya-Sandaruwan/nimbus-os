@@ -6,7 +6,7 @@ import { frozenSize, scrollStart, sheetAxes, shownInSplit } from '../layout/axes
 import { sheetById, type Workbook } from '../model/workbook';
 import type { Sheet } from '../model/sheet';
 
-import type { EditState, EntryCheck } from './edit';
+import type { EditState, EntryCheck, EntryFollower } from './edit';
 import type { Shifter } from './shifting';
 import { Revisions } from './revisions';
 import { cellSelection, clampCell, type Selection } from './selection';
@@ -100,6 +100,8 @@ export interface SheetsState {
   checkEntry: EntryCheck | null;
   /** What features move along with cells inserted or deleted; the app sets them, for tables. */
   shifters: readonly Shifter[];
+  /** What features do after an entry goes in its cell; the app sets them, for tables. */
+  entryFollowers: readonly EntryFollower[];
 }
 
 /** Options for `select`. */
@@ -243,6 +245,7 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       focus: () => undefined,
       checkEntry: null,
       shifters: [],
+      entryFollowers: [],
 
       set: (patch) => set(patch),
 

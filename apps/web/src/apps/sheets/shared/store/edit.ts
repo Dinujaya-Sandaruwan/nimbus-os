@@ -1,6 +1,7 @@
 import type { RangeRef } from '../model/address';
 
 import type { NavKeys } from './navigate';
+import type { SheetsStore } from './store';
 
 /**
  * Excel's cell modes, shown at the left of the status bar. Enter: typing
@@ -60,3 +61,10 @@ export interface Entry {
  * holds it in the editor, the check having taken over (with a dialog).
  */
 export type EntryCheck = (entry: Entry) => boolean;
+
+/**
+ * Follows up an entry once it is in its cell, as tables' AutoExpansion
+ * and calculated columns do, in a step of its own so Undo takes it back
+ * first. Not called for Ctrl+Enter fills.
+ */
+export type EntryFollower = (store: SheetsStore, entry: Omit<Entry, 'move' | 'fill'>) => void;
