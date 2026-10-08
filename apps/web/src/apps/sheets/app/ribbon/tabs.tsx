@@ -26,7 +26,12 @@ import { QuickSortButtons, SortButton } from '../../features/sort';
 import { PivotTableButton, RecommendedPivotsButton } from '../../features/pivot';
 import { InsertChartButtons } from '../../features/charts';
 import { LinkButton } from '../../features/links';
-import { DeleteNoteButton, NotesButton } from '../../features/notes';
+import {
+  DeleteCommentsButton,
+  NewCommentButton,
+  NotesButton,
+  StepCommentButton,
+} from '../../features/notes';
 import {
   AllowEditRangesButton,
   ProtectSheetButton,
@@ -138,7 +143,10 @@ export function ribbonTabs(): TabDef[] {
           protectWorkbook={<ProtectWorkbookButton />}
           allowEditRanges={<AllowEditRangesButton />}
           notes={<NotesButton />}
-          deleteNote={<DeleteNoteButton />}
+          newComment={<NewCommentButton />}
+          deleteComments={<DeleteCommentsButton />}
+          previousComment={<StepCommentButton direction={-1} />}
+          nextComment={<StepCommentButton direction={1} />}
         />
       ),
     },

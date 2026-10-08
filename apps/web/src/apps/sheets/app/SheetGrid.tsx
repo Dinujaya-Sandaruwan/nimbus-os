@@ -23,7 +23,16 @@ import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { cellAt } from '../features/grid/pointer';
 import { linkHover, linkKeyDown, linkPointerDown } from '../features/links';
-import { NoteLayer, NoteMarks, noteHover, notesKeyDown } from '../features/notes';
+import {
+  CommentLayer,
+  CommentMarks,
+  commentHover,
+  commentsKeyDown,
+  NoteLayer,
+  NoteMarks,
+  noteHover,
+  notesKeyDown,
+} from '../features/notes';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
 import {
   ValidationCircles,
@@ -50,6 +59,7 @@ const OVERLAYS: readonly GridOverlay[] = [
   PivotButtons,
   ValidationCircles,
   NoteMarks,
+  CommentMarks,
   ChartLayer,
 ];
 
@@ -76,8 +86,12 @@ export function SheetGrid() {
       const cell = cellAt(store, event.clientX - box.left, event.clientY - box.top);
       linkHover(store, cell, event.currentTarget);
       noteHover(store, cell);
+      commentHover(store, cell);
     },
-    onPointerLeave: () => noteHover(store, null),
+    onPointerLeave: () => {
+      noteHover(store, null);
+      commentHover(store, null);
+    },
     onKeyDown: (event) => {
       editing.cellProps.onKeyDown?.(event);
       if (event.defaultPrevented) return;
@@ -96,6 +110,7 @@ export function SheetGrid() {
         tableKeyDown(store, event) ||
         linkKeyDown(store, event) ||
         notesKeyDown(store, event) ||
+        commentsKeyDown(store, event) ||
         formulasKeyDown(store, event)
       )
         event.preventDefault();
@@ -122,6 +137,7 @@ export function SheetGrid() {
             <PasteOptions geometry={geometry} />
             <ValidationLayer geometry={geometry} />
             <NoteLayer geometry={geometry} />
+            <CommentLayer geometry={geometry} />
             <TotalRowLayer geometry={geometry} />
             <OutlineBars geometry={geometry} />
           </>

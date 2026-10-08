@@ -1,6 +1,7 @@
 import { createStore, useStore, type StoreApi } from 'zustand';
 
 import type { CellRef } from '../../shared/model/address';
+import { commentAt } from '../../shared/model/comment';
 import { noteAt, notesInOrder, type Note } from '../../shared/model/note';
 import { sheetForbids } from '../../shared/model/protection';
 import { rangesContain } from '../../shared/model/rangeList';
@@ -43,7 +44,7 @@ export function useNotesView<T>(store: SheetsStore, pick: (view: NotesView) => T
 const samePlace = (a: NotePlace | null, b: NotePlace | null) =>
   a === b || (!!a && !!b && a.sheetId === b.sheetId && a.row === b.row && a.col === b.col);
 
-/** Whether the showing sheet's protection keeps its notes as they are. */
+/** Whether the showing sheet's protection keeps its notes and comments as they are. */
 export function notesLocked(state: Sheets): boolean {
   return sheetForbids(activeSheetOf(state), 'objects');
 }
@@ -54,8 +55,14 @@ export function activeNote(state: Sheets): Note | undefined {
   return noteAt(activeSheetOf(state).notes, row, col);
 }
 
-/** Whether any selected cell has a note, for Delete. */
-export function selectionHasNotes(state: Sheets): boolean {
+/** Whether New Note can put a note on the active cell: not locked, and no thread there. */
+export function canNote(state: Sheets): boolean {
+  const { row, col } = state.selection.active;
+  return !notesLocked(state) && !commentAt(activeSheetOf(state).comments, row, col);
+}
+
+/** Whether any selected cell has a note, for Delete Note. */
+function selectionHasNotes(state: Sheets): boolean {
   const notes = activeSheetOf(state).notes ?? [];
   return notes.some((note) => rangesContain(state.selection.ranges, note.row, note.col));
 }
@@ -81,7 +88,7 @@ function changeNote(
  */
 export function newNote(store: SheetsStore): void {
   const state = store.getState();
-  if (state.edit || notesLocked(state)) return;
+  if (state.edit || !canNote(state)) return;
   const { activeSheet: sheetId } = state;
   const { row, col } = state.selection.active;
   if (!activeNote(state))
@@ -174,7 +181,7 @@ export function notesKeyDown(
   if (event.key !== 'F2' || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey)
     return false;
   const state = store.getState();
-  if (state.edit || notesLocked(state)) return false;
+  if (state.edit || !canNote(state)) return false;
   newNote(store);
   return true;
 }

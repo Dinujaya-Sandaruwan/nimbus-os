@@ -26,15 +26,23 @@ export function ReviewTab({
   protectWorkbook,
   allowEditRanges,
   notes,
-  deleteNote,
+  newComment,
+  deleteComments,
+  previousComment,
+  nextComment,
+  showComments,
 }: {
   /** Protect Sheet, and Unprotect Sheet on a protected one. */
   protectSheet?: ReactNode;
   protectWorkbook?: ReactNode;
   allowEditRanges?: ReactNode;
   notes?: ReactNode;
-  /** Comments' Delete, which deletes the selected cells' notes. */
-  deleteNote?: ReactNode;
+  newComment?: ReactNode;
+  /** Comments' Delete, which deletes the selected cells' comments and notes. */
+  deleteComments?: ReactNode;
+  previousComment?: ReactNode;
+  nextComment?: ReactNode;
+  showComments?: ReactNode;
 }) {
   return (
     <>
@@ -52,13 +60,19 @@ export function ReviewTab({
         <Stub label="Translate" icon={<Languages size={22} />} size="large" />
       </RibbonGroup>
       <RibbonGroup label="Comments">
-        <Stub label="New Comment" icon={<MessageSquarePlus size={22} />} size="large" />
+        {newComment ?? (
+          <Stub label="New Comment" icon={<MessageSquarePlus size={22} />} size="large" />
+        )}
         <Rows>
-          {deleteNote ?? <Stub label="Delete" icon={<Trash2 size={14} />} showLabel />}
-          <Stub label="Previous Comment" icon={<ArrowLeft size={14} />} showLabel />
-          <Stub label="Next Comment" icon={<ArrowRight size={14} />} showLabel />
+          {deleteComments ?? <Stub label="Delete" icon={<Trash2 size={14} />} showLabel />}
+          {previousComment ?? (
+            <Stub label="Previous Comment" icon={<ArrowLeft size={14} />} showLabel />
+          )}
+          {nextComment ?? <Stub label="Next Comment" icon={<ArrowRight size={14} />} showLabel />}
         </Rows>
-        <Stub label="Show Comments" icon={<MessageSquare size={22} />} size="large" />
+        {showComments ?? (
+          <Stub label="Show Comments" icon={<MessageSquare size={22} />} size="large" />
+        )}
       </RibbonGroup>
       <RibbonGroup label="Notes">
         {notes ?? <Stub label="Notes" icon={<StickyNote size={22} />} size="large" />}

@@ -77,6 +77,7 @@ describe('the cells’ right-click menu', () => {
       'Filter',
       'Sort',
       '-',
+      'New Comment',
       'New Note',
       '-',
       'Format Cells...',

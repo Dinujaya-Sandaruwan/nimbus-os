@@ -5,7 +5,7 @@ import { useContextMenu } from '@/shell/menu/context-menu';
 import { isAction, type MenuAction } from '@/shell/menu/types';
 import { WindowContext, type WindowHandle } from '@/shell/window/WindowContext';
 
-import { DeleteNoteButton, NotesButton } from '../features/notes';
+import { DeleteCommentsButton, NotesButton } from '../features/notes';
 import { DEFAULT_PERMISSIONS } from '../shared/model/protection';
 import { useSheetsOptions } from '../shared/store/options';
 import { cellSelection } from '../shared/store/selection';
@@ -31,7 +31,7 @@ function setup() {
     <WindowContext.Provider value={{ id: 'test' } as WindowHandle}>
       <SheetsContext.Provider value={store}>
         <NotesButton />
-        <DeleteNoteButton />
+        <DeleteCommentsButton />
         <SheetGrid />
       </SheetsContext.Provider>
     </WindowContext.Provider>,
