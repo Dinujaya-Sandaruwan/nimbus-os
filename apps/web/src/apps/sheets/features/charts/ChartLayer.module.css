@@ -8,3 +8,7 @@
 .layer > * {
   pointer-events: auto;
 }
+
+.chart {
+  display: contents;
+}

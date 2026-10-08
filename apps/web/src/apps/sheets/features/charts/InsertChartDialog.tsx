@@ -68,6 +68,8 @@ interface Props {
   mode?: 'insert' | 'change';
   theme?: ColorTheme;
   initialTab?: Tab;
+  /** The type picked when the dialog opens, by its id, as a "More Column Charts..." menu item opens it. */
+  initialKind?: string;
   /** The chart as picked: its type, which way its series run, a combo's series types. */
   onOk: (chart: Chart) => void;
   onCancel: () => void;
@@ -114,6 +116,7 @@ export function InsertChartDialog({
   mode = 'insert',
   theme = OFFICE_THEME,
   initialTab = mode === 'insert' ? 'recommended' : 'all',
+  initialKind,
   onOk,
   onCancel,
 }: Props) {
@@ -124,6 +127,7 @@ export function InsertChartDialog({
   const [tab, setTab] = useState<Tab>(initialTab);
   const [kindId, setKindId] = useState(
     () =>
+      initialKind ??
       (mode === 'change' ? kindOfChart(chart)?.id : undefined) ??
       recommended[0]?.id ??
       'clustered-column',

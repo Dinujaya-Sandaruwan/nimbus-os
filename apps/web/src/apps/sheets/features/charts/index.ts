@@ -3,7 +3,9 @@
  * ribbon tabs, dialogs and Format pane. The window's store holds the
  * charts (on their sheets) and which one is picked.
  */
+export { InsertChartHost } from './ChartHosts';
 export { ChartLayer } from './ChartLayer';
+export { InsertChartButtons } from './InsertChartButtons';
 export {
   CHANGE_CHART_TYPE,
   chartSource,

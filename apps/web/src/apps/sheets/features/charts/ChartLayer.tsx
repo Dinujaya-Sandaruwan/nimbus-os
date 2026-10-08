@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import type { PaneGeometry } from '../../shared/grid/contracts';
 import { columnLeft, rowTop, type AnchorPoint, type PixelRect } from '../../shared/model/anchor';
@@ -69,27 +69,36 @@ function SheetChart({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const data = useMemo(() => resolveChart(workbook, chart), [workbook, chart, revision]);
   const active = drawing?.sheetId === pane.sheet.id && drawing.id === chart.id;
+  const holder = useRef<HTMLDivElement>(null);
+  // A chart picked from the ribbon or a dialog takes the keyboard, so Delete and the arrows reach it.
+  useEffect(() => {
+    if (!active) return;
+    const frame = holder.current?.querySelector<HTMLElement>('[role="figure"]');
+    if (frame && !frame.contains(document.activeElement)) frame.focus({ preventScroll: true });
+  }, [active]);
   const rect = paneRect(pane, chart);
   if (rect.x > pane.width || rect.y > pane.height || rect.x + rect.width < 0) return null;
   if (rect.y + rect.height < 0 || rect.width <= 0 || rect.height <= 0) return null;
   return (
-    <ChartFrame
-      chart={chart}
-      data={data}
-      rect={rect}
-      theme={workbook.theme}
-      active={active}
-      part={active ? drawing.part : null}
-      onActivate={() => selectChart(store, chart.id)}
-      onPartChange={(part) => selectChart(store, chart.id, part)}
-      onRectChange={(next) => moveChart(store, chart.id, sheetRect(pane, next))}
-      onChange={(next) => updateChart(store, next)}
-      onDelete={() => deleteChart(store, chart.id)}
-      onFormat={(part) => {
-        selectChart(store, chart.id, part);
-        store.getState().showPane(FORMAT_CHART_PANE);
-      }}
-    />
+    <div ref={holder} className={styles.chart}>
+      <ChartFrame
+        chart={chart}
+        data={data}
+        rect={rect}
+        theme={workbook.theme}
+        active={active}
+        part={active ? drawing.part : null}
+        onActivate={() => selectChart(store, chart.id)}
+        onPartChange={(part) => selectChart(store, chart.id, part)}
+        onRectChange={(next) => moveChart(store, chart.id, sheetRect(pane, next))}
+        onChange={(next) => updateChart(store, next)}
+        onDelete={() => deleteChart(store, chart.id)}
+        onFormat={(part) => {
+          selectChart(store, chart.id, part);
+          store.getState().showPane(FORMAT_CHART_PANE);
+        }}
+      />
+    </div>
   );
 }
 

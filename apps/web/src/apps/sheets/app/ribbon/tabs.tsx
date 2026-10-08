@@ -24,6 +24,7 @@ import { OutlineRibbonGroup } from '../../features/outline';
 import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
 import { QuickSortButtons, SortButton } from '../../features/sort';
 import { PivotTableButton, RecommendedPivotsButton } from '../../features/pivot';
+import { InsertChartButtons } from '../../features/charts';
 import { FormatAsTableButton, InsertTableButton } from '../../features/tables';
 import { DataValidationButton } from '../../features/validation';
 import { ShowGroup } from '../../features/view/ShowGroup';
@@ -80,6 +81,7 @@ export function ribbonTabs(): TabDef[] {
           pivotTable={<PivotTableButton />}
           recommendedPivots={<RecommendedPivotsButton />}
           table={<InsertTableButton />}
+          charts={<InsertChartButtons />}
         />
       ),
     },

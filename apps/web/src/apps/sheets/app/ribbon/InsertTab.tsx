@@ -34,6 +34,7 @@ export function InsertTab({
   pivotTable,
   recommendedPivots,
   table,
+  charts,
 }: {
   /** PivotTable, which opens Create PivotTable. */
   pivotTable?: ReactNode;
@@ -41,6 +42,8 @@ export function InsertTab({
   recommendedPivots?: ReactNode;
   /** Table, which opens Create Table. */
   table?: ReactNode;
+  /** Recommended Charts and the chart type drop-downs. */
+  charts?: ReactNode;
 }) {
   return (
     <>
@@ -59,19 +62,26 @@ export function InsertTab({
         </Rows>
       </RibbonGroup>
       <RibbonGroup label="Charts">
-        <Stub label="Recommended Charts" icon={<ChartColumnBig size={22} />} size="large" />
-        <Rows>
-          <Row>
-            <Stub label="Insert Column or Bar Chart" icon={<ChartColumn size={14} />} />
-            <Stub label="Insert Line or Area Chart" icon={<ChartLine size={14} />} />
-            <Stub label="Insert Pie or Doughnut Chart" icon={<ChartPie size={14} />} />
-          </Row>
-          <Row>
-            <Stub label="Insert Bar Chart" icon={<ChartBar size={14} />} />
-            <Stub label="Insert Area Chart" icon={<ChartArea size={14} />} />
-            <Stub label="Insert Scatter (X, Y) or Bubble Chart" icon={<ChartScatter size={14} />} />
-          </Row>
-        </Rows>
+        {charts ?? (
+          <>
+            <Stub label="Recommended Charts" icon={<ChartColumnBig size={22} />} size="large" />
+            <Rows>
+              <Row>
+                <Stub label="Insert Column or Bar Chart" icon={<ChartColumn size={14} />} />
+                <Stub label="Insert Line or Area Chart" icon={<ChartLine size={14} />} />
+                <Stub label="Insert Pie or Doughnut Chart" icon={<ChartPie size={14} />} />
+              </Row>
+              <Row>
+                <Stub label="Insert Bar Chart" icon={<ChartBar size={14} />} />
+                <Stub label="Insert Area Chart" icon={<ChartArea size={14} />} />
+                <Stub
+                  label="Insert Scatter (X, Y) or Bubble Chart"
+                  icon={<ChartScatter size={14} />}
+                />
+              </Row>
+            </Rows>
+          </>
+        )}
         <Stub label="PivotChart" icon={<ChartNoAxesCombined size={22} />} size="large" />
       </RibbonGroup>
       <RibbonGroup label="Sparklines">

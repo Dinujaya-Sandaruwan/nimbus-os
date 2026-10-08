@@ -78,6 +78,7 @@ import {
   RecommendedPivotsHost,
   ValueFieldSettingsHost,
 } from '../features/pivot';
+import { INSERT_CHART, InsertChartHost } from '../features/charts';
 import { SORT_DIALOG, SORT_WARNING, SortHost, SortWarningHost } from '../features/sort';
 import { MoveOrCopy, SheetNameProblem, UnhideSheet } from '../features/sheetTabs/SheetDialogs';
 import {
@@ -155,6 +156,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [PIVOT_OPTIONS]: PivotOptionsHost,
   [OUTLINE_SETTINGS]: OutlineSettingsHost,
   [SUBTOTAL_DIALOG]: SubtotalHost,
+  [INSERT_CHART]: InsertChartHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */
