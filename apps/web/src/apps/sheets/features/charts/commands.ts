@@ -85,7 +85,7 @@ export function draftSelectionChart(state: SheetsState, kind?: ChartKind): Chart
   return draftChart(state.engine.workbook, sheet, range, newChartAt(state), kind);
 }
 
-/** Puts a chart on the sheet showing and picks it, with a fresh id in case another took its own. */
+/** Puts a chart on the sheet showing and picks it, showing Chart Design, with a fresh id in case another took its own. */
 export function insertChart(store: SheetsStore, chart: Chart): Chart {
   const sheetId = store.getState().activeSheet;
   const placed = store.getState().transact('Insert Chart', (tx) => {
@@ -97,6 +97,7 @@ export function insertChart(store: SheetsStore, chart: Chart): Chart {
     return next;
   });
   selectChart(store, placed.id);
+  store.getState().set({ tab: 'chart-design' });
   return placed;
 }
 

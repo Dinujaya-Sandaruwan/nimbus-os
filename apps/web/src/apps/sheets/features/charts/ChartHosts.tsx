@@ -1,8 +1,16 @@
 import { useState } from 'react';
 
 import { useSheets, useSheetsStore } from '../../shared/store/store';
-import { chartSource, draftSelectionChart, insertChart } from './commands';
+import {
+  chartSource,
+  draftSelectionChart,
+  insertChart,
+  selectChart,
+  selectedChart,
+  updateChart,
+} from './commands';
 import { InsertChartDialog } from './InsertChartDialog';
+import { SelectDataDialog } from './SelectDataDialog';
 
 /**
  * The chart dialogs as the app shows them: each reads what it needs from
@@ -33,6 +41,48 @@ export function InsertChartHost({ onClose }: { onClose: () => void }) {
       onOk={(chart) => {
         onClose();
         insertChart(store, chart);
+      }}
+      onCancel={onClose}
+    />
+  );
+}
+
+/** Change Chart Type, on the chart picked. */
+export function ChangeChartTypeHost({ onClose }: { onClose: () => void }) {
+  const store = useSheetsStore();
+  const [opened] = useState(() => selectedChart(store.getState()));
+  if (!opened) return null;
+  const { workbook } = store.getState().engine;
+  return (
+    <InsertChartDialog
+      workbook={workbook}
+      chart={opened.chart}
+      mode="change"
+      theme={workbook.theme}
+      onOk={(chart) => {
+        onClose();
+        updateChart(store, chart, 'Change Chart Type');
+        selectChart(store, chart.id);
+      }}
+      onCancel={onClose}
+    />
+  );
+}
+
+/** Select Data Source, on the chart picked. */
+export function SelectDataHost({ onClose }: { onClose: () => void }) {
+  const store = useSheetsStore();
+  const [opened] = useState(() => selectedChart(store.getState()));
+  if (!opened) return null;
+  return (
+    <SelectDataDialog
+      workbook={store.getState().engine.workbook}
+      chart={opened.chart}
+      sheet={opened.sheet.name}
+      onOk={(chart) => {
+        onClose();
+        updateChart(store, chart, 'Select Data');
+        selectChart(store, chart.id);
       }}
       onCancel={onClose}
     />
