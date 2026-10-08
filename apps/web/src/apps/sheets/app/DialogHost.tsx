@@ -99,6 +99,16 @@ import {
 import { MOVE_OR_COPY, SHEET_NAME_PROBLEM, UNHIDE_SHEET } from '../features/sheetTabs/tabMenu';
 import { CREATE_TABLE, CreateTableHost } from '../features/tables';
 import { ZOOM_DIALOG, ZoomDialog } from '../features/status/ZoomDialog';
+import {
+  PROTECT_SHEET,
+  PROTECT_WORKBOOK,
+  ProtectSheetHost,
+  ProtectWorkbookHost,
+  UNPROTECT_SHEET,
+  UNPROTECT_WORKBOOK,
+  UnprotectSheetHost,
+  UnprotectWorkbookHost,
+} from '../features/protection';
 import { ALERT } from '../shared/store/alert';
 import { FORMULA_PROBLEM } from '../shared/store/editKeys';
 import { FUNCTION_ARGUMENTS, INSERT_FUNCTION, PASTE_NAME } from '../shared/store/formulaInsert';
@@ -166,6 +176,10 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [INSERT_CHART]: InsertChartHost,
   [CHANGE_CHART_TYPE]: ChangeChartTypeHost,
   [SELECT_CHART_DATA]: SelectDataHost,
+  [PROTECT_SHEET]: ProtectSheetHost,
+  [UNPROTECT_SHEET]: UnprotectSheetHost,
+  [PROTECT_WORKBOOK]: ProtectWorkbookHost,
+  [UNPROTECT_WORKBOOK]: UnprotectWorkbookHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

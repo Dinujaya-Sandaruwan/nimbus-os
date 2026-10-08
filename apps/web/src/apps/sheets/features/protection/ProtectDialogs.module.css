@@ -1,0 +1,25 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Protect Sheet's "Allow all users" list: a box of checkboxes that scrolls. */
+.allow {
+  display: flex;
+  height: 168px;
+  flex-direction: column;
+  padding: 4px 6px;
+  overflow-y: auto;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  gap: 4px;
+}
+
+.caution {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}

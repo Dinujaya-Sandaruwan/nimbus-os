@@ -13,13 +13,21 @@ import {
   StickyNote,
   Trash2,
 } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { RibbonGroup, Rows } from '@/components/office/RibbonGroup';
 
 import { Stub } from './Stub';
 
 /** Review, in Excel's order: proofing, comments, notes and protection. */
-export function ReviewTab() {
+export function ReviewTab({
+  protectSheet,
+  protectWorkbook,
+}: {
+  /** Protect Sheet, and Unprotect Sheet on a protected one. */
+  protectSheet?: ReactNode;
+  protectWorkbook?: ReactNode;
+}) {
   return (
     <>
       <RibbonGroup label="Proofing">
@@ -48,8 +56,10 @@ export function ReviewTab() {
         <Stub label="Notes" icon={<StickyNote size={22} />} size="large" />
       </RibbonGroup>
       <RibbonGroup label="Protect">
-        <Stub label="Protect Sheet" icon={<Lock size={22} />} size="large" />
-        <Stub label="Protect Workbook" icon={<LockKeyhole size={22} />} size="large" />
+        {protectSheet ?? <Stub label="Protect Sheet" icon={<Lock size={22} />} size="large" />}
+        {protectWorkbook ?? (
+          <Stub label="Protect Workbook" icon={<LockKeyhole size={22} />} size="large" />
+        )}
       </RibbonGroup>
     </>
   );
