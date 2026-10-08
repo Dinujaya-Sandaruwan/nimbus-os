@@ -38,6 +38,16 @@ export {
 } from './commands';
 export { computePivot, type ComputeOptions } from './compute';
 export {
+  draftPivot,
+  insertRecommendedPivot,
+  openRecommendedPivots,
+  PIVOT_CREATE,
+  PIVOT_FIELD_SETTINGS,
+  PIVOT_RECOMMENDED,
+  PIVOT_VALUE_SETTINGS,
+  tableNames,
+} from './insert';
+export {
   addField,
   applyRecommendation,
   fieldName,
