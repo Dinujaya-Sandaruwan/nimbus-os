@@ -1,9 +1,10 @@
-import type { RangeRef } from '../../shared/model/address';
+import { rangeContains, type RangeRef } from '../../shared/model/address';
 import { DEFAULT_TABLE_STYLE, tableAt, type TableStyleOptions } from '../../shared/model/table';
 import { activeSheetOf, type SheetsStore } from '../../shared/store/store';
 import { sheetOf } from '../../shared/store/tx';
 
 import { currentRegion, guessHeaders, planCreateTable } from './create';
+import { setTableStyle } from './designCommands';
 
 /** The Create Table dialog, opened by name through DialogHost; its target is JSON. */
 export const CREATE_TABLE = 'createTable';
@@ -78,6 +79,10 @@ export function createTable(
     });
     for (const { row, col, input } of cells) tx.setCell(sheet.id, row, col, input);
   });
+  // Excel shows Table Design once the table is made around the active cell.
+  const { active } = store.getState().selection;
+  if (rangeContains(table.range, active.row, active.col))
+    store.getState().set({ tab: 'table-design' });
   return undefined;
 }
 
@@ -110,11 +115,5 @@ export function formatAsTable(store: SheetsStore, name: string): void {
     openCreateTable(store, name);
     return;
   }
-  state.transact('Table Style', (tx) =>
-    tx.updateSheet(sheet.id, {
-      tables: (sheet.tables ?? []).map((each) =>
-        each === table ? { ...each, style: { ...each.style, name } } : each,
-      ),
-    }),
-  );
+  setTableStyle(store, table, name);
 }

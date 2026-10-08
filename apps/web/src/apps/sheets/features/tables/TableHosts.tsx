@@ -6,7 +6,16 @@ import { RibbonButton } from '@/components/office/RibbonButton';
 import { showAlert } from '../../shared/store/alert';
 import { useSheets, useSheetsStore } from '../../shared/store/store';
 
+import { useActiveTable } from './activeTable';
 import { CreateTableDialog } from './CreateTableDialog';
+import {
+  convertToRange,
+  renameTable,
+  resizeTable,
+  setTableStyle,
+  toggleTable,
+} from './designCommands';
+import { TableDesignTab } from './TableDesignTab';
 import { TableStyleGallery } from './TableStyleGallery';
 import {
   createTable,
@@ -72,6 +81,29 @@ export function FormatAsTableButton() {
           onNewPivotTableStyle={notYet(close)}
         />
       )}
+    />
+  );
+}
+
+/** The contextual Table Design tab, on the table at the active cell. */
+export function TableDesign() {
+  const store = useSheetsStore();
+  const table = useActiveTable();
+  if (!table) return null;
+  const notYet = () => showAlert(store, CUSTOM_STYLES_MESSAGE);
+  return (
+    <TableDesignTab
+      table={table}
+      onRename={(name) => renameTable(store, table, name)}
+      onResize={(range) => resizeTable(store, table, range)}
+      onConvertToRange={() => convertToRange(store, table)}
+      onToggle={(toggle, on) => {
+        const problem = toggleTable(store, table, toggle, on);
+        if (problem) showAlert(store, problem);
+      }}
+      onStyle={(name) => setTableStyle(store, table, name)}
+      onNewTableStyle={notYet}
+      onNewPivotTableStyle={notYet}
     />
   );
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 
 import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
@@ -16,7 +16,7 @@ import { DialogHost } from './DialogHost';
 import { PaneHost } from './PaneHost';
 import { SheetGrid } from './SheetGrid';
 import { Ribbon } from './ribbon/Ribbon';
-import { ribbonTabs } from './ribbon/tabs';
+import { useRibbonTabs } from './ribbon/useRibbonTabs';
 import { TitleBar } from './TitleBar';
 import styles from './Workspace.module.css';
 
@@ -44,7 +44,7 @@ export function Workspace() {
   const file = useFileContext();
   const backstage = useSheets((state) => state.backstage !== null);
   const formulaBar = useSheets((state) => state.showFormulaBar);
-  const tabs = useMemo(() => ribbonTabs(), []);
+  const tabs = useRibbonTabs();
   const [tabShare, setTabShare] = useState(TAB_SHARE);
   return (
     <div

@@ -25,7 +25,15 @@ import { createTx, touchChanges, type Step, type Tx } from './tx';
  */
 
 export type RibbonTab =
-  'home' | 'insert' | 'page-layout' | 'formulas' | 'data' | 'review' | 'view' | 'help';
+  | 'home'
+  | 'insert'
+  | 'page-layout'
+  | 'formulas'
+  | 'data'
+  | 'review'
+  | 'view'
+  | 'help'
+  | 'table-design';
 
 /** Where a sheet is scrolled to, in pixels past its frozen rows and columns. */
 export interface Scroll {

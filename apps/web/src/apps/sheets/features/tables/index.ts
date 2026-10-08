@@ -67,5 +67,14 @@ export {
   tableKeyDown,
   type CreateTableTarget,
 } from './tableCommands';
-export { CreateTableHost, FormatAsTableButton, InsertTableButton } from './TableHosts';
+export { CreateTableHost, FormatAsTableButton, InsertTableButton, TableDesign } from './TableHosts';
+export { useActiveTable } from './activeTable';
 export { tableShifter, useTableShifts } from './tableShifter';
+export {
+  applyTableEdit,
+  convertToRange,
+  renameTable,
+  resizeTable,
+  setTableStyle,
+  toggleTable,
+} from './designCommands';
