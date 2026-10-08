@@ -29,6 +29,7 @@ import { PageBreakPreview } from '../features/view/PageBreakPreview';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
 
+import { tableKeyDown } from '../features/tables';
 import { formulasKeyDown } from './formulaKeys';
 import { openHeaderMenu } from './gridMenus';
 
@@ -70,6 +71,7 @@ export function SheetGrid() {
         filterKeyDown(store, event) ||
         flashFillKeyDown(store, event) ||
         listKeyDown(store, event) ||
+        tableKeyDown(store, event) ||
         formulasKeyDown(store, event)
       )
         event.preventDefault();

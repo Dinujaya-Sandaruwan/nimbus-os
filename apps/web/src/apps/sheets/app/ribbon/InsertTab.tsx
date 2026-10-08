@@ -23,18 +23,25 @@ import {
   ChartNoAxesCombined,
 } from 'lucide-react';
 
+import type { ReactNode } from 'react';
+
 import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
 
 import { Stub } from './Stub';
 
 /** Insert, in Excel's order: tables, pictures, charts, sparklines, links and text. */
-export function InsertTab() {
+export function InsertTab({
+  table,
+}: {
+  /** Table, which opens Create Table. */
+  table?: ReactNode;
+}) {
   return (
     <>
       <RibbonGroup label="Tables">
         <Stub label="PivotTable" icon={<Table2 size={22} />} size="large" />
         <Stub label="Recommended PivotTables" icon={<Table2 size={22} />} size="large" />
-        <Stub label="Table" icon={<Table size={22} />} size="large" />
+        {table ?? <Stub label="Table" icon={<Table size={22} />} size="large" />}
       </RibbonGroup>
       <RibbonGroup label="Illustrations">
         <Stub label="Pictures" icon={<Image size={22} />} size="large" />

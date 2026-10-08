@@ -58,3 +58,11 @@ export type { DialogResult } from './RangeDialog';
 export { TableStyleGallery } from './TableStyleGallery';
 export { TableDesignTab, type TableToggle } from './TableDesignTab';
 export { TotalRowMenu } from './TotalRowMenu';
+export {
+  CREATE_TABLE,
+  createTable,
+  openCreateTable,
+  tableKeyDown,
+  type CreateTableTarget,
+} from './tableCommands';
+export { CreateTableHost, InsertTableButton } from './TableHosts';

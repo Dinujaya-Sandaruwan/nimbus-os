@@ -69,6 +69,7 @@ import {
   StandardWidth,
 } from '../features/sizing/SizeDialogs';
 import { MOVE_OR_COPY, SHEET_NAME_PROBLEM, UNHIDE_SHEET } from '../features/sheetTabs/tabMenu';
+import { CREATE_TABLE, CreateTableHost } from '../features/tables';
 import { ZOOM_DIALOG, ZoomDialog } from '../features/status/ZoomDialog';
 import { ALERT } from '../shared/store/alert';
 import { FORMULA_PROBLEM } from '../shared/store/editKeys';
@@ -125,6 +126,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [DATA_VALIDATION]: DataValidationHost,
   [VALIDATION_QUESTION]: ValidationQuestionHost,
   [VALIDATION_ALERT]: ValidationAlertHost,
+  [CREATE_TABLE]: CreateTableHost,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */
