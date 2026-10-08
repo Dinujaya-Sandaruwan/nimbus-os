@@ -1,16 +1,23 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { useContextMenu } from '@/shell/menu/context-menu';
 import { isAction, type MenuAction } from '@/shell/menu/types';
 import { WindowContext, type WindowHandle } from '@/shell/window/WindowContext';
 
-import { DeleteCommentsButton, NewCommentButton, StepCommentButton } from '../features/notes';
+import {
+  DeleteCommentsButton,
+  NewCommentButton,
+  ShowCommentsButton,
+  StepCommentButton,
+} from '../features/notes';
+import { cellName } from '../shared/model/address';
 import { DEFAULT_PERMISSIONS } from '../shared/model/protection';
 import { useSheetsOptions } from '../shared/store/options';
 import { cellSelection } from '../shared/store/selection';
 import { activeSheetOf, createSheetsStore, SheetsContext } from '../shared/store/store';
 
+import { PaneHost } from './PaneHost';
 import { SheetGrid } from './SheetGrid';
 
 beforeAll(() => {
@@ -33,6 +40,8 @@ function setup() {
         <DeleteCommentsButton />
         <StepCommentButton direction={-1} />
         <StepCommentButton direction={1} />
+        <ShowCommentsButton />
+        <PaneHost />
         <SheetGrid />
       </SheetsContext.Provider>
     </WindowContext.Provider>,
@@ -201,5 +210,42 @@ describe('comments', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.contextMenu(grid);
     expect(item('Delete Comment').disabled).toBe(true);
+  });
+
+  it('lists the sheet’s threads in the Comments pane', () => {
+    const { store, sheet, grid } = setup();
+    const show = screen.getByRole('button', { name: 'Show Comments' });
+    fireEvent.click(show);
+    expect(screen.getByText('No comments')).toBeTruthy();
+    for (const [row, col] of [
+      [3, 0],
+      [1, 2],
+    ] as const) {
+      act(() => store.getState().select(cellSelection(row, col)));
+      fireEvent.keyDown(grid, { key: 'F2', ctrlKey: true, shiftKey: true });
+      post('Start a conversation', `At ${cellName(row, col)}`);
+      fireEvent.keyDown(within(screen.getByRole('dialog')).getByLabelText('Reply'), {
+        key: 'Escape',
+      });
+    }
+    const cards = screen.getAllByRole('region', { name: /^Comments on/ });
+    expect(cards.map((each) => each.getAttribute('aria-label'))).toEqual([
+      'Comments on C2',
+      'Comments on A4',
+    ]);
+
+    fireEvent.click(within(cards[1]!).getByRole('button', { name: 'A4' }));
+    expect(store.getState().selection.active).toMatchObject({ row: 3, col: 0 });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const reply = within(cards[1]!).getByLabelText('Reply');
+    fireEvent.change(reply, { target: { value: 'From the pane' } });
+    fireEvent.keyDown(reply, { key: 'Enter', ctrlKey: true });
+    expect(sheet().comments?.find((each) => each.row === 3)?.posts).toHaveLength(2);
+
+    fireEvent.click(within(cards[1]!).getByRole('button', { name: 'Delete thread' }));
+    expect(screen.getAllByRole('region', { name: /^Comments on/ })).toHaveLength(1);
+    fireEvent.click(show);
+    expect(screen.queryByText('Comments on C2')).toBeNull();
+    expect(store.getState().pane).toBeNull();
   });
 });

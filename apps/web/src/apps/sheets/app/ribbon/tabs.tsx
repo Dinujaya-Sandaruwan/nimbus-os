@@ -30,6 +30,7 @@ import {
   DeleteCommentsButton,
   NewCommentButton,
   NotesButton,
+  ShowCommentsButton,
   StepCommentButton,
 } from '../../features/notes';
 import {
@@ -147,6 +148,7 @@ export function ribbonTabs(): TabDef[] {
           deleteComments={<DeleteCommentsButton />}
           previousComment={<StepCommentButton direction={-1} />}
           nextComment={<StepCommentButton direction={1} />}
+          showComments={<ShowCommentsButton />}
         />
       ),
     },
