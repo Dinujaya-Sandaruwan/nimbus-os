@@ -5,6 +5,7 @@ import { RibbonButton } from '@/components/office/RibbonButton';
 import { useSheetsStore } from '../../shared/store/store';
 
 import { GOAL_SEEK } from './commands';
+import { DATA_TABLE } from './dataTableCommands';
 
 /** Data > Forecast's What-If Analysis: Scenario Manager, Goal Seek and Data Table. */
 export function WhatIfButton() {
@@ -18,7 +19,7 @@ export function WhatIfButton() {
       menu={() => [
         { label: 'Scenario Manager...', disabled: true, onSelect: () => undefined },
         { label: 'Goal Seek...', onSelect: () => store.getState().openDialog(GOAL_SEEK) },
-        { label: 'Data Table...', disabled: true, onSelect: () => undefined },
+        { label: 'Data Table...', onSelect: () => store.getState().openDialog(DATA_TABLE) },
       ]}
     />
   );

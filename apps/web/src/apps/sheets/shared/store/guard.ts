@@ -93,6 +93,7 @@ const FIXED: readonly (keyof SheetPatch)[] = [
   'validations',
   'tables',
   'outline',
+  'dataTables',
 ];
 
 /**

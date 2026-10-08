@@ -2,6 +2,7 @@ import { Check, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 
 import { formulaHidden } from '../../shared/model/protection';
+import { dataTableAt, tableFormula } from '../../shared/model/whatIf';
 import { editorKeyDown, finishEdit } from '../../shared/store/editKeys';
 import { cancelEdit, editText, startEdit, updateEdit } from '../../shared/store/editing';
 import { openInsertFunction } from '../../shared/store/formulaInsert';
@@ -19,6 +20,8 @@ function activeText(state: Sheets): string {
   const { workbook } = state.engine;
   const sheet = activeSheetOf(state);
   if (formulaHidden(sheet, workbook.styles, row, col)) return '';
+  const table = dataTableAt(sheet.dataTables, row, col);
+  if (table) return tableFormula(table);
   return editText(sheet, workbook.styles, row, col, workbook.date1904);
 }
 

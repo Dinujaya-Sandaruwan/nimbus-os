@@ -29,6 +29,7 @@ import {
   useEntryCheck,
 } from '../features/validation';
 import { PageBreakPreview } from '../features/view/PageBreakPreview';
+import { useDataTables } from '../features/whatIf/dataTableCommands';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
 
@@ -57,6 +58,7 @@ export function SheetGrid() {
   const store = useSheetsStore();
   const editing = useEditingGrid();
   useEntryCheck();
+  useDataTables();
   useTableShifts();
   useTableEntries();
   const cellsRef = useRef<HTMLDivElement>(null);

@@ -9,8 +9,10 @@ import type { Sheet } from '../model/sheet';
 import { styleIdAt } from '../model/styleAt';
 import { cellLock } from '../model/protection';
 import { getStyle, type StyleTable } from '../model/styles';
+import { dataTableAt, PART_OF_DATA_TABLE } from '../model/whatIf';
 import { sheetById } from '../model/workbook';
 
+import { ALERT } from './alert';
 import type { EditMode, EditState } from './edit';
 import { sayProtected } from './guard';
 import { isWholeColumns, isWholeRows } from './selection';
@@ -79,6 +81,10 @@ export function startEdit(store: SheetsStore, options: StartOptions = {}): boole
   const lock = cellLock(sheet, state.engine.workbook.styles, row, col);
   if (lock) {
     sayProtected(state, lock);
+    return false;
+  }
+  if (dataTableAt(sheet.dataTables, row, col)) {
+    state.openDialog(ALERT, PART_OF_DATA_TABLE);
     return false;
   }
   const text =

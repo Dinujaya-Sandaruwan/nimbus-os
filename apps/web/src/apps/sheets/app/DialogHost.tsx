@@ -101,6 +101,8 @@ import { CREATE_TABLE, CreateTableHost } from '../features/tables';
 import { ZOOM_DIALOG, ZoomDialog } from '../features/status/ZoomDialog';
 import { GOAL_SEEK } from '../features/whatIf/commands';
 import { GoalSeekHost } from '../features/whatIf/GoalSeekDialogs';
+import { DATA_TABLE } from '../features/whatIf/dataTableCommands';
+import { DataTableHost } from '../features/whatIf/DataTableDialog';
 import {
   ALLOW_EDIT_RANGES,
   AllowEditRangesHost,
@@ -144,6 +146,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [MERGE_WARNING]: MergeWarning,
   [ALERT]: Alert,
   [GOAL_SEEK]: GoalSeekHost,
+  [DATA_TABLE]: DataTableHost,
   [PASTE_SPECIAL]: PasteSpecial,
   [INSERT_CELLS]: InsertCells,
   [DELETE_CELLS]: DeleteCells,

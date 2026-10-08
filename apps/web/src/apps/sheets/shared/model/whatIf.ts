@@ -1,4 +1,4 @@
-import { rangeContains, type CellRef, type RangeRef } from './address';
+import { cellName, rangeContains, type CellRef, type RangeRef } from './address';
 
 /**
  * Data > What-If Analysis > Data Table: `{=TABLE(row input, column input)}`
@@ -57,4 +57,13 @@ export function dataTableAt(
   col: number,
 ): DataTable | undefined {
   return tables?.find(({ range }) => rangeContains(range, row, col));
+}
+
+/** Excel's refusal to change a data table's result cells one at a time. */
+export const PART_OF_DATA_TABLE = 'Cannot change part of a data table.';
+
+/** What the result cells show in the formula bar: `{=TABLE(B1,A1)}`, an input left blank. */
+export function tableFormula(table: DataTable): string {
+  const name = (cell?: CellRef) => (cell ? cellName(cell.row, cell.col) : '');
+  return `{=TABLE(${name(table.rowInput)},${name(table.colInput)})}`;
 }
