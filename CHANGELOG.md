@@ -324,6 +324,10 @@ All notable changes to this project are documented here. The format follows
     value checklists, Custom and Top 10 filters, Advanced Filter, Text to
     Columns, Remove Duplicates, and Data Validation with input messages,
     list drop-downs, error alerts and Circle Invalid Data.
+  - **Outline:** group and ungroup rows and columns up to eight levels,
+    Auto Outline, Subtotal with sum, count, average and other functions
+    at each change in a column, and an outline bar beside the headers
+    whose level and + / − buttons hide and show detail.
   - **Tables:** Insert > Table (Ctrl+T) and Format as Table in Excel's 60
     styles, a Table Design tab to rename, resize, style and convert them
     to ranges, filter buttons on their header rows, a total row whose
