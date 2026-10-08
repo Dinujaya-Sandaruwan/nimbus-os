@@ -82,7 +82,7 @@ describe('layoutRow', () => {
     sheet.merges.push({ top: 0, left: 3, bottom: 1, right: 4 });
     const items = layoutRow(input());
     expect(of(items, 'fill')).toEqual([
-      { kind: 'fill', key: 'f1', left: 63, width: 65, color: '#FFFF00' },
+      { kind: 'fill', key: 'f1', left: 63, width: 65, color: '#FFFF00', background: '#FFFF00' },
     ]);
     expect(of(items, 'text')).toEqual([]);
   });
@@ -135,5 +135,47 @@ describe('layoutRow', () => {
     putCell(sheet, 0, 0, { value: 'x' });
     sheet.hiddenRows.add(0);
     expect(layoutRow(input({ axes: sheetAxes(sheet, 1) }))).toEqual([]);
+  });
+});
+
+describe('layoutRow: alignment', () => {
+  it('centres text across the empty cells set to Center Across Selection', () => {
+    const { workbook, sheet, input } = setup();
+    const across = patchStyle(workbook.styles, 0, { hAlign: 'centerContinuous' });
+    putCell(sheet, 0, 1, { value: 'Title', style: across });
+    putCell(sheet, 0, 2, { value: null, style: across });
+    putCell(sheet, 0, 3, { value: null, style: across });
+    const [text] = of(layoutRow(input()), 'text');
+    expect(text).toMatchObject({ clipLeft: 64, clipWidth: 192, cellWidth: 192 });
+    expect(text!.text.align).toBe('center');
+  });
+
+  it('wraps distributed text and spreads it across the cell', () => {
+    const { workbook, sheet, input } = setup();
+    const spread = patchStyle(workbook.styles, 0, { hAlign: 'distributed', indent: 1 });
+    putCell(sheet, 0, 0, { value: 'a b', style: spread });
+    const [text] = of(layoutRow(input()), 'text');
+    expect(text!.text).toMatchObject({ align: 'distributed', wrap: true, indent: 9 });
+  });
+});
+
+describe('layoutRow: text direction', () => {
+  it('reads Hebrew and Arabic text right to left under Context, and as set otherwise', () => {
+    const { workbook, sheet, input } = setup();
+    putCell(sheet, 0, 0, { value: 'שלום' });
+    putCell(sheet, 0, 1, {
+      value: 'Hello',
+      style: patchStyle(workbook.styles, 0, { readingOrder: 'rtl' }),
+    });
+    putCell(sheet, 0, 2, {
+      value: 'שלום',
+      style: patchStyle(workbook.styles, 0, { readingOrder: 'ltr' }),
+    });
+    const texts = of(layoutRow(input()), 'text').map((item) => [item.text.rtl, item.text.align]);
+    expect(texts).toEqual([
+      [true, 'right'],
+      [true, 'right'],
+      [false, 'left'],
+    ]);
   });
 });

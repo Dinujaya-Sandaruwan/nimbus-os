@@ -1,0 +1,56 @@
+.list {
+  height: 140px;
+  overflow: auto;
+  margin-bottom: 10px;
+  border: 1px solid var(--separator);
+  font-size: var(--text-xs);
+}
+
+.item {
+  padding: 2px 6px;
+  cursor: default;
+}
+
+.item:hover {
+  background: var(--hover);
+}
+
+.item[aria-selected='true'] {
+  background: var(--sheet-accent, var(--accent));
+  color: #fff;
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Go To Special's two columns of choices, as Excel lays them out. */
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 24px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sub {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 22px;
+}
+
+.message {
+  margin: 0;
+}
+
+@media (width <= 420px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}

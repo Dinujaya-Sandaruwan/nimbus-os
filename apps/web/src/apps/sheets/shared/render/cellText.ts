@@ -21,7 +21,8 @@ export interface CellText {
   decoration?: string;
   /** Points, before zooming, for AutoFit and row heights. */
   fontSize: number;
-  align: 'left' | 'center' | 'right' | 'justify';
+  /** Distributed spreads every line, the last too, across the cell. */
+  align: 'left' | 'center' | 'right' | 'justify' | 'distributed';
   vAlign: 'top' | 'center' | 'bottom';
   wrap: boolean;
   /** Pixels added on the aligned side by the indent. */
@@ -34,10 +35,15 @@ export interface CellText {
   overflows: boolean;
   /** Vertical position: superscript or subscript. */
   vertAlign: CellStyle['vertAlign'];
+  /** Right-to-left text, set so or (Context) starting with a right-to-left letter. */
+  rtl: boolean;
 }
 
 /** Padding either side of a cell's text, in pixels at `scale`. */
 export const textPad = (scale: number): number => Math.round(2 * scale) + 1;
+
+// A first strong letter from a right-to-left script: Hebrew, Arabic, Syriac, Thaana, NKo.
+const RTL_START = /^[^A-Za-z\u00C0-\u024F\u0370-\u058F]*[\u0590-\u07FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 
 /** Pixels per indent level at 100%, about three digits. */
 const INDENT = 9;
@@ -53,9 +59,9 @@ function alignOf(
     case 'right':
     case 'justify':
     case 'fill':
+    case 'distributed':
       return style.hAlign;
     case 'centerContinuous':
-    case 'distributed':
       return 'center';
     default:
       return general;
@@ -94,7 +100,11 @@ export function cellText(
     dateSystem,
     width: pxToChars(width / scale),
   });
-  const align = alignOf(style, formatted.align);
+  const rtl =
+    style.readingOrder === 'rtl' ||
+    (style.readingOrder === 'context' && RTL_START.test(formatted.text));
+  // General text lines up with the direction it reads in.
+  const align = alignOf(style, rtl && formatted.align === 'left' ? 'right' : formatted.align);
   let text = formatted.text;
   let overflows = typeof value === 'string' && !style.wrap && !style.shrink && style.rotation === 0;
   if (formatted.overflow) {
@@ -132,12 +142,24 @@ export function cellText(
     decoration,
     fontSize: style.fontSize,
     align: align === 'fill' ? 'left' : align,
-    vAlign: style.vAlign === 'top' ? 'top' : style.vAlign === 'bottom' ? 'bottom' : 'center',
-    wrap: style.wrap || style.hAlign === 'justify' || style.hAlign === 'distributed',
+    vAlign:
+      style.vAlign === 'top' || style.vAlign === 'justify'
+        ? 'top'
+        : style.vAlign === 'bottom'
+          ? 'bottom'
+          : 'center',
+    // Excel wraps justified and distributed text, either way.
+    wrap:
+      style.wrap ||
+      style.hAlign === 'justify' ||
+      style.hAlign === 'distributed' ||
+      style.vAlign === 'justify' ||
+      style.vAlign === 'distributed',
     indent: style.indent * INDENT * scale,
     rotation: style.rotation,
     width: measureText(text, font),
     overflows: overflows && (align === 'left' || align === 'right' || align === 'center'),
     vertAlign: style.vertAlign,
+    rtl,
   };
 }

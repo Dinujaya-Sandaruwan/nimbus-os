@@ -116,8 +116,8 @@ export interface SheetsActions {
   togglePane: (name: string) => void;
   /** Shows a task pane afresh even when it is showing. */
   showPane: (name: string, target?: string | null) => void;
-  /** Replaces the whole workbook, as opening a file does. */
-  load: (workbook: Workbook, path: string | null, name: string) => void;
+  /** Replaces the whole workbook, as opening a file does; `recalculate` works its formulas out afresh. */
+  load: (workbook: Workbook, path: string | null, name: string, recalculate?: boolean) => void;
   markSaved: (path: string, name: string) => void;
 }
 
@@ -139,12 +139,15 @@ const START: SheetView = { selection: cellSelection(0, 0), scroll: { x: 0, y: 0 
 export interface CreateOptions {
   path?: string | null;
   name?: string;
+  /** Works the formulas out afresh, for a file saved without their values. */
+  recalculate?: boolean;
   /** Clock and other options for the calculation engine, for tests. */
   engine?: ConstructorParameters<typeof Engine>[1];
 }
 
 export function createSheetsStore(workbook?: Workbook, options: CreateOptions = {}): SheetsStore {
   const engine = new Engine(workbook, options.engine);
+  if (options.recalculate) engine.calculateFull();
   return createStore<Sheets>()((set, get) => {
     let history = new History();
     /** The Tx of the transaction running, which nested ones join. */
@@ -354,9 +357,10 @@ export function createSheetsStore(workbook?: Workbook, options: CreateOptions = 
       showPane: (name, target = null) =>
         set((state) => ({ pane: name, paneTarget: target, paneShown: state.paneShown + 1 })),
 
-      load: (next, path, name) => {
+      load: (next, path, name, recalculate = false) => {
         history = new History();
         const loaded = new Engine(next, options.engine);
+        if (recalculate) loaded.calculateFull();
         const revisions = new Revisions();
         set((state) => ({
           engine: loaded,

@@ -1,5 +1,11 @@
 import type { TabDef } from '@/components/office/OfficeRibbon';
 
+import { AutoSumButton } from '../../features/autosum/AutoSumButton';
+import { DeleteButton, InsertButton } from '../../features/cells/CellsButtons';
+import { CutCopyButtons, PasteButton } from '../../features/clipboard/ClipboardButtons';
+import { ClearButton } from '../../features/clear/ClearButton';
+import { FillButton } from '../../features/fill/FillButton';
+import { FindSelectButton } from '../../features/find/FindSelectButton';
 import { FormatGroups } from '../../features/format/FormatGroups';
 
 import { DataTab } from './DataTab';
@@ -18,7 +24,24 @@ import { ViewTab } from './ViewTab';
  */
 export function ribbonTabs(): TabDef[] {
   return [
-    { id: 'home', label: 'Home', keyTip: 'H', content: <HomeTab format={<FormatGroups />} /> },
+    {
+      id: 'home',
+      label: 'Home',
+      keyTip: 'H',
+      content: (
+        <HomeTab
+          format={<FormatGroups />}
+          paste={<PasteButton />}
+          cutCopy={<CutCopyButtons />}
+          cellsInsert={<InsertButton />}
+          cellsDelete={<DeleteButton />}
+          autoSum={<AutoSumButton />}
+          fill={<FillButton />}
+          clear={<ClearButton />}
+          findSelect={<FindSelectButton />}
+        />
+      ),
+    },
     { id: 'insert', label: 'Insert', keyTip: 'N', content: <InsertTab /> },
     { id: 'page-layout', label: 'Page Layout', keyTip: 'P', content: <PageLayoutTab /> },
     { id: 'formulas', label: 'Formulas', keyTip: 'M', content: <FormulasTab /> },

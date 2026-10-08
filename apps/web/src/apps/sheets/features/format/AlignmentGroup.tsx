@@ -28,6 +28,7 @@ import {
   toggleVerticalAlign,
   toggleWrap,
 } from './cellFormat';
+import { openFormatCells } from './cells/formatCells';
 import { MERGE_KINDS, mergeOrAsk } from './merge';
 
 /** Home ▸ Alignment: where text sits in its cells, which way it runs, wrapping and merging. */
@@ -40,17 +41,26 @@ export function AlignmentGroup() {
       undefined,
   );
 
-  const orientationMenu = (): MenuEntry[] =>
-    ORIENTATIONS.map(([rotation, label]) => ({
+  const orientationMenu = (): MenuEntry[] => [
+    ...ORIENTATIONS.map(([rotation, label]) => ({
       label,
       checked: style.rotation === rotation,
       onSelect: () => toggleRotation(store, rotation),
-    }));
+    })),
+    { type: 'separator' },
+    { label: 'Format Cell Alignment', onSelect: () => openFormatCells(store, 'alignment') },
+  ];
   const mergeMenu = (): MenuEntry[] =>
     MERGE_KINDS.map(([kind, label]) => ({ label, onSelect: () => mergeOrAsk(store, kind) }));
 
   return (
-    <RibbonGroup label="Alignment">
+    <RibbonGroup
+      label="Alignment"
+      launcher={{
+        label: 'Alignment Settings',
+        onClick: () => openFormatCells(store, 'alignment'),
+      }}
+    >
       <Rows>
         <Row>
           <RibbonButton

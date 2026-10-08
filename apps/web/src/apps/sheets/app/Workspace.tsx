@@ -1,6 +1,9 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
 
 import { Backstage, FileTab } from '../features/file/Backstage';
+import { fileKeyDown, useFileContext } from '../features/file/context';
+import { DataLossBar } from '../features/file/DataLossBar';
+import { canDrop, dropFiles } from '../features/file/open';
 import { FormulaBar } from '../features/formulaBar/FormulaBar';
 import { HorizontalScrollbar } from '../features/grid/Scrollbar';
 import { SheetTabs } from '../features/sheetTabs/SheetTabs';
@@ -38,14 +41,27 @@ function windowKeyDown(store: SheetsStore, event: KeyboardEvent) {
 /** A Sheets window: title bar, ribbon, the sheet with its panes, and the status bar. */
 export function Workspace() {
   const store = useSheetsStore();
+  const file = useFileContext();
   const backstage = useSheets((state) => state.backstage !== null);
   const tabs = useMemo(() => ribbonTabs(), []);
   const [tabShare, setTabShare] = useState(TAB_SHARE);
   return (
-    <div className={styles.workspace} onKeyDown={(event) => windowKeyDown(store, event)}>
+    <div
+      className={styles.workspace}
+      onKeyDown={(event) => {
+        if (!fileKeyDown(file, event)) windowKeyDown(store, event);
+      }}
+      onDragOver={(event) => {
+        if (canDrop(event.dataTransfer)) event.preventDefault();
+      }}
+      onDrop={(event) => {
+        if (dropFiles(file, event.dataTransfer)) event.preventDefault();
+      }}
+    >
       <TitleBar />
       <div className={styles.stage}>
         <Ribbon tabs={tabs} start={<FileTab />} />
+        <DataLossBar />
         <FormulaBar />
         <div className={styles.main}>
           <div className={styles.sheet}>

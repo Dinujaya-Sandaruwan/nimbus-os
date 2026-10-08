@@ -100,10 +100,10 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 
 ## Phase 3 — Home
 
-- [ ] Clipboard: cut, copy and paste within and between workbooks and with
+- [x] Clipboard: cut, copy and paste within and between workbooks and with
       other apps (TSV and HTML), formulas shifting as they paste, the moving
       border around copied cells
-- [ ] Paste Special: all, formulas, values, formats, comments, validation,
+- [x] Paste Special: all, formulas, values, formats, comments, validation,
       column widths, operations (add, subtract, multiply, divide), skip
       blanks, transpose, paste link, and the paste options menu
 - [ ] Format Painter, once or locked with a double-click
@@ -131,17 +131,17 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [ ] Insert and delete cells (shifting right or down), rows, columns and
       sheets; Format menu with row height, column width, AutoFit, default
       width, hide and unhide, rename, move, tab colour, protect
-- [ ] AutoSum with Sum, Average, Count, Max and Min, guessing the range
+- [x] AutoSum with Sum, Average, Count, Max and Min, guessing the range
 - [ ] Fill: the fill handle copying and extending series (numbers, dates,
       weekdays, months, text with numbers, custom lists), Ctrl+D and Ctrl+R,
-      Fill Down, Right, Up, Left, Series dialog, Flash Fill (Flash Fill logic and messages done; wiring pending)
+      Fill Down, Right, Up, Left, Series dialog, Flash Fill (all done but Flash Fill, which needs the Data tools' flashFill passed to FillButton)
 - [ ] Clear: all, formats, contents, comments and notes, hyperlinks
 - [ ] Sort & Filter: sort ascending and descending, Custom Sort with levels by
       value, cell colour, font colour and custom lists, AutoFilter (logic, file IO and dialogs done; wiring pending)
-- [ ] Find & Select: Find and Replace (within sheet or workbook, by formulas,
+- [x] Find & Select: Find and Replace (within sheet or workbook, by formulas,
       values or comments, match case and entire cell, Find All), Go To (F5),
       Go To Special (blanks, constants, formulas, errors, visible cells,
-      current region, last cell, ...)
+      current region, last cell, ...) (Look in Comments waits on comments)
 
 ## Phase 4 — Formulas
 
@@ -238,7 +238,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       number formats, merges, widths and heights, freeze panes, names,
       conditional formats, validation, tables, comments, charts, hyperlinks),
       unsaved changes guard, recent files, Edited in the title
-- [ ] CSV and TSV: open with delimiter and type detection, save the active
+- [x] CSV and TSV: open with delimiter and type detection, save the active
       sheet
 - [ ] Print: print preview with pages laid out as Excel would, print area,
       scaling, gridlines and headings, titles repeated, PDF export

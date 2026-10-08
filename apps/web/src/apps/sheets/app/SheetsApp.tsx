@@ -2,21 +2,33 @@
  * Sheets: a spreadsheet modelled on Microsoft Excel. Opens the workbook
  * it was launched with, or a blank one.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type { AppProps } from '@/apps/types';
 import { useWindow } from '@/shell/window/WindowContext';
 import { basename } from '@/system/fs/paths';
 
-import { loadWorkbook } from '../features/file/load';
+import { FileContextValue } from '../features/file/context';
+import { describeProblem, loadWorkbook, openedAs } from '../features/file/load';
+import { templateBookName } from '../features/file/open';
+import { SaveGuard } from '../features/file/SaveGuard';
+import { templateById } from '../features/file/templates';
 import { createSheetsStore, isDirty, SheetsContext, type SheetsStore } from '../shared/store/store';
 
+import { FILE_FORMATS } from './fileFormats';
 import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
 
-/** A window with its store: keeps the window's title on the workbook's name. */
-export function Sheets({ store }: { store: SheetsStore }) {
+/**
+ * A window with its store: keeps the window's title on the workbook's name.
+ * `children` render inside, as the app's close guard.
+ */
+export function Sheets({ store, children }: { store: SheetsStore; children?: ReactNode }) {
   const window = useWindow();
+  const file = useMemo(
+    () => ({ store, windowId: window.id, formats: FILE_FORMATS }),
+    [store, window.id],
+  );
 
   useEffect(() => {
     const title = () => {
@@ -36,30 +48,37 @@ export function Sheets({ store }: { store: SheetsStore }) {
 
   return (
     <SheetsContext.Provider value={store}>
-      <Workspace />
+      <FileContextValue.Provider value={file}>
+        <Workspace />
+        {children}
+      </FileContextValue.Provider>
     </SheetsContext.Provider>
   );
 }
 
-type Opening = { store: SheetsStore } | { error: string } | null;
+type Opening = { store: SheetsStore } | { title: string; message: string } | null;
 
 export default function SheetsApp({ args }: AppProps) {
   const window = useWindow();
   const path = typeof args?.path === 'string' ? args.path : null;
-  const [opening, setOpening] = useState<Opening>(() =>
-    path ? null : { store: createSheetsStore() },
-  );
+  const [opening, setOpening] = useState<Opening>(() => {
+    if (path) return null;
+    const template = templateById(args?.template);
+    if (!template) return { store: createSheetsStore() };
+    const name = templateBookName(template);
+    return { store: createSheetsStore(template.build(), { name, recalculate: true }) };
+  });
 
   useEffect(() => {
     if (!path) return;
     let live = true;
-    loadWorkbook(path).then(
-      (workbook) => {
+    loadWorkbook(path, FILE_FORMATS).then(
+      ({ workbook, recalculate }) => {
         if (live)
-          setOpening({ store: createSheetsStore(workbook, { path, name: basename(path) }) });
+          setOpening({ store: createSheetsStore(workbook, { ...openedAs(path), recalculate }) });
       },
       (error: unknown) => {
-        if (live) setOpening({ error: error instanceof Error ? error.message : String(error) });
+        if (live) setOpening(describeProblem(error, path));
       },
     );
     return () => {
@@ -67,7 +86,12 @@ export default function SheetsApp({ args }: AppProps) {
     };
   }, [path]);
 
-  if (opening && 'store' in opening) return <Sheets store={opening.store} />;
+  if (opening && 'store' in opening)
+    return (
+      <Sheets store={opening.store}>
+        <SaveGuard />
+      </Sheets>
+    );
   const name = path ? basename(path) : '';
   return (
     <div
@@ -76,7 +100,14 @@ export default function SheetsApp({ args }: AppProps) {
       onDoubleClick={() => window.toggleMaximize()}
     >
       <div className={styles.placeholder} role={opening ? 'alert' : 'status'}>
-        {opening ? `“${name}” couldn’t be opened. ${opening.error}` : `Opening “${name}”…`}
+        {opening ? (
+          <div>
+            <strong>{opening.title}</strong>
+            <p>{opening.message}</p>
+          </div>
+        ) : (
+          `Opening “${name}”…`
+        )}
       </div>
     </div>
   );

@@ -88,7 +88,7 @@ describe('Sheets window', () => {
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'File' }));
     const backstage = screen.getByRole('dialog', { name: 'File' });
-    expect(screen.getByText('Not saved yet')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Blank workbook' })).toBeTruthy();
     fireEvent.keyDown(backstage, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'File' })).toBeNull();
   });

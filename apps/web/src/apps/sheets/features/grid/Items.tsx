@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 
+import { lineCss } from '../../shared/render/cellCss';
 import type { CellText } from '../../shared/render/cellText';
 
 import type { RowItem, TextItem } from './rowLayout';
@@ -25,15 +26,18 @@ export function TextBox({
     left: cellLeft,
     width: cellWidth,
     height,
-    paddingLeft: pad + (text.align === 'left' ? text.indent : 0),
-    paddingRight: pad + (text.align === 'right' ? text.indent : 0),
+    paddingLeft: pad + (text.align === 'left' || text.align === 'distributed' ? text.indent : 0),
+    paddingRight: pad + (text.align === 'right' || text.align === 'distributed' ? text.indent : 0),
     justifyContent: text.wrap ? undefined : justify,
     alignItems:
       text.vAlign === 'top' ? 'flex-start' : text.vAlign === 'center' ? 'center' : 'flex-end',
     font: text.font,
     color: text.color,
     textDecoration: text.decoration,
-    textAlign: text.wrap ? (text.align === 'justify' ? 'justify' : text.align) : undefined,
+    textAlign: text.wrap ? (text.align === 'distributed' ? 'justify' : text.align) : undefined,
+    // Distributed spreads the last line too; a lone word sits in the middle.
+    textAlignLast:
+      text.align === 'distributed' ? (/\s/.test(text.text) ? 'justify' : 'center') : undefined,
   };
   const rotated =
     text.rotation === 255
@@ -45,7 +49,7 @@ export function TextBox({
     <div className={text.wrap ? `${styles.text} ${styles.wrap}` : styles.text} style={style}>
       <span
         className={text.vertAlign === 'baseline' ? undefined : styles[text.vertAlign]}
-        style={rotated}
+        style={text.rtl ? { ...rotated, direction: 'rtl' } : rotated}
       >
         {text.text}
       </span>
@@ -70,10 +74,6 @@ function Text({ item, height }: { item: TextItem; height: number }) {
   );
 }
 
-const lineCss = (side: string, line: { width: number; style: string; color: string }) => ({
-  [`border${side}`]: `${line.width}px ${line.style} ${line.color}`,
-});
-
 /** Draws a row's or merged cell's items, in a box `height` pixels tall. */
 export function Items({ items, height }: { items: readonly RowItem[]; height: number }) {
   return items.map((item) => {
@@ -87,7 +87,7 @@ export function Items({ items, height }: { items: readonly RowItem[]; height: nu
               left: item.left,
               width: item.width,
               height: height + 1,
-              background: item.color,
+              background: item.background ?? item.color,
             }}
           />
         );
@@ -128,7 +128,7 @@ export function Items({ items, height }: { items: readonly RowItem[]; height: nu
           </div>
         );
       case 'border': {
-        const side = item.side === 'top' || item.side === 'bottom' ? 'Top' : 'Left';
+        const horizontal = item.side === 'top' || item.side === 'bottom';
         return (
           <div
             key={item.key}
@@ -136,9 +136,9 @@ export function Items({ items, height }: { items: readonly RowItem[]; height: nu
             style={{
               left: item.left,
               top: item.top,
-              width: side === 'Top' ? item.width : 0,
-              height: side === 'Top' ? 0 : item.height,
-              ...lineCss(side, item.line),
+              width: horizontal ? item.width : 0,
+              height: horizontal ? 0 : item.height,
+              ...lineCss(item.line, horizontal),
             }}
           />
         );
@@ -159,7 +159,7 @@ export function Items({ items, height }: { items: readonly RowItem[]; height: nu
                 y2="0"
                 stroke={item.up.color}
                 strokeWidth={item.up.width}
-                strokeDasharray={item.up.style === 'solid' ? undefined : '3 2'}
+                strokeDasharray={item.up.dash?.join(' ')}
               />
             )}
             {item.down && (
@@ -170,7 +170,7 @@ export function Items({ items, height }: { items: readonly RowItem[]; height: nu
                 y2="100%"
                 stroke={item.down.color}
                 strokeWidth={item.down.width}
-                strokeDasharray={item.down.style === 'solid' ? undefined : '3 2'}
+                strokeDasharray={item.down.dash?.join(' ')}
               />
             )}
           </svg>

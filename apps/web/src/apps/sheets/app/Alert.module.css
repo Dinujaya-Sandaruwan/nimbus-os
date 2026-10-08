@@ -1,0 +1,6 @@
+.message {
+  margin: 4px 0 8px;
+  max-width: 380px;
+  line-height: 1.4;
+  white-space: pre-line;
+}

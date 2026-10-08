@@ -20,7 +20,7 @@ import { colorReader, indexedPalette, sameColor, type ReadColor } from './colors
  * names) flattened into a CellStyle from its font, fill, border, number
  * format, alignment and protection. Attributes Sheets has no place for
  * (font family and charset, `applyX` flags, named cell styles) are left
- * behind. Gradient fills show as their first colour.
+ * behind.
  */
 export interface ReadStyles {
   /** A CellStyle per `cellXfs` index. */
@@ -92,6 +92,7 @@ const H_ALIGNS = new Set<string>([
   'distributed',
 ]);
 const V_ALIGNS = new Set<string>(['top', 'center', 'bottom', 'justify', 'distributed']);
+const READING_ORDERS = ['context', 'ltr', 'rtl'] as const;
 
 /** An on/off child like `<b/>` or `<b val="0"/>`. */
 const flag = (parent: Element, name: string) => {
@@ -133,9 +134,28 @@ function readFill(fill: Element | undefined, read: ReadColor): Fill | null {
       patternColor: solidColor(fg, '#000000'),
     };
   }
-  const stop = kid(kid(fill, 'gradientFill'), 'stop');
-  const color = read(kid(stop, 'color'));
-  return color ? { pattern: 'solid', color } : null;
+  const gradient = kid(fill, 'gradientFill');
+  if (!gradient) return null;
+  const stops = kids(gradient, 'stop').flatMap((stop) => {
+    const color = read(kid(stop, 'color'));
+    return color ? [{ position: numAttr(stop, 'position') ?? 0, color }] : [];
+  });
+  const first = stops[0];
+  if (!first) return null;
+  const at = (name: string) => numAttr(gradient, name) ?? 0;
+  return {
+    pattern: 'solid',
+    color: first.color,
+    gradient: {
+      type: attr(gradient, 'type') === 'path' ? 'path' : 'linear',
+      degree: at('degree'),
+      left: at('left'),
+      right: at('right'),
+      top: at('top'),
+      bottom: at('bottom'),
+      stops,
+    },
+  };
 }
 
 function readEdge(edge: Element | undefined, read: ReadColor): BorderEdge | null {
@@ -192,6 +212,7 @@ function readXf(
     vAlign: V_ALIGNS.has(vertical) ? (vertical as VerticalAlign) : 'bottom',
     wrap: boolAttr(align, 'wrapText', false),
     shrink: boolAttr(align, 'shrinkToFit', false),
+    readingOrder: READING_ORDERS[numAttr(align, 'readingOrder') ?? 0] ?? 'context',
     indent: Math.max(0, Math.min(250, numAttr(align, 'indent') ?? 0)),
     rotation: rotation(numAttr(align, 'textRotation')),
     locked: boolAttr(protection, 'locked', true),

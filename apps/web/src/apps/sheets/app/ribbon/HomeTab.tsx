@@ -23,13 +23,17 @@ import { RibbonGroup, Row, Rows } from '@/components/office/RibbonGroup';
 import { Stub } from './Stub';
 
 /** Paste, Cut, Copy and the Format Painter. */
-function ClipboardGroup() {
+function ClipboardGroup({ paste, cutCopy }: { paste?: ReactNode; cutCopy?: ReactNode }) {
   return (
     <RibbonGroup label="Clipboard">
-      <Stub label="Paste" icon={<ClipboardPaste size={26} />} size="large" />
+      {paste ?? <Stub label="Paste" icon={<ClipboardPaste size={26} />} size="large" />}
       <Rows>
-        <Stub label="Cut" icon={<Scissors size={14} />} showLabel />
-        <Stub label="Copy" icon={<Copy size={14} />} showLabel />
+        {cutCopy ?? (
+          <>
+            <Stub label="Cut" icon={<Scissors size={14} />} showLabel />
+            <Stub label="Copy" icon={<Copy size={14} />} showLabel />
+          </>
+        )}
         <Stub label="Format Painter" icon={<Paintbrush size={14} />} />
       </Rows>
     </RibbonGroup>
@@ -48,27 +52,37 @@ function StylesGroup() {
 }
 
 /** Insert, Delete and Format for cells, rows, columns and sheets. */
-function CellsGroup() {
+function CellsGroup({ insert, remove }: { insert?: ReactNode; remove?: ReactNode }) {
   return (
     <RibbonGroup label="Cells">
-      <Stub label="Insert" icon={<BetweenHorizontalStart size={22} />} size="large" />
-      <Stub label="Delete" icon={<ListMinus size={22} />} size="large" />
+      {insert ?? <Stub label="Insert" icon={<BetweenHorizontalStart size={22} />} size="large" />}
+      {remove ?? <Stub label="Delete" icon={<ListMinus size={22} />} size="large" />}
       <Stub label="Format" icon={<Rows3 size={22} />} size="large" />
     </RibbonGroup>
   );
 }
 
 /** AutoSum, Fill, Clear, Sort & Filter and Find & Select. */
-export function EditingGroup({ autoSum, clear }: { autoSum?: ReactNode; clear?: ReactNode }) {
+export function EditingGroup({
+  autoSum,
+  fill,
+  clear,
+  findSelect,
+}: {
+  autoSum?: ReactNode;
+  fill?: ReactNode;
+  clear?: ReactNode;
+  findSelect?: ReactNode;
+}) {
   return (
     <RibbonGroup label="Editing">
       <Rows>
         {autoSum ?? <Stub label="AutoSum" icon={<Sigma size={14} />} showLabel />}
-        <Stub label="Fill" icon={<ArrowDownToLine size={14} />} showLabel />
+        {fill ?? <Stub label="Fill" icon={<ArrowDownToLine size={14} />} showLabel />}
         {clear ?? <Stub label="Clear" icon={<Eraser size={14} />} showLabel />}
       </Rows>
       <Stub label="Sort & Filter" icon={<ArrowUpDown size={22} />} size="large" />
-      <Stub label="Find & Select" icon={<Search size={22} />} size="large" />
+      {findSelect ?? <Stub label="Find & Select" icon={<Search size={22} />} size="large" />}
     </RibbonGroup>
   );
 }
@@ -105,20 +119,34 @@ function FormatStubs() {
 export function HomeTab({
   format,
   autoSum,
+  fill,
   clear,
+  paste,
+  cutCopy,
+  cellsInsert,
+  cellsDelete,
+  findSelect,
 }: {
   /** The Font, Alignment and Number groups. */
   format?: ReactNode;
   autoSum?: ReactNode;
+  fill?: ReactNode;
   clear?: ReactNode;
+  /** The Paste button, and Cut and Copy. */
+  paste?: ReactNode;
+  cutCopy?: ReactNode;
+  /** Insert and Delete in the Cells group. */
+  cellsInsert?: ReactNode;
+  cellsDelete?: ReactNode;
+  findSelect?: ReactNode;
 }) {
   return (
     <>
-      <ClipboardGroup />
+      <ClipboardGroup paste={paste} cutCopy={cutCopy} />
       {format ?? <FormatStubs />}
       <StylesGroup />
-      <CellsGroup />
-      <EditingGroup autoSum={autoSum} clear={clear} />
+      <CellsGroup insert={cellsInsert} remove={cellsDelete} />
+      <EditingGroup autoSum={autoSum} fill={fill} clear={clear} findSelect={findSelect} />
     </>
   );
 }

@@ -56,6 +56,28 @@ function fontXml(style: CellStyle, scheme: boolean): string {
 
 function fillXml({ fill }: CellStyle): string {
   if (!fill) return NO_FILL;
+  const { gradient } = fill;
+  if (gradient) {
+    const path = gradient.type === 'path';
+    return el(
+      'fill',
+      {},
+      el(
+        'gradientFill',
+        {
+          type: path ? 'path' : undefined,
+          degree: !path && gradient.degree ? gradient.degree : undefined,
+          left: path && gradient.left ? gradient.left : undefined,
+          right: path && gradient.right ? gradient.right : undefined,
+          top: path && gradient.top ? gradient.top : undefined,
+          bottom: path && gradient.bottom ? gradient.bottom : undefined,
+        },
+        gradient.stops.map((stop) =>
+          el('stop', { position: stop.position }, el('color', colorAttrs(stop.color))),
+        ),
+      ),
+    );
+  }
   if (fill.pattern === 'solid')
     return el(
       'fill',
@@ -110,6 +132,7 @@ function alignmentXml(style: CellStyle): string | null {
     wrapText: style.wrap ? 1 : undefined,
     indent: style.indent > 0 ? style.indent : undefined,
     shrinkToFit: style.shrink ? 1 : undefined,
+    readingOrder: style.readingOrder === 'ltr' ? 1 : style.readingOrder === 'rtl' ? 2 : undefined,
   };
   return Object.values(attrs).some((value) => value !== undefined) ? el('alignment', attrs) : null;
 }

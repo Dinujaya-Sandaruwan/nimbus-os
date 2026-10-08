@@ -1,8 +1,19 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { DELETE_CELLS, INSERT_CELLS } from '../features/cells/cells';
+import { DeleteCells, InsertCells } from '../features/cells/CellsDialogs';
+import { PASTE_SPECIAL } from '../features/clipboard/clipboardGrid';
+import { PasteSpecial } from '../features/clipboard/PasteSpecial';
 import { FormulaProblem } from '../features/editing/FormulaProblem';
+import { SERIES_DIALOG } from '../features/fill/fill';
+import { SeriesDialog } from '../features/fill/SeriesDialog';
+import { FIND_DIALOG, GO_TO_DIALOG, GO_TO_SPECIAL } from '../features/find/find';
+import { FindReplaceDialog } from '../features/find/FindReplaceDialog';
+import { GoToDialog, GoToSpecialDialog } from '../features/find/GoToDialogs';
 import { INVALID_REFERENCE } from '../features/formulaBar/NameBox';
 import { InvalidReference } from '../features/formulaBar/InvalidReference';
+import { FORMAT_CELLS } from '../features/format/cells/formatCells';
+import { FormatCellsDialog } from '../features/format/cells/FormatCellsDialog';
 import { MERGE_WARNING } from '../features/format/merge';
 import { MergeWarning } from '../features/format/MergeWarning';
 import { MoveOrCopy, SheetNameProblem, UnhideSheet } from '../features/sheetTabs/SheetDialogs';
@@ -16,8 +27,11 @@ import {
 } from '../features/sizing/SizeDialogs';
 import { MOVE_OR_COPY, SHEET_NAME_PROBLEM, UNHIDE_SHEET } from '../features/sheetTabs/tabMenu';
 import { ZOOM_DIALOG, ZoomDialog } from '../features/status/ZoomDialog';
+import { ALERT } from '../shared/store/alert';
 import { FORMULA_PROBLEM } from '../shared/store/editKeys';
 import { useSheets, useSheetsStore } from '../shared/store/store';
+
+import { Alert } from './Alert';
 
 /**
  * Every dialog a feature can open, by the name it opens it with through
@@ -35,6 +49,15 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [ROW_HEIGHT]: RowHeight,
   [STANDARD_WIDTH]: StandardWidth,
   [MERGE_WARNING]: MergeWarning,
+  [ALERT]: Alert,
+  [PASTE_SPECIAL]: PasteSpecial,
+  [INSERT_CELLS]: InsertCells,
+  [DELETE_CELLS]: DeleteCells,
+  [SERIES_DIALOG]: SeriesDialog,
+  [FIND_DIALOG]: FindReplaceDialog,
+  [GO_TO_DIALOG]: GoToDialog,
+  [GO_TO_SPECIAL]: GoToSpecialDialog,
+  [FORMAT_CELLS]: FormatCellsDialog,
 };
 
 /** Shows the dialog the store names, and hands the sheet back the keyboard after. */

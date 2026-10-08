@@ -1,0 +1,327 @@
+/*
+ * Format Cells' tabs, laid out as Excel's: a fixed-size page so the dialog
+ * keeps its size from tab to tab.
+ */
+.page {
+  display: flex;
+  min-height: 390px;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.columns {
+  display: flex;
+  gap: 16px;
+}
+
+.columns > * {
+  min-width: 0;
+  flex: 1;
+}
+
+.narrow {
+  flex: 0 0 150px !important;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.row > * {
+  flex: 1;
+}
+
+/* A plain list to pick from, as Category and Type. */
+.list {
+  height: 200px;
+  overflow-y: auto;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--surface);
+}
+
+.list:focus-visible {
+  border-color: var(--accent);
+}
+
+.short {
+  height: 112px;
+}
+
+.option {
+  overflow: hidden;
+  padding: 2px 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.option:hover {
+  background: var(--hover);
+}
+
+.option[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* The cells' own look, which stays light in dark mode as the grid does. */
+.sample {
+  display: flex;
+  height: 28px;
+  align-items: center;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 0.5px solid var(--separator);
+  background: #fff;
+  color: #000;
+  white-space: pre;
+}
+
+.note {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.button {
+  height: 24px;
+  padding: 0 10px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Orientation */
+
+.orientation {
+  display: flex;
+  height: 150px;
+  gap: 6px;
+  padding: 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.vertical {
+  display: flex;
+  width: 26px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0.5px solid var(--separator);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.15;
+}
+
+.vertical[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.dial {
+  flex: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* Border */
+
+.lineStyles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 18px);
+  gap: 2px 8px;
+  padding: 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.lineStyle {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  background: none;
+  color: #000;
+  font: inherit;
+  font-size: var(--text-xs);
+}
+
+.lineStyle[aria-checked='true'] {
+  border: 1px dotted #000;
+}
+
+.presets {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+}
+
+.preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+}
+
+.edgeButton {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.edgeButton:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.edgeButton[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.edgeButton:disabled {
+  opacity: 0.4;
+}
+
+.borderBox {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-rows: 1fr 34px;
+  gap: 6px;
+}
+
+.edgeColumn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.edgeRow {
+  display: flex;
+  justify-content: space-between;
+  grid-column: 2;
+}
+
+.borderPreview {
+  height: 150px;
+  cursor: pointer;
+  border: 0.5px solid var(--separator);
+  background: #fff;
+}
+
+/* Fill */
+
+.palette {
+  padding: 4px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.patterns {
+  display: grid;
+  grid-template-columns: repeat(6, 22px);
+  gap: 4px;
+  padding: 6px;
+}
+
+.pattern {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0.5px solid rgb(0 0 0 / 30%);
+}
+
+.pattern[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.patternField {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 24px;
+  padding: 0 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.patternChip {
+  width: 40px;
+  height: 14px;
+  border: 0.5px solid rgb(0 0 0 / 30%);
+}
+
+.fillSample {
+  height: 48px;
+  border: 0.5px solid var(--separator);
+}
+
+.variants {
+  display: grid;
+  grid-template-columns: repeat(2, 56px);
+  gap: 6px;
+}
+
+.variant {
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--separator);
+}
+
+.variant[aria-checked='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.fontPreview {
+  display: flex;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 0.5px solid var(--separator);
+  background: #fff;
+  color: #000;
+  white-space: nowrap;
+}

@@ -1,0 +1,138 @@
+/* The copied cells' marching border, as Excel's marquee. */
+.ants {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, var(--sheet-accent, #217346) 50%, transparent 50%),
+    linear-gradient(90deg, var(--sheet-accent, #217346) 50%, transparent 50%),
+    linear-gradient(0deg, var(--sheet-accent, #217346) 50%, transparent 50%),
+    linear-gradient(0deg, var(--sheet-accent, #217346) 50%, transparent 50%);
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  background-size:
+    8px 2px,
+    8px 2px,
+    2px 8px,
+    2px 8px;
+  background-position:
+    0 0,
+    0 100%,
+    0 0,
+    100% 0;
+  animation: ants 0.5s linear infinite;
+}
+
+@keyframes ants {
+  to {
+    background-position:
+      8px 0,
+      -8px 100%,
+      0 -8px,
+      100% 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ants {
+    animation: none;
+  }
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Paste Special's two columns of choices. */
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 16px;
+  margin-bottom: 8px;
+}
+
+/* The Paste menu and Paste Options: groups of icons. */
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 200px;
+  padding: 2px;
+}
+
+.galleryTitle {
+  padding: 2px 4px;
+  font-weight: 600;
+}
+
+.galleryRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.galleryItem {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.galleryItem:hover,
+.galleryItem:focus-visible {
+  border-color: var(--sheet-accent, #217346);
+  background: rgb(33 115 70 / 0.1);
+}
+
+.galleryItem[aria-current] {
+  border-color: var(--sheet-accent, #217346);
+  background: rgb(33 115 70 / 0.18);
+}
+
+.galleryLink {
+  padding: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--glass-edge, #ddd);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.galleryLink:hover {
+  background: rgb(33 115 70 / 0.1);
+}
+
+/* Paste Options, at the pasted cells' bottom-right corner. */
+.optionsButton {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  height: 20px;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 1px;
+  padding: 0 2px;
+  border: 1px solid #a6a6a6;
+  border-radius: 2px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+}
+
+.optionsButton:hover,
+.optionsButton[aria-expanded='true'] {
+  border-color: var(--sheet-accent, #217346);
+}

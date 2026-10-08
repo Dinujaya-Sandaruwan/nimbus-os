@@ -1,8 +1,17 @@
-import type { HTMLAttributes } from 'react';
+import { useRef, type HTMLAttributes } from 'react';
 
+import { autoSumKeyDown } from '../features/autosum/autoSum';
+import { cellsKeyDown } from '../features/cells/cells';
+import { clipboardKeyDown, useClipboardEvents } from '../features/clipboard/clipboardGrid';
+import { CopyAnts } from '../features/clipboard/CopyAnts';
+import { PasteOptions } from '../features/clipboard/PasteOptions';
 import { CellEditor } from '../features/editing/CellEditor';
 import { RefOutlines } from '../features/editing/RefOutlines';
 import { useEditingGrid } from '../features/editing/useEditingGrid';
+import { fillKeyDown } from '../features/fill/fill';
+import { FillHandle } from '../features/fill/FillHandle';
+import { fillHandleDown } from '../features/fill/handleDrag';
+import { findKeyDown } from '../features/find/find';
 import { formatKeyDown } from '../features/format/formatKeys';
 import { Grid } from '../features/grid/Grid';
 import { sizingKeyDown } from '../features/sizing/sizingMenu';
@@ -12,7 +21,7 @@ import { useSheetsStore } from '../shared/store/store';
 import { openHeaderMenu } from './gridMenus';
 
 /** Drawn over the cells in every pane, in this order. */
-const OVERLAYS: readonly GridOverlay[] = [RefOutlines];
+const OVERLAYS: readonly GridOverlay[] = [RefOutlines, CopyAnts, FillHandle];
 
 /**
  * The grid, with what the features add to it: the cell editor, its keys
@@ -22,12 +31,23 @@ const OVERLAYS: readonly GridOverlay[] = [RefOutlines];
 export function SheetGrid() {
   const store = useSheetsStore();
   const editing = useEditingGrid();
+  const cellsRef = useRef<HTMLDivElement>(null);
+  useClipboardEvents(store, cellsRef);
   const cellProps: HTMLAttributes<HTMLDivElement> = {
     ...editing.cellProps,
     onKeyDown: (event) => {
       editing.cellProps.onKeyDown?.(event);
       if (event.defaultPrevented) return;
-      if (sizingKeyDown(store, event) || formatKeyDown(store, event)) event.preventDefault();
+      if (
+        clipboardKeyDown(store, event) ||
+        cellsKeyDown(store, event) ||
+        autoSumKeyDown(store, event) ||
+        fillKeyDown(store, event) ||
+        findKeyDown(store, event) ||
+        sizingKeyDown(store, event) ||
+        formatKeyDown(store, event)
+      )
+        event.preventDefault();
     },
   };
   return (
@@ -35,10 +55,18 @@ export function SheetGrid() {
       cellProps={cellProps}
       colHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'cols', event) }}
       rowHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'rows', event) }}
-      onCellPointerDown={editing.onCellPointerDown}
+      onCellPointerDown={(cell, event) =>
+        fillHandleDown(store, cell, event) ?? editing.onCellPointerDown(cell, event)
+      }
       overlays={OVERLAYS}
+      cellsRef={cellsRef}
     >
-      {(geometry) => <CellEditor geometry={geometry} />}
+      {(geometry) => (
+        <>
+          <CellEditor geometry={geometry} />
+          <PasteOptions geometry={geometry} />
+        </>
+      )}
     </Grid>
   );
 }

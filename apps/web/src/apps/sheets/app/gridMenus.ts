@@ -1,6 +1,7 @@
 import { openContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
+import { cellsHeaderMenu } from '../features/cells/cellsMenu';
 import { sizingMenu } from '../features/sizing/sizingMenu';
 import type { LineAxis } from '../shared/store/sizing';
 import type { SheetsStore } from '../shared/store/store';
@@ -11,6 +12,7 @@ import type { SheetsStore } from '../shared/store/store';
  * adds its items by exporting a section and listing it here.
  */
 const HEADER_SECTIONS: readonly ((store: SheetsStore, axis: LineAxis) => MenuEntry[])[] = [
+  cellsHeaderMenu,
   sizingMenu,
 ];
 
