@@ -95,6 +95,25 @@ describe("A table's filter buttons", () => {
     expect(button('Score').title).toContain('Sorted Descending');
   });
 
+  it('show the rows they hid when Filter Button goes off, and hide them again on undo', async () => {
+    const { store, sheet, owned } = setup();
+    act(() => {
+      fireEvent.click(button('Name'));
+    });
+    const menu = screen.getByRole('menu', { name: 'Filter Name' });
+    fireEvent.click(within(menu).getByLabelText('Abe'));
+    await act(async () => {
+      fireEvent.click(within(menu).getByRole('button', { name: 'OK' }));
+      await Promise.resolve();
+    });
+    expect([...sheet().hiddenRows]).toEqual([2]);
+    act(() => void toggleTable(store, owned(), 'filterButton', false));
+    expect(sheet().hiddenRows.size).toBe(0);
+    expect(sheet().filteredRows).toBeUndefined();
+    act(() => store.getState().undo());
+    expect([...sheet().hiddenRows]).toEqual([2]);
+  });
+
   it("open the column's dialogs for the table", () => {
     const { store, table } = setup();
     act(() =>

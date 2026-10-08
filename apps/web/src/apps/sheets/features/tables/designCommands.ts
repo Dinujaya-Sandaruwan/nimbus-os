@@ -22,7 +22,7 @@ import { setTotalsRow, type TableEdit } from './totals';
 /**
  * Puts `edit` in place of `table`: shifting cells down first when it says
  * (as the other tables and the sheet's shifters allow), then the table,
- * then its cells. Answers why not, in Excel's words, when it can't.
+ * then its cells, showing the rows a filter it loses had hidden. Answers why not, in Excel's words, when it can't.
  */
 export function applyTableEdit(
   store: SheetsStore,
@@ -42,7 +42,18 @@ export function applyTableEdit(
   };
   const problem = moving && shiftProblem(sheet, moving, state.shifters);
   if (problem) return problem;
+  // A filter going away shows the rows it hid, as Excel does.
+  const lost = table.autoFilter && !edit.table.autoFilter ? table.autoFilter.range : undefined;
+  const unfiltered = lost
+    ? [...(sheet.filteredRows ?? [])].filter((row) => row > lost.top && row <= lost.bottom)
+    : [];
   state.transact(label, (tx) => {
+    if (unfiltered.length) {
+      const filteredRows = new Set(sheet.filteredRows);
+      for (const row of unfiltered) filteredRows.delete(row);
+      tx.updateSheet(sheet.id, { filteredRows: filteredRows.size ? filteredRows : undefined });
+      tx.setHidden(sheet.id, 'rows', unfiltered, false);
+    }
     if (moving) shift(tx, moving, state.shifters);
     tx.structure((engine) => {
       const target = sheetOf(engine.workbook, sheet.id);
