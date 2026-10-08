@@ -13,7 +13,7 @@ import { RefOutlines } from '../features/editing/RefOutlines';
 import { useEditingGrid } from '../features/editing/useEditingGrid';
 import { fillKeyDown } from '../features/fill/fill';
 import { FilterButtons, filterKeyDown } from '../features/filter';
-import { outlineKeyDown } from '../features/outline';
+import { OutlineBars, OutlineFrame, outlineKeyDown } from '../features/outline';
 import { FillHandle } from '../features/fill/FillHandle';
 import { fillHandleDown } from '../features/fill/handleDrag';
 import { findKeyDown } from '../features/find/find';
@@ -82,25 +82,28 @@ export function SheetGrid() {
     },
   };
   return (
-    <Grid
-      cellProps={cellProps}
-      colHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'cols', event) }}
-      rowHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'rows', event) }}
-      onCellPointerDown={(cell, event) =>
-        fillHandleDown(store, cell, event) ?? editing.onCellPointerDown(cell, event)
-      }
-      overlays={OVERLAYS}
-      decorators={decorators}
-      cellsRef={cellsRef}
-    >
-      {(geometry) => (
-        <>
-          <CellEditor geometry={geometry} />
-          <PasteOptions geometry={geometry} />
-          <ValidationLayer geometry={geometry} />
-          <TotalRowLayer geometry={geometry} />
-        </>
-      )}
-    </Grid>
+    <OutlineFrame>
+      <Grid
+        cellProps={cellProps}
+        colHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'cols', event) }}
+        rowHeaderProps={{ onContextMenu: (event) => openHeaderMenu(store, 'rows', event) }}
+        onCellPointerDown={(cell, event) =>
+          fillHandleDown(store, cell, event) ?? editing.onCellPointerDown(cell, event)
+        }
+        overlays={OVERLAYS}
+        decorators={decorators}
+        cellsRef={cellsRef}
+      >
+        {(geometry) => (
+          <>
+            <CellEditor geometry={geometry} />
+            <PasteOptions geometry={geometry} />
+            <ValidationLayer geometry={geometry} />
+            <TotalRowLayer geometry={geometry} />
+            <OutlineBars geometry={geometry} />
+          </>
+        )}
+      </Grid>
+    </OutlineFrame>
   );
 }

@@ -1,7 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { groupSelection } from '../features/outline/outlineCommands';
+import { MAX_COLS } from '../shared/model/address';
 import { getCell } from '../shared/model/cells';
+import { rangeSelection } from '../shared/store/selection';
 import {
   activeSheetOf,
   createSheetsStore,
@@ -125,5 +128,24 @@ describe('writing formulas in the cell', () => {
     expect(store.getState().edit?.text).toMatch(/^=SU\w*\($/);
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(screen.getByRole('tooltip').textContent).toMatch(/^SU\w*\(/);
+  });
+});
+
+describe('the outline bar', () => {
+  it('shows beside grouped rows, and its level and − / + buttons hide and show them', () => {
+    const { store } = setup();
+    expect(screen.queryByRole('group', { name: 'Row outline' })).toBeNull();
+    store.getState().select(rangeSelection({ top: 1, bottom: 2, left: 0, right: MAX_COLS - 1 }));
+    act(() => groupSelection(store));
+    expect(screen.getByRole('group', { name: 'Row outline' })).toBeTruthy();
+    const hidden = () => [...activeSheetOf(store.getState()).hiddenRows].sort();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide detail of rows 2 to 3' }));
+    expect(hidden()).toEqual([1, 2]);
+    fireEvent.click(screen.getByRole('button', { name: 'Show detail of rows 2 to 3' }));
+    expect(hidden()).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Show level 1 rows' }));
+    expect(hidden()).toEqual([1, 2]);
+    fireEvent.click(screen.getByRole('button', { name: 'Show level 2 rows' }));
+    expect(hidden()).toEqual([]);
   });
 });

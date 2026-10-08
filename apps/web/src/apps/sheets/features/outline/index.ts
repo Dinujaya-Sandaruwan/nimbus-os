@@ -58,6 +58,7 @@ export {
 } from './logic/subtotal';
 export { GroupDialog } from './components/GroupDialog';
 export { OUTLINE_STEP, OutlineBar, outlineBarSize } from './components/OutlineBar';
+export { OutlineBars, OutlineFrame } from './components/OutlineBars';
 export { OutlineSettingsDialog, type OutlineDirection } from './components/OutlineSettingsDialog';
 export { SubtotalDialog, type SubtotalChoice } from './components/SubtotalDialog';
 export { OutlineRibbonGroup } from './components/OutlineRibbonGroup';
