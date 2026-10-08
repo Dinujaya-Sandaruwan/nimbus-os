@@ -29,7 +29,7 @@ import { PageBreakPreview } from '../features/view/PageBreakPreview';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
 
-import { tableKeyDown, TotalRowLayer, useTableShifts } from '../features/tables';
+import { tableKeyDown, TotalRowLayer, useTableEntries, useTableShifts } from '../features/tables';
 import { formulasKeyDown } from './formulaKeys';
 import { openHeaderMenu } from './gridMenus';
 
@@ -53,6 +53,7 @@ export function SheetGrid() {
   const editing = useEditingGrid();
   useEntryCheck();
   useTableShifts();
+  useTableEntries();
   const cellsRef = useRef<HTMLDivElement>(null);
   const decorators = useMemo(() => [tableDecorator(store), cfDecorator(store)], [store]);
   useClipboardEvents(store, cellsRef);

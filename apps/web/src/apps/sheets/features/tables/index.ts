@@ -70,6 +70,7 @@ export {
 } from './tableCommands';
 export { CreateTableHost, FormatAsTableButton, InsertTableButton, TableDesign } from './TableHosts';
 export { useActiveTable } from './activeTable';
+export { tableEntries, useTableEntries } from './tableEntries';
 export { tableShifter, useTableShifts } from './tableShifter';
 export {
   applyTableEdit,
