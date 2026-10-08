@@ -130,17 +130,15 @@ export function getPivotData(
   return REF;
 }
 
-/** The engine's `pivotData` option for a workbook: GETPIVOTDATA over its PivotTables. */
+/** The engine's `pivotData` option: GETPIVOTDATA over the PivotTables of the workbook it calculates. */
 export function pivotDataSource(
-  workbook: () => Workbook,
-): (request: PivotDataRequest) => CellValue | undefined {
-  return ({ dataField, sheetId, row, col, pairs }) => {
-    const book = workbook();
-    const hit = pivotAt(book, sheetId, row, col);
-    if (!hit) return undefined;
-    const system: DateSystem = book.date1904 ? 1904 : 1900;
-    return getPivotData(hit.cache, hit.table, hit.render, dataField, pairs, system);
-  };
+  { dataField, sheetId, row, col, pairs }: PivotDataRequest,
+  book: Workbook,
+): CellValue | undefined {
+  const hit = pivotAt(book, sheetId, row, col);
+  if (!hit) return undefined;
+  const system: DateSystem = book.date1904 ? 1904 : 1900;
+  return getPivotData(hit.cache, hit.table, hit.render, dataField, pairs, system);
 }
 
 /** A drill-through: the source records behind a value, under the source's headings. */

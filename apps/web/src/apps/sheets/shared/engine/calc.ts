@@ -51,8 +51,8 @@ export interface CalcOptions {
   now?: () => number;
   /** RAND's source, in [0, 1). */
   random?: () => number;
-  /** GETPIVOTDATA's source: the PivotTable value a request names, undefined for #REF!. */
-  pivotData?: (request: PivotDataRequest) => Scalar | undefined;
+  /** GETPIVOTDATA's source: the PivotTable value a request names in the engine's workbook, undefined for #REF!. */
+  pivotData?: (request: PivotDataRequest, workbook: Workbook) => Scalar | undefined;
 }
 
 /**
@@ -583,7 +583,7 @@ export class Calculator implements EvalHost {
   }
 
   pivotData(request: PivotDataRequest): Scalar | undefined {
-    return this.options.pivotData?.(request);
+    return this.options.pivotData?.(request, this.workbook);
   }
 
   /** Hidden rows, telling those a filter hid from those hidden by hand. */

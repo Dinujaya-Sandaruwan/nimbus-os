@@ -46,7 +46,7 @@ describe('getPivotData', () => {
     workbook.pivotCaches = [cache];
     expect(pivotAt(workbook, sheet.id, 2, 0)?.table).toBe(table);
     expect(pivotAt(workbook, sheet.id, 30, 0)).toBeUndefined();
-    const engine = new Engine(workbook, { pivotData: pivotDataSource(() => workbook) });
+    const engine = new Engine(workbook, { pivotData: pivotDataSource });
     engine.setCell(sheet.id, 0, 9, {
       formula: 'GETPIVOTDATA("Sum of Sales",$A$3,"Region","North")',
     });
