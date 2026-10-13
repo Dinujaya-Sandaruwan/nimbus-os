@@ -43,7 +43,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 ## Phase 1 — Foundation
 
 - [x] The Office ribbon kit shared with Writer in `components/office/`
-- [ ] App registered in the Office folder in the Launcher, with its own icon,
+- [x] App registered in the Office folder in the Launcher, with its own icon,
       opening `.xlsx`, `.xlsm`, `.xltx`, `.csv` and `.tsv` files from Files,
       which gain a spreadsheet file type and icon
 - [x] Workbook model: sheets, sparse cells, values and errors, interned cell
@@ -122,7 +122,7 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       codes, Alignment, Font, Border, Fill with patterns, Protection
 - [ ] Cell Styles gallery: Good, Bad and Neutral, Data and Model, Titles and
       Headings, Themed Cell Styles, Number Format, new and modified styles
-- [ ] Conditional Formatting: highlight cell rules, top and bottom rules,
+- [x] Conditional Formatting: highlight cell rules, top and bottom rules,
       data bars, colour scales, icon sets, formula rules, the Rules Manager,
       clearing rules
 - [ ] Format as Table: the table style gallery, header row, banded rows and
@@ -132,12 +132,13 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       sheets; Format menu with row height, column width, AutoFit, default
       width, hide and unhide, rename, move, tab colour, protect
 - [x] AutoSum with Sum, Average, Count, Max and Min, guessing the range
-- [ ] Fill: the fill handle copying and extending series (numbers, dates,
+- [x] Fill: the fill handle copying and extending series (numbers, dates,
       weekdays, months, text with numbers, custom lists), Ctrl+D and Ctrl+R,
-      Fill Down, Right, Up, Left, Series dialog, Flash Fill (all done but Flash Fill, which needs the Data tools' flashFill passed to FillButton)
-- [ ] Clear: all, formats, contents, comments and notes, hyperlinks
-- [ ] Sort & Filter: sort ascending and descending, Custom Sort with levels by
-      value, cell colour, font colour and custom lists, AutoFilter (logic, file IO and dialogs done; wiring pending)
+      Fill Down, Right, Up, Left, Series dialog, Flash Fill (Ctrl+E)
+- [x] Clear: all, formats, contents, comments and notes, hyperlinks
+- [x] Sort & Filter: sort ascending and descending, Custom Sort with levels by
+      value, cell colour, font colour and custom lists, AutoFilter
+      (Ctrl+Shift+L)
 - [x] Find & Select: Find and Replace (within sheet or workbook, by formulas,
       values or comments, match case and entire cell, Find All), Go To (F5),
       Go To Special (blanks, constants, formulas, errors, visible cells,
