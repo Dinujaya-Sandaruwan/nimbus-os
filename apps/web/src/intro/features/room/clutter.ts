@@ -102,7 +102,7 @@ function buildPower(): Group {
   );
   group.add(
     place(
-      makeMesh(new CylinderGeometry(0.006, 0.006, 0.004, 12), glow('#ff2a2a', 8), {
+      makeMesh(new CylinderGeometry(0.006, 0.006, 0.004, 12), glow('#ff5a3a', 2), {
         castShadow: false,
       }),
       stripX - 0.15,

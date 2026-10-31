@@ -217,7 +217,7 @@ function buildShelfProps(): Group {
   robot.add(place(box(0.045, 0.035, 0.035, shell, { radius: 0.008 }), 0, 0.093, 0));
   robot.add(place(box(0.012, 0.018, 0.012, shell), -0.015, 0.009, 0));
   robot.add(place(box(0.012, 0.018, 0.012, shell), 0.015, 0.009, 0));
-  const eye = glow('#4ff1ff', 6);
+  const eye = glow('#9fe8f0', 1.6);
   robot.add(
     place(
       makeMesh(new SphereGeometry(0.004, 8, 6), eye, { castShadow: false }),
@@ -237,7 +237,7 @@ function buildShelfProps(): Group {
   robot.add(place(makeMesh(new CylinderGeometry(0.0015, 0.0015, 0.02, 6), shell), 0, 0.12, 0));
   robot.add(
     place(
-      makeMesh(new SphereGeometry(0.004, 8, 6), glow('#ff4f6a', 4), { castShadow: false }),
+      makeMesh(new SphereGeometry(0.004, 8, 6), glow('#ff6a7a', 1.2), { castShadow: false }),
       0,
       0.132,
       0,
@@ -316,7 +316,7 @@ function headphones(): Group {
     group.add(cushion);
     group.add(
       place(
-        makeMesh(new SphereGeometry(0.006, 8, 6), glow('#7a5cff', 3), { castShadow: false }),
+        makeMesh(new SphereGeometry(0.006, 8, 6), metal('#9a9ca3', 0.3), { castShadow: false }),
         side * 0.108,
         -0.02,
         0,
