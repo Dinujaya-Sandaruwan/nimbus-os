@@ -189,6 +189,8 @@ export function buildNotice() {
     group,
     linkTargets: [link] as Object3D[],
     paperTargets: [paper] as Object3D[],
+    /** Switches the fairy lights on for the evening and night. */
+    setDaylight: fairy.daylight,
     /** Where the camera looks when the reader wants to read the notice. */
     focus: { center: paperCenter, normal: new Vector3(0, 0, 1), ...PAPER },
     setLinkHovered(value: boolean): void {

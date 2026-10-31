@@ -75,13 +75,14 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   };
   const reflections = {
     night: bakeEnvironment(renderer, [...room.envPanels.night, fairyLights]),
-    day: bakeEnvironment(renderer, [...room.envPanels.day, fairyLights], '#3b3936'),
+    day: bakeEnvironment(renderer, room.envPanels.day, '#3b3936'),
   };
   // Everything the time of day touches. The lamps are still on in the
   // evening, so it keeps the night reflections; the swap to day's happens
   // mid-fade, when the blend hides it.
   const daylight = createDaylightCycle((t) => {
     room.setDaylight(t);
+    notice.setDaylight(t);
     scene.environment = t < 0.75 ? reflections.night : reflections.day;
     scene.environmentIntensity = lerp3(t, 0.9, 0.95, 1);
     renderer.toneMappingExposure = lerp3(t, 1.3, 1.15, 0.95);

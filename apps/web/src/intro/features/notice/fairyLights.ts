@@ -12,6 +12,7 @@ import {
 } from 'three';
 
 import { CORKBOARD, ROOM } from '@/intro/shared/layout';
+import { type Daylight, lampOn, nightLamp } from '@/intro/shared/render/daylight';
 import { tube } from '@/intro/shared/render/meshes';
 
 const WARM = new Color('#ffb566');
@@ -21,9 +22,10 @@ const LEVEL = 2.6;
 
 /**
  * Warm fairy lights draped over the cork board in three swags. The bulbs are
- * one instanced mesh; two point lights stand in for all of them.
+ * one instanced mesh; two point lights stand in for all of them. They are
+ * on at night and in the evening; by day they are switched off.
  */
-export function buildFairyLights() {
+export function buildFairyLights(): { group: Group; daylight: Daylight } {
   const group = new Group();
   group.name = 'fairy-lights';
   const z = ROOM.backZ + 0.05;
@@ -58,11 +60,8 @@ export function buildFairyLights() {
     }),
   );
 
-  const bulbs = new InstancedMesh(
-    new SphereGeometry(1, 10, 8),
-    new MeshBasicMaterial({ color: '#ffffff' }),
-    BULBS,
-  );
+  const glass = new MeshBasicMaterial({ color: '#ffffff' });
+  const bulbs = new InstancedMesh(new SphereGeometry(1, 10, 8), glass, BULBS);
   const matrix = new Matrix4();
   const at = new Vector3();
   for (let i = 0; i < BULBS; i++) {
@@ -82,5 +81,13 @@ export function buildFairyLights() {
   });
   group.add(...lights);
 
-  return { group };
+  const lamp = nightLamp(lights);
+  return {
+    group,
+    daylight: (t) => {
+      lamp(t);
+      // Switched off, the bulbs are pale amber glass.
+      glass.color.setScalar(0.28 + 0.72 * lampOn(t));
+    },
+  };
 }
