@@ -8,8 +8,8 @@ import {
 
 /**
  * Sets one part of the scene for a time of day: 0 is night, 1 is full day,
- * anything between is a blend. Lights are dimmed to zero rather than hidden,
- * so the shaders never recompile mid-transition.
+ * EVENING (0.5) is dusk, anything between is a blend. Lights are dimmed to
+ * zero rather than hidden, so the shaders never recompile mid-transition.
  */
 export type Daylight = (t: number) => void;
 
@@ -22,28 +22,80 @@ export function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-/** Blends a light's colour and strength between its night and day looks. */
-export function lightBlend(light: Light, night: LightLook, day: LightLook): Daylight {
-  const from = new Color(night.color);
-  const to = new Color(day.color);
-  return (t) => {
-    light.color.copy(from).lerp(to, t);
-    light.intensity = lerp(night.intensity, day.intensity, t);
+/** Where evening sits on the way from night (0) to day (1). */
+export const EVENING = 0.5;
+
+/** The two looks a time of day falls between, and how far it is from the first. */
+function between<T>(t: number, night: T, evening: T, day: T): [T, T, number] {
+  return t <= EVENING
+    ? [night, evening, t / EVENING]
+    : [evening, day, (t - EVENING) / (1 - EVENING)];
+}
+
+/** A value with its own night, evening and day levels. */
+export function lerp3(t: number, night: number, evening: number, day: number): number {
+  const [from, to, k] = between(t, night, evening, day);
+  return lerp(from, to, k);
+}
+
+/** Three colours for night, evening and day; evening defaults to halfway. */
+function colorKeys(
+  night: ColorRepresentation,
+  day: ColorRepresentation,
+  evening?: ColorRepresentation,
+) {
+  const from = new Color(night);
+  const to = new Color(day);
+  const dusk = evening === undefined ? from.clone().lerp(to, 0.5) : new Color(evening);
+  return (t: number, out: Color) => {
+    const [a, b, k] = between(t, from, dusk, to);
+    out.copy(a).lerp(b, k);
   };
+}
+
+function levelKeys(night: number, day: number, evening?: number) {
+  const dusk = evening ?? lerp(night, day, 0.5);
+  return (t: number) => lerp3(t, night, dusk, day);
+}
+
+/**
+ * Blends a light's colour and strength between its night and day looks,
+ * through an evening look if it has one.
+ */
+export function lightBlend(
+  light: Light,
+  night: LightLook,
+  day: LightLook,
+  evening?: LightLook,
+): Daylight {
+  const color = colorKeys(night.color, day.color, evening?.color);
+  const level = levelKeys(night.intensity, day.intensity, evening?.intensity);
+  return (t) => {
+    color(t, light.color);
+    light.intensity = level(t);
+  };
+}
+
+interface HemisphereLook {
+  sky: ColorRepresentation;
+  ground: ColorRepresentation;
+  intensity: number;
 }
 
 /** Blends a hemisphere light's sky, ground and strength. */
 export function hemisphereBlend(
   light: HemisphereLight,
-  night: { sky: ColorRepresentation; ground: ColorRepresentation; intensity: number },
-  day: { sky: ColorRepresentation; ground: ColorRepresentation; intensity: number },
+  night: HemisphereLook,
+  day: HemisphereLook,
+  evening?: HemisphereLook,
 ): Daylight {
-  const sky = [new Color(night.sky), new Color(day.sky)] as const;
-  const ground = [new Color(night.ground), new Color(day.ground)] as const;
+  const sky = colorKeys(night.sky, day.sky, evening?.sky);
+  const ground = colorKeys(night.ground, day.ground, evening?.ground);
+  const level = levelKeys(night.intensity, day.intensity, evening?.intensity);
   return (t) => {
-    light.color.copy(sky[0]).lerp(sky[1], t);
-    light.groundColor.copy(ground[0]).lerp(ground[1], t);
-    light.intensity = lerp(night.intensity, day.intensity, t);
+    sky(t, light.color);
+    ground(t, light.groundColor);
+    light.intensity = level(t);
   };
 }
 
