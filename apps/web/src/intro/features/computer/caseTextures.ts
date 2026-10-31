@@ -1,0 +1,150 @@
+import { type Texture } from 'three';
+
+import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
+import { createRng } from '@/intro/shared/textures/noise';
+
+/**
+ * Hex-punched steel for the front panel, as an alpha map: white is metal,
+ * black the holes. One tile holds a centre hole and four quarter holes, so
+ * it repeats seamlessly. Mipmapping averages it to a dark veil at a distance.
+ */
+export function perforationAlpha(repeat: [number, number]): Texture {
+  const width = 32;
+  const height = 56;
+  const { canvas, ctx } = createCanvas(width, height);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#000';
+  const holes: [number, number][] = [
+    [width / 2, height / 2],
+    [0, 0],
+    [width, 0],
+    [0, height],
+    [width, height],
+  ];
+  for (const [x, y] of holes) {
+    ctx.beginPath();
+    ctx.arc(x, y, 11.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return canvasTexture(canvas, { color: false, repeat });
+}
+
+/** Square-woven nylon mesh of a magnetic dust filter, as an alpha map. */
+export function filterAlpha(repeat: [number, number]): Texture {
+  const size = 16;
+  const { canvas, ctx } = createCanvas(size, size);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, size, 5);
+  ctx.fillRect(0, 0, 5, size);
+  return canvasTexture(canvas, { color: false, repeat });
+}
+
+/**
+ * Braided nylon sleeving: two families of flat strands crossing at 45
+ * degrees, over two and under two. u runs along the cable, v around it.
+ */
+export function braidTexture(): Texture {
+  const size = 64;
+  const { canvas, ctx } = createCanvas(size, size);
+  const image = ctx.createImageData(size, size);
+  const strands = 4;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const v = y / size;
+      const a = (u + v) * strands;
+      const b = (u - v + 1) * strands;
+      const over = (Math.floor(a) + Math.floor(b * 0.5)) % 2 === 0;
+      const across = over ? a - Math.floor(a) : b - Math.floor(b);
+      // Each strand is a bundle of fibres: rounded across, with fine lines.
+      const round = Math.sin(across * Math.PI);
+      const fibre = 0.85 + 0.15 * Math.sin(across * Math.PI * 9);
+      const shade = 12 + 46 * round * fibre * (over ? 1 : 0.8);
+      const index = (y * size + x) * 4;
+      image.data[index] = shade;
+      image.data[index + 1] = shade;
+      image.data[index + 2] = shade * 1.06;
+      image.data[index + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvasTexture(canvas, { repeat: [1, 1] });
+}
+
+/** Edges of thin aluminium fins, seen side-on: bright lines on shadow. u runs across the fins. */
+export function finTexture(): Texture {
+  const width = 16;
+  const height = 4;
+  const { canvas, ctx } = createCanvas(width, height);
+  ctx.fillStyle = '#121418';
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#7d838d';
+  ctx.fillRect(0, 0, 3, height);
+  ctx.fillStyle = '#3d4249';
+  ctx.fillRect(3, 0, 2, height);
+  return canvasTexture(canvas, { repeat: [1, 1] });
+}
+
+/**
+ * The glass-side face of the power supply shroud: powder-coated steel with a
+ * pressed recess, a row of vent slots and a small debossed badge. u runs back
+ * to front, v bottom to top.
+ */
+export function shroudSideTexture(): Texture {
+  const width = 1024;
+  const height = 256;
+  const { canvas, ctx } = createCanvas(width, height);
+  const rng = createRng(31);
+  ctx.fillStyle = '#1b1c20';
+  ctx.fillRect(0, 0, width, height);
+  // Powder-coat orange peel.
+  for (let i = 0; i < 9000; i++) {
+    const shade = 22 + rng() * 10;
+    ctx.fillStyle = `rgba(${shade}, ${shade}, ${shade + 3}, 0.35)`;
+    ctx.fillRect(rng() * width, rng() * height, 1.5, 1.5);
+  }
+  // Pressed recess: a soft dark line above, a catch-light below.
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(40, 42, 520, 170);
+  ctx.strokeStyle = 'rgba(120, 125, 135, 0.18)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(43, 45, 520, 170);
+  // Vent slots toward the front, where the bottom fan blows in.
+  for (let i = 0; i < 22; i++) {
+    const x = 640 + i * 16;
+    ctx.fillStyle = '#050506';
+    ctx.beginPath();
+    ctx.roundRect(x, 56, 7, 144, 3.5);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(140, 145, 155, 0.18)';
+    ctx.fillRect(x + 1, 199, 5, 1.5);
+  }
+  // Debossed badge.
+  ctx.font = '600 30px "Inter Variable", sans-serif';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+  ctx.fillText('N I M B U S', 220, 140);
+  ctx.fillStyle = 'rgba(150, 155, 165, 0.22)';
+  ctx.fillText('N I M B U S', 221, 141.5);
+  return canvasTexture(canvas);
+}
+
+/** Fine random grain for a roughness map, so painted steel is not a perfect mirror. */
+export function grainTexture(seed = 5): Texture {
+  const size = 128;
+  const { canvas, ctx } = createCanvas(size, size);
+  const rng = createRng(seed);
+  const image = ctx.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const value = 150 + rng() * 70;
+    image.data[i * 4] = value;
+    image.data[i * 4 + 1] = value;
+    image.data[i * 4 + 2] = value;
+    image.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvasTexture(canvas, { color: false, repeat: [1, 1] });
+}
