@@ -21,7 +21,7 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
   const group = new Group();
   group.name = 'lighting';
 
-  const sky = new DirectionalLight('#8ea3e0', 1);
+  const sky = new DirectionalLight('#9fb2e8', 1.4);
   sky.position.copy(ROOM_CENTRE).addScaledVector(SKY_DIRECTION, -9);
   sky.target.position.copy(ROOM_CENTRE);
   sky.castShadow = quality.shadows;
@@ -39,16 +39,16 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
   sky.shadow.radius = 4;
   group.add(sky, sky.target);
 
-  const bounce = new HemisphereLight('#3a4568', '#1a1512', 1);
+  const bounce = new HemisphereLight('#4d5880', '#3a2c22', 2.2);
   group.add(bounce);
 
   return {
     group,
     daylight: allOf(
-      lightBlend(sky, { color: '#9fb2e8', intensity: 0.7 }, { color: '#fff0d8', intensity: 9 }),
+      lightBlend(sky, { color: '#9fb2e8', intensity: 1.4 }, { color: '#fff0d8', intensity: 9 }),
       hemisphereBlend(
         bounce,
-        { sky: '#3a4568', ground: '#1a1512', intensity: 0.95 },
+        { sky: '#4d5880', ground: '#3a2c22', intensity: 2.2 },
         { sky: '#dfe3ea', ground: '#c2b8a8', intensity: 2.6 },
       ),
     ),

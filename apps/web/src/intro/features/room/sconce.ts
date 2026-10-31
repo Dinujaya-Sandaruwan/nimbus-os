@@ -53,7 +53,7 @@ export function buildSconce(): { group: Group; daylight: Daylight } {
     up: 2.4,
     down: 3.4,
     reach: 2.6,
-    fill: 0.25,
+    fill: 0.6,
   });
   shade.group.position.set(SCONCE.x, SCONCE.y, SCONCE.z);
   group.add(shade.group);

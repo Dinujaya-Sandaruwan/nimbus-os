@@ -83,7 +83,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     room.setDaylight(t);
     scene.environment = t < 0.5 ? reflections.night : reflections.day;
     scene.environmentIntensity = lerp(0.9, 1, t);
-    renderer.toneMappingExposure = lerp(1.05, 0.95, t);
+    renderer.toneMappingExposure = lerp(1.3, 0.95, t);
     // Sunlit white paper would otherwise glow; only real lights should.
     if (stage.bloom) stage.bloom.threshold = lerp(0.9, 2.2, t);
   });

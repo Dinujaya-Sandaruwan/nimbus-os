@@ -227,7 +227,7 @@ function buildNightstand(quality: Quality): { group: Group; daylight: Daylight }
     up: 2.2,
     down: 2.4,
     reach: 3.2,
-    fill: 0.35,
+    fill: 0.9,
     shadowSize: quality.lampShadowSize,
   });
   shade.group.position.set(lampX, shadeY, lampZ);

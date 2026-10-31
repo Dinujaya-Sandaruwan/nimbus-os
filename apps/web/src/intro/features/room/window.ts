@@ -223,7 +223,7 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
 
   // Kept clear of the sill and reveal: an area light grazing a surface
   // right next to it paints a hot line along it.
-  const light = new RectAreaLight('#8ea3e0', 3.2, WINDOW.width - 0.2, WINDOW.height - 0.3);
+  const light = new RectAreaLight('#8ea3e0', 5, WINDOW.width - 0.2, WINDOW.height - 0.3);
   light.position.set(WALL + 0.06, WINDOW.y + 0.06, WINDOW.z);
   light.lookAt(WALL + 1, WINDOW.y - 0.3, WINDOW.z);
   group.add(light);
@@ -231,7 +231,7 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
     group,
     daylight: allOf(
       view.daylight,
-      lightBlend(light, { color: '#8ea3e0', intensity: 3.2 }, { color: '#e4ecf7', intensity: 7 }),
+      lightBlend(light, { color: '#8ea3e0', intensity: 5 }, { color: '#e4ecf7', intensity: 7 }),
     ),
   };
 }
