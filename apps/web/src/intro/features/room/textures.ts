@@ -17,15 +17,15 @@ export interface SurfaceMaps {
   normalMap: Texture;
 }
 
-/** Painted plaster: fine orange-peel bumps and a slightly blotchy satin sheen. */
-export function plasterMaps(repeat: [number, number]): SurfaceMaps {
+/** Painted plaster: fine orange-peel bumps and a slightly blotchy satin sheen, between two paint tones. */
+export function plasterMaps(repeat: [number, number], paint: [Rgb, Rgb]): SurfaceMaps {
   const size = 512;
   const field = fbm(size, { cellsX: 160, octaves: 2, gain: 0.5, seed: 11 });
   const blotch = fbm(size, { cellsX: 3, octaves: 3, seed: 12 });
   const { canvas, ctx } = createCanvas(size);
   const tone = new Float32Array(size * size);
   for (let i = 0; i < tone.length; i++) tone[i] = (blotch[i] ?? 0) * 0.85 + (field[i] ?? 0) * 0.15;
-  paintField(ctx, tone, size, [70, 74, 86], [79, 84, 97]);
+  paintField(ctx, tone, size, paint[0], paint[1]);
   return {
     map: canvasTexture(canvas, { repeat }),
     roughnessMap: fieldTexture(blotch, size, (v) => 0.82 + v * 0.12, { repeat }),

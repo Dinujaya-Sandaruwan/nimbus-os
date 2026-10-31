@@ -71,7 +71,7 @@ function buildFrame(): Group {
 /** The depth of the wall around the opening, and the sill inside. */
 function buildReveal(): Group {
   const group = new Group();
-  const plaster = new MeshStandardMaterial({ color: '#4a4f5c', roughness: 0.95 });
+  const plaster = new MeshStandardMaterial({ color: '#c8c2b6', roughness: 0.95 });
   const { z, y, width, height, depth } = WINDOW;
   const x = WALL - depth / 2;
   group.add(place(box(depth, 0.02, width, plaster), x, y + height / 2 + 0.01, z));

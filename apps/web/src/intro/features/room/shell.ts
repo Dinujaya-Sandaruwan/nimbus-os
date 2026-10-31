@@ -16,7 +16,27 @@ export function buildShell(): Group {
   const width = ROOM.maxX - ROOM.minX;
   const depth = ROOM.frontZ - ROOM.backZ;
 
-  const plaster = new MeshStandardMaterial({ ...plasterMaps([0.5, 0.5]), roughness: 1 });
+  // Warm off-white walls, with the wall behind the desk painted a muted blue.
+  const plaster = new MeshStandardMaterial({
+    ...plasterMaps(
+      [0.5, 0.5],
+      [
+        [196, 190, 179],
+        [209, 203, 192],
+      ],
+    ),
+    roughness: 1,
+  });
+  const accent = new MeshStandardMaterial({
+    ...plasterMaps(
+      [0.5, 0.5],
+      [
+        [72, 84, 106],
+        [80, 93, 116],
+      ],
+    ),
+    roughness: 1,
+  });
   // Walls only receive; nothing in the room sits behind them.
   const wall = { castShadow: false };
 
@@ -26,7 +46,7 @@ export function buildShell(): Group {
     .lineTo(ROOM.maxX, ROOM.ceilingY)
     .lineTo(ROOM.minX, ROOM.ceilingY)
     .closePath();
-  const backWall = makeMesh(new ShapeGeometry(outline), plaster, wall);
+  const backWall = makeMesh(new ShapeGeometry(outline), accent, wall);
   backWall.position.z = ROOM.backZ;
   group.add(backWall);
 
@@ -61,7 +81,7 @@ export function buildShell(): Group {
 
   const ceiling = makeMesh(
     new PlaneGeometry(width, depth),
-    new MeshStandardMaterial({ color: '#3a3e48', roughness: 0.95 }),
+    new MeshStandardMaterial({ color: '#d9d5cd', roughness: 0.95 }),
     wall,
   );
   ceiling.rotation.x = Math.PI / 2;
@@ -82,7 +102,7 @@ export function buildShell(): Group {
   group.add(floor);
 
   // Skirting boards.
-  const skirting = new MeshStandardMaterial({ color: '#2a2c33', roughness: 0.6 });
+  const skirting = new MeshStandardMaterial({ color: '#e2ded6', roughness: 0.5 });
   group.add(
     place(
       box(width, 0.08, 0.015, skirting),
