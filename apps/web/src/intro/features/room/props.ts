@@ -19,6 +19,8 @@ import { glow, metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import { createRng } from '@/intro/shared/textures/noise';
 
+import { headphoneStand } from './deskGear';
+
 import {
   type BookSpec,
   canTexture,
@@ -286,33 +288,6 @@ function can(base: string, accent: string, name: string): Group {
   return group;
 }
 
-function headphones(): Group {
-  const group = new Group();
-  const shell = plastic('#16161a', 0.4);
-  const pad = new MeshStandardMaterial({ color: '#232329', roughness: 0.85 });
-  const band = makeMesh(new TorusGeometry(0.085, 0.011, 12, 40, Math.PI), shell);
-  group.add(band);
-  for (const side of [-1, 1]) {
-    const cup = makeMesh(new CylinderGeometry(0.048, 0.048, 0.034, 32), shell);
-    cup.rotation.z = Math.PI / 2;
-    cup.position.set(side * 0.09, -0.02, 0);
-    group.add(cup);
-    const cushion = makeMesh(new TorusGeometry(0.036, 0.013, 10, 28), pad);
-    cushion.rotation.y = Math.PI / 2;
-    cushion.position.set(side * 0.07, -0.02, 0);
-    group.add(cushion);
-    group.add(
-      place(
-        makeMesh(new SphereGeometry(0.006, 8, 6), metal('#9a9ca3', 0.3), { castShadow: false }),
-        side * 0.108,
-        -0.02,
-        0,
-      ),
-    );
-  }
-  return group;
-}
-
 function duck(): Group {
   const group = new Group();
   const yellow = plastic('#ffcf2e', 0.35);
@@ -361,9 +336,7 @@ function buildDeskProps(): Group {
 
   group.add(place(mug(), 0.47, top, -1.8, [0, 2.2, 0]));
 
-  const phones = headphones();
-  phones.rotation.set(-Math.PI / 2 + 0.25, 0, 0.5);
-  group.add(place(phones, 0.6, top + 0.035, -1.52));
+  group.add(place(headphoneStand(), 0.47, top, -1.55, [0, 0.35, 0]));
 
   group.add(place(can('#0c2a3f', '#26d1ff', 'VOLT'), 1.9, top, -2.04));
   group.add(place(can('#1a1a1a', '#c7ff3a', 'BYTE'), 1.86, top, -1.93, [0, 1.2, 0]));
