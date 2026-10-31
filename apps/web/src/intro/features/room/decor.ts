@@ -1,22 +1,18 @@
 import {
   CylinderGeometry,
-  DoubleSide,
   Group,
   MeshStandardMaterial,
   PlaneGeometry,
-  Shape,
-  ShapeGeometry,
   SphereGeometry,
-  Vector3,
 } from 'three';
 
 import { BED, ROOM } from '@/intro/shared/layout';
 import { metal, plastic } from '@/intro/shared/render/materials';
-import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
-import { createRng } from '@/intro/shared/textures/noise';
+import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { printTexture, rugTextures } from './decorTextures';
 import { buildGuitar } from './guitar';
+import { buildMonstera } from './plants';
 
 /** Woven rug in the middle of the floor, between the desk and the bed. */
 function buildRug(): Group {
@@ -33,69 +29,9 @@ function buildRug(): Group {
   return group;
 }
 
-/** Leaf lying flat with its tip along +z, for posing on a stem. */
-function leafGeometry(length: number, width: number): ShapeGeometry {
-  const shape = new Shape()
-    .moveTo(0, 0)
-    .quadraticCurveTo(width / 2, length * 0.35, 0, length)
-    .quadraticCurveTo(-width / 2, length * 0.35, 0, 0);
-  const geometry = new ShapeGeometry(shape, 8);
-  geometry.rotateX(Math.PI / 2);
-  return geometry;
-}
-
-/** Tall leafy plant in a ceramic pot by the window. */
+/** Monstera in a stoneware pot by the window. */
 function buildFloorPlant(): Group {
-  const group = new Group();
-  const x = ROOM.minX + 0.35;
-  const z = 1.62;
-  const potHeight = 0.34;
-  group.add(
-    place(
-      makeMesh(new CylinderGeometry(0.15, 0.115, potHeight, 32), plastic('#d8d2c6', 0.6)),
-      x,
-      potHeight / 2,
-      z,
-    ),
-  );
-  group.add(
-    place(
-      makeMesh(
-        new CylinderGeometry(0.14, 0.14, 0.01, 32),
-        new MeshStandardMaterial({ color: '#2a1d14', roughness: 1 }),
-      ),
-      x,
-      potHeight - 0.02,
-      z,
-    ),
-  );
-
-  const rng = createRng(5);
-  const stemMaterial = new MeshStandardMaterial({ color: '#4e6b3a', roughness: 0.7 });
-  const leafMaterial = new MeshStandardMaterial({
-    color: '#3f6e47',
-    roughness: 0.55,
-    side: DoubleSide,
-  });
-  const leaf = leafGeometry(0.24, 0.13);
-  const stems = 8;
-  for (let i = 0; i < stems; i++) {
-    const angle = (i / stems) * Math.PI * 2 + rng() * 0.5;
-    const spread = 0.06 + rng() * 0.14;
-    const tip = new Vector3(
-      x + Math.sin(angle) * spread,
-      0.72 + rng() * 0.55,
-      z + Math.cos(angle) * spread,
-    );
-    group.add(rod(new Vector3(x, potHeight - 0.02, z), tip, 0.006, stemMaterial));
-    for (let j = 0; j < 2; j++) {
-      const mesh = makeMesh(leaf, leafMaterial);
-      mesh.position.copy(tip).setY(tip.y - j * 0.12);
-      mesh.rotation.set(0.25 + rng() * 0.5, angle + (j - 0.5) * 1.4, 0, 'YXZ');
-      group.add(mesh);
-    }
-  }
-  return group;
+  return place(buildMonstera(), ROOM.minX + 0.35, 0, 1.62);
 }
 
 /** Flush dome light in the middle of the ceiling, switched off. */
