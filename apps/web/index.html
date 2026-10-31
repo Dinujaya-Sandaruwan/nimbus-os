@@ -4,11 +4,43 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="A programmer's room at night. Press the power button to boot Nimbus OS, a full operating system that runs in your browser."
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Nimbus OS</title>
+    <!-- The room's own styles load with it; this keeps the heading hidden until then. -->
+    <style>
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+    </style>
   </head>
   <body>
+    <main id="intro" aria-label="Nimbus OS intro">
+      <h1 class="sr-only">Nimbus OS: an operating system in your browser</h1>
+    </main>
     <div id="root"></div>
+    <noscript>
+      <p
+        style="
+          padding: 16px;
+          text-align: center;
+          font:
+            16px/1.5 system-ui,
+            sans-serif;
+        "
+      >
+        Nimbus OS runs a full operating system inside your browser and needs JavaScript.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,0 +1,61 @@
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: #030305;
+  color: #c9cfdb;
+  transition: opacity 0.9s ease;
+}
+
+.loader.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader__inner {
+  width: min(280px, 70vw);
+  text-align: center;
+}
+
+.loader__brand {
+  margin: 0 0 18px;
+  font:
+    800 15px/1 'Inter Variable',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.42em;
+  color: #eef1f7;
+}
+
+.loader__brand span {
+  margin-left: 0.5em;
+  color: #7d8bff;
+}
+
+.loader__label {
+  margin: 0 0 14px;
+  min-height: 1.4em;
+  font:
+    500 12px/1.4 'JetBrains Mono Variable',
+    ui-monospace,
+    monospace;
+  color: #8a91a0;
+}
+
+.loader__bar {
+  height: 2px;
+  background: #15171d;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.loader__bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6a5cff, #35e8ff);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}

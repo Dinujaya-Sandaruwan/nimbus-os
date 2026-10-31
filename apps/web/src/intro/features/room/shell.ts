@@ -1,0 +1,112 @@
+import { Group, MeshStandardMaterial, PlaneGeometry, Shape, ShapeGeometry } from 'three';
+
+import { ROOM } from '@/intro/shared/layout';
+import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+
+import { plasterMaps, woodMaps } from './textures';
+
+/**
+ * Walls, floor and ceiling. The back wall is a shape rather than a plane so
+ * its UVs are in metres and the plaster keeps the same scale everywhere.
+ */
+export function buildShell(): Group {
+  const group = new Group();
+  group.name = 'shell';
+  const width = ROOM.maxX - ROOM.minX;
+  const depth = ROOM.frontZ - ROOM.backZ;
+
+  const plaster = new MeshStandardMaterial({ ...plasterMaps([0.5, 0.5]), roughness: 1 });
+  // Walls only receive; nothing in the room sits behind them.
+  const wall = { castShadow: false };
+
+  const outline = new Shape()
+    .moveTo(ROOM.minX, 0)
+    .lineTo(ROOM.maxX, 0)
+    .lineTo(ROOM.maxX, ROOM.ceilingY)
+    .lineTo(ROOM.minX, ROOM.ceilingY)
+    .closePath();
+  const backWall = makeMesh(new ShapeGeometry(outline), plaster, wall);
+  backWall.position.z = ROOM.backZ;
+  group.add(backWall);
+
+  const side = new PlaneGeometry(depth, ROOM.ceilingY);
+  const left = makeMesh(side, plaster, wall);
+  left.rotation.y = Math.PI / 2;
+  left.position.set(ROOM.minX, ROOM.ceilingY / 2, (ROOM.backZ + ROOM.frontZ) / 2);
+  group.add(left);
+  const right = makeMesh(side, plaster, wall);
+  right.rotation.y = -Math.PI / 2;
+  right.position.set(ROOM.maxX, ROOM.ceilingY / 2, (ROOM.backZ + ROOM.frontZ) / 2);
+  group.add(right);
+  const front = makeMesh(new PlaneGeometry(width, ROOM.ceilingY), plaster, wall);
+  front.rotation.y = Math.PI;
+  front.position.set((ROOM.minX + ROOM.maxX) / 2, ROOM.ceilingY / 2, ROOM.frontZ);
+  group.add(front);
+
+  const ceiling = makeMesh(
+    new PlaneGeometry(width, depth),
+    new MeshStandardMaterial({ color: '#3a3e48', roughness: 0.95 }),
+    wall,
+  );
+  ceiling.rotation.x = Math.PI / 2;
+  ceiling.position.set((ROOM.minX + ROOM.maxX) / 2, ROOM.ceilingY, (ROOM.backZ + ROOM.frontZ) / 2);
+  group.add(ceiling);
+
+  const floorMaps = woodMaps(
+    { planks: 6, dark: [34, 22, 15], light: [92, 63, 42], seed: 21, seams: true },
+    [width / 1.1, depth / 1.1],
+  );
+  const floor = makeMesh(
+    new PlaneGeometry(width, depth),
+    new MeshStandardMaterial({ ...floorMaps, roughness: 1, envMapIntensity: 0.8 }),
+    { castShadow: false },
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set((ROOM.minX + ROOM.maxX) / 2, 0, (ROOM.backZ + ROOM.frontZ) / 2);
+  group.add(floor);
+
+  // Skirting boards.
+  const skirting = new MeshStandardMaterial({ color: '#2a2c33', roughness: 0.6 });
+  group.add(
+    place(
+      box(width, 0.08, 0.015, skirting),
+      (ROOM.minX + ROOM.maxX) / 2,
+      0.04,
+      ROOM.backZ + 0.0075,
+    ),
+  );
+  group.add(
+    place(
+      box(0.015, 0.08, depth, skirting),
+      ROOM.minX + 0.0075,
+      0.04,
+      (ROOM.backZ + ROOM.frontZ) / 2,
+    ),
+  );
+  group.add(
+    place(
+      box(0.015, 0.08, depth, skirting),
+      ROOM.maxX - 0.0075,
+      0.04,
+      (ROOM.backZ + ROOM.frontZ) / 2,
+    ),
+  );
+
+  // Wall socket under the desk with a plug in it.
+  const socketPlate = new MeshStandardMaterial({ color: '#d9d6cf', roughness: 0.4 });
+  group.add(
+    place(box(0.085, 0.085, 0.01, socketPlate, { radius: 0.006 }), 1.72, 0.32, ROOM.backZ + 0.005),
+  );
+  group.add(
+    place(
+      box(0.04, 0.05, 0.035, new MeshStandardMaterial({ color: '#111216', roughness: 0.5 }), {
+        radius: 0.006,
+      }),
+      1.72,
+      0.32,
+      ROOM.backZ + 0.025,
+    ),
+  );
+
+  return group;
+}

@@ -1,0 +1,72 @@
+import './controls.css';
+
+import { isMuted, onMutedChange, setMuted } from '@/intro/shared/audio/audioBus';
+import { find } from '@/intro/shared/dom';
+
+const SPEAKER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="on" d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+
+export interface ControlsOptions {
+  developerUrl: string;
+  onPower: () => void;
+  onBack: () => void;
+}
+
+/**
+ * The HTML layer over the canvas: sound toggle, a "back" button while the
+ * notice is being read, and keyboard/screen-reader routes to the two things
+ * the room is for (turning the PC on, or leaving for the portfolio).
+ */
+export function createControls(container: HTMLElement, options: ControlsOptions) {
+  const root = document.createElement('div');
+  root.className = 'controls';
+  root.innerHTML = `
+    <nav class="controls__skip" aria-label="Intro actions">
+      <button type="button" class="controls__skip-item" data-action="power">Turn on the computer and start Nimbus OS</button>
+      <a class="controls__skip-item" data-action="developer" target="_blank" rel="noopener">About the developer (lightweight page)</a>
+    </nav>
+    <button type="button" class="controls__back" hidden>← Back to the room</button>
+    <button type="button" class="controls__sound">${SPEAKER}</button>`;
+  container.append(root);
+
+  const power = find(root, '[data-action="power"]', HTMLButtonElement);
+  const developer = find(root, '[data-action="developer"]', HTMLAnchorElement);
+  const back = find(root, '.controls__back', HTMLButtonElement);
+  const sound = find(root, '.controls__sound', HTMLButtonElement);
+  developer.href = options.developerUrl;
+
+  const paintSound = (muted: boolean): void => {
+    sound.classList.toggle('is-muted', muted);
+    sound.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+    sound.setAttribute('aria-pressed', String(!muted));
+  };
+  paintSound(isMuted());
+  const stopListening = onMutedChange(paintSound);
+
+  power.addEventListener('click', options.onPower);
+  back.addEventListener('click', options.onBack);
+  sound.addEventListener('click', () => setMuted(!isMuted()));
+  const onKey = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && !back.hidden) options.onBack();
+  };
+  window.addEventListener('keydown', onKey);
+
+  return {
+    setBackVisible(value: boolean): void {
+      back.hidden = !value;
+      if (value) back.focus({ preventScroll: true });
+    },
+    /** Called once the machine is on: nothing here is useful any more. */
+    retire(): void {
+      root.classList.add('is-retired');
+      power.disabled = true;
+      back.hidden = true;
+    },
+    dispose(): void {
+      stopListening();
+      window.removeEventListener('keydown', onKey);
+      root.remove();
+    },
+  };
+}
+
+export type Controls = ReturnType<typeof createControls>;

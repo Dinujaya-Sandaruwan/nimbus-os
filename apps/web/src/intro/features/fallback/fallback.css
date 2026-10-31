@@ -1,0 +1,67 @@
+.fallback {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: radial-gradient(circle at 30% 20%, #151a2c, #040406 70%);
+}
+
+.fallback__card {
+  max-width: 460px;
+  padding: 36px 32px;
+  background: #f3efe6;
+  color: #1b1d24;
+  border-radius: 4px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 55%);
+  transform: rotate(-0.6deg);
+}
+
+.fallback__eyebrow {
+  margin: 0 0 16px;
+  font:
+    600 12px/1 'Inter Variable',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.08em;
+  color: #5a5f6b;
+}
+
+.fallback__title {
+  margin: 0 0 16px;
+  font:
+    800 32px/1.1 'Inter Variable',
+    system-ui,
+    sans-serif;
+}
+
+.fallback__body {
+  margin: 0 0 14px;
+  font:
+    400 16px/1.55 'Inter Variable',
+    system-ui,
+    sans-serif;
+  color: #2b2f38;
+}
+
+.fallback__body:empty {
+  display: none;
+}
+
+.fallback__link {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 14px 20px;
+  border-radius: 8px;
+  background: #1b1d24;
+  color: #fff;
+  font:
+    700 16px/1 'Inter Variable',
+    system-ui,
+    sans-serif;
+  text-decoration: none;
+}
+
+.fallback__link:hover,
+.fallback__link:focus-visible {
+  background: #3552d8;
+}

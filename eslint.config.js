@@ -1,6 +1,7 @@
 // @ts-check
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
+import boundaries from 'eslint-plugin-boundaries';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
@@ -60,6 +61,54 @@ export default tseslint.config(
     // Entry points render the root and never hot-reload as components.
     files: ['apps/web/src/main.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
+    // The intro room: shared <- features <- app, and features never import each other.
+    files: ['apps/web/src/intro/**/*.ts'],
+    languageOptions: { globals: globals.browser },
+    plugins: { boundaries },
+    settings: {
+      'import/resolver': { typescript: { project: 'apps/web/tsconfig.app.json' } },
+      'boundaries/elements': [
+        { type: 'shared', pattern: 'apps/web/src/intro/shared' },
+        { type: 'feature', pattern: 'apps/web/src/intro/features/*', capture: ['feature'] },
+        { type: 'app', pattern: 'apps/web/src/intro/app' },
+      ],
+    },
+    rules: {
+      'boundaries/dependencies': [
+        'error',
+        {
+          default: 'disallow',
+          policies: [
+            { allow: { to: { module: { origin: ['external', 'core'] } } } },
+            {
+              from: { element: { type: 'shared' } },
+              allow: { to: { element: { type: 'shared' } } },
+            },
+            {
+              from: { element: { type: 'feature' } },
+              allow: { to: { element: { type: 'shared' } } },
+            },
+            {
+              from: { element: { type: 'feature' } },
+              allow: {
+                to: {
+                  element: {
+                    type: 'feature',
+                    captured: { feature: '{{ from.element.captured.feature }}' },
+                  },
+                },
+              },
+            },
+            {
+              from: { element: { type: 'app' } },
+              allow: { to: { element: { types: { anyOf: ['shared', 'feature', 'app'] } } } },
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     files: ['apps/relay/**/*.ts', 'apps/*/scripts/**', 'tools/**/*.{ts,js,mjs}', '*.js'],

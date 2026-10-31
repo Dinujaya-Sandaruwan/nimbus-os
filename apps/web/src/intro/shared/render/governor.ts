@@ -1,0 +1,42 @@
+import type { Stage } from './stage';
+
+const SAMPLE_FRAMES = 90;
+const TARGET_MS = 1000 / 45;
+const STEP = 0.25;
+
+/**
+ * Watches frame times after the room appears and lowers the pixel ratio in
+ * steps while the median frame is slower than ~45 fps. Resolution is the
+ * cheapest knob that does not change how the room looks.
+ */
+export function startFrameGovernor(stage: Stage): () => void {
+  const samples: number[] = [];
+  let ratio = stage.renderer.getPixelRatio();
+  let settled = false;
+  let skip = 20; // shader warm-up frames
+
+  const unsubscribe = stage.onFrame((dt) => {
+    if (settled) return;
+    if (skip > 0) {
+      skip -= 1;
+      return;
+    }
+    samples.push(dt * 1000);
+    if (samples.length < SAMPLE_FRAMES) return;
+
+    samples.sort((a, b) => a - b);
+    const median = samples[Math.floor(samples.length / 2)] ?? 0;
+    samples.length = 0;
+
+    if (median > TARGET_MS && ratio - STEP >= stage.quality.minPixelRatio - 0.001) {
+      ratio -= STEP;
+      stage.setPixelRatio(ratio);
+      skip = 10;
+    } else {
+      settled = true;
+      unsubscribe();
+    }
+  });
+
+  return unsubscribe;
+}

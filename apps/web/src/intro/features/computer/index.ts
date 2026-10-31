@@ -1,0 +1,158 @@
+import { Color, Group, type Object3D, type Vector3 } from 'three';
+
+import { ease, type Tweens, wait } from '@/intro/shared/anim/tweens';
+import { DESK, TOWER } from '@/intro/shared/layout';
+
+import { buildMonitor } from './monitor';
+import { buildPeripherals } from './peripherals';
+import { playClick, playPostBeep, startFanNoise } from './sounds';
+import { buildTower } from './tower';
+
+const RING_STANDBY = new Color('#8fd3ff');
+const RING_ON = new Color('#d8f0ff');
+const ACTIVE_LED = new Color('#cfe6ff').multiplyScalar(3);
+const FAN_SPEED = 26;
+/** Share of full RGB brightness shown while the machine is off. */
+const STANDBY_RGB = 0.14;
+
+/**
+ * The gaming PC: tower, monitor, keyboard and mouse. It idles in standby
+ * (the power ring breathes) until `powerOn`, when the fans spin up, the RGB
+ * sweeps on and the POST beep sounds. The monitor never shows a picture.
+ */
+export function buildComputer() {
+  const group = new Group();
+  group.name = 'computer';
+  const tower = buildTower();
+  tower.group.position.set(TOWER.x, DESK.topY + 0.015, TOWER.z);
+  const monitor = buildMonitor();
+  const peripherals = buildPeripherals();
+  group.add(tower.group, monitor.group, peripherals.group);
+
+  const strips = [...tower.strips, ...peripherals.strips];
+  const color = new Color();
+  const state = { on: false, hovered: false, fanSpeed: 0, rgb: 0, ringBoost: 0 };
+  let silence: () => void = () => undefined;
+
+  function paintRgb(elapsed: number): void {
+    // Asleep, the board keeps the RGB faintly lit, so the case reads in the dark.
+    const level = STANDBY_RGB + (1 - STANDBY_RGB) * state.rgb;
+    tower.fans.forEach((fan, index) => {
+      // Light the fans one after another as the sweep comes in.
+      const sweep = Math.min(Math.max(state.rgb * 1.8 - index * 0.14, 0), 1);
+      const local = STANDBY_RGB + (1 - STANDBY_RGB) * sweep;
+      color.setHSL((elapsed * 0.07 + index * 0.07) % 1, 0.95, 0.55).multiplyScalar(3 * local);
+      fan.ring.color.copy(color).addScalar(0.02);
+    });
+    strips.forEach((strip, index) => {
+      color
+        .setHSL((elapsed * 0.07 + 0.3 + index * 0.05) % 1, 0.9, 0.55)
+        .multiplyScalar(2.6 * level);
+      strip.color.copy(color).addScalar(0.02);
+    });
+    tower.lights.forEach((light, index) => {
+      light.color.setHSL((elapsed * 0.07 + index * 0.25) % 1, 0.9, 0.55);
+      light.intensity = 0.55 * level;
+    });
+    peripherals.backlight.emissiveIntensity = 1.4 * state.rgb;
+  }
+
+  return {
+    group,
+    /** Meshes that count as clicking the power button. */
+    powerTargets: [tower.hotspot, tower.button] as Object3D[],
+    screen: {
+      center: monitor.screenCenter,
+      normal: monitor.screenNormal,
+      ...monitor.screenSize,
+    },
+    get isOn(): boolean {
+      return state.on;
+    },
+    powerButtonPosition(target: Vector3): Vector3 {
+      return tower.button.getWorldPosition(target);
+    },
+    setHovered(value: boolean): void {
+      state.hovered = value;
+    },
+
+    update(dt: number, elapsed: number): void {
+      if (!state.on) {
+        // Standby: a slow breath, brighter under the cursor.
+        const breath = 0.5 + 0.5 * Math.sin(elapsed * 2.4);
+        const level = state.hovered ? 6 : 1.2 + breath * 2.6;
+        tower.buttonRing.color.copy(RING_STANDBY).multiplyScalar(level);
+        paintRgb(elapsed);
+        return;
+      }
+      tower.buttonRing.color.copy(RING_ON).multiplyScalar(3 + state.ringBoost * 4);
+      tower.fans.forEach((fan, index) => {
+        fan.rotor.rotation.z += dt * state.fanSpeed * FAN_SPEED * (0.92 + (index % 3) * 0.05);
+      });
+      paintRgb(elapsed);
+    },
+
+    /** Presses the button and starts the machine. Resolves once the button is back up. */
+    async powerOn(tweens: Tweens): Promise<void> {
+      if (state.on) return;
+      state.on = true;
+      playClick();
+      silence = startFanNoise(1.6);
+      const restZ = tower.button.position.z;
+
+      void tweens.run({
+        duration: 1.8,
+        delay: 0.2,
+        easing: ease.outCubic,
+        update: (t) => (state.fanSpeed = t),
+      });
+      void tweens.run({
+        duration: 1.3,
+        delay: 0.35,
+        easing: ease.inOutSine,
+        update: (t) => (state.rgb = t),
+      });
+      void tweens.run({
+        duration: 0.6,
+        easing: ease.outCubic,
+        update: (t) => (state.ringBoost = 1 - t),
+      });
+      // The camera ends up nose to the panel; kill its gloss on the way so no
+      // highlight survives and the screen is truly black. Clearcoat stays just
+      // above zero so the shader does not recompile.
+      const { clearcoat, specularIntensity } = monitor.screen;
+      void tweens.run({
+        duration: 2.4,
+        delay: 1,
+        easing: ease.inOutSine,
+        update: (t) => {
+          monitor.screen.clearcoat = Math.max(clearcoat * (1 - t), 0.001);
+          monitor.screen.specularIntensity = specularIntensity * (1 - t);
+        },
+      });
+      void wait(tweens, 0.95).then(() => {
+        playPostBeep();
+        monitor.standby.color.copy(ACTIVE_LED);
+      });
+
+      await tweens.run({
+        duration: 0.09,
+        easing: ease.outCubic,
+        update: (t) => (tower.button.position.z = restZ - 0.0028 * t),
+      });
+      await tweens.run({
+        duration: 0.14,
+        easing: ease.outCubic,
+        update: (t) => (tower.button.position.z = restZ - 0.0028 * (1 - t)),
+      });
+    },
+
+    /** Fades the fan noise out (the page is about to go black). */
+    silence(): void {
+      silence();
+      silence = () => undefined;
+    },
+  };
+}
+
+export type Computer = ReturnType<typeof buildComputer>;

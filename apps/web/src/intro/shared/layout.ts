@@ -1,0 +1,87 @@
+/**
+ * Where things sit in the room, in metres. The camera looks at the back wall
+ * (z = ROOM.backZ) from the open side of the room; x runs left to right.
+ * Features read these so the computer lands on the desk and the notice board
+ * lands beside it without importing each other.
+ */
+
+export const ROOM = {
+  minX: -2.6,
+  maxX: 2.9,
+  ceilingY: 2.75,
+  backZ: -2.2,
+  frontZ: 2.6,
+} as const;
+
+/** Cork board on the back wall, holding the notice. */
+export const CORKBOARD = {
+  x: -0.38,
+  y: 1.46,
+  width: 1.12,
+  height: 0.86,
+} as const;
+
+/** Framed print on the wall between the board and the monitor. */
+export const POSTER = {
+  x: 0.47,
+  y: 1.7,
+  width: 0.34,
+  height: 0.46,
+} as const;
+
+export const DESK = {
+  minX: 0.35,
+  maxX: 2.45,
+  depth: 0.78,
+  topY: 0.75,
+  thickness: 0.035,
+  /** Front edge of the desk top. */
+  get frontZ(): number {
+    return ROOM.backZ + this.depth;
+  },
+} as const;
+
+/** 27" 16:9 panel. `y` is the centre of the visible screen. */
+export const MONITOR = {
+  x: 1.18,
+  y: 1.1,
+  z: -1.96,
+  screenWidth: 0.597,
+  screenHeight: 0.336,
+} as const;
+
+/** Mid-tower case standing on the desk, front facing the room. */
+export const TOWER = {
+  x: 2.13,
+  z: -1.86,
+  width: 0.235,
+  height: 0.49,
+  depth: 0.46,
+} as const;
+
+export const SHELF = {
+  minX: 1.58,
+  maxX: 2.48,
+  y: 1.74,
+  depth: 0.22,
+} as const;
+
+export const NEON = {
+  x: 1.18,
+  y: 2.02,
+} as const;
+
+/**
+ * Points the resting camera must keep in view, whatever the screen shape:
+ * the whole notice board with its fairy lights, and the PC from its power
+ * button down to the desk. The camera fits these, not the whole wall.
+ */
+export const HERO_POINTS: readonly (readonly [number, number, number])[] = [
+  [CORKBOARD.x - CORKBOARD.width / 2 - 0.05, CORKBOARD.y + CORKBOARD.height / 2 + 0.1, ROOM.backZ],
+  [CORKBOARD.x - CORKBOARD.width / 2 - 0.05, CORKBOARD.y - CORKBOARD.height / 2 - 0.05, ROOM.backZ],
+  [TOWER.x + TOWER.width / 2 + 0.04, DESK.topY + TOWER.height + 0.06, TOWER.z + TOWER.depth / 2],
+  [TOWER.x + TOWER.width / 2 + 0.04, DESK.topY - 0.05, TOWER.z + TOWER.depth / 2],
+  [TOWER.x + TOWER.width / 2, DESK.topY, TOWER.z - TOWER.depth / 2],
+  [NEON.x, NEON.y + 0.17, ROOM.backZ],
+  [MONITOR.x, DESK.topY - 0.06, DESK.frontZ],
+];

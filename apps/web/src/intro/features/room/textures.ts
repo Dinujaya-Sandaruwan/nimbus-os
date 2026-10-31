@@ -1,0 +1,108 @@
+import { type Texture } from 'three';
+
+import {
+  canvasTexture,
+  createCanvas,
+  fieldTexture,
+  normalTexture,
+  paintField,
+} from '@/intro/shared/textures/canvas';
+import { createRng, fbm } from '@/intro/shared/textures/noise';
+
+type Rgb = [number, number, number];
+
+export interface SurfaceMaps {
+  map: Texture;
+  roughnessMap: Texture;
+  normalMap: Texture;
+}
+
+/** Painted plaster: fine orange-peel bumps and a slightly blotchy satin sheen. */
+export function plasterMaps(repeat: [number, number]): SurfaceMaps {
+  const size = 512;
+  const field = fbm(size, { cellsX: 160, octaves: 2, gain: 0.5, seed: 11 });
+  const blotch = fbm(size, { cellsX: 3, octaves: 3, seed: 12 });
+  const { canvas, ctx } = createCanvas(size);
+  const tone = new Float32Array(size * size);
+  for (let i = 0; i < tone.length; i++) tone[i] = (blotch[i] ?? 0) * 0.85 + (field[i] ?? 0) * 0.15;
+  paintField(ctx, tone, size, [70, 74, 86], [79, 84, 97]);
+  return {
+    map: canvasTexture(canvas, { repeat }),
+    roughnessMap: fieldTexture(blotch, size, (v) => 0.82 + v * 0.12, { repeat }),
+    normalMap: normalTexture(field, size, 0.2, { repeat }),
+  };
+}
+
+interface WoodOptions {
+  planks: number;
+  dark: Rgb;
+  light: Rgb;
+  seed: number;
+  /** Plank seams and butt joints (floorboards) or one continuous slab (desk). */
+  seams: boolean;
+}
+
+/** Wood with grain running along v. */
+export function woodMaps(options: WoodOptions, repeat: [number, number]): SurfaceMaps {
+  const size = 512;
+  const { planks, dark, light, seed, seams } = options;
+  const grain = fbm(size, { cellsX: 64, cellsY: 2, octaves: 4, gain: 0.6, seed });
+  const figure = fbm(size, { cellsX: 6, cellsY: 1, octaves: 3, seed: seed + 1 });
+  const rng = createRng(seed + 2);
+  const plankTone = Array.from({ length: planks }, () => rng() * 0.5 - 0.25);
+  const plankJoint = Array.from({ length: planks }, () => rng());
+  const plankWidth = size / planks;
+
+  const color = new Float32Array(size * size);
+  const height = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = y * size + x;
+      const plank = Math.floor(x / plankWidth);
+      const lines = Math.sin(((grain[i] ?? 0) * 18 + (figure[i] ?? 0) * 6) * Math.PI) * 0.5 + 0.5;
+      let tone = 0.35 + lines * 0.35 + (figure[i] ?? 0) * 0.3 + (plankTone[plank] ?? 0);
+      let h = lines * 0.6;
+      if (seams) {
+        const inPlank = x - plank * plankWidth;
+        const joint = Math.abs(y / size - (plankJoint[plank] ?? 0));
+        if (inPlank < 1.5 || joint < 0.003) {
+          tone *= 0.35;
+          h = -1;
+        }
+      }
+      color[i] = Math.max(0, Math.min(1, tone));
+      height[i] = h;
+    }
+  }
+
+  const { canvas, ctx } = createCanvas(size);
+  paintField(ctx, color, size, dark, light);
+  return {
+    map: canvasTexture(canvas, { repeat }),
+    roughnessMap: fieldTexture(color, size, (v) => 0.72 - v * 0.3, { repeat }),
+    normalMap: normalTexture(height, size, 1.2, { repeat }),
+  };
+}
+
+/** Corrugated cardboard with a strip of packing tape. */
+export function cardboardTexture(seed: number): Texture {
+  const size = 256;
+  const field = fbm(size, { cellsX: 16, octaves: 3, seed });
+  const { canvas, ctx } = createCanvas(size);
+  paintField(ctx, field, size, [118, 84, 50], [150, 112, 70]);
+  ctx.fillStyle = 'rgba(210, 190, 150, 0.55)';
+  ctx.fillRect(size * 0.42, 0, size * 0.16, size);
+  ctx.strokeStyle = 'rgba(40, 25, 10, 0.5)';
+  ctx.lineWidth = 3;
+  ctx.font = '600 22px "Inter Variable", sans-serif';
+  ctx.fillStyle = 'rgba(30, 20, 10, 0.6)';
+  ctx.fillText('THIS SIDE UP', 20, size - 30);
+  ctx.beginPath();
+  ctx.moveTo(40, 60);
+  ctx.lineTo(40, 20);
+  ctx.moveTo(28, 34);
+  ctx.lineTo(40, 20);
+  ctx.lineTo(52, 34);
+  ctx.stroke();
+  return canvasTexture(canvas);
+}
