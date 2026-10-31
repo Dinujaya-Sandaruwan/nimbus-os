@@ -1,18 +1,13 @@
-import {
-  CylinderGeometry,
-  DoubleSide,
-  Group,
-  MeshStandardMaterial,
-  PointLight,
-  SphereGeometry,
-} from 'three';
+import { CylinderGeometry, Group, MeshStandardMaterial, SphereGeometry } from 'three';
 
 import { BED, NIGHTSTAND } from '@/intro/shared/layout';
 import { type Daylight, nightLamp } from '@/intro/shared/render/daylight';
 import { metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+import type { Quality } from '@/intro/shared/render/quality';
 
 import { fabric } from './fabric';
+import { drumShade } from './lampShade';
 import { oak } from './textures';
 
 const WIDTH = BED.maxX - BED.minX;
@@ -156,7 +151,7 @@ function buildBedding(): Group {
 }
 
 /** Bedside table with a drawer, a lamp, a paperback and a phone. */
-function buildNightstand(): { group: Group; daylight: Daylight } {
+function buildNightstand(quality: Quality): { group: Group; daylight: Daylight } {
   const group = new Group();
   const { x, z, width, depth, height } = NIGHTSTAND;
   const wood = oak(43);
@@ -209,7 +204,7 @@ function buildNightstand(): { group: Group; daylight: Daylight } {
   const lampZ = z + 0.05;
   group.add(
     place(
-      makeMesh(new SphereGeometry(0.075, 24, 16), plastic('#cbbba3', 0.7)),
+      makeMesh(new SphereGeometry(0.075, 24, 16), plastic('#6f7d72', 0.25)),
       lampX,
       height + 0.07,
       lampZ,
@@ -224,33 +219,19 @@ function buildNightstand(): { group: Group; daylight: Daylight } {
     ),
   );
   const shadeY = height + 0.29;
-  const linen = new MeshStandardMaterial({
-    color: '#e9dcc4',
-    emissive: '#ffb066',
-    emissiveIntensity: 0.35,
-    roughness: 0.9,
-    side: DoubleSide,
+  const shade = drumShade({
+    top: 0.1,
+    bottom: 0.13,
+    height: 0.16,
+    color: '#ffb36b',
+    up: 2.2,
+    down: 2.4,
+    reach: 3.2,
+    fill: 0.35,
+    shadowSize: quality.lampShadowSize,
   });
-  group.add(
-    place(
-      makeMesh(new CylinderGeometry(0.1, 0.13, 0.16, 40, 1, true), linen, { castShadow: false }),
-      lampX,
-      shadeY,
-      lampZ,
-    ),
-  );
-  // Diffuser across the top, so looking down never shows the hot inside of the shade.
-  group.add(
-    place(
-      makeMesh(new CylinderGeometry(0.1, 0.1, 0.004, 40), linen, { castShadow: false }),
-      lampX,
-      shadeY + 0.078,
-      lampZ,
-    ),
-  );
-  const light = new PointLight('#ffb36b', 1.5, 4.2, 2);
-  light.position.set(lampX, shadeY - 0.02, lampZ);
-  group.add(light);
+  shade.group.position.set(lampX, shadeY, lampZ);
+  group.add(shade.group);
 
   const paperback = new Group();
   paperback.add(place(box(0.13, 0.025, 0.2, plastic('#2d4a6b', 0.6), { radius: 0.003 }), 0, 0, 0));
@@ -272,14 +253,14 @@ function buildNightstand(): { group: Group; daylight: Daylight } {
       [0, -0.2, 0],
     ),
   );
-  return { group, daylight: nightLamp([light], [linen]) };
+  return { group, daylight: nightLamp(shade.lights, shade.glows) };
 }
 
 /** The bed along the right wall with its bedside table and reading lamp. */
-export function buildBed(): { group: Group; daylight: Daylight } {
+export function buildBed(quality: Quality): { group: Group; daylight: Daylight } {
   const group = new Group();
   group.name = 'bed';
-  const nightstand = buildNightstand();
+  const nightstand = buildNightstand(quality);
   group.add(buildFrame(), buildBedding(), nightstand.group);
   return { group, daylight: nightstand.daylight };
 }

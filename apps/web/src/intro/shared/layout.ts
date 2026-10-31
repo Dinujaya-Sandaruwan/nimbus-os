@@ -78,10 +78,10 @@ export const WINDOW = {
 
 /** Swing-arm wall light right of the shelf; x/y/z is the centre of its shade. */
 export const SCONCE = {
-  wallX: 2.7,
-  x: 2.42,
-  y: 1.5,
-  z: -1.9,
+  wallX: 2.79,
+  x: 2.63,
+  y: 1.52,
+  z: -2.04,
 } as const;
 
 /** Bed with its headboard against the front wall, along the right wall. */

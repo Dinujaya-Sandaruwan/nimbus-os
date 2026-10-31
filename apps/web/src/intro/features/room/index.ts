@@ -73,7 +73,7 @@ export function roomSteps(quality: Quality) {
         group.add(take(buildFurniture(quality)), clock.group);
       },
     ],
-    ['Making the bed', () => group.add(take(buildBed()))],
+    ['Making the bed', () => group.add(take(buildBed(quality)))],
     ['Furnishing the room', () => group.add(buildDoor(), buildWardrobe(), buildDecor())],
     ['Making a mess', () => group.add(buildProps(), buildClutter())],
   ];
