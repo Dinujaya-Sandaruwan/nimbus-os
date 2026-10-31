@@ -10,9 +10,10 @@ import {
 
 import { ROOM, WINDOW } from '@/intro/shared/layout';
 import { allOf, type Daylight, lightBlend } from '@/intro/shared/render/daylight';
-import { glass, metal, plastic } from '@/intro/shared/render/materials';
+import { glass, metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
+import { buildSnakePlant } from './plants';
 import { buildWindowView } from './windowView';
 
 const FRAME = 0.055;
@@ -179,28 +180,10 @@ function buildRadiator(): Group {
   return group;
 }
 
-/** A small cactus on the sill. */
+/** A snake plant in a terracotta pot on the sill. */
 function buildSillPlant(): Group {
-  const group = new Group();
   const sillY = WINDOW.y - WINDOW.height / 2;
-  const x = WALL + 0.02;
-  const z = WINDOW.z + WINDOW.width / 2 - 0.2;
-  group.add(
-    place(
-      makeMesh(new CylinderGeometry(0.045, 0.035, 0.08, 20), plastic('#b5643c', 0.85)),
-      x,
-      sillY + 0.04,
-      z,
-    ),
-  );
-  const green = new MeshStandardMaterial({ color: '#4d7a55', roughness: 0.6 });
-  const body = makeMesh(new SphereGeometry(0.035, 16, 12), green);
-  body.scale.set(1, 2.2, 1);
-  group.add(place(body, x, sillY + 0.15, z));
-  const arm = makeMesh(new SphereGeometry(0.018, 12, 10), green);
-  arm.scale.set(1, 2, 1);
-  group.add(place(arm, x, sillY + 0.17, z + 0.04, [0.5, 0, 0]));
-  return group;
+  return place(buildSnakePlant(), WALL + 0.02, sillY, WINDOW.z + WINDOW.width / 2 - 0.2);
 }
 
 /**
