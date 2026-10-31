@@ -17,6 +17,7 @@ import { glow, metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 import type { Quality } from '@/intro/shared/render/quality';
 
+import { lampDetails } from './lampParts';
 import { woodMaps } from './textures';
 
 function buildDesk(): Group {
@@ -125,9 +126,6 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
       paint,
     ),
   );
-  const joint = new SphereGeometry(0.014, 16, 12);
-  group.add(place(makeMesh(joint, paint), elbow.x, elbow.y, elbow.z));
-  group.add(place(makeMesh(joint, paint), head.x, head.y, head.z));
 
   // Conical shade pointing at the keyboard.
   const shadeProfile = [
@@ -170,6 +168,18 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
   shade.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), pointing);
   shade.position.addScaledVector(pointing, -0.02);
   group.add(shade);
+  group.add(
+    lampDetails(
+      {
+        base,
+        pivot,
+        elbow,
+        head,
+        shade: { center: shade.position, pointing, rimRadius: 0.078, rimHeight: 0.125 },
+      },
+      paint,
+    ),
+  );
 
   const light = new SpotLight('#ffb36b', 5, 0, 0.72, 0.65, 2);
   light.position.copy(head).addScaledVector(pointing, 0.07);
