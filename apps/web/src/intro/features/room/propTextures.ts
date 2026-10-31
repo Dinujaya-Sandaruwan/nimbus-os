@@ -73,21 +73,6 @@ export function canTexture(base: string, accent: string, name: string): Texture 
   return canvasTexture(canvas);
 }
 
-/** Mug print. */
-export function mugTexture(): Texture {
-  const width = 512;
-  const height = 192;
-  const { canvas, ctx } = createCanvas(width, height);
-  ctx.fillStyle = '#1d2230';
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#e8ecf5';
-  ctx.font = '500 34px "JetBrains Mono Variable", monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('while(awake)', width * 0.3, 90);
-  ctx.fillText('  coffee++;', width * 0.3, 132);
-  return canvasTexture(canvas);
-}
-
 /** Crumpled print-out with code on it. */
 export function printoutTexture(): Texture {
   const width = 256;

@@ -10,7 +10,6 @@ import {
   PlaneGeometry,
   Quaternion,
   SphereGeometry,
-  TorusGeometry,
   Vector3,
 } from 'three';
 
@@ -19,15 +18,9 @@ import { glow, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import { createRng } from '@/intro/shared/textures/noise';
 
-import { can, headphoneStand, phone } from './deskGear';
+import { can, headphoneStand, mug, phone } from './deskGear';
 
-import {
-  type BookSpec,
-  cubeFaceTexture,
-  mugTexture,
-  printoutTexture,
-  spineTexture,
-} from './propTextures';
+import { type BookSpec, cubeFaceTexture, printoutTexture, spineTexture } from './propTextures';
 
 const PAGES = new MeshStandardMaterial({ color: '#e6dfcc', roughness: 0.9 });
 
@@ -237,40 +230,6 @@ function buildShelfProps(): Group {
   return group;
 }
 
-function mug(): Group {
-  const group = new Group();
-  const ceramic = new MeshStandardMaterial({ color: '#1d2230', roughness: 0.25 });
-  const printed = new MeshStandardMaterial({ map: mugTexture(), roughness: 0.25 });
-  const inner = new MeshStandardMaterial({ color: '#e9e5dc', roughness: 0.3, side: DoubleSide });
-  group.add(
-    place(makeMesh(new CylinderGeometry(0.041, 0.039, 0.095, 32, 1, true), printed), 0, 0.0475, 0),
-  );
-  group.add(
-    place(makeMesh(new CylinderGeometry(0.037, 0.036, 0.09, 32, 1, true), inner), 0, 0.05, 0),
-  );
-  group.add(place(makeMesh(new CylinderGeometry(0.039, 0.039, 0.004, 32), ceramic), 0, 0.002, 0));
-  const rim = makeMesh(new TorusGeometry(0.039, 0.002, 8, 32), inner);
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.095;
-  group.add(rim);
-  group.add(
-    place(
-      makeMesh(
-        new CylinderGeometry(0.036, 0.036, 0.002, 32),
-        new MeshStandardMaterial({ color: '#1a0e07', roughness: 0.08 }),
-      ),
-      0,
-      0.07,
-      0,
-    ),
-  );
-  const handle = makeMesh(new TorusGeometry(0.025, 0.007, 10, 20, Math.PI * 1.2), ceramic);
-  handle.rotation.z = -Math.PI * 0.6;
-  handle.position.set(0.042, 0.05, 0);
-  group.add(handle);
-  return group;
-}
-
 function duck(): Group {
   const group = new Group();
   const yellow = plastic('#ffcf2e', 0.35);
@@ -317,7 +276,7 @@ function buildDeskProps(): Group {
   const group = new Group();
   const top = DESK.topY;
 
-  group.add(place(mug(), 0.47, top, -1.8, [0, 2.2, 0]));
+  group.add(place(mug(), 0.47, top, -1.8, [0, 0.35, 0]));
 
   group.add(place(headphoneStand(), 0.47, top, -1.55, [0, 0.35, 0]));
 

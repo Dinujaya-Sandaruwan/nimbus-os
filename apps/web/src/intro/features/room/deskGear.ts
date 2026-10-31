@@ -9,10 +9,13 @@ import {
   SphereGeometry,
   TorusGeometry,
   Vector2,
+  Vector3,
 } from 'three';
 
 import { metal } from '@/intro/shared/render/materials';
-import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+import { box, makeMesh, place, tube } from '@/intro/shared/render/meshes';
+import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
+import { createRng } from '@/intro/shared/textures/noise';
 
 import { canTexture } from './propTextures';
 
@@ -420,5 +423,141 @@ export function phone(): Group {
       -0.022,
     ),
   );
+  return group;
+}
+
+/** Speckled cream stoneware with a line of code printed round it. */
+function mugTexture() {
+  const width = 1024;
+  const height = 256;
+  const { canvas, ctx } = createCanvas(width, height);
+  ctx.fillStyle = '#e6dfd0';
+  ctx.fillRect(0, 0, width, height);
+  // Iron speckle that shows through the glaze on real stoneware.
+  const rng = createRng(19);
+  for (let i = 0; i < 2600; i++) {
+    const r = 0.4 + rng() * 1.3;
+    ctx.fillStyle = `rgba(${70 + rng() * 40}, ${50 + rng() * 25}, 35, ${0.25 + rng() * 0.45})`;
+    ctx.beginPath();
+    ctx.arc(rng() * width, rng() * height, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#2b2a2c';
+  ctx.font = '500 40px "JetBrains Mono Variable", monospace';
+  ctx.textAlign = 'center';
+  // Centred on the seam (u = 0, the mug's +z side), so drawn at both ends to wrap.
+  for (const x of [0, width]) {
+    ctx.fillText('while (awake) {', x, 112);
+    ctx.fillText('  coffee++;    ', x, 160);
+    ctx.fillText('}              ', x, 208);
+  }
+  return canvasTexture(canvas);
+}
+
+/** Radius and height of the mug's thrown body: foot ring, wall, rolled lip and the inside. */
+const MUG_PROFILE: [number, number][] = [
+  [0, 0.0025],
+  [0.031, 0.0025],
+  [0.0335, 0],
+  [0.0365, 0],
+  [0.0385, 0.003],
+  [0.0398, 0.012],
+  [0.0404, 0.088],
+  [0.0402, 0.0935],
+  [0.0392, 0.0955],
+  [0.0378, 0.0952],
+  [0.0368, 0.0925],
+  [0.0362, 0.012],
+  [0.033, 0.0075],
+  [0, 0.007],
+];
+
+/** A stoneware mug of coffee, its handle turned towards the room. */
+export function mug(): Group {
+  const group = new Group();
+  const glaze = new MeshPhysicalMaterial({
+    color: '#e6dfd0',
+    roughness: 0.34,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.25,
+  });
+  group.add(
+    makeMesh(
+      new LatheGeometry(
+        MUG_PROFILE.map(([r, y]) => new Vector2(r, y)),
+        64,
+      ),
+      glaze,
+    ),
+  );
+  group.add(
+    place(
+      makeMesh(
+        new CylinderGeometry(0.04045, 0.04005, 0.07, 64, 1, true),
+        new MeshPhysicalMaterial({
+          map: mugTexture(),
+          roughness: 0.34,
+          clearcoat: 0.6,
+          clearcoatRoughness: 0.25,
+        }),
+        { castShadow: false },
+      ),
+      0,
+      0.05,
+      0,
+    ),
+  );
+  // Coffee, half drunk, with a ring of crema where it meets the wall.
+  group.add(
+    place(
+      makeMesh(
+        new CylinderGeometry(0.0361, 0.0361, 0.001, 48),
+        new MeshPhysicalMaterial({ color: '#1f1209', roughness: 0.12, clearcoat: 1 }),
+        { castShadow: false },
+      ),
+      0,
+      0.066,
+      0,
+    ),
+  );
+  const crema = makeMesh(
+    new TorusGeometry(0.0352, 0.0012, 6, 48).rotateX(Math.PI / 2),
+    new MeshStandardMaterial({ color: '#7a5233', roughness: 0.5 }),
+    { castShadow: false },
+  );
+  crema.position.y = 0.0666;
+  group.add(crema);
+  // A dried tide mark a little above the coffee.
+  const tide = makeMesh(
+    new CylinderGeometry(0.03615, 0.03615, 0.004, 48, 1, true),
+    new MeshStandardMaterial({
+      color: '#8a6b4e',
+      roughness: 0.5,
+      transparent: true,
+      opacity: 0.35,
+      depthWrite: false,
+    }),
+    { castShadow: false, receiveShadow: false },
+  );
+  tide.position.y = 0.072;
+  group.add(tide);
+
+  // A D-shaped handle pulled from the wall, flattened like a pulled strap.
+  const handle = tube(
+    [
+      new Vector3(0.036, 0.08, 0),
+      new Vector3(0.05, 0.083, 0),
+      new Vector3(0.0625, 0.074, 0),
+      new Vector3(0.0645, 0.054, 0),
+      new Vector3(0.058, 0.032, 0),
+      new Vector3(0.047, 0.023, 0),
+      new Vector3(0.036, 0.022, 0),
+    ],
+    0.0058,
+    glaze,
+    { segments: 48, radialSegments: 12 },
+  );
+  handle.scale.z = 1.45;
+  group.add(handle);
   return group;
 }
