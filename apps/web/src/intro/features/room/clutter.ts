@@ -3,11 +3,9 @@ import {
   DoubleSide,
   Group,
   IcosahedronGeometry,
-  InstancedMesh,
-  Matrix4,
   PlaneGeometry,
   MeshStandardMaterial,
-  Quaternion,
+  TorusGeometry,
   Vector3,
 } from 'three';
 
@@ -43,6 +41,36 @@ function buildBoxes(): Group {
   return group;
 }
 
+/**
+ * A ball of screwed-up paper: a sphere dented along a handful of random
+ * fold lines, so it shows the sharp creases and flat facets of real paper.
+ */
+function crumpledPaper(seed: number) {
+  const rng = createRng(seed);
+  const geometry = new IcosahedronGeometry(1, 3);
+  const folds = Array.from({ length: 7 }, () => ({
+    normal: new Vector3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize(),
+    frequency: 0.7 + rng() * 1.3,
+    phase: rng(),
+    depth: 0.08 + rng() * 0.1,
+  }));
+  const position = geometry.getAttribute('position');
+  const point = new Vector3();
+  for (let i = 0; i < position.count; i++) {
+    point.fromBufferAttribute(position, i);
+    let radius = 1;
+    for (const fold of folds) {
+      const wave = (point.dot(fold.normal) * fold.frequency + fold.phase) % 1;
+      // A triangle wave: sharp ridges and valleys, flat between.
+      radius -= fold.depth * Math.abs(((wave + 1) % 1) * 2 - 1);
+    }
+    point.multiplyScalar(radius + 0.3);
+    position.setXYZ(i, point.x, point.y, point.z);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 /** Bin under the desk, overflowing, with a few paper balls that missed. */
 function buildBin(): Group {
   const group = new Group();
@@ -58,6 +86,17 @@ function buildBin(): Group {
     place(makeMesh(new CylinderGeometry(0.13, 0.11, 0.3, 28, 1, true), mesh), binX, 0.15, binZ),
   );
   group.add(place(makeMesh(new CylinderGeometry(0.11, 0.11, 0.005, 28), mesh), binX, 0.003, binZ));
+  // Rolled rim round the top.
+  group.add(
+    place(
+      makeMesh(new TorusGeometry(0.13, 0.004, 8, 48).rotateX(Math.PI / 2), mesh, {
+        castShadow: false,
+      }),
+      binX,
+      0.3,
+      binZ,
+    ),
+  );
 
   const rng = createRng(12);
   const balls: Vector3[] = [
@@ -68,22 +107,15 @@ function buildBin(): Group {
     new Vector3(binX - 0.2, 0.035, binZ + 0.3),
     new Vector3(binX + 0.4, 0.035, binZ + 0.45),
   ];
-  const paper = new InstancedMesh(
-    new IcosahedronGeometry(1, 1),
-    new MeshStandardMaterial({ color: '#e7e3d8', roughness: 0.95, flatShading: true }),
-    balls.length,
-  );
-  paper.castShadow = true;
-  paper.receiveShadow = true;
-  const matrix = new Matrix4();
-  const q = new Quaternion();
+  const paper = new MeshStandardMaterial({ color: '#ebe8df', roughness: 0.92, flatShading: true });
   balls.forEach((position, index) => {
-    q.setFromAxisAngle(new Vector3(rng(), rng(), rng()).normalize(), rng() * Math.PI);
     const r = 0.03 + rng() * 0.01;
-    matrix.compose(position, q, new Vector3(r, r * (0.8 + rng() * 0.3), r));
-    paper.setMatrixAt(index, matrix);
+    const ball = makeMesh(crumpledPaper(index * 7 + 3), paper);
+    ball.scale.set(r, r * (0.8 + rng() * 0.25), r * (0.9 + rng() * 0.2));
+    ball.position.copy(position);
+    ball.rotation.set(rng() * Math.PI, rng() * Math.PI, rng() * Math.PI);
+    group.add(ball);
   });
-  group.add(paper);
   return group;
 }
 
