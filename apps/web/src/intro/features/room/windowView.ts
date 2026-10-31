@@ -7,6 +7,7 @@ import { layerMaterial } from './windowViewLayer';
 import { buildSkyMaterial } from './windowViewSky';
 import { SKYLINE, skylineTextures } from './windowViewSkyline';
 import { STREET, streetTextures } from './windowViewStreet';
+import { TREES, treeTextures } from './windowViewTrees';
 
 /** A flat layer of the view, standing `distance` beyond the window wall and facing in. */
 function plane(
@@ -63,12 +64,26 @@ export function buildWindowView(): { group: Group; daylight: Daylight } {
   });
   group.add(plane(street.material, STREET, -8));
 
+  // Street trees just below the window, the nearest layer.
+  const treeMaps = treeTextures();
+  const trees = layerMaterial(treeMaps.albedo, treeMaps.lights, {
+    low: { night: '#101418', evening: '#1e1e26', day: '#545a50' },
+    high: { night: '#161a22', evening: '#36303a', day: '#a0a090' },
+    band: [0.55, 0.82],
+    haze: { night: '#141a2a', evening: '#b07c78', day: '#b8c8d8' },
+    hazeAmount: { night: 0.04, evening: 0.04, day: 0.04 },
+    litShare: { night: 0.1, evening: 0.1, day: 0 },
+    lightLevel: { night: 0.5, evening: 0.35, day: 0 },
+  });
+  group.add(plane(trees.material, TREES, -7));
+
   return {
     group,
     daylight: (t) => {
       sky.daylight(t);
       skyline.daylight(t);
       street.daylight(t);
+      trees.daylight(t);
     },
   };
 }
