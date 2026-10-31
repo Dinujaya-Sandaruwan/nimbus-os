@@ -40,8 +40,8 @@ export function createTowerMaterials() {
     anodised: new MeshStandardMaterial({ color: '#33363d', roughness: 0.4, metalness: 0.85 }),
     /** Gunmetal for the VRM and I/O covers. */
     gunmetal: new MeshStandardMaterial({ color: '#4a4e57', roughness: 0.32, metalness: 0.9 }),
-    /** Nickel-plated copper heatpipes and screws. */
-    nickel: metal('#c9cbcf', 0.22),
+    /** Nickel-plated copper heatpipes, fittings and screws, satin so they never flare. */
+    nickel: new MeshStandardMaterial({ color: '#b2b5ba', roughness: 0.42, metalness: 0.85 }),
     /** Zinc-plated steel of brackets and slot armour. */
     zinc: metal('#8e939b', 0.3),
     gold: metal('#c9a35a', 0.3),
