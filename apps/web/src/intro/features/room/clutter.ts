@@ -11,11 +11,11 @@ import {
   Vector3,
 } from 'three';
 
-import { CORKBOARD, DESK, ROOM, TOWER } from '@/intro/shared/layout';
-import { glow, plastic } from '@/intro/shared/render/materials';
-import { box, makeMesh, place, tube } from '@/intro/shared/render/meshes';
+import { CORKBOARD, ROOM } from '@/intro/shared/layout';
+import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import { createRng } from '@/intro/shared/textures/noise';
 
+import { buildPower } from './power';
 import { cardboardTexture, pizzaLidTexture } from './textures';
 
 /** Moving boxes nobody unpacked, stacked under the notice board, pizza box on top. */
@@ -84,82 +84,6 @@ function buildBin(): Group {
     paper.setMatrixAt(index, matrix);
   });
   group.add(paper);
-  return group;
-}
-
-/** Power strip behind the desk with a lit switch and the cables feeding it. */
-function buildPower(): Group {
-  const group = new Group();
-  const stripX = 1.95;
-  const stripZ = ROOM.backZ + 0.1;
-  group.add(
-    place(
-      box(0.34, 0.035, 0.06, plastic('#e8e8ea', 0.45), { radius: 0.006 }),
-      stripX,
-      0.018,
-      stripZ,
-    ),
-  );
-  group.add(
-    place(
-      makeMesh(new CylinderGeometry(0.006, 0.006, 0.004, 12), glow('#ff5a3a', 2), {
-        castShadow: false,
-      }),
-      stripX - 0.15,
-      0.037,
-      stripZ,
-    ),
-  );
-  const black = plastic('#0d0d10', 0.5);
-  for (let i = 0; i < 4; i++) {
-    group.add(
-      place(
-        box(0.03, 0.025, 0.04, black, { radius: 0.004 }),
-        stripX - 0.09 + i * 0.065,
-        0.047,
-        stripZ,
-      ),
-    );
-  }
-
-  // Cables drop from the back of the desk into the strip; one runs to the wall socket.
-  const cable = plastic('#0a0a0c', 0.6);
-  const deskBack = ROOM.backZ + 0.05;
-  const drops: [number, number][] = [
-    [TOWER.x - 0.05, 0],
-    [1.3, 1],
-    [1.05, 2],
-    [2.3, 3],
-  ];
-  for (const [fromX, slot] of drops) {
-    const plugX = stripX - 0.09 + slot * 0.065;
-    group.add(
-      tube(
-        [
-          new Vector3(fromX, DESK.topY - 0.02, deskBack),
-          new Vector3(fromX + (plugX - fromX) * 0.2, 0.42, deskBack + 0.01),
-          new Vector3(fromX + (plugX - fromX) * 0.7, 0.05, deskBack + 0.04),
-          new Vector3(plugX, 0.06, stripZ - 0.02),
-        ],
-        0.004,
-        cable,
-        { segments: 32, radialSegments: 6 },
-      ),
-    );
-  }
-  group.add(
-    tube(
-      [
-        new Vector3(stripX + 0.17, 0.018, stripZ),
-        new Vector3(stripX + 0.05, 0.006, stripZ + 0.14),
-        new Vector3(1.8, 0.006, ROOM.backZ + 0.08),
-        new Vector3(1.72, 0.3, ROOM.backZ + 0.025),
-      ],
-      0.004,
-      plastic('#e8e8ea', 0.5),
-      { segments: 32, radialSegments: 6 },
-    ),
-  );
   return group;
 }
 

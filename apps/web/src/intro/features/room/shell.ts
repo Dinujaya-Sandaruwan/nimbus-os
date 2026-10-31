@@ -158,22 +158,6 @@ export function buildShell(): Group {
     );
   }
 
-  // Wall socket under the desk with a plug in it.
-  const socketPlate = new MeshStandardMaterial({ color: '#d9d6cf', roughness: 0.4 });
-  group.add(
-    place(box(0.085, 0.085, 0.01, socketPlate, { radius: 0.006 }), 1.72, 0.32, ROOM.backZ + 0.005),
-  );
-  group.add(
-    place(
-      box(0.04, 0.05, 0.035, new MeshStandardMaterial({ color: '#111216', roughness: 0.5 }), {
-        radius: 0.006,
-      }),
-      1.72,
-      0.32,
-      ROOM.backZ + 0.025,
-    ),
-  );
-
   return group;
 }
 
