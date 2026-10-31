@@ -77,6 +77,7 @@
     "pdfjs-dist": "^6.3.289",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "three": "^0.186.1",
     "v86": "0.5.462",
     "vscode": "npm:@codingame/monaco-vscode-extension-api@37.1.0",
     "vscode-jsonrpc": "9.0.3",
