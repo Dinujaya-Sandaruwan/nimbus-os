@@ -94,10 +94,11 @@ function matTexture() {
   wear.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = wear;
   ctx.fillRect(0, 0, width, height);
-  ctx.strokeStyle = '#5b5d64';
-  ctx.lineWidth = 3;
-  ctx.setLineDash([7, 4]);
-  ctx.strokeRect(6, 6, width - 12, height - 12);
+  // Stitched binding: a fine, tight thread just inside the edge, close to the felt's colour.
+  ctx.strokeStyle = '#46484e';
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([4, 2.5]);
+  ctx.strokeRect(5, 5, width - 10, height - 10);
   return canvasTexture(canvas);
 }
 
