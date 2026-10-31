@@ -44,12 +44,39 @@ interface WoodOptions {
   rings?: number;
   /** Texture size in pixels; 512 unless set. Larger for a big slab seen close up. */
   size?: number;
+  /** Grain lines per unit of noise; 18 unless set. */
+  lines?: number;
+  /** Open pores: short dark flecks along the grain, as on walnut and oak; 0 unless set. */
+  pores?: number;
+  /** Noise octaves in the grain; 4 unless set. Fewer gives smoother, longer lines. */
+  octaves?: number;
+  /**
+   * Noise cells across the grain; 64 per 512 px unless set. Few cells with many
+   * lines draws long, meandering growth rings, as on a flat-sawn board.
+   */
+  grainCells?: number;
 }
 
 /** Wood with grain running along v. */
 export function woodMaps(options: WoodOptions, repeat: [number, number]): SurfaceMaps {
-  const { planks, dark, light, seed, seams, rings = 0.35, size = 512 } = options;
-  const grain = fbm(size, { cellsX: (64 * size) / 512, cellsY: 2, octaves: 4, gain: 0.6, seed });
+  const {
+    planks,
+    dark,
+    light,
+    seed,
+    seams,
+    rings = 0.35,
+    size = 512,
+    lines: lineCount = 18,
+  } = options;
+  const pores = options.pores ?? 0;
+  const grain = fbm(size, {
+    cellsX: options.grainCells ?? (64 * size) / 512,
+    cellsY: 2,
+    octaves: options.octaves ?? 4,
+    gain: 0.6,
+    seed,
+  });
   const figure = fbm(size, { cellsX: 6, cellsY: 1, octaves: 3, seed: seed + 1 });
   const rng = createRng(seed + 2);
   const plankTone = Array.from({ length: planks }, () => rng() * 0.5 - 0.25);
@@ -62,7 +89,8 @@ export function woodMaps(options: WoodOptions, repeat: [number, number]): Surfac
     for (let x = 0; x < size; x++) {
       const i = y * size + x;
       const plank = Math.floor(x / plankWidth);
-      const lines = Math.sin(((grain[i] ?? 0) * 18 + (figure[i] ?? 0) * 6) * Math.PI) * 0.5 + 0.5;
+      const lines =
+        Math.sin(((grain[i] ?? 0) * lineCount + (figure[i] ?? 0) * 6) * Math.PI) * 0.5 + 0.5;
       let tone =
         0.35 + (lines - 0.5) * rings + 0.175 + (figure[i] ?? 0) * 0.3 + (plankTone[plank] ?? 0);
       let h = lines * 0.6 * (rings / 0.35);
@@ -76,6 +104,20 @@ export function woodMaps(options: WoodOptions, repeat: [number, number]): Surfac
       }
       color[i] = Math.max(0, Math.min(1, tone));
       height[i] = h;
+    }
+  }
+  // Pores: short dark flecks running with the grain.
+  const poreRng = createRng(seed + 3);
+  const poreCount = Math.round((pores * size * size) / 60);
+  for (let p = 0; p < poreCount; p++) {
+    const px = Math.floor(poreRng() * size);
+    const py = Math.floor(poreRng() * size);
+    const length = 2 + Math.floor(poreRng() * 9);
+    const depth = 0.6 + poreRng() * 0.25;
+    for (let k = 0; k < length; k++) {
+      const i = ((py + k) % size) * size + px;
+      color[i] = (color[i] ?? 0) * depth;
+      height[i] = (height[i] ?? 0) - 0.04;
     }
   }
 

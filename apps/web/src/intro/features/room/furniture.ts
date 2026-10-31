@@ -33,8 +33,12 @@ function buildDesk(): Group {
       light: [112, 76, 50],
       seed: 31,
       seams: false,
-      rings: 0.24,
+      rings: 0.2,
       size: 1024,
+      lines: 24,
+      grainCells: 9,
+      octaves: 3,
+      pores: 0.7,
     },
     [1, 1],
   );
