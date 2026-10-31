@@ -167,7 +167,7 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
   shade.position.addScaledVector(pointing, -0.02);
   group.add(shade);
 
-  const light = new SpotLight('#ffb36b', 9, 0, 0.72, 0.65, 2);
+  const light = new SpotLight('#ffb36b', 5, 0, 0.72, 0.65, 2);
   light.position.copy(head).addScaledVector(pointing, 0.07);
   light.target.position.copy(aim);
   light.castShadow = quality.shadows;
