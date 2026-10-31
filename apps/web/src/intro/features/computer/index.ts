@@ -10,10 +10,11 @@ import { buildTower } from './tower';
 
 const RING_STANDBY = new Color('#8fd3ff');
 const RING_ON = new Color('#d8f0ff');
+const BLACK = new Color('#000000');
 const ACTIVE_LED = new Color('#cfe6ff').multiplyScalar(3);
 const FAN_SPEED = 26;
-/** Share of full RGB brightness shown while the machine is off. */
-const STANDBY_RGB = 0.14;
+/** Share of full RGB brightness shown while the machine is off: none, it is off. */
+const STANDBY_RGB = 0;
 
 /**
  * The gaming PC: tower, monitor, keyboard and mouse. It idles in standby
@@ -35,7 +36,7 @@ export function buildComputer() {
   let silence: () => void = () => undefined;
 
   function paintRgb(elapsed: number): void {
-    // Asleep, the board keeps the RGB faintly lit, so the case reads in the dark.
+    // Off, the fans and strips are dark; they sweep on with the power.
     const level = STANDBY_RGB + (1 - STANDBY_RGB) * state.rgb;
     tower.fans.forEach((fan, index) => {
       // Light the fans one after another as the sweep comes in.
@@ -80,7 +81,7 @@ export function buildComputer() {
       if (!state.on) {
         // Standby: a slow breath, brighter under the cursor.
         const breath = 0.5 + 0.5 * Math.sin(elapsed * 2.4);
-        const level = state.hovered ? 6 : 1.2 + breath * 2.6;
+        const level = state.hovered ? 4 : 0.8 + breath * 1.6;
         tower.buttonRing.color.copy(RING_STANDBY).multiplyScalar(level);
         paintRgb(elapsed);
         return;
@@ -121,6 +122,7 @@ export function buildComputer() {
       // highlight survives and the screen is truly black. Clearcoat stays just
       // above zero so the shader does not recompile.
       const { clearcoat, specularIntensity } = monitor.screen;
+      const grey = monitor.screen.color.clone();
       void tweens.run({
         duration: 2.4,
         delay: 1,
@@ -128,6 +130,7 @@ export function buildComputer() {
         update: (t) => {
           monitor.screen.clearcoat = Math.max(clearcoat * (1 - t), 0.001);
           monitor.screen.specularIntensity = specularIntensity * (1 - t);
+          monitor.screen.color.lerpColors(grey, BLACK, t);
         },
       });
       void wait(tweens, 0.95).then(() => {

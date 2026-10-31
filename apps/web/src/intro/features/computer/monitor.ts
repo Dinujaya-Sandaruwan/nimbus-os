@@ -84,16 +84,17 @@ export function buildMonitor(): Monitor {
     place(box(0.26, 0.009, 0.19, aluminium, { radius: 0.004 }), x, DESK.topY + 0.0045, z - 0.01),
   );
 
-  // Glossy black panel: all it shows is the room.
+  // Matte anti-glare panel, switched off: dark grey with a soft sheen of the
+  // room, a shade lighter than the bezel round it. It fades to black on power-on.
   const screen = new MeshPhysicalMaterial({
-    color: '#020203',
-    roughness: 0.16,
+    color: '#101115',
+    roughness: 0.42,
     metalness: 0,
-    clearcoat: 1,
-    clearcoatRoughness: 0.06,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.22,
     emissive: new Color('#000000'),
-    // Low, or the lamp and shelf LED glare across it as the camera closes in.
-    envMapIntensity: 0.35,
+    // Low, or the lamp glares across it as the camera closes in.
+    envMapIntensity: 0.6,
   });
   group.add(
     place(makeMesh(new PlaneGeometry(sw, sh), screen, { castShadow: false }), x, y, z + 0.0006),
