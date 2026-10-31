@@ -12,7 +12,7 @@ import { metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { fabric } from './fabric';
-import { woodMaps } from './textures';
+import { oak } from './textures';
 
 const WIDTH = BED.maxX - BED.minX;
 const LENGTH = BED.headZ - BED.footZ;
@@ -20,14 +20,6 @@ const CX = (BED.minX + BED.maxX) / 2;
 const CZ = (BED.footZ + BED.headZ) / 2;
 const FRAME_TOP = BED.mattressTopY - 0.22;
 const DUVET_TOP = BED.mattressTopY + 0.06;
-
-function oak(seed: number): MeshStandardMaterial {
-  const maps = woodMaps(
-    { planks: 1, dark: [74, 50, 32], light: [148, 108, 72], seed, seams: false },
-    [1, 1],
-  );
-  return new MeshStandardMaterial({ ...maps, roughness: 1, envMapIntensity: 0.8 });
-}
 
 /** Low oak frame on short legs, and a channel-tufted headboard. */
 function buildFrame(): Group {

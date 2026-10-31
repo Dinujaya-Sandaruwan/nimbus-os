@@ -1,4 +1,4 @@
-import { type Texture } from 'three';
+import { MeshStandardMaterial, type Texture } from 'three';
 
 import {
   canvasTexture,
@@ -82,6 +82,15 @@ export function woodMaps(options: WoodOptions, repeat: [number, number]): Surfac
     roughnessMap: fieldTexture(color, size, (v) => 0.72 - v * 0.3, { repeat }),
     normalMap: normalTexture(height, size, 1.2, { repeat }),
   };
+}
+
+/** Light oak with a straight grain, for the bed, the bedside table and the wardrobe. */
+export function oak(seed: number): MeshStandardMaterial {
+  const maps = woodMaps(
+    { planks: 1, dark: [74, 50, 32], light: [148, 108, 72], seed, seams: false },
+    [1, 1],
+  );
+  return new MeshStandardMaterial({ ...maps, roughness: 1, envMapIntensity: 0.8 });
 }
 
 /** Corrugated cardboard with a strip of packing tape. */
