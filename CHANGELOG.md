@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Nimbus now opens in a 3D programmer's room at night. Press the power
+  button on the PC under the desk: the fans and lights spin up, the camera
+  flies into the monitor and Nimbus boots on it. Linux starts during the
+  fly-in, so the desktop is ready sooner. The notice board can be read up
+  close and links to the developer's portfolio. Add `?skip-intro` to the
+  address to go straight to the desktop.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
