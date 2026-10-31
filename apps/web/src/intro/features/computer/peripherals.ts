@@ -1,49 +1,11 @@
 import { Group, type MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three';
 
 import { DESK, MONITOR, ROOM } from '@/intro/shared/layout';
-import { box, place, tube } from '@/intro/shared/render/meshes';
-import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
-import { createRng } from '@/intro/shared/textures/noise';
+import { place, tube } from '@/intro/shared/render/meshes';
 
 import { buildKeyboard } from './keyboard';
 import { buildMouse } from './mouse';
-
-const MAT = { width: 0.86, depth: 0.36 };
-
-/** Charcoal felt with a stitched edge, as on a cloth desk mat. */
-function matTexture() {
-  const width = 1024;
-  const height = Math.round((width * MAT.depth) / MAT.width);
-  const { canvas, ctx } = createCanvas(width, height);
-  ctx.fillStyle = '#2b2c31';
-  ctx.fillRect(0, 0, width, height);
-  // Woven fibre: fine light and dark flecks.
-  const rng = createRng(77);
-  for (let i = 0; i < 26000; i++) {
-    const light = rng() > 0.5;
-    ctx.fillStyle = light ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.12)';
-    ctx.fillRect(rng() * width, rng() * height, 1 + rng() * 2, 1);
-  }
-  // Wear where the palm and the mouse rest.
-  const wear = ctx.createRadialGradient(
-    width * 0.67,
-    height * 0.55,
-    0,
-    width * 0.67,
-    height * 0.55,
-    130,
-  );
-  wear.addColorStop(0, 'rgba(255,255,255,0.05)');
-  wear.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = wear;
-  ctx.fillRect(0, 0, width, height);
-  // Stitched binding: a fine, tight thread just inside the edge, close to the felt's colour.
-  ctx.strokeStyle = '#46484e';
-  ctx.lineWidth = 1.4;
-  ctx.setLineDash([4, 2.5]);
-  ctx.strokeRect(5, 5, width - 10, height - 10);
-  return canvasTexture(canvas);
-}
+import { buildDeskMat } from './peripheralsMat';
 
 /** Points of a coiled cable: a helix wound along -z, sitting on the desk. */
 function coil(start: Vector3, length: number, turns: number, radius: number): Vector3[] {
@@ -68,20 +30,7 @@ export function buildPeripherals() {
   const strips: MeshBasicMaterial[] = [];
   const top = DESK.topY;
 
-  group.add(
-    place(
-      box(
-        MAT.width,
-        0.003,
-        MAT.depth,
-        new MeshStandardMaterial({ map: matTexture(), roughness: 0.95 }),
-        { castShadow: false, radius: 0.0012 },
-      ),
-      1.26,
-      top + 0.0015,
-      -1.63,
-    ),
-  );
+  group.add(place(buildDeskMat(), 1.26, top, -1.63));
 
   const keyboard = buildKeyboard();
   keyboard.group.position.set(MONITOR.x - 0.02, top + 0.003, -1.63);
