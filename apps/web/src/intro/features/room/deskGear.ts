@@ -309,7 +309,13 @@ function roundedRect(width: number, height: number, radius: number): Shape {
 }
 
 /** A flat slab with round corners and softened edges, lying on its face. */
-function slab(width: number, depth: number, thickness: number, radius: number, bevel: number) {
+export function slab(
+  width: number,
+  depth: number,
+  thickness: number,
+  radius: number,
+  bevel: number,
+) {
   const geometry = new ExtrudeGeometry(roundedRect(width, depth, radius), {
     depth: thickness - bevel * 2,
     bevelEnabled: true,

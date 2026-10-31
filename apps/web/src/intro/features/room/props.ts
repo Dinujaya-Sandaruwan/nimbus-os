@@ -19,6 +19,7 @@ import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import { createRng } from '@/intro/shared/textures/noise';
 
 import { can, headphoneStand, mug, phone } from './deskGear';
+import { notebook, pen } from './stationery';
 
 import { type BookSpec, cubeFaceTexture, printoutTexture, spineTexture } from './propTextures';
 
@@ -288,17 +289,9 @@ function buildDeskProps(): Group {
 
   group.add(place(duck(), 1.36, top + 0.006, -1.9, [0, -0.5, 0]));
 
-  // Notebook with a pen.
-  const notebook = new Group();
-  notebook.add(
-    place(box(0.15, 0.012, 0.21, plastic('#20242e', 0.7), { radius: 0.003 }), 0, 0.006, 0),
-  );
-  notebook.add(place(box(0.14, 0.009, 0.2, PAGES), 0.004, 0.006, 0));
-  const pen = makeMesh(new CylinderGeometry(0.0045, 0.0045, 0.14, 12), plastic('#d23a3a', 0.3));
-  pen.rotation.set(0, 0, Math.PI / 2);
-  pen.position.set(0.01, 0.017, 0.03);
-  notebook.add(pen);
-  group.add(place(notebook, 0.73, top, -1.63, [0, 0.35, 0]));
+  group.add(place(notebook(), 0.73, top, -1.63, [0, 0.35, 0]));
+  // The pen lies across the closed notebook.
+  group.add(place(pen(), 0.74, top + 0.0162, -1.64, [0, 0.95, 0]));
 
   group.add(place(phone(), 1.73, top, -1.74, [0, -0.3, 0]));
 
