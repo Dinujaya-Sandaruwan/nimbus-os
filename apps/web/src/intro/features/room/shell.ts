@@ -1,9 +1,10 @@
-import { Group, MeshStandardMaterial, PlaneGeometry, Shape, ShapeGeometry } from 'three';
+import { Group, MeshStandardMaterial, Path, PlaneGeometry, Shape, ShapeGeometry } from 'three';
 
 import { ROOM } from '@/intro/shared/layout';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { plasterMaps, woodMaps } from './textures';
+import { windowHole } from './window';
 
 /**
  * Walls, floor and ceiling. The back wall is a shape rather than a plane so
@@ -29,12 +30,27 @@ export function buildShell(): Group {
   backWall.position.z = ROOM.backZ;
   group.add(backWall);
 
-  const side = new PlaneGeometry(depth, ROOM.ceilingY);
-  const left = makeMesh(side, plaster, wall);
+  // The left wall has the window cut out of it. In its own space u runs along -z.
+  const hole = windowHole();
+  const leftOutline = new Shape()
+    .moveTo(-ROOM.frontZ, 0)
+    .lineTo(-ROOM.backZ, 0)
+    .lineTo(-ROOM.backZ, ROOM.ceilingY)
+    .lineTo(-ROOM.frontZ, ROOM.ceilingY)
+    .closePath();
+  leftOutline.holes.push(
+    new Path()
+      .moveTo(hole.u0, hole.v0)
+      .lineTo(hole.u0, hole.v1)
+      .lineTo(hole.u1, hole.v1)
+      .lineTo(hole.u1, hole.v0)
+      .closePath(),
+  );
+  const left = makeMesh(new ShapeGeometry(leftOutline), plaster, wall);
   left.rotation.y = Math.PI / 2;
-  left.position.set(ROOM.minX, ROOM.ceilingY / 2, (ROOM.backZ + ROOM.frontZ) / 2);
+  left.position.x = ROOM.minX;
   group.add(left);
-  const right = makeMesh(side, plaster, wall);
+  const right = makeMesh(new PlaneGeometry(depth, ROOM.ceilingY), plaster, wall);
   right.rotation.y = -Math.PI / 2;
   right.position.set(ROOM.maxX, ROOM.ceilingY / 2, (ROOM.backZ + ROOM.frontZ) / 2);
   group.add(right);

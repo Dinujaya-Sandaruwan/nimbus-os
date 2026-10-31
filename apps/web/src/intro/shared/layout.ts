@@ -66,6 +66,16 @@ export const SHELF = {
   depth: 0.22,
 } as const;
 
+/** Window in the left wall (x = ROOM.minX); z/y is the centre of the opening. */
+export const WINDOW = {
+  z: 0.35,
+  y: 1.55,
+  width: 1.3,
+  height: 1.25,
+  /** Thickness of the wall around the opening. */
+  depth: 0.2,
+} as const;
+
 /** Swing-arm wall light right of the shelf; x/y/z is the centre of its shade. */
 export const SCONCE = {
   wallX: 2.7,
