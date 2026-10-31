@@ -1,6 +1,6 @@
 import { Group, MeshStandardMaterial, Path, PlaneGeometry, Shape, ShapeGeometry } from 'three';
 
-import { ROOM } from '@/intro/shared/layout';
+import { DOOR, ROOM } from '@/intro/shared/layout';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { plasterMaps, woodMaps } from './textures';
@@ -107,6 +107,18 @@ export function buildShell(): Group {
       (ROOM.backZ + ROOM.frontZ) / 2,
     ),
   );
+
+  // Front wall, broken by the door.
+  const doorLeft = DOOR.x - DOOR.width / 2 - 0.07;
+  const doorRight = DOOR.x + DOOR.width / 2 + 0.07;
+  for (const [from, to] of [
+    [ROOM.minX, doorLeft],
+    [doorRight, ROOM.maxX],
+  ] as const) {
+    group.add(
+      place(box(to - from, 0.08, 0.015, skirting), (from + to) / 2, 0.04, ROOM.frontZ - 0.0075),
+    );
+  }
 
   // Wall socket under the desk with a plug in it.
   const socketPlate = new MeshStandardMaterial({ color: '#d9d6cf', roughness: 0.4 });

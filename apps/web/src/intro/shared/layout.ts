@@ -98,6 +98,12 @@ export const BED = {
 /** Bedside table left of the bed; x/z is its centre. */
 export const NIGHTSTAND = { x: 1.3, z: 2.36, width: 0.46, depth: 0.4, height: 0.52 } as const;
 
+/** Door in the front wall (z = ROOM.frontZ); x is its centre. */
+export const DOOR = { x: -0.55, width: 0.86, height: 2.05 } as const;
+
+/** Wardrobe in the front-left corner, its back to the front wall. */
+export const WARDROBE = { minX: -2.55, maxX: -1.45, depth: 0.58, height: 2 } as const;
+
 /** Wall clock above the monitor. */
 export const CLOCK = {
   x: 1.18,

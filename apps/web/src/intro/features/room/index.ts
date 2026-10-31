@@ -7,12 +7,15 @@ import type { Quality } from '@/intro/shared/render/quality';
 import { BEDSIDE_LAMP, buildBed } from './bed';
 import { buildClock } from './clock';
 import { buildClutter } from './clutter';
+import { buildDecor } from './decor';
+import { buildDoor } from './door';
 import { buildFurniture } from './furniture';
 import { buildLighting } from './lighting';
 import { buildPoster } from './poster';
 import { buildProps } from './props';
 import { buildSconce } from './sconce';
 import { buildShell } from './shell';
+import { buildWardrobe } from './wardrobe';
 import { buildWindow } from './window';
 
 /** Where the room's bright things are, for the baked reflection map. */
@@ -52,6 +55,7 @@ export function roomSteps(quality: Quality) {
       },
     ],
     ['Making the bed', () => group.add(buildBed())],
+    ['Furnishing the room', () => group.add(buildDoor(), buildWardrobe(), buildDecor())],
     ['Making a mess', () => group.add(buildProps(), buildClutter())],
   ];
 
