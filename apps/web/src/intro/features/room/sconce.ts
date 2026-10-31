@@ -49,7 +49,7 @@ export function buildSconce(): { group: Group; daylight: Daylight } {
     top: 0.07,
     bottom: 0.09,
     height: SHADE_HEIGHT,
-    color: '#ffbf80',
+    color: '#ffca94',
     up: 2.4,
     down: 3.4,
     reach: 2.6,

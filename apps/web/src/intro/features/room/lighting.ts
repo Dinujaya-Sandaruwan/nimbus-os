@@ -39,7 +39,7 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
   sky.shadow.radius = 4;
   group.add(sky, sky.target);
 
-  const bounce = new HemisphereLight('#4d5880', '#3a2c22', 2.2);
+  const bounce = new HemisphereLight('#4d5880', '#38342f', 2.2);
   group.add(bounce);
 
   return {
@@ -54,7 +54,7 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
       ),
       hemisphereBlend(
         bounce,
-        { sky: '#4d5880', ground: '#3a2c22', intensity: 2.2 },
+        { sky: '#4d5880', ground: '#38342f', intensity: 2.2 },
         { sky: '#dfe3ea', ground: '#c2b8a8', intensity: 2.6 },
         { sky: '#9a88a6', ground: '#62463a', intensity: 2.3 },
       ),
