@@ -5,6 +5,7 @@ import type { Daylight } from '@/intro/shared/render/daylight';
 
 import { layerMaterial } from './windowViewLayer';
 import { buildSkyMaterial } from './windowViewSky';
+import { SKYLINE, skylineTextures } from './windowViewSkyline';
 import { STREET, streetTextures } from './windowViewStreet';
 
 /** A flat layer of the view, standing `distance` beyond the window wall and facing in. */
@@ -37,6 +38,19 @@ export function buildWindowView(): { group: Group; daylight: Daylight } {
   skyMesh.onBeforeRender = () => sky.tick(performance.now() / 1000);
   group.add(skyMesh);
 
+  // Far offices and towers, half lost in the air between.
+  const skylineMaps = skylineTextures();
+  const skyline = layerMaterial(skylineMaps.albedo, skylineMaps.lights, {
+    low: { night: '#1c2232', evening: '#3e3848', day: '#b4bccc' },
+    high: { night: '#252c40', evening: '#524450', day: '#dfe4ec' },
+    band: [0.2, 0.7],
+    haze: { night: '#1c2438', evening: '#a87c86', day: '#b4c8de' },
+    hazeAmount: { night: 0.45, evening: 0.38, day: 0.55 },
+    litShare: { night: 0.28, evening: 0.2, day: 0 },
+    lightLevel: { night: 0.5, evening: 0.4, day: 0 },
+  });
+  group.add(plane(skyline.material, SKYLINE, -9));
+
   const streetMaps = streetTextures();
   const street = layerMaterial(streetMaps.albedo, streetMaps.lights, {
     low: { night: '#1a1f2c', evening: '#2a2634', day: '#6e7074' },
@@ -53,6 +67,7 @@ export function buildWindowView(): { group: Group; daylight: Daylight } {
     group,
     daylight: (t) => {
       sky.daylight(t);
+      skyline.daylight(t);
       street.daylight(t);
     },
   };
