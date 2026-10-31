@@ -1,6 +1,6 @@
 import {
   CylinderGeometry,
-  DoubleSide,
+  BackSide,
   Group,
   LatheGeometry,
   MeshStandardMaterial,
@@ -125,19 +125,26 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
     new Vector2(0.078, 0.125),
   ];
   const shade = new Group();
+  const shadeShape = new LatheGeometry(shadeProfile, 32);
   shade.add(
     makeMesh(
-      new LatheGeometry(shadeProfile, 32),
-      new MeshStandardMaterial({
-        color: '#1b1c20',
-        roughness: 0.35,
-        metalness: 0.6,
-        side: DoubleSide,
-      }),
+      shadeShape,
+      new MeshStandardMaterial({ color: '#1b1c20', roughness: 0.35, metalness: 0.6 }),
       // The lamp's own light sits inside the shade.
       { castShadow: false },
     ),
   );
+  // White enamel inside, lit by the bulb while the lamp is on.
+  const lining = new MeshStandardMaterial({
+    color: '#e9e4da',
+    roughness: 0.5,
+    emissive: '#ffd2a0',
+    emissiveIntensity: 0.9,
+    side: BackSide,
+  });
+  const inside = makeMesh(shadeShape, lining, { castShadow: false, receiveShadow: false });
+  inside.scale.setScalar(0.97);
+  shade.add(inside);
   const bulbGlow = glow('#ffd9a8', 12);
   const bulb = makeMesh(new SphereGeometry(0.022, 16, 12), bulbGlow, {
     castShadow: false,
@@ -162,7 +169,7 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
   light.shadow.camera.near = 0.05;
   light.shadow.camera.far = 4;
   group.add(light, light.target);
-  return { group, daylight: nightLamp([light], [bulbGlow]) };
+  return { group, daylight: nightLamp([light], [bulbGlow, lining]) };
 }
 
 function buildShelf(): Group {
