@@ -1,6 +1,6 @@
 .hint {
   --hint-size: 36px;
-  --hint-ink: #ffe6a0;
+  --hint-ink: #efebe2;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -98,7 +98,7 @@
 }
 
 .hint.is-emphasis {
-  --hint-ink: #fff4cf;
+  --hint-ink: #fbf9f4;
 }
 
 .hint.is-emphasis .hint__text {

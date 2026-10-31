@@ -51,9 +51,10 @@ export function createHint(container: HTMLElement) {
       <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9" result="grain"/>
       <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.4 1.85" result="grainMask"/>
       <feComposite in="shaky" in2="grainMask" operator="in" result="graphite"/>
-      <feGaussianBlur in="shaky" stdDeviation="5" result="halo"/>
-      <feColorMatrix in="halo" type="matrix" values="1 0 0 0 0  0 0.85 0 0 0  0 0 0.45 0 0  0 0 0 0.75 0" result="glow"/>
-      <feMerge><feMergeNode in="glow"/><feMergeNode in="graphite"/></feMerge>
+      <feGaussianBlur in="shaky" stdDeviation="1.6" result="blur"/>
+      <feOffset in="blur" dx="0" dy="1.5" result="dropped"/>
+      <feColorMatrix in="dropped" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="graphite"/></feMerge>
     </filter>`;
   root.append(defs);
 
