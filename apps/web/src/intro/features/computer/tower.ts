@@ -31,8 +31,8 @@ const unlit = () => new MeshBasicMaterial({ color: new Color('#050507') });
 
 function buildShell(): Group {
   const group = new Group();
-  const steel = new MeshStandardMaterial({ color: '#141519', roughness: 0.42, metalness: 0.65 });
-  const inside = new MeshStandardMaterial({ color: '#0d0e11', roughness: 0.7, metalness: 0.3 });
+  const steel = new MeshStandardMaterial({ color: '#2c2e34', roughness: 0.5, metalness: 0.35 });
+  const inside = new MeshStandardMaterial({ color: '#1c1d22', roughness: 0.7, metalness: 0.3 });
 
   group.add(place(box(0.004, H, D, steel), W / 2 - 0.002, H / 2, 0));
   group.add(place(box(0.002, H - 0.02, D - 0.02, inside), BOARD_X + 0.003, H / 2, 0));
@@ -41,7 +41,7 @@ function buildShell(): Group {
   group.add(place(box(W, H, 0.004, steel), 0, H / 2, -D / 2 + 0.002));
 
   // Aluminium edges holding the two glass panels.
-  const trim = metal('#1a1b1f', 0.3);
+  const trim = metal('#8d929b', 0.35);
   const edge = 0.008;
   group.add(place(box(edge, H, edge, trim), -W / 2 + edge / 2, H / 2, D / 2 - edge / 2));
   group.add(place(box(edge, H, edge, trim), -W / 2 + edge / 2, H / 2, -D / 2 + edge / 2));
@@ -50,7 +50,7 @@ function buildShell(): Group {
   group.add(place(box(edge, H, edge, trim), W / 2 - edge / 2, H / 2, D / 2 - edge / 2));
 
   // Tempered glass: side facing the room's left, and the front below the strip.
-  const tinted = glass('#1b2130', 0.2);
+  const tinted = glass('#3a4252', 0.26);
   const pane = { castShadow: false, receiveShadow: false };
   group.add(place(box(0.004, H - 0.01, D - 0.01, tinted, pane), -W / 2 + 0.003, H / 2, 0));
   group.add(
@@ -72,7 +72,7 @@ function buildFrontPanel() {
   const group = new Group();
   const y = H - STRIP / 2;
   const face = D / 2;
-  const brushed = new MeshStandardMaterial({ color: '#1b1c21', roughness: 0.32, metalness: 0.8 });
+  const brushed = new MeshStandardMaterial({ color: '#3a3c43', roughness: 0.38, metalness: 0.6 });
   group.add(place(box(W, STRIP, 0.02, brushed, { radius: 0.003 }), 0, y, face - 0.01));
 
   const buttonX = -0.035;
@@ -226,7 +226,7 @@ function buildInternals(rgb: MeshBasicMaterial[]) {
 
   // Graphics card hanging from the top slot, fans facing down.
   const shroud = new MeshStandardMaterial({ map: gpuTexture(), roughness: 0.4, metalness: 0.6 });
-  const body = new MeshStandardMaterial({ color: '#17191d', roughness: 0.45, metalness: 0.6 });
+  const body = new MeshStandardMaterial({ color: '#2a2c31', roughness: 0.45, metalness: 0.5 });
   const gpu = box(0.14, 0.055, 0.31, [body, shroud, body, body, body, body]);
   gpu.position.set(0.025, 0.23, -0.06);
   group.add(gpu);
@@ -235,7 +235,7 @@ function buildInternals(rgb: MeshBasicMaterial[]) {
   group.add(place(box(0.002, 0.005, 0.2, gpuBar, { castShadow: false }), -0.0465, 0.209, -0.02));
 
   // Power supply shroud.
-  const cover = new MeshStandardMaterial({ color: '#121317', roughness: 0.55, metalness: 0.5 });
+  const cover = new MeshStandardMaterial({ color: '#25272c', roughness: 0.55, metalness: 0.3 });
   group.add(place(box(W - 0.01, 0.12, D - 0.1, cover), 0, 0.065, -0.045));
 
   // Sleeved cables.

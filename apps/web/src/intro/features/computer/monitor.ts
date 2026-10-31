@@ -53,7 +53,7 @@ export function buildMonitor(): Monitor {
   const group = new Group();
   group.name = 'monitor';
   const { x, y, z, screenWidth: sw, screenHeight: sh } = MONITOR;
-  const housing = new MeshStandardMaterial({ color: '#16171b', roughness: 0.5, metalness: 0.35 });
+  const housing = new MeshStandardMaterial({ color: '#2a2c32', roughness: 0.55, metalness: 0.2 });
 
   const height = sh + SIDE_BEZEL + CHIN;
   group.add(
@@ -69,7 +69,7 @@ export function buildMonitor(): Monitor {
   );
 
   // Stand: neck down to a flat foot.
-  const aluminium = new MeshStandardMaterial({ color: '#2b2d33', roughness: 0.3, metalness: 0.9 });
+  const aluminium = new MeshStandardMaterial({ color: '#6f747c', roughness: 0.55, metalness: 0.8 });
   const neckTop = y - 0.03;
   const neckHeight = neckTop - DESK.topY;
   group.add(
@@ -87,14 +87,14 @@ export function buildMonitor(): Monitor {
   // Matte anti-glare panel, switched off: dark grey with a soft sheen of the
   // room, a shade lighter than the bezel round it. It fades to black on power-on.
   const screen = new MeshPhysicalMaterial({
-    color: '#101115',
+    color: '#1b1d22',
     roughness: 0.42,
     metalness: 0,
-    clearcoat: 0.4,
-    clearcoatRoughness: 0.22,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.2,
     emissive: new Color('#000000'),
     // Low, or the lamp glares across it as the camera closes in.
-    envMapIntensity: 0.6,
+    envMapIntensity: 1.4,
   });
   group.add(
     place(makeMesh(new PlaneGeometry(sw, sh), screen, { castShadow: false }), x, y, z + 0.0006),

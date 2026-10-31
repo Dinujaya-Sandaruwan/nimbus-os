@@ -3,6 +3,7 @@ import {
   BackSide,
   Group,
   LatheGeometry,
+  PointLight,
   MeshStandardMaterial,
   SphereGeometry,
   SpotLight,
@@ -169,7 +170,14 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
   light.shadow.camera.near = 0.05;
   light.shadow.camera.far = 4;
   group.add(light, light.target);
-  return { group, daylight: nightLamp([light], [bulbGlow, lining]) };
+
+  // Lamplight bouncing off the desk mat lifts the front of the monitor and the PC
+  // out of the dark, the way a real pool of light on a desk does.
+  const bounce = new PointLight('#ffc690', 0.55, 2.6, 1.2);
+  // Low over the mat, so its reflection lands below the screen, not on it.
+  bounce.position.set(0.98, 0.8, -1.5);
+  group.add(bounce);
+  return { group, daylight: nightLamp([light, bounce], [bulbGlow, lining]) };
 }
 
 function buildShelf(): Group {
