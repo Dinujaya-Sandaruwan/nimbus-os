@@ -103,3 +103,33 @@
 .controls__sound.is-muted .off {
   display: inline;
 }
+
+.controls__tip {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgb(10 11 16 / 45%);
+  color: rgb(232 235 242 / 80%);
+  font:
+    500 13px/1 'Inter Variable',
+    system-ui,
+    sans-serif;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: controls-tip-in 0.6s ease 2.5s backwards;
+  transition: opacity 0.6s ease;
+}
+
+.controls__tip.is-hidden {
+  opacity: 0;
+}
+
+@keyframes controls-tip-in {
+  from {
+    opacity: 0;
+  }
+}

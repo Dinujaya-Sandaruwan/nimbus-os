@@ -73,7 +73,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   scene.environmentIntensity = 0.9;
   freezeStatic(scene);
 
-  const rig = createCameraRig(camera);
+  const rig = createCameraRig(camera, stage.canvas, { onFirstLook: () => controls.hideTip() });
   stage.onResize((width, height) => rig.resize(width, height));
   rig.update(0, 0);
   await renderer.compileAsync(scene, camera);
@@ -129,6 +129,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     stopGovernor();
     picker.dispose();
     controls.dispose();
+    rig.dispose();
     hint.dispose();
     stage.dispose();
     container.remove();

@@ -24,6 +24,7 @@ export function createControls(container: HTMLElement, options: ControlsOptions)
       <button type="button" class="controls__skip-item" data-action="power">Turn on the computer and start Nimbus OS</button>
       <a class="controls__skip-item" data-action="developer" target="_blank" rel="noopener">About the developer (lightweight page)</a>
     </nav>
+    <p class="controls__tip" aria-hidden="true">Drag to look around</p>
     <button type="button" class="controls__back" hidden>← Back to the room</button>
     <button type="button" class="controls__sound">${SPEAKER}</button>`;
   container.append(root);
@@ -32,6 +33,7 @@ export function createControls(container: HTMLElement, options: ControlsOptions)
   const developer = find(root, '[data-action="developer"]', HTMLAnchorElement);
   const back = find(root, '.controls__back', HTMLButtonElement);
   const sound = find(root, '.controls__sound', HTMLButtonElement);
+  const tip = find(root, '.controls__tip', HTMLParagraphElement);
   developer.href = options.developerUrl;
 
   const paintSound = (muted: boolean): void => {
@@ -50,8 +52,13 @@ export function createControls(container: HTMLElement, options: ControlsOptions)
   };
   window.addEventListener('keydown', onKey);
 
+  const hideTip = (): void => tip.classList.add('is-hidden');
+
   return {
+    /** The visitor has found out they can look around. */
+    hideTip,
     setBackVisible(value: boolean): void {
+      if (value) hideTip();
       back.hidden = !value;
       if (value) back.focus({ preventScroll: true });
     },
