@@ -1,8 +1,11 @@
 import {
   CylinderGeometry,
+  ExtrudeGeometry,
   LatheGeometry,
   Group,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
+  Shape,
   SphereGeometry,
   TorusGeometry,
   Vector2,
@@ -280,6 +283,141 @@ export function can(base: string, accent: string, name: string): Group {
       0,
       0.1633,
       -0.012,
+    ),
+  );
+  return group;
+}
+
+/** A rectangle with round corners, centred on the origin. */
+function roundedRect(width: number, height: number, radius: number): Shape {
+  const x = -width / 2;
+  const y = -height / 2;
+  const shape = new Shape();
+  shape.moveTo(x + radius, y);
+  shape.lineTo(x + width - radius, y);
+  shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+  shape.lineTo(x + width, y + height - radius);
+  shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  shape.lineTo(x + radius, y + height);
+  shape.quadraticCurveTo(x, y + height, x, y + height - radius);
+  shape.lineTo(x, y + radius);
+  shape.quadraticCurveTo(x, y, x + radius, y);
+  return shape;
+}
+
+/** A flat slab with round corners and softened edges, lying on its face. */
+function slab(width: number, depth: number, thickness: number, radius: number, bevel: number) {
+  const geometry = new ExtrudeGeometry(roundedRect(width, depth, radius), {
+    depth: thickness - bevel * 2,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 3,
+    curveSegments: 10,
+  });
+  // Extruded along z; stand it on the desk with its far edge towards -z.
+  geometry.rotateX(-Math.PI / 2).translate(0, bevel, 0);
+  return geometry;
+}
+
+/**
+ * A phone put down face-first: frosted back glass in a satin aluminium rim,
+ * a raised camera plateau with three ringed lenses, a flash and a sensor.
+ */
+export function phone(): Group {
+  const group = new Group();
+  const width = 0.0715;
+  const length = 0.147;
+  const thickness = 0.0078;
+  const rim = metal('#9a9ea4', 0.28);
+  const back = new MeshPhysicalMaterial({
+    color: '#4f5b56',
+    roughness: 0.42,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.5,
+  });
+  // Caps are the back glass (and the screen, underneath); the sides are the rim.
+  group.add(makeMesh(slab(width, length, thickness, 0.011, 0.0012), [back, rim]));
+
+  // Camera plateau in the top-left corner, in the same glass but polished.
+  const plateau = new MeshPhysicalMaterial({ color: '#56625d', roughness: 0.12, clearcoat: 1 });
+  const size = 0.032;
+  const corner = new Group();
+  corner.add(makeMesh(slab(size, size, 0.0014, 0.0075, 0.0004), plateau));
+  const ring = metal('#b8bcc2', 0.22);
+  const lensGlass = new MeshPhysicalMaterial({
+    color: '#05060a',
+    roughness: 0.04,
+    clearcoat: 1,
+    clearcoatRoughness: 0.02,
+  });
+  for (const [x, z] of [
+    [-0.0075, -0.0075],
+    [-0.0075, 0.0075],
+    [0.0075, 0],
+  ] as const) {
+    corner.add(
+      place(
+        makeMesh(new CylinderGeometry(0.0062, 0.0064, 0.0016, 32), ring, { castShadow: false }),
+        x,
+        0.0022,
+        z,
+      ),
+    );
+    corner.add(
+      place(
+        makeMesh(new CylinderGeometry(0.0046, 0.0046, 0.0004, 32), lensGlass, {
+          castShadow: false,
+        }),
+        x,
+        0.0031,
+        z,
+      ),
+    );
+  }
+  corner.add(
+    place(
+      makeMesh(
+        new CylinderGeometry(0.0021, 0.0021, 0.0003, 20),
+        new MeshStandardMaterial({ color: '#e9dfc8', roughness: 0.3 }),
+        { castShadow: false },
+      ),
+      0.0085,
+      0.0015,
+      -0.0098,
+    ),
+  );
+  corner.add(
+    place(
+      makeMesh(new CylinderGeometry(0.0018, 0.0018, 0.0003, 20), lensGlass, { castShadow: false }),
+      0.0085,
+      0.0015,
+      0.0098,
+    ),
+  );
+  corner.position.set(-width / 2 + size / 2 + 0.004, thickness, -length / 2 + size / 2 + 0.004);
+  group.add(corner);
+
+  // Side buttons proud of the rim.
+  for (const [z, size] of [
+    [-0.03, 0.009],
+    [-0.016, 0.009],
+  ] as const) {
+    group.add(
+      place(
+        box(0.0012, 0.0028, size, rim, { radius: 0.0005, castShadow: false }),
+        -width / 2 - 0.0002,
+        thickness / 2,
+        z,
+      ),
+    );
+  }
+  group.add(
+    place(
+      box(0.0012, 0.0028, 0.016, rim, { radius: 0.0005, castShadow: false }),
+      width / 2 + 0.0002,
+      thickness / 2,
+      -0.022,
     ),
   );
   return group;

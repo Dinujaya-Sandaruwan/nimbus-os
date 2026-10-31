@@ -19,7 +19,7 @@ import { glow, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import { createRng } from '@/intro/shared/textures/noise';
 
-import { can, headphoneStand } from './deskGear';
+import { can, headphoneStand, phone } from './deskGear';
 
 import {
   type BookSpec,
@@ -341,16 +341,7 @@ function buildDeskProps(): Group {
   notebook.add(pen);
   group.add(place(notebook, 0.73, top, -1.63, [0, 0.35, 0]));
 
-  const phone = box(
-    0.075,
-    0.008,
-    0.155,
-    new MeshStandardMaterial({ color: '#101114', roughness: 0.25, metalness: 0.3 }),
-    {
-      radius: 0.004,
-    },
-  );
-  group.add(place(phone, 1.73, top + 0.004, -1.74, [0, -0.3, 0]));
+  group.add(place(phone(), 1.73, top, -1.74, [0, -0.3, 0]));
 
   group.add(place(printout(), 1.6, top + 0.002, -2.06, [0, 0, 0]));
   return group;
