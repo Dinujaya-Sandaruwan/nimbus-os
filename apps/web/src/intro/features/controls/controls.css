@@ -113,13 +113,17 @@
   display: inline;
 }
 
+/* In the corner opposite the buttons and as tall as them, so it never sits over the desk. */
 .controls__tip {
   position: absolute;
-  left: 50%;
-  bottom: 28px;
-  transform: translateX(-50%);
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 42px;
   margin: 0;
-  padding: 9px 16px;
+  padding: 0 18px;
   border-radius: 999px;
   background: rgb(10 11 16 / 45%);
   color: rgb(232 235 242 / 80%);
