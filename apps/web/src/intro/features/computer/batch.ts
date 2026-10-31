@@ -87,7 +87,12 @@ export class Batch {
     x: number,
     y: number,
     z: number,
-    options: MeshOptions & { radius?: number; rotation?: Rotation; segments?: number } = {},
+    options: MeshOptions & {
+      radius?: number;
+      rotation?: Rotation;
+      segments?: number;
+      uv?: [number, number];
+    } = {},
   ): void {
     const { radius = 0, segments = 2, rotation } = options;
     const geometry =
