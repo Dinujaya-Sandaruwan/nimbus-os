@@ -27,7 +27,15 @@ function buildDesk(): Group {
   const centerZ = ROOM.backZ + DESK.depth / 2;
 
   const walnut = woodMaps(
-    { planks: 1, dark: [38, 24, 16], light: [104, 70, 46], seed: 31, seams: false },
+    {
+      planks: 1,
+      dark: [44, 28, 18],
+      light: [112, 76, 50],
+      seed: 31,
+      seams: false,
+      rings: 0.24,
+      size: 1024,
+    },
     [1, 1],
   );
   walnut.map.rotation = Math.PI / 2;

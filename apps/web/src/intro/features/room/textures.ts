@@ -40,13 +40,16 @@ interface WoodOptions {
   seed: number;
   /** Plank seams and butt joints (floorboards) or one continuous slab (desk). */
   seams: boolean;
+  /** How strongly the growth rings stand out, 0 to 1; 0.35 unless set. */
+  rings?: number;
+  /** Texture size in pixels; 512 unless set. Larger for a big slab seen close up. */
+  size?: number;
 }
 
 /** Wood with grain running along v. */
 export function woodMaps(options: WoodOptions, repeat: [number, number]): SurfaceMaps {
-  const size = 512;
-  const { planks, dark, light, seed, seams } = options;
-  const grain = fbm(size, { cellsX: 64, cellsY: 2, octaves: 4, gain: 0.6, seed });
+  const { planks, dark, light, seed, seams, rings = 0.35, size = 512 } = options;
+  const grain = fbm(size, { cellsX: (64 * size) / 512, cellsY: 2, octaves: 4, gain: 0.6, seed });
   const figure = fbm(size, { cellsX: 6, cellsY: 1, octaves: 3, seed: seed + 1 });
   const rng = createRng(seed + 2);
   const plankTone = Array.from({ length: planks }, () => rng() * 0.5 - 0.25);
@@ -60,8 +63,9 @@ export function woodMaps(options: WoodOptions, repeat: [number, number]): Surfac
       const i = y * size + x;
       const plank = Math.floor(x / plankWidth);
       const lines = Math.sin(((grain[i] ?? 0) * 18 + (figure[i] ?? 0) * 6) * Math.PI) * 0.5 + 0.5;
-      let tone = 0.35 + lines * 0.35 + (figure[i] ?? 0) * 0.3 + (plankTone[plank] ?? 0);
-      let h = lines * 0.6;
+      let tone =
+        0.35 + (lines - 0.5) * rings + 0.175 + (figure[i] ?? 0) * 0.3 + (plankTone[plank] ?? 0);
+      let h = lines * 0.6 * (rings / 0.35);
       if (seams) {
         const inPlank = x - plank * plankWidth;
         const joint = Math.abs(y / size - (plankJoint[plank] ?? 0));
