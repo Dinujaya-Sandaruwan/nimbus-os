@@ -47,3 +47,22 @@ export const GPU = {
 
 /** Front intake fans, centred on this x and stacked from this height. */
 export const FRONT_FAN = { x: -0.012, z: D / 2 - BEZEL - 0.016, firstY: 0.1 } as const;
+
+/** Four DIMMs in front of the socket: first slot's depth, pitch, and the sticks' span. */
+export const RAM = { firstZ: -0.036, pitch: 0.0085, bottom: 0.2995, top: 0.4305 } as const;
+
+/** 240 mm radiator under the roof, its fans hanging below it. */
+export const RADIATOR = {
+  x: -0.012,
+  top: H - SHEET,
+  thickness: 0.027,
+  back: -0.198,
+  front: 0.088,
+} as const;
+export const ROOF_FAN = { y: H - SHEET - 0.027 - 0.013, z: [-0.128, -0.003] } as const;
+
+/** The board's power sockets: 24-pin at the front edge, 8-pin CPU power top left. */
+export const ATX24 = { y: 0.345, z: BOARD.front - 0.008 } as const;
+export const EPS = { y: BOARD.top - 0.0075, z: -0.165 } as const;
+/** The graphics card's two 8-pin sockets, and where their cables drop through the shroud. */
+export const GPU_POWER = { z: [0.01, 0.034], cutout: { x: -0.07, z: 0.022 } } as const;
