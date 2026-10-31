@@ -50,20 +50,25 @@ export class RingLight {
 }
 
 /**
- * One soft, near-white light inside the case in place of coloured lamps.
- * index.ts drives `source`; the real light follows at a fraction.
+ * One soft, warm-white light inside the case in place of coloured lamps, like
+ * the LED strip a builder tucks behind the top edge. index.ts drives `source`
+ * (its colour cycles, which is ignored: the strip is plain white); the real
+ * light follows at a fraction. In standby the strip keeps a low glow, so the
+ * parts behind the glass still read at night instead of a black box.
  */
 export class CaseLight {
   readonly source = new PointLight('#ffffff', 0);
   readonly light: PointLight;
 
-  constructor(private readonly strength: number) {
-    this.light = new PointLight('#fff3e6', 0, 0.8, 1);
+  constructor(
+    private readonly strength: number,
+    private readonly standby: number,
+  ) {
+    this.light = new PointLight('#ffe6cc', standby, 0.75, 1.2);
   }
 
   sync(): void {
-    this.light.intensity = this.source.intensity * this.strength;
-    this.light.color.copy(this.source.color).lerp(grey.set('#fff3e6'), 0.85);
+    this.light.intensity = this.standby + this.source.intensity * this.strength;
   }
 }
 

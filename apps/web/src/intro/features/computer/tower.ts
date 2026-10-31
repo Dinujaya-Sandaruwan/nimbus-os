@@ -53,7 +53,8 @@ export function buildTower(): Tower {
   const m = createTowerMaterials();
   const batch = new Batch();
 
-  const ram = new Led(0.07);
+  // Smoked RAM diffusers: a faint off-white line, never a bar of light.
+  const ram = new Led(0.028, '#5a5c61');
   const pump = new Led(0.08);
   const gpu = new Led(0.08);
   const shell = buildCase(batch, m);
@@ -67,8 +68,10 @@ export function buildTower(): Tower {
   group.add(shell.group, front.group, ...fans.map((fan) => fan.group), ...meshes);
 
   const ring = new RingLight(front.ring, 0.35);
-  const caseLight = new CaseLight(1.5);
-  caseLight.light.position.set(-0.088, 0.41, 0.13);
+  const caseLight = new CaseLight(2.2, 0.5);
+  // Down the front pillar behind the glass, clear of the metal fittings, so it
+  // washes across the board from the front instead of flaring on a nickel ring.
+  caseLight.light.position.set(-0.088, 0.33, 0.15);
   group.add(caseLight.light);
   // The case's paint wraps everything, so it is drawn whenever any of the lights are.
   const body = meshes.find((mesh) => mesh.material === m.paint);

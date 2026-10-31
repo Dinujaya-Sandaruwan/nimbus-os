@@ -24,7 +24,7 @@ export function createTowerMaterials() {
       metalness: 0.25,
     }),
     /** Inside of the chassis, a touch flatter. */
-    interior: new MeshStandardMaterial({ color: '#141518', roughness: 0.7, metalness: 0.2 }),
+    interior: new MeshStandardMaterial({ color: '#1a1b1f', roughness: 0.66, metalness: 0.2 }),
     /** Cut sheet edges and pressings that catch the light. */
     edge: new MeshStandardMaterial({ color: '#2e3036', roughness: 0.45, metalness: 0.5 }),
     /** Black ABS: bezel frame, connectors, fan frames. */
