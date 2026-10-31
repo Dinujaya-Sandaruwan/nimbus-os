@@ -56,7 +56,7 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
         bounce,
         { sky: '#4d5880', ground: '#38342f', intensity: 2.2 },
         { sky: '#dfe3ea', ground: '#c2b8a8', intensity: 2.6 },
-        { sky: '#9a88a6', ground: '#62463a', intensity: 2.3 },
+        { sky: '#a6a2c6', ground: '#6a5a4e', intensity: 3.2 },
       ),
     ),
   };

@@ -150,7 +150,7 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
         light,
         { color: '#8ea3e0', intensity: 5 },
         { color: '#e4ecf7', intensity: 7 },
-        { color: '#f4b089', intensity: 6 },
+        { color: '#c8b8dc', intensity: 9 },
       ),
     ),
   };
