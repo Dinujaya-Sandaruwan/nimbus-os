@@ -16,6 +16,7 @@ import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 import { createRng } from '@/intro/shared/textures/noise';
 
 import { printTexture, rugTextures } from './decorTextures';
+import { buildGuitar } from './guitar';
 
 /** Woven rug in the middle of the floor, between the desk and the bed. */
 function buildRug(): Group {
@@ -147,51 +148,15 @@ function buildPrint(): Group {
   return group;
 }
 
-/** Acoustic guitar leaning on the front wall between the door and the bed. */
-function buildGuitar(): Group {
-  const guitar = new Group();
-  const wood = plastic('#b9773d', 0.3);
-  const dark = plastic('#2a1a10', 0.5);
-  const bodyDepth = 0.1;
-  for (const [y, r] of [
-    [0.22, 0.19],
-    [0.47, 0.145],
-  ] as const) {
-    guitar.add(
-      place(makeMesh(new CylinderGeometry(r, r, bodyDepth, 40), wood), 0, y, 0, [
-        Math.PI / 2,
-        0,
-        0,
-      ]),
-    );
-  }
-  // The front faces -z, into the room.
-  const front = -bodyDepth / 2 - 0.001;
-  guitar.add(
-    place(makeMesh(new CylinderGeometry(0.045, 0.045, 0.002, 32), dark), 0, 0.4, front, [
-      Math.PI / 2,
-      0,
-      0,
-    ]),
-  );
-  guitar.add(place(box(0.14, 0.025, 0.012, dark, { radius: 0.004 }), 0, 0.15, front - 0.004));
-  guitar.add(place(box(0.05, 0.52, 0.03, dark, { radius: 0.008 }), 0, 0.84, -0.02));
-  guitar.add(place(box(0.075, 0.17, 0.02, dark, { radius: 0.008 }), 0, 1.18, -0.01, [0.2, 0, 0]));
-  // Rosewood fretboard down the neck and over the body.
-  guitar.add(
-    place(box(0.046, 0.62, 0.006, plastic('#4a2e1c', 0.45), { radius: 0.002 }), 0, 0.8, -0.038),
-  );
-
-  const group = new Group();
-  // Bottom of the body on the floor, the head resting against the wall.
-  group.add(place(guitar, 0.45, -0.025, ROOM.frontZ - 0.32, [0.22, 0.18, 0]));
-  return group;
-}
-
 /** The rest of the room: rug, plant, ceiling light, a print and a guitar. */
 export function buildDecor(): Group {
   const group = new Group();
   group.name = 'decor';
-  group.add(buildRug(), buildFloorPlant(), buildCeilingLight(), buildPrint(), buildGuitar());
+  group.add(buildRug(), buildFloorPlant(), buildCeilingLight(), buildPrint(), placeGuitar());
   return group;
+}
+
+/** The guitar on its stand between the door and the bedside table, turned a little to the room. */
+function placeGuitar(): Group {
+  return place(buildGuitar(), 0.48, 0, ROOM.frontZ - 0.42, [0, -0.3, 0]);
 }
