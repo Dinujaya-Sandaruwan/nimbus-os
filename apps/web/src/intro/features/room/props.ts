@@ -88,19 +88,6 @@ const SHELF_BOOKS: BookSpec[] = [
   { title: 'NETWORKING', color: '#2d6a4f', ink: '#f1f1e6', width: 0.04, height: 0.24, depth: 0.17 },
 ];
 
-const DESK_BOOKS: BookSpec[] = [
-  { title: 'ALGORITHMS', color: '#b5452b', ink: '#fff1db', width: 0.2, height: 0.05, depth: 0.25 },
-  {
-    title: 'THE C LANGUAGE',
-    color: '#f2efe6',
-    ink: '#1d3c8f',
-    width: 0.18,
-    height: 0.022,
-    depth: 0.235,
-  },
-  { title: 'RUST', color: '#2b2b30', ink: '#e8773a', width: 0.19, height: 0.035, depth: 0.23 },
-];
-
 function buildShelfProps(): Group {
   const group = new Group();
   const surface = SHELF.y + 0.0125;
@@ -373,17 +360,6 @@ function buildDeskProps(): Group {
   const top = DESK.topY;
 
   group.add(place(mug(), 0.47, top, -1.8, [0, 2.2, 0]));
-
-  const stack = new Group();
-  let y = 0;
-  DESK_BOOKS.forEach((spec, index) => {
-    const mesh = book(spec, 200 + index);
-    mesh.position.y = y + spec.height / 2;
-    mesh.rotation.y = (index - 1) * 0.06;
-    stack.add(mesh);
-    y += spec.height;
-  });
-  group.add(place(stack, 0.78, top, -2.03, [0, -0.08, 0]));
 
   const phones = headphones();
   phones.rotation.set(-Math.PI / 2 + 0.25, 0, 0.5);
