@@ -1,44 +1,79 @@
-import { BoxGeometry, type BufferGeometry, PlaneGeometry } from 'three';
+import { BoxGeometry, BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
 
 import { createRng } from '@/intro/shared/textures/noise';
 
 export interface DrapeOptions {
-  /** Size of the flat top the cloth lies on: across (x) and along (z). */
+  /**
+   * Flat top the cloth lies on, across (x) and along (z), measured between
+   * the centres of the rounded edges it rolls over.
+   */
   width: number;
   length: number;
-  /** How far the cloth hangs down past the long sides, the foot (-z) and head (+z) ends. */
-  sideDrop: number;
+  /** Radius of the rounded edge it rolls over (a mattress corner, a duvet). */
+  edge?: number;
+  /** How far the cloth hangs past the -x and +x sides, the foot (-z) and head (+z). */
+  sideDrop: number | [number, number];
   footDrop: number;
   headDrop?: number;
+  /** Thickness of the cloth: a few millimetres for a throw, centimetres for a duvet. */
+  thickness: number;
   /** Rise of the top in the middle, for a filled duvet; 0 for a thin throw. */
   puff: number;
-  /** Height of the loose folds and creases. */
+  /** Height of the loose, rolling folds over the top. */
   wrinkle: number;
-  seed: number;
+  /** Number of sharper creases pressed into the top. */
+  creases?: number;
+  /** How far the hanging cloth billows out in folds. */
+  hang?: number;
+  /** How far hanging cloth swings out per metre it falls. */
+  flare?: number;
+  /** Stitched channels: cell size and how far the stitching pinches the filling (0-1). */
+  quilt?: { cell: number; depth: number };
+  /** Head end turned back over itself; `skew` slants the fold line across the bed. */
+  turnBack?: { length: number; skew: number };
+  /** Billow of the cloth beneath, so this one hangs clear of it. */
+  clearance?: number;
+  /** A wall at this x (in the cloth's own space) that squashes the +x side flat. */
+  wall?: number;
   /** Height of what the cloth lies on, in its own x and z; flat if left out. */
   base?: (x: number, z: number) => number;
+  seed: number;
+  /** Grid vertices per metre of cloth. */
+  density?: number;
 }
 
-/** Radius of the roll where the cloth goes over an edge. */
-const EDGE = 0.045;
+export interface Drape {
+  /** Top, underside and hem, in material groups 0 (outside), 1 (underside), 0 (hem). */
+  geometry: BufferGeometry;
+  /** Height of the cloth's upper surface at a point on its flat top, to lay more cloth on. */
+  surface: (x: number, z: number) => number;
+  /** Radius of the cloth's outer surface over the edge, for laying more cloth on. */
+  outerEdge: number;
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const smooth01 = (v: number) => {
+  const t = clamp(v, 0, 1);
+  return t * t * (3 - 2 * t);
+};
 
 /**
- * Where a point of cloth `e` metres past an edge ends up: rolled round the
- * edge, then hanging, swinging out a little as it falls.
+ * Where a point of cloth `e` metres past an edge ends up: rolled round an
+ * edge of `radius`, then hanging, swinging out a little as it falls.
  */
-function overEdge(e: number): { out: number; down: number } {
+function overEdge(e: number, radius: number, flare: number): { out: number; down: number } {
   if (e <= 0) return { out: 0, down: 0 };
-  const roll = (Math.PI / 2) * EDGE;
+  const roll = (Math.PI / 2) * radius;
   if (e < roll) {
-    const a = e / EDGE;
-    return { out: EDGE * Math.sin(a), down: EDGE * (1 - Math.cos(a)) };
+    const a = e / radius;
+    return { out: radius * Math.sin(a), down: radius * (1 - Math.cos(a)) };
   }
   const hang = e - roll;
-  return { out: EDGE + hang * 0.1, down: EDGE + hang };
+  return { out: radius + hang * flare, down: radius + hang };
 }
 
-/** A few random sine waves added up: a smooth, repeatable field of folds. */
-function folds(seed: number) {
+/** A few random sine waves added up: a smooth, repeatable field in [-1, 1]. */
+export function folds(seed: number) {
   const rng = createRng(seed);
   const waves = Array.from({ length: 7 }, (_, i) => ({
     fx: (rng() - 0.5) * (4 + i * 3),
@@ -52,67 +87,311 @@ function folds(seed: number) {
 }
 
 /**
- * Height of a drape's top above what it lies on, at a point on the top in
- * its own x and z: the filled crown plus the creases. Lets another cloth be
- * laid on this one.
+ * Sharp creases where the cloth was pushed and slept on: short, slightly
+ * bent ridges and valleys that fade out at both ends.
  */
-export function drapeSurface(options: DrapeOptions): (x: number, z: number) => number {
-  const { width, length, puff, wrinkle, seed, base } = options;
-  const field = folds(seed);
-  return (x, z) => {
-    const cx = Math.max(-width / 2, Math.min(width / 2, x));
-    const cz = Math.max(-length / 2, Math.min(length / 2, z));
-    const across = Math.abs(cx) / (width / 2);
-    const along = Math.abs(cz) / (length / 2);
-    const crown = puff * (1 - across ** 4) * (1 - along ** 6);
-    return crown + field(cx, cz) * wrinkle + (base?.(cx, cz) ?? 0);
+export function creaseField(
+  seed: number,
+  count: number,
+  width: number,
+  length: number,
+  amp: number,
+) {
+  const rng = createRng(seed);
+  const creases = Array.from({ length: count }, () => {
+    const angle = rng() * Math.PI;
+    return {
+      cx: (rng() - 0.5) * width,
+      cz: (rng() - 0.5) * length,
+      dx: Math.cos(angle),
+      dz: Math.sin(angle),
+      half: 0.1 + rng() * 0.28,
+      w: 0.012 + rng() * 0.025,
+      a: amp * (rng() < 0.65 ? 1 : -0.6) * (0.5 + rng() * 0.5),
+      bend: (rng() - 0.5) * 3,
+    };
+  });
+  return (x: number, z: number) => {
+    let sum = 0;
+    for (const c of creases) {
+      const px = x - c.cx;
+      const pz = z - c.cz;
+      const along = px * c.dx + pz * c.dz;
+      if (Math.abs(along) >= c.half) continue;
+      const across = -px * c.dz + pz * c.dx + c.bend * along * along;
+      const fade = 1 - (along / c.half) ** 2;
+      sum += c.a * fade * fade * Math.exp(-((across / c.w) ** 2));
+    }
+    return sum;
   };
 }
 
+/** 1 on a stitch line every `cell` metres, falling to 0 a stitch-width away. */
+function stitch(v: number, cell: number, width: number): number {
+  const d = Math.abs(v / cell - Math.round(v / cell)) * cell;
+  return Math.exp(-((d / width) ** 2));
+}
+
 /**
- * A sheet of cloth laid over a top (centred on the origin, at y = 0 unless
- * it has a base) that rolls over the long sides and the ends and hangs down,
- * with soft folds all over and ripples in the hanging parts.
+ * Builds a closed, thick cloth from its mid-surface: the outside, the
+ * underside (offset either side along the surface normal by half the local
+ * thickness) and a rounded hem joining them all round the edge.
  */
-export function drape(options: DrapeOptions): BufferGeometry {
-  const { width, length, sideDrop, footDrop, wrinkle, seed } = options;
-  const headDrop = options.headDrop ?? 0;
-  const geometry = new PlaneGeometry(
-    width + 2 * sideDrop,
-    length + footDrop + headDrop,
-    Math.round(72 * Math.max(1, (width + 2 * sideDrop) / 1.2)),
-    Math.round(72 * Math.max(0.3, (length + footDrop + headDrop) / 1.6)),
-  );
-  geometry.rotateX(-Math.PI / 2);
-  // Shift so the foot drop sits past -length/2 and the head drop past +length/2.
-  geometry.translate(0, 0, (headDrop - footDrop) / 2);
-  const top = drapeSurface(options);
-  const ripple = folds(seed + 1);
-  const position = geometry.attributes.position;
-  if (!position) return geometry;
-
-  for (let i = 0; i < position.count; i++) {
-    const s = position.getX(i);
-    const t = position.getZ(i);
-    const side = overEdge(Math.abs(s) - width / 2);
-    const foot = overEdge(-length / 2 - t);
-    const head = overEdge(t - length / 2);
-    const hanging = Math.max(side.down, foot.down, head.down);
-    // Hanging cloth ripples in and out instead of up and down.
-    const sway = ripple(s * 2, t * 2) * wrinkle * 1.6 * Math.min(1, hanging * 8);
-
-    const x = Math.sign(s) * (Math.min(Math.abs(s), width / 2) + side.out + (side.down ? sway : 0));
-    const z =
-      Math.max(-length / 2, Math.min(length / 2, t)) -
-      foot.out +
-      head.out -
-      (foot.down ? sway : 0) +
-      (head.down ? sway : 0);
-    const y = top(s, t) - side.down - foot.down - head.down;
-    position.setXYZ(i, x, y, z);
+function shell(
+  mid: Vector3[],
+  thick: number[],
+  uvs: [number, number][],
+  nu: number,
+  nv: number,
+): BufferGeometry {
+  const at = (i: number, j: number) => mid[clamp(j, 0, nv - 1) * nu + clamp(i, 0, nu - 1)];
+  const normals: Vector3[] = [];
+  const du = new Vector3();
+  const dv = new Vector3();
+  for (let j = 0; j < nv; j++) {
+    for (let i = 0; i < nu; i++) {
+      const n = new Vector3(0, 1, 0);
+      const a = at(i + 1, j);
+      const b = at(i - 1, j);
+      const c = at(i, j + 1);
+      const d = at(i, j - 1);
+      if (a && b && c && d) {
+        du.subVectors(a, b);
+        dv.subVectors(c, d);
+        n.crossVectors(dv, du);
+        if (n.lengthSq() > 1e-12) n.normalize();
+        else n.set(0, 1, 0);
+      }
+      normals.push(n);
+    }
   }
+
+  const positions: number[] = [];
+  const uv: number[] = [];
+  const index: number[] = [];
+  const offsetPoint = (k: number, sign: number) => {
+    const p = mid[k] ?? new Vector3();
+    const n = normals[k] ?? new Vector3(0, 1, 0);
+    const h = ((thick[k] ?? 0) / 2) * sign;
+    positions.push(p.x + n.x * h, p.y + n.y * h, p.z + n.z * h);
+    const t = uvs[k] ?? [0, 0];
+    uv.push(t[0], t[1]);
+  };
+
+  // Outside, then the underside wound the other way.
+  for (let k = 0; k < nu * nv; k++) offsetPoint(k, 1);
+  for (let k = 0; k < nu * nv; k++) offsetPoint(k, -1);
+  const layer = nu * nv;
+  for (let j = 0; j < nv - 1; j++) {
+    for (let i = 0; i < nu - 1; i++) {
+      const a = j * nu + i;
+      const b = a + nu;
+      const c = a + 1;
+      const d = b + 1;
+      index.push(a, b, c, b, d, c);
+    }
+  }
+  const faces = index.length;
+  for (let f = 0; f < faces; f += 3) {
+    index.push((index[f] ?? 0) + layer, (index[f + 2] ?? 0) + layer, (index[f + 1] ?? 0) + layer);
+  }
+
+  // The hem: a half-round strip all the way round the edge.
+  const loop: [number, number][] = [];
+  for (let i = 0; i < nu - 1; i++) loop.push([i, 0]);
+  for (let j = 0; j < nv - 1; j++) loop.push([nu - 1, j]);
+  for (let i = nu - 1; i > 0; i--) loop.push([i, nv - 1]);
+  for (let j = nv - 1; j > 0; j--) loop.push([0, j]);
+  const rings = 5;
+  const hemStart = positions.length / 3;
+  const out = new Vector3();
+  for (const [i, j] of loop) {
+    const k = j * nu + i;
+    const p = mid[k] ?? new Vector3();
+    const n = normals[k] ?? new Vector3(0, 1, 0);
+    const inner = at(
+      i === 0 ? 1 : i === nu - 1 ? nu - 2 : i,
+      j === 0 ? 1 : j === nv - 1 ? nv - 2 : j,
+    );
+    out.subVectors(p, inner ?? p);
+    out.addScaledVector(n, -out.dot(n));
+    if (out.lengthSq() > 1e-12) out.normalize();
+    const h = (thick[k] ?? 0) / 2;
+    const t = uvs[k] ?? [0, 0];
+    for (let r = 0; r < rings; r++) {
+      const phi = (r / (rings - 1)) * Math.PI;
+      const up = Math.cos(phi) * h;
+      const side = Math.sin(phi) * h * 0.8;
+      positions.push(
+        p.x + n.x * up + out.x * side,
+        p.y + n.y * up + out.y * side,
+        p.z + n.z * up + out.z * side,
+      );
+      uv.push(t[0] + r * 0.002, t[1]);
+    }
+  }
+  const hemIndexStart = index.length;
+  const v = (k: number) =>
+    new Vector3(positions[k * 3] ?? 0, positions[k * 3 + 1] ?? 0, positions[k * 3 + 2] ?? 0);
+  for (let l = 0; l < loop.length; l++) {
+    const l2 = (l + 1) % loop.length;
+    const [i, j] = loop[l] ?? [0, 0];
+    const centre = mid[j * nu + i] ?? new Vector3();
+    for (let r = 0; r < rings - 1; r++) {
+      const a = hemStart + l * rings + r;
+      const b = hemStart + l2 * rings + r;
+      const c = a + 1;
+      const d = b + 1;
+      const pa = v(a);
+      const face = new Vector3().subVectors(v(b), pa).cross(new Vector3().subVectors(v(c), pa));
+      const facing = v(d).add(pa).multiplyScalar(0.5).sub(centre);
+      if (face.dot(facing) >= 0) index.push(a, b, c, b, d, c);
+      else index.push(a, c, b, b, c, d);
+    }
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  geometry.setIndex(index);
+  geometry.addGroup(0, faces, 0);
+  geometry.addGroup(faces, faces, 1);
+  geometry.addGroup(hemIndexStart, index.length - hemIndexStart, 0);
   geometry.computeVertexNormals();
   return geometry;
+}
+
+/**
+ * A thick sheet of cloth laid over a flat top (centred on the origin, at
+ * y = 0 unless it has a base): soft rolling folds and pressed creases on
+ * top, rolled over the edges and hanging in billowing vertical folds, the
+ * corners dropping lower, optionally quilted and turned back at the head.
+ */
+export function drape(options: DrapeOptions): Drape {
+  const { width, length, footDrop, thickness, puff, wrinkle, seed, base, turnBack, wall } = options;
+  const [dropMinus, dropPlus] =
+    typeof options.sideDrop === 'number' ? [options.sideDrop, options.sideDrop] : options.sideDrop;
+  const headDrop = turnBack ? 0 : (options.headDrop ?? 0);
+  const edge = options.edge ?? 0.03;
+  const flare = options.flare ?? 0.2;
+  const hangAmp = options.hang ?? 0.025;
+  const clearance = options.clearance ?? 0;
+  const density = options.density ?? 50;
+  const halfW = width / 2;
+  const halfL = length / 2;
+  // The mid-surface rides this far above what it lies on.
+  const offset = thickness / 2 + 0.002 + wrinkle;
+  const rho = edge + offset;
+
+  const soft = folds(seed);
+  const pressed = creaseField(seed + 1, options.creases ?? 0, width, length, wrinkle * 1.4);
+  const sway = folds(seed + 2);
+  const lumps = folds(seed + 3);
+  const flapFolds = folds(seed + 4);
+
+  const baseAt = (x: number, z: number) =>
+    base?.(clamp(x, -halfW, halfW), clamp(z, -halfL, halfL)) ?? 0;
+  /** Rise of the mid-surface above its base on the flat top. */
+  const rise = (x: number, z: number) => {
+    const cx = clamp(x, -halfW, halfW);
+    const cz = clamp(z, -halfL, halfL);
+    const crown = puff * (1 - (Math.abs(cx) / halfW) ** 4) * (1 - (Math.abs(cz) / halfL) ** 6);
+    return crown + soft(cx, cz) * wrinkle + pressed(cx, cz);
+  };
+
+  const r = thickness * 0.6 + 0.003;
+  const foldAt = (s: number) =>
+    turnBack
+      ? halfL - Math.abs(turnBack.skew) * halfW + turnBack.skew * clamp(s, -halfW, halfW)
+      : Infinity;
+  const sMin = -halfW - dropMinus;
+  const sMax = halfW + dropPlus;
+  const tMin = -halfL - footDrop;
+  const tMax = turnBack ? halfL + Math.PI * r + turnBack.length : halfL + headDrop;
+  const nu = Math.max(8, Math.round((sMax - sMin) * density));
+  const nv = Math.max(4, Math.round((tMax - tMin) * density));
+
+  const mid: Vector3[] = [];
+  const thick: number[] = [];
+  const uvs: [number, number][] = [];
+  for (let j = 0; j < nv; j++) {
+    const t = tMin + ((tMax - tMin) * j) / (nv - 1);
+    for (let i = 0; i < nu; i++) {
+      const s = sMin + ((sMax - sMin) * i) / (nu - 1);
+
+      // Turned back: over a half-round fold, then lying back towards the foot.
+      let zt = t;
+      let lift = 0;
+      let flap = 0;
+      const fold = foldAt(s);
+      if (t > fold) {
+        const along = t - fold;
+        const a = Math.min(Math.PI, along / r);
+        zt = along > Math.PI * r ? fold - (along - Math.PI * r) : fold + r * Math.sin(a);
+        lift = r * (1 - Math.cos(a));
+        flap = a / Math.PI;
+      }
+
+      const side = overEdge(Math.abs(s) - halfW, rho + lift, flare);
+      const foot = overEdge(-halfL - zt, rho, flare);
+      const head = overEdge(zt - halfL, rho, flare);
+      const end = Math.max(foot.down, head.down);
+      // Corners hang lower, the spare cloth falling to a point.
+      const down = Math.max(side.down, end) + 0.3 * Math.min(side.down, end);
+
+      // Hanging cloth billows out in loose vertical folds, more the further it falls.
+      const sideFall = smooth01((side.down - rho * 0.5) / 0.14);
+      const endFall = smooth01((end - rho * 0.5) / 0.14);
+      const sideBillow =
+        hangAmp * sideFall * (0.5 + 0.5 * sway(t * 4 + Math.sign(s) * 7, side.down * 1.5)) +
+        (clearance + hangAmp * flap) * sideFall;
+      const endBillow = hangAmp * endFall * (0.5 + 0.5 * sway(s * 4 + 13, end * 1.5));
+
+      const x = Math.sign(s) * (Math.min(Math.abs(s), halfW) + side.out + sideBillow);
+      const z =
+        clamp(zt, -halfL, halfL) -
+        foot.out -
+        (foot.down > 0 ? endBillow : 0) +
+        head.out +
+        (head.down > 0 ? endBillow : 0);
+      // Billowing takes up cloth, so the hem rises and waves.
+      const hem = down - 0.4 * (sideBillow * (side.down > 0 ? 1 : 0) + endBillow);
+      const y =
+        baseAt(s, zt) +
+        offset +
+        rise(s, zt) +
+        lift +
+        flap * wrinkle * (0.6 + 0.6 * flapFolds(s * 1.5, t * 1.5)) -
+        hem;
+
+      // Filling: thinner along the stitching, lumpy, tapering to the hem.
+      let h = thickness * (0.88 + 0.24 * lumps(s * 3, t * 3));
+      if (options.quilt) {
+        const { cell, depth } = options.quilt;
+        const w = cell * 0.12;
+        h *= 1 - depth * Math.max(stitch(s, cell, w), stitch(t, cell, w));
+      }
+      const toHem = Math.min(s - sMin, sMax - s, t - tMin, tMax - t);
+      h *= 0.35 + 0.65 * smooth01(toHem / 0.06);
+
+      let px = x;
+      if (wall !== undefined && px > wall - h / 2) {
+        // Squashed against the wall.
+        h = Math.min(h, Math.max(0.006, (wall - halfW) * 0.25));
+        px = Math.min(px, wall - h / 2 - 0.003);
+      }
+
+      mid.push(new Vector3(px, y, z));
+      thick.push(h);
+      uvs.push([(s - sMin) / (sMax - sMin), (t - tMin) / (tMax - tMin)]);
+    }
+  }
+
+  return {
+    geometry: shell(mid, thick, uvs, nu, nv),
+    surface: (x, z) => baseAt(x, z) + offset + rise(x, z) + thickness / 2,
+    outerEdge: rho + thickness / 2,
+  };
 }
 
 /**

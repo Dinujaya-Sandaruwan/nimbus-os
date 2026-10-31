@@ -1,12 +1,12 @@
 import { CylinderGeometry, Group, MeshStandardMaterial, SphereGeometry } from 'three';
 
-import { BED, NIGHTSTAND } from '@/intro/shared/layout';
+import { BED, NIGHTSTAND, ROOM } from '@/intro/shared/layout';
 import { type Daylight, nightLamp } from '@/intro/shared/render/daylight';
 import { metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import type { Quality } from '@/intro/shared/render/quality';
 
-import { drape, drapeSurface, pillow } from './cloth';
+import { drape, pillow } from './cloth';
 import { fabric } from './fabric';
 import { drumShade } from './lampShade';
 import { oak } from './textures';
@@ -64,7 +64,7 @@ function buildFrame(): Group {
 function buildBedding(): Group {
   const group = new Group();
   const sheet = fabric({ color: [226, 222, 212], seed: 61, repeat: [2, 3], creases: 3 });
-  const duvetCover = fabric({ color: [78, 98, 130], seed: 62, repeat: [2, 2], creases: 5 });
+  const duvetCover = fabric({ color: [78, 98, 130], seed: 62, repeat: [3, 4], creases: 5 });
   const mattressHeight = 0.22;
   group.add(
     place(
@@ -75,50 +75,39 @@ function buildBedding(): Group {
     ),
   );
 
-  // The duvet lies on the mattress and hangs over the sides and the foot,
-  // stopping just short of the frame. Everything else on the bed lies on it.
-  const lift = 0.025;
+  // The quilted duvet lies on the mattress, rolls over its rounded edges and
+  // hangs past the frame at the room side and the foot; against the wall it
+  // is squashed flat. The head end is turned back on a slant where someone
+  // got out, showing its paler reverse and the sheet beneath.
+  const corner = 0.04;
+  const mattressFoot = BED.footZ + 0.01;
+  const duvetStart = mattressFoot + corner;
   const duvetLength = 1.45;
-  const duvetZ = BED.footZ + duvetLength / 2;
-  const duvetShape = {
-    width: WIDTH,
+  const duvetZ = duvetStart + duvetLength / 2;
+  const wall = ROOM.maxX - CX;
+  const duvetHang = 0.03;
+  const duvet = drape({
+    width: WIDTH - 0.02 - 2 * corner,
     length: duvetLength,
-    sideDrop: 0.22,
-    footDrop: 0.22,
-    puff: 0.05,
-    wrinkle: 0.008,
+    edge: corner,
+    sideDrop: [0.3, 0.12],
+    footDrop: 0.3,
+    thickness: 0.055,
+    puff: 0.025,
+    wrinkle: 0.018,
+    creases: 24,
+    hang: duvetHang,
+    quilt: { cell: 0.3, depth: 0.6 },
+    turnBack: { length: 0.3, skew: 0.1 },
+    wall,
     seed: 7,
-  };
-  const duvetTop = drapeSurface(duvetShape);
-  /** Height of the duvet's top at a point on the bed, from the mattress. */
-  const onDuvet = (x: number, z: number) => duvetTop(x - CX, z - duvetZ);
-  group.add(place(makeMesh(drape(duvetShape), duvetCover), CX, BED.mattressTopY + lift, duvetZ));
-
-  // Top edge folded back, showing the lighter lining; it rolls down at the
-  // head end, hiding the duvet's edge.
-  const foldLength = 0.2;
-  const foldZ = duvetZ + duvetLength / 2 - foldLength / 2 + 0.015;
+  });
+  const duvetLining = fabric({ color: [116, 134, 164], seed: 66, repeat: [3, 4], creases: 4 });
   group.add(
-    place(
-      makeMesh(
-        drape({
-          width: WIDTH + 0.03,
-          length: foldLength,
-          sideDrop: 0.2,
-          footDrop: 0.03,
-          headDrop: 0.06,
-          puff: 0.012,
-          wrinkle: 0.005,
-          seed: 8,
-          base: (x, z) => onDuvet(x + CX, z + foldZ) + 0.012,
-        }),
-        sheet,
-      ),
-      CX,
-      BED.mattressTopY + lift,
-      foldZ,
-    ),
+    place(makeMesh(duvet.geometry, [duvetCover, duvetLining]), CX, BED.mattressTopY, duvetZ),
   );
+  /** Height of the duvet's top at a point on the bed, from the mattress. */
+  const onDuvet = (x: number, z: number) => duvet.surface(x - CX, z - duvetZ);
 
   const pillowCase = fabric({ color: [234, 230, 220], seed: 63, repeat: [1, 1], creases: 5 });
   for (const side of [-1, 1]) {
@@ -148,31 +137,29 @@ function buildBedding(): Group {
   const throwRug = fabric({
     color: [200, 190, 172],
     seed: 65,
-    repeat: [1, 1],
+    repeat: [3, 1],
     stripes: { color: [160, 70, 54], every: 110, width: 9 },
     creases: 4,
   });
-  const throwZ = BED.footZ + 0.32;
-  group.add(
-    place(
-      makeMesh(
-        drape({
-          width: WIDTH + 0.05,
-          length: 0.46,
-          sideDrop: 0.2,
-          footDrop: 0,
-          puff: 0.004,
-          wrinkle: 0.005,
-          seed: 9,
-          base: (x, z) => onDuvet(x + CX, z + throwZ) + 0.01,
-        }),
-        throwRug,
-      ),
-      CX,
-      BED.mattressTopY + lift,
-      throwZ,
-    ),
-  );
+  const throwZ = BED.footZ + 0.36;
+  const throwCloth = drape({
+    width: WIDTH - 0.02 - 2 * corner,
+    length: 0.5,
+    edge: duvet.outerEdge,
+    sideDrop: [0.26, 0.1],
+    footDrop: 0,
+    thickness: 0.01,
+    puff: 0,
+    wrinkle: 0.007,
+    creases: 6,
+    hang: 0.03,
+    clearance: duvetHang + 0.004,
+    wall,
+    base: (x, z) => onDuvet(x + CX, z + throwZ),
+    seed: 9,
+    density: 55,
+  });
+  group.add(place(makeMesh(throwCloth.geometry, throwRug), CX, BED.mattressTopY, throwZ));
   return group;
 }
 
