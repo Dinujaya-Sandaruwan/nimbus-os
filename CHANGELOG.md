@@ -8,15 +8,20 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Nimbus now opens in a 3D programmer's room at night. Press the power
+- Nimbus now opens in a 3D programmer's room. Press the power
   button on the PC under the desk: the fans and lights spin up, the camera
   flies into the monitor and Nimbus boots on it. Linux starts during the
   fly-in, so the desktop is ready sooner. The notice board can be read up
   close and links to the developer's portfolio. Add `?skip-intro` to the
   address to go straight to the desktop. Drag, pinch, scroll or use the
   arrow keys to look around the whole room: a made bed with a bedside
-  lamp, a window onto the city at night, a wardrobe, a door, a rug, a
+  lamp, a window onto the city, a wardrobe, a door, a rug, a
   plant, a guitar, a wall clock and a brass sconce lighting the desk.
+  The room follows your local time: daylight from 6:30, a sunset with
+  the lamps on from 17:00, and night from 19:00. It changes on its own
+  as the clock moves on. The button in the corner switches between day,
+  evening and night, and `?time=day`, `?time=evening` or `?time=night`
+  holds one of them.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
