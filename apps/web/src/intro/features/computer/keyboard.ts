@@ -1,23 +1,20 @@
 import {
-  BoxGeometry,
   type BufferGeometry,
   Color,
+  CylinderGeometry,
+  Euler,
   Group,
   Matrix4,
   MeshStandardMaterial,
   Quaternion,
   Vector3,
-  Euler,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 
+import { footSize, keycap, legendSize, topAt, U } from './keyboardCaps';
 import { buildLegends, LEGENDS, type LegendCap } from './keyLegends';
-
-/** One key unit, the width of a letter key. */
-const U = 0.019;
-const CAP_HEIGHT = 0.0095;
 
 type Row = (number | [gap: number])[];
 
@@ -72,55 +69,117 @@ function layout(): Key[] {
 }
 
 /**
- * A keycap: wider at the foot than the top, with a shallow dish in the top
- * for the fingertip, so the board reads as keys and not a grid of cubes.
- */
-function keycap(units: number): BufferGeometry {
-  const width = units * U - 0.0022;
-  const depth = U - 0.0022;
-  const geometry = new BoxGeometry(width, CAP_HEIGHT, depth, Math.max(4, units * 4), 2, 4);
-  const position = geometry.attributes.position;
-  if (!position) return geometry;
-  const inset = 0.0018;
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const y = position.getY(i);
-    const z = position.getZ(i);
-    const up = y / CAP_HEIGHT + 0.5;
-    const nx = x / (width / 2);
-    const nz = z / (depth / 2);
-    // Taper the sides in towards the top, a little more at the back.
-    const px = x - nx * inset * up;
-    const pz = z - nz * inset * up * (nz < 0 ? 1.3 : 1);
-    let py = y;
-    if (up > 0.99) {
-      // Cylindrical dish across the key, as on most profiles.
-      py -= 0.0006 * (1 - Math.min(1, nx * nx)) ** 0.5 * (1 - nz * nz * 0.3);
-    }
-    position.setXYZ(i, px, py, pz);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-/**
  * Row tilt and height of a sculpted profile: the number row leans back
  * towards the typist, the bottom rows lean forward.
  */
 const ROW_TILT = [0.16, 0.12, 0.05, 0, -0.06, -0.1];
 const ROW_RISE = [0.0016, 0.0012, 0.0005, 0, 0.0002, 0.0004];
 
+/** The board leans back on its flip-out feet by this much (radians). */
+const TILT = 0.04;
+/** Height of the rubber pads under the front edge. */
+const FRONT_FOOT = 0.0015;
+/** Where the caps' centres sit above the bottom of the case. */
+const CAP_Y = 0.0225;
+
+/** Distance between the two stabiliser housings under a long key. */
+function stabSpan(units: number) {
+  return units >= 6 ? 0.1 : 0.0238;
+}
+
+/**
+ * Rubber pads at the front and flip-out feet at the back, sized so the tilted
+ * board rests on all four. Returns how far up the case must sit for its feet
+ * to touch y = 0.
+ */
+function addFeet(body: Group, width: number, depth: number) {
+  const rubber = new MeshStandardMaterial({ color: '#1b1b1d', roughness: 0.9 });
+  const plastic = new MeshStandardMaterial({ color: '#2a2b30', roughness: 0.6 });
+  const footZ = depth / 2 - 0.012;
+  const backDrop = FRONT_FOOT + 2 * footZ * Math.tan(TILT);
+  for (const side of [-1, 1]) {
+    const x = side * (width / 2 - 0.03);
+    const pad = makeMesh(new CylinderGeometry(0.005, 0.005, FRONT_FOOT, 20), rubber);
+    body.add(place(pad, x, -FRONT_FOOT / 2, footZ));
+    // Flip-out foot: a hinged plastic leg with a rubber tip.
+    body.add(
+      place(box(0.022, backDrop, 0.004, plastic, { radius: 0.001 }), x, -backDrop / 2, -footZ),
+    );
+    body.add(
+      place(box(0.02, 0.0012, 0.0045, rubber, { radius: 0.0005 }), x, -backDrop + 0.0006, -footZ),
+    );
+  }
+  return FRONT_FOOT * Math.cos(TILT) + footZ * Math.sin(TILT);
+}
+
+/**
+ * USB-C lead plugged into the back of the case: a moulded plug with a strip
+ * of its steel shell showing and a tapered strain-relief boot. Returns where
+ * the cable leaves the boot, in the body's frame.
+ */
+function addPlug(body: Group, x: number, y: number, backZ: number) {
+  const shell = new MeshStandardMaterial({ color: '#9a9ca1', roughness: 0.4, metalness: 0.6 });
+  const moulding = new MeshStandardMaterial({ color: '#2c2d32', roughness: 0.55 });
+  // Dark port slot in the case, a little bigger than the plug's shell.
+  body.add(
+    place(
+      box(0.0098, 0.0036, 0.0006, new MeshStandardMaterial({ color: '#0b0b0c', roughness: 0.8 }), {
+        radius: 0.0012,
+      }),
+      x,
+      y,
+      backZ - 0.0002,
+    ),
+  );
+  body.add(place(box(0.0084, 0.0026, 0.0016, shell, { radius: 0.0011 }), x, y, backZ - 0.0008));
+  const housingLength = 0.015;
+  const housingZ = backZ - 0.0016 - housingLength / 2;
+  body.add(
+    place(
+      box(0.0115, 0.0062, housingLength, moulding, { radius: 0.0024, segments: 4 }),
+      x,
+      y,
+      housingZ,
+    ),
+  );
+  const bootStart = housingZ - housingLength / 2;
+  const bootLength = 0.009;
+  body.add(
+    rod(
+      new Vector3(x, y, bootStart + 0.001),
+      new Vector3(x, y, bootStart - bootLength),
+      0.0028,
+      moulding,
+      { radialSegments: 16 },
+    ),
+  );
+  body.add(
+    place(
+      makeMesh(new CylinderGeometry(0.0025, 0.0028, 0.002, 16).rotateX(Math.PI / 2), moulding),
+      x,
+      y,
+      bootStart - bootLength - 0.001,
+    ),
+  );
+  return new Vector3(x, y, bootStart - bootLength - 0.002);
+}
+
 export function buildKeyboard() {
   const group = new Group();
+  const body = new Group();
+  body.rotation.x = TILT;
+  group.add(body);
   const width = WIDTH_UNITS * U + 0.016;
   const depth = 6.5 * U + 0.016;
 
   // Anodised aluminium case with a slightly raised back edge.
   const frame = new MeshStandardMaterial({ color: '#3a3c42', roughness: 0.42, metalness: 0.65 });
-  group.add(place(box(width, 0.016, depth, frame, { radius: 0.004, segments: 3 }), 0, 0.008, 0));
-  group.add(
-    place(box(width, 0.004, 0.012, frame, { radius: 0.002 }), 0, 0.017, -depth / 2 + 0.006),
-  );
+  body.add(place(box(width, 0.016, depth, frame, { radius: 0.004, segments: 3 }), 0, 0.008, 0));
+  body.add(place(box(width, 0.004, 0.012, frame, { radius: 0.002 }), 0, 0.017, -depth / 2 + 0.006));
+  body.position.y = addFeet(body, width, depth);
+  const cableStart = addPlug(body, -0.06, 0.008, -depth / 2);
+  body.updateMatrix();
+  cableStart.applyMatrix4(body.matrix);
 
   // Switch plate: the backlight shows through the gaps between keycaps.
   const backlight = new MeshStandardMaterial({
@@ -129,15 +188,14 @@ export function buildKeyboard() {
     emissive: new Color('#7a6bff'),
     emissiveIntensity: 0,
   });
-  group.add(
+  body.add(
     place(box(width - 0.012, 0.002, depth - 0.012, backlight, { castShadow: false }), 0, 0.0165, 0),
   );
 
   const caps: Record<Tone, BufferGeometry[]> = { alpha: [], modifier: [], accent: [] };
+  const wires: { x: number; z: number; span: number }[] = [];
   const legends: LegendCap[] = [];
   const rowIndex = ROWS.map(() => 0);
-  // Just above the dished top, where the legend is printed.
-  const onTop = new Matrix4().makeTranslation(0, CAP_HEIGHT / 2 - 0.0004, 0);
   const shapes = new Map<number, BufferGeometry>();
   const originX = (-WIDTH_UNITS * U) / 2;
   const originZ = (-6.5 * U) / 2 + U / 2;
@@ -152,16 +210,20 @@ export function buildKeyboard() {
     }
     const z = originZ + (key.row === 0 ? 0 : key.row + 0.5) * U;
     turn.setFromEuler(new Euler(ROW_TILT[key.row] ?? 0, 0, 0));
-    matrix.compose(new Vector3(originX + key.x, 0.0225 + (ROW_RISE[key.row] ?? 0), z), turn, one);
+    matrix.compose(new Vector3(originX + key.x, CAP_Y + (ROW_RISE[key.row] ?? 0), z), turn, one);
     caps[key.tone].push(shape.clone().applyMatrix4(matrix));
+    if (key.units >= 2) wires.push({ x: originX + key.x, z, span: stabSpan(key.units) });
     const index = rowIndex[key.row] ?? 0;
     rowIndex[key.row] = index + 1;
+    const units = key.units;
+    const area = legendSize(units);
     legends.push({
       text: LEGENDS[key.row]?.[index] ?? '',
       ink: key.tone,
-      width: key.units * U - 0.0022 - 0.0036,
-      depth: U - 0.0022 - 0.0041,
-      matrix: matrix.clone().multiply(onTop),
+      width: area.width,
+      depth: area.depth,
+      surface: (x) => topAt(units, x),
+      matrix: matrix.clone(),
     });
   }
   const tones: Record<Tone, string> = {
@@ -171,7 +233,7 @@ export function buildKeyboard() {
   };
   for (const tone of ['alpha', 'modifier', 'accent'] as const) {
     const merged = mergeGeometries(caps[tone]);
-    group.add(
+    body.add(
       makeMesh(
         merged,
         // PBT plastic: a dry, slightly textured matte.
@@ -179,8 +241,25 @@ export function buildKeyboard() {
       ),
     );
   }
+
+  // Stabiliser wires of the long keys: the steel bar lies on the plate just
+  // behind the cap and bends forward under it at each end.
+  const steel = new MeshStandardMaterial({ color: '#8c8f95', roughness: 0.45, metalness: 0.5 });
+  const y = 0.0175 + 0.00035;
+  for (const wire of wires) {
+    const back = wire.z - footSize(1).depth / 2 - 0.0008;
+    const ends = [-1, 1].map((side) => new Vector3(wire.x + (side * wire.span) / 2, y, back));
+    const [left, right] = ends;
+    if (!left || !right) continue;
+    const options = { radialSegments: 6, castShadow: false };
+    body.add(rod(left, right, 0.00035, steel, options));
+    for (const end of ends) {
+      body.add(rod(end, end.clone().setZ(back + 0.0012), 0.00035, steel, options));
+    }
+  }
+
   const printed = buildLegends(legends);
-  group.add(
+  body.add(
     makeMesh(
       mergeGeometries(printed.quads),
       new MeshStandardMaterial({
@@ -196,5 +275,5 @@ export function buildKeyboard() {
   );
   for (const quad of printed.quads) quad.dispose();
   for (const shape of shapes.values()) shape.dispose();
-  return { group, backlight };
+  return { group, backlight, cableStart };
 }

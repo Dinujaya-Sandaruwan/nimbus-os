@@ -27,10 +27,12 @@ export type Ink = keyof typeof INK;
 export interface LegendCap {
   text: string;
   ink: Ink;
-  /** Size of the flat top of the keycap, in metres. */
+  /** Size of the printable area of the keycap's top, in metres. */
   width: number;
   depth: number;
-  /** Places the legend on the keycap's top. */
+  /** Height of the dished top at `x` across the cap, in the cap's own frame. */
+  surface: (x: number) => number;
+  /** Places the cap (and so its legend). */
   matrix: Matrix4;
 }
 
@@ -57,18 +59,25 @@ export function buildLegends(caps: LegendCap[]) {
     }
     const single = cap.text.length === 1;
     // Letters and digits sit large in the middle; words are small, like a real set.
-    const size = single ? 26 : cap.text.length > 4 ? 12 : 14;
-    ctx.font = `${single ? 500 : 600} ${size}px "Inter Variable", sans-serif`;
+    const size = single ? 26 : cap.text.length > 4 ? 13 : 15;
+    ctx.font = `${single ? 500 : 650} ${size}px "Inter Variable", sans-serif`;
     ctx.fillStyle = INK[cap.ink];
     ctx.fillText(cap.text, cx + cellWidth / 2, cy + CELL / 2 + 1);
 
-    const quad = new PlaneGeometry(cap.width, cap.depth).rotateX(-Math.PI / 2);
+    // Bent into the dish, a hair above it, so the print lies on the curved top.
+    const quad = new PlaneGeometry(cap.width, cap.depth, Math.ceil(cap.width / 0.0015), 1);
+    quad.rotateX(-Math.PI / 2);
+    const position = quad.getAttribute('position');
+    for (let i = 0; i < position.count; i++) {
+      position.setY(i, cap.surface(position.getX(i)) + 0.00004);
+    }
     const uv = quad.getAttribute('uv');
     for (let i = 0; i < uv.count; i++) {
       const u = (cx + uv.getX(i) * cellWidth) / ATLAS;
       const v = 1 - (cy + (1 - uv.getY(i)) * CELL) / ATLAS;
       uv.setXY(i, u, v);
     }
+    quad.computeVertexNormals();
     quads.push(quad.applyMatrix4(cap.matrix));
     cx += cellWidth;
   }

@@ -34,20 +34,21 @@ export function buildPeripherals() {
 
   const keyboard = buildKeyboard();
   keyboard.group.position.set(MONITOR.x - 0.02, top + 0.003, -1.63);
-  keyboard.group.rotation.x = 0.04;
   group.add(keyboard.group);
+  const plug = keyboard.cableStart.clone().add(keyboard.group.position);
 
   group.add(place(buildMouse(strips), 1.55, top + 0.003, -1.6, [0, -0.12, 0]));
 
-  // Coiled keyboard cable, out of the back of the board and behind the monitor.
+  // Coiled keyboard cable, out of the plug in the back of the board and behind the monitor.
   const cableX = MONITOR.x - 0.1;
   const coilStart = new Vector3(cableX, top + 0.0105, -1.77);
   const coiled = coil(coilStart, 0.1, 13, 0.0068);
   group.add(
     tube(
       [
-        new Vector3(MONITOR.x - 0.08, top + 0.012, -1.705),
-        new Vector3(cableX, top + 0.008, -1.74),
+        plug,
+        new Vector3(plug.x, plug.y - 0.0006, plug.z - 0.006),
+        new Vector3(cableX, top + 0.009, -1.75),
         ...coiled,
         new Vector3(cableX + 0.02, top + 0.006, -1.9),
         new Vector3(MONITOR.x - 0.02, top + 0.004, ROOM.backZ + 0.06),
