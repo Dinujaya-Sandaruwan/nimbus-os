@@ -39,11 +39,11 @@ export function buildWindowView(): { group: Group; daylight: Daylight } {
 
   const streetMaps = streetTextures();
   const street = layerMaterial(streetMaps.albedo, streetMaps.lights, {
-    low: { night: '#1a1f2c', evening: '#5a4a52', day: '#c4c6c8' },
-    high: { night: '#262c3c', evening: '#9a7470', day: '#f2f0ea' },
+    low: { night: '#1a1f2c', evening: '#2a2634', day: '#6e7074' },
+    high: { night: '#262c3c', evening: '#40343e', day: '#a09e98' },
     band: [0.3, 0.6],
-    haze: { night: '#141a2a', evening: '#c88a7a', day: '#b8c8d8' },
-    hazeAmount: { night: 0.12, evening: 0.12, day: 0.1 },
+    haze: { night: '#141a2a', evening: '#b07c78', day: '#b8c8d8' },
+    hazeAmount: { night: 0.12, evening: 0.1, day: 0.1 },
     litShare: { night: 0.32, evening: 0.16, day: 0 },
     lightLevel: { night: 0.75, evening: 0.7, day: 0 },
   });
