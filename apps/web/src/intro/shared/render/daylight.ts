@@ -113,13 +113,21 @@ export function emissiveBlend(
   };
 }
 
+/**
+ * How far a lamp is switched on: fully at night and in the evening, off by
+ * day. Lamps go out early on the way from evening to day, like someone
+ * switching them off.
+ */
+export function lampOn(t: number): number {
+  return 1 - Math.min(1, Math.max(0, (t - EVENING) / 0.2));
+}
+
 /** A lamp that is on at night and in the evening, and off by day: its lights and glowing parts. */
 export function nightLamp(lights: Light[], materials: MeshStandardMaterial[] = []): Daylight {
   const lightLevels = lights.map((light) => light.intensity);
   const glowLevels = materials.map((material) => material.emissiveIntensity);
   return (t) => {
-    // Lamps go out early on the way from evening to day, like someone switching them off.
-    const on = 1 - Math.min(1, Math.max(0, (t - EVENING) / 0.2));
+    const on = lampOn(t);
     lights.forEach((light, i) => (light.intensity = (lightLevels[i] ?? 0) * on));
     materials.forEach((m, i) => (m.emissiveIntensity = (glowLevels[i] ?? 0) * on));
   };
