@@ -95,7 +95,7 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
   const pivot = base.clone().add(new Vector3(0, 0.035, 0));
   const elbow = new Vector3(0.55, 1.2, -2.0);
   const head = new Vector3(0.84, 1.2, -1.76);
-  const aim = new Vector3(1.05, DESK.topY, -1.62);
+  const aim = new Vector3(0.92, DESK.topY, -1.68);
 
   group.add(
     place(
@@ -181,7 +181,7 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
     ),
   );
 
-  const light = new SpotLight('#ffb36b', 5, 0, 0.72, 0.65, 2);
+  const light = new SpotLight('#ffb36b', 1.35, 0, 0.72, 0.8, 2);
   light.position.copy(head).addScaledVector(pointing, 0.07);
   light.target.position.copy(aim);
   light.castShadow = quality.shadows;
@@ -195,7 +195,7 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
 
   // Lamplight bouncing off the desk mat lifts the front of the monitor and the PC
   // out of the dark, the way a real pool of light on a desk does.
-  const bounce = new PointLight('#ffc690', 0.55, 2.6, 1.2);
+  const bounce = new PointLight('#ffc690', 0.45, 2.6, 1.2);
   // Low over the mat, so its reflection lands below the screen, not on it.
   bounce.position.set(0.98, 0.8, -1.5);
   group.add(bounce);
