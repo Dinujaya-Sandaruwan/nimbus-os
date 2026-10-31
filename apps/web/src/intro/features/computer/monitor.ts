@@ -157,9 +157,9 @@ export function buildMonitor(): Monitor {
   // panel's unlit border reads as a deeper, shinier black than the matte chin.
   const cover = new MeshPhysicalMaterial({
     color: '#08090b',
-    roughness: 0.18,
+    roughness: 0.3,
     clearcoat: 1,
-    clearcoatRoughness: 0.08,
+    clearcoatRoughness: 0.28,
     envMapIntensity: 1.2,
   });
   const glassBottom = y - sh / 2 - 0.0035;
@@ -181,8 +181,9 @@ export function buildMonitor(): Monitor {
     color: '#1b1d22',
     roughness: 0.42,
     metalness: 0,
-    clearcoat: 0.8,
-    clearcoatRoughness: 0.2,
+    clearcoat: 0.45,
+    // Anti-glare coating: a lamp shows as a broad smear, not a sharp point.
+    clearcoatRoughness: 0.55,
     emissive: new Color('#000000'),
     // Low, or the lamp glares across it as the camera closes in.
     envMapIntensity: 1.4,
