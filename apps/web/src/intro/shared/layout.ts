@@ -84,6 +84,20 @@ export const SCONCE = {
   z: -1.9,
 } as const;
 
+/** Bed with its headboard against the front wall, along the right wall. */
+export const BED = {
+  minX: 1.66,
+  maxX: 2.86,
+  /** Foot end, towards the desk. */
+  footZ: 0.5,
+  /** Head end, just off the front wall. */
+  headZ: 2.5,
+  mattressTopY: 0.56,
+} as const;
+
+/** Bedside table left of the bed; x/z is its centre. */
+export const NIGHTSTAND = { x: 1.3, z: 2.36, width: 0.46, depth: 0.4, height: 0.52 } as const;
+
 /** Wall clock above the monitor. */
 export const CLOCK = {
   x: 1.18,

@@ -4,6 +4,7 @@ import { ROOM, SCONCE, WINDOW } from '@/intro/shared/layout';
 import type { GlowPanel } from '@/intro/shared/render/environment';
 import type { Quality } from '@/intro/shared/render/quality';
 
+import { BEDSIDE_LAMP, buildBed } from './bed';
 import { buildClock } from './clock';
 import { buildClutter } from './clutter';
 import { buildFurniture } from './furniture';
@@ -29,6 +30,7 @@ const ENV_PANELS: GlowPanel[] = [
     position: [ROOM.minX, WINDOW.y, WINDOW.z],
     size: [WINDOW.width, WINDOW.height],
   },
+  { color: '#ffb066', intensity: 1.4, position: BEDSIDE_LAMP, size: [0.22, 0.16] },
 ];
 
 /** Room build steps, so the loader can report progress between them. */
@@ -49,6 +51,7 @@ export function roomSteps(quality: Quality) {
         group.add(furniture.group, clock.group);
       },
     ],
+    ['Making the bed', () => group.add(buildBed())],
     ['Making a mess', () => group.add(buildProps(), buildClutter())],
   ];
 
