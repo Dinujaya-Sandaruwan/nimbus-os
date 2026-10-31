@@ -10,6 +10,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -67,6 +68,20 @@ export function createStage(container: HTMLElement): Stage {
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: quality.msaa });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
+  if (quality.ao) {
+    // Darkens creases, corners and the floor under furniture, which flat
+    // lighting alone never does; most of what makes the room read as real.
+    const ao = new GTAOPass(scene, camera, 1, 1);
+    ao.updateGtaoMaterial({
+      radius: 0.3,
+      distanceExponent: 1.4,
+      thickness: 1,
+      scale: 1.1,
+      samples: 16,
+    });
+    ao.blendIntensity = 0.9;
+    composer.addPass(ao);
+  }
   if (quality.bloom) {
     composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.5, 0.9));
   }

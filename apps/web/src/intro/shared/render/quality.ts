@@ -14,6 +14,8 @@ export interface Quality {
   /** MSAA samples on the main render target. */
   msaa: number;
   bloom: boolean;
+  /** Screen-space ambient occlusion: contact shadow in corners and under things. */
+  ao: boolean;
   anisotropy: number;
 }
 
@@ -65,6 +67,7 @@ export function detectQuality(renderer: WebGLRenderer): Quality {
         shadows: true,
         msaa: 4,
         bloom: true,
+        ao: true,
         anisotropy,
       };
     case 'medium':
@@ -77,6 +80,7 @@ export function detectQuality(renderer: WebGLRenderer): Quality {
         shadows: true,
         msaa: 4,
         bloom: true,
+        ao: true,
         anisotropy: Math.min(anisotropy, 4),
       };
     case 'low':
@@ -89,6 +93,7 @@ export function detectQuality(renderer: WebGLRenderer): Quality {
         shadows: true,
         msaa: 0,
         bloom: true,
+        ao: false,
         anisotropy: Math.min(anisotropy, 2),
       };
   }
