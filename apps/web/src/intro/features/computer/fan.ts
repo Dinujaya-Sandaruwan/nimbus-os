@@ -1,32 +1,40 @@
 import {
+  BoxGeometry,
   type BufferGeometry,
+  CircleGeometry,
   Color,
   CylinderGeometry,
   DoubleSide,
-  ExtrudeGeometry,
   Group,
   MeshBasicMaterial,
   MeshStandardMaterial,
   Path,
   Shape,
   ShapeGeometry,
-  TorusGeometry,
+  SphereGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { makeMesh, markDynamic } from '@/intro/shared/render/meshes';
 
+import { extrude, roundedRect } from './shapes';
+import { fanStickerTexture } from './textures';
+
 export const FAN_SIZE = 0.12;
 const FAN_DEPTH = 0.025;
 const BLADES = 9;
+/** Radius of the round duct the blades turn in. */
+const DUCT = 0.0572;
+/** Mounting holes sit 105 mm apart. */
+const HOLE = 0.0525;
 
 /** One swept blade with a twist, so it reads as a real impeller and not a pinwheel. */
 function bladeGeometry(): BufferGeometry {
-  const inner = 0.021;
-  const outer = 0.054;
+  const inner = 0.02;
+  const outer = 0.0555;
   const sweep = 0.62;
   const shape = new Shape();
-  const steps = 10;
+  const steps = 12;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const r = inner + (outer - inner) * t;
@@ -41,70 +49,118 @@ function bladeGeometry(): BufferGeometry {
     shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
   }
   const geometry = new ShapeGeometry(shape, 8);
-  // Pitch: the leading edge sits forward, the trailing edge back.
+  // Pitch: the leading edge sits forward, the trailing edge back, with a
+  // little camber so the blade catches light along a curve.
   const position = geometry.getAttribute('position');
   for (let i = 0; i < position.count; i++) {
-    const angle = Math.atan2(position.getY(i), position.getX(i));
-    position.setZ(i, (0.3 - angle) * 0.014);
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const angle = Math.atan2(y, x);
+    const r = Math.hypot(x, y);
+    const camber = Math.sin(Math.min(Math.max(angle / sweep, 0), 1) * Math.PI) * 0.0016;
+    position.setZ(i, 0.002 + (0.3 - angle) * 0.014 + camber - (r - inner) * 0.02);
   }
   geometry.computeVertexNormals();
   return geometry;
 }
 
+/**
+ * The frame: a square with rounded corners round the duct, mounting holes in
+ * the corners, and on the exhaust side (-z) the motor plate held by four struts.
+ */
+function frameGeometry(): BufferGeometry {
+  const outline = roundedRect(new Shape(), 0, 0, FAN_SIZE, FAN_SIZE, 0.0055);
+  outline.holes.push(new Path().absarc(0, 0, DUCT, 0, Math.PI * 2, true));
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      outline.holes.push(new Path().absarc(sx * HOLE, sy * HOLE, 0.0023, 0, Math.PI * 2, true));
+    }
+  }
+  const parts: BufferGeometry[] = [extrude(outline, FAN_DEPTH, 0.0012, 32)];
+  // Motor plate and four struts on the exhaust side.
+  const plateZ = -FAN_DEPTH / 2 + 0.0015;
+  parts.push(
+    new CylinderGeometry(0.0205, 0.0205, 0.003, 32).rotateX(Math.PI / 2).translate(0, 0, plateZ),
+  );
+  for (let i = 0; i < 4; i++) {
+    const angle = Math.PI / 4 + (i * Math.PI) / 2;
+    const length = DUCT - 0.02 + 0.004;
+    const strut = new BoxGeometry(length, 0.0036, 0.003);
+    strut.translate(0.02 + length / 2, 0, plateZ);
+    strut.rotateZ(angle);
+    parts.push(strut);
+  }
+  const merged = mergeGeometries(parts.map((part) => (part.index ? part.toNonIndexed() : part)));
+  parts.forEach((part) => part.dispose());
+  return merged;
+}
+
+/** Grey rubber pads pressed into the corners, both faces. */
+function padGeometry(): BufferGeometry {
+  const parts: BufferGeometry[] = [];
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const pad = roundedRect(new Shape(), 0, 0, 0.012, 0.012, 0.003);
+        pad.holes.push(new Path().absarc(0, 0, 0.0028, 0, Math.PI * 2, true));
+        const x = sx * (HOLE + 0.0012);
+        const y = sy * (HOLE + 0.0012);
+        parts.push(extrude(pad, 0.0012, 0, 8).translate(x, y, sz * (FAN_DEPTH / 2 + 0.0008)));
+      }
+    }
+  }
+  const merged = mergeGeometries(parts);
+  parts.forEach((part) => part.dispose());
+  return merged;
+}
+
 let shared: {
   frame: BufferGeometry;
+  pads: BufferGeometry;
   blades: BufferGeometry;
   hub: BufferGeometry;
-  ring: BufferGeometry;
+  sticker: BufferGeometry;
   frameMaterial: MeshStandardMaterial;
+  padMaterial: MeshStandardMaterial;
   bladeMaterial: MeshStandardMaterial;
   hubMaterial: MeshStandardMaterial;
+  stickerMaterial: MeshStandardMaterial;
 } | null = null;
 
 function sharedParts() {
   if (shared) return shared;
-  const half = FAN_SIZE / 2;
-  const outline = new Shape()
-    .moveTo(-half, -half)
-    .lineTo(half, -half)
-    .lineTo(half, half)
-    .lineTo(-half, half)
-    .closePath();
-  outline.holes.push(new Path().absarc(0, 0, 0.057, 0, Math.PI * 2, true));
-  const frame = new ExtrudeGeometry(outline, {
-    depth: FAN_DEPTH,
-    bevelEnabled: true,
-    bevelSize: 0.002,
-    bevelThickness: 0.002,
-    bevelSegments: 1,
-    curveSegments: 28,
-  });
-  frame.translate(0, 0, -FAN_DEPTH / 2);
-
   const blade = bladeGeometry();
   const bladeCopies = Array.from({ length: BLADES }, (_, i) =>
     blade.clone().rotateZ((i / BLADES) * Math.PI * 2),
   );
-  const blades = mergeGeometries(bladeCopies);
+  // The rotor hub: a cup with a gently domed cap on the intake side.
+  const cup = new CylinderGeometry(0.0195, 0.0195, 0.016, 32, 1, true).rotateX(Math.PI / 2);
+  const dome = new SphereGeometry(0.06, 32, 4, 0, Math.PI * 2, 0, Math.asin(0.0195 / 0.06))
+    .rotateX(Math.PI / 2)
+    .translate(0, 0, 0.008 - 0.06 * Math.cos(Math.asin(0.0195 / 0.06)));
+  const hub = mergeGeometries([cup.toNonIndexed(), dome.toNonIndexed()]);
+  cup.dispose();
+  dome.dispose();
+  const blades = mergeGeometries([...bladeCopies]);
   blade.dispose();
   bladeCopies.forEach((copy) => copy.dispose());
 
-  const hub = new CylinderGeometry(0.021, 0.021, 0.014, 24).rotateX(Math.PI / 2);
-  const ring = new TorusGeometry(0.0575, 0.0022, 6, 48);
-
   shared = {
-    frame,
+    frame: frameGeometry(),
+    pads: padGeometry(),
     blades,
     hub,
-    ring,
-    frameMaterial: new MeshStandardMaterial({ color: '#131417', roughness: 0.55 }),
-    // Frosted blades pick up the RGB, like the real thing.
+    sticker: new CircleGeometry(0.0175, 32).rotateY(Math.PI),
+    frameMaterial: new MeshStandardMaterial({ color: '#121316', roughness: 0.62, metalness: 0 }),
+    padMaterial: new MeshStandardMaterial({ color: '#2b2c30', roughness: 0.9 }),
+    // Satin black blades with a slight sheen along their camber.
     bladeMaterial: new MeshStandardMaterial({
-      color: '#2a2b31',
-      roughness: 0.45,
+      color: '#1c1d21',
+      roughness: 0.38,
       side: DoubleSide,
     }),
-    hubMaterial: new MeshStandardMaterial({ color: '#1b1c20', roughness: 0.35, metalness: 0.4 }),
+    hubMaterial: new MeshStandardMaterial({ color: '#17181b', roughness: 0.3, metalness: 0.2 }),
+    stickerMaterial: new MeshStandardMaterial({ map: fanStickerTexture(), roughness: 0.5 }),
   };
   return shared;
 }
@@ -112,14 +168,22 @@ function sharedParts() {
 export interface Fan {
   group: Group;
   rotor: Group;
+  /** The fan's RGB colour, set each frame. These fans are plain black, so nothing draws it. */
   ring: MeshBasicMaterial;
 }
 
-/** 120mm RGB fan facing +z. Spin `rotor.rotation.z`, colour `ring.color`. */
+/**
+ * 120 mm fan with its intake side to +z: struts and the motor sticker are on
+ * the -z side. Spin `rotor.rotation.z`.
+ */
 export function createFan(): Fan {
   const parts = sharedParts();
   const group = new Group();
   group.add(makeMesh(parts.frame, parts.frameMaterial, { castShadow: false }));
+  group.add(makeMesh(parts.pads, parts.padMaterial, { castShadow: false }));
+  const sticker = makeMesh(parts.sticker, parts.stickerMaterial, { castShadow: false });
+  sticker.position.z = -FAN_DEPTH / 2 - 0.0001;
+  group.add(sticker);
 
   const rotor = markDynamic(new Group());
   rotor.add(makeMesh(parts.blades, parts.bladeMaterial, { castShadow: false }));
@@ -127,10 +191,5 @@ export function createFan(): Fan {
   group.add(rotor);
 
   const ring = new MeshBasicMaterial({ color: new Color('#050507') });
-  const front = makeMesh(parts.ring, ring, { castShadow: false, receiveShadow: false });
-  front.position.z = FAN_DEPTH / 2 + 0.001;
-  const back = makeMesh(parts.ring, ring, { castShadow: false, receiveShadow: false });
-  back.position.z = -FAN_DEPTH / 2 - 0.001;
-  group.add(front, back);
   return { group, rotor, ring };
 }
