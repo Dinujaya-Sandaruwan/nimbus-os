@@ -143,13 +143,14 @@
   }
 }
 
-/* Night/day: the sun shows at night (switch to day), the moon by day. */
-.controls__time .moon,
-.controls__time.is-day .sun {
+/* The icon is the time the button moves to: day, then evening, then night. */
+.controls__time svg {
   display: none;
 }
 
-.controls__time.is-day .moon {
+.controls__time[data-upcoming='day'] .sun,
+.controls__time[data-upcoming='evening'] .sunset,
+.controls__time[data-upcoming='night'] .moon {
   display: inline;
 }
 

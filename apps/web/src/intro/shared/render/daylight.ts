@@ -22,6 +22,9 @@ export function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
+/** The three looks the room has. */
+export type TimeOfDay = 'night' | 'evening' | 'day';
+
 /** Where evening sits on the way from night (0) to day (1). */
 export const EVENING = 0.5;
 
@@ -110,13 +113,13 @@ export function emissiveBlend(
   };
 }
 
-/** A lamp that is on at night and off by day: its lights and glowing parts. */
+/** A lamp that is on at night and in the evening, and off by day: its lights and glowing parts. */
 export function nightLamp(lights: Light[], materials: MeshStandardMaterial[] = []): Daylight {
   const lightLevels = lights.map((light) => light.intensity);
   const glowLevels = materials.map((material) => material.emissiveIntensity);
   return (t) => {
-    // Lamps go out over the first half of the dawn, like someone switching them off.
-    const on = 1 - Math.min(1, t * 1.6);
+    // Lamps go out early on the way from evening to day, like someone switching them off.
+    const on = 1 - Math.min(1, Math.max(0, (t - EVENING) / 0.2));
     lights.forEach((light, i) => (light.intensity = (lightLevels[i] ?? 0) * on));
     materials.forEach((m, i) => (m.emissiveIntensity = (glowLevels[i] ?? 0) * on));
   };

@@ -45,11 +45,18 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
   return {
     group,
     daylight: allOf(
-      lightBlend(sky, { color: '#9fb2e8', intensity: 1.4 }, { color: '#fff0d8', intensity: 9 }),
+      // Evening: a low orange sun through the window, under a lilac dusk sky.
+      lightBlend(
+        sky,
+        { color: '#9fb2e8', intensity: 1.4 },
+        { color: '#fff0d8', intensity: 9 },
+        { color: '#ff9a52', intensity: 5.5 },
+      ),
       hemisphereBlend(
         bounce,
         { sky: '#4d5880', ground: '#3a2c22', intensity: 2.2 },
         { sky: '#dfe3ea', ground: '#c2b8a8', intensity: 2.6 },
+        { sky: '#9a88a6', ground: '#62463a', intensity: 2.3 },
       ),
     ),
   };

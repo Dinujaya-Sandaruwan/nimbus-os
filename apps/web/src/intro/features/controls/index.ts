@@ -2,21 +2,37 @@ import './controls.css';
 
 import { isMuted, onMutedChange, setMuted } from '@/intro/shared/audio/audioBus';
 import { find } from '@/intro/shared/dom';
+import type { TimeOfDay } from '@/intro/shared/render/daylight';
 
 const SPEAKER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="on" d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const SUN = `<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4 7 7M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const MOON = `<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z" fill="currentColor"/></svg>`;
+const SUNSET = `<svg class="sunset" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 16a4.6 4.6 0 0 1 9.2 0z" fill="currentColor"/><path d="M12 5.4v2.4M4.6 9.2l1.7 1.7M19.4 9.2l-1.7 1.7M2.6 16h1.8M19.6 16h1.8M2.6 19.4h18.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+
+const LABEL: Record<TimeOfDay, string> = {
+  day: 'Switch the room to day',
+  evening: 'Switch the room to evening',
+  night: 'Switch the room to night',
+};
 
 export interface ControlsOptions {
   developerUrl: string;
   onPower: () => void;
   onBack: () => void;
-  /** Night or day: whether it is day now, and a switch that resolves once the change is done. */
-  daylight: { isDay: () => boolean; toggle: () => Promise<void> };
+  /**
+   * The time of day the button moves to next, and the move itself, which
+   * resolves once the light has settled.
+   */
+  daylight: {
+    upcoming: () => TimeOfDay;
+    next: () => Promise<void>;
+    /** Tells the button when the room changes by itself, following the clock. */
+    onChange: (listener: () => void) => () => void;
+  };
 }
 
 /**
- * The HTML layer over the canvas: night/day and sound toggles, a "back" button while the
+ * The HTML layer over the canvas: time of day and sound toggles, a "back" button while the
  * notice is being read, and keyboard/screen-reader routes to the two things
  * the room is for (turning the PC on, or leaving for the portfolio).
  */
@@ -30,7 +46,7 @@ export function createControls(container: HTMLElement, options: ControlsOptions)
     </nav>
     <p class="controls__tip" aria-hidden="true">Drag to look around</p>
     <button type="button" class="controls__back" hidden>← Back to the room</button>
-    <button type="button" class="controls__time">${SUN}${MOON}</button>
+    <button type="button" class="controls__time">${SUN}${SUNSET}${MOON}</button>
     <button type="button" class="controls__sound">${SPEAKER}</button>`;
   container.append(root);
 
@@ -50,18 +66,19 @@ export function createControls(container: HTMLElement, options: ControlsOptions)
   paintSound(isMuted());
   const stopListening = onMutedChange(paintSound);
 
-  // The icon shows where the button takes you: the sun at night, the moon by day.
+  // The icon shows where the button takes you next: day, evening, then night.
   const paintTime = (): void => {
-    const day = options.daylight.isDay();
-    time.classList.toggle('is-day', day);
-    time.setAttribute('aria-label', day ? 'Switch the room to night' : 'Switch the room to day');
+    const upcoming = options.daylight.upcoming();
+    time.dataset.upcoming = upcoming;
+    time.setAttribute('aria-label', LABEL[upcoming]);
   };
   paintTime();
+  const stopFollowingTime = options.daylight.onChange(paintTime);
   time.addEventListener('click', () => {
     if (time.classList.contains('is-pending')) return;
     time.classList.add('is-pending');
     time.setAttribute('aria-busy', 'true');
-    const change = options.daylight.toggle();
+    const change = options.daylight.next();
     paintTime();
     void change.then(() => {
       time.classList.remove('is-pending');
@@ -95,6 +112,7 @@ export function createControls(container: HTMLElement, options: ControlsOptions)
     },
     dispose(): void {
       stopListening();
+      stopFollowingTime();
       window.removeEventListener('keydown', onKey);
       root.remove();
     },

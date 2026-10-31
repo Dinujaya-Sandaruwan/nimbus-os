@@ -4,7 +4,7 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { createCameraRig } from '@/intro/features/camera/rig';
 import { buildComputer } from '@/intro/features/computer';
 import { createControls } from '@/intro/features/controls';
-import { createDaylightCycle, initialDaylight } from '@/intro/features/daylight';
+import { createDaylightCycle, nextTimeOfDay } from '@/intro/features/daylight';
 import { createHint } from '@/intro/features/hint';
 import { createLoader, nextPaint } from '@/intro/features/loader';
 import { buildNotice } from '@/intro/features/notice';
@@ -13,7 +13,7 @@ import { createTweens, wait } from '@/intro/shared/anim/tweens';
 import { config } from '@/intro/shared/config';
 import { loadFonts } from '@/intro/shared/fonts';
 import { CORKBOARD, ROOM } from '@/intro/shared/layout';
-import { lerp } from '@/intro/shared/render/daylight';
+import { lerp3 } from '@/intro/shared/render/daylight';
 import { bakeEnvironment } from '@/intro/shared/render/environment';
 import { startFrameGovernor } from '@/intro/shared/render/governor';
 import { freezeStatic } from '@/intro/shared/render/meshes';
@@ -77,15 +77,16 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     night: bakeEnvironment(renderer, [...room.envPanels.night, fairyLights]),
     day: bakeEnvironment(renderer, [...room.envPanels.day, fairyLights], '#3b3936'),
   };
-  // Everything the time of day touches. The swap of reflections happens
+  // Everything the time of day touches. The lamps are still on in the
+  // evening, so it keeps the night reflections; the swap to day's happens
   // mid-fade, when the blend hides it.
-  const daylight = createDaylightCycle(initialDaylight(), (t) => {
+  const daylight = createDaylightCycle((t) => {
     room.setDaylight(t);
-    scene.environment = t < 0.5 ? reflections.night : reflections.day;
-    scene.environmentIntensity = lerp(0.9, 1, t);
-    renderer.toneMappingExposure = lerp(1.3, 0.95, t);
+    scene.environment = t < 0.75 ? reflections.night : reflections.day;
+    scene.environmentIntensity = lerp3(t, 0.9, 0.95, 1);
+    renderer.toneMappingExposure = lerp3(t, 1.3, 1.15, 0.95);
     // Sunlit white paper would otherwise glow; only real lights should.
-    if (stage.bloom) stage.bloom.threshold = lerp(0.9, 2.2, t);
+    if (stage.bloom) stage.bloom.threshold = lerp3(t, 0.9, 1.1, 2.2);
   });
   freezeStatic(scene);
 
@@ -163,7 +164,11 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     developerUrl: config.developerUrl,
     onPower: () => void powerOn(),
     onBack: () => void back(),
-    daylight: { isDay: () => daylight.isDay, toggle: () => daylight.toggle() },
+    daylight: {
+      upcoming: () => nextTimeOfDay(daylight.timeOfDay),
+      next: () => daylight.next(),
+      onChange: (listener) => daylight.onChange(listener),
+    },
   });
 
   picker.add({

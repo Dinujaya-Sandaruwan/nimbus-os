@@ -1,54 +1,104 @@
-/** How long the room takes to go from night to day or back, in seconds. */
-const TRANSITION = 1.6;
-/** Local hours counted as daytime when the page opens. */
-const DAY_FROM = 7;
-const DAY_UNTIL = 19;
+import { EVENING, type TimeOfDay } from '@/intro/shared/render/daylight';
 
-/**
- * Night or day for the first look at the room: `?time=day` or `?time=night`
- * if given, otherwise the visitor's own clock.
- */
-export function initialDaylight(now = new Date(), search = window.location.search): 0 | 1 {
+export type { TimeOfDay };
+
+/** How long the room takes to move to another time of day, in seconds. */
+const TRANSITION = 1.6;
+/** How often the room looks at the clock to follow the visitor's time, in seconds. */
+const CLOCK_CHECK = 20;
+/** Local times (hours) where each part of the day starts. */
+const DAY_FROM = 6.5;
+const EVENING_FROM = 17;
+const NIGHT_FROM = 19;
+
+const LEVEL: Record<TimeOfDay, number> = { night: 0, evening: EVENING, day: 1 };
+/** What the toggle moves to next, in the order the day goes. */
+const NEXT: Record<TimeOfDay, TimeOfDay> = { day: 'evening', evening: 'night', night: 'day' };
+
+/** Day, evening or night for a moment on the visitor's clock. */
+export function timeOfDayAt(now: Date): TimeOfDay {
+  const hour = now.getHours() + now.getMinutes() / 60;
+  if (hour >= DAY_FROM && hour < EVENING_FROM) return 'day';
+  if (hour >= EVENING_FROM && hour < NIGHT_FROM) return 'evening';
+  return 'night';
+}
+
+/** `?time=day`, `?time=evening` or `?time=night` pins the room to one time, for testing. */
+export function pinnedTimeOfDay(search = window.location.search): TimeOfDay | null {
   const asked = new URLSearchParams(search).get('time');
-  if (asked === 'day') return 1;
-  if (asked === 'night') return 0;
-  const hour = now.getHours();
-  return hour >= DAY_FROM && hour < DAY_UNTIL ? 1 : 0;
+  return asked === 'day' || asked === 'evening' || asked === 'night' ? asked : null;
+}
+
+export function nextTimeOfDay(time: TimeOfDay): TimeOfDay {
+  return NEXT[time];
 }
 
 /**
- * Night and day for the room: holds where the light is between the two
- * (0 night, 1 day), eases towards the other one on `toggle` and calls
- * `apply` every frame while it moves.
+ * Night, evening and day for the room. It follows the visitor's clock,
+ * easing to the next part of the day as it comes round. A pick from the
+ * toggle holds until the clock moves on to another part of the day, and
+ * then the room follows the clock again. `apply` gets 0 (night) to 1 (day)
+ * every frame while the light moves.
  */
-export function createDaylightCycle(initial: 0 | 1, apply: (t: number) => void) {
-  let target: 0 | 1 = initial;
-  let progress: number = initial;
+export function createDaylightCycle(
+  apply: (t: number) => void,
+  { clock = () => new Date(), pinned = pinnedTimeOfDay() } = {},
+) {
+  let target: TimeOfDay = pinned ?? timeOfDayAt(clock());
+  /** The clock's part of the day when the visitor last picked one, while their pick holds. */
+  let heldFrom: TimeOfDay | null = null;
+  let level = LEVEL[target];
+  let from = level;
+  let elapsed = TRANSITION;
+  let sinceCheck = 0;
   let finish: (() => void) | null = null;
-  apply(initial);
+  const listeners = new Set<(time: TimeOfDay) => void>();
+  apply(level);
+
+  const moveTo = (time: TimeOfDay): void => {
+    if (time === target && elapsed >= TRANSITION) return;
+    const changed = time !== target;
+    target = time;
+    if (changed) listeners.forEach((listener) => listener(time));
+    from = level;
+    elapsed = 0;
+  };
 
   return {
-    /** Whether the room is heading for (or at) day. */
-    get isDay(): boolean {
-      return target === 1;
+    /** The time of day the room is at, or on its way to. */
+    get timeOfDay(): TimeOfDay {
+      return target;
     },
     get moving(): boolean {
-      return finish !== null;
+      return elapsed < TRANSITION;
     },
-    /** Starts the change to the other time of day; resolves once it is complete. */
-    toggle(): Promise<void> {
+    /** Calls back whenever the room sets off for another time of day. */
+    onChange(listener: (time: TimeOfDay) => void): () => void {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    /** Moves on to the next time of day; resolves once the light has settled. */
+    next(): Promise<void> {
       if (finish) return Promise.resolve();
-      target = target === 1 ? 0 : 1;
+      heldFrom = timeOfDayAt(clock());
+      moveTo(NEXT[target]);
       return new Promise((resolve) => {
         finish = resolve;
       });
     },
     update(dt: number): void {
-      if (progress === target) return;
-      const step = dt / TRANSITION;
-      progress = target === 1 ? Math.min(1, progress + step) : Math.max(0, progress - step);
-      apply(smoothstep(progress));
-      if (progress === target) {
+      sinceCheck += dt;
+      if (!pinned && sinceCheck >= CLOCK_CHECK && elapsed >= TRANSITION) {
+        sinceCheck = 0;
+        const now = timeOfDayAt(clock());
+        if (heldFrom !== null && now !== heldFrom) heldFrom = null;
+        if (heldFrom === null) moveTo(now);
+      }
+      if (elapsed >= TRANSITION) return;
+      elapsed = Math.min(TRANSITION, elapsed + dt);
+      level = from + (LEVEL[target] - from) * smoothstep(elapsed / TRANSITION);
+      apply(level);
+      if (elapsed >= TRANSITION) {
         const done = finish;
         finish = null;
         done?.();

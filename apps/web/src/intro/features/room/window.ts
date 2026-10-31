@@ -231,7 +231,12 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
     group,
     daylight: allOf(
       view.daylight,
-      lightBlend(light, { color: '#8ea3e0', intensity: 5 }, { color: '#e4ecf7', intensity: 7 }),
+      lightBlend(
+        light,
+        { color: '#8ea3e0', intensity: 5 },
+        { color: '#e4ecf7', intensity: 7 },
+        { color: '#f4b089', intensity: 6 },
+      ),
     ),
   };
 }
