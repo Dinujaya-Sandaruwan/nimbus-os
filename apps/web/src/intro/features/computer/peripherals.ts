@@ -1,71 +1,14 @@
-import {
-  Color,
-  CylinderGeometry,
-  Group,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  SphereGeometry,
-  Vector3,
-} from 'three';
+import { Group, type MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three';
 
 import { DESK, MONITOR, ROOM } from '@/intro/shared/layout';
-import { box, makeMesh, place, tube } from '@/intro/shared/render/meshes';
+import { box, place, tube } from '@/intro/shared/render/meshes';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
 import { buildKeyboard } from './keyboard';
+import { buildMouse } from './mouse';
 
 const MAT = { width: 0.86, depth: 0.36 };
-
-/**
- * Mouse body: a sphere pulled into a mouse, flat underneath, highest just
- * behind the middle under the palm and narrowing towards the buttons (-z).
- */
-function mouseBody(): SphereGeometry {
-  const geometry = new SphereGeometry(1, 48, 32);
-  const position = geometry.attributes.position;
-  if (!position) return geometry;
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const y = position.getY(i);
-    const z = position.getZ(i);
-    const front = -z;
-    const width = 0.031 * (1 - 0.13 * front);
-    const hump = (front + 0.25) / 1.25;
-    const height = y > 0 ? 0.024 * (1 - 0.6 * hump * hump) : 0.005;
-    position.setXYZ(i, x * width, y * height, z * 0.062);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-function buildMouse(strips: MeshBasicMaterial[]) {
-  const group = new Group();
-  // Off-white like the keycaps: the two came as a set.
-  const shell = new MeshStandardMaterial({ color: '#d6d2c9', roughness: 0.55 });
-  const body = makeMesh(mouseBody(), shell);
-  body.position.y = 0.005;
-  group.add(body);
-  const wheel = makeMesh(
-    new CylinderGeometry(0.0055, 0.0055, 0.0045, 20).rotateZ(Math.PI / 2),
-    new MeshStandardMaterial({ color: '#3a3b41', roughness: 0.8 }),
-    { castShadow: false },
-  );
-  wheel.position.set(0, 0.0265, -0.03);
-  group.add(wheel);
-  const logo = new MeshBasicMaterial({ color: new Color('#8f8c86') });
-  strips.push(logo);
-  group.add(
-    place(
-      box(0.01, 0.001, 0.01, logo, { castShadow: false, radius: 0.004 }),
-      0,
-      0.0285,
-      0.016,
-      [-0.12, 0, 0],
-    ),
-  );
-  return group;
-}
 
 /** Charcoal felt with a stitched edge, as on a cloth desk mat. */
 function matTexture() {
