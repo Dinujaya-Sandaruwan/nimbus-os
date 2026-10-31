@@ -1,13 +1,17 @@
 import {
   CylinderGeometry,
+  LatheGeometry,
   Group,
   MeshStandardMaterial,
   SphereGeometry,
   TorusGeometry,
+  Vector2,
 } from 'three';
 
 import { metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+
+import { canTexture } from './propTextures';
 
 /** Half the width and height of an over-ear cup, which is oval like an ear. */
 const CUP = { halfWidth: 0.036, halfHeight: 0.047, depth: 0.024 };
@@ -178,5 +182,105 @@ export function headphoneStand(): Group {
   const phones = headphones();
   phones.position.y = height + 0.014 - BAND_INNER_TOP;
   group.add(phones);
+  return group;
+}
+
+/**
+ * Radius and height of a 500 ml can's aluminium, from the domed base up
+ * through the stand ring, the straight wall, the necked shoulder and the
+ * rolled rim, down into the recessed lid.
+ */
+const CAN_PROFILE: [number, number][] = [
+  [0, 0.0045],
+  [0.02, 0.0028],
+  [0.0252, 0.0004],
+  [0.0262, 0],
+  [0.0275, 0.0008],
+  [0.031, 0.006],
+  [0.0329, 0.013],
+  [0.033, 0.016],
+  [0.033, 0.146],
+  [0.0326, 0.151],
+  [0.0305, 0.157],
+  [0.0287, 0.1625],
+  [0.0286, 0.1665],
+  [0.0293, 0.1677],
+  [0.0291, 0.1688],
+  [0.028, 0.169],
+  [0.0272, 0.1678],
+  [0.0268, 0.1638],
+  [0.0262, 0.1632],
+  [0, 0.1632],
+];
+
+/** An energy drink can, printed wall over spun aluminium, with its ring pull. */
+export function can(base: string, accent: string, name: string): Group {
+  const group = new Group();
+  const aluminium = new MeshStandardMaterial({
+    color: '#a2a6ad',
+    roughness: 0.3,
+    metalness: 1,
+    envMapIntensity: 0.8,
+  });
+  group.add(
+    makeMesh(
+      new LatheGeometry(
+        CAN_PROFILE.map(([r, y]) => new Vector2(r, y)),
+        48,
+      ),
+      aluminium,
+    ),
+  );
+  // Printed wall: lacquered ink over the metal, so it keeps a little shine.
+  group.add(
+    place(
+      makeMesh(
+        new CylinderGeometry(0.0331, 0.0331, 0.128, 48, 1, true),
+        new MeshStandardMaterial({
+          map: canTexture(base, accent, name),
+          metalness: 0.5,
+          roughness: 0.3,
+        }),
+      ),
+      0,
+      0.081,
+      0,
+    ),
+  );
+  // Ring pull, riveted near the middle of the lid and lying towards the rim.
+  const tab = metal('#b4b8bf', 0.32);
+  group.add(
+    place(box(0.008, 0.0007, 0.008, tab, { radius: 0.0025, castShadow: false }), 0, 0.1638, 0),
+  );
+  // The finger ring of the tab: a flat stadium-shaped loop.
+  group.add(
+    place(
+      makeMesh(
+        new TorusGeometry(1, 0.3, 6, 28).rotateX(Math.PI / 2).scale(0.0058, 0.0012, 0.0085),
+        tab,
+        { castShadow: false },
+      ),
+      0,
+      0.1639,
+      0.0095,
+    ),
+  );
+  group.add(
+    place(
+      makeMesh(new CylinderGeometry(0.0022, 0.0022, 0.0008, 16), tab, { castShadow: false }),
+      0,
+      0.1641,
+      0,
+    ),
+  );
+  // The scored mouth the tab pushes open.
+  group.add(
+    place(
+      box(0.011, 0.0002, 0.013, metal('#8c9097', 0.4), { radius: 0.004, castShadow: false }),
+      0,
+      0.1633,
+      -0.012,
+    ),
+  );
   return group;
 }

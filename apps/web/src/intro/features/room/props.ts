@@ -15,15 +15,14 @@ import {
 } from 'three';
 
 import { DESK, ROOM, SHELF } from '@/intro/shared/layout';
-import { glow, metal, plastic } from '@/intro/shared/render/materials';
+import { glow, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import { createRng } from '@/intro/shared/textures/noise';
 
-import { headphoneStand } from './deskGear';
+import { can, headphoneStand } from './deskGear';
 
 import {
   type BookSpec,
-  canTexture,
   cubeFaceTexture,
   mugTexture,
   printoutTexture,
@@ -269,22 +268,6 @@ function mug(): Group {
   handle.rotation.z = -Math.PI * 0.6;
   handle.position.set(0.042, 0.05, 0);
   group.add(handle);
-  return group;
-}
-
-function can(base: string, accent: string, name: string): Group {
-  const group = new Group();
-  const aluminium = metal('#b9bcc2', 0.3);
-  const wrap = new MeshStandardMaterial({
-    map: canTexture(base, accent, name),
-    metalness: 0.55,
-    roughness: 0.32,
-  });
-  group.add(
-    place(makeMesh(new CylinderGeometry(0.033, 0.033, 0.15, 32, 1, true), wrap), 0, 0.085, 0),
-  );
-  group.add(place(makeMesh(new CylinderGeometry(0.028, 0.033, 0.012, 32), aluminium), 0, 0.166, 0));
-  group.add(place(makeMesh(new CylinderGeometry(0.033, 0.026, 0.01, 32), aluminium), 0, 0.005, 0));
   return group;
 }
 
