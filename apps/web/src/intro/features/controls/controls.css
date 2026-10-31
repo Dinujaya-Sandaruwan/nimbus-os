@@ -42,6 +42,7 @@
 }
 
 .controls__back,
+.controls__time,
 .controls__sound {
   position: absolute;
   border: 1px solid rgb(255 255 255 / 14%);
@@ -55,8 +56,10 @@
 }
 
 .controls__back:hover,
+.controls__time:hover,
 .controls__sound:hover,
 .controls__back:focus-visible,
+.controls__time:focus-visible,
 .controls__sound:focus-visible {
   background: rgb(30 32 44 / 75%);
   border-color: rgb(255 255 255 / 30%);
@@ -79,6 +82,7 @@
   display: none;
 }
 
+.controls__time,
 .controls__sound {
   right: 16px;
   bottom: 16px;
@@ -90,6 +94,11 @@
   padding: 0;
 }
 
+.controls__time {
+  right: 68px;
+}
+
+.controls__time svg,
 .controls__sound svg {
   width: 20px;
   height: 20px;
@@ -131,5 +140,58 @@
 @keyframes controls-tip-in {
   from {
     opacity: 0;
+  }
+}
+
+/* Night/day: the sun shows at night (switch to day), the moon by day. */
+.controls__time .moon,
+.controls__time.is-day .sun {
+  display: none;
+}
+
+.controls__time.is-day .moon {
+  display: inline;
+}
+
+.controls__time svg {
+  transition: transform 0.3s ease;
+}
+
+/* While the room changes over: a ring turns around the icon, clicks are ignored. */
+.controls__time.is-pending {
+  cursor: progress;
+}
+
+.controls__time::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: rgb(255 255 255 / 85%);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.controls__time.is-pending::after {
+  opacity: 1;
+  transition-delay: 0.12s;
+  animation: controls-spin 0.8s linear infinite;
+}
+
+.controls__time.is-pending svg {
+  transform: scale(0.82);
+}
+
+@keyframes controls-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls__time.is-pending::after {
+    animation-duration: 2.4s;
   }
 }

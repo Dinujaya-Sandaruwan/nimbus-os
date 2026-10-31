@@ -163,6 +163,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     developerUrl: config.developerUrl,
     onPower: () => void powerOn(),
     onBack: () => void back(),
+    daylight: { isDay: () => daylight.isDay, toggle: () => daylight.toggle() },
   });
 
   picker.add({
