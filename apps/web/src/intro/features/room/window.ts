@@ -14,6 +14,7 @@ import { metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { buildSnakePlant } from './plants';
+import { buildRadiator } from './radiator';
 import { buildWindowFrame } from './windowFrame';
 import { buildWindowView } from './windowView';
 
@@ -111,35 +112,6 @@ function buildCurtains(): Group {
   return group;
 }
 
-/** Old cast-iron radiator under the window. */
-function buildRadiator(): Group {
-  const group = new Group();
-  const paint = new MeshStandardMaterial({ color: '#cfccc4', roughness: 0.5, metalness: 0.2 });
-  const fins = 14;
-  const span = WINDOW.width * 0.8;
-  for (let i = 0; i < fins; i++) {
-    group.add(
-      place(
-        box(0.09, 0.5, 0.035, paint, { radius: 0.012 }),
-        WALL + 0.09,
-        0.38,
-        WINDOW.z - span / 2 + (i + 0.5) * (span / fins),
-      ),
-    );
-  }
-  group.add(place(box(0.03, 0.03, span, paint, { radius: 0.01 }), WALL + 0.09, 0.6, WINDOW.z));
-  group.add(place(box(0.03, 0.03, span, paint, { radius: 0.01 }), WALL + 0.09, 0.16, WINDOW.z));
-  group.add(
-    place(
-      makeMesh(new CylinderGeometry(0.012, 0.012, 0.13, 12), metal('#8a7a5a', 0.4)),
-      WALL + 0.09,
-      0.065,
-      WINDOW.z + span / 2 + 0.03,
-    ),
-  );
-  return group;
-}
-
 /** A snake plant in a terracotta pot on the sill. */
 function buildSillPlant(): Group {
   const sillY = WINDOW.y - WINDOW.height / 2;
@@ -160,7 +132,7 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
     buildReveal(),
     buildWindowFrame(),
     buildCurtains(),
-    buildRadiator(),
+    buildRadiator(WALL, WINDOW.z, WINDOW.width * 0.8),
     buildSillPlant(),
   );
 
