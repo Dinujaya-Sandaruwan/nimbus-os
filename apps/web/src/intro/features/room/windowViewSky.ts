@@ -200,11 +200,11 @@ const FRAGMENT = /* glsl */ `
     float above = max(e, 0.0);
 
     // Base gradient: pale and thick at the horizon, deeper overhead.
-    vec3 color = mix(horizon, zenith, pow(smoothstep(-0.04, 0.7, e), 0.55));
+    vec3 color = mix(horizon, zenith, pow(smoothstep(-0.04, 0.55, e), 0.5));
     // Light pollution at night, a warm band low down at dusk.
     color += cityGlow * exp(-above * 9.0);
     float toSun = max(dot(dir, sunDir), 0.0);
-    color += sunGlow * (pow(toSun, 24.0) * 0.9 + pow(toSun, 4.0) * 0.35 * exp(-above * 5.0));
+    color += sunGlow * (pow(toSun, 160.0) * 0.8 + pow(toSun, 16.0) * 0.22 * exp(-above * 6.0));
 
     // Stars: a sparse, mostly faint scatter, lost in the haze near the horizon.
     if (stars > 0.0) {
@@ -261,7 +261,7 @@ const FRAGMENT = /* glsl */ `
     // Long thin streaks: lit from below by the low sun at dusk, by the city at night.
     vec2 sp = deck * vec2(0.012, 0.11) + vec2(drift * 0.5, 0.31);
     float sn = texture2D(noiseMap, sp).b * 0.65 + texture2D(noiseMap, sp * vec2(4.0, 2.0)).g * 0.35;
-    float sd = smoothstep(0.52, 0.72, sn) * fade * streaks * (1.0 - smoothstep(0.06, 0.42, e));
+    float sd = smoothstep(0.56, 0.76, sn) * fade * streaks * (1.0 - smoothstep(0.06, 0.42, e));
     float under = clamp(pow(toSun, 3.0) + 0.45 * exp(-above * 12.0), 0.0, 1.0);
     vec3 streak = mix(streakShade, streakLit, under * (1.0 - smoothstep(0.55, 0.8, sn) * 0.4));
     color = mix(color, streak, sd * 0.85);
@@ -285,13 +285,13 @@ export function buildSkyMaterial(): {
   const sunGlow = colorKeys({ night: '#000000', evening: '#ffb070', day: '#000000' }, 1.0);
   const puffyLit = colorKeys({ night: '#2a2d3a', evening: '#e7b3a4', day: '#ffffff' }, 1.05);
   const puffyShade = colorKeys({ night: '#14171f', evening: '#7a6378', day: '#a9b6c8' }, 1.0);
-  const streakLit = colorKeys({ night: '#4a3c3a', evening: '#ffb27a', day: '#f4f6fa' }, 1.0);
+  const streakLit = colorKeys({ night: '#2e2c36', evening: '#ffb27a', day: '#f4f6fa' }, 1.0);
   const streakShade = colorKeys({ night: '#151824', evening: '#6b4d6a', day: '#d6e0ec' }, 1.0);
   const moonAmount = levelKeys({ night: 1, evening: 0, day: 0 });
   const sunAmount = levelKeys({ night: 0, evening: 1, day: 0 });
   const stars = levelKeys({ night: 1, evening: 0.25, day: 0 });
   const puffy = levelKeys({ night: 0.35, evening: 0.15, day: 1 });
-  const streaks = levelKeys({ night: 0.55, evening: 1, day: 0.35 });
+  const streaks = levelKeys({ night: 0.3, evening: 0.8, day: 0.35 });
 
   const uniforms = {
     zenith: { value: new Color() },
