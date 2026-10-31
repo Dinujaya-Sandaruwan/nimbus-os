@@ -115,3 +115,55 @@ export function cardboardTexture(seed: number): Texture {
   ctx.stroke();
   return canvasTexture(canvas);
 }
+
+/** A takeaway pizza box lid: kraft board, a red print and a grease stain. */
+export function pizzaLidTexture(): Texture {
+  const size = 512;
+  const field = fbm(size, { cellsX: 12, octaves: 3, seed: 31 });
+  const { canvas, ctx } = createCanvas(size);
+  paintField(ctx, field, size, [176, 140, 98], [206, 172, 128]);
+
+  // Grease soaking through from underneath.
+  const stain = ctx.createRadialGradient(360, 330, 10, 360, 330, 90);
+  stain.addColorStop(0, 'rgba(110, 72, 30, 0.35)');
+  stain.addColorStop(0.7, 'rgba(110, 72, 30, 0.18)');
+  stain.addColorStop(1, 'rgba(110, 72, 30, 0)');
+  ctx.fillStyle = stain;
+  ctx.fillRect(0, 0, size, size);
+
+  const red = 'rgba(168, 38, 36, 0.88)';
+  ctx.strokeStyle = red;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(26, 26, size - 52, size - 52);
+  ctx.lineWidth = 3;
+  ctx.strokeRect(44, 44, size - 88, size - 88);
+
+  ctx.fillStyle = red;
+  ctx.textAlign = 'center';
+  ctx.font = '700 italic 92px "Inter Variable", sans-serif';
+  ctx.fillText('Nonna', size / 2, 210);
+  ctx.font = '700 40px "Inter Variable", sans-serif';
+  ctx.fillText('P I Z Z A', size / 2, 268);
+
+  // A slice, drawn as a line print.
+  ctx.lineWidth = 6;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(size / 2 - 60, 310);
+  ctx.quadraticCurveTo(size / 2, 290, size / 2 + 60, 310);
+  ctx.lineTo(size / 2, 420);
+  ctx.closePath();
+  ctx.stroke();
+  for (const [x, y] of [
+    [-18, 330],
+    [16, 345],
+    [-2, 375],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(size / 2 + x, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.font = '600 20px "Inter Variable", sans-serif';
+  ctx.fillText('HOT · FRESH · TO YOUR DOOR', size / 2, 460);
+  return canvasTexture(canvas);
+}

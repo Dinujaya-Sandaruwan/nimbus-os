@@ -5,6 +5,7 @@ import {
   IcosahedronGeometry,
   InstancedMesh,
   Matrix4,
+  PlaneGeometry,
   MeshStandardMaterial,
   Quaternion,
   Vector3,
@@ -15,7 +16,7 @@ import { glow, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place, tube } from '@/intro/shared/render/meshes';
 import { createRng } from '@/intro/shared/textures/noise';
 
-import { cardboardTexture } from './textures';
+import { cardboardTexture, pizzaLidTexture } from './textures';
 
 /** Moving boxes nobody unpacked, stacked under the notice board, pizza box on top. */
 function buildBoxes(): Group {
@@ -32,11 +33,13 @@ function buildBoxes(): Group {
   const pizza = new MeshStandardMaterial({ color: '#c9a778', roughness: 0.9 });
   const lid = box(0.36, 0.035, 0.36, pizza, { radius: 0.004 });
   group.add(place(lid, x + 0.02, 0.74, z + 0.04, [0, 0.35, 0]));
-  // A red logo stamp on the lid.
-  const stamp = makeMesh(new CylinderGeometry(0.07, 0.07, 0.001, 24), plastic('#b3262c', 0.8), {
-    castShadow: false,
-  });
-  group.add(place(stamp, x + 0.02, 0.758, z + 0.04));
+  // The printed top of the lid.
+  const print = makeMesh(
+    new PlaneGeometry(0.352, 0.352),
+    new MeshStandardMaterial({ map: pizzaLidTexture(), roughness: 0.85 }),
+    { castShadow: false },
+  );
+  group.add(place(print, x + 0.02, 0.7578, z + 0.04, [-Math.PI / 2, 0, 0.35]));
   return group;
 }
 
