@@ -6,13 +6,13 @@ import {
   SphereGeometry,
 } from 'three';
 
-import { BED, ROOM } from '@/intro/shared/layout';
+import { BED, DESK, ROOM } from '@/intro/shared/layout';
 import { metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { printTexture, rugTextures } from './decorTextures';
 import { buildGuitar } from './guitar';
-import { buildMonstera } from './plants';
+import { buildMonstera, buildPothos } from './plants';
 
 /** Woven rug in the middle of the floor, between the desk and the bed. */
 function buildRug(): Group {
@@ -32,6 +32,11 @@ function buildRug(): Group {
 /** Monstera in a stoneware pot by the window. */
 function buildFloorPlant(): Group {
   return place(buildMonstera(), ROOM.minX + 0.35, 0, 1.62);
+}
+
+/** Pothos on the desk between the lamp and the monitor, trailing towards the front. */
+function buildDeskPlant(): Group {
+  return place(buildPothos(), 0.78, DESK.topY, -2.0);
 }
 
 /** Flush dome light in the middle of the ceiling, switched off. */
@@ -84,11 +89,18 @@ function buildPrint(): Group {
   return group;
 }
 
-/** The rest of the room: rug, plant, ceiling light, a print and a guitar. */
+/** The rest of the room: rug, plants, ceiling light, a print and a guitar. */
 export function buildDecor(): Group {
   const group = new Group();
   group.name = 'decor';
-  group.add(buildRug(), buildFloorPlant(), buildCeilingLight(), buildPrint(), placeGuitar());
+  group.add(
+    buildRug(),
+    buildFloorPlant(),
+    buildDeskPlant(),
+    buildCeilingLight(),
+    buildPrint(),
+    placeGuitar(),
+  );
   return group;
 }
 
