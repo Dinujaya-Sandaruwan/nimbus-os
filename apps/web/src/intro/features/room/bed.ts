@@ -247,7 +247,7 @@ function buildNightstand(): { group: Group; light: PointLight } {
       lampZ,
     ),
   );
-  const light = new PointLight('#ffb36b', 1.1, 3.4, 2);
+  const light = new PointLight('#ffb36b', 1.5, 4.2, 2);
   light.position.set(lampX, shadeY - 0.02, lampZ);
   group.add(light);
 

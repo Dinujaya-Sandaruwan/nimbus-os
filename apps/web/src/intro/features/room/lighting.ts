@@ -29,6 +29,6 @@ export function buildLighting(quality: Quality): Group {
   key.shadow.radius = 3;
   group.add(key, key.target);
 
-  group.add(new HemisphereLight('#2c3656', '#100d0c', 0.6));
+  group.add(new HemisphereLight('#3a4568', '#1a1512', 1.1));
   return group;
 }

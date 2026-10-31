@@ -217,7 +217,7 @@ export function buildWindow(): Group {
     buildSillPlant(),
   );
 
-  const light = new RectAreaLight('#8ea3e0', 2.2, WINDOW.width - 0.1, WINDOW.height - 0.1);
+  const light = new RectAreaLight('#8ea3e0', 3.2, WINDOW.width - 0.1, WINDOW.height - 0.1);
   light.position.set(WALL + 0.01, WINDOW.y, WINDOW.z);
   light.lookAt(WALL + 1, WINDOW.y - 0.4, WINDOW.z);
   group.add(light);
