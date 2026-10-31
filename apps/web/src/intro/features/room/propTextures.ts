@@ -73,27 +73,134 @@ export function canTexture(base: string, accent: string, name: string): Texture 
   return canvasTexture(canvas);
 }
 
-/** Crumpled print-out with code on it. */
+/** The code on the printed page: the emulator's boot routine. */
+const PRINTED_CODE = [
+  "import { V86 } from 'v86';",
+  "import { loadImage } from './images';",
+  '',
+  'export interface BootOptions {',
+  '  memoryMb: number;',
+  '  network: boolean;',
+  '  onLine?: (line: string) => void;',
+  '}',
+  '',
+  '/** Starts the machine and resolves once the shell prompt is up. */',
+  'export async function boot(options: BootOptions) {',
+  "  const image = await loadImage('alpine-3.20');",
+  '  const machine = new V86({',
+  '    wasm_path: WASM_URL,',
+  '    memory_size: options.memoryMb * 1024 * 1024,',
+  '    vga_memory_size: 8 * 1024 * 1024,',
+  '    bios: { url: SEABIOS_URL },',
+  '    vga_bios: { url: VGABIOS_URL },',
+  '    hda: { buffer: image },',
+  '    autostart: true,',
+  '  });',
+  '',
+  '  let buffer = "";',
+  "  machine.add_listener('serial0-output-byte', (byte) => {",
+  '    const char = String.fromCharCode(byte);',
+  "    if (char === '\\n') {",
+  '      options.onLine?.(buffer);',
+  '      buffer = "";',
+  '    } else {',
+  '      buffer += char;',
+  '    }',
+  '  });',
+  '',
+  '  await waitFor(machine, /login:/, 90_000);',
+  "  machine.serial0_send('root\\n');",
+  '  await waitFor(machine, /# $/, 20_000);',
+  '  if (options.network) await startRelay(machine);',
+  '  return machine;',
+  '}',
+  '',
+  'function waitFor(machine: V86, prompt: RegExp, timeout: number) {',
+  '  return new Promise<void>((resolve, reject) => {',
+  '    const timer = setTimeout(',
+  "      () => reject(new Error('boot timed out')),",
+  '      timeout,',
+  '    );',
+  '    const seen: string[] = [];',
+  "    machine.add_listener('serial0-output-byte', (byte) => {",
+  '      seen.push(String.fromCharCode(byte));',
+  "      if (prompt.test(seen.join(''))) {",
+  '        clearTimeout(timer);',
+  '        resolve();',
+  '      }',
+  '    });',
+  '  });',
+  '}',
+];
+
+/**
+ * An A4 sheet of laser-printed code: header and line numbers, slightly
+ * uneven toner, a pen ring round the buggy line and a scribbled note.
+ */
 export function printoutTexture(): Texture {
-  const width = 256;
-  const height = 340;
+  const width = 1024;
+  const height = Math.round(width * 1.414);
   const { canvas, ctx } = createCanvas(width, height);
   const rng = createRng(8);
-  ctx.fillStyle = '#e9e6dd';
+  ctx.fillStyle = '#e9e7e1';
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = 'rgba(40,40,50,0.75)';
-  for (let y = 24; y < height - 20; y += 9) {
-    const indent = Math.floor(rng() * 4) * 12;
-    ctx.fillRect(18 + indent, y, 40 + rng() * 150, 3);
+  // Paper fibre: faint mottling.
+  for (let i = 0; i < 6000; i++) {
+    ctx.fillStyle = `rgba(120, 112, 100, ${rng() * 0.05})`;
+    ctx.fillRect(rng() * width, rng() * height, 1 + rng() * 3, 1 + rng() * 3);
   }
-  ctx.strokeStyle = 'rgba(200, 30, 40, 0.8)';
+  const margin = 96;
+  const mono = '"JetBrains Mono", "SF Mono", Menlo, Consolas, monospace';
+  // Running header, as printed from the editor.
+  ctx.fillStyle = '#4a4a4e';
+  ctx.font = `500 15px ${mono}`;
+  ctx.fillText('src/machine/boot.ts', margin, 64);
+  ctx.textAlign = 'right';
+  ctx.fillText('Page 1 of 3', width - margin, 64);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#9a9894';
+  ctx.fillRect(margin, 76, width - margin * 2, 1);
+
+  const lineHeight = 21.5;
+  const top = 118;
+  ctx.font = `400 15.5px ${mono}`;
+  PRINTED_CODE.forEach((line, index) => {
+    const y = top + index * lineHeight;
+    ctx.fillStyle = '#8d8b87';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(index + 1), margin + 22, y);
+    ctx.textAlign = 'left';
+    // Toner lays down a touch unevenly from line to line.
+    const tone = 30 + Math.floor(rng() * 22);
+    ctx.fillStyle = `rgb(${tone}, ${tone}, ${tone + 4})`;
+    ctx.fillText(line, margin + 44, y);
+  });
+
+  // Red ballpoint: a ring round the timeout and a note in the margin.
+  const ringY = top + 33 * lineHeight - 5;
+  ctx.strokeStyle = 'rgba(176, 32, 40, 0.85)';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.ellipse(120, 150, 70, 18, -0.05, 0, Math.PI * 2);
+  ctx.ellipse(margin + 290, ringY, 272, 19, -0.02, 0.2, Math.PI * 2 + 0.5);
   ctx.stroke();
-  ctx.fillStyle = 'rgba(200, 30, 40, 0.9)';
-  ctx.font = `700 30px ${HAND_FONT}`;
-  ctx.fillText('why??', 170, 205);
+  ctx.beginPath();
+  ctx.moveTo(margin + 560, ringY - 6);
+  ctx.quadraticCurveTo(margin + 640, ringY - 60, margin + 690, ringY - 70);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(176, 32, 40, 0.9)';
+  ctx.font = `700 46px ${HAND_FONT}`;
+  ctx.fillText('why 90s??', margin + 600, ringY - 84);
+  // A coffee ring from a mug put down on it.
+  ctx.strokeStyle = 'rgba(112, 72, 36, 0.3)';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.arc(width - 230, height - 260, 92, 0.4, Math.PI * 1.7);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(120, 82, 46, 0.08)';
+  ctx.lineWidth = 16;
+  ctx.beginPath();
+  ctx.arc(width - 232, height - 258, 90, 1.9, Math.PI * 2.2);
+  ctx.stroke();
   return canvasTexture(canvas);
 }
 

@@ -16,7 +16,6 @@ import {
 import { DESK, ROOM, SHELF } from '@/intro/shared/layout';
 import { glow, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
-import { createRng } from '@/intro/shared/textures/noise';
 
 import { can, headphoneStand, mug, phone } from './deskGear';
 import { notebook, pen } from './stationery';
@@ -254,22 +253,36 @@ function duck(): Group {
   return group;
 }
 
-function printout(): ReturnType<typeof makeMesh> {
-  const geometry = new PlaneGeometry(0.21, 0.28, 8, 10);
-  const rng = createRng(4);
+/**
+ * An A4 sheet lying on the desk: flat in the middle, its long edges lifting
+ * a few millimetres where the page was curled by the printer, with one corner
+ * dog-eared up. Built lying down, so it can be placed and turned freely.
+ */
+function printout(): Group {
+  const width = 0.21;
+  const length = 0.297;
+  const geometry = new PlaneGeometry(width, length, 24, 32).rotateX(-Math.PI / 2);
   const position = geometry.getAttribute('position');
-  for (let i = 0; i < position.count; i++)
-    position.setZ(i, rng() * 0.004 + Math.abs(position.getX(i)) * 0.02);
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i) / (width / 2);
+    const z = position.getZ(i) / (length / 2);
+    const curl = 0.0035 * Math.abs(x) ** 3;
+    // The near right corner, lifted where it was thumbed.
+    const corner = Math.max(0, x + z - 1.55);
+    position.setY(i, 0.0004 + curl + 0.03 * corner * corner);
+  }
   geometry.computeVertexNormals();
   const sheet = makeMesh(
     geometry,
-    new MeshStandardMaterial({ map: printoutTexture(), roughness: 0.9, side: DoubleSide }),
-    {
-      castShadow: false,
-    },
+    new MeshStandardMaterial({
+      map: printoutTexture(),
+      roughness: 0.88,
+      side: DoubleSide,
+      envMapIntensity: 0.6,
+    }),
+    { castShadow: false },
   );
-  sheet.rotation.x = -Math.PI / 2;
-  return sheet;
+  return new Group().add(sheet);
 }
 
 /** Everything that makes the desk look lived in. */
@@ -295,7 +308,8 @@ function buildDeskProps(): Group {
 
   group.add(place(phone(), 1.73, top, -1.74, [0, -0.3, 0]));
 
-  group.add(place(printout(), 1.6, top + 0.002, -2.06, [0, 0, 0]));
+  // A printout of the boot code, pushed back between the monitor and the cans.
+  group.add(place(printout(), 1.555, top, -1.98, [0, 0.16, 0]));
   return group;
 }
 
