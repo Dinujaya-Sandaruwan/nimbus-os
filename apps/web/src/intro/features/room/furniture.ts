@@ -11,6 +11,7 @@ import {
 } from 'three';
 
 import { DESK, ROOM, SHELF } from '@/intro/shared/layout';
+import { type Daylight, nightLamp } from '@/intro/shared/render/daylight';
 import { glow, metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 import type { Quality } from '@/intro/shared/render/quality';
@@ -70,8 +71,8 @@ function buildDesk(): Group {
   return group;
 }
 
-/** Architect's lamp at the left end of the desk; returns its spot light too. */
-function buildLamp(quality: Quality): { group: Group; light: SpotLight } {
+/** Architect's lamp at the left end of the desk, lit at night. */
+function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
   const group = new Group();
   group.name = 'lamp';
   const paint = new MeshStandardMaterial({ color: '#1b1c20', roughness: 0.35, metalness: 0.6 });
@@ -137,7 +138,8 @@ function buildLamp(quality: Quality): { group: Group; light: SpotLight } {
       { castShadow: false },
     ),
   );
-  const bulb = makeMesh(new SphereGeometry(0.022, 16, 12), glow('#ffd9a8', 12), {
+  const bulbGlow = glow('#ffd9a8', 12);
+  const bulb = makeMesh(new SphereGeometry(0.022, 16, 12), bulbGlow, {
     castShadow: false,
   });
   bulb.position.y = 0.075;
@@ -160,7 +162,7 @@ function buildLamp(quality: Quality): { group: Group; light: SpotLight } {
   light.shadow.camera.near = 0.05;
   light.shadow.camera.far = 4;
   group.add(light, light.target);
-  return { group, light };
+  return { group, daylight: nightLamp([light], [bulbGlow]) };
 }
 
 function buildShelf(): Group {
@@ -241,5 +243,5 @@ export function buildFurniture(quality: Quality) {
   const group = new Group();
   const lamp = buildLamp(quality);
   group.add(buildDesk(), lamp.group, buildShelf(), buildChair());
-  return { group, lampLight: lamp.light };
+  return { group, daylight: lamp.daylight };
 }

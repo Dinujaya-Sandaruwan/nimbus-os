@@ -2,6 +2,7 @@ import {
   BackSide,
   BoxGeometry,
   Color,
+  type ColorRepresentation,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
@@ -19,16 +20,20 @@ export interface GlowPanel {
 }
 
 /**
- * Bakes a tiny stand-in of the room (dark box plus a few glowing panels where
+ * Bakes a tiny stand-in of the room (a box in the colour of its walls, plus a few glowing panels where
  * the real light sources are) into a prefiltered environment map. Glass,
- * metal and glossy plastic then reflect a believable night room instead of a
+ * metal and glossy plastic then reflect a believable room instead of a
  * studio, at the cost of one cube render at startup.
  */
-export function bakeEnvironment(renderer: WebGLRenderer, panels: GlowPanel[]): Texture {
+export function bakeEnvironment(
+  renderer: WebGLRenderer,
+  panels: GlowPanel[],
+  walls: ColorRepresentation = '#07080c',
+): Texture {
   const scene = new Scene();
   const room = new Mesh(
     new BoxGeometry(6, 3, 6),
-    new MeshBasicMaterial({ color: new Color('#07080c'), side: BackSide }),
+    new MeshBasicMaterial({ color: new Color(walls), side: BackSide }),
   );
   room.position.y = 1.5;
   scene.add(room);

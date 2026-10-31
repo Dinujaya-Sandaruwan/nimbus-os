@@ -1,6 +1,7 @@
 import { Group } from 'three';
 
 import { ROOM, SCONCE, WINDOW } from '@/intro/shared/layout';
+import { allOf, type Daylight } from '@/intro/shared/render/daylight';
 import type { GlowPanel } from '@/intro/shared/render/environment';
 import type { Quality } from '@/intro/shared/render/quality';
 
@@ -18,8 +19,8 @@ import { buildShell } from './shell';
 import { buildWardrobe } from './wardrobe';
 import { buildWindow } from './window';
 
-/** Where the room's bright things are, for the baked reflection map. */
-const ENV_PANELS: GlowPanel[] = [
+/** Where the room's bright things are at night, for the baked reflection map. */
+const NIGHT_PANELS: GlowPanel[] = [
   {
     color: '#ffb066',
     intensity: 1.6,
@@ -36,25 +37,43 @@ const ENV_PANELS: GlowPanel[] = [
   { color: '#ffb066', intensity: 1.4, position: BEDSIDE_LAMP, size: [0.22, 0.16] },
 ];
 
+/** By day the window is the only bright thing in the room. */
+const DAY_PANELS: GlowPanel[] = [
+  {
+    color: '#eef3fb',
+    intensity: 6,
+    position: [ROOM.minX, WINDOW.y, WINDOW.z],
+    size: [WINDOW.width, WINDOW.height],
+  },
+  {
+    color: '#f3e3c8',
+    intensity: 1.2,
+    position: [-0.6, 0.02, -0.4],
+    size: [1.4, 1],
+  },
+];
+
 /** Room build steps, so the loader can report progress between them. */
 export function roomSteps(quality: Quality) {
   const group = new Group();
   group.name = 'room';
   const clock = buildClock();
-  let lampLight: ReturnType<typeof buildFurniture>['lampLight'] | undefined;
+  const daylights: Daylight[] = [];
+  const take = ({ group: part, daylight }: { group: Group; daylight: Daylight }): Group => {
+    daylights.push(daylight);
+    return part;
+  };
 
   const steps: [label: string, run: () => void][] = [
-    ['Putting up walls', () => group.add(buildShell(), buildPoster(), buildWindow())],
-    ['Wiring the lights', () => group.add(buildLighting(quality), buildSconce())],
+    ['Putting up walls', () => group.add(buildShell(), buildPoster(), take(buildWindow()))],
+    ['Wiring the lights', () => group.add(take(buildLighting(quality)), take(buildSconce()))],
     [
       'Assembling the desk',
       () => {
-        const furniture = buildFurniture(quality);
-        lampLight = furniture.lampLight;
-        group.add(furniture.group, clock.group);
+        group.add(take(buildFurniture(quality)), clock.group);
       },
     ],
-    ['Making the bed', () => group.add(buildBed())],
+    ['Making the bed', () => group.add(take(buildBed()))],
     ['Furnishing the room', () => group.add(buildDoor(), buildWardrobe(), buildDecor())],
     ['Making a mess', () => group.add(buildProps(), buildClutter())],
   ];
@@ -62,9 +81,10 @@ export function roomSteps(quality: Quality) {
   return {
     group,
     steps,
-    envPanels: ENV_PANELS,
-    get lampLight() {
-      return lampLight;
+    envPanels: { night: NIGHT_PANELS, day: DAY_PANELS },
+    /** Sets every light and view in the room for a time of day, 0 night to 1 day. */
+    setDaylight(t: number): void {
+      allOf(...daylights)(t);
     },
     update(): void {
       clock.update();

@@ -37,8 +37,8 @@ export function buildShell(): Group {
     ),
     roughness: 1,
   });
-  // Walls only receive; nothing in the room sits behind them.
-  const wall = { castShadow: false };
+  // Walls cast too: they are what keeps the sun and moon out except through the window.
+  const wall = { castShadow: true };
 
   const outline = new Shape()
     .moveTo(ROOM.minX, 0)

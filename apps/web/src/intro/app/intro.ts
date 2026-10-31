@@ -4,6 +4,7 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { createCameraRig } from '@/intro/features/camera/rig';
 import { buildComputer } from '@/intro/features/computer';
 import { createControls } from '@/intro/features/controls';
+import { createDaylightCycle, initialDaylight } from '@/intro/features/daylight';
 import { createHint } from '@/intro/features/hint';
 import { createLoader, nextPaint } from '@/intro/features/loader';
 import { buildNotice } from '@/intro/features/notice';
@@ -12,6 +13,7 @@ import { createTweens, wait } from '@/intro/shared/anim/tweens';
 import { config } from '@/intro/shared/config';
 import { loadFonts } from '@/intro/shared/fonts';
 import { CORKBOARD, ROOM } from '@/intro/shared/layout';
+import { lerp } from '@/intro/shared/render/daylight';
 import { bakeEnvironment } from '@/intro/shared/render/environment';
 import { startFrameGovernor } from '@/intro/shared/render/governor';
 import { freezeStatic } from '@/intro/shared/render/meshes';
@@ -61,16 +63,30 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
   loader.progress('Warming up the GPU', (room.steps.length + 2.5) / total);
   await nextPaint();
-  scene.environment = bakeEnvironment(renderer, [
-    ...room.envPanels,
-    {
-      color: '#ffb566',
-      intensity: 1.6,
-      position: [CORKBOARD.x, CORKBOARD.y + CORKBOARD.height / 2, ROOM.backZ],
-      size: [CORKBOARD.width, 0.08],
-    },
-  ]);
-  scene.environmentIntensity = 0.9;
+  const fairyLights = {
+    color: '#ffb566',
+    intensity: 1.6,
+    position: [CORKBOARD.x, CORKBOARD.y + CORKBOARD.height / 2, ROOM.backZ] as [
+      number,
+      number,
+      number,
+    ],
+    size: [CORKBOARD.width, 0.08] as [number, number],
+  };
+  const reflections = {
+    night: bakeEnvironment(renderer, [...room.envPanels.night, fairyLights]),
+    day: bakeEnvironment(renderer, [...room.envPanels.day, fairyLights], '#3b3936'),
+  };
+  // Everything the time of day touches. The swap of reflections happens
+  // mid-fade, when the blend hides it.
+  const daylight = createDaylightCycle(initialDaylight(), (t) => {
+    room.setDaylight(t);
+    scene.environment = t < 0.5 ? reflections.night : reflections.day;
+    scene.environmentIntensity = lerp(0.9, 1, t);
+    renderer.toneMappingExposure = lerp(1.05, 0.95, t);
+    // Sunlit white paper would otherwise glow; only real lights should.
+    if (stage.bloom) stage.bloom.threshold = lerp(0.9, 2.2, t);
+  });
   freezeStatic(scene);
 
   const rig = createCameraRig(camera, stage.canvas, { onFirstLook: () => controls.hideTip() });
@@ -183,6 +199,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   const right = new Vector3();
   stage.onFrame((dt, elapsed) => {
     tweens.tick(dt);
+    daylight.update(dt);
     room.update();
     computer.update(dt, elapsed);
     rig.update(dt);
@@ -211,7 +228,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   });
 
   if (import.meta.env.DEV) {
-    Object.assign(window, { __intro: { stage, rig, tweens, computer, notice, room } });
+    Object.assign(window, { __intro: { stage, rig, tweens, computer, notice, room, daylight } });
   }
 
   stage.start();

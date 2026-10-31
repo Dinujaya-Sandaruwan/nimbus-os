@@ -9,6 +9,7 @@ import {
 } from 'three';
 
 import { DESK, ROOM, SCONCE, TOWER } from '@/intro/shared/layout';
+import { type Daylight, nightLamp } from '@/intro/shared/render/daylight';
 import { metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 
@@ -19,7 +20,7 @@ const SHADE_HEIGHT = 0.14;
  * and throws a pool of light onto the top of the PC so the case reads while
  * it is off; the bulb itself stays hidden inside the shade.
  */
-export function buildSconce(): Group {
+export function buildSconce(): { group: Group; daylight: Daylight } {
   const group = new Group();
   group.name = 'sconce';
   const brass = metal('#b08a4a', 0.32);
@@ -87,5 +88,5 @@ export function buildSconce(): Group {
   const spill = new PointLight('#ffb36b', 0.35, 1.4, 2);
   spill.position.set(SCONCE.x, SCONCE.y + 0.02, SCONCE.z - 0.05);
   group.add(spill);
-  return group;
+  return { group, daylight: nightLamp([down, spill], [linen]) };
 }

@@ -27,6 +27,8 @@ export interface Stage {
   camera: PerspectiveCamera;
   quality: Quality;
   canvas: HTMLCanvasElement;
+  /** The glow pass, if this device runs one; its threshold follows the time of day. */
+  bloom: UnrealBloomPass | null;
   /** Called every frame before rendering. Returns an unsubscribe function. */
   onFrame(callback: FrameCallback): () => void;
   onResize(callback: (width: number, height: number) => void): () => void;
@@ -82,9 +84,8 @@ export function createStage(container: HTMLElement): Stage {
     ao.blendIntensity = 0.9;
     composer.addPass(ao);
   }
-  if (quality.bloom) {
-    composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.5, 0.9));
-  }
+  const bloom = quality.bloom ? new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.5, 0.9) : null;
+  if (bloom) composer.addPass(bloom);
   composer.addPass(new OutputPass());
   composer.addPass(createFinishPass());
 
@@ -123,6 +124,7 @@ export function createStage(container: HTMLElement): Stage {
     camera,
     quality,
     canvas,
+    bloom,
     onFrame(callback) {
       frameCallbacks.add(callback);
       return () => frameCallbacks.delete(callback);

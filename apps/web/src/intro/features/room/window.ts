@@ -9,10 +9,11 @@ import {
 } from 'three';
 
 import { ROOM, WINDOW } from '@/intro/shared/layout';
+import { allOf, type Daylight, lightBlend } from '@/intro/shared/render/daylight';
 import { glass, metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
-import { buildNightView } from './nightView';
+import { buildWindowView } from './windowView';
 
 const FRAME = 0.055;
 /** Wall face of the window; x grows into the room. */
@@ -102,7 +103,8 @@ function curtain(width: number, height: number, material: MeshStandardMaterial) 
     }
     geometry.computeVertexNormals();
   }
-  const mesh = makeMesh(geometry, material, { castShadow: false });
+  // Casts, so the sun through the window catches the folds.
+  const mesh = makeMesh(geometry, material);
   mesh.rotation.y = Math.PI / 2;
   return mesh;
 }
@@ -202,14 +204,16 @@ function buildSillPlant(): Group {
 }
 
 /**
- * Window in the left wall looking out on the city at night. The glass lets
- * a soft cool light into the room; the key light stands in for the moon.
+ * Window in the left wall looking out on the city. The glass lets soft sky
+ * light into the room: faint and cool at night, bright by day. The sun and
+ * moon themselves are in the room lighting.
  */
-export function buildWindow(): Group {
+export function buildWindow(): { group: Group; daylight: Daylight } {
   const group = new Group();
   group.name = 'window';
+  const view = buildWindowView();
   group.add(
-    buildNightView(),
+    view.group,
     buildReveal(),
     buildFrame(),
     buildCurtains(),
@@ -217,9 +221,17 @@ export function buildWindow(): Group {
     buildSillPlant(),
   );
 
-  const light = new RectAreaLight('#8ea3e0', 3.2, WINDOW.width - 0.1, WINDOW.height - 0.1);
-  light.position.set(WALL + 0.01, WINDOW.y, WINDOW.z);
-  light.lookAt(WALL + 1, WINDOW.y - 0.4, WINDOW.z);
+  // Kept clear of the sill and reveal: an area light grazing a surface
+  // right next to it paints a hot line along it.
+  const light = new RectAreaLight('#8ea3e0', 3.2, WINDOW.width - 0.2, WINDOW.height - 0.3);
+  light.position.set(WALL + 0.06, WINDOW.y + 0.06, WINDOW.z);
+  light.lookAt(WALL + 1, WINDOW.y - 0.3, WINDOW.z);
   group.add(light);
-  return group;
+  return {
+    group,
+    daylight: allOf(
+      view.daylight,
+      lightBlend(light, { color: '#8ea3e0', intensity: 3.2 }, { color: '#e4ecf7', intensity: 7 }),
+    ),
+  };
 }

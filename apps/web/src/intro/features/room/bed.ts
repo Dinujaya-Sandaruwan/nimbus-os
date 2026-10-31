@@ -8,6 +8,7 @@ import {
 } from 'three';
 
 import { BED, NIGHTSTAND } from '@/intro/shared/layout';
+import { type Daylight, nightLamp } from '@/intro/shared/render/daylight';
 import { metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
@@ -155,7 +156,7 @@ function buildBedding(): Group {
 }
 
 /** Bedside table with a drawer, a lamp, a paperback and a phone. */
-function buildNightstand(): { group: Group; light: PointLight } {
+function buildNightstand(): { group: Group; daylight: Daylight } {
   const group = new Group();
   const { x, z, width, depth, height } = NIGHTSTAND;
   const wood = oak(43);
@@ -271,15 +272,16 @@ function buildNightstand(): { group: Group; light: PointLight } {
       [0, -0.2, 0],
     ),
   );
-  return { group, light };
+  return { group, daylight: nightLamp([light], [linen]) };
 }
 
 /** The bed along the right wall with its bedside table and reading lamp. */
-export function buildBed(): Group {
+export function buildBed(): { group: Group; daylight: Daylight } {
   const group = new Group();
   group.name = 'bed';
-  group.add(buildFrame(), buildBedding(), buildNightstand().group);
-  return group;
+  const nightstand = buildNightstand();
+  group.add(buildFrame(), buildBedding(), nightstand.group);
+  return { group, daylight: nightstand.daylight };
 }
 
 /** Where the bedside lamp's shade is, for the baked reflections. */

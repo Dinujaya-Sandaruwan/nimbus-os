@@ -1,34 +1,56 @@
-import { DirectionalLight, Group, HemisphereLight } from 'three';
+import { DirectionalLight, Group, HemisphereLight, Vector3 } from 'three';
 
-import { CORKBOARD, ROOM, TOWER } from '@/intro/shared/layout';
+import { ROOM } from '@/intro/shared/layout';
+import { allOf, type Daylight, hemisphereBlend, lightBlend } from '@/intro/shared/render/daylight';
 import type { Quality } from '@/intro/shared/render/quality';
 
 /**
- * Night light for the room: a cool, low key light as if from a street lamp
- * outside the window, and faint bounce.
+ * Which way the sun and moon shine: in through the window, down and a
+ * little towards the back wall, so the bright patch lands on the rug in view.
  */
-export function buildLighting(quality: Quality): Group {
+const SKY_DIRECTION = new Vector3(1, -0.75, -0.45).normalize();
+const ROOM_CENTRE = new Vector3((ROOM.minX + ROOM.maxX) / 2, 1, (ROOM.backZ + ROOM.frontZ) / 2);
+
+/**
+ * Light from outside: the moon at night, the sun by day. It sits outside
+ * the left wall and only reaches in through the window, since the walls and
+ * ceiling cast shadows; that cut-out is the window-shaped patch on the floor.
+ * A hemisphere stands in for light bounced around the room.
+ */
+export function buildLighting(quality: Quality): { group: Group; daylight: Daylight } {
   const group = new Group();
   group.name = 'lighting';
 
-  const key = new DirectionalLight('#8ea3e0', 0.85);
-  key.position.set(ROOM.minX + 0.6, 2.5, 1.8);
-  key.target.position.set((CORKBOARD.x + TOWER.x) / 2, 0.9, ROOM.backZ);
-  key.castShadow = quality.shadows;
-  key.shadow.mapSize.set(quality.keyShadowSize, quality.keyShadowSize);
-  Object.assign(key.shadow.camera, {
-    left: -3,
-    right: 3,
-    top: 2.2,
-    bottom: -2.2,
-    near: 0.5,
-    far: 9,
+  const sky = new DirectionalLight('#8ea3e0', 1);
+  sky.position.copy(ROOM_CENTRE).addScaledVector(SKY_DIRECTION, -9);
+  sky.target.position.copy(ROOM_CENTRE);
+  sky.castShadow = quality.shadows;
+  sky.shadow.mapSize.set(quality.keyShadowSize, quality.keyShadowSize);
+  Object.assign(sky.shadow.camera, {
+    left: -4.2,
+    right: 4.2,
+    top: 4.2,
+    bottom: -4.2,
+    near: 3,
+    far: 16,
   });
-  key.shadow.bias = -0.0004;
-  key.shadow.normalBias = 0.02;
-  key.shadow.radius = 3;
-  group.add(key, key.target);
+  sky.shadow.bias = -0.0003;
+  sky.shadow.normalBias = 0.03;
+  sky.shadow.radius = 4;
+  group.add(sky, sky.target);
 
-  group.add(new HemisphereLight('#3a4568', '#1a1512', 1.1));
-  return group;
+  const bounce = new HemisphereLight('#3a4568', '#1a1512', 1);
+  group.add(bounce);
+
+  return {
+    group,
+    daylight: allOf(
+      lightBlend(sky, { color: '#9fb2e8', intensity: 0.7 }, { color: '#fff0d8', intensity: 9 }),
+      hemisphereBlend(
+        bounce,
+        { sky: '#3a4568', ground: '#1a1512', intensity: 0.95 },
+        { sky: '#dfe3ea', ground: '#a08c74', intensity: 2.6 },
+      ),
+    ),
+  };
 }
