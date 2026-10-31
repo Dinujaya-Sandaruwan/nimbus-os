@@ -13,6 +13,7 @@ import {
   D,
   FRONT_FAN,
   GPU,
+  GPU_POWER,
   H,
   SHEET,
   SHROUD_FRONT,
@@ -306,7 +307,13 @@ function shroud(batch: Batch, m: TowerMaterials, group: Group): void {
   const centreX = (TRAY_X + inner) / 2;
   // Cut-out for the graphics card's power, and two by the tray for the board's cables.
   const cutouts = [
-    { x: -0.07 - centreX, y: -(-0.064 - centreZ), width: 0.032, height: 0.05, radius: 0.006 },
+    {
+      x: GPU_POWER.cutout.x - centreX,
+      y: -(GPU_POWER.cutout.z - centreZ),
+      width: 0.032,
+      height: 0.05,
+      radius: 0.006,
+    },
     { x: TRAY_X - 0.03 - centreX, y: -(0.109 - centreZ), width: 0.04, height: 0.02, radius: 0.006 },
   ];
   const topPlate = plateShape(width, length, 0.004, cutouts);
