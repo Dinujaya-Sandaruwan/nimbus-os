@@ -1,4 +1,10 @@
-import { CylinderGeometry, Group, MeshStandardMaterial, TorusGeometry } from 'three';
+import {
+  CircleGeometry,
+  CylinderGeometry,
+  Group,
+  MeshStandardMaterial,
+  TorusGeometry,
+} from 'three';
 
 import { CLOCK, ROOM } from '@/intro/shared/layout';
 import { glass, metal, plastic } from '@/intro/shared/render/materials';
@@ -53,14 +59,12 @@ export function buildClock() {
   body.position.z = 0.0175;
   group.add(body);
 
+  // A flat disc maps the canvas upright, so 12 sits at the top as drawn.
   const dial = makeMesh(
-    new CylinderGeometry(r - 0.006, r - 0.006, 0.002, 64),
+    new CircleGeometry(r - 0.006, 64),
     new MeshStandardMaterial({ map: dialTexture(), roughness: 0.7 }),
     { castShadow: false },
   );
-  dial.rotation.x = Math.PI / 2;
-  // Cylinder caps map the texture rotated; turn it so 12 sits on top.
-  dial.rotation.y = -Math.PI / 2;
   dial.position.z = 0.036;
   group.add(dial);
 
