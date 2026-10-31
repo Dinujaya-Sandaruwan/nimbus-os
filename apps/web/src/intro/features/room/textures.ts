@@ -29,7 +29,7 @@ export function plasterMaps(repeat: [number, number], paint: [Rgb, Rgb]): Surfac
   return {
     map: canvasTexture(canvas, { repeat }),
     roughnessMap: fieldTexture(blotch, size, (v) => 0.82 + v * 0.12, { repeat }),
-    normalMap: normalTexture(field, size, 0.2, { repeat }),
+    normalMap: normalTexture(field, size, 0.09, { repeat }),
   };
 }
 

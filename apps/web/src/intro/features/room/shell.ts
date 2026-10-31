@@ -70,11 +70,11 @@ export function buildShell(): Group {
   left.rotation.y = Math.PI / 2;
   left.position.x = ROOM.minX;
   group.add(left);
-  const right = makeMesh(new PlaneGeometry(depth, ROOM.ceilingY), plaster, wall);
+  const right = makeMesh(metricPlane(depth, ROOM.ceilingY), plaster, wall);
   right.rotation.y = -Math.PI / 2;
   right.position.set(ROOM.maxX, ROOM.ceilingY / 2, (ROOM.backZ + ROOM.frontZ) / 2);
   group.add(right);
-  const front = makeMesh(new PlaneGeometry(width, ROOM.ceilingY), plaster, wall);
+  const front = makeMesh(metricPlane(width, ROOM.ceilingY), plaster, wall);
   front.rotation.y = Math.PI;
   front.position.set((ROOM.minX + ROOM.maxX) / 2, ROOM.ceilingY / 2, ROOM.frontZ);
   group.add(front);
@@ -157,4 +157,17 @@ export function buildShell(): Group {
   );
 
   return group;
+}
+
+/**
+ * A plane whose UVs are in metres, like the shape-built walls, so a shared
+ * texture keeps the same scale on every wall rather than stretching to fit.
+ */
+function metricPlane(width: number, height: number): PlaneGeometry {
+  const geometry = new PlaneGeometry(width, height);
+  const uv = geometry.attributes.uv;
+  if (uv) {
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * width, uv.getY(i) * height);
+  }
+  return geometry;
 }
