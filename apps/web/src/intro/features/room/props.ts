@@ -16,7 +16,8 @@ import { DESK, ROOM, SHELF } from '@/intro/shared/layout';
 import { glow, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
-import { can, headphoneStand, mug, phone } from './deskGear';
+import { can, mug, phone } from './deskGear';
+import { headphoneStand } from './headphones';
 import { buildDuck } from './duck';
 import { notebook, pen } from './stationery';
 
