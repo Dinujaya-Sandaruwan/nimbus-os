@@ -13,7 +13,10 @@ All notable changes to this project are documented here. The format follows
   flies into the monitor and Nimbus boots on it. Linux starts during the
   fly-in, so the desktop is ready sooner. The notice board can be read up
   close and links to the developer's portfolio. Add `?skip-intro` to the
-  address to go straight to the desktop.
+  address to go straight to the desktop. Drag, pinch, scroll or use the
+  arrow keys to look around the whole room: a made bed with a bedside
+  lamp, a window onto the city at night, a wardrobe, a door, a rug, a
+  plant, a guitar, a wall clock and a brass sconce lighting the desk.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
