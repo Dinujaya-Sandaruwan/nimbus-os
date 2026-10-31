@@ -1,0 +1,78 @@
+import { type BufferGeometry, type Matrix4, PlaneGeometry } from 'three';
+
+import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
+
+/** What is printed on each key, row by row in layout order; '' leaves a key blank. */
+export const LEGENDS: string[][] = [
+  ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'].concat([
+    'PrtSc',
+    'ScrLk',
+    'Pause',
+  ]),
+  ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'].concat([
+    'Ins',
+    'Home',
+    'PgUp',
+  ]),
+  ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Del', 'End', 'PgDn'],
+  ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
+  ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
+  ['Ctrl', 'Win', 'Alt', '', 'Alt', 'Fn', 'Menu', 'Ctrl', '←', '↓', '→'],
+];
+
+/** Ink colour for a legend on each keycap colour: dye-sublimated, never pure black or white. */
+const INK = { alpha: '#3b3a3d', modifier: '#e7e1d5', accent: '#f1e6d6' } as const;
+export type Ink = keyof typeof INK;
+
+export interface LegendCap {
+  text: string;
+  ink: Ink;
+  /** Size of the flat top of the keycap, in metres. */
+  width: number;
+  depth: number;
+  /** Places the legend on the keycap's top. */
+  matrix: Matrix4;
+}
+
+const CELL = 64;
+const ATLAS = 2048;
+
+/**
+ * Prints every legend into one atlas, each in a cell shaped like its key top,
+ * and returns one flat quad per key mapped to its cell, ready to merge.
+ */
+export function buildLegends(caps: LegendCap[]) {
+  const { canvas, ctx } = createCanvas(ATLAS, ATLAS);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const quads: BufferGeometry[] = [];
+  let cx = 0;
+  let cy = 0;
+  for (const cap of caps) {
+    if (!cap.text) continue;
+    const cellWidth = Math.round((CELL * cap.width) / cap.depth);
+    if (cx + cellWidth > ATLAS) {
+      cx = 0;
+      cy += CELL;
+    }
+    const single = cap.text.length === 1;
+    // Letters and digits sit large in the middle; words are small, like a real set.
+    const size = single ? 26 : cap.text.length > 4 ? 12 : 14;
+    ctx.font = `${single ? 500 : 600} ${size}px "Inter Variable", sans-serif`;
+    ctx.fillStyle = INK[cap.ink];
+    ctx.fillText(cap.text, cx + cellWidth / 2, cy + CELL / 2 + 1);
+
+    const quad = new PlaneGeometry(cap.width, cap.depth).rotateX(-Math.PI / 2);
+    const uv = quad.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) {
+      const u = (cx + uv.getX(i) * cellWidth) / ATLAS;
+      const v = 1 - (cy + (1 - uv.getY(i)) * CELL) / ATLAS;
+      uv.setXY(i, u, v);
+    }
+    quads.push(quad.applyMatrix4(cap.matrix));
+    cx += cellWidth;
+  }
+  const texture = canvasTexture(canvas);
+  texture.anisotropy = 8;
+  return { quads, texture };
+}

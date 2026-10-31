@@ -13,6 +13,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
+import { buildLegends, LEGENDS, type LegendCap } from './keyLegends';
+
 /** One key unit, the width of a letter key. */
 const U = 0.019;
 const CAP_HEIGHT = 0.0095;
@@ -132,6 +134,10 @@ export function buildKeyboard() {
   );
 
   const caps: Record<Tone, BufferGeometry[]> = { alpha: [], modifier: [], accent: [] };
+  const legends: LegendCap[] = [];
+  const rowIndex = ROWS.map(() => 0);
+  // Just above the dished top, where the legend is printed.
+  const onTop = new Matrix4().makeTranslation(0, CAP_HEIGHT / 2 - 0.0004, 0);
   const shapes = new Map<number, BufferGeometry>();
   const originX = (-WIDTH_UNITS * U) / 2;
   const originZ = (-6.5 * U) / 2 + U / 2;
@@ -148,6 +154,15 @@ export function buildKeyboard() {
     turn.setFromEuler(new Euler(ROW_TILT[key.row] ?? 0, 0, 0));
     matrix.compose(new Vector3(originX + key.x, 0.0225 + (ROW_RISE[key.row] ?? 0), z), turn, one);
     caps[key.tone].push(shape.clone().applyMatrix4(matrix));
+    const index = rowIndex[key.row] ?? 0;
+    rowIndex[key.row] = index + 1;
+    legends.push({
+      text: LEGENDS[key.row]?.[index] ?? '',
+      ink: key.tone,
+      width: key.units * U - 0.0022 - 0.0036,
+      depth: U - 0.0022 - 0.0041,
+      matrix: matrix.clone().multiply(onTop),
+    });
   }
   const tones: Record<Tone, string> = {
     alpha: '#d2cdc3',
@@ -164,6 +179,22 @@ export function buildKeyboard() {
       ),
     );
   }
+  const printed = buildLegends(legends);
+  group.add(
+    makeMesh(
+      mergeGeometries(printed.quads),
+      new MeshStandardMaterial({
+        map: printed.texture,
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        roughness: 0.7,
+      }),
+      { castShadow: false },
+    ),
+  );
+  for (const quad of printed.quads) quad.dispose();
   for (const shape of shapes.values()) shape.dispose();
   return { group, backlight };
 }
