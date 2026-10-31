@@ -6,7 +6,8 @@ import { metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import type { Quality } from '@/intro/shared/render/quality';
 
-import { drape, pillow } from './cloth';
+import { pillow } from './bedPillow';
+import { drape } from './cloth';
 import { fabric } from './fabric';
 import { drumShade } from './lampShade';
 import { oak } from './textures';
@@ -109,26 +110,50 @@ function buildBedding(): Group {
   /** Height of the duvet's top at a point on the bed, from the mattress. */
   const onDuvet = (x: number, z: number) => duvet.surface(x - CX, z - duvetZ);
 
+  // Two pillows: one lying flat with the hollow of a head in it, the other
+  // propped askew against the headboard, a mustard cushion leaning on it.
   const pillowCase = fabric({ color: [234, 230, 220], seed: 63, repeat: [1, 1], creases: 5 });
-  for (const side of [-1, 1]) {
-    group.add(
-      place(
-        makeMesh(pillow(0.52, 0.15, 0.37, 20 + side), pillowCase),
-        CX + side * 0.28,
-        BED.mattressTopY + 0.075,
-        BED.headZ - 0.26,
-        [-0.32, side * 0.05, side * 0.02],
-      ),
-    );
-  }
+  group.add(
+    place(
+      pillow(pillowCase, {
+        width: 0.62,
+        depth: 0.42,
+        height: 0.17,
+        seed: 20,
+        dent: { u: 0.08, v: -0.12, depth: 0.42 },
+        flatten: 0.6,
+        lean: 0.3,
+      }),
+      CX - 0.29,
+      BED.mattressTopY + 0.062,
+      BED.headZ - 0.255,
+      [0, 0.06, 0],
+    ),
+  );
+  group.add(
+    place(
+      pillow(pillowCase, {
+        width: 0.62,
+        depth: 0.42,
+        height: 0.17,
+        seed: 21,
+        dent: { u: -0.15, v: 0.1, depth: 0.15 },
+        flatten: 0.7,
+      }),
+      CX + 0.3,
+      BED.mattressTopY + 0.2,
+      BED.headZ - 0.18,
+      [-0.9, -0.14, 0.06],
+    ),
+  );
   const mustard = fabric({ color: [192, 140, 66], seed: 64, repeat: [1, 1], creases: 4 });
   group.add(
     place(
-      makeMesh(pillow(0.37, 0.12, 0.33, 23), mustard),
-      CX + 0.12,
-      BED.mattressTopY + 0.11,
-      BED.headZ - 0.5,
-      [-0.62, 0.25, 0],
+      pillow(mustard, { width: 0.4, depth: 0.4, height: 0.13, seed: 23, piping: 0.005 }),
+      CX + 0.2,
+      BED.mattressTopY + 0.17,
+      BED.headZ - 0.38,
+      [-1.05, 0.3, 0.04],
     ),
   );
 

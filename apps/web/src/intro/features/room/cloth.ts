@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
 
 import { createRng } from '@/intro/shared/textures/noise';
 
@@ -392,35 +392,4 @@ export function drape(options: DrapeOptions): Drape {
     surface: (x, z) => baseAt(x, z) + offset + rise(x, z) + thickness / 2,
     outerEdge: rho + thickness / 2,
   };
-}
-
-/**
- * A pillow: a box whose faces swell in the middle and pinch to a seam
- * round the edge, like a stuffed case.
- */
-export function pillow(width: number, height: number, depth: number, seed: number): BufferGeometry {
-  const geometry = new BoxGeometry(width, height, depth, 24, 6, 18);
-  const position = geometry.attributes.position;
-  const field = folds(seed);
-  if (position) {
-    for (let i = 0; i < position.count; i++) {
-      const nx = position.getX(i) / (width / 2);
-      const ny = position.getY(i) / (height / 2);
-      const nz = position.getZ(i) / (depth / 2);
-      // Full in the middle, flat at the seam.
-      const fill = (1 - nx ** 6) * (1 - nz ** 6);
-      const squash = 0.22 + 0.78 * fill;
-      // Corners pull in a little, so the case does not end in sharp points.
-      const tuck = 1 - 0.07 * (nx * nz) ** 4;
-      const dent = field(nx, nz) * 0.12 * fill;
-      position.setXYZ(
-        i,
-        position.getX(i) * (1 - 0.06 * Math.abs(ny)) * tuck,
-        position.getY(i) * squash * (1 + dent),
-        position.getZ(i) * (1 - 0.06 * Math.abs(ny)) * tuck,
-      );
-    }
-    geometry.computeVertexNormals();
-  }
-  return geometry;
 }
