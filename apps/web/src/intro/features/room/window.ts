@@ -10,13 +10,13 @@ import {
 
 import { ROOM, WINDOW } from '@/intro/shared/layout';
 import { allOf, type Daylight, lightBlend } from '@/intro/shared/render/daylight';
-import { glass, metal } from '@/intro/shared/render/materials';
+import { metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { buildSnakePlant } from './plants';
+import { buildWindowFrame } from './windowFrame';
 import { buildWindowView } from './windowView';
 
-const FRAME = 0.055;
 /** Wall face of the window; x grows into the room. */
 const WALL = ROOM.minX;
 
@@ -28,46 +28,6 @@ export function windowHole() {
     v0: WINDOW.y - WINDOW.height / 2,
     v1: WINDOW.y + WINDOW.height / 2,
   };
-}
-
-/** Painted timber frame: outer frame, a mullion and a transom, set back in the reveal. */
-function buildFrame(): Group {
-  const group = new Group();
-  const paint = new MeshStandardMaterial({ color: '#d9d4ca', roughness: 0.55 });
-  const x = WALL - WINDOW.depth * 0.55;
-  const { z, y, width, height } = WINDOW;
-  const top = y + height / 2;
-  const bottom = y - height / 2;
-
-  const rail = (w: number, h: number, cy: number, cz: number) =>
-    group.add(place(box(0.06, h, w, paint, { radius: 0.004 }), x, cy, cz));
-  rail(width, FRAME, top - FRAME / 2, z);
-  rail(width, FRAME, bottom + FRAME / 2, z);
-  rail(FRAME, height, y, z - width / 2 + FRAME / 2);
-  rail(FRAME, height, y, z + width / 2 - FRAME / 2);
-  rail(0.04, height - 2 * FRAME, y, z);
-  const transomY = bottom + height * 0.68;
-  rail(width - 2 * FRAME, 0.04, transomY, z);
-
-  const pane = makeMesh(
-    new PlaneGeometry(width - 2 * FRAME, height - 2 * FRAME),
-    glass('#a9b8d6', 0.05),
-    {
-      castShadow: false,
-      receiveShadow: false,
-    },
-  );
-  pane.rotation.y = Math.PI / 2;
-  pane.position.set(x, y, z);
-  group.add(pane);
-
-  // Window handle on the right-hand sash.
-  const handle = metal('#c9c6bf', 0.3);
-  group.add(place(box(0.02, 0.05, 0.02, handle, { radius: 0.004 }), x + 0.04, y - 0.05, z + 0.05));
-  group.add(
-    place(box(0.015, 0.015, 0.08, handle, { radius: 0.005 }), x + 0.055, y - 0.07, z + 0.08),
-  );
-  return group;
 }
 
 /** The depth of the wall around the opening, and the sill inside. */
@@ -198,7 +158,7 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
   group.add(
     view.group,
     buildReveal(),
-    buildFrame(),
+    buildWindowFrame(),
     buildCurtains(),
     buildRadiator(),
     buildSillPlant(),
