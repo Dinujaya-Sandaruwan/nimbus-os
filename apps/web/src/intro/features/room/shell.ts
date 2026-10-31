@@ -81,7 +81,7 @@ export function buildShell(): Group {
 
   const ceiling = makeMesh(
     new PlaneGeometry(width, depth),
-    new MeshStandardMaterial({ color: '#d9d5cd', roughness: 0.95 }),
+    new MeshStandardMaterial({ color: '#e6e3dc', roughness: 0.95 }),
     wall,
   );
   ceiling.rotation.x = Math.PI / 2;
@@ -100,6 +100,24 @@ export function buildShell(): Group {
   floor.rotation.x = -Math.PI / 2;
   floor.position.set((ROOM.minX + ROOM.maxX) / 2, 0, (ROOM.backZ + ROOM.frontZ) / 2);
   group.add(floor);
+
+  // Stepped plaster cornice where the walls meet the ceiling.
+  const cornice = new MeshStandardMaterial({ color: '#e4e0d8', roughness: 0.8 });
+  const centreX = (ROOM.minX + ROOM.maxX) / 2;
+  const centreZ = (ROOM.backZ + ROOM.frontZ) / 2;
+  for (const [size, drop] of [
+    [0.07, 0.035],
+    [0.035, 0.085],
+  ] as const) {
+    const y = ROOM.ceilingY - drop / 2;
+    const inset = size / 2;
+    group.add(
+      place(box(width, drop, size, cornice), centreX, y, ROOM.backZ + inset),
+      place(box(width, drop, size, cornice), centreX, y, ROOM.frontZ - inset),
+      place(box(size, drop, depth, cornice), ROOM.minX + inset, y, centreZ),
+      place(box(size, drop, depth, cornice), ROOM.maxX - inset, y, centreZ),
+    );
+  }
 
   // Skirting boards.
   const skirting = new MeshStandardMaterial({ color: '#e2ded6', roughness: 0.5 });
