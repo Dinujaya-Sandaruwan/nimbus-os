@@ -2,111 +2,120 @@ import {
   Color,
   CylinderGeometry,
   Group,
-  InstancedMesh,
-  Matrix4,
   MeshBasicMaterial,
   MeshStandardMaterial,
-  Quaternion,
   SphereGeometry,
   Vector3,
 } from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 import { DESK, MONITOR, ROOM } from '@/intro/shared/layout';
 import { box, makeMesh, place, tube } from '@/intro/shared/render/meshes';
+import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
+import { createRng } from '@/intro/shared/textures/noise';
 
-const U = 0.019;
+import { buildKeyboard } from './keyboard';
 
-type Row = (number | [gap: number])[];
+const MAT = { width: 0.86, depth: 0.36 };
 
-/** Tenkeyless layout in key units; `[n]` is an n-unit gap. */
-const ROWS: Row[] = [
-  [1, [1], 1, 1, 1, 1, [0.5], 1, 1, 1, 1, [0.5], 1, 1, 1, 1, [0.25], 1, 1, 1],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, [0.25], 1, 1, 1],
-  [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, [0.25], 1, 1, 1],
-  [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25],
-  [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75, [1.25], 1],
-  [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25, [0.25], 1, 1, 1],
-];
-const WIDTH_UNITS = 18.25;
-
-function buildKeyboard() {
-  const group = new Group();
-  const width = WIDTH_UNITS * U + 0.014;
-  const depth = 6.5 * U + 0.014;
-  const frame = new MeshStandardMaterial({ color: '#17181c', roughness: 0.35, metalness: 0.7 });
-  group.add(place(box(width, 0.018, depth, frame, { radius: 0.004 }), 0, 0.009, 0));
-
-  // Switch plate: the backlight shows through the gaps between keycaps.
-  const backlight = new MeshStandardMaterial({
-    color: '#0b0b0e',
-    roughness: 0.6,
-    emissive: new Color('#7a6bff'),
-    emissiveIntensity: 0,
-  });
-  group.add(
-    place(box(width - 0.01, 0.002, depth - 0.01, backlight, { castShadow: false }), 0, 0.0185, 0),
-  );
-
-  const keys: { x: number; z: number; w: number }[] = [];
-  ROWS.forEach((row, r) => {
-    let cursor = 0;
-    const z = (r === 0 ? 0 : r + 0.5) * U;
-    for (const item of row) {
-      if (Array.isArray(item)) {
-        cursor += item[0];
-        continue;
-      }
-      keys.push({ x: (cursor + item / 2) * U, z, w: item });
-      cursor += item;
-    }
-  });
-
-  const caps = new InstancedMesh(
-    new RoundedBoxGeometry(1, 1, 1, 2, 0.12),
-    new MeshStandardMaterial({ color: '#1f2026', roughness: 0.62 }),
-    keys.length,
-  );
-  caps.castShadow = true;
-  caps.receiveShadow = true;
-  const matrix = new Matrix4();
-  const flat = new Quaternion();
-  const originX = (-WIDTH_UNITS * U) / 2;
-  const originZ = (-6.5 * U) / 2 + U / 2;
-  keys.forEach((key, index) => {
-    // Sculpted rows: each row sits a touch higher towards the back.
-    const lift = (5 - Math.min(key.z / U, 5)) * 0.0005;
-    matrix.compose(
-      new Vector3(originX + key.x, 0.025 + lift, originZ + key.z),
-      flat,
-      new Vector3(key.w * U - 0.0025, 0.01, U - 0.0025),
-    );
-    caps.setMatrixAt(index, matrix);
-  });
-  group.add(caps);
-  return { group, backlight };
+/**
+ * Mouse body: a sphere pulled into a mouse, flat underneath, highest just
+ * behind the middle under the palm and narrowing towards the buttons (-z).
+ */
+function mouseBody(): SphereGeometry {
+  const geometry = new SphereGeometry(1, 48, 32);
+  const position = geometry.attributes.position;
+  if (!position) return geometry;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const z = position.getZ(i);
+    const front = -z;
+    const width = 0.031 * (1 - 0.13 * front);
+    const hump = (front + 0.25) / 1.25;
+    const height = y > 0 ? 0.024 * (1 - 0.6 * hump * hump) : 0.005;
+    position.setXYZ(i, x * width, y * height, z * 0.062);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
 function buildMouse(strips: MeshBasicMaterial[]) {
   const group = new Group();
-  const shell = new MeshStandardMaterial({ color: '#141519', roughness: 0.4 });
-  const body = makeMesh(new SphereGeometry(1, 32, 20), shell);
-  body.scale.set(0.031, 0.021, 0.06);
-  body.position.set(0, 0.002, 0);
+  // Off-white like the keycaps: the two came as a set.
+  const shell = new MeshStandardMaterial({ color: '#d6d2c9', roughness: 0.55 });
+  const body = makeMesh(mouseBody(), shell);
+  body.position.y = 0.005;
   group.add(body);
   const wheel = makeMesh(
-    new CylinderGeometry(0.0055, 0.0055, 0.005, 16).rotateZ(Math.PI / 2),
-    new MeshStandardMaterial({ color: '#2d2f36', roughness: 0.7 }),
+    new CylinderGeometry(0.0055, 0.0055, 0.0045, 20).rotateZ(Math.PI / 2),
+    new MeshStandardMaterial({ color: '#3a3b41', roughness: 0.8 }),
     { castShadow: false },
   );
-  wheel.position.set(0, 0.021, 0.028);
+  wheel.position.set(0, 0.0265, -0.03);
   group.add(wheel);
-  const logo = new MeshBasicMaterial({ color: new Color('#050507') });
+  const logo = new MeshBasicMaterial({ color: new Color('#8f8c86') });
   strips.push(logo);
   group.add(
-    place(box(0.012, 0.002, 0.012, logo, { castShadow: false, radius: 0.004 }), 0, 0.0185, -0.028),
+    place(
+      box(0.01, 0.001, 0.01, logo, { castShadow: false, radius: 0.004 }),
+      0,
+      0.0285,
+      0.016,
+      [-0.12, 0, 0],
+    ),
   );
   return group;
+}
+
+/** Charcoal felt with a stitched edge, as on a cloth desk mat. */
+function matTexture() {
+  const width = 1024;
+  const height = Math.round((width * MAT.depth) / MAT.width);
+  const { canvas, ctx } = createCanvas(width, height);
+  ctx.fillStyle = '#2b2c31';
+  ctx.fillRect(0, 0, width, height);
+  // Woven fibre: fine light and dark flecks.
+  const rng = createRng(77);
+  for (let i = 0; i < 26000; i++) {
+    const light = rng() > 0.5;
+    ctx.fillStyle = light ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.12)';
+    ctx.fillRect(rng() * width, rng() * height, 1 + rng() * 2, 1);
+  }
+  // Wear where the palm and the mouse rest.
+  const wear = ctx.createRadialGradient(
+    width * 0.67,
+    height * 0.55,
+    0,
+    width * 0.67,
+    height * 0.55,
+    130,
+  );
+  wear.addColorStop(0, 'rgba(255,255,255,0.05)');
+  wear.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = wear;
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = '#5b5d64';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([7, 4]);
+  ctx.strokeRect(6, 6, width - 12, height - 12);
+  return canvasTexture(canvas);
+}
+
+/** Points of a coiled cable: a helix wound along -z, sitting on the desk. */
+function coil(start: Vector3, length: number, turns: number, radius: number): Vector3[] {
+  const points: Vector3[] = [];
+  const steps = turns * 12;
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    points.push(
+      new Vector3(
+        start.x + Math.cos(a) * radius,
+        start.y + Math.sin(a) * radius,
+        start.z - (i / steps) * length,
+      ),
+    );
+  }
+  return points;
 }
 
 export function buildPeripherals() {
@@ -117,10 +126,13 @@ export function buildPeripherals() {
 
   group.add(
     place(
-      box(0.86, 0.003, 0.36, new MeshStandardMaterial({ color: '#101115', roughness: 0.95 }), {
-        castShadow: false,
-        radius: 0.0012,
-      }),
+      box(
+        MAT.width,
+        0.003,
+        MAT.depth,
+        new MeshStandardMaterial({ map: matTexture(), roughness: 0.95 }),
+        { castShadow: false, radius: 0.0012 },
+      ),
       1.26,
       top + 0.0015,
       -1.63,
@@ -134,18 +146,22 @@ export function buildPeripherals() {
 
   group.add(place(buildMouse(strips), 1.55, top + 0.003, -1.6, [0, -0.12, 0]));
 
-  // Coiled keyboard cable disappearing behind the monitor.
+  // Coiled keyboard cable, out of the back of the board and behind the monitor.
+  const cableX = MONITOR.x - 0.1;
+  const coilStart = new Vector3(cableX, top + 0.0105, -1.77);
+  const coiled = coil(coilStart, 0.1, 13, 0.0068);
   group.add(
     tube(
       [
-        new Vector3(MONITOR.x - 0.08, top + 0.012, -1.7),
-        new Vector3(MONITOR.x - 0.1, top + 0.006, -1.78),
-        new Vector3(MONITOR.x - 0.05, top + 0.006, -1.9),
-        new Vector3(MONITOR.x - 0.02, top + 0.006, ROOM.backZ + 0.06),
+        new Vector3(MONITOR.x - 0.08, top + 0.012, -1.705),
+        new Vector3(cableX, top + 0.008, -1.74),
+        ...coiled,
+        new Vector3(cableX + 0.02, top + 0.006, -1.9),
+        new Vector3(MONITOR.x - 0.02, top + 0.004, ROOM.backZ + 0.06),
       ],
-      0.0028,
-      new MeshStandardMaterial({ color: '#1b1c22', roughness: 0.7 }),
-      { segments: 32, radialSegments: 6 },
+      0.0024,
+      new MeshStandardMaterial({ color: '#34353a', roughness: 0.6 }),
+      { segments: 900, radialSegments: 6 },
     ),
   );
   return { group, backlight: keyboard.backlight, strips };
