@@ -194,6 +194,3 @@ export function radiatorSideTexture(): Texture {
   ctx.fillText('NIMBUS  FLOW 240', 190, 25);
   return canvasTexture(canvas);
 }
-
-/** Old name, kept until the tower moves to the new graphics card. */
-export { gpuSideTexture as gpuTexture };
