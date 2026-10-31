@@ -7,7 +7,6 @@ import {
   Matrix4,
   MeshStandardMaterial,
   Quaternion,
-  RectAreaLight,
   Vector3,
 } from 'three';
 
@@ -161,32 +160,9 @@ function buildPower(): Group {
   return group;
 }
 
-/**
- * LED strip hidden under the desk's back edge, washing the wall purple. The
- * light sits just below the desk top and faces up the wall.
- */
-function buildDeskGlow(): Group {
-  const group = new Group();
-  const width = DESK.maxX - DESK.minX - 0.3;
-  const x = (DESK.minX + DESK.maxX) / 2;
-  const light = new RectAreaLight('#8a4dff', 4, width, 0.05);
-  light.position.set(x, DESK.topY - 0.05, ROOM.backZ + 0.06);
-  light.lookAt(x, DESK.topY + 1, ROOM.backZ - 0.15);
-  group.add(light);
-  group.add(
-    place(
-      box(width, 0.008, 0.01, glow('#a36bff', 5), { castShadow: false }),
-      x,
-      DESK.topY - 0.045,
-      ROOM.backZ + 0.05,
-    ),
-  );
-  return group;
-}
-
 export function buildClutter(): Group {
   const group = new Group();
   group.name = 'clutter';
-  group.add(buildBoxes(), buildBin(), buildPower(), buildDeskGlow());
+  group.add(buildBoxes(), buildBin(), buildPower());
   return group;
 }

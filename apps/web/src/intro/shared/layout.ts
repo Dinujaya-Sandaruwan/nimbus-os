@@ -66,6 +66,14 @@ export const SHELF = {
   depth: 0.22,
 } as const;
 
+/** Swing-arm wall light right of the shelf; x/y/z is the centre of its shade. */
+export const SCONCE = {
+  wallX: 2.7,
+  x: 2.42,
+  y: 1.5,
+  z: -1.9,
+} as const;
+
 /** Wall clock above the monitor. */
 export const CLOCK = {
   x: 1.18,
