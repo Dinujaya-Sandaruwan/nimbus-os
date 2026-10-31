@@ -1,6 +1,5 @@
 import {
   BoxGeometry,
-  ConeGeometry,
   CylinderGeometry,
   DoubleSide,
   Group,
@@ -18,6 +17,7 @@ import { glow, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { can, headphoneStand, mug, phone } from './deskGear';
+import { buildDuck } from './duck';
 import { notebook, pen } from './stationery';
 
 import { type BookSpec, cubeFaceTexture, printoutTexture, spineTexture } from './propTextures';
@@ -230,29 +230,6 @@ function buildShelfProps(): Group {
   return group;
 }
 
-function duck(): Group {
-  const group = new Group();
-  const yellow = plastic('#ffcf2e', 0.35);
-  const body = makeMesh(new SphereGeometry(1, 20, 14), yellow);
-  body.scale.set(0.032, 0.026, 0.04);
-  body.position.y = 0.022;
-  group.add(body);
-  group.add(place(makeMesh(new SphereGeometry(0.02, 20, 14), yellow), 0, 0.055, 0.016));
-  const beak = makeMesh(new ConeGeometry(0.009, 0.02, 12), plastic('#ff7a1a', 0.4));
-  beak.rotation.x = Math.PI / 2;
-  beak.scale.set(1.3, 1, 0.5);
-  beak.position.set(0, 0.052, 0.04);
-  group.add(beak);
-  const eye = plastic('#101010', 0.2);
-  group.add(place(makeMesh(new SphereGeometry(0.003, 8, 6), eye), -0.008, 0.062, 0.033));
-  group.add(place(makeMesh(new SphereGeometry(0.003, 8, 6), eye), 0.008, 0.062, 0.033));
-  const tail = makeMesh(new ConeGeometry(0.012, 0.025, 10), yellow);
-  tail.rotation.x = -1.1;
-  tail.position.set(0, 0.035, -0.038);
-  group.add(tail);
-  return group;
-}
-
 /**
  * An A4 sheet lying on the desk: flat in the middle, its long edges lifting
  * a few millimetres where the page was curled by the printer, with one corner
@@ -300,7 +277,7 @@ function buildDeskProps(): Group {
   fallen.rotation.set(0, 0.7, Math.PI / 2);
   group.add(place(fallen, 1.83, top + 0.033, -1.55));
 
-  group.add(place(duck(), 1.36, top + 0.006, -1.9, [0, -0.5, 0]));
+  group.add(place(buildDuck(), 1.36, top + 0.006, -1.9, [0, -0.5, 0]));
 
   group.add(place(notebook(), 0.73, top, -1.63, [0, 0.35, 0]));
   // The pen lies across the closed notebook.
