@@ -75,7 +75,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
   const rig = createCameraRig(camera, stage.canvas, { onFirstLook: () => controls.hideTip() });
   stage.onResize((width, height) => rig.resize(width, height));
-  rig.update(0, 0);
+  rig.update(0);
   await renderer.compileAsync(scene, camera);
   stage.refreshShadows();
 
@@ -184,9 +184,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   stage.onFrame((dt, elapsed) => {
     tweens.tick(dt);
     room.update();
-    notice.update(elapsed);
     computer.update(dt, elapsed);
-    rig.update(dt, elapsed);
+    rig.update(dt);
     picker.update();
 
     // Keep the pencil note pinned to the power button.

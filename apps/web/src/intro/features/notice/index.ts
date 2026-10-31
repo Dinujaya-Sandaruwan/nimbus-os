@@ -196,9 +196,6 @@ export function buildNotice() {
       hovered = value;
       notice.draw(value);
     },
-    update(elapsed: number): void {
-      fairy.update(elapsed);
-    },
   };
 }
 

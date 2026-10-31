@@ -12,10 +12,12 @@ import {
 } from 'three';
 
 import { CORKBOARD, ROOM } from '@/intro/shared/layout';
-import { markDynamic, tube } from '@/intro/shared/render/meshes';
+import { tube } from '@/intro/shared/render/meshes';
 
 const WARM = new Color('#ffb566');
 const BULBS = 26;
+/** Steady glow of each bulb. Real fairy lights hold still; pulsing read as flicker. */
+const LEVEL = 2.6;
 
 /**
  * Warm fairy lights draped over the cork board in three swags. The bulbs are
@@ -63,16 +65,14 @@ export function buildFairyLights() {
   );
   const matrix = new Matrix4();
   const at = new Vector3();
-  const phases: number[] = [];
   for (let i = 0; i < BULBS; i++) {
     curve.getPointAt((i + 0.5) / BULBS, at);
     at.y -= 0.012;
     matrix.makeScale(0.0065, 0.0095, 0.0065).setPosition(at);
     bulbs.setMatrixAt(i, matrix);
-    bulbs.setColorAt(i, WARM);
-    phases.push(Math.random() * Math.PI * 2);
+    bulbs.setColorAt(i, WARM.clone().multiplyScalar(LEVEL));
   }
-  group.add(markDynamic(bulbs));
+  group.add(bulbs);
 
   const lights = [-0.28, 0.28].map((offset) => {
     // Held off the wall so the board gets an even wash instead of a hotspot.
@@ -82,19 +82,5 @@ export function buildFairyLights() {
   });
   group.add(...lights);
 
-  const color = new Color();
-  return {
-    group,
-    update(elapsed: number): void {
-      let total = 0;
-      for (let i = 0; i < BULBS; i++) {
-        const level = 2.6 + Math.sin(elapsed * 1.3 + (phases[i] ?? 0)) * 0.9;
-        total += level;
-        bulbs.setColorAt(i, color.copy(WARM).multiplyScalar(level));
-      }
-      if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
-      const average = total / BULBS / 2.6;
-      lights.forEach((light) => (light.intensity = 0.8 * average));
-    },
-  };
+  return { group };
 }

@@ -1,8 +1,9 @@
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 /**
- * Last pass on screen: a soft vignette and fine film grain. Night shots look
- * flat and "CG" without them. Runs after OutputPass, so it works in display
+ * Last pass on screen: a soft vignette and fine, still grain. Night shots look
+ * flat and "CG" without them. The grain holds still: re-rolling it every frame
+ * read as flicker over the dark walls. Runs after OutputPass, so it works in display
  * space and does no colour conversion of its own.
  */
 export function createFinishPass(): ShaderPass {
@@ -10,8 +11,7 @@ export function createFinishPass(): ShaderPass {
     name: 'FinishShader',
     uniforms: {
       tDiffuse: { value: null },
-      time: { value: 0 },
-      grain: { value: 0.045 },
+      grain: { value: 0.03 },
       vignette: { value: 0.42 },
     },
     vertexShader: /* glsl */ `
@@ -23,7 +23,6 @@ export function createFinishPass(): ShaderPass {
     `,
     fragmentShader: /* glsl */ `
       uniform sampler2D tDiffuse;
-      uniform float time;
       uniform float grain;
       uniform float vignette;
       varying vec2 vUv;
@@ -41,7 +40,7 @@ export function createFinishPass(): ShaderPass {
         color.rgb *= mix(1.0 - vignette, 1.0, falloff);
         // Grain is strongest in the shadows, as with a real sensor.
         float luma = dot(color.rgb, vec3(0.299, 0.587, 0.114));
-        float n = hash(gl_FragCoord.xy + fract(time) * 917.0) - 0.5;
+        float n = hash(gl_FragCoord.xy) - 0.5;
         color.rgb += n * grain * (1.0 - luma * 0.7);
         gl_FragColor = color;
       }

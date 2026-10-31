@@ -23,7 +23,7 @@ const MAX_FOV = 72;
 const BASE_FOV = 45;
 /** The resting camera stays clear of the bed and nightstand by the front wall. */
 const MAX_DISTANCE = ROOM.frontZ - 0.6 - ROOM.backZ;
-/** Share of the half-frame the heroes may fill; the rest leaves room for lean and drift. */
+/** Share of the half-frame the heroes may fill; the rest leaves room for the lean. */
 const FRAME_MARGIN = 0.86;
 
 /** Where the camera may stand while looking around: clear of the walls, the desk and the bed. */
@@ -214,7 +214,7 @@ export function createCameraRig(
       return mode;
     },
     resize: frame,
-    update(dt: number, elapsed: number): void {
+    update(dt: number): void {
       if (mode !== 'room') {
         apply();
         return;
@@ -229,13 +229,13 @@ export function createCameraRig(
       const k = 1 - Math.exp(-dt * 2.5);
       lean.x += ((still ? 0 : pointer.x) - lean.x) * k;
       lean.y += ((still ? 0 : pointer.y) - lean.y) * k;
-      const drift = still ? 0 : 1;
-      const side = lean.x * 0.14 + Math.sin(elapsed * 0.23) * 0.02 * drift;
+      // No idle sway: a camera that never rests makes fine detail crawl and shimmer.
+      const side = lean.x * 0.14;
       const yaw = rest.yaw + view.yaw;
       // Sideways relative to where the camera faces, so the lean reads the same on every wall.
       current.position.x += Math.cos(yaw) * side;
       current.position.z += Math.sin(yaw) * side;
-      current.position.y += -lean.y * 0.07 + Math.sin(elapsed * 0.31) * 0.012 * drift;
+      current.position.y += -lean.y * 0.07;
       apply();
     },
 

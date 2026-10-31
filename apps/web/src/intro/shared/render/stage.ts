@@ -16,7 +16,6 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 
 import { textureSettings } from '../textures/canvas';
 import { createFinishPass } from './finishPass';
-import { uniform } from './uniforms';
 import { detectQuality, type Quality } from './quality';
 
 export type FrameCallback = (dt: number, elapsed: number) => void;
@@ -69,12 +68,10 @@ export function createStage(container: HTMLElement): Stage {
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   if (quality.bloom) {
-    composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.55, 0.62, 0.82));
+    composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.5, 0.9));
   }
   composer.addPass(new OutputPass());
-  const finish = createFinishPass();
-  composer.addPass(finish);
-  const finishTime = uniform<number>(finish.uniforms, 'time');
+  composer.addPass(createFinishPass());
 
   const frameCallbacks = new Set<FrameCallback>();
   const resizeCallbacks = new Set<(width: number, height: number) => void>();
@@ -98,7 +95,6 @@ export function createStage(container: HTMLElement): Stage {
     lastTime = now;
     elapsed += dt;
     for (const callback of frameCallbacks) callback(dt, elapsed);
-    finishTime.value = elapsed;
     composer.render(dt);
   }
 
