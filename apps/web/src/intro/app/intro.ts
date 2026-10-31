@@ -182,7 +182,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   const right = new Vector3();
   stage.onFrame((dt, elapsed) => {
     tweens.tick(dt);
-    room.update(elapsed);
+    room.update();
     notice.update(elapsed);
     computer.update(dt, elapsed);
     rig.update(dt, elapsed);

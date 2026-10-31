@@ -66,9 +66,11 @@ export const SHELF = {
   depth: 0.22,
 } as const;
 
-export const NEON = {
+/** Wall clock above the monitor. */
+export const CLOCK = {
   x: 1.18,
-  y: 2.02,
+  y: 1.98,
+  radius: 0.15,
 } as const;
 
 /**
@@ -82,6 +84,6 @@ export const HERO_POINTS: readonly (readonly [number, number, number])[] = [
   [TOWER.x + TOWER.width / 2 + 0.04, DESK.topY + TOWER.height + 0.06, TOWER.z + TOWER.depth / 2],
   [TOWER.x + TOWER.width / 2 + 0.04, DESK.topY - 0.05, TOWER.z + TOWER.depth / 2],
   [TOWER.x + TOWER.width / 2, DESK.topY, TOWER.z - TOWER.depth / 2],
-  [NEON.x, NEON.y + 0.17, ROOM.backZ],
+  [CLOCK.x, CLOCK.y + CLOCK.radius + 0.05, ROOM.backZ],
   [MONITOR.x, DESK.topY - 0.06, DESK.frontZ],
 ];

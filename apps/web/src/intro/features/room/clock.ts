@@ -1,0 +1,119 @@
+import { CylinderGeometry, Group, MeshStandardMaterial, TorusGeometry } from 'three';
+
+import { CLOCK, ROOM } from '@/intro/shared/layout';
+import { glass, metal, plastic } from '@/intro/shared/render/materials';
+import { box, makeMesh, markDynamic, place } from '@/intro/shared/render/meshes';
+import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
+
+/** Cream dial with hour marks and numerals, drawn once. */
+function dialTexture() {
+  const size = 512;
+  const { canvas, ctx } = createCanvas(size);
+  const c = size / 2;
+  ctx.fillStyle = '#ece6d8';
+  ctx.fillRect(0, 0, size, size);
+  ctx.strokeStyle = '#26272c';
+  ctx.fillStyle = '#26272c';
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2;
+    const major = i % 5 === 0;
+    const r0 = c * (major ? 0.8 : 0.86);
+    ctx.lineWidth = major ? 9 : 3;
+    ctx.beginPath();
+    ctx.moveTo(c + Math.sin(a) * r0, c - Math.cos(a) * r0);
+    ctx.lineTo(c + Math.sin(a) * c * 0.92, c - Math.cos(a) * c * 0.92);
+    ctx.stroke();
+  }
+  ctx.font = '600 52px "Inter Variable", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let h = 1; h <= 12; h++) {
+    const a = (h / 12) * Math.PI * 2;
+    ctx.fillText(String(h), c + Math.sin(a) * c * 0.64, c - Math.cos(a) * c * 0.64);
+  }
+  return canvasTexture(canvas);
+}
+
+/**
+ * A plain station-style wall clock above the monitor. It keeps the visitor's
+ * own time, with a sweeping second hand, so the room feels lived in now.
+ */
+export function buildClock() {
+  const group = new Group();
+  group.name = 'clock';
+  const r = CLOCK.radius;
+  const z = ROOM.backZ;
+
+  const rim = metal('#1d1e22', 0.4);
+  const ring = makeMesh(new TorusGeometry(r, 0.012, 12, 64), rim);
+  ring.position.set(0, 0, 0.035);
+  group.add(ring);
+  const body = makeMesh(new CylinderGeometry(r, r, 0.035, 64), plastic('#1d1e22', 0.5));
+  body.rotation.x = Math.PI / 2;
+  body.position.z = 0.0175;
+  group.add(body);
+
+  const dial = makeMesh(
+    new CylinderGeometry(r - 0.006, r - 0.006, 0.002, 64),
+    new MeshStandardMaterial({ map: dialTexture(), roughness: 0.7 }),
+    { castShadow: false },
+  );
+  dial.rotation.x = Math.PI / 2;
+  // Cylinder caps map the texture rotated; turn it so 12 sits on top.
+  dial.rotation.y = -Math.PI / 2;
+  dial.position.z = 0.036;
+  group.add(dial);
+
+  const hand = (length: number, width: number, color: string, depth: number) => {
+    const pivot = markDynamic(new Group());
+    pivot.position.z = depth;
+    pivot.add(
+      place(
+        box(width, length, 0.002, plastic(color, 0.4), { castShadow: false }),
+        0,
+        length / 2 - length * 0.15,
+        0,
+      ),
+    );
+    group.add(pivot);
+    return pivot;
+  };
+  const hours = hand(r * 0.55, 0.012, '#1a1b1f', 0.039);
+  const minutes = hand(r * 0.82, 0.008, '#1a1b1f', 0.042);
+  const seconds = hand(r * 0.88, 0.0025, '#b3262c', 0.045);
+  group.add(
+    place(
+      makeMesh(new CylinderGeometry(0.006, 0.006, 0.01, 16), plastic('#b3262c'), {
+        castShadow: false,
+      }),
+      0,
+      0,
+      0.046,
+      [Math.PI / 2, 0, 0],
+    ),
+  );
+
+  const cover = makeMesh(new CylinderGeometry(r, r, 0.002, 64), glass('#dfe6ee', 0.08), {
+    castShadow: false,
+    receiveShadow: false,
+  });
+  cover.rotation.x = Math.PI / 2;
+  cover.position.z = 0.05;
+  group.add(cover);
+
+  group.position.set(CLOCK.x, CLOCK.y, z);
+
+  return {
+    group,
+    update(): void {
+      const now = new Date();
+      const s = now.getSeconds() + now.getMilliseconds() / 1000;
+      const m = now.getMinutes() + s / 60;
+      const h = (now.getHours() % 12) + m / 60;
+      // Hands point up at zero and turn clockwise as seen from the room.
+      seconds.rotation.z = -(s / 60) * Math.PI * 2;
+      minutes.rotation.z = -(m / 60) * Math.PI * 2;
+      hours.rotation.z = -(h / 12) * Math.PI * 2;
+    },
+  };
+}
