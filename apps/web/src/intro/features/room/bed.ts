@@ -1,4 +1,11 @@
-import { CylinderGeometry, Group, MeshStandardMaterial, SphereGeometry } from 'three';
+import {
+  BoxGeometry,
+  type BufferGeometry,
+  CylinderGeometry,
+  Group,
+  MeshStandardMaterial,
+  SphereGeometry,
+} from 'three';
 
 import { BED, NIGHTSTAND, ROOM } from '@/intro/shared/layout';
 import { type Daylight, nightLamp } from '@/intro/shared/render/daylight';
@@ -7,7 +14,7 @@ import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import type { Quality } from '@/intro/shared/render/quality';
 
 import { pillow } from './bedPillow';
-import { drape } from './cloth';
+import { drape, folds } from './cloth';
 import { fabric } from './fabric';
 import { drumShade } from './lampShade';
 import { oak } from './textures';
@@ -18,16 +25,60 @@ const CX = (BED.minX + BED.maxX) / 2;
 const CZ = (BED.footZ + BED.headZ) / 2;
 const FRAME_TOP = BED.mattressTopY - 0.22;
 
+/**
+ * One upholstered channel of the headboard: a slab whose front swells out
+ * between deep sewn seams at its sides and pulls in at the top and bottom,
+ * like foam pushing against the cloth.
+ */
+function channelGeometry(width: number, height: number, depth: number): BufferGeometry {
+  const geometry = new BoxGeometry(width, height, depth, 12, 48, 2);
+  const position = geometry.attributes.position;
+  if (!position) return geometry;
+  const lumps = folds(53);
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const z = position.getZ(i);
+    const nx = x / (width / 2);
+    const ny = y / (height / 2);
+    // Front is -z, towards the room.
+    const front = Math.max(0, -z / (depth / 2));
+    const puff = (1 - Math.abs(nx) ** 2.4) * (1 - Math.abs(ny) ** 10);
+    const swell = 0.026 * puff * (1 + 0.12 * lumps(nx, ny * 6));
+    // The cloth rolls over the top edge instead of ending square.
+    const roll = Math.max(0, ny - 0.94) / 0.06;
+    position.setXYZ(
+      i,
+      x * (1 - 0.1 * front * Math.abs(ny) ** 12),
+      y - front * 0.012 * roll * roll,
+      z - front * swell,
+    );
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 /** Low oak frame on short legs, and a channel-tufted headboard. */
 function buildFrame(): Group {
   const group = new Group();
   const wood = oak(41);
   const baseHeight = 0.22;
+  const rail = 0.045;
+  // A slightly proud top rail over a recessed side panel, so the frame
+  // reads as joinery rather than one block.
   group.add(
     place(
-      box(WIDTH + 0.06, baseHeight, LENGTH + 0.03, wood, { radius: 0.012 }),
+      box(WIDTH + 0.07, rail, LENGTH + 0.04, wood, { radius: 0.01, segments: 3 }),
       CX,
-      FRAME_TOP - baseHeight / 2,
+      FRAME_TOP - rail / 2,
+      CZ + 0.015,
+    ),
+  );
+  group.add(
+    place(
+      box(WIDTH + 0.04, baseHeight - rail, LENGTH + 0.01, oak(42), { radius: 0.006 }),
+      CX,
+      FRAME_TOP - rail - (baseHeight - rail) / 2,
       CZ + 0.015,
     ),
   );
@@ -45,16 +96,23 @@ function buildFrame(): Group {
     }
   }
 
-  const upholstery = fabric({ color: [78, 84, 102], seed: 52, repeat: [1, 2], creases: 2 });
+  const upholstery = fabric({
+    color: [78, 84, 102],
+    seed: 52,
+    repeat: [0.4, 2],
+    creases: 3,
+    sheen: 0.5,
+    weave: 1.4,
+  });
   const channels = 5;
   const channel = (WIDTH + 0.08) / channels;
   for (let i = 0; i < channels; i++) {
     group.add(
       place(
-        box(channel - 0.004, 0.9, 0.08, upholstery, { radius: 0.035, segments: 4 }),
+        makeMesh(channelGeometry(channel - 0.003, 0.9, 0.07), upholstery),
         BED.minX - 0.04 + (i + 0.5) * channel,
         0.65,
-        BED.headZ + 0.045,
+        BED.headZ + 0.05,
       ),
     );
   }
