@@ -9,8 +9,11 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - Nimbus now opens in a 3D programmer's room. Press the power
-  button on the PC under the desk: the fans and lights spin up, the camera
-  flies into the monitor and Nimbus boots on it. Linux starts during the
+  button on the front of the PC: its ring blinks, the fans spin up and the
+  RGB comes on part by part (cooler, each memory stick, graphics card,
+  each fan, then the strips down the case front) before settling into a
+  slow rainbow wave. Then the monitor wakes, the camera flies into it and
+  Nimbus boots on it. Linux starts during the
   fly-in, so the desktop is ready sooner. The power button's ring is always
   lit, so it is easy to find, and a chalk note on the wall points to it.
   The notice board can be read up close: a handwritten note explains why
