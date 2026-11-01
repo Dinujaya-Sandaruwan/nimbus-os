@@ -169,12 +169,12 @@ export function phone(): Group {
   const thickness = 0.0078;
   const rim = metal('#9a9ea4', 0.28);
   // Frosted glass goes glossy where greasy fingers have held it.
-  const prints = smudgeTexture(width, length, 0.46, 0.16, 31, 9);
+  const prints = smudgeTexture(width, length, 0.62, 0.1, 31, 13);
   const back = new MeshPhysicalMaterial({
     color: '#4f5b56',
     roughness: 1,
     roughnessMap: prints,
-    clearcoat: 0.4,
+    clearcoat: 0.6,
     clearcoatRoughness: 1,
     clearcoatRoughnessMap: prints,
   });

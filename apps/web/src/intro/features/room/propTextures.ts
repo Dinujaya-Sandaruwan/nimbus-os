@@ -214,7 +214,7 @@ export function smudgeTexture(
     const y = rng() * canvas.height;
     const r = 40 + rng() * 60;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, grey(smudge, 0.5));
+    g.addColorStop(0, grey(smudge, 0.8));
     g.addColorStop(1, grey(smudge, 0));
     ctx.save();
     ctx.translate(x, y);
@@ -225,12 +225,12 @@ export function smudgeTexture(
     ctx.restore();
   }
   // Fingerprints: little ovals of ridge lines, some only half pressed.
-  ctx.lineWidth = 1.3;
+  ctx.lineWidth = 1.8;
   for (let i = 0; i < prints; i++) {
     const x = rng() * canvas.width;
     const y = rng() * canvas.height;
     const angle = rng() * Math.PI;
-    const strength = 0.4 + rng() * 0.4;
+    const strength = 0.7 + rng() * 0.3;
     const start = rng() * Math.PI * 2;
     const sweep = Math.PI * (1.1 + rng() * 0.9);
     for (let ring = 2; ring < 15; ring++) {
