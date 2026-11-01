@@ -85,6 +85,10 @@ export function createDaylightCycle(
     get timeOfDay(): TimeOfDay {
       return target;
     },
+    /** The light right now, 0 (night) to 1 (day). */
+    get level(): number {
+      return level;
+    },
     get moving(): boolean {
       return elapsed < TRANSITION;
     },

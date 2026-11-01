@@ -27,6 +27,8 @@ export interface Stage {
   camera: PerspectiveCamera;
   quality: Quality;
   canvas: HTMLCanvasElement;
+  /** The post-processing chain every frame goes through. */
+  composer: EffectComposer;
   /** The glow pass, if this device runs one; its threshold follows the time of day. */
   bloom: UnrealBloomPass | null;
   /** Called every frame before rendering. Returns an unsubscribe function. */
@@ -124,6 +126,7 @@ export function createStage(container: HTMLElement): Stage {
     camera,
     quality,
     canvas,
+    composer,
     bloom,
     onFrame(callback) {
       frameCallbacks.add(callback);

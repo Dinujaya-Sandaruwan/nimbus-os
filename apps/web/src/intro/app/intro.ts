@@ -85,7 +85,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   // Everything the time of day touches. The lamps are still on in the
   // evening, so it keeps the night reflections; the swap to day's happens
   // mid-fade, when the blend hides it.
-  const daylight = createDaylightCycle((t) => {
+  const applyDaylight = (t: number): void => {
     room.setDaylight(t);
     notice.setDaylight(t);
     computer.setDaylight(t);
@@ -96,7 +96,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     if (stage.bloom) stage.bloom.threshold = lerp3(t, 0.9, 1.1, 2.2);
     // The sun moves with the time of day, and the shadow maps are static otherwise.
     stage.refreshShadows();
-  });
+  };
+  const daylight = createDaylightCycle(applyDaylight);
   freezeStatic(scene);
 
   rig.update(0);
@@ -226,6 +227,27 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
   if (import.meta.env.DEV) {
     Object.assign(window, { __intro: { stage, rig, tweens, computer, notice, room, daylight } });
+    if (new URLSearchParams(window.location.search).has('bench')) {
+      // Pinned for the bench so every screenshot matches: 10:10:30 on the clock.
+      const benchClock = new Date(2026, 0, 1, 10, 10, 30);
+      void import('./bench').then(({ installBench }) =>
+        installBench({
+          stage,
+          homePose: () => rig.homePose(),
+          noticePose: () => rig.fitPose(notice.boardFocus, 1.08),
+          freeze(level) {
+            applyDaylight(level);
+            room.update(benchClock);
+            computer.setHovered(false);
+            computer.update(0, 0);
+            hint.setEmphasis(false);
+            hint.draw();
+            hint.update(10, true);
+          },
+          thaw: () => applyDaylight(daylight.level),
+        }),
+      );
+    }
   }
 
   stage.start();
