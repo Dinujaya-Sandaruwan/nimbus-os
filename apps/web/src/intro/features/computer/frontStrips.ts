@@ -11,6 +11,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeMesh } from '@/intro/shared/render/meshes';
 
 import { D, H, W } from './towerSpec';
+import { markLive } from '@/intro/shared/render/materials';
 
 /** Inset from the case's side to the strip's centre: the middle of the bezel's side rail. */
 const INSET = 0.00525;
@@ -58,7 +59,7 @@ export class FrontStrips {
     }
     this.colours = new BufferAttribute(new Float32Array(position.count * 3).fill(DARK), 3);
     geometry.setAttribute('color', this.colours);
-    this.mesh = makeMesh(geometry, new MeshBasicMaterial({ vertexColors: true }), {
+    this.mesh = makeMesh(geometry, markLive(new MeshBasicMaterial({ vertexColors: true })), {
       castShadow: false,
       receiveShadow: false,
     });

@@ -1,4 +1,5 @@
 import { Color, type Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
+import { markLive } from '@/intro/shared/render/materials';
 
 const pale = new Color();
 const grey = new Color();
@@ -21,12 +22,14 @@ export class Led {
     /** How far the colour is washed toward white by the diffuser. */
     private readonly wash = 0.3,
   ) {
-    this.material = new MeshStandardMaterial({
-      color,
-      roughness: 0.6,
-      metalness: 0,
-      emissive: '#000000',
-    });
+    this.material = markLive(
+      new MeshStandardMaterial({
+        color,
+        roughness: 0.6,
+        metalness: 0,
+        emissive: '#000000',
+      }),
+    );
   }
 
   sync(): void {
@@ -45,7 +48,9 @@ export class RingLight {
   constructor(
     readonly material: MeshBasicMaterial,
     private readonly strength: number,
-  ) {}
+  ) {
+    markLive(material);
+  }
 
   sync(): void {
     this.material.color.copy(this.source.color).multiplyScalar(this.strength);

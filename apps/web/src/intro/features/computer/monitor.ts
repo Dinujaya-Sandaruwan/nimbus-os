@@ -18,6 +18,7 @@ import { type NoteColor, stickyNoteTexture } from '@/intro/shared/textures/stick
 
 import { buildMonitorStand } from './monitorStand';
 import { screenSplashTexture } from './screenSplash';
+import { markLive } from '@/intro/shared/render/materials';
 
 const SIDE_BEZEL = 0.008;
 const CHIN = 0.022;
@@ -230,19 +231,21 @@ export function buildMonitor(): Monitor {
 
   // Matte anti-glare panel, switched off: dark grey with a soft sheen of the
   // room, a shade lighter than the bezel round it. It fades to black on power-on.
-  const screen = new MeshPhysicalMaterial({
-    color: '#1b1d22',
-    roughness: 0.42,
-    metalness: 0,
-    clearcoat: 0.45,
-    // Anti-glare coating: a lamp shows as a broad smear, not a sharp point.
-    clearcoatRoughness: 0.55,
-    // Dark until the PC posts; then the firmware splash glows through.
-    emissive: new Color('#000000'),
-    emissiveMap: screenSplashTexture(),
-    // Low, or the lamp glares across it as the camera closes in.
-    envMapIntensity: 1.4,
-  });
+  const screen = markLive(
+    new MeshPhysicalMaterial({
+      color: '#1b1d22',
+      roughness: 0.42,
+      metalness: 0,
+      clearcoat: 0.45,
+      // Anti-glare coating: a lamp shows as a broad smear, not a sharp point.
+      clearcoatRoughness: 0.55,
+      // Dark until the PC posts; then the firmware splash glows through.
+      emissive: new Color('#000000'),
+      emissiveMap: screenSplashTexture(),
+      // Low, or the lamp glares across it as the camera closes in.
+      envMapIntensity: 1.4,
+    }),
+  );
   group.add(
     place(makeMesh(new PlaneGeometry(sw, sh), screen, { castShadow: false }), x, y, z + 0.0006),
   );
@@ -250,7 +253,9 @@ export function buildMonitor(): Monitor {
   // The matte chin below the glass: printed maker mark in the middle, a pin
   // of a standby LED at the right, and the menu joystick tucked underneath.
   const chinY = y - sh / 2 - (CHIN + 0.0035) / 2;
-  const standby = new MeshBasicMaterial({ color: new Color('#ff8a1f').multiplyScalar(3) });
+  const standby = markLive(
+    new MeshBasicMaterial({ color: new Color('#ff8a1f').multiplyScalar(3) }),
+  );
   const led = makeMesh(new SphereGeometry(0.0013, 10, 8), standby, { castShadow: false });
   led.scale.z = 0.4;
   group.add(place(led, x + sw / 2 - 0.018, chinY, z - 0.0002));

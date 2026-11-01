@@ -17,6 +17,7 @@ import { lerp3 } from '@/intro/shared/render/daylight';
 import { bakeEnvironment } from '@/intro/shared/render/environment';
 import { startFrameGovernor } from '@/intro/shared/render/governor';
 import { createLightSets } from '@/intro/shared/render/lightSets';
+import { dedupeMaterials } from '@/intro/shared/render/materialDedupe';
 import { freezeStatic } from '@/intro/shared/render/meshes';
 import { createStage } from '@/intro/shared/render/stage';
 import { createPicker } from '@/intro/shared/interaction/picker';
@@ -126,6 +127,15 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     refreshShadows(fading ? [] : fixedShadows);
   };
   const daylight = createDaylightCycle(applyDaylight);
+  // Parts built alike share one material. Any the daylight changes keep
+  // their own: the sweep shows which, and the room is put back after it.
+  const materials = dedupeMaterials(scene, (step) => {
+    for (const level of [0, 0.25, 0.5, 0.75, 1]) {
+      applyDaylight(level);
+      step();
+    }
+    applyDaylight(daylight.level);
+  });
   freezeStatic(scene);
   let lastFrameAt = 0;
   // Lights that are dark are hidden, so fragments don't pay for them. The
@@ -331,7 +341,19 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
   if (import.meta.env.DEV) {
     Object.assign(window, {
-      __intro: { stage, rig, tweens, computer, notice, room, daylight, timings, lightSets, lights },
+      __intro: {
+        stage,
+        rig,
+        tweens,
+        computer,
+        notice,
+        room,
+        daylight,
+        timings,
+        lightSets,
+        lights,
+        materials,
+      },
     });
     // The first frame, from navigation, and how long it took with the GPU waited for.
     const once = stage.onFrame(() => {

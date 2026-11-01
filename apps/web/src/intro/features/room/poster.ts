@@ -8,7 +8,7 @@ import {
 } from 'three';
 
 import { POSTER, ROOM } from '@/intro/shared/layout';
-import { glass, plastic } from '@/intro/shared/render/materials';
+import { glass, plastic, markLive } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import { textureSettings } from '@/intro/shared/textures/canvas';
 
@@ -65,7 +65,8 @@ export function buildPoster(): Group {
 
   const printHeight = height - 2 * MAT;
   // Paper, not a screen: matte, and a shade under white so the lamp light doesn't burn it out.
-  const paper = new MeshStandardMaterial({ color: '#dcdad4', roughness: 0.85 });
+  // Its sketch arrives later and is put on it, so it can't be shared.
+  const paper = markLive(new MeshStandardMaterial({ color: '#dcdad4', roughness: 0.85 }));
   const print = makeMesh(new PlaneGeometry(printHeight * SKETCH_ASPECT, printHeight), paper, {
     castShadow: false,
   });

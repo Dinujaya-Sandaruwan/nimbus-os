@@ -1,4 +1,11 @@
-import { Color, MeshPhysicalMaterial, MeshStandardMaterial, type ColorRepresentation } from 'three';
+import {
+  Color,
+  type ColorRepresentation,
+  type Material,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  type WebGLProgramParametersWithUniforms,
+} from 'three';
 
 /** Matte or satin plastic. */
 export function plastic(color: ColorRepresentation, roughness = 0.55): MeshStandardMaterial {
@@ -49,15 +56,32 @@ export function glow(color: ColorRepresentation, intensity: number): MeshStandar
  * loses no real detail; ambient and reflected light still shade it.
  */
 export function fadeGrazingLight<T extends MeshStandardMaterial>(material: T): T {
-  material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <lights_fragment_end>',
-      `#include <lights_fragment_end>
-      float facing = smoothstep(0.0, 0.2, dot(normal, normalize(vViewPosition)));
-      reflectedLight.directDiffuse *= facing;
-      reflectedLight.directSpecular *= facing;`,
-    );
-  };
-  material.customProgramCacheKey = () => 'fade-grazing-light';
+  // Shared hooks, so materials patched alike still count as the same (see materialDedupe.ts).
+  material.onBeforeCompile = fadeGrazingShader;
+  material.customProgramCacheKey = fadeGrazingKey;
+  return material;
+}
+
+function fadeGrazingShader(shader: WebGLProgramParametersWithUniforms): void {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <lights_fragment_end>',
+    `#include <lights_fragment_end>
+    float facing = smoothstep(0.0, 0.2, dot(normal, normalize(vViewPosition)));
+    reflectedLight.directDiffuse *= facing;
+    reflectedLight.directSpecular *= facing;`,
+  );
+}
+
+function fadeGrazingKey(): string {
+  return 'fade-grazing-light';
+}
+
+/**
+ * Flags a material that is changed while the room runs (a colour painted
+ * each frame, a glow tweened on power-on), so it keeps its own instance
+ * when identical materials are shared (see materialDedupe.ts).
+ */
+export function markLive<T extends Material>(material: T): T {
+  material.userData.live = true;
   return material;
 }

@@ -18,6 +18,7 @@ import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 import { footSize, keycap, legendSize, topAt, U } from './keyboardCaps';
 import { addSkirtGlow, glowingCaps, type GlowKey, ledColor, plateGlowTexture } from './keyGlow';
 import { buildLegends, LEGENDS, type LegendCap } from './keyLegends';
+import { markLive } from '@/intro/shared/render/materials';
 
 type Row = (number | [gap: number])[];
 
@@ -206,12 +207,14 @@ export function buildKeyboard() {
       0,
     ),
   );
-  const backlight = new MeshStandardMaterial({
-    color: plateColor,
-    roughness: 0.6,
-    emissive: new Color('#ffffff'),
-    emissiveIntensity: 0,
-  });
+  const backlight = markLive(
+    new MeshStandardMaterial({
+      color: plateColor,
+      roughness: 0.6,
+      emissive: new Color('#ffffff'),
+      emissiveIntensity: 0,
+    }),
+  );
   const glowKeys: GlowKey[] = [];
 
   const caps: Record<Tone, BufferGeometry[]> = { alpha: [], modifier: [], accent: [] };

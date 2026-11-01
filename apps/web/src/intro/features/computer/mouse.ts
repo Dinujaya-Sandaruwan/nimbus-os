@@ -9,6 +9,7 @@ import {
 import { makeMesh } from '@/intro/shared/render/meshes';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
+import { markLive } from '@/intro/shared/render/materials';
 
 /** Half-sizes of the shell in metres: 124 x 64 mm, 36 mm tall at the hump. */
 const HALF = { length: 0.062, width: 0.032, height: 0.031, base: 0.005 };
@@ -365,12 +366,14 @@ export function buildMouse(strips: MeshBasicMaterial[]) {
 
   // The logo is a skin over the shell, masked to the cloud: a smoky window
   // that reads grey when off and lets the RGB through when on.
-  const glow = new MeshBasicMaterial({
-    alphaMap,
-    transparent: true,
-    opacity: 0.3,
-    depthWrite: false,
-  });
+  const glow = markLive(
+    new MeshBasicMaterial({
+      alphaMap,
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false,
+    }),
+  );
   strips.push(glow);
   const logo = makeMesh(geometry, glow, { castShadow: false });
   logo.scale.setScalar(1.002);
