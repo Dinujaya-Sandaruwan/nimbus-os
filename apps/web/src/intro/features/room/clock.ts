@@ -1,9 +1,14 @@
 import {
   CircleGeometry,
   CylinderGeometry,
+  Frustum,
   Group,
+  Matrix4,
   MeshStandardMaterial,
+  type PerspectiveCamera,
+  Sphere,
   TorusGeometry,
+  Vector3,
 } from 'three';
 
 import { CLOCK, ROOM } from '@/intro/shared/layout';
@@ -84,7 +89,8 @@ export function buildClock() {
   };
   const hours = hand(r * 0.55, 0.012, '#1a1b1f', 0.039);
   const minutes = hand(r * 0.82, 0.008, '#1a1b1f', 0.042);
-  const seconds = hand(r * 0.88, 0.0025, '#b3262c', 0.045);
+  const secondsLength = r * 0.88;
+  const seconds = hand(secondsLength, 0.0025, '#b3262c', 0.045);
   group.add(
     place(
       makeMesh(new CylinderGeometry(0.006, 0.006, 0.01, 16), plastic('#b3262c'), {
@@ -107,6 +113,12 @@ export function buildClock() {
 
   group.position.set(CLOCK.x, CLOCK.y, z);
 
+  // Scratch for `secondHandPixels`: the clock face and rim, in world space.
+  const bounds = new Sphere(new Vector3(CLOCK.x, CLOCK.y, z + 0.025), r + 0.02);
+  const view = new Matrix4();
+  const frustum = new Frustum();
+  const centre = new Vector3();
+
   return {
     group,
     /**
@@ -122,6 +134,22 @@ export function buildClock() {
       seconds.rotation.z = -(s / 60) * Math.PI * 2;
       minutes.rotation.z = -(m / 60) * Math.PI * 2;
       hours.rotation.z = -(h / 12) * Math.PI * 2;
+    },
+    /**
+     * How long the second hand looks on screen, in CSS pixels, seen through
+     * `camera` on a canvas `height` CSS pixels tall; 0 when the clock is
+     * out of view. Measured face-on, so a clock seen at an angle counts as a
+     * little longer than it looks, never shorter.
+     */
+    secondHandPixels(camera: PerspectiveCamera, height: number): number {
+      camera.updateMatrixWorld();
+      view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(view);
+      if (!frustum.intersectsSphere(bounds)) return 0;
+      const depth = -centre.copy(bounds.center).applyMatrix4(camera.matrixWorldInverse).z;
+      if (depth <= camera.near) return Infinity;
+      // projectionMatrix[5] is 1 / tan(fov / 2), with the zoom folded in.
+      return ((secondsLength * camera.projectionMatrix.elements[5]) / depth) * (height / 2);
     },
   };
 }

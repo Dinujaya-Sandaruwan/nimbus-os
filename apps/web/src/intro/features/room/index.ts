@@ -1,4 +1,4 @@
-import { Group } from 'three';
+import { Group, type PerspectiveCamera } from 'three';
 
 import { ROOM, SCONCE, WINDOW } from '@/intro/shared/layout';
 import { allOf, type Daylight } from '@/intro/shared/render/daylight';
@@ -107,6 +107,9 @@ export function roomSteps(quality: Quality) {
       clock.update(now);
       animateWindow(seconds);
     },
+    /** How long the wall clock's second hand looks on screen, in CSS pixels; 0 out of view. */
+    secondHandPixels: (camera: PerspectiveCamera, height: number): number =>
+      clock.secondHandPixels(camera, height),
   };
 }
 

@@ -22,6 +22,9 @@ import { createPicker } from '@/intro/shared/interaction/picker';
 
 type State = 'room' | 'reading' | 'moving' | 'booting';
 
+/** The shortest second hand, in CSS pixels, whose tick is worth a frame. */
+const SECOND_HAND_PIXELS = 4;
+
 /** How the room hands the screen over to the desktop. */
 export interface IntroHandlers {
   /** The power button was pressed: start the machine during the fly-in. */
@@ -114,10 +117,20 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   const inputs = ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'wheel', 'keydown'];
   for (const type of inputs) window.addEventListener(type, stir, { passive: true });
   stage.canvas.addEventListener('pointerleave', stir);
-  // The wall clock ticks each second.
+  // The wall clock ticks each second, but a resting room is only drawn for
+  // it when the tick can be seen: a full frame costs over 100 ms of GPU.
+  // Out of view, nothing is drawn; too small to make out the second hand,
+  // the room is drawn once a minute so the minute hand keeps up.
   let tick = 0;
+  let drawnMinute = -1;
   const everySecond = (): void => {
-    stage.invalidate();
+    // Follow the visitor's clock into the evening even while nothing draws.
+    if (!daylight.moving) daylight.update(0);
+    const hand = room.secondHandPixels(camera, stage.canvas.clientHeight);
+    const minute = wallClockTime(daylight.timeOfDay, new Date()).getMinutes();
+    if (daylight.moving || hand >= SECOND_HAND_PIXELS || (hand > 0 && minute !== drawnMinute)) {
+      stage.invalidate();
+    }
     tick = window.setTimeout(everySecond, 1000 - (Date.now() % 1000) + 5);
   };
   let state: State = 'room';
@@ -236,7 +249,9 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     if (info.continuous) swaySeconds += dt;
     tweens.tick(dt);
     daylight.update(dt);
-    room.update(wallClockTime(daylight.timeOfDay, new Date()), swaySeconds);
+    const shown = wallClockTime(daylight.timeOfDay, new Date());
+    room.update(shown, swaySeconds);
+    drawnMinute = shown.getMinutes();
     computer.update(dt, elapsed);
     const looking = rig.update(dt);
     picker.update();
