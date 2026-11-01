@@ -113,13 +113,17 @@ export function emissiveBlend(
   };
 }
 
+/** How bright lamps still read against the last of the daylight at dusk. */
+const EVENING_LAMP = 0.8;
+
 /**
- * How far a lamp is switched on: fully at night and in the evening, off by
- * day. Lamps go out early on the way from evening to day, like someone
- * switching them off.
+ * How far a lamp is switched on: fully at night, a little lower in the
+ * evening (where the dusk light outshines it), off by day. Lamps go out early
+ * on the way from evening to day, like someone switching them off.
  */
 export function lampOn(t: number): number {
-  return 1 - Math.min(1, Math.max(0, (t - EVENING) / 0.2));
+  if (t <= EVENING) return 1 - (1 - EVENING_LAMP) * (t / EVENING);
+  return EVENING_LAMP * (1 - Math.min(1, (t - EVENING) / 0.2));
 }
 
 /** A lamp that is on at night and in the evening, and off by day: its lights and glowing parts. */

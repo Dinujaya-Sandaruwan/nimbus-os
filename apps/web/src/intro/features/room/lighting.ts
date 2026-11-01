@@ -109,13 +109,14 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
         skylight,
         { color: '#9fb2e8', intensity: 0 },
         { color: '#f4f1ea', intensity: 36 },
-        { color: '#c8b8dc', intensity: 0 },
+        // Evening: cool dusk light from the window side, over a dimmer even fill.
+        { color: '#aab6dc', intensity: 32 },
       ),
       hemisphereBlend(
         bounce,
         { sky: '#4d5880', ground: '#38342f', intensity: 2.2 },
         { sky: '#e8e4dc', ground: '#c9bba6', intensity: 0.2 },
-        { sky: '#a9a0c2', ground: '#7a604c', intensity: 1.9 },
+        { sky: '#a9a0c2', ground: '#7a604c', intensity: 1.3 },
       ),
     ),
   };
