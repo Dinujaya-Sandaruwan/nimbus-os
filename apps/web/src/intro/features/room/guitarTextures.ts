@@ -131,3 +131,57 @@ export function tortoiseTexture(): Texture {
   }
   return canvasTexture(canvas, { repeat: [12, 12] });
 }
+
+/**
+ * Bookmatched quarter-sawn spruce for the top, for uvs in metres (as
+ * ExtrudeGeometry gives its caps). One tile is 0.5 m across and mirrored
+ * about its edge, so the joint runs down the guitar's centre line: fine
+ * latewood lines close together at the joint, opening out towards the
+ * edges, with a faint wander and a little cross-grain silk.
+ */
+export function spruceTexture(): Texture {
+  const width = 1024;
+  const height = 256;
+  const { canvas, ctx } = createCanvas(width, height);
+  ctx.fillStyle = '#c98a4b';
+  ctx.fillRect(0, 0, width, height);
+  const rng = createRng(19);
+  // Pixels per metre along u (the tile is 0.5 m wide).
+  const ppm = width / 0.5;
+  // Broad, soft streaks of slightly lighter and darker wood.
+  for (let x = 0; x < width / 2; x += 6) {
+    const shade = rng() - 0.5;
+    ctx.fillStyle =
+      shade > 0 ? `rgba(226,170,104,${shade * 0.18})` : `rgba(150,96,46,${-shade * 0.18})`;
+    for (const at of [x, width - x - 6]) ctx.fillRect(at, 0, 6, height);
+  }
+  // Latewood lines out from the joint, spacing growing from 1.1 to 2.2 mm.
+  ctx.lineWidth = 1;
+  for (let d = 0.0006; d < 0.25;) {
+    const spacing = 0.0011 + 0.0011 * Math.min(1, d / 0.19) + (rng() - 0.5) * 0.0004;
+    d += spacing;
+    const alpha = 0.16 + rng() * 0.2;
+    ctx.strokeStyle = `rgba(122,70,30,${alpha})`;
+    const wander = rng() * Math.PI * 2;
+    for (const side of [1, -1]) {
+      ctx.beginPath();
+      for (let y = 0; y <= height; y += 16) {
+        // Wander repeats over the tile's height, so it tiles in v too.
+        const x = d * ppm + Math.sin((y / height) * Math.PI * 2 + wander) * 0.8;
+        const px = side > 0 ? x : width - x;
+        if (y === 0) ctx.moveTo(px, y);
+        else ctx.lineTo(px, y);
+      }
+      ctx.stroke();
+    }
+  }
+  // Silk: faint pale flecks across the grain, as quartered spruce shows.
+  for (let i = 0; i < 260; i++) {
+    const x = rng() * (width / 2);
+    const y = rng() * height;
+    const w = 6 + rng() * 14;
+    ctx.fillStyle = `rgba(240,200,140,${0.05 + rng() * 0.06})`;
+    for (const at of [x, width - x - w]) ctx.fillRect(at, y, w, 1);
+  }
+  return canvasTexture(canvas, { repeat: [2, 2] });
+}

@@ -16,7 +16,7 @@ import {
 import { metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place, rod, tube } from '@/intro/shared/render/meshes';
 
-import { rosetteTexture, soundHoleTexture, tortoiseTexture } from './guitarTextures';
+import { rosetteTexture, soundHoleTexture, spruceTexture, tortoiseTexture } from './guitarTextures';
 
 const BODY_DEPTH = 0.1;
 /** Front of the body's bevelled cap; the guitar faces -z in its own space. */
@@ -55,9 +55,9 @@ function bodyShape(): Shape {
 
 function buildBody(): Group {
   const group = new Group();
-  // Varnished spruce top and back, darker mahogany sides.
+  // Varnished, bookmatched spruce top (and back), darker mahogany sides.
   const top = new MeshPhysicalMaterial({
-    color: '#c98a4b',
+    map: spruceTexture(),
     roughness: 0.45,
     clearcoat: 1,
     clearcoatRoughness: 0.15,
