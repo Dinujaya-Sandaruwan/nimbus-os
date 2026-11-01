@@ -1,22 +1,41 @@
 import {
+  CircleGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
   Group,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  Path,
   RingGeometry,
   Shape,
+  ShapeGeometry,
   Vector3,
 } from 'three';
 
 import { metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 
+import { rosetteTexture, soundHoleTexture, tortoiseTexture } from './guitarTextures';
+
 const BODY_DEPTH = 0.1;
-/** Front face of the body; the guitar faces -z in its own space. */
+/** Front of the body's bevelled cap; the guitar faces -z in its own space. */
 const FACE = -BODY_DEPTH / 2 - 0.006;
+/** Thickness of the soundboard laid over the cap. */
+const PLATE = 0.003;
+/** The playing surface: front of the soundboard. */
+const TOP = FACE - PLATE;
 const BRIDGE_Y = 0.13;
 const NUT_Y = 0.98;
+const HOLE_Y = 0.35;
+const HOLE_R = 0.043;
+const ROSETTE_IN = 0.049;
+const ROSETTE_OUT = 0.06;
+/** End of the fretboard, just clear of the sound hole. */
+const BOARD_END = HOLE_Y + HOLE_R + 0.012;
+/** How far the neck stands proud of the top, so the fretboard sits on it. */
+const NECK_LIFT = -0.018;
+/** Flat pieces laid on a surface: drawn over it without fighting for depth. */
+const DECAL = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 } as const;
 
 /** Half of a dreadnought outline, from the tail block (y = 0) round to the neck (y = 0.5). */
 function bodyShape(): Shape {
@@ -59,39 +78,102 @@ function buildBody(): Group {
   geometry.translate(0, 0, -BODY_DEPTH / 2);
   group.add(makeMesh(geometry, [top, sides]));
 
-  const dark = new MeshStandardMaterial({ color: '#0d0907', roughness: 0.9 });
-  const cream = plastic('#e8dcc2', 0.4);
-  const hole = makeMesh(new CylinderGeometry(0.043, 0.043, 0.002, 40), dark, { castShadow: false });
-  group.add(place(hole, 0, 0.35, FACE, [Math.PI / 2, 0, 0]));
-  const rosette = makeMesh(new RingGeometry(0.048, 0.058, 48), cream, { castShadow: false });
-  rosette.rotation.y = Math.PI;
-  group.add(place(rosette, 0, 0.35, FACE - 0.0005));
+  // The soundboard: a thin plate over the body's front with the sound hole
+  // cut clean through it. Its edge shows as the cream binding round the
+  // body and as the pale end grain of the spruce round the hole.
+  const board = bodyShape();
+  const hole = new Path();
+  hole.absarc(0, HOLE_Y, HOLE_R, 0, Math.PI * 2, true);
+  board.holes.push(hole);
+  const plate = new ExtrudeGeometry(board, {
+    depth: PLATE,
+    bevelEnabled: false,
+    curveSegments: 24,
+  });
+  plate.translate(0, 0, TOP);
+  group.add(makeMesh(plate, [top, plastic('#e3cfa8', 0.4)]));
+
+  // Inside the hole: the dark body, its braces and label faintly lit.
+  const inside = new MeshStandardMaterial({
+    map: soundHoleTexture(),
+    roughness: 0.95,
+    envMapIntensity: 0.2,
+    ...DECAL,
+  });
+  const depth = makeMesh(new CircleGeometry(HOLE_R + 0.0003, 64).rotateY(Math.PI), inside, {
+    castShadow: false,
+  });
+  group.add(place(depth, 0, HOLE_Y, FACE - 0.0002));
+
+  // Purfling and herringbone rosette inlaid round it, flush with the top.
+  const rosette = makeMesh(
+    new RingGeometry(ROSETTE_IN, ROSETTE_OUT, 96).rotateY(Math.PI),
+    new MeshPhysicalMaterial({
+      map: rosetteTexture(ROSETTE_IN, ROSETTE_OUT),
+      roughness: 0.45,
+      clearcoat: 1,
+      clearcoatRoughness: 0.15,
+      ...DECAL,
+    }),
+    { castShadow: false },
+  );
+  group.add(place(rosette, 0, HOLE_Y, TOP - 0.0002));
 
   // Rosewood bridge with a bone saddle and six pins.
+  const cream = plastic('#e8dcc2', 0.4);
   const rosewood = plastic('#2b1810', 0.45);
-  group.add(place(box(0.15, 0.03, 0.008, rosewood, { radius: 0.003 }), 0, BRIDGE_Y, FACE - 0.004));
-  group.add(place(box(0.075, 0.003, 0.006, cream), 0, BRIDGE_Y + 0.008, FACE - 0.009));
+  group.add(place(box(0.15, 0.03, 0.008, rosewood, { radius: 0.003 }), 0, BRIDGE_Y, TOP - 0.004));
+  group.add(place(box(0.075, 0.003, 0.006, cream), 0, BRIDGE_Y + 0.008, TOP - 0.009));
   for (let i = 0; i < 6; i++) {
     group.add(
       place(
         makeMesh(new CylinderGeometry(0.0035, 0.0035, 0.006, 8), cream),
         -0.0275 + i * 0.011,
         BRIDGE_Y - 0.006,
-        FACE - 0.009,
+        TOP - 0.009,
         [Math.PI / 2, 0, 0],
       ),
     );
   }
-  // Tortoiseshell pickguard below the sound hole.
+
+  // Tortoiseshell pickguard on the treble side, its inner edge following
+  // the rosette round from two o'clock to the bottom of the hole.
   const guard = makeMesh(
-    new CylinderGeometry(0.05, 0.05, 0.001, 32, 1, false, 0, Math.PI),
-    plastic('#3b1d12', 0.3),
-    {
-      castShadow: false,
-    },
+    new ShapeGeometry(pickguardShape(), 24).rotateY(Math.PI),
+    new MeshPhysicalMaterial({
+      map: tortoiseTexture(),
+      roughness: 0.3,
+      clearcoat: 0.6,
+      ...DECAL,
+    }),
+    { castShadow: false },
   );
-  group.add(place(guard, 0.035, 0.29, FACE - 0.0008, [Math.PI / 2, 0, Math.PI]));
+  group.add(place(guard, 0, 0, TOP - 0.0004));
   return group;
+}
+
+/**
+ * Teardrop pickguard, drawn on the +x side; the mesh is turned to face
+ * the front, which puts it on the treble (-x) side below the high strings.
+ */
+function pickguardShape(): Shape {
+  const shape = new Shape();
+  const r = ROSETTE_OUT + 0.002;
+  const start = (35 * Math.PI) / 180;
+  const end = (-100 * Math.PI) / 180;
+  shape.absarc(0, HOLE_Y, r, start, end, true);
+  // Down and round the broad foot, then up the outside to the tip.
+  shape.bezierCurveTo(-0.012, HOLE_Y - 0.095, 0.015, HOLE_Y - 0.128, 0.045, HOLE_Y - 0.125);
+  shape.bezierCurveTo(0.075, HOLE_Y - 0.122, 0.09, HOLE_Y - 0.09, 0.086, HOLE_Y - 0.055);
+  shape.bezierCurveTo(
+    0.082,
+    HOLE_Y - 0.02,
+    0.07,
+    HOLE_Y + 0.02,
+    Math.cos(start) * r,
+    HOLE_Y + Math.sin(start) * r,
+  );
+  return shape;
 }
 
 function buildNeck(): Group {
@@ -102,20 +184,47 @@ function buildNeck(): Group {
 
   group.add(
     place(
-      box(0.05, NUT_Y - 0.48, 0.022, mahogany, { radius: 0.008 }),
+      box(0.05, NUT_Y - 0.49, 0.022, mahogany, { radius: 0.008 }),
       0,
-      (NUT_Y + 0.48) / 2,
-      -0.03,
+      (NUT_Y + 0.49) / 2,
+      -0.03 + NECK_LIFT,
     ),
   );
-  group.add(place(box(0.05, 0.62, 0.006, rosewood, { radius: 0.002 }), 0, 0.68, -0.044));
-  // Frets close up towards the body: each one is 1/17.8 of the remaining length nearer.
+  // The fretboard runs on over the body, lying on the top, and stops short
+  // of the sound hole.
+  const boardTop = 0.99;
+  group.add(
+    place(
+      box(0.05, boardTop - BOARD_END, 0.006, rosewood, { radius: 0.002 }),
+      0,
+      (boardTop + BOARD_END) / 2,
+      -0.044 + NECK_LIFT,
+    ),
+  );
+  // Frets close up towards the body: each one is 1/17.8 of the remaining
+  // length nearer. Nineteen fit; the last five sit over the body.
+  const pearl = plastic('#ece6da', 0.35);
+  const markers = new Set([3, 5, 7, 9, 12, 15, 17]);
   let y = NUT_Y;
-  for (let fret = 0; fret < 14; fret++) {
+  for (let fret = 1; fret <= 19; fret++) {
+    const previous = y;
     y -= (y - BRIDGE_Y) / 17.8;
-    group.add(place(box(0.05, 0.0022, 0.0025, nickel), 0, y, -0.048));
+    group.add(place(box(0.05, 0.0022, 0.0025, nickel), 0, y, -0.048 + NECK_LIFT));
+    if (!markers.has(fret)) continue;
+    const mid = (previous + y) / 2;
+    for (const x of fret === 12 ? [-0.012, 0.012] : [0]) {
+      group.add(
+        place(
+          makeMesh(new CylinderGeometry(0.0028, 0.0028, 0.0006, 16), pearl, { castShadow: false }),
+          x,
+          mid,
+          -0.047 + NECK_LIFT,
+          [Math.PI / 2, 0, 0],
+        ),
+      );
+    }
   }
-  group.add(place(box(0.05, 0.004, 0.006, plastic('#e8dcc2', 0.4)), 0, NUT_Y, -0.046));
+  group.add(place(box(0.05, 0.004, 0.006, plastic('#e8dcc2', 0.4)), 0, NUT_Y, -0.046 + NECK_LIFT));
 
   // Headstock tipped back from the neck, with three tuners a side.
   const head = new Group();
@@ -144,16 +253,17 @@ function buildNeck(): Group {
       head.add(place(box(0.006, 0.016, 0.012, nickel, { radius: 0.003 }), side * 0.07, py, 0.012));
     }
   }
-  head.position.set(0, NUT_Y + 0.004, -0.03);
+  head.position.set(0, NUT_Y + 0.004, -0.03 + NECK_LIFT);
   head.rotation.x = 0.22;
   group.add(head);
 
-  // Strings, fanning slightly from the nut to the bridge.
+  // Strings, fanning slightly from the nut to the bridge: the thin treble
+  // strings on the -x side, over the pickguard, as on a right-handed guitar.
   const string = metal('#d8d3c8', 0.2);
   for (let i = 0; i < 6; i++) {
-    const nut = new Vector3(-0.02 + i * 0.008, NUT_Y, -0.05);
-    const saddle = new Vector3(-0.0275 + i * 0.011, BRIDGE_Y + 0.009, FACE - 0.012);
-    group.add(rod(nut, saddle, 0.0005 + (5 - i) * 0.0001, string));
+    const nut = new Vector3(-0.02 + i * 0.008, NUT_Y, -0.05 + NECK_LIFT);
+    const saddle = new Vector3(-0.0275 + i * 0.011, BRIDGE_Y + 0.009, TOP - 0.012);
+    group.add(rod(nut, saddle, 0.0005 + i * 0.0001, string));
   }
   return group;
 }
