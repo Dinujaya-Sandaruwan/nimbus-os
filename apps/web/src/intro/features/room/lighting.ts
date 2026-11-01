@@ -114,7 +114,7 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
       hemisphereBlend(
         bounce,
         { sky: '#4d5880', ground: '#38342f', intensity: 2.2 },
-        { sky: '#dfe3ea', ground: '#c9bba6', intensity: 0.2 },
+        { sky: '#e8e4dc', ground: '#c9bba6', intensity: 0.2 },
         { sky: '#a9a0c2', ground: '#7a604c', intensity: 1.9 },
       ),
     ),

@@ -1,4 +1,12 @@
-import { Group, MeshStandardMaterial, Path, PlaneGeometry, Shape, ShapeGeometry } from 'three';
+import {
+  Group,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  Path,
+  PlaneGeometry,
+  Shape,
+  ShapeGeometry,
+} from 'three';
 
 import { DOOR, ROOM } from '@/intro/shared/layout';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
@@ -91,10 +99,18 @@ export function buildShell(): Group {
   group.add(ceiling);
 
   // Boards about 18 cm wide; the tile is two board lengths (2.2 m) long.
+  // The stain is dark, so at the low angles the floor is seen at its plain
+  // white sheen outshone the brown and turned it grey under the cool day
+  // light. A weaker sheen keeps the wood the same brown by day and night.
   const floorMaps = floorboardMaps(21, [width / 1.1, depth / 2.2]);
   const floor = makeMesh(
     new PlaneGeometry(width, depth),
-    new MeshStandardMaterial({ ...floorMaps, roughness: 1, envMapIntensity: 0.8 }),
+    new MeshPhysicalMaterial({
+      ...floorMaps,
+      roughness: 1,
+      envMapIntensity: 0.8,
+      specularIntensity: 0.4,
+    }),
     { castShadow: false },
   );
   floor.rotation.x = -Math.PI / 2;
