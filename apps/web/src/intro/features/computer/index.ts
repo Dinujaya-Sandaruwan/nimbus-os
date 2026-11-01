@@ -202,12 +202,12 @@ export function buildComputer() {
       await tweens.run({
         duration: 0.09,
         easing: ease.outCubic,
-        update: (t) => (tower.button.position.z = restZ - 0.0028 * t),
+        update: (t) => (tower.button.position.z = restZ - 0.0022 * t),
       });
       await tweens.run({
         duration: 0.14,
         easing: ease.outCubic,
-        update: (t) => (tower.button.position.z = restZ - 0.0028 * (1 - t)),
+        update: (t) => (tower.button.position.z = restZ - 0.0022 * (1 - t)),
       });
     },
 

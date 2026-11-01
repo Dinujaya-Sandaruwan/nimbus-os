@@ -13,6 +13,11 @@ export const D = TOWER.depth;
 export const SHEET = 0.004;
 /** Depth of the front bezel (frame plus mesh). */
 export const BEZEL = 0.018;
+/**
+ * Solid band across the top of the front bezel, above the mesh, holding the
+ * power button where it faces the room: its height and the button centre.
+ */
+export const FRONT_BAND = { height: 0.044, buttonY: H - 0.022 } as const;
 /** Inside face of the motherboard tray. */
 export const TRAY_X = W / 2 - 0.024;
 /** Front face of the motherboard PCB (it faces the glass, -x). */

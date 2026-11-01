@@ -11,6 +11,7 @@ import {
   BEZEL,
   BOARD,
   D,
+  FRONT_BAND,
   FRONT_FAN,
   GPU,
   GPU_POWER,
@@ -204,7 +205,7 @@ function glassPanel(batch: Batch, m: TowerMaterials, group: Group): void {
 function frontBezel(batch: Batch, m: TowerMaterials, group: Group): void {
   const z = D / 2 - BEZEL / 2;
   const sides = 0.0105;
-  const top = 0.013;
+  const top = FRONT_BAND.height;
   const bottom = 0.03;
   const openW = W - sides * 2;
   const openH = H - top - bottom;
