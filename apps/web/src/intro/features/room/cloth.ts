@@ -27,6 +27,13 @@ export interface DrapeOptions {
   hang?: number;
   /** How far hanging cloth swings out per metre it falls. */
   flare?: number;
+  /**
+   * How far the roll over the edge reaches out before the cloth falls, as a
+   * multiple of how far it drops: 1 is round, more is a fuller, softer overhang.
+   */
+  reach?: number;
+  /** Depth of the folds that radiate from each hanging corner. */
+  cornerFolds?: number;
   /** Stitched channels: cell size and how far the stitching pinches the filling (0-1). */
   quilt?: { cell: number; depth: number };
   /** Head end turned back over itself; `skew` slants the fold line across the bed. */
@@ -59,10 +66,37 @@ const smooth01 = (v: number) => {
 
 /**
  * Where a point of cloth `e` metres past an edge ends up: rolled round an
- * edge of `radius`, then hanging, swinging out a little as it falls.
+ * edge of `radius`, then hanging, swinging out a little as it falls. With a
+ * `reach` above 1 the roll is a flattened quarter ellipse that carries the
+ * cloth that much further out before it turns down, as a filled duvet does.
  */
-function overEdge(e: number, radius: number, flare: number): { out: number; down: number } {
+function overEdge(
+  e: number,
+  radius: number,
+  flare: number,
+  reach = 1,
+): { out: number; down: number } {
   if (e <= 0) return { out: 0, down: 0 };
+  if (reach !== 1) {
+    const steps = 40;
+    let px = 0;
+    let py = 0;
+    let walked = 0;
+    for (let k = 1; k <= steps; k++) {
+      const phi = (k / steps) * (Math.PI / 2);
+      const x = radius * reach * Math.sin(phi);
+      const y = radius * (1 - Math.cos(phi));
+      const seg = Math.hypot(x - px, y - py);
+      if (walked + seg >= e) {
+        const f = (e - walked) / seg;
+        return { out: px + (x - px) * f, down: py + (y - py) * f };
+      }
+      walked += seg;
+      px = x;
+      py = y;
+    }
+    return { out: px + (e - walked) * flare, down: py + (e - walked) };
+  }
   const roll = (Math.PI / 2) * radius;
   if (e < roll) {
     const a = e / radius;
@@ -274,6 +308,8 @@ export function drape(options: DrapeOptions): Drape {
   const headDrop = turnBack ? 0 : (options.headDrop ?? 0);
   const edge = options.edge ?? 0.03;
   const flare = options.flare ?? 0.2;
+  const reach = options.reach ?? 1;
+  const cornerFolds = options.cornerFolds ?? 0;
   const hangAmp = options.hang ?? 0.025;
   const clearance = options.clearance ?? 0;
   const density = options.density ?? 50;
@@ -332,9 +368,9 @@ export function drape(options: DrapeOptions): Drape {
         flap = a / Math.PI;
       }
 
-      const side = overEdge(Math.abs(s) - halfW, rho + lift, flare);
-      const foot = overEdge(-halfL - zt, rho, flare);
-      const head = overEdge(zt - halfL, rho, flare);
+      const side = overEdge(Math.abs(s) - halfW, rho + lift, flare, reach);
+      const foot = overEdge(-halfL - zt, rho, flare, reach);
+      const head = overEdge(zt - halfL, rho, flare, reach);
       const end = Math.max(foot.down, head.down);
       // Corners hang lower, the spare cloth falling to a point.
       const down = Math.max(side.down, end) + 0.3 * Math.min(side.down, end);
@@ -342,20 +378,35 @@ export function drape(options: DrapeOptions): Drape {
       // Hanging cloth billows out in loose vertical folds, more the further it falls.
       const sideFall = smooth01((side.down - rho * 0.5) / 0.14);
       const endFall = smooth01((end - rho * 0.5) / 0.14);
+      // Loose waves, plus rounder folds about a hand apart that wander as they fall.
+      const hangFolds = (u: number, fall: number, key: number) =>
+        0.5 +
+        0.35 * sway(u * 4 + key, fall * 1.5) +
+        0.3 * Math.sin(u * 22 + key + 4 * sway(u * 1.1 + key, fall * 0.8));
       const sideBillow =
-        hangAmp * sideFall * (0.5 + 0.5 * sway(t * 4 + Math.sign(s) * 7, side.down * 1.5)) +
+        hangAmp * sideFall * hangFolds(t, side.down, Math.sign(s) * 7) +
         (clearance + hangAmp * flap) * sideFall;
-      const endBillow = hangAmp * endFall * (0.5 + 0.5 * sway(s * 4 + 13, end * 1.5));
+      const endBillow = hangAmp * endFall * hangFolds(s, end, 13);
 
-      const x = Math.sign(s) * (Math.min(Math.abs(s), halfW) + side.out + sideBillow);
-      const z =
-        clamp(zt, -halfL, halfL) -
-        foot.out -
-        (foot.down > 0 ? endBillow : 0) +
-        head.out +
-        (head.down > 0 ? endBillow : 0);
+      // Where it hangs past a side and an end at once, the cloth falls round
+      // the corner rather than keeping a square box corner, gathering into
+      // folds that radiate from it and deepen as it falls.
+      let sideOut = side.out;
+      let endOut = foot.out + head.out;
+      if (sideOut > 0 && endOut > 0) {
+        const len = Math.hypot(sideOut, endOut);
+        const psi = Math.atan2(endOut, sideOut);
+        const gather = smooth01(Math.min(side.down, end) / 0.12);
+        const fold = cornerFolds * gather * Math.sin(psi * 6);
+        const scale = (Math.max(sideOut, endOut) + fold) / len;
+        sideOut *= scale;
+        endOut *= scale;
+      }
+      const x = Math.sign(s) * (Math.min(Math.abs(s), halfW) + sideOut + sideBillow);
+      const endShift = endOut > 0 ? endOut + endBillow : 0;
+      const z = clamp(zt, -halfL, halfL) + (foot.out > 0 ? -endShift : endShift);
       // Billowing takes up cloth, so the hem rises and waves.
-      const hem = down - 0.4 * (sideBillow * (side.down > 0 ? 1 : 0) + endBillow);
+      const hem = down - 0.5 * (sideBillow * (side.down > 0 ? 1 : 0) + endBillow);
       const y =
         baseAt(s, zt) +
         offset +
@@ -372,7 +423,7 @@ export function drape(options: DrapeOptions): Drape {
         h *= 1 - depth * Math.max(stitch(s, cell, w), stitch(t, cell, w));
       }
       const toHem = Math.min(s - sMin, sMax - s, t - tMin, tMax - t);
-      h *= 0.35 + 0.65 * smooth01(toHem / 0.06);
+      h *= 0.2 + 0.8 * smooth01(toHem / 0.09);
 
       let px = x;
       if (wall !== undefined && px > wall - h / 2) {

@@ -144,7 +144,7 @@ function buildBedding(): Group {
   const duvetLength = 1.45;
   const duvetZ = duvetStart + duvetLength / 2;
   const wall = ROOM.maxX - CX;
-  const duvetHang = 0.03;
+  const duvetHang = 0.04;
   const duvet = drape({
     width: WIDTH - 0.02 - 2 * corner,
     length: duvetLength,
@@ -156,6 +156,9 @@ function buildBedding(): Group {
     wrinkle: 0.018,
     creases: 24,
     hang: duvetHang,
+    reach: 1.45,
+    flare: -0.06,
+    cornerFolds: 0.035,
     quilt: { cell: 0.3, depth: 0.6 },
     turnBack: { length: 0.3, skew: 0.1 },
     wall,
@@ -236,6 +239,7 @@ function buildBedding(): Group {
     wrinkle: 0.007,
     creases: 6,
     hang: 0.03,
+    reach: 1.45,
     clearance: duvetHang + 0.004,
     wall,
     base: (x, z) => onDuvet(x + CX, z + throwZ),
