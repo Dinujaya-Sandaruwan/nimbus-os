@@ -4,52 +4,6 @@ import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { HAND_FONT } from '@/intro/shared/textures/stickyNote';
 import { createRng } from '@/intro/shared/textures/noise';
 
-export interface BookSpec {
-  title: string;
-  color: string;
-  ink: string;
-  width: number;
-  height: number;
-  depth: number;
-}
-
-/** Book spine: title running bottom-to-top, a band or two, a publisher mark. */
-export function spineTexture(book: BookSpec, seed: number): Texture {
-  const width = 64;
-  const height = 384;
-  const { canvas, ctx } = createCanvas(width, height);
-  const rng = createRng(seed);
-  ctx.fillStyle = book.color;
-  ctx.fillRect(0, 0, width, height);
-
-  const wear = ctx.createLinearGradient(0, 0, width, 0);
-  wear.addColorStop(0, 'rgba(0,0,0,0.35)');
-  wear.addColorStop(0.2, 'rgba(255,255,255,0.06)');
-  wear.addColorStop(0.8, 'rgba(0,0,0,0)');
-  wear.addColorStop(1, 'rgba(0,0,0,0.35)');
-  ctx.fillStyle = wear;
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.fillStyle = book.ink;
-  ctx.globalAlpha = 0.85;
-  ctx.fillRect(0, 26, width, 6);
-  if (rng() > 0.4) ctx.fillRect(0, height - 60, width, 4);
-  ctx.globalAlpha = 1;
-
-  ctx.save();
-  ctx.translate(width / 2 + 2, height - 80);
-  ctx.rotate(-Math.PI / 2);
-  ctx.font = `700 ${book.title.length > 14 ? 26 : 30}px "Inter Variable", sans-serif`;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(book.title, 0, 0, height - 120);
-  ctx.restore();
-
-  ctx.beginPath();
-  ctx.arc(width / 2, height - 32, 9, 0, Math.PI * 2);
-  ctx.fill();
-  return canvasTexture(canvas);
-}
-
 /** Energy drink can wrap (a made-up brand). */
 export function canTexture(base: string, accent: string, name: string): Texture {
   const width = 512;

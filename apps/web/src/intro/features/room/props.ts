@@ -21,85 +21,13 @@ import { headphoneCable, headphoneStand } from './headphones';
 import { buildDuck } from './duck';
 import { notebook, pen } from './stationery';
 
-import { type BookSpec, cubeFaceTexture, printoutTexture, spineTexture } from './propTextures';
-
-const PAGES = new MeshStandardMaterial({ color: '#e6dfcc', roughness: 0.9 });
-
-function book(spec: BookSpec, seed: number) {
-  const cover = new MeshStandardMaterial({ color: spec.color, roughness: 0.6 });
-  const spine = new MeshStandardMaterial({ map: spineTexture(spec, seed), roughness: 0.55 });
-  // Box face order: +x, -x, +y, -y, +z (spine), -z.
-  return makeMesh(new BoxGeometry(spec.width, spec.height, spec.depth), [
-    cover,
-    cover,
-    PAGES,
-    PAGES,
-    spine,
-    cover,
-  ]);
-}
-
-const SHELF_BOOKS: BookSpec[] = [
-  {
-    title: 'OPERATING SYSTEMS',
-    color: '#2f4b7c',
-    ink: '#f1e6c8',
-    width: 0.05,
-    height: 0.245,
-    depth: 0.18,
-  },
-  {
-    title: 'COMPILERS',
-    color: '#7c2f3a',
-    ink: '#f6e9d0',
-    width: 0.042,
-    height: 0.235,
-    depth: 0.17,
-  },
-  {
-    title: 'LINUX KERNEL',
-    color: '#1f1f24',
-    ink: '#f2c14e',
-    width: 0.036,
-    height: 0.23,
-    depth: 0.17,
-  },
-  {
-    title: 'x86 ASSEMBLY',
-    color: '#e0d6bf',
-    ink: '#1b1b1b',
-    width: 0.03,
-    height: 0.22,
-    depth: 0.16,
-  },
-  {
-    title: 'WEBASSEMBLY',
-    color: '#5b3ea6',
-    ink: '#ffffff',
-    width: 0.028,
-    height: 0.215,
-    depth: 0.15,
-  },
-  { title: 'NETWORKING', color: '#2d6a4f', ink: '#f1f1e6', width: 0.04, height: 0.24, depth: 0.17 },
-];
+import { cubeFaceTexture, printoutTexture } from './propTextures';
+import { buildShelfBooks } from './shelfBooks';
 
 function buildShelfProps(): Group {
   const group = new Group();
   const surface = SHELF.y + 0.0125;
-  let x = SHELF.minX + 0.05;
-  SHELF_BOOKS.forEach((spec, index) => {
-    const mesh = book(spec, 100 + index);
-    const lean = index === SHELF_BOOKS.length - 1 ? -0.16 : 0;
-    mesh.position.set(
-      x + spec.width / 2,
-      surface + spec.height / 2,
-      ROOM.backZ + 0.02 + spec.depth / 2,
-    );
-    mesh.rotation.z = lean;
-    if (lean) mesh.position.x += 0.02;
-    group.add(mesh);
-    x += spec.width + 0.002;
-  });
+  group.add(buildShelfBooks(surface));
 
   // Succulent in a pot.
   const potX = 2.08;
