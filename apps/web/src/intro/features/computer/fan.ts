@@ -231,7 +231,7 @@ export function createFan(): Fan {
 
   // ARGB fans light a frosted band round the inside of the duct, so the
   // colour shows through the blades from the front and edge-on through the glass.
-  const led = new Led(FAN_GLOW, '#8e9299');
+  const led = new Led(FAN_GLOW, '#46494e');
   led.material.side = BackSide;
   const band = makeMesh(parts.band, led.material, { castShadow: false, receiveShadow: false });
   band.onBeforeRender = () => led.sync();

@@ -57,7 +57,15 @@ export function buildComputer() {
 
   const strips = [...tower.strips, ...peripherals.strips];
   const color = new Color();
-  const state = { on: false, hovered: false, fanSpeed: 0, rgb: 0, ringBoost: 0, ringDay: 1 };
+  const state = {
+    on: false,
+    hovered: false,
+    fanSpeed: 0,
+    rgb: 0,
+    ringBoost: 0,
+    ringDay: 1,
+    rgbDay: 1,
+  };
   let silence: () => void = () => undefined;
 
   function paintRgb(elapsed: number): void {
@@ -66,14 +74,15 @@ export function buildComputer() {
     tower.fans.forEach((fan, index) => {
       // Light the fans one after another as the sweep comes in.
       const sweep = Math.min(Math.max(state.rgb * 1.8 - index * 0.14, 0), 1);
-      const local = STANDBY_RGB + (1 - STANDBY_RGB) * sweep;
+      const local = (STANDBY_RGB + (1 - STANDBY_RGB) * sweep) * state.rgbDay;
       color.setHSL((elapsed * 0.07 + index * 0.07) % 1, 0.95, 0.55).multiplyScalar(3 * local);
       fan.ring.color.copy(color).addScalar(0.02);
     });
     strips.forEach((strip, index) => {
       color
         .setHSL((elapsed * 0.07 + 0.3 + index * 0.05) % 1, 0.9, 0.55)
-        .multiplyScalar(2.6 * level);
+        // The tower's diffusers brighten by day; the mouse's own strip does not.
+        .multiplyScalar(2.6 * level * (index < tower.strips.length ? state.rgbDay : 1));
       strip.color.copy(color).addScalar(0.02);
     });
     tower.lights.forEach((light, index) => {
@@ -113,6 +122,8 @@ export function buildComputer() {
       // An unlit ring looks dim against a sunlit room, so it brightens by day,
       // when the bloom threshold is far higher.
       state.ringDay = lerp3(t, 1, 1.4, 2.4);
+      // The RGB too, so the lit fans still show against a bright room.
+      state.rgbDay = lerp3(t, 1, 1.2, 1.8);
       tower.glass.envMapIntensity = lerp3(t, 3.2, 2.2, 0.2);
       monitor.screen.envMapIntensity = lerp3(t, 1.4, 1.7, 2.6);
     },

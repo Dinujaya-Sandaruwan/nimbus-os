@@ -73,7 +73,7 @@ export class CaseLight {
   sync(): void {
     const on = this.source.intensity;
     this.light.intensity = this.standby + on * this.strength;
-    this.light.color.copy(WARM).lerp(this.source.color, Math.min(on, 0.5));
+    this.light.color.copy(WARM).lerp(this.source.color, Math.min(on * 0.6, 0.3));
   }
 }
 

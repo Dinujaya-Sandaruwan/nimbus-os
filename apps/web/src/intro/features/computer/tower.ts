@@ -76,7 +76,7 @@ export function buildTower(): Tower {
   group.add(shell.group, front.group, ...fans.map((fan) => fan.group), ...meshes);
 
   const ring = new RingLight(front.ring, 1);
-  const caseLight = new CaseLight(3.2, 0.5);
+  const caseLight = new CaseLight(2.8, 0.5);
   // Down the front pillar behind the glass, clear of the metal fittings, so it
   // washes across the board from the front instead of flaring on a nickel ring.
   caseLight.light.position.set(-0.088, 0.33, 0.15);
