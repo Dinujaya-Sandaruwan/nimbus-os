@@ -207,9 +207,11 @@ function buildDeskProps(): Group {
 
   // Spinner cans: an unopened blue and a watermelon, and an empty blue on its side.
   group.add(place(can('original'), 1.93, top, -2.07, [0, -0.35, 0]));
-  group.add(place(can('watermelon'), 1.89, top, -1.93, [0, -0.75, 0]));
+  group.add(place(can('watermelon'), 1.915, top, -1.925, [0, -0.85, 0]));
   const fallen = can('original');
   fallen.rotation.set(0, 0.7, Math.PI / 2);
+  // Rolled so the logo lies on top, towards the room.
+  fallen.rotateY(1.2);
   group.add(place(fallen, 1.83, top + 0.0265, -1.55));
 
   group.add(place(buildDuck(), 1.36, top + 0.006, -1.9, [0, -0.5, 0]));
