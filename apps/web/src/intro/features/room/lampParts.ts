@@ -4,6 +4,7 @@ import {
   type Material,
   MeshStandardMaterial,
   Quaternion,
+  SphereGeometry,
   TorusGeometry,
   Vector3,
 } from 'three';
@@ -14,18 +15,41 @@ import { box, makeMesh, rod, tube } from '@/intro/shared/render/meshes';
 
 const UP = new Vector3(0, 1, 0);
 
-/** Hinge barrel across the arm at `at`, with a tension knob on the outer end. */
-function hinge(at: Vector3, axis: Vector3, paint: Material, knob: Material, length = 0.034) {
+/**
+ * Hinge barrel across the arm at `at`: a tension knob on the outer end over a
+ * bright steel washer, and the domed head of the pivot rivet on the other.
+ */
+function hinge(
+  at: Vector3,
+  axis: Vector3,
+  paint: Material,
+  knob: Material,
+  steel: Material,
+  length = 0.034,
+) {
   const group = new Group();
   group.add(makeMesh(new CylinderGeometry(0.0105, 0.0105, length, 24), paint));
+  const washer = makeMesh(new CylinderGeometry(0.0098, 0.0098, 0.0014, 28), steel, {
+    castShadow: false,
+  });
+  washer.position.y = length / 2 + 0.0007;
+  group.add(washer);
+  const rivet = makeMesh(
+    new SphereGeometry(0.0046, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI),
+    steel,
+    { castShadow: false },
+  );
+  rivet.scale.y = 0.55;
+  rivet.position.y = -length / 2;
+  group.add(rivet);
   const cap = makeMesh(new CylinderGeometry(0.0085, 0.0085, 0.009, 24), knob);
-  cap.position.y = length / 2 + 0.0045;
+  cap.position.y = length / 2 + 0.0059;
   group.add(cap);
   // Grip ribs round the knob.
   for (let i = 0; i < 12; i++) {
     const angle = (i / 12) * Math.PI * 2;
     const rib = box(0.0016, 0.008, 0.0012, knob, { castShadow: false });
-    rib.position.set(Math.cos(angle) * 0.0088, length / 2 + 0.0045, Math.sin(angle) * 0.0088);
+    rib.position.set(Math.cos(angle) * 0.0088, length / 2 + 0.0059, Math.sin(angle) * 0.0088);
     rib.rotation.y = -angle;
     group.add(rib);
   }
@@ -34,8 +58,13 @@ function hinge(at: Vector3, axis: Vector3, paint: Material, knob: Material, leng
   return group;
 }
 
-/** A close-wound tension spring from `from` to `to`, as on a balanced-arm lamp. */
+/**
+ * A close-wound steel tension spring from `from` to `to`, as on a
+ * balanced-arm lamp: round wire coiled tight, its last turn bent up into a
+ * hook loop at each end where it hangs on its post.
+ */
 function spring(from: Vector3, to: Vector3, steel: Material) {
+  const group = new Group();
   const axis = to.clone().sub(from);
   const length = axis.length();
   axis.normalize();
@@ -43,25 +72,41 @@ function spring(from: Vector3, to: Vector3, steel: Material) {
   if (u.lengthSq() < 1e-4) u.set(0, 0, 1).cross(axis);
   u.normalize();
   const v = axis.clone().cross(u);
-  const radius = 0.0052;
-  const wire = 0.00085;
-  // Coils sit almost touching, as a spring at rest does.
-  const turns = Math.floor((length - 0.02) / (wire * 2.3));
-  const points: Vector3[] = [from.clone()];
-  const start = 0.01;
-  for (let i = 0; i <= turns * 10; i++) {
-    const t = i / (turns * 10);
+  const radius = 0.0058;
+  const wire = 0.0008;
+  const hook = 0.0045;
+  // Coils touching, as a spring at rest does, with the hooks clear of them.
+  const coiled = length - hook * 4;
+  const turns = Math.floor(coiled / (wire * 2.08));
+  const perTurn = 18;
+  const points: Vector3[] = [];
+  for (let i = 0; i <= turns * perTurn; i++) {
+    const t = i / (turns * perTurn);
     const angle = t * turns * Math.PI * 2;
     points.push(
       from
         .clone()
-        .addScaledVector(axis, start + t * (length - start * 2))
+        .addScaledVector(axis, hook * 2 + t * coiled)
         .addScaledVector(u, Math.cos(angle) * radius)
         .addScaledVector(v, Math.sin(angle) * radius),
     );
   }
-  points.push(to.clone());
-  return tube(points, wire, steel, { segments: points.length * 2, radialSegments: 5 });
+  group.add(tube(points, wire, steel, { segments: points.length * 2, radialSegments: 8 }));
+
+  // Each hook: the wire leaves the last coil across its middle and closes
+  // into a loop standing in line with the spring.
+  const loop = new TorusGeometry(hook, wire, 8, 28);
+  const facing = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), u);
+  for (const [end, sign] of [
+    [from, 1],
+    [to, -1],
+  ] as const) {
+    const ring = makeMesh(loop, steel, { castShadow: false });
+    ring.position.copy(end).addScaledVector(axis, sign * hook);
+    ring.quaternion.copy(facing);
+    group.add(ring);
+  }
+  return group;
 }
 
 export interface LampFrame {
@@ -83,15 +128,16 @@ export function lampDetails(frame: LampFrame, paint: Material): Group {
   const group = new Group();
   const { base, pivot, elbow, head, shade } = frame;
   const knob = new MeshStandardMaterial({ color: '#0e0f11', roughness: 0.6 });
-  const steel = metal('#9a9da3', 0.3);
+  // Bright spring steel and zinc-plated hardware, the only light parts on the black lamp.
+  const steel = metal('#c3c6cb', 0.22);
 
   // Hinges turn about the normal of the plane the arms move in.
   const lower = elbow.clone().sub(pivot);
   const upper = head.clone().sub(elbow);
   const normal = lower.clone().cross(upper).normalize();
-  group.add(hinge(pivot, normal, paint, knob, 0.04));
-  group.add(hinge(elbow, normal, paint, knob));
-  group.add(hinge(head, normal, paint, knob, 0.028));
+  group.add(hinge(pivot, normal, paint, knob, steel, 0.04));
+  group.add(hinge(elbow, normal, paint, knob, steel));
+  group.add(hinge(head, normal, paint, knob, steel, 0.028));
 
   // Springs on either side of the lower arm, hooked to the base yoke and a third of the way up.
   for (const side of [-1, 1]) {
