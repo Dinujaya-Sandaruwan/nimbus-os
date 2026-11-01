@@ -186,8 +186,8 @@ function logoCover(px: number, py: number, width: number, height: number) {
       if (y < 0.5) continue;
       const mx = x * HALF.width * 1000;
       const mz = z * HALF.length * 1000;
-      // Drawn at 70 % of the size it is defined at, about 11 mm across.
-      if (inLogo(mx / 0.7, (mz - 31) / 0.7 + 29)) hits++;
+      // Drawn at 50 % of the size it is defined at, about 8 mm across.
+      if (inLogo(mx / 0.5, (mz - 31) / 0.5 + 29)) hits++;
     }
   }
   return Math.round((hits / 16) * 255);
@@ -368,7 +368,7 @@ export function buildMouse(strips: MeshBasicMaterial[]) {
   const glow = new MeshBasicMaterial({
     alphaMap,
     transparent: true,
-    opacity: 0.5,
+    opacity: 0.3,
     depthWrite: false,
   });
   strips.push(glow);
