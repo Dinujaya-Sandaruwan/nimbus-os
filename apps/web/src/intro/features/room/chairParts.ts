@@ -231,6 +231,71 @@ export function backPanel(): PanelMaps {
   });
 }
 
+/**
+ * The backrest's rear: oxblood piping round the edge, a stitched shell
+ * panel set a little in from it, the head stitched off as on the front and
+ * a raised diamond emblem between the shoulders. Symmetric, because a box's
+ * rear face is mirrored in u.
+ */
+export function rearPanel(): PanelMaps {
+  return panel(53, (color, height) => {
+    // Piping: a rolled cord along both sides and over the top.
+    const pipe = SIZE * 0.022;
+    color.fillStyle = RED;
+    color.fillRect(0, 0, pipe, SIZE);
+    color.fillRect(SIZE - pipe, 0, pipe, SIZE);
+    color.fillRect(0, 0, SIZE, pipe);
+    height.fillStyle = '#ffffff';
+    for (const [x, y, w, h] of [
+      [0, 0, pipe, SIZE],
+      [SIZE - pipe, 0, pipe, SIZE],
+      [0, 0, SIZE, pipe],
+    ] as const)
+      height.fillRect(x, y, w, h);
+
+    // The shell panel, sunk a touch below the border round it.
+    const x0 = SIZE * 0.1;
+    const x1 = SIZE * 0.9;
+    const y0 = SIZE * 0.07;
+    const y1 = SIZE * 0.95;
+    height.fillStyle = '#b4b4b4';
+    height.fillRect(x0, y0, x1 - x0, y1 - y0);
+    color.fillStyle = '#141417';
+    color.fillRect(x0, y0, x1 - x0, y1 - y0);
+    seam(color, height, [x0, y0], [x1, y0]);
+    seam(color, height, [x1, y0], [x1, y1]);
+    seam(color, height, [x1, y1], [x0, y1]);
+    seam(color, height, [x0, y1], [x0, y0]);
+    seam(color, height, [x0, SIZE * 0.17], [x1, SIZE * 0.17]);
+
+    // Diamond emblem, embossed and outlined in thread.
+    const cx = SIZE / 2;
+    const cy = SIZE * 0.34;
+    const rx = SIZE * 0.07;
+    const ry = SIZE * 0.05;
+    const diamond = (ctx: CanvasRenderingContext2D, grow: number) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - ry - grow);
+      ctx.lineTo(cx + rx + grow, cy);
+      ctx.lineTo(cx, cy + ry + grow);
+      ctx.lineTo(cx - rx - grow, cy);
+      ctx.closePath();
+    };
+    height.fillStyle = '#f0f0f0';
+    diamond(height, 0);
+    height.fill();
+    color.fillStyle = RED;
+    diamond(color, -SIZE * 0.022);
+    color.fill();
+    color.strokeStyle = THREAD;
+    color.lineWidth = 1.6;
+    color.setLineDash([5, 4]);
+    diamond(color, 0);
+    color.stroke();
+    color.setLineDash([]);
+  });
+}
+
 /** Plain leatherette for the sides and back: fine grain only. */
 export function leatherette(): MeshStandardMaterial {
   const size = 256;

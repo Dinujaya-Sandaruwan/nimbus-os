@@ -12,7 +12,15 @@ import { DESK } from '@/intro/shared/layout';
 import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 import { createRng } from '@/intro/shared/textures/noise';
 
-import { backPanel, leatherette, seatPanel, smoothstep, softBox, upholstery } from './chairParts';
+import {
+  backPanel,
+  leatherette,
+  rearPanel,
+  seatPanel,
+  smoothstep,
+  softBox,
+  upholstery,
+} from './chairParts';
 
 /** Seat cushion: 52 by 50 cm, with raised side bolsters and a front that rolls down. */
 const SEAT = { width: 0.52, height: 0.1, depth: 0.5, y: 0.455, z: 0.02 };
@@ -221,6 +229,7 @@ export function buildChair(): Group {
   const plain = leatherette();
   const seatTop = upholstery(seatPanel());
   const backFront = upholstery(backPanel());
+  const backRear = upholstery(rearPanel());
   const nylon = new MeshStandardMaterial({ color: '#1b1c1f', roughness: 0.46 });
   const rubber = new MeshStandardMaterial({ color: '#121213', roughness: 0.62 });
   const steel = new MeshStandardMaterial({ color: '#2b2c30', roughness: 0.42, metalness: 0.55 });
@@ -240,7 +249,7 @@ export function buildChair(): Group {
   const back = new Group();
   back.add(
     place(
-      makeMesh(backGeometry(), [plain, plain, plain, plain, backFront, plain]),
+      makeMesh(backGeometry(), [plain, plain, plain, plain, backFront, backRear]),
       0,
       BACK.height / 2,
       0,
