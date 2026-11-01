@@ -6,7 +6,7 @@ import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
 /** Texture pixels per metre of wall. */
-const PPM = 200;
+const PPM = 320;
 /** How far in front of the wall the wear sits: enough to never z-fight. */
 const LIFT = 0.0015;
 /** Top of the skirting boards. */
@@ -73,30 +73,61 @@ function grime({ ctx, at, length }: Painter) {
 }
 
 /**
- * Black rubber scuffs where shoes, chair castors and bags have rubbed: short
- * hooked strokes, mostly level, in a loose cluster round `centre`.
+ * Rubber scuffs where shoes, chair castors and bags have rubbed. Each is a
+ * smear, not a line: a faint grey haze with a few fine parallel streaks in
+ * it, darkest where the rubber first bit and fading out the way it slid.
+ * They sit, mostly level, in a loose cluster round `centre`.
  */
 function scuffs({ ctx, at, rng }: Painter, centre: Patch, spread: Patch, count: number) {
   ctx.lineCap = 'round';
   for (let n = 0; n < count; n++) {
     const u = centre.u + (rng() - 0.5) * 2 * spread.u;
-    const v = Math.max(SKIRTING + 0.01, centre.v + (rng() - 0.5) * 2 * spread.v);
+    const v = Math.max(SKIRTING + 0.02, centre.v + (rng() - 0.5) * 2 * spread.v);
     const [x, y] = at({ u, v });
-    const length = (0.015 + rng() * 0.06) * PPM;
-    const angle = (rng() - 0.5) * 0.6;
-    const hook = (rng() - 0.5) * length * 0.35;
-    ctx.strokeStyle = `rgba(28,26,25,${0.18 + rng() * 0.3})`;
-    ctx.lineWidth = 0.8 + rng() * 2.2;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(
-      x + Math.cos(angle) * length * 0.5,
-      y + Math.sin(angle) * length * 0.5 + hook,
-      x + Math.cos(angle) * length,
-      y + Math.sin(angle) * length,
-    );
+    const length = (0.04 + rng() * 0.1) * PPM;
+    const angle = (rng() - 0.5) * 0.35 + (rng() < 0.5 ? Math.PI : 0);
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    const bow = (rng() - 0.5) * length * 0.12;
+    const width = (0.006 + rng() * 0.012) * PPM;
+    const path = (offset: number, reach: number) => {
+      const ox = -dy * offset;
+      const oy = dx * offset;
+      ctx.beginPath();
+      ctx.moveTo(x + ox, y + oy);
+      ctx.quadraticCurveTo(
+        x + ox + dx * reach * 0.5,
+        y + oy + dy * reach * 0.5 + bow * reach,
+        x + ox + dx * length * reach,
+        y + oy + dy * length * reach,
+      );
+    };
+    const fade = (alpha: number) => {
+      const gradient = ctx.createLinearGradient(x, y, x + dx * length, y + dy * length);
+      gradient.addColorStop(0, `rgba(58,56,56,${alpha})`);
+      gradient.addColorStop(0.25, `rgba(58,56,56,${alpha * 0.8})`);
+      gradient.addColorStop(1, 'rgba(58,56,56,0)');
+      return gradient;
+    };
+
+    // The haze the rubber leaves round its streaks.
+    ctx.filter = `blur(${(width * 0.35).toFixed(1)}px)`;
+    ctx.strokeStyle = fade(0.05 + rng() * 0.04);
+    ctx.lineWidth = width;
+    path(0, 0.9);
     ctx.stroke();
+
+    // The streaks themselves, fine and uneven in length.
+    ctx.filter = 'blur(0.7px)';
+    const streaks = 3 + Math.floor(rng() * 5);
+    for (let s = 0; s < streaks; s++) {
+      ctx.strokeStyle = fade(0.1 + rng() * 0.22);
+      ctx.lineWidth = 0.6 + rng() * 1.1;
+      path((rng() - 0.5) * width, 0.35 + rng() * 0.65);
+      ctx.stroke();
+    }
   }
+  ctx.filter = 'none';
 }
 
 /** Greasy greyish smudges from hands reaching for something on the wall. */
@@ -170,9 +201,9 @@ export function buildWallWear(): Group {
       seed: 401,
       draw: (p) => {
         // The chair gets shoved back against the wall left of the desk.
-        scuffs(p, { u: 0.12 - ROOM.minX, v: 0.5 }, { u: 0.16, v: 0.12 }, 9);
+        scuffs(p, { u: 0.12 - ROOM.minX, v: 0.5 }, { u: 0.16, v: 0.12 }, 6);
         // Boots kicked off by the moving boxes.
-        scuffs(p, { u: -0.9 - ROOM.minX, v: 0.14 }, { u: 0.25, v: 0.04 }, 7);
+        scuffs(p, { u: -0.9 - ROOM.minX, v: 0.14 }, { u: 0.25, v: 0.04 }, 5);
       },
     }),
   );
@@ -187,7 +218,7 @@ export function buildWallWear(): Group {
       seed: 402,
       draw: (p) => {
         // Where the backpack is dropped every evening.
-        scuffs(p, { u: DESK.frontZ + 0.75 - ROOM.backZ, v: 0.22 }, { u: 0.18, v: 0.1 }, 10);
+        scuffs(p, { u: DESK.frontZ + 0.75 - ROOM.backZ, v: 0.22 }, { u: 0.18, v: 0.1 }, 6);
         // The bed's side rubbing a faint grey band along the wall.
         const [x0, y0] = p.at({ u: BED.footZ - ROOM.backZ, v: 0.5 });
         const [x1] = p.at({ u: depth - 0.05, v: 0.5 });
