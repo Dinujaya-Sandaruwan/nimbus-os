@@ -207,26 +207,33 @@ export function createHint(container: HTMLElement) {
     const b = { x: anchor.x + indent + two + size * 0.12, y: anchor.y + size * 0.1 };
     underline.setAttribute('d', `M${pt(a)} Q${pt(c)} ${pt(b)}`);
 
-    // The arrow leaves the note where a line from its middle towards the
-    // button crosses a margin round the words, so it never cuts through them.
+    // The arrow leaves the note where a line towards the button crosses a
+    // margin round the words, so it never cuts through them. The line starts
+    // from the end of the words nearer the button, so the arrow comes off
+    // the writing rather than out of the middle of the note.
     const pad = size * 0.32;
     const centre = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
     const target = toLocal(anchor, button);
-    const dx = target.x - centre.x;
-    const dy = target.y - centre.y;
+    const reach = (box.right - box.left) * 0.3;
+    const origin = {
+      x: Math.min(Math.max(target.x, box.left + reach), box.right - reach),
+      y: centre.y,
+    };
+    const dx = target.x - origin.x;
+    const dy = target.y - origin.y;
     const exit = Math.min(
       dx > 0
-        ? (box.right + pad - centre.x) / dx
+        ? (box.right + pad - origin.x) / dx
         : dx < 0
-          ? (box.left - pad - centre.x) / dx
+          ? (box.left - pad - origin.x) / dx
           : Infinity,
       dy > 0
-        ? (box.bottom + pad - centre.y) / dy
+        ? (box.bottom + pad - origin.y) / dy
         : dy < 0
-          ? (box.top - pad - centre.y) / dy
+          ? (box.top - pad - origin.y) / dy
           : Infinity,
     );
-    const start = toScreen(anchor, { x: centre.x + dx * exit, y: centre.y + dy * exit });
+    const start = toScreen(anchor, { x: origin.x + dx * exit, y: origin.y + dy * exit });
     const middle = toScreen(anchor, centre);
 
     // One easy curve, bowed away from the words.
