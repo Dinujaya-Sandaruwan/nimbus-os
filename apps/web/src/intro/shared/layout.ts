@@ -81,7 +81,7 @@ export const SCONCE = {
   wallX: 2.79,
   x: 2.63,
   y: 1.52,
-  z: -2.04,
+  z: -2.1,
 } as const;
 
 /** Bed with its headboard against the front wall, along the right wall. */

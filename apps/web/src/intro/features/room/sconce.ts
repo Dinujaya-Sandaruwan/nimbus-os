@@ -29,7 +29,7 @@ export function buildSconce(): { group: Group; daylight: Daylight } {
     ),
   );
   const top = new Vector3(SCONCE.x, SCONCE.y + SHADE_HEIGHT / 2 + 0.05, SCONCE.z);
-  const knuckle = new Vector3(plate.x - 0.03, plate.y, plate.z + 0.1);
+  const knuckle = new Vector3(plate.x - 0.03, plate.y, plate.z + 0.06);
   group.add(rod(plate.clone().setZ(plate.z + 0.018), knuckle, 0.007, brass));
   group.add(rod(knuckle, new Vector3(top.x, plate.y, top.z), 0.006, brass));
   group.add(rod(new Vector3(top.x, plate.y, top.z), top, 0.006, brass));
