@@ -36,7 +36,8 @@ export interface LegendCap {
   matrix: Matrix4;
 }
 
-const CELL = 64;
+/** Texels across a cap top's depth: enough that a word stays sharp from a seat away. */
+const CELL = 128;
 const ATLAS = 2048;
 
 /**
@@ -58,11 +59,12 @@ export function buildLegends(caps: LegendCap[]) {
       cy += CELL;
     }
     const single = cap.text.length === 1;
-    // Letters and digits sit large in the middle; words are small, like a real set.
-    const size = single ? 26 : cap.text.length > 4 ? 13 : 15;
+    // Letters and digits sit large in the middle; words are smaller, like a
+    // real set, but bold enough to stay crisp once mipmapped.
+    const size = single ? 52 : cap.text.length > 4 ? 30 : 34;
     ctx.font = `${single ? 500 : 650} ${size}px "Inter Variable", sans-serif`;
     ctx.fillStyle = INK[cap.ink];
-    ctx.fillText(cap.text, cx + cellWidth / 2, cy + CELL / 2 + 1);
+    ctx.fillText(cap.text, cx + cellWidth / 2, cy + CELL / 2 + 2);
 
     // Bent into the dish, a hair above it, so the print lies on the curved top.
     const quad = new PlaneGeometry(cap.width, cap.depth, Math.ceil(cap.width / 0.0015), 1);
@@ -82,6 +84,6 @@ export function buildLegends(caps: LegendCap[]) {
     cx += cellWidth;
   }
   const texture = canvasTexture(canvas);
-  texture.anisotropy = 8;
+  texture.anisotropy = 16;
   return { quads, texture };
 }
