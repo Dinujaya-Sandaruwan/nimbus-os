@@ -7,6 +7,7 @@ import {
   Matrix4,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  PlaneGeometry,
   Quaternion,
   Vector3,
 } from 'three';
@@ -15,6 +16,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 
 import { footSize, keycap, legendSize, topAt, U } from './keyboardCaps';
+import { addSkirtGlow, glowingCaps, type GlowKey, ledColor, plateGlowTexture } from './keyGlow';
 import { buildLegends, LEGENDS, type LegendCap } from './keyLegends';
 
 type Row = (number | [gap: number])[];
@@ -82,6 +84,8 @@ const TILT = 0.04;
 const FRONT_FOOT = 0.0015;
 /** Where the caps' centres sit above the bottom of the case. */
 const CAP_Y = 0.0225;
+/** How much of the backlight level reaches the foot of each cap's skirt. */
+const SKIRT_GLOW = 0.5;
 
 /** Distance between the two stabiliser housings under a long key. */
 function stabSpan(units: number) {
@@ -182,16 +186,33 @@ export function buildKeyboard() {
   body.updateMatrix();
   cableStart.applyMatrix4(body.matrix);
 
-  // Switch plate: the backlight shows through the gaps between keycaps.
+  // Switch plate: dark, with the per-key backlight on its top face.
+  const plateWidth = width - 0.012;
+  const plateDepth = depth - 0.012;
+  const plateColor = '#16171b';
+  body.add(
+    place(
+      box(
+        plateWidth,
+        0.002,
+        plateDepth,
+        new MeshStandardMaterial({ color: plateColor, roughness: 0.6 }),
+        {
+          castShadow: false,
+        },
+      ),
+      0,
+      0.0165,
+      0,
+    ),
+  );
   const backlight = new MeshStandardMaterial({
-    color: '#16171b',
+    color: plateColor,
     roughness: 0.6,
-    emissive: new Color('#7a6bff'),
+    emissive: new Color('#ffffff'),
     emissiveIntensity: 0,
   });
-  body.add(
-    place(box(width - 0.012, 0.002, depth - 0.012, backlight, { castShadow: false }), 0, 0.0165, 0),
-  );
+  const glowKeys: GlowKey[] = [];
 
   const caps: Record<Tone, BufferGeometry[]> = { alpha: [], modifier: [], accent: [] };
   const wires: { x: number; z: number; span: number }[] = [];
@@ -203,6 +224,7 @@ export function buildKeyboard() {
   const matrix = new Matrix4();
   const turn = new Quaternion();
   const one = new Vector3(1, 1, 1);
+  const led = new Color();
   for (const key of layout()) {
     let shape = shapes.get(key.units);
     if (!shape) {
@@ -212,7 +234,11 @@ export function buildKeyboard() {
     const z = originZ + (key.row === 0 ? 0 : key.row + 0.5) * U;
     turn.setFromEuler(new Euler(ROW_TILT[key.row] ?? 0, 0, 0));
     matrix.compose(new Vector3(originX + key.x, CAP_Y + (ROW_RISE[key.row] ?? 0), z), turn, one);
-    caps[key.tone].push(shape.clone().applyMatrix4(matrix));
+    const across = key.x / (WIDTH_UNITS * U);
+    const cap = shape.clone();
+    addSkirtGlow(cap, ledColor(across, led));
+    caps[key.tone].push(cap.applyMatrix4(matrix));
+    glowKeys.push({ x: originX + key.x, z, units: key.units, across });
     if (key.units >= 2) wires.push({ x: originX + key.x, z, span: stabSpan(key.units) });
     const index = rowIndex[key.row] ?? 0;
     rowIndex[key.row] = index + 1;
@@ -232,22 +258,33 @@ export function buildKeyboard() {
     modifier: '#7f838b',
     accent: '#b9573d',
   };
+  // The plate's top face carries the light pools round each cap.
+  backlight.emissiveMap = plateGlowTexture(glowKeys, plateWidth, plateDepth);
+  const plateTop = makeMesh(
+    new PlaneGeometry(plateWidth - 0.001, plateDepth - 0.001).rotateX(-Math.PI / 2),
+    backlight,
+    { castShadow: false },
+  );
+  body.add(place(plateTop, 0, 0.0175 + 0.00005, 0));
+
+  // The caps' skirts follow the backlight's level.
+  const skirt = { value: 0 };
   for (const tone of ['alpha', 'modifier', 'accent'] as const) {
     const merged = mergeGeometries(caps[tone]);
-    body.add(
-      makeMesh(
-        merged,
-        // PBT plastic: a dry, grainy matte with a weak, wide sheen, so a lamp
-        // close overhead lifts a whole cap a little instead of burning a spot.
-        new MeshPhysicalMaterial({
-          color: tones[tone],
-          roughness: 0.86,
-          specularIntensity: 0.32,
-          envMapIntensity: 0.5,
-        }),
-      ),
-    );
+    // PBT plastic: a dry, grainy matte with a weak, wide sheen, so a lamp
+    // close overhead lifts a whole cap a little instead of burning a spot.
+    const material = new MeshPhysicalMaterial({
+      color: tones[tone],
+      roughness: 0.86,
+      specularIntensity: 0.32,
+      envMapIntensity: 0.5,
+    });
+    glowingCaps(material, skirt);
+    const mesh = makeMesh(merged, material);
+    mesh.onBeforeRender = () => (skirt.value = backlight.emissiveIntensity * SKIRT_GLOW);
+    body.add(mesh);
   }
+  for (const cap of caps.alpha.concat(caps.modifier, caps.accent)) cap.dispose();
 
   // Stabiliser wires of the long keys: the steel bar lies on the plate just
   // behind the cap and bends forward under it at each end.
