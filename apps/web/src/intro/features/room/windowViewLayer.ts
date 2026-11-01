@@ -2,7 +2,7 @@ import { Color, type ColorRepresentation, ShaderMaterial, type Texture } from 't
 
 import type { Daylight } from '@/intro/shared/render/daylight';
 
-import { colorKeys, type Keys, levelKeys } from './windowViewKeys';
+import { colorKeys, type Keys, levelKeys, outsideGain } from './windowViewKeys';
 
 /** How one depth layer of the view is lit at night, at dusk and by day. */
 export interface LayerLook {
@@ -38,6 +38,7 @@ const FRAGMENT = /* glsl */ `
   uniform float hazeAmount;
   uniform float litShare;
   uniform float lightLevel;
+  uniform float gain;
   varying vec2 vUv;
   void main() {
     vec4 base = texture2D(albedoMap, vUv);
@@ -48,7 +49,7 @@ const FRAGMENT = /* glsl */ `
     vec3 color = base.rgb * mix(low, high, smoothstep(band.x, band.y, vUv.y));
     color = mix(color, haze, hazeAmount);
     color += lamp.rgb * on * lightLevel * (1.0 - hazeAmount * 0.6);
-    gl_FragColor = vec4(color, base.a);
+    gl_FragColor = vec4(color * gain, base.a);
   }`;
 
 /**
@@ -77,6 +78,7 @@ export function layerMaterial(
     hazeAmount: { value: 0 },
     litShare: { value: 0 },
     lightLevel: { value: 0 },
+    gain: { value: 1 },
   };
   const material = new ShaderMaterial({
     uniforms,
@@ -94,6 +96,7 @@ export function layerMaterial(
       uniforms.hazeAmount.value = hazeAmount(t);
       uniforms.litShare.value = litShare(t);
       uniforms.lightLevel.value = lightLevel(t);
+      uniforms.gain.value = outsideGain(t);
     },
   };
 }

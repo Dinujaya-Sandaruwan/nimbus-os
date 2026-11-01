@@ -16,7 +16,7 @@ import type { Daylight } from '@/intro/shared/render/daylight';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng, fbm } from '@/intro/shared/textures/noise';
 
-import { colorKeys, levelKeys } from './windowViewKeys';
+import { colorKeys, levelKeys, outsideGain } from './windowViewKeys';
 
 /** A direction out of the window (which faces -x), from its bearing and height in radians. */
 export function outward(bearing: number, elevation: number): Vector3 {
@@ -179,6 +179,7 @@ const FRAGMENT = /* glsl */ `
   uniform vec3 streakLit;
   uniform vec3 streakShade;
   uniform float drift;
+  uniform float gain;
   varying vec3 vWorld;
 
   const float DISC = ${DISC.toFixed(4)};
@@ -266,7 +267,7 @@ const FRAGMENT = /* glsl */ `
     vec3 streak = mix(streakShade, streakLit, under * (1.0 - smoothstep(0.55, 0.8, sn) * 0.4));
     color = mix(color, streak, sd * 0.85);
 
-    gl_FragColor = vec4(color, 1.0);
+    gl_FragColor = vec4(color * gain, 1.0);
   }`;
 
 /**
@@ -313,6 +314,7 @@ export function buildSkyMaterial(): {
     streakLit: { value: new Color() },
     streakShade: { value: new Color() },
     drift: { value: 0 },
+    gain: { value: 1 },
   };
   const material = new ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT });
 
@@ -332,6 +334,7 @@ export function buildSkyMaterial(): {
       uniforms.stars.value = stars(t);
       uniforms.puffy.value = puffy(t);
       uniforms.streaks.value = streaks(t);
+      uniforms.gain.value = outsideGain(t);
     },
     // The clouds drift by about a cloud's width every few minutes.
     tick: (seconds) => {
