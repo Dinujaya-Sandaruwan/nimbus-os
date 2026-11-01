@@ -14,7 +14,7 @@ import {
 
 import { DESK, ROOM, SHELF } from '@/intro/shared/layout';
 import { glow, plastic } from '@/intro/shared/render/materials';
-import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+import { box, contactShadow, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { can, mug, phone } from './deskGear';
 import { headphoneCable, headphoneStand } from './headphones';
@@ -28,6 +28,14 @@ function buildShelfProps(): Group {
   const group = new Group();
   const surface = SHELF.y + 0.0125;
   group.add(buildShelfBooks(surface));
+  group.add(
+    place(
+      contactShadow({ width: 0.315, depth: 0.19, strength: 0.45 }),
+      1.7665,
+      surface + 0.0006,
+      -2.085,
+    ),
+  );
 
   // Succulent in a pot.
   const potX = 2.08;
@@ -226,6 +234,43 @@ function buildDeskProps(): Group {
 
   // A printout of the boot code, pushed back between the monitor and the cans.
   group.add(place(printout(), 1.555, top, -1.98, [0, 0.16, 0]));
+
+  // Soft contact shadows, so the small things sit on the desk rather than
+  // hovering over it: the mug, the cans (the fallen one along its length),
+  // the duck and the notebook.
+  const onDesk = top + 0.0006;
+  const round = (diameter: number) =>
+    contactShadow({ width: diameter, depth: diameter, radius: diameter / 2 });
+  group.add(place(round(0.085), 0.47, onDesk, -1.8));
+  group.add(place(round(0.068), 1.93, onDesk, -2.07));
+  group.add(place(round(0.068), 1.915, onDesk, -1.925));
+  group.add(
+    place(
+      contactShadow({ width: 0.13, depth: 0.03, radius: 0.015 }),
+      1.7785,
+      onDesk,
+      -1.5065,
+      [0, 0.7, 0],
+    ),
+  );
+  group.add(
+    place(
+      contactShadow({ width: 0.075, depth: 0.065, radius: 0.03 }),
+      1.36,
+      onDesk,
+      -1.9,
+      [0, -0.5, 0],
+    ),
+  );
+  group.add(
+    place(
+      contactShadow({ width: 0.15, depth: 0.212, radius: 0.005, strength: 0.5 }),
+      0.73,
+      onDesk,
+      -1.63,
+      [0, 0.35, 0],
+    ),
+  );
   return group;
 }
 

@@ -1,7 +1,7 @@
 import { Group, type MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three';
 
 import { DESK, MONITOR, ROOM } from '@/intro/shared/layout';
-import { place, tube } from '@/intro/shared/render/meshes';
+import { contactShadow, place, tube } from '@/intro/shared/render/meshes';
 
 import { buildKeyboard } from './keyboard';
 import { buildMouse } from './mouse';
@@ -38,6 +38,16 @@ export function buildPeripherals() {
   const plug = keyboard.cableStart.clone().add(keyboard.group.position);
 
   group.add(place(buildMouse(strips), 1.55, top + 0.003, -1.6, [0, -0.12, 0]));
+
+  // A soft contact shadow on the mat, so the board sits on it; the mouse has its own.
+  group.add(
+    place(
+      contactShadow({ width: 0.36, depth: 0.165, radius: 0.01, spread: 0.02, strength: 0.5 }),
+      1.16,
+      top + 0.0036,
+      -1.6435,
+    ),
+  );
 
   // Coiled keyboard cable, out of the plug in the back of the board, past the
   // left edge of the monitor's foot (it spans x 1.055 to 1.305) and on to the
