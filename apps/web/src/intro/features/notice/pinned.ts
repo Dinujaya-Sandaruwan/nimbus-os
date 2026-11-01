@@ -6,6 +6,7 @@ import { type NoteColor, stickyNoteTexture } from '@/intro/shared/textures/stick
 
 import { card, pushpin } from './parts';
 import {
+  bigOTexture,
   cheatSheetTexture,
   contributionGraphTexture,
   duckPolaroidTexture,
@@ -27,6 +28,8 @@ interface Pinned {
   tilt: number;
   /** Pushpin colour, or none for things that stick on their own. */
   pin?: string;
+  /** Where the pin goes along the top edge, in metres from the middle, to keep it off printed text. */
+  pinX?: number;
   roughness?: number;
   bow?: number;
 }
@@ -34,7 +37,7 @@ interface Pinned {
 /**
  * What a developer actually pins up beside a note: a shortcut cheat sheet,
  * a receipt-printer strip of `git log`, an index card with the architecture
- * sketched on it, a contribution graph printout, the rubber duck's polaroid,
+ * sketched on it, a contribution graph printout, a Big-O sketch, the rubber duck's polaroid,
  * todo sticky notes and a "works on my machine" sticker. They fill the
  * board's right half, overlapping a little as real pinned things do.
  */
@@ -47,54 +50,66 @@ export function buildPinnedItems(): Group {
   const items: Pinned[] = [
     {
       map: contributionGraphTexture(),
-      width: 0.21,
-      height: 0.075,
-      x: -0.22,
-      y: 0.335,
+      width: 0.23,
+      height: 0.082,
+      x: -0.33,
+      y: 0.345,
       tilt: 0.012,
       pin: '#2da44e',
-    },
-    {
-      map: cheatSheetTexture(),
-      width: 0.15,
-      height: 0.19,
-      x: -0.36,
-      y: 0.15,
-      tilt: -0.028,
-      pin: '#2f6bd8',
+      pinX: 0.085,
     },
     {
       map: indexCardTexture(),
-      width: 0.17,
-      height: 0.105,
-      x: -0.12,
-      y: 0.17,
+      width: 0.18,
+      height: 0.111,
+      x: -0.11,
+      y: 0.305,
       tilt: 0.04,
       pin: '#d23a3a',
+      pinX: 0.045,
+    },
+    {
+      map: cheatSheetTexture(),
+      width: 0.17,
+      height: 0.234,
+      x: -0.37,
+      y: 0.125,
+      tilt: -0.025,
+      pin: '#2f6bd8',
+    },
+    {
+      map: duckPolaroidTexture(),
+      width: 0.13,
+      height: 0.156,
+      x: -0.2,
+      y: 0.13,
+      tilt: -0.06,
+      pin: '#e0b400',
+      roughness: 0.45,
+      bow: 0.003,
     },
     {
       map: gitLogTexture(),
-      width: 0.085,
-      height: 0.24,
-      x: -0.385,
-      y: -0.2,
+      width: 0.09,
+      height: 0.26,
+      x: -0.4,
+      y: -0.225,
       tilt: 0.022,
       pin: '#e0b400',
       roughness: 0.6,
       bow: 0.006,
     },
     {
-      map: duckPolaroidTexture(),
-      width: 0.12,
-      height: 0.144,
-      x: -0.235,
-      y: -0.13,
-      tilt: -0.07,
-      pin: '#e0b400',
-      roughness: 0.45,
-      bow: 0.003,
+      map: bigOTexture(),
+      width: 0.17,
+      height: 0.131,
+      x: -0.18,
+      y: -0.27,
+      tilt: -0.03,
+      pin: '#2f6bd8',
+      pinX: 0.02,
     },
-    { map: stickerTexture(), width: 0.075, height: 0.075, x: -0.26, y: -0.34, tilt: 0.2, bow: 0 },
+    { map: stickerTexture(), width: 0.08, height: 0.08, x: -0.17, y: -0.075, tilt: 0.2, bow: 0 },
   ];
 
   items.forEach((item, index) => {
@@ -111,13 +126,14 @@ export function buildPinnedItems(): Group {
     sheet.rotation.z = item.tilt;
     group.add(sheet);
     if (item.pin) {
-      // The pin goes through the top edge, turned with the sheet.
-      const top = item.height / 2 - 0.016;
+      // The pin goes through the top margin, turned with the sheet.
+      const top = item.height / 2 - 0.009;
+      const along = item.pinX ?? 0;
       group.add(
         place(
           pushpin(item.pin),
-          px - Math.sin(item.tilt) * top,
-          py + Math.cos(item.tilt) * top,
+          px + Math.cos(item.tilt) * along - Math.sin(item.tilt) * top,
+          py + Math.sin(item.tilt) * along + Math.cos(item.tilt) * top,
           CORK_Z + 0.016 + index * 0.0012,
         ),
       );
@@ -125,9 +141,9 @@ export function buildPinnedItems(): Group {
   });
 
   const notes: [string[], NoteColor, number, number, number][] = [
-    [['ship', 'v0.1'], 'pink', -0.075, 0.0, -0.05],
-    [['fix flaky', 'test'], 'yellow', -0.09, -0.15, 0.07],
-    [['rm -rf', 'node_modules', '(again)'], 'green', -0.1, -0.3, -0.08],
+    [['ship', 'v0.1'], 'pink', -0.065, 0.155, -0.05],
+    [['fix flaky', 'test'], 'yellow', -0.275, -0.065, 0.07],
+    [['rm -rf', 'node_modules', '(again)'], 'green', -0.065, -0.115, -0.08],
   ];
   notes.forEach(([lines, color, nx, ny, tilt], index) => {
     const note = card(

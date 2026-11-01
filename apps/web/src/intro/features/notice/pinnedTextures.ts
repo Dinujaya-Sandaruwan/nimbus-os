@@ -49,17 +49,18 @@ function keycap(ctx: CanvasRenderingContext2D, label: string, x: number, y: numb
 /** A printed VS Code shortcut sheet, with one line highlighted and a scrawl beside it. */
 export function cheatSheetTexture(): Texture {
   const width = 480;
-  const height = 608;
+  const height = 660;
   const { canvas, ctx } = createCanvas(width, height);
   paper(ctx, width, height, 301);
 
   ctx.fillStyle = '#1f6fc5';
-  ctx.fillRect(0, 0, width, 84);
+  // A white margin above the band leaves the pushpin room to go in without hiding the title.
+  ctx.fillRect(0, 36, width, 84);
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 34px ${SANS}`;
-  ctx.fillText('VS Code', 32, 52);
+  ctx.fillText('VS Code', 32, 88);
   ctx.font = `500 22px ${SANS}`;
-  ctx.fillText('keyboard shortcuts · macOS', 182, 51);
+  ctx.fillText('keyboard shortcuts · macOS', 182, 87);
 
   const rows: [string[], string][] = [
     [['⌘', 'P'], 'Quick open file'],
@@ -74,7 +75,7 @@ export function cheatSheetTexture(): Texture {
     [['⌘', 'K', 'Z'], 'Zen mode'],
   ];
   rows.forEach(([keys, action], index) => {
-    const y = 140 + index * 48;
+    const y = 176 + index * 48;
     if (index === 2) {
       // Highlighter swipe over the one that gets used most.
       ctx.fillStyle = 'rgba(255, 232, 64, 0.55)';
@@ -96,7 +97,7 @@ export function cheatSheetTexture(): Texture {
   });
 
   ctx.save();
-  ctx.translate(250, 594);
+  ctx.translate(250, 644);
   ctx.rotate(-0.05);
   ctx.fillStyle = '#c0392b';
   ctx.font = `700 34px ${HAND_FONT}`;
@@ -117,8 +118,8 @@ export function gitLogTexture(): Texture {
   const ink = () => `rgba(30, 30, 34, ${0.72 + rng() * 0.22})`;
   ctx.fillStyle = ink();
   ctx.font = `700 19px ${MONO}`;
-  ctx.fillText('$ git log --oneline', 18, 40);
-  ctx.font = `500 15px ${MONO}`;
+  ctx.fillText('$ git log --oneline', 18, 70);
+  ctx.font = `500 14px ${MONO}`;
   const commits: [string, string][] = [
     ['5b77f3b', 'Style: stitch the'],
     ['', '  headband caps'],
@@ -140,13 +141,13 @@ export function gitLogTexture(): Texture {
     ['1a2b3c4', 'Update: hello world'],
   ];
   commits.forEach(([hash, message], index) => {
-    const y = 84 + index * 33;
+    const y = 110 + index * 32;
     ctx.fillStyle = ink();
     if (hash) ctx.fillText(hash, 18, y);
-    ctx.fillText(message, hash ? 92 : 92, y);
+    ctx.fillText(message, 86, y);
   });
   ctx.fillStyle = ink();
-  ctx.fillText('(END)', 18, 84 + commits.length * 33 + 6);
+  ctx.fillText('(END)', 18, 110 + commits.length * 32 + 6);
 
   // Torn bottom edge: the paper simply isn't there.
   ctx.globalCompositeOperation = 'destination-out';
@@ -326,10 +327,11 @@ export function stickerTexture(): Texture {
 
   ctx.fillStyle = '#1d3f8f';
   ctx.textAlign = 'center';
-  ctx.font = `800 34px ${SANS}`;
+  ctx.font = `800 32px ${SANS}`;
   ctx.fillText('WORKS ON', c, c - 58);
-  ctx.font = `800 30px ${SANS}`;
-  ctx.fillText('MY MACHINE', c, c + 92);
+  // Kept narrow enough to sit inside the ring where the circle curves in.
+  ctx.font = `800 26px ${SANS}`;
+  ctx.fillText('MY MACHINE', c, c + 86);
   return canvasTexture(canvas);
 }
 
@@ -405,5 +407,89 @@ export function duckPolaroidTexture(): Texture {
   ctx.font = `600 38px ${HAND_FONT}`;
   ctx.textAlign = 'center';
   ctx.fillText('senior engineer', width / 2, 330);
+  return canvasTexture(canvas);
+}
+
+/** A Big-O cheat sheet on graph paper: the growth curves sketched in coloured pen. */
+export function bigOTexture(): Texture {
+  const width = 520;
+  const height = 400;
+  const { canvas, ctx } = createCanvas(width, height);
+  paper(ctx, width, height, 308, [250, 250, 246]);
+  ctx.strokeStyle = 'rgba(90, 150, 200, 0.22)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= width; x += 20) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= height; y += 20) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+
+  const rng = createRng(309);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = '#20295a';
+  ctx.font = `700 42px ${HAND_FONT}`;
+  ctx.fillText('Big-O', 30, 64);
+  ctx.font = `600 24px ${HAND_FONT}`;
+  ctx.fillText('n →', 440, 380);
+  ctx.save();
+  ctx.translate(30, 210);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('ops', 0, 0);
+  ctx.restore();
+
+  // Axes, drawn by hand.
+  const ox = 60;
+  const oy = 350;
+  ctx.strokeStyle = '#20295a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(ox, 90);
+  ctx.lineTo(ox + (rng() - 0.5) * 3, oy);
+  ctx.lineTo(490, oy + (rng() - 0.5) * 3);
+  ctx.stroke();
+
+  // Every curve ends at the same n, so the labels stack down the right edge.
+  const span = 330;
+  const log9 = Math.log2(9);
+  const curves: [string, string, (t: number) => number][] = [
+    ['O(n²)', '#c0392b', (t) => t * t],
+    ['O(n log n)', '#d9822b', (t) => ((t * Math.log2(1 + t * 8)) / log9) * 0.75],
+    ['O(n)', '#2b8a3e', (t) => t * 0.5],
+    ['O(log n)', '#1f6fc5', (t) => (Math.log2(1 + t * 8) / log9) * 0.27],
+    ['O(1)', '#6b4fa3', () => 0.08],
+  ];
+  ctx.lineWidth = 3.5;
+  ctx.font = `700 26px ${HAND_FONT}`;
+  curves.forEach(([label, colour, f]) => {
+    ctx.strokeStyle = colour;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    let endY = oy;
+    for (let step = 0; step <= 50; step++) {
+      const t = step / 50;
+      const x = ox + 4 + t * span;
+      endY = oy - 4 - f(t) * 250 + (rng() - 0.5) * 1.6;
+      if (step === 0) ctx.moveTo(x, endY);
+      else ctx.lineTo(x, endY);
+    }
+    ctx.stroke();
+    ctx.fillText(label, ox + span + 14, endY + 8);
+  });
+
+  ctx.save();
+  ctx.translate(96, 118);
+  ctx.rotate(-0.06);
+  ctx.fillStyle = '#c0392b';
+  ctx.font = `700 28px ${HAND_FONT}`;
+  ctx.fillText('nested loops = slow', 0, 0);
+  ctx.restore();
   return canvasTexture(canvas);
 }
