@@ -104,7 +104,11 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   freezeStatic(scene);
 
   rig.update(0);
+  /** Start-up costs, in ms, read by the bench in development. */
+  const timings = { compileMs: 0, firstFrameAt: 0, firstFrameMs: 0 };
+  const compileFrom = performance.now();
   await renderer.compileAsync(scene, camera);
+  timings.compileMs = performance.now() - compileFrom;
   stage.refreshShadows();
 
   // The room is drawn only when something changes; everything that can
@@ -269,7 +273,21 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   });
 
   if (import.meta.env.DEV) {
-    Object.assign(window, { __intro: { stage, rig, tweens, computer, notice, room, daylight } });
+    Object.assign(window, {
+      __intro: { stage, rig, tweens, computer, notice, room, daylight, timings },
+    });
+    // The first frame, from navigation, and how long it took with the GPU waited for.
+    const once = stage.onFrame(() => {
+      once();
+      const from = performance.now();
+      timings.firstFrameAt = from;
+      setTimeout(() => {
+        const gl = renderer.getContext();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+        timings.firstFrameMs = performance.now() - from;
+      });
+      return undefined;
+    });
     if (new URLSearchParams(window.location.search).has('bench')) {
       // Pinned for the bench so every screenshot matches: 10:10:30 on the clock.
       const benchClock = new Date(2026, 0, 1, 10, 10, 30);
