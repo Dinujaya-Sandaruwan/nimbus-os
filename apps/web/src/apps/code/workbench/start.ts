@@ -20,6 +20,7 @@ import { acceptDroppedPaths } from './drop';
 import { DEFAULT_KEYBINDINGS, DEFAULT_SETTINGS } from './defaults';
 import { NimbusFileSystemProvider } from './fs/provider';
 import { getHost } from './host';
+import { registerLanguageServers } from './languages/extension';
 import { registerRunButton } from './run/extension';
 import { workbenchServices } from './services';
 import { supportShellTasks } from './tasks';
@@ -75,5 +76,10 @@ export async function start(): Promise<void> {
     { userHome: vscode.Uri.file(host.who().home) },
   );
   acceptDroppedPaths(host);
-  await Promise.all([exposeWorkbench(), registerRunButton(host), supportShellTasks()]);
+  await Promise.all([
+    exposeWorkbench(),
+    registerRunButton(host),
+    registerLanguageServers(host),
+    supportShellTasks(),
+  ]);
 }
