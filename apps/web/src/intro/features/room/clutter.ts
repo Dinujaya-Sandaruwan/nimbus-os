@@ -14,6 +14,7 @@ import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import { createCanvas, canvasTexture } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
+import { buildBackpack } from './backpack';
 import { buildPower } from './power';
 import { cardboardTexture, pizzaLidTexture } from './textures';
 
@@ -152,6 +153,6 @@ function buildBin(): Group {
 export function buildClutter(): Group {
   const group = new Group();
   group.name = 'clutter';
-  group.add(buildBoxes(), buildBin(), buildPower());
+  group.add(buildBoxes(), buildBin(), buildPower(), buildBackpack());
   return group;
 }
