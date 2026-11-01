@@ -66,14 +66,13 @@ export const ATX24 = { y: 0.345, z: BOARD.front - 0.008 } as const;
 export const EPS = { y: BOARD.top - 0.0075, z: -0.165 } as const;
 /**
  * The graphics card's two 8-pin sockets, near its front end as on real cards.
- * Each cable leaves its plug toward the glass, runs forward along the card's
- * top edge (the rear plug's cable on the outside), and turns down in front of
- * the card into the shroud: `outX` is each run's centre, `dropZ` the drop's
- * depth, and `cutout` the slot in the shroud they disappear into.
+ * Each cable leaves its plug toward the glass, bends straight down off the
+ * card's top edge and drops past the card's side, side by side, into the
+ * shroud: `dropX` is the drop's centre and `cutout` the slot in the shroud
+ * they disappear into.
  */
 export const GPU_POWER = {
   z: [0.052, 0.076],
-  outX: [-0.0882, -0.0708],
-  dropZ: 0.106,
-  cutout: { x: -0.0793, z: 0.106, width: 0.04, depth: 0.019 },
+  dropX: -0.0735,
+  cutout: { x: -0.0735, z: 0.064, width: 0.022, depth: 0.05 },
 } as const;

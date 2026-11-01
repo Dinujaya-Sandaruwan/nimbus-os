@@ -136,10 +136,9 @@ function bundle(
 }
 
 /**
- * The card's two 8-pins: out of the plugs toward the glass, a turn forward
- * along the card's top edge, then a turn down in front of the card's end and
- * into the slot in the shroud. The rear plug's cable takes the outer lane so
- * the two never cross, and a comb holds all sixteen wires on the drop.
+ * The card's two 8-pins: out of the plugs toward the glass and straight down
+ * off the card's top edge, past its side and into the slot in the shroud. The
+ * two cables drop side by side, and combs hold all sixteen wires on the drop.
  */
 function pcie(batch: Batch, m: TowerMaterials, face: number): void {
   const plugY = GPU.pcbY + (2 * PITCH + 0.0012) / 2;
@@ -148,32 +147,23 @@ function pcie(batch: Batch, m: TowerMaterials, face: number): void {
   for (let row = 0; row < 2; row++) {
     for (let col = 0; col < 4; col++) offsets.push([(row - 0.5) * PITCH, (col - 1.5) * PITCH]);
   }
-  GPU_POWER.z.forEach((zc, i) => {
-    const x = GPU_POWER.outX[i];
+  const x = GPU_POWER.dropX;
+  for (const zc of GPU_POWER.z) {
     const path = roundedPath(
       new Vector3(face + 0.002, plugY, zc),
-      [new Vector3(x, plugY, zc), new Vector3(x, plugY, GPU_POWER.dropZ)],
-      new Vector3(x, SHROUD_TOP - 0.03, GPU_POWER.dropZ),
-      [0.013, 0.014],
+      [new Vector3(x, plugY, zc)],
+      new Vector3(x, SHROUD_TOP - 0.03, zc),
+      [0.012],
     );
     bundle(batch, m, path, up, offsets);
-  });
-  // Combs across both cables on the drop: two rows deep, eight wires wide.
-  const left = GPU_POWER.outX[0] - 1.5 * PITCH - 0.0034;
-  const right = GPU_POWER.outX[1] + 1.5 * PITCH + 0.0034;
-  for (const y of [0.198, 0.158]) {
-    batch.box(
-      m.abs,
-      right - left,
-      0.0034,
-      2 * PITCH + 0.0044,
-      (left + right) / 2,
-      y,
-      GPU_POWER.dropZ,
-      {
-        radius: 0.0008,
-      },
-    );
+  }
+  // Combs across both cables on the drop: two rows deep, sixteen wires along z.
+  const back = GPU_POWER.z[0] - 1.5 * PITCH - 0.0034;
+  const front = GPU_POWER.z[1] + 1.5 * PITCH + 0.0034;
+  for (const y of [0.2, 0.162]) {
+    batch.box(m.abs, 2 * PITCH + 0.0044, 0.0034, front - back, x, y, (back + front) / 2, {
+      radius: 0.0008,
+    });
   }
 }
 
