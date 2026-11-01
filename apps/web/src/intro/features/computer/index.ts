@@ -57,7 +57,8 @@ export function buildComputer() {
   spill.lookAt(new Vector3().copy(monitor.screenCenter).add(monitor.screenNormal));
   group.add(spill);
 
-  const strips = [...tower.strips, ...peripherals.strips];
+  const towerStrips = [...tower.ram, tower.pump, tower.gpu];
+  const strips = [...towerStrips, ...peripherals.strips];
   const color = new Color();
   const state = {
     on: false,
@@ -84,14 +85,14 @@ export function buildComputer() {
       color
         .setHSL((elapsed * 0.07 + 0.3 + index * 0.05) % 1, 0.9, 0.55)
         // The tower's diffusers brighten by day; the mouse's own strip does not.
-        .multiplyScalar(2.6 * level * (index < tower.strips.length ? state.rgbDay : 1));
+        .multiplyScalar(2.6 * level * (index < towerStrips.length ? state.rgbDay : 1));
       strip.color.copy(color).addScalar(0.02);
     });
     // The front strips fill from the bottom as the sweep comes in.
     tower.front.paint(state.rgb, FRONT_GLOW * state.rgbDay, (along, out) =>
       out.setHSL((elapsed * 0.07 + 0.3 - along * 0.4 + 1) % 1, 0.9, 0.55),
     );
-    tower.lights.forEach((light, index) => {
+    [tower.caseLight, tower.glow].forEach((light, index) => {
       light.color.setHSL((elapsed * 0.07 + index * 0.25) % 1, 0.9, 0.55);
       light.intensity = 0.55 * level;
     });

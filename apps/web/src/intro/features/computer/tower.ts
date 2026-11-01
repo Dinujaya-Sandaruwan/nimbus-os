@@ -43,13 +43,20 @@ export interface Tower {
   buttonRing: MeshBasicMaterial;
   hotspot: Mesh;
   /**
-   * RGB colours set each frame (the four RAM sticks, then the pump and the
-   * GPU); the PC shows a diffused version of them.
+   * RGB colours set each frame; the PC shows a diffused version of them.
+   * One per RAM stick, bottom slot first, so they can light in turn.
    */
-  strips: MeshBasicMaterial[];
+  ram: MeshBasicMaterial[];
+  /** The ring on the CPU cooler's pump. */
+  pump: MeshBasicMaterial;
+  /** The light strip along the graphics card. */
+  gpu: MeshBasicMaterial;
   /** The light strips down the front of the case. */
   front: FrontStrips;
-  lights: PointLight[];
+  /** Light washing across the board from the front pillar. */
+  caseLight: PointLight;
+  /** The build's colour thrown from beside the graphics card. */
+  glow: PointLight;
   /** The tempered glass side, whose reflections change with the time of day. */
   glass: TemperedGlass;
 }
@@ -100,9 +107,12 @@ export function buildTower(): Tower {
     button: front.button,
     buttonRing: ring.source,
     hotspot: front.hotspot,
-    strips: [...ram.map((led) => led.source), pump.source, gpu.source],
+    ram: ram.map((led) => led.source),
+    pump: pump.source,
+    gpu: gpu.source,
     front: strips,
-    lights: [caseLight.source, glow.source],
+    caseLight: caseLight.source,
+    glow: glow.source,
     glass: m.glass,
   };
 }
