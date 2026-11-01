@@ -1,4 +1,4 @@
-import { Color, Vector3 } from 'three';
+import { Color, type Light, type LightShadow, Vector3 } from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 
 import { createCameraRig } from '@/intro/features/camera/rig';
@@ -90,6 +90,26 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     night: bakeEnvironment(renderer, [...room.envPanels.night, fairyLights]),
     day: bakeEnvironment(renderer, room.envPanels.day, '#3b3936'),
   };
+  // Only the sun moves with the time of day. The other shadow maps are drawn
+  // when their light comes on and once a fade settles, not on its every frame.
+  type Shadowed = Light & { shadow?: LightShadow };
+  const fixedShadows: Shadowed[] = [];
+  scene.traverse((object) => {
+    const light = object as Shadowed;
+    if (!light.isLight || !light.castShadow || light.userData.dynamic === true || !light.shadow)
+      return;
+    light.shadow.autoUpdate = false;
+    fixedShadows.push(light);
+  });
+  /** Redraws the sun's shadow map on the next frame, and those of `lights`. */
+  const refreshShadows = (lights: readonly Shadowed[] = fixedShadows): void => {
+    for (const light of lights) if (light.shadow) light.shadow.needsUpdate = true;
+    stage.refreshShadows();
+  };
+  /** Set while the daylight fades, when only the sun's shadows need redrawing. */
+  let fading = false;
+  /** Read through a call: TypeScript would take it as unchanged since the last read. */
+  const isMoving = (): boolean => daylight.moving;
   // Everything the time of day touches. The lamps are still on in the
   // evening, so it keeps the night reflections; the swap to day's happens
   // mid-fade, when the blend hides it.
@@ -103,7 +123,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     // Sunlit white paper would otherwise glow; only real lights should.
     if (stage.bloom) stage.bloom.threshold = lerp3(t, 0.9, 1.1, 2.2);
     // The sun moves with the time of day, and the shadow maps are static otherwise.
-    stage.refreshShadows();
+    refreshShadows(fading ? [] : fixedShadows);
   };
   const daylight = createDaylightCycle(applyDaylight);
   freezeStatic(scene);
@@ -113,7 +133,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   // the programs compiled are the variants drawing uses.
   const lightSets = createLightSets(renderer, scene, camera, {
     target: stage.composer.renderTarget1,
-    onShow: () => stage.refreshShadows(),
+    onShow: (entered) => refreshShadows(entered),
     busy: () => performance.now() - lastFrameAt < QUIET_MS,
     passMaterials: stage.passMaterials,
   });
@@ -132,7 +152,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   // Only the lights for now: the other sets compile once the room is up.
   await lightSets.warmUp(lights.wanted());
   timings.compileMs = performance.now() - compileFrom;
-  stage.refreshShadows();
+  refreshShadows();
 
   // The room is drawn only when something changes; everything that can
   // change it wakes the loop here.
@@ -277,7 +297,12 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     lastFrameAt = performance.now();
     if (info.continuous) swaySeconds += dt;
     tweens.tick(dt);
+    fading = daylight.moving;
     daylight.update(lights.canMove() ? dt : 0);
+    // Settled: the fixed shadows catch up with anything that moved meanwhile.
+    const settled = fading && !isMoving();
+    fading = false;
+    if (settled) refreshShadows();
     lights.update();
     const shown = wallClockTime(daylight.timeOfDay, new Date());
     room.update(shown, swaySeconds);
