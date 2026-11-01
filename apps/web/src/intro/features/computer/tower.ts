@@ -57,6 +57,8 @@ export interface Tower {
   caseLight: PointLight;
   /** The build's colour thrown from beside the graphics card. */
   glow: PointLight;
+  /** The light `glow` drives, in the scene: dark until the machine boots. */
+  glowLight: PointLight;
   /** The tempered glass side, whose reflections change with the time of day. */
   glass: TemperedGlass;
 }
@@ -113,6 +115,7 @@ export function buildTower(): Tower {
     front: strips,
     caseLight: caseLight.source,
     glow: glow.source,
+    glowLight: glow.light,
     glass: m.glass,
   };
 }
