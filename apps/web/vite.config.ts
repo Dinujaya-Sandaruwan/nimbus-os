@@ -68,11 +68,14 @@ export default defineConfig({
     // The workbench and its extensions must share one copy of the API.
     dedupe: ['vscode'],
   },
+  // Listen on every interface so other devices on the LAN can open the app.
   server: {
+    host: true,
     port: 5173,
     proxy: relayProxy,
   },
   preview: {
+    host: true,
     proxy: relayProxy,
   },
   optimizeDeps: {
