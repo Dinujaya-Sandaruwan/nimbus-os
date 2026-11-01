@@ -21,7 +21,8 @@ All notable changes to this project are documented here. The format follows
   links to the developer's portfolio, and "Back to room" at the bottom
   left (or Esc) returns to the room. A framed pencil sketch hangs by the
   desk, which holds Spinner energy drink cans, and the shelf holds real
-  books such as Deep Work and Atomic Habits. Add `?skip-intro` to the
+  books such as Deep Work and Atomic Habits, with The 48 Laws of Power
+  standing face-out at the start of the row. Add `?skip-intro` to the
   address to go straight to the desktop. Drag, pinch, scroll or use the
   arrow keys to look around the whole room: a made bed with a bedside
   lamp, a window onto the city, a wardrobe, a door, a rug, a
