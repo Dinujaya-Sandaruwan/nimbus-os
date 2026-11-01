@@ -228,10 +228,15 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     onClick: () => void read(),
   });
 
-  stage.onFrame((dt, elapsed) => {
+  // How long the curtains have swayed and the clouds drifted. It only runs
+  // between frames drawn back to back, so while the room rests they hold
+  // still and pick up where they stopped, rather than jump on each clock tick.
+  let swaySeconds = 0;
+  stage.onFrame((dt, elapsed, info) => {
+    if (info.continuous) swaySeconds += dt;
     tweens.tick(dt);
     daylight.update(dt);
-    room.update(wallClockTime(daylight.timeOfDay, new Date()));
+    room.update(wallClockTime(daylight.timeOfDay, new Date()), swaySeconds);
     computer.update(dt, elapsed);
     const looking = rig.update(dt);
     picker.update();
@@ -253,6 +258,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     if (new URLSearchParams(window.location.search).has('bench')) {
       // Pinned for the bench so every screenshot matches: 10:10:30 on the clock.
       const benchClock = new Date(2026, 0, 1, 10, 10, 30);
+      // The curtains and clouds as they were when the bench pinned performance.now.
+      const benchSway = 123.456;
       // Where the room opens, before the visitor has turned the camera.
       const benchHome = rig.homePose();
       void import('./bench').then(({ installBench }) =>
@@ -262,7 +269,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
           noticePose: () => rig.fitPose(notice.boardFocus, 1.08),
           freeze(level) {
             applyDaylight(level);
-            room.update(benchClock);
+            room.update(benchClock, benchSway);
             computer.setHovered(false);
             computer.update(0, 0);
             hint.setEmphasis(false);

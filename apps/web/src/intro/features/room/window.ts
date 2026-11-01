@@ -57,9 +57,14 @@ function buildSillPlant(): Group {
 /**
  * Window in the left wall looking out on the city. The glass lets soft sky
  * light into the room: faint and cool at night, bright by day. The sun and
- * moon themselves are in the room lighting.
+ * moon themselves are in the room lighting. `animate` sets how far the
+ * curtains have swayed and the clouds drifted, in seconds.
  */
-export function buildWindow(): { group: Group; daylight: Daylight } {
+export function buildWindow(): {
+  group: Group;
+  daylight: Daylight;
+  animate: (seconds: number) => void;
+} {
   const group = new Group();
   group.name = 'window';
   const view = buildWindowView();
@@ -86,6 +91,10 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
   group.add(light);
   return {
     group,
+    animate: (seconds) => {
+      curtains.sway(seconds);
+      view.drift(seconds);
+    },
     daylight: allOf(
       view.daylight,
       frame.daylight,

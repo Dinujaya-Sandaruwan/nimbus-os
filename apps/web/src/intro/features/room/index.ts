@@ -59,13 +59,24 @@ export function roomSteps(quality: Quality) {
   group.name = 'room';
   const clock = buildClock();
   const daylights: Daylight[] = [];
+  /** Sways the curtains and drifts the clouds, once the window is built. */
+  let animateWindow = (_seconds: number): void => undefined;
   const take = ({ group: part, daylight }: { group: Group; daylight: Daylight }): Group => {
     daylights.push(daylight);
     return part;
   };
 
   const steps: [label: string, run: () => void][] = [
-    ['Putting up walls', () => group.add(buildShell(), buildPoster(), take(buildWindow()))],
+    [
+      'Putting up walls',
+      () => {
+        const shell = buildShell();
+        const poster = buildPoster();
+        const window = buildWindow();
+        animateWindow = window.animate;
+        group.add(shell, poster, take(window));
+      },
+    ],
     ['Wiring the lights', () => group.add(take(buildLighting(quality)), take(buildSconce()))],
     [
       'Assembling the desk',
@@ -86,9 +97,15 @@ export function roomSteps(quality: Quality) {
     setDaylight(t: number): void {
       allOf(...daylights)(t);
     },
-    /** Per frame: `now` is the time the wall clock shows. */
-    update(now: Date): void {
+    /**
+     * Per frame: `now` is the time the wall clock shows, and `seconds` how
+     * long the curtains have swayed and the clouds drifted. The caller only
+     * advances `seconds` while the room is moving, so at rest they hold still
+     * rather than jump each time the clock ticks.
+     */
+    update(now: Date, seconds: number): void {
       clock.update(now);
+      animateWindow(seconds);
     },
   };
 }

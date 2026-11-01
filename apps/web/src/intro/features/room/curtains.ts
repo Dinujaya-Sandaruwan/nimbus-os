@@ -223,8 +223,15 @@ function clothMaterial(width: number, height: number) {
 const BACKLIGHT_EVENING = new Color('#ffb27a');
 const BACKLIGHT_DAY = new Color('#f2f4f8');
 
-/** The curtain rod, its brackets and finials, and a curtain drawn to each side. */
-export function buildCurtains(): { group: Group; daylight: Daylight } {
+/**
+ * The curtain rod, its brackets and finials, and a curtain drawn to each side.
+ * `sway` sets how far into their slow sway the curtains are, in seconds.
+ */
+export function buildCurtains(): {
+  group: Group;
+  daylight: Daylight;
+  sway: (seconds: number) => void;
+} {
   const group = new Group();
   const { z, width } = WINDOW;
   const steel = metal('#2a2b30', 0.4);
@@ -270,7 +277,6 @@ export function buildCurtains(): { group: Group; daylight: Daylight } {
     const mesh = makeMesh(geometry, material);
     mesh.rotation.y = Math.PI / 2;
     mesh.position.set(ROD_X, top - drop / 2, cz);
-    mesh.onBeforeRender = () => (time.value = performance.now() / 1000);
     group.add(mesh);
     for (const rz of rings) {
       group.add(place(makeMesh(ring, steel, { castShadow: false }), ROD_X, ROD_Y - 0.004, rz));
@@ -281,6 +287,7 @@ export function buildCurtains(): { group: Group; daylight: Daylight } {
 
   return {
     group,
+    sway: (seconds) => (time.value = seconds),
     daylight: (t) => {
       const evening = lerp3(t, 0, 1, 0);
       const day = lerp3(t, 0, 0, 1);

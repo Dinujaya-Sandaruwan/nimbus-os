@@ -28,7 +28,11 @@ function plane(
  * across the street in front of the sky. Each sits at its own depth, so the
  * view shifts believably as the camera moves.
  */
-export function buildWindowView(): { group: Group; daylight: Daylight } {
+export function buildWindowView(): {
+  group: Group;
+  daylight: Daylight;
+  drift: (seconds: number) => void;
+} {
   const group = new Group();
   group.name = 'window-view';
 
@@ -36,7 +40,6 @@ export function buildWindowView(): { group: Group; daylight: Daylight } {
   // be far, inside the camera's far plane, and wide enough to fill the window.
   const sky = buildSkyMaterial();
   const skyMesh = plane(sky.material, { distance: 25, width: 64, height: 32, bottom: -6 }, -10);
-  skyMesh.onBeforeRender = () => sky.tick(performance.now() / 1000);
   group.add(skyMesh);
 
   // Far offices and towers, half lost in the air between.
@@ -79,6 +82,7 @@ export function buildWindowView(): { group: Group; daylight: Daylight } {
 
   return {
     group,
+    drift: sky.tick,
     daylight: (t) => {
       sky.daylight(t);
       skyline.daylight(t);
