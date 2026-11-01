@@ -19,6 +19,12 @@ import { textureSettings } from '../textures/canvas';
 import { createFinishPass } from './finishPass';
 import { detectQuality, type Quality } from './quality';
 
+/**
+ * How long the room has to be still before it is drawn again at full
+ * resolution, in ms: long enough that a pause mid-drag does not pay for it.
+ */
+const SETTLE_MS = 200;
+
 export interface FrameInfo {
   /**
    * The previous frame was drawn straight before this one, so `dt` is a real
@@ -45,10 +51,22 @@ export interface Stage {
    * callback returns true, or after `invalidate`. Returns an unsubscribe function.
    */
   onFrame(callback: FrameCallback): () => void;
-  /** Something changed on screen: draw a frame soon. */
-  invalidate(): void;
+  /**
+   * Something changed on screen: draw a frame soon. `moving` (the visitor is
+   * using the mouse or keys) draws it at the motion ratio, as more will follow.
+   */
+  invalidate(moving?: boolean): void;
   onResize(callback: (width: number, height: number) => void): () => void;
+  /**
+   * Resize to this pixel ratio now. The running loop picks its own ratio
+   * again on its next frame, so this pins it only while stopped (the bench).
+   */
   setPixelRatio(ratio: number): void;
+  /**
+   * The pixel ratio frames are drawn at while something moves. Once the room
+   * has been still for a moment it is drawn once more at the tier's full ratio.
+   */
+  setMotionPixelRatio(ratio: number): void;
   /** Re-render the shadow maps on the next frame (they are static otherwise). */
   refreshShadows(): void;
   start(): void;
@@ -108,6 +126,11 @@ export function createStage(container: HTMLElement): Stage {
   const frameCallbacks = new Set<FrameCallback>();
   const resizeCallbacks = new Set<(width: number, height: number) => void>();
   let lastTime = performance.now();
+  const restRatio = quality.pixelRatio;
+  let motionRatio = quality.pixelRatio;
+  /** When a frame callback last asked for another frame. */
+  let lastBusy = -Infinity;
+  let settleTimer = 0;
   let elapsed = 0;
   let running = false;
   let pending = 0;
@@ -123,12 +146,14 @@ export function createStage(container: HTMLElement): Stage {
     pending = requestAnimationFrame(frame);
   }
 
-  function invalidate(): void {
+  function invalidate(moving = false): void {
+    if (moving) lastBusy = performance.now();
     if (inFrame) again = true;
     else request();
   }
 
-  function resize(): void {
+  /** Sizes the canvas and every target to the container at the current pixel ratio. */
+  function fit(): void {
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     renderer.setSize(width, height);
@@ -137,6 +162,16 @@ export function createStage(container: HTMLElement): Stage {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     for (const callback of resizeCallbacks) callback(width, height);
+  }
+
+  function drawAtRatio(ratio: number): void {
+    if (renderer.getPixelRatio() === ratio) return;
+    renderer.setPixelRatio(ratio);
+    fit();
+  }
+
+  function resize(): void {
+    fit();
     // Resizing clears the canvas, so draw again now rather than show it blank.
     if (inFrame) again = true;
     else if (running) {
@@ -163,9 +198,19 @@ export function createStage(container: HTMLElement): Stage {
     } finally {
       inFrame = false;
     }
+    // Moving frames are drawn at the motion ratio; once nothing has moved
+    // for SETTLE_MS, one frame at full resolution replaces the last of them.
+    const time = performance.now();
+    if (busy) lastBusy = time;
+    const still = time - lastBusy >= SETTLE_MS;
+    drawAtRatio(still ? restRatio : motionRatio);
     composer.render(dt);
     const more = busy || again;
     if (more) request();
+    else if (!still && running) {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => invalidate(), lastBusy + SETTLE_MS - time);
+    }
     asleep = !more || !running;
   }
 
@@ -198,6 +243,10 @@ export function createStage(container: HTMLElement): Stage {
       renderer.setPixelRatio(ratio);
       resize();
     },
+    setMotionPixelRatio(ratio) {
+      motionRatio = ratio;
+      invalidate();
+    },
     refreshShadows() {
       renderer.shadowMap.needsUpdate = true;
       invalidate();
@@ -209,6 +258,7 @@ export function createStage(container: HTMLElement): Stage {
     stop() {
       running = false;
       cancelAnimationFrame(pending);
+      window.clearTimeout(settleTimer);
       pending = 0;
       asleep = true;
     },
@@ -219,6 +269,7 @@ export function createStage(container: HTMLElement): Stage {
     dispose() {
       running = false;
       cancelAnimationFrame(pending);
+      window.clearTimeout(settleTimer);
       observer.disconnect();
       composer.dispose();
       target.dispose();

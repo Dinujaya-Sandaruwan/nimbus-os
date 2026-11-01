@@ -107,11 +107,13 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   // The room is drawn only when something changes; everything that can
   // change it wakes the loop here.
   const wake = (): void => stage.invalidate();
+  // Input means the camera or a highlight is about to move.
+  const stir = (): void => stage.invalidate(true);
   const tweens = createTweens({ onStart: wake });
   const picker = createPicker(stage.canvas, camera, { onChange: wake });
   const inputs = ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'wheel', 'keydown'];
-  for (const type of inputs) window.addEventListener(type, wake, { passive: true });
-  stage.canvas.addEventListener('pointerleave', wake);
+  for (const type of inputs) window.addEventListener(type, stir, { passive: true });
+  stage.canvas.addEventListener('pointerleave', stir);
   // The wall clock ticks each second.
   let tick = 0;
   const everySecond = (): void => {
@@ -165,7 +167,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     // Nothing of the room is needed any more: free the GPU and the page.
     stopGovernor();
     window.clearTimeout(tick);
-    for (const type of inputs) window.removeEventListener(type, wake);
+    for (const type of inputs) window.removeEventListener(type, stir);
     picker.dispose();
     controls.dispose();
     rig.dispose();
