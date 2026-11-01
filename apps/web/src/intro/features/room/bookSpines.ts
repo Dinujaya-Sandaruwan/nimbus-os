@@ -149,7 +149,7 @@ export function bookSpineTexture(book: ShelfBook, seed: number): Texture {
     ctx.textAlign = 'center';
     const big = book.font === 'condensed' || book.font === 'hand';
     const size = Math.min(width * (big ? 0.62 : 0.5), 36);
-    const weight = book.font === 'serif' ? 500 : book.font === 'hand' ? 700 : 800;
+    const weight = book.font === 'serif' || book.font === 'hand' ? 700 : 800;
     const title = book.font === 'serif' ? book.title : book.title.toUpperCase();
     // Rotated a quarter turn clockwise, as English spines read top to bottom: x
     // runs down the spine from its middle, the title above and the author below it. A title
@@ -160,7 +160,7 @@ export function bookSpineTexture(book: ShelfBook, seed: number): Texture {
     const split = title.lastIndexOf(' ', Math.ceil(title.length / 2) + 2);
     if (fits < 0.62 && split > 0) {
       const lines = [title.slice(0, split), title.slice(split + 1)];
-      const small = size * 0.6;
+      const small = Math.min(size * 0.72, (width * 0.84) / 2.16);
       ctx.font = `${weight} ${small}px ${family}`;
       lines.forEach((line, i) => {
         ctx.fillText(line, -height * 0.1, (i - 0.5) * small * 1.08, span);
@@ -171,7 +171,10 @@ export function bookSpineTexture(book: ShelfBook, seed: number): Texture {
     }
     ctx.font = `${book.font === 'serif' ? 'italic ' : ''}500 ${size * 0.58}px ${family}`;
     ctx.fillStyle = book.authorInk ?? book.ink;
-    ctx.fillText(book.author, height * 0.3, 0, height * 0.19);
+    // The author fills the gap between the title and the device at the foot.
+    const authorFrom = height * 0.2;
+    const authorTo = markY - width * 0.4 - height * 0.5;
+    ctx.fillText(book.author, (authorFrom + authorTo) / 2, 0, authorTo - authorFrom);
     ctx.fillStyle = book.ink;
     ctx.restore();
   }
@@ -205,9 +208,9 @@ export function bookSpineTexture(book: ShelfBook, seed: number): Texture {
     // Half a price sticker, torn off with a pale tacky patch left behind.
     if (rng() > 0.4) {
       ctx.fillStyle = 'rgba(236,230,214,0.85)';
-      ctx.fillRect(width * 0.12, height * 0.88, width * 0.76, height * 0.025);
+      ctx.fillRect(width * 0.12, height * 0.03, width * 0.76, height * 0.025);
       ctx.fillStyle = 'rgba(120,110,90,0.25)';
-      ctx.fillRect(width * 0.12, height * 0.905, width * 0.76, height * 0.012);
+      ctx.fillRect(width * 0.12, height * 0.055, width * 0.76, height * 0.012);
     }
   }
   return canvasTexture(canvas);
