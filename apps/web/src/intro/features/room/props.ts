@@ -17,7 +17,7 @@ import { glow, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { can, mug, phone } from './deskGear';
-import { headphoneStand } from './headphones';
+import { headphoneCable, headphoneStand } from './headphones';
 import { buildDuck } from './duck';
 import { notebook, pen } from './stationery';
 
@@ -270,7 +270,8 @@ function buildDeskProps(): Group {
 
   group.add(place(mug(), 0.47, top, -1.8, [0, 0.35, 0]));
 
-  group.add(place(headphoneStand(), 0.47, top, -1.55, [0, 0.35, 0]));
+  const stand = place(headphoneStand(), 0.47, top, -1.55, [0, 0.35, 0]);
+  group.add(stand, headphoneCable(stand));
 
   group.add(place(can('#0c2a3f', '#26d1ff', 'VOLT'), 1.9, top, -2.04));
   group.add(place(can('#1a1a1a', '#c7ff3a', 'BYTE'), 1.86, top, -1.93, [0, 1.2, 0]));
