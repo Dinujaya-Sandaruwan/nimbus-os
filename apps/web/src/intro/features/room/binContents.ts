@@ -27,8 +27,9 @@ const KINDS: PaperKind[] = ['printed', 'plain', 'ruled', 'printed', 'plain'];
  * Crumpled paper packed into the bin up to `top`, in layers that hug the
  * wall, so it shows through the perforations all the way down and the
  * balls at the top rest on the ones beneath. `inside(y)` is the bin's inner
- * radius at height y. Balls are merged into one mesh per kind of paper; the
- * buried ones are coarser, since only their outsides show through the holes.
+ * radius at height y. Balls are merged into one mesh per kind of paper and
+ * kept coarse: only their outsides show through the holes, and the desk hides
+ * the top of the pile from everywhere the camera can go.
  */
 function paperPile(
   paper: Record<PaperKind, MeshStandardMaterial>,
@@ -61,13 +62,7 @@ function paperPile(
       const angle = turn + (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.3;
       const diameter = 0.056 + rng() * 0.02;
       const reach = inside(y) - diameter * 0.48;
-      add(
-        Math.sin(angle) * reach,
-        y + (rng() - 0.5) * 0.012,
-        Math.cos(angle) * reach,
-        diameter,
-        buried ? 5 : 10,
-      );
+      add(Math.sin(angle) * reach, y + (rng() - 0.5) * 0.012, Math.cos(angle) * reach, diameter, 5);
     }
     // ...and the middle filled in, mounded a little, so nothing shows a gap from above.
     for (let i = 0; i < 3; i++) {
@@ -78,7 +73,7 @@ function paperPile(
         y + 0.01,
         Math.cos(angle) * reach,
         0.062 + rng() * 0.02,
-        buried ? 4 : 10,
+        buried ? 4 : 5,
       );
     }
   }
