@@ -11,6 +11,7 @@ import {
 
 import { CORKBOARD, ROOM } from '@/intro/shared/layout';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+import { createCanvas, canvasTexture } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
 import { buildPower } from './power';
@@ -71,25 +72,53 @@ function crumpledPaper(seed: number) {
   return geometry;
 }
 
+/**
+ * Alpha for a perforated steel bin: staggered round holes, with plain bands
+ * at the rim and the foot where the sheet is folded and spot-welded.
+ */
+function perforation() {
+  const width = 1024;
+  const height = 384;
+  const { canvas, ctx } = createCanvas(width, height);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#000';
+  const pitch = 8;
+  for (let row = 0; row * pitch < height; row++) {
+    const y = row * pitch + pitch / 2;
+    if (y < 22 || y > height - 30) continue;
+    for (let col = 0; col * pitch < width; col++) {
+      const x = col * pitch + (row % 2 ? pitch / 2 : 0);
+      ctx.beginPath();
+      ctx.arc(x, y, 2.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  return canvasTexture(canvas, { color: false });
+}
+
 /** Bin under the desk, overflowing, with a few paper balls that missed. */
 function buildBin(): Group {
   const group = new Group();
+  // Powder-coated perforated steel: you can see the paper through the sides.
+  const steel = { color: '#2e2f33', roughness: 0.5, metalness: 0.5 };
   const mesh = new MeshStandardMaterial({
-    color: '#2a2c33',
-    roughness: 0.6,
-    metalness: 0.4,
+    ...steel,
+    alphaMap: perforation(),
+    alphaTest: 0.5,
     side: DoubleSide,
   });
+  const solid = new MeshStandardMaterial(steel);
   const binX = 0.62;
   const binZ = ROOM.backZ + 0.3;
   group.add(
-    place(makeMesh(new CylinderGeometry(0.13, 0.11, 0.3, 28, 1, true), mesh), binX, 0.15, binZ),
+    place(makeMesh(new CylinderGeometry(0.13, 0.11, 0.3, 48, 1, true), mesh), binX, 0.15, binZ),
   );
-  group.add(place(makeMesh(new CylinderGeometry(0.11, 0.11, 0.005, 28), mesh), binX, 0.003, binZ));
+  group.add(place(makeMesh(new CylinderGeometry(0.11, 0.11, 0.005, 48), solid), binX, 0.003, binZ));
   // Rolled rim round the top.
   group.add(
     place(
-      makeMesh(new TorusGeometry(0.13, 0.004, 8, 48).rotateX(Math.PI / 2), mesh, {
+      makeMesh(new TorusGeometry(0.13, 0.004, 8, 48).rotateX(Math.PI / 2), solid, {
         castShadow: false,
       }),
       binX,
@@ -107,7 +136,8 @@ function buildBin(): Group {
     new Vector3(binX - 0.2, 0.035, binZ + 0.3),
     new Vector3(binX + 0.4, 0.035, binZ + 0.45),
   ];
-  const paper = new MeshStandardMaterial({ color: '#ebe8df', roughness: 0.92, flatShading: true });
+  // Off-white printer paper, a step below the white of the walls' highlights.
+  const paper = new MeshStandardMaterial({ color: '#d6d2c8', roughness: 0.95, flatShading: true });
   balls.forEach((position, index) => {
     const r = 0.03 + rng() * 0.01;
     const ball = makeMesh(crumpledPaper(index * 7 + 3), paper);
