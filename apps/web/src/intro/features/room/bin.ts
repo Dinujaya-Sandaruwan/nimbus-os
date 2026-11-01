@@ -9,7 +9,7 @@ import {
 } from 'three';
 
 import { ROOM } from '@/intro/shared/layout';
-import { makeMesh, place } from '@/intro/shared/render/meshes';
+import { contactShadow, makeMesh, place } from '@/intro/shared/render/meshes';
 import { createCanvas, canvasTexture } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
@@ -43,9 +43,13 @@ function crumpledPaper(seed: number) {
   return geometry;
 }
 
+/** Wall of the bin: 30 cm tall, tapering from 26 cm across at the rim to 22 at the foot. */
+const BIN = { height: 0.3, top: 0.13, foot: 0.11 } as const;
+
 /**
- * Alpha for a perforated steel bin: staggered round holes, with plain bands
- * at the rim and the foot where the sheet is folded and spot-welded.
+ * Alpha for the perforated sheet: staggered round holes, with plain bands at
+ * the rim and the foot where the sheet is folded, and a plain strip at the
+ * back where its ends overlap and are spot-welded.
  */
 function perforation() {
   const width = 1024;
@@ -57,9 +61,11 @@ function perforation() {
   const pitch = 8;
   for (let row = 0; row * pitch < height; row++) {
     const y = row * pitch + pitch / 2;
-    if (y < 22 || y > height - 30) continue;
+    if (y < 26 || y > height - 38) continue;
     for (let col = 0; col * pitch < width; col++) {
       const x = col * pitch + (row % 2 ? pitch / 2 : 0);
+      // u = 0.5 is the back of the cylinder, towards the wall.
+      if (Math.abs(x - width / 2) < 9) continue;
       ctx.beginPath();
       ctx.arc(x, y, 2.9, 0, Math.PI * 2);
       ctx.fill();
@@ -68,35 +74,111 @@ function perforation() {
   return canvasTexture(canvas, { color: false });
 }
 
+/**
+ * Roughness for the powder coat: a faint orange-peel mottle, and the foot
+ * band and rim rubbed a little glossier where feet and hands catch them.
+ */
+function powderCoat() {
+  const width = 512;
+  const height = 192;
+  const { canvas, ctx } = createCanvas(width, height);
+  const rng = createRng(31);
+  ctx.fillStyle = 'rgb(140,140,140)';
+  ctx.fillRect(0, 0, width, height);
+  for (let i = 0; i < 2500; i++) {
+    const v = 120 + Math.round(rng() * 40);
+    ctx.fillStyle = `rgba(${v},${v},${v},0.5)`;
+    ctx.fillRect(rng() * width, rng() * height, 2 + rng() * 4, 2 + rng() * 4);
+  }
+  // Scuffs: short horizontal rubs on the foot band, mostly at the front.
+  for (let i = 0; i < 14; i++) {
+    const x = (rng() < 0.7 ? 0.8 + rng() * 0.4 : rng()) * width;
+    ctx.fillStyle = `rgba(80,80,80,${0.3 + rng() * 0.4})`;
+    ctx.fillRect(x % width, height - 4 - rng() * 14, 8 + rng() * 30, 1 + rng() * 2);
+  }
+  return canvasTexture(canvas, { color: false });
+}
+
+/**
+ * The empty bin, standing on its foot at the origin: a sheet of perforated
+ * steel rolled into a tapered tube, its top edge rolled over a wire, its
+ * foot beaded, with a solid floor.
+ */
+function binShell(): Group {
+  const group = new Group();
+  // Satin black powder coat, like the tower's panels: a paint, so only
+  // slightly metallic.
+  const coat = { color: '#26272b', roughness: 0.55, metalness: 0.25 };
+  const solid = new MeshStandardMaterial(coat);
+  // The holes are blended rather than alpha-tested: as they shrink to under
+  // a pixel the mipmaps average them into an even see-through grey instead
+  // of a moire of holes popping in and out while the camera moves.
+  const sheet = new MeshStandardMaterial({
+    ...coat,
+    roughnessMap: powderCoat(),
+    roughness: 1,
+    alphaMap: perforation(),
+    transparent: true,
+    side: DoubleSide,
+  });
+  group.add(
+    place(
+      makeMesh(new CylinderGeometry(BIN.top, BIN.foot, BIN.height, 64, 1, true), sheet),
+      0,
+      BIN.height / 2,
+      0,
+    ),
+  );
+  // Rolled rim: the sheet wrapped over a wire, standing proud of the wall
+  // inside and out.
+  group.add(
+    place(
+      makeMesh(new TorusGeometry(BIN.top + 0.0004, 0.0042, 10, 72).rotateX(Math.PI / 2), solid, {
+        castShadow: false,
+      }),
+      0,
+      BIN.height - 0.0012,
+      0,
+    ),
+  );
+  // Beaded foot and the floor of the bin, sitting a few millimetres up.
+  group.add(
+    place(
+      makeMesh(new TorusGeometry(BIN.foot + 0.0006, 0.0028, 8, 64).rotateX(Math.PI / 2), solid, {
+        castShadow: false,
+      }),
+      0,
+      0.0028,
+      0,
+    ),
+  );
+  group.add(
+    place(makeMesh(new CylinderGeometry(BIN.foot, BIN.foot, 0.003, 64), solid), 0, 0.0045, 0),
+  );
+  // Soft shadow where the foot meets the floor.
+  group.add(
+    place(
+      contactShadow({
+        width: BIN.foot * 2,
+        depth: BIN.foot * 2,
+        radius: BIN.foot,
+        spread: 0.03,
+        strength: 0.55,
+      }),
+      0,
+      0.0005,
+      0,
+    ),
+  );
+  return group;
+}
+
 /** Bin under the desk, overflowing, with a few paper balls that missed. */
 export function buildBin(): Group {
   const group = new Group();
-  // Powder-coated perforated steel: you can see the paper through the sides.
-  const steel = { color: '#2e2f33', roughness: 0.5, metalness: 0.5 };
-  const mesh = new MeshStandardMaterial({
-    ...steel,
-    alphaMap: perforation(),
-    alphaTest: 0.5,
-    side: DoubleSide,
-  });
-  const solid = new MeshStandardMaterial(steel);
   const binX = 0.62;
   const binZ = ROOM.backZ + 0.3;
-  group.add(
-    place(makeMesh(new CylinderGeometry(0.13, 0.11, 0.3, 48, 1, true), mesh), binX, 0.15, binZ),
-  );
-  group.add(place(makeMesh(new CylinderGeometry(0.11, 0.11, 0.005, 48), solid), binX, 0.003, binZ));
-  // Rolled rim round the top.
-  group.add(
-    place(
-      makeMesh(new TorusGeometry(0.13, 0.004, 8, 48).rotateX(Math.PI / 2), solid, {
-        castShadow: false,
-      }),
-      binX,
-      0.3,
-      binZ,
-    ),
-  );
+  group.add(place(binShell(), binX, 0, binZ));
 
   const rng = createRng(12);
   const balls: Vector3[] = [
