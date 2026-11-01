@@ -1,6 +1,7 @@
-import { Color, Group, type Object3D, type Vector3 } from 'three';
+import { Color, Group, type Object3D, RectAreaLight, Vector3 } from 'three';
 
 import { ease, type Tweens, wait } from '@/intro/shared/anim/tweens';
+import { lerp3 } from '@/intro/shared/render/daylight';
 import { DESK, TOWER } from '@/intro/shared/layout';
 
 import { buildMonitor } from './monitor';
@@ -15,6 +16,13 @@ const ACTIVE_LED = new Color('#cfe6ff').multiplyScalar(3);
 const FAN_SPEED = 26;
 /** Brightness of the firmware splash: a lit panel, short of blooming. */
 const SPLASH_LEVEL = 0.9;
+/**
+ * How much light the woken panel throws on the desk and wall in front of
+ * it: faint and cool, as a mostly black screen gives, but enough that the
+ * room shows the monitor came on.
+ */
+const SPILL_LEVEL = 1.4;
+const SPILL = new Color('#d3defc');
 /** Share of full RGB brightness shown while the machine is off: none, it is off. */
 const STANDBY_RGB = 0;
 
@@ -31,6 +39,13 @@ export function buildComputer() {
   const monitor = buildMonitor();
   const peripherals = buildPeripherals();
   group.add(tower.group, monitor.group, peripherals.group);
+
+  // The lit panel as a light, off until the splash comes up.
+  const { width: sw, height: sh } = monitor.screenSize;
+  const spill = new RectAreaLight(SPILL, 0, sw, sh);
+  spill.position.copy(monitor.screenCenter).addScaledVector(monitor.screenNormal, 0.004);
+  spill.lookAt(new Vector3().copy(monitor.screenCenter).add(monitor.screenNormal));
+  group.add(spill);
 
   const strips = [...tower.strips, ...peripherals.strips];
   const color = new Color();
@@ -77,6 +92,18 @@ export function buildComputer() {
     },
     setHovered(value: boolean): void {
       state.hovered = value;
+    },
+
+    /**
+     * Reflections for the time of day, 0 (night) to 1 (day). By day the
+     * bright room would wash the whole glass side milky, so it reflects
+     * little and the parts show through clearly; at night the dark room
+     * leaves only the lamps, which the glass picks out as bright streaks.
+     * The screen shows a faint smear of the bright window by day.
+     */
+    setDaylight(t: number): void {
+      tower.glass.envMapIntensity = lerp3(t, 3.2, 2.2, 0.2);
+      monitor.screen.envMapIntensity = lerp3(t, 1.4, 1.7, 2.6);
     },
 
     update(dt: number, elapsed: number): void {
@@ -143,7 +170,10 @@ export function buildComputer() {
           duration: 0.5,
           delay: 0.25,
           easing: ease.outCubic,
-          update: (t) => monitor.screen.emissive.setScalar(t * SPLASH_LEVEL),
+          update: (t) => {
+            monitor.screen.emissive.setScalar(t * SPLASH_LEVEL);
+            spill.intensity = t * SPILL_LEVEL;
+          },
         });
       });
 

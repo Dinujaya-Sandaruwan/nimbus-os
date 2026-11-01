@@ -1,4 +1,10 @@
-import { Group, type Mesh, type MeshBasicMaterial, type PointLight } from 'three';
+import {
+  Group,
+  type Mesh,
+  type MeshBasicMaterial,
+  type MeshPhysicalMaterial,
+  type PointLight,
+} from 'three';
 
 import { Batch } from './batch';
 import { createFan, type Fan, FAN_SIZE } from './fan';
@@ -43,6 +49,8 @@ export interface Tower {
   /** RGB colours (RAM, pump, GPU) set each frame; the PC shows a quiet version of them. */
   strips: MeshBasicMaterial[];
   lights: PointLight[];
+  /** The tempered glass side, whose reflections change with the time of day. */
+  glass: MeshPhysicalMaterial;
 }
 
 /** Mid-tower with a glass side and a mesh front, origin at the centre of its footprint. */
@@ -85,5 +93,6 @@ export function buildTower(): Tower {
     hotspot: front.hotspot,
     strips: [ram.source, pump.source, gpu.source],
     lights: [caseLight.source],
+    glass: m.glass,
   };
 }
