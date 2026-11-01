@@ -27,10 +27,9 @@ const PUMP_R = 0.034;
 const HOSE = 0.0055;
 /** Height of the two hose fittings on the pump, and where they meet the radiator. */
 const HOSES = [
-  { y: SOCKET.y + 0.012, tankX: 0.02 },
-  { y: SOCKET.y - 0.012, tankX: -0.006 },
+  { y: SOCKET.y + 0.012, tankX: 0.02, tankZ: 0.068 },
+  { y: SOCKET.y - 0.012, tankX: -0.006, tankZ: 0.08 },
 ] as const;
-const TANK_Z = 0.074;
 
 /** A lathe profile of (radius, distance toward the board), turned to run along x from `x`. */
 function lathe(points: [number, number][], x: number, segments = 48) {
@@ -156,26 +155,35 @@ function pump(batch: Batch, m: TowerMaterials, led: Led): void {
   }
 }
 
-/** The braided hoses from the pump's elbows up to the radiator's end tank. */
+/**
+ * The braided hoses from the pump's elbows up to the radiator's end tank.
+ * They run as two parallel arcs a hose-width apart: the upper one ends at the
+ * rear fitting, the lower one at the front, so they never cross or touch, and
+ * each rises straight into its fitting.
+ */
 function hoses(batch: Batch, m: TowerMaterials): void {
+  const [upper, lower] = HOSES;
   const routes = [
     [
-      [0.046, HOSES[0].y, -0.051],
-      [0.036, HOSES[0].y + 0.002, -0.049],
-      [0.027, HOSES[0].y + 0.014, -0.03],
-      [0.022, 0.41, 0.0],
-      [0.021, 0.425, 0.034],
-      [0.02, 0.433, 0.064],
-      [HOSES[0].tankX, 0.447, TANK_Z],
+      [0.046, upper.y, -0.051],
+      [0.036, upper.y + 0.001, -0.05],
+      [0.026, upper.y + 0.009, -0.036],
+      [0.02, 0.402, -0.012],
+      [0.018, 0.417, 0.016],
+      [0.018, 0.429, 0.044],
+      [upper.tankX, 0.438, upper.tankZ - 0.002],
+      [upper.tankX, 0.4475, upper.tankZ],
     ],
     [
-      [0.046, HOSES[1].y, -0.051],
-      [0.034, HOSES[1].y, -0.049],
-      [0.018, HOSES[1].y + 0.01, -0.03],
-      [0.006, 0.39, 0.0],
-      [-0.002, 0.418, 0.04],
-      [-0.005, 0.433, 0.066],
-      [HOSES[1].tankX, 0.447, TANK_Z],
+      [0.046, lower.y, -0.051],
+      [0.035, lower.y + 0.001, -0.05],
+      [0.02, lower.y + 0.01, -0.034],
+      [0.008, 0.38, -0.008],
+      [0.0, 0.399, 0.022],
+      [-0.004, 0.415, 0.05],
+      [lower.tankX, 0.429, lower.tankZ - 0.006],
+      [lower.tankX, 0.438, lower.tankZ - 0.001],
+      [lower.tankX, 0.4475, lower.tankZ],
     ],
   ];
   for (const points of routes) {
@@ -249,10 +257,10 @@ function radiator(batch: Batch, m: TowerMaterials): void {
   });
   // Hose fittings under the front tank.
   for (const hose of HOSES) {
-    batch.cylinder(m.abs, 0.0058, 0.008, 'y', hose.tankX, top - thickness - 0.004, TANK_Z, {
+    batch.cylinder(m.abs, 0.0058, 0.008, 'y', hose.tankX, top - thickness - 0.004, hose.tankZ, {
       segments: 20,
     });
-    batch.cylinder(m.nickel, 0.0064, 0.004, 'y', hose.tankX, top - thickness - 0.009, TANK_Z, {
+    batch.cylinder(m.nickel, 0.0064, 0.004, 'y', hose.tankX, top - thickness - 0.009, hose.tankZ, {
       segments: 24,
     });
   }
