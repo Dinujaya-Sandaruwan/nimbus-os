@@ -39,19 +39,23 @@ export function buildPeripherals() {
 
   group.add(place(buildMouse(strips), 1.55, top + 0.003, -1.6, [0, -0.12, 0]));
 
-  // Coiled keyboard cable, out of the plug in the back of the board and behind the monitor.
-  const cableX = MONITOR.x - 0.1;
-  const coilStart = new Vector3(cableX, top + 0.0105, -1.77);
+  // Coiled keyboard cable, out of the plug in the back of the board, past the
+  // left edge of the monitor's foot (it spans x 1.055 to 1.305) and on to the
+  // wall behind it.
+  const cableX = MONITOR.x - 0.16;
+  const coilStart = new Vector3(cableX, top + 0.0105, -1.79);
   const coiled = coil(coilStart, 0.1, 13, 0.0068);
   group.add(
     tube(
       [
         plug,
         new Vector3(plug.x, plug.y - 0.0006, plug.z - 0.006),
-        new Vector3(cableX, top + 0.009, -1.75),
+        new Vector3(plug.x - 0.03, top + 0.007, plug.z - 0.03),
+        new Vector3(cableX + 0.004, top + 0.009, -1.77),
         ...coiled,
-        new Vector3(cableX + 0.02, top + 0.006, -1.9),
-        new Vector3(MONITOR.x - 0.02, top + 0.004, ROOM.backZ + 0.06),
+        new Vector3(cableX - 0.004, top + 0.005, -1.93),
+        new Vector3(cableX + 0.006, top + 0.004, -2.06),
+        new Vector3(MONITOR.x - 0.04, top + 0.004, ROOM.backZ + 0.04),
       ],
       0.0024,
       new MeshStandardMaterial({ color: '#34353a', roughness: 0.6 }),
