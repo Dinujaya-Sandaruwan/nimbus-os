@@ -14,6 +14,7 @@ import { contactShadow, makeMesh, place } from '@/intro/shared/render/meshes';
 import { createCanvas, canvasTexture } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
+import { binContents } from './binContents';
 import { crumpledPaper, type PaperKind, paperMaterials } from './binPaper';
 
 /** Wall of the bin: 30 cm tall, tapering from 26 cm across at the rim to 22 at the foot. */
@@ -157,7 +158,7 @@ function restOn(ball: Mesh, surface: number): Mesh {
   return ball;
 }
 
-/** Bin under the desk, overflowing, with a few paper balls that missed. */
+/** Bin under the desk, full, with a few paper balls that missed. */
 export function buildBin(): Group {
   const group = new Group();
   const binX = 0.62;
@@ -173,15 +174,9 @@ export function buildBin(): Group {
     return mesh;
   };
 
-  // Overflowing at the top.
-  const top: [number, number, number, PaperKind, number][] = [
-    [-0.03, 0.29, 0.02, 'printed', 0.065],
-    [0.05, 0.31, -0.03, 'plain', 0.07],
-    [0.01, 0.34, 0.01, 'ruled', 0.06],
-  ];
-  top.forEach(([x, y, z, kind, diameter], index) => {
-    group.add(place(ball(index + 1, kind, diameter), binX + x, y, binZ + z));
-  });
+  // Full to the rim, so whatever is on top rests on paper beneath.
+  const inside = (y: number) => BIN.foot + ((BIN.top - BIN.foot) * y) / BIN.height - 0.0015;
+  group.add(place(binContents(paper, inside, BIN.height), binX, 0, binZ));
 
   // Shots that missed: different sheets screwed up to different sizes, each
   // lying on the boards with a soft shadow under it.
