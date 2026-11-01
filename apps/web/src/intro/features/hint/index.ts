@@ -138,9 +138,12 @@ export function createHint(button: Vector3, eye: Vector3) {
     draw(): void {
       if (clock < 0) clock = 0;
     },
-    /** Rubs the note in or out; it shows only while the room is waiting to be used. */
-    update(dt: number, visible: boolean): void {
-      if (clock < 0) return;
+    /**
+     * Rubs the note in or out; it shows only while the room is waiting to be
+     * used. True while it is still being written or fading.
+     */
+    update(dt: number, visible: boolean): boolean {
+      if (clock < 0) return false;
       clock += dt;
       const done = clock >= WRITE + ARROW;
       if (!done || painted < WRITE + ARROW) {
@@ -150,6 +153,7 @@ export function createHint(button: Vector3, eye: Vector3) {
       fade = Math.min(Math.max(fade + (visible ? dt : -dt) / FADE, 0), 1);
       material.opacity = fade * (emphasis ? 1 : 0.88);
       mesh.visible = fade > 0;
+      return painted < WRITE + ARROW || fade !== (visible ? 1 : 0);
     },
     /** Firmer chalk while the pointer is on the power button. */
     setEmphasis(value: boolean): void {

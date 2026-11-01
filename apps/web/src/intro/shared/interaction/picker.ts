@@ -18,8 +18,13 @@ const CLICK_SLOP_PX = 8;
  * The hover target is re-checked every frame because the camera drifts even
  * when the pointer is still. A "click" is a press and release that barely
  * moved, which keeps touch scrolling and drags from triggering anything.
+ * `onChange` hears whenever the hovered hotspot changes, so the change can be drawn.
  */
-export function createPicker(element: HTMLElement, camera: Camera) {
+export function createPicker(
+  element: HTMLElement,
+  camera: Camera,
+  { onChange }: { onChange?: () => void } = {},
+) {
   const raycaster = new Raycaster();
   const pointer = new Vector2();
   const hotspots: Hotspot[] = [];
@@ -55,6 +60,7 @@ export function createPicker(element: HTMLElement, camera: Camera) {
     hovered = next;
     hovered?.onEnter?.();
     element.style.cursor = hovered?.cursor ?? '';
+    onChange?.();
   }
 
   function onPointerMove(event: PointerEvent): void {

@@ -28,12 +28,18 @@ export interface TweenOptions {
 /**
  * Frame-driven tweens. `tick` is fed from the render loop so animation time
  * pauses with it (hidden tabs) and never drifts from what is drawn.
+ * `onStart` hears of every new tween, to wake a loop that is at rest.
  */
-export function createTweens() {
+export function createTweens({ onStart }: { onStart?: () => void } = {}) {
   const active = new Set<Tween>();
 
   return {
+    /** True while any tween is running or waiting out its delay. */
+    get busy(): boolean {
+      return active.size > 0;
+    },
     run({ duration, delay = 0, easing = ease.inOutCubic, update }: TweenOptions): Promise<void> {
+      onStart?.();
       return new Promise((resolve) => {
         active.add({
           elapsed: 0,

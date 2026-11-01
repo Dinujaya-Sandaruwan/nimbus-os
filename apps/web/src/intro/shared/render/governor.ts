@@ -7,7 +7,9 @@ const STEP = 0.25;
 /**
  * Watches frame times after the room appears and lowers the pixel ratio in
  * steps while the median frame is slower than ~45 fps. Resolution is the
- * cheapest knob that does not change how the room looks.
+ * cheapest knob that does not change how the room looks. Until it has
+ * decided it keeps the loop drawing, as a room at rest would otherwise give
+ * it no frame times; only frames drawn back to back count.
  */
 export function startFrameGovernor(stage: Stage): () => void {
   const samples: number[] = [];
@@ -15,14 +17,15 @@ export function startFrameGovernor(stage: Stage): () => void {
   let settled = false;
   let skip = 20; // shader warm-up frames
 
-  const unsubscribe = stage.onFrame((dt) => {
-    if (settled) return;
+  const unsubscribe = stage.onFrame((dt, _elapsed, { continuous }) => {
+    if (settled) return undefined;
+    if (!continuous) return true;
     if (skip > 0) {
       skip -= 1;
-      return;
+      return true;
     }
     samples.push(dt * 1000);
-    if (samples.length < SAMPLE_FRAMES) return;
+    if (samples.length < SAMPLE_FRAMES) return true;
 
     samples.sort((a, b) => a - b);
     const median = samples[Math.floor(samples.length / 2)] ?? 0;
@@ -32,10 +35,11 @@ export function startFrameGovernor(stage: Stage): () => void {
       ratio -= STEP;
       stage.setPixelRatio(ratio);
       skip = 10;
-    } else {
-      settled = true;
-      unsubscribe();
+      return true;
     }
+    settled = true;
+    unsubscribe();
+    return undefined;
   });
 
   return unsubscribe;

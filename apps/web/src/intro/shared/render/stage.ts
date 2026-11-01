@@ -19,7 +19,16 @@ import { textureSettings } from '../textures/canvas';
 import { createFinishPass } from './finishPass';
 import { detectQuality, type Quality } from './quality';
 
-export type FrameCallback = (dt: number, elapsed: number) => void;
+export interface FrameInfo {
+  /**
+   * The previous frame was drawn straight before this one, so `dt` is a real
+   * frame time; false for the first frame after the loop slept.
+   */
+  continuous: boolean;
+}
+
+/** Return true while something is still moving, to be called again next frame. */
+export type FrameCallback = (dt: number, elapsed: number, info: FrameInfo) => boolean | undefined;
 
 export interface Stage {
   renderer: WebGLRenderer;
@@ -31,8 +40,13 @@ export interface Stage {
   composer: EffectComposer;
   /** The glow pass, if this device runs one; its threshold follows the time of day. */
   bloom: UnrealBloomPass | null;
-  /** Called every frame before rendering. Returns an unsubscribe function. */
+  /**
+   * Called before each frame is drawn. Frames are drawn on demand: while any
+   * callback returns true, or after `invalidate`. Returns an unsubscribe function.
+   */
   onFrame(callback: FrameCallback): () => void;
+  /** Something changed on screen: draw a frame soon. */
+  invalidate(): void;
   onResize(callback: (width: number, height: number) => void): () => void;
   setPixelRatio(ratio: number): void;
   /** Re-render the shadow maps on the next frame (they are static otherwise). */
@@ -95,6 +109,24 @@ export function createStage(container: HTMLElement): Stage {
   const resizeCallbacks = new Set<(width: number, height: number) => void>();
   let lastTime = performance.now();
   let elapsed = 0;
+  let running = false;
+  let pending = 0;
+  /** No frame is on its way, so the next one starts from rest. */
+  let asleep = true;
+  let inFrame = false;
+  /** `invalidate` was called during a frame: draw one more. */
+  let again = false;
+  const info: FrameInfo = { continuous: false };
+
+  function request(): void {
+    if (!running || pending) return;
+    pending = requestAnimationFrame(frame);
+  }
+
+  function invalidate(): void {
+    if (inFrame) again = true;
+    else request();
+  }
 
   function resize(): void {
     const width = container.clientWidth || window.innerWidth;
@@ -105,15 +137,36 @@ export function createStage(container: HTMLElement): Stage {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     for (const callback of resizeCallbacks) callback(width, height);
+    // Resizing clears the canvas, so draw again now rather than show it blank.
+    if (inFrame) again = true;
+    else if (running) {
+      cancelAnimationFrame(pending);
+      frame(performance.now());
+    }
   }
 
   function frame(now: number): void {
-    // Clamp so a backgrounded tab does not jump animations forward.
-    const dt = Math.min((now - lastTime) / 1000, 1 / 20);
+    pending = 0;
+    // Waking from rest counts as one 60 Hz frame, as if the loop had been
+    // running, so damping and tweens set off at their usual pace. Clamp so a
+    // backgrounded tab does not jump animations forward.
+    const dt = asleep ? 1 / 60 : Math.min(Math.max(now - lastTime, 0) / 1000, 1 / 20);
+    info.continuous = !asleep;
+    asleep = false;
     lastTime = now;
     elapsed += dt;
-    for (const callback of frameCallbacks) callback(dt, elapsed);
+    inFrame = true;
+    again = false;
+    let busy = false;
+    try {
+      for (const callback of frameCallbacks) if (callback(dt, elapsed, info) === true) busy = true;
+    } finally {
+      inFrame = false;
+    }
     composer.render(dt);
+    const more = busy || again;
+    if (more) request();
+    asleep = !more || !running;
   }
 
   const observer = new ResizeObserver(resize);
@@ -140,25 +193,32 @@ export function createStage(container: HTMLElement): Stage {
       );
       return () => resizeCallbacks.delete(callback);
     },
+    invalidate,
     setPixelRatio(ratio) {
       renderer.setPixelRatio(ratio);
       resize();
     },
     refreshShadows() {
       renderer.shadowMap.needsUpdate = true;
+      invalidate();
     },
     start() {
-      lastTime = performance.now();
-      renderer.setAnimationLoop(frame);
+      running = true;
+      request();
     },
     stop() {
-      renderer.setAnimationLoop(null);
+      running = false;
+      cancelAnimationFrame(pending);
+      pending = 0;
+      asleep = true;
     },
     renderOnce() {
+      cancelAnimationFrame(pending);
       frame(performance.now());
     },
     dispose() {
-      renderer.setAnimationLoop(null);
+      running = false;
+      cancelAnimationFrame(pending);
       observer.disconnect();
       composer.dispose();
       target.dispose();

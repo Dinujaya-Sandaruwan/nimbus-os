@@ -104,8 +104,20 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   await renderer.compileAsync(scene, camera);
   stage.refreshShadows();
 
-  const tweens = createTweens();
-  const picker = createPicker(stage.canvas, camera);
+  // The room is drawn only when something changes; everything that can
+  // change it wakes the loop here.
+  const wake = (): void => stage.invalidate();
+  const tweens = createTweens({ onStart: wake });
+  const picker = createPicker(stage.canvas, camera, { onChange: wake });
+  const inputs = ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'wheel', 'keydown'];
+  for (const type of inputs) window.addEventListener(type, wake, { passive: true });
+  stage.canvas.addEventListener('pointerleave', wake);
+  // The wall clock ticks each second.
+  let tick = 0;
+  const everySecond = (): void => {
+    stage.invalidate();
+    tick = window.setTimeout(everySecond, 1000 - (Date.now() % 1000) + 5);
+  };
   let state: State = 'room';
 
   async function read(): Promise<void> {
@@ -152,6 +164,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
     // Nothing of the room is needed any more: free the GPU and the page.
     stopGovernor();
+    window.clearTimeout(tick);
+    for (const type of inputs) window.removeEventListener(type, wake);
     picker.dispose();
     controls.dispose();
     rig.dispose();
@@ -174,7 +188,11 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     onBack: () => void back(),
     daylight: {
       upcoming: () => nextTimeOfDay(daylight.timeOfDay),
-      next: () => daylight.next(),
+      next: () => {
+        const settled = daylight.next();
+        stage.invalidate();
+        return settled;
+      },
       onChange: (listener) => daylight.onChange(listener),
     },
   });
@@ -213,11 +231,14 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     daylight.update(dt);
     room.update(wallClockTime(daylight.timeOfDay, new Date()));
     computer.update(dt, elapsed);
-    rig.update(dt);
+    const looking = rig.update(dt);
     picker.update();
     // The chalk note shows only while the room waits for the power button,
     // however the machine was switched on.
-    hint.update(dt, state === 'room' && !computer.isOn);
+    const writing = hint.update(dt, state === 'room' && !computer.isOn);
+    // Draw again next frame while anything is on the move; the fans spin
+    // for as long as the machine is on.
+    return tweens.busy || daylight.moving || computer.isOn || looking || writing;
   });
 
   stage.canvas.addEventListener('webglcontextlost', (event) => {
@@ -253,10 +274,12 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   }
 
   stage.start();
+  everySecond();
   const stopGovernor = startFrameGovernor(stage);
   await loader.done();
   await sleep(600);
   hint.draw();
+  stage.invalidate();
 }
 
 function sleep(ms: number): Promise<void> {

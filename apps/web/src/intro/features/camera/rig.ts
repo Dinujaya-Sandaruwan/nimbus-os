@@ -207,6 +207,23 @@ export function createCameraRig(
     onFirstLook: options.onFirstLook,
   });
 
+  /**
+   * Whether the view or the lean is still catching up. Once both are within a
+   * hair (far under a pixel), they snap to where they were going, so the
+   * resting frame is exactly the settled pose.
+   */
+  function moving(): boolean {
+    const turning =
+      Math.abs(look.yaw - view.yaw) + Math.abs(look.pitch - view.pitch) > 1e-4 ||
+      Math.abs(look.zoom - view.zoom) > 1e-4;
+    const target = reduceMotion.matches ? 0 : 1;
+    const leaning =
+      Math.abs(pointer.x * target - lean.x) + Math.abs(pointer.y * target - lean.y) > 1e-3;
+    if (!turning) Object.assign(view, look);
+    if (!leaning) lean.set(pointer.x * target, pointer.y * target);
+    return turning || leaning;
+  }
+
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   return {
@@ -214,10 +231,11 @@ export function createCameraRig(
       return mode;
     },
     resize: frame,
-    update(dt: number): void {
+    /** Moves the camera on by `dt`; true while it is still easing towards where it is headed. */
+    update(dt: number): boolean {
       if (mode !== 'room') {
         apply();
-        return;
+        return false;
       }
       const still = reduceMotion.matches;
       const follow = still ? 1 : 1 - Math.exp(-dt * 9);
@@ -237,6 +255,7 @@ export function createCameraRig(
       current.position.z += Math.sin(yaw) * side;
       current.position.y += -lean.y * 0.07;
       apply();
+      return moving();
     },
 
     /** Pose that makes `surface` fill the viewport edge to edge. */
