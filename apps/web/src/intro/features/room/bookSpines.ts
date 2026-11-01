@@ -12,9 +12,13 @@ export interface ShelfBook {
   /** Spine colour (the jacket's, on a jacketed book). */
   color: string;
   ink: string;
+  /** The author's name, when the spine prints it in another colour. */
+  authorInk?: string;
+  /** Publisher, set small at the foot of the spine. */
+  press: string;
   /** The cloth boards under a dust jacket, which show where it has slipped. */
   boards?: string;
-  font: 'serif' | 'sans' | 'slab' | 'condensed';
+  font: 'serif' | 'sans' | 'slab' | 'condensed' | 'hand';
   /** Title along the spine (most books), or across it in short lines (fat ones). */
   across?: boolean;
   mark: 'disc' | 'square' | 'leaf' | 'type';
@@ -28,6 +32,7 @@ const FONTS: Record<ShelfBook['font'], string> = {
   sans: '"Inter Variable", "Helvetica Neue", sans-serif',
   slab: 'Rockwell, "Courier New", serif',
   condensed: '"Arial Narrow", "Helvetica Neue", sans-serif',
+  hand: '"Caveat", cursive',
 };
 
 /** Spine canvas pixels per metre. */
@@ -49,7 +54,7 @@ function rub(
   }
 }
 
-/** The publisher's device at the foot of the spine. */
+/** The publisher's device at the foot of the spine: a roundel or initial, or its name. */
 function mark(ctx: CanvasRenderingContext2D, book: ShelfBook, cx: number, cy: number, r: number) {
   ctx.fillStyle = book.ink;
   ctx.strokeStyle = book.ink;
@@ -68,7 +73,7 @@ function mark(ctx: CanvasRenderingContext2D, book: ShelfBook, cx: number, cy: nu
       ctx.font = `700 ${r * 1.2}px ${FONTS.sans}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('K', cx, cy + r * 0.05);
+      ctx.fillText(book.press.charAt(0), cx, cy + r * 0.05);
       break;
     case 'leaf':
       ctx.beginPath();
@@ -76,10 +81,10 @@ function mark(ctx: CanvasRenderingContext2D, book: ShelfBook, cx: number, cy: nu
       ctx.fill();
       break;
     case 'type':
-      ctx.font = `italic 600 ${r * 0.9}px ${FONTS.serif}`;
+      ctx.font = `600 ${r * 0.62}px ${FONTS.sans}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Harrow', cx, cy, r * 3.6);
+      ctx.fillText(book.press, cx, cy, r * 3.6);
       break;
   }
 }
@@ -112,7 +117,7 @@ export function bookSpineTexture(book: ShelfBook, seed: number): Texture {
   const family = FONTS[book.font];
   const markY = height - width * 0.75;
   ctx.fillStyle = book.ink;
-  if (book.kind !== 'paperback' && rng() > 0.35) {
+  if (book.kind === 'cloth') {
     ctx.globalAlpha = 0.9;
     ctx.fillRect(0, height * 0.06, width, 3);
     ctx.fillRect(0, height * 0.06 + 6, width, 1.5);
@@ -141,18 +146,33 @@ export function bookSpineTexture(book: ShelfBook, seed: number): Texture {
     ctx.translate(width / 2, height * 0.5);
     ctx.rotate(-Math.PI / 2);
     ctx.textBaseline = 'middle';
-    const size = Math.min(width * (book.font === 'condensed' ? 0.6 : 0.46), 34);
-    const weight = book.font === 'serif' ? 400 : 700;
+    ctx.textAlign = 'center';
+    const big = book.font === 'condensed' || book.font === 'hand';
+    const size = Math.min(width * (big ? 0.62 : 0.5), 36);
+    const weight = book.font === 'serif' ? 500 : book.font === 'hand' ? 700 : 800;
     const title = book.font === 'serif' ? book.title : book.title.toUpperCase();
+    // Rotated, x runs up the spine from its middle: the title fills the lower
+    // part, the author sits above. A title too long for one line at a
+    // readable size goes on two, side by side across the spine.
+    const span = height * 0.56;
     ctx.font = `${weight} ${size}px ${family}`;
-    ctx.textAlign = 'center';
-    // Rotated, x runs up the spine from its middle: the title fills the lower half, the author sits above.
-    ctx.fillText(title, -height * 0.05, 0, height * 0.42);
-    ctx.font = `${book.font === 'serif' ? 'italic ' : ''}400 ${size * 0.62}px ${family}`;
-    ctx.textAlign = 'center';
-    ctx.globalAlpha = 0.85;
-    ctx.fillText(book.author, height * 0.3, 0, height * 0.22);
-    ctx.globalAlpha = 1;
+    const fits = span / ctx.measureText(title).width;
+    const split = title.lastIndexOf(' ', Math.ceil(title.length / 2) + 2);
+    if (fits < 0.62 && split > 0) {
+      const lines = [title.slice(0, split), title.slice(split + 1)];
+      const small = size * 0.6;
+      ctx.font = `${weight} ${small}px ${family}`;
+      lines.forEach((line, i) => {
+        ctx.fillText(line, -height * 0.04, (i - 0.5) * small * 1.08, span);
+      });
+    } else {
+      ctx.font = `${weight} ${size * Math.min(1, Math.max(fits, 0.8))}px ${family}`;
+      ctx.fillText(title, -height * 0.04, 0, span);
+    }
+    ctx.font = `${book.font === 'serif' ? 'italic ' : ''}500 ${size * 0.58}px ${family}`;
+    ctx.fillStyle = book.authorInk ?? book.ink;
+    ctx.fillText(book.author, height * 0.34, 0, height * 0.19);
+    ctx.fillStyle = book.ink;
     ctx.restore();
   }
   mark(ctx, book, width / 2, markY, width * 0.24);
