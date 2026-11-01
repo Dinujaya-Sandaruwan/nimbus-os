@@ -16,14 +16,19 @@ import { CORKBOARD, ROOM } from '@/intro/shared/layout';
 import { lerp3 } from '@/intro/shared/render/daylight';
 import { bakeEnvironment } from '@/intro/shared/render/environment';
 import { startFrameGovernor } from '@/intro/shared/render/governor';
+import { createLightSets } from '@/intro/shared/render/lightSets';
 import { freezeStatic } from '@/intro/shared/render/meshes';
 import { createStage } from '@/intro/shared/render/stage';
 import { createPicker } from '@/intro/shared/interaction/picker';
+
+import { planLights } from './lightPlan';
 
 type State = 'room' | 'reading' | 'moving' | 'booting';
 
 /** The shortest second hand, in CSS pixels, whose tick is worth a frame. */
 const SECOND_HAND_PIXELS = 4;
+/** How long after a frame the room counts as resting, for background shader compiles, in ms. */
+const QUIET_MS = 300;
 
 /** How the room hands the screen over to the desktop. */
 export interface IntroHandlers {
@@ -102,18 +107,30 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   };
   const daylight = createDaylightCycle(applyDaylight);
   freezeStatic(scene);
+  let lastFrameAt = 0;
+  // Lights that are dark are hidden, so fragments don't pay for them. The
+  // composer's target stands for every target the room is drawn into, so
+  // the programs compiled are the variants drawing uses.
+  const lightSets = createLightSets(renderer, scene, camera, {
+    target: stage.composer.renderTarget1,
+    onShow: () => stage.refreshShadows(),
+    busy: () => performance.now() - lastFrameAt < QUIET_MS,
+    passMaterials: stage.passMaterials,
+  });
+  const lights = planLights({
+    sets: lightSets,
+    daylight,
+    applyDaylight,
+    powerLights: computer.powerLights,
+    isPoweredOn: () => computer.isOn,
+  });
 
   rig.update(0);
   /** Start-up costs, in ms, read by the bench in development. */
   const timings = { compileMs: 0, firstFrameAt: 0, firstFrameMs: 0 };
   const compileFrom = performance.now();
-  // Compiled as drawn: into the composer's half-float target, which leaves tone
-  // mapping and sRGB to the output pass. Against the screen, every program
-  // would be a variant the room never uses.
-  renderer.setRenderTarget(stage.composer.renderTarget1);
-  const warmed = renderer.compileAsync(scene, camera);
-  renderer.setRenderTarget(null);
-  await warmed;
+  // Only the lights for now: the other sets compile once the room is up.
+  await lightSets.warmUp(lights.wanted());
   timings.compileMs = performance.now() - compileFrom;
   stage.refreshShadows();
 
@@ -189,6 +206,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
     // Nothing of the room is needed any more: free the GPU and the page.
     stopGovernor();
+    lightSets.dispose();
     window.clearTimeout(tick);
     for (const type of inputs) window.removeEventListener(type, stir);
     picker.dispose();
@@ -256,9 +274,11 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   // still and pick up where they stopped, rather than jump on each clock tick.
   let swaySeconds = 0;
   stage.onFrame((dt, elapsed, info) => {
+    lastFrameAt = performance.now();
     if (info.continuous) swaySeconds += dt;
     tweens.tick(dt);
-    daylight.update(dt);
+    daylight.update(lights.canMove() ? dt : 0);
+    lights.update();
     const shown = wallClockTime(daylight.timeOfDay, new Date());
     room.update(shown, swaySeconds);
     drawnMinute = shown.getMinutes();
@@ -280,7 +300,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
   if (import.meta.env.DEV) {
     Object.assign(window, {
-      __intro: { stage, rig, tweens, computer, notice, room, daylight, timings },
+      __intro: { stage, rig, tweens, computer, notice, room, daylight, timings, lightSets, lights },
     });
     // The first frame, from navigation, and how long it took with the GPU waited for.
     const once = stage.onFrame(() => {
@@ -306,8 +326,9 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
           stage,
           homePose: () => benchHome,
           noticePose: () => rig.fitPose(notice.boardFocus, 1.08),
-          freeze(level) {
+          async freeze(level) {
             applyDaylight(level);
+            await lights.rest(level);
             room.update(benchClock, benchSway);
             computer.setHovered(false);
             computer.update(0, 0);
@@ -315,7 +336,10 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
             hint.draw();
             hint.update(10, true);
           },
-          thaw: () => applyDaylight(daylight.level),
+          thaw() {
+            applyDaylight(daylight.level);
+            lights.update();
+          },
         }),
       );
     }
@@ -324,6 +348,13 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   stage.start();
   everySecond();
   const stopGovernor = startFrameGovernor(stage);
+  // Everything else the visitor can reach, compiled a little at a time once
+  // the first frame is up.
+  const afterFirst = stage.onFrame(() => {
+    afterFirst();
+    setTimeout(() => lights.prepareAhead(), 0);
+    return undefined;
+  });
   await loader.done();
   await sleep(600);
   hint.draw();

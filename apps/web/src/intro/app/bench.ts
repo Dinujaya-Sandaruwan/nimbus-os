@@ -28,8 +28,11 @@ export interface BenchRoom {
   stage: Stage;
   homePose(): Pose;
   noticePose(): Pose;
-  /** Holds the room still at a light level (0 night to 1 day): clock, note, hover. */
-  freeze(level: number): void;
+  /**
+   * Holds the room still at a light level (0 night to 1 day): clock, note,
+   * hover, and the lights that level draws with, once they are compiled.
+   */
+  freeze(level: number): Promise<void>;
   /** Hands the room back to the live loop at its own time of day. */
   thaw(): void;
 }
@@ -254,7 +257,7 @@ export function installBench(room: BenchRoom): void {
       const before = renderer.getPixelRatio();
       stage.stop();
       try {
-        room.freeze(LEVEL[time]);
+        await room.freeze(LEVEL[time]);
         stage.setPixelRatio(pr);
         const results: Result[] = [];
         for (let pass = 0; pass < passes; pass++) {
