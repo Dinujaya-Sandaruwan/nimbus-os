@@ -74,12 +74,15 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
     buildSillPlant(),
   );
 
-  // Sky light through the glass. It sits just outside the frame, not in the
-  // room: an area light shines from both faces, so one hung in front of the
-  // window lit the sashes and handles from behind it and burned them white.
+  // Sky light through the glass. An area light only lights what is in front
+  // of it and casts no shadows, so it hangs upright in the mouth of the
+  // reveal, just proud of the handles: hung outside, it lit the side of every
+  // bead, sash and lever that faced the glass, and seen at an angle those thin
+  // lit faces broke into white dashes; tilted down, its plane swung behind
+  // the lower sashes and burned them white.
   const light = new RectAreaLight('#8ea3e0', 5, WINDOW.width - 0.2, WINDOW.height - 0.3);
-  light.position.set(WALL - WINDOW.depth * 2, WINDOW.y + 0.06, WINDOW.z);
-  light.lookAt(WALL + 1, WINDOW.y - 0.3, WINDOW.z);
+  light.position.set(WALL - 0.025, WINDOW.y + 0.06, WINDOW.z);
+  light.lookAt(WALL + 1, WINDOW.y + 0.06, WINDOW.z);
   group.add(light);
   return {
     group,
