@@ -109,9 +109,13 @@ export function buildClock() {
 
   return {
     group,
-    /** Sets the hands to `now`: the visitor's time, or one matching the light shown. */
+    /**
+     * Sets the hands to `now`: the visitor's time, or one matching the light shown.
+     * The second hand ticks once a second, like a quartz movement, so a room
+     * at rest only needs drawing once a second.
+     */
     update(now: Date): void {
-      const s = now.getSeconds() + now.getMilliseconds() / 1000;
+      const s = now.getSeconds();
       const m = now.getMinutes() + s / 60;
       const h = (now.getHours() % 12) + m / 60;
       // Hands point up at zero and turn clockwise as seen from the room.
