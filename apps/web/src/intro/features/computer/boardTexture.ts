@@ -88,7 +88,7 @@ function smd(
     const vertical = rng() > 0.5;
     const w = vertical ? 2.2 : 4.4;
     const h = vertical ? 4.4 : 2.2;
-    ctx.fillStyle = roll < 0.5 ? '#8a8f97' : roll < 0.8 ? '#5a4a3a' : '#c9b48a';
+    ctx.fillStyle = roll < 0.5 ? '#585c63' : roll < 0.8 ? '#43392f' : '#74695a';
     ctx.fillRect(x, y, w, h);
     ctx.fillStyle = '#1a1b1e';
     if (vertical) ctx.fillRect(x, y + 1.4, w, 1.6);
@@ -167,10 +167,17 @@ export function motherboardTexture(): Texture {
   bus(ctx, rng, [SOCKET.z + 0.03, SOCKET.y + 0.01], [-0.004, SOCKET.y + 0.03], 22);
   bus(ctx, rng, [SOCKET.z + 0.03, SOCKET.y - 0.02], [-0.004, SOCKET.y - 0.035], 22);
   bus(ctx, rng, [SOCKET.z, SOCKET.y - 0.035], [SOCKET.z - 0.02, GPU.pcbY + 0.01], 16);
-  // Vias in rows.
-  ctx.fillStyle = '#4b4f55';
-  for (let i = 0; i < 900; i++) {
-    ctx.fillRect(rng() * WIDTH, rng() * HEIGHT, 1.6, 1.6);
+  // Vias in tidy fields beside the buses and under the VRM, tented so they
+  // read as faint dimples in the mask rather than a speckle of bright dots.
+  ctx.fillStyle = 'rgba(70, 76, 84, 0.45)';
+  for (let f = 0; f < 26; f++) {
+    const x0 = rng() * (WIDTH - 60);
+    const y0 = rng() * (HEIGHT - 40);
+    const cols = 3 + Math.floor(rng() * 8);
+    const rows = 1 + Math.floor(rng() * 4);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) ctx.fillRect(x0 + c * 6, y0 + r * 6, 1.4, 1.4);
+    }
   }
 
   smd(ctx, rng, BOARD.back + 0.04, SOCKET.y - 0.06, BOARD.back + 0.2, SOCKET.y + 0.08, 420);
