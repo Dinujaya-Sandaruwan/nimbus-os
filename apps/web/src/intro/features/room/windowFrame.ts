@@ -212,8 +212,9 @@ export function buildWindowFrame(): { group: Group; daylight: Daylight } {
   pane.rotation.y = Math.PI / 2;
   pane.position.set(GLASS_X, y, z);
   group.add(pane);
-  // The real room mirrored in the glass, a hair in front of it.
-  const reflection = buildWindowReflection(inner.z1 - inner.z0, inner.y1 - inner.y0);
+  // The real room mirrored in the glass, a hair in front of it, without
+  // the frame itself, whose edges would double up against their reflections.
+  const reflection = buildWindowReflection(inner.z1 - inner.z0, inner.y1 - inner.y0, [group]);
   reflection.mesh.rotation.y = Math.PI / 2;
   reflection.mesh.position.set(GLASS_X + 0.001, y, z);
   group.add(reflection.mesh);

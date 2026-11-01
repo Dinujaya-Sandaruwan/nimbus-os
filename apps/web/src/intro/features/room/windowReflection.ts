@@ -1,4 +1,12 @@
-import { AdditiveBlending, Color, type Mesh, PlaneGeometry, type ShaderMaterial, Vector2 } from 'three';
+import {
+  AdditiveBlending,
+  Color,
+  type Mesh,
+  type Object3D,
+  PlaneGeometry,
+  type ShaderMaterial,
+  Vector2,
+} from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 import { type Daylight, lerp3 } from '@/intro/shared/render/daylight';
@@ -49,10 +57,16 @@ const SHADER = {
  * added on top of the view outside. At night the street is dark and the
  * glass mostly gives back the lit room, lamps and all; by day the view
  * swamps it, so it is not rendered at all.
+ *
+ * `hidden` is left out of the mirrored room: the window's own frame,
+ * beads and handles sit right against the glass, so their reflections would
+ * land on their own edges, and at the mirror's half resolution those thin
+ * doubled edges shimmer as the camera moves.
  */
 export function buildWindowReflection(
   width: number,
   height: number,
+  hidden: Object3D[] = [],
 ): {
   mesh: Mesh;
   daylight: Daylight;
@@ -78,7 +92,10 @@ export function buildWindowReflection(
     if (scene.overrideMaterial !== null || strength.value < 0.01) return;
     renderer.getDrawingBufferSize(size).multiplyScalar(RESOLUTION).round();
     if (size.x !== target.width || size.y !== target.height) target.setSize(size.x, size.y);
+    const shown = hidden.map((object) => object.visible);
+    for (const object of hidden) object.visible = false;
     render(renderer, scene, camera, geometry, mat, group);
+    hidden.forEach((object, index) => (object.visible = shown[index] ?? true));
   };
 
   return {
