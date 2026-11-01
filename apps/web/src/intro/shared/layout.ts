@@ -101,6 +101,15 @@ export const NIGHTSTAND = { x: 1.3, z: 2.36, width: 0.46, depth: 0.4, height: 0.
 /** Door in the front wall (z = ROOM.frontZ); x is its centre. */
 export const DOOR = { x: -0.55, width: 0.86, height: 2.05 } as const;
 
+/** Width of the door's casing. */
+export const DOOR_CASING = 0.07;
+
+/**
+ * Light switch centre on the front wall: on the door's latch side (the
+ * handle is on the -x side), a hand's width past the casing.
+ */
+export const LIGHT_SWITCH = { x: DOOR.x - DOOR.width / 2 - DOOR_CASING - 0.14, y: 1.2 } as const;
+
 /** Wardrobe in the front-left corner, its back to the front wall. */
 export const WARDROBE = { minX: -2.55, maxX: -1.45, depth: 0.58, height: 2 } as const;
 

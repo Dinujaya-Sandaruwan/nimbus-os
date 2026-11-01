@@ -1,6 +1,6 @@
 import { Group, MeshStandardMaterial, PlaneGeometry } from 'three';
 
-import { BED, DESK, DOOR, ROOM, WINDOW } from '@/intro/shared/layout';
+import { BED, DESK, DOOR, LIGHT_SWITCH, ROOM, WINDOW } from '@/intro/shared/layout';
 import { makeMesh } from '@/intro/shared/render/meshes';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
@@ -233,7 +233,6 @@ export function buildWallWear(): Group {
   );
 
   // Front wall, seen facing +z: u runs against x from the right wall.
-  const switchX = DOOR.x + DOOR.width / 2 + 0.07 + 0.14;
   group.add(
     wearPanel({
       length: width,
@@ -242,7 +241,7 @@ export function buildWallWear(): Group {
       rotationY: Math.PI,
       seed: 403,
       draw: (p) => {
-        smudges(p, { u: ROOM.maxX - switchX, v: 1.2 }, 14);
+        smudges(p, { u: ROOM.maxX - LIGHT_SWITCH.x, v: LIGHT_SWITCH.y }, 14);
         // Shoes scuffing the wall beside the door on the way in.
         scuffs(
           p,

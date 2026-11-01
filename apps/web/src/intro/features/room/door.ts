@@ -1,10 +1,8 @@
 import { CylinderGeometry, Group, MeshStandardMaterial } from 'three';
 
-import { DOOR, ROOM } from '@/intro/shared/layout';
+import { DOOR, DOOR_CASING as CASING, LIGHT_SWITCH, ROOM } from '@/intro/shared/layout';
 import { metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
-
-const CASING = 0.07;
 
 /**
  * Panelled door in the front wall with its casing, a lever handle and the
@@ -48,7 +46,7 @@ export function buildDoor(): Group {
     ),
   );
 
-  // Lever handle on the left as you face the door (-x side of the slab).
+  // Lever handle on the right as you face the door from the room (-x side of the slab).
   const steel = metal('#b9b6ae', 0.28);
   const handleX = x - width / 2 + 0.08;
   group.add(
@@ -73,15 +71,17 @@ export function buildDoor(): Group {
     ),
   );
 
-  // Light switch on the wall beside the door.
+  // Light switch on the wall by the latch, where a hand reaches for it on the way in.
   const plate = new MeshStandardMaterial({ color: '#d9d6cf', roughness: 0.4 });
-  const switchX = x + width / 2 + CASING + 0.14;
-  group.add(place(box(0.085, 0.085, 0.01, plate, { radius: 0.006 }), switchX, 1.2, wall - 0.005));
+  const { x: switchX, y: switchY } = LIGHT_SWITCH;
+  group.add(
+    place(box(0.085, 0.085, 0.01, plate, { radius: 0.006 }), switchX, switchY, wall - 0.005),
+  );
   group.add(
     place(
       box(0.03, 0.045, 0.012, plate, { radius: 0.004 }),
       switchX,
-      1.2,
+      switchY,
       wall - 0.012,
       [-0.12, 0, 0],
     ),
