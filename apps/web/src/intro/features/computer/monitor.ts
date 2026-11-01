@@ -34,9 +34,53 @@ function logoTexture() {
 }
 
 /**
+ * The webcam's hinged clip, built round the monitor's top edge with `y = 0`
+ * on its top and `z = 0` on its front: a saddle across the top, a lip hooked
+ * over the front of the bezel, and a back leg swung down from a pinned hinge
+ * so its rubber foot presses on the back of the panel.
+ */
+function webcamClip(housing: MeshStandardMaterial) {
+  const clip = new Group();
+  const width = 0.036;
+  const back = -0.0205;
+  const rubber = new MeshStandardMaterial({ color: '#141416', roughness: 0.95 });
+  const pin = new MeshStandardMaterial({ color: '#7d8188', roughness: 0.5, metalness: 0.4 });
+  clip.add(place(box(width, 0.003, 0.0215, housing, { radius: 0.001 }), 0, 0.0015, -0.0103));
+  clip.add(place(box(width, 0.0068, 0.0018, housing, { radius: 0.0007 }), 0, -0.0019, 0.0012));
+  // The rear hinge: three knuckles round a steel pin, the outer two on the
+  // saddle and the middle one on the leg.
+  const knuckle = (length: number, offset: number) =>
+    place(
+      makeMesh(new CylinderGeometry(0.0026, 0.0026, length, 18).rotateZ(Math.PI / 2), housing),
+      offset,
+      0.0004,
+      back - 0.0019,
+    );
+  clip.add(knuckle(0.0105, -0.0127), knuckle(0.0135, 0), knuckle(0.0105, 0.0127));
+  clip.add(
+    place(
+      makeMesh(new CylinderGeometry(0.0009, 0.0009, width + 0.001, 10).rotateZ(Math.PI / 2), pin, {
+        castShadow: false,
+      }),
+      0,
+      0.0004,
+      back - 0.0019,
+    ),
+  );
+  // The leg hangs a few degrees off the panel and its foot takes up the gap.
+  const leg = new Group();
+  leg.position.set(0, 0.0004, back - 0.0019);
+  leg.rotation.x = 0.06;
+  leg.add(place(box(0.032, 0.05, 0.0026, housing, { radius: 0.001 }), 0, -0.026, 0));
+  leg.add(place(box(0.03, 0.007, 0.0032, rubber, { radius: 0.0008 }), 0, -0.046, 0.0029));
+  clip.add(leg);
+  return clip;
+}
+
+/**
  * Webcam clipped over the top edge: a rounded body with a glass lens in a
- * ringed bezel, a privacy shutter pushed aside, a status LED and the hinged
- * clip folding down the back of the monitor.
+ * ringed bezel, a privacy shutter pushed aside, a status LED, rocking on a
+ * tilt hinge over the clip that grips the bezel.
  */
 function buildWebcam(housing: MeshStandardMaterial, x: number, top: number, z: number) {
   const cam = new Group();
@@ -93,12 +137,20 @@ function buildWebcam(housing: MeshStandardMaterial, x: number, top: number, z: n
     ),
   );
   cam.add(place(box(0.012, 0.002, 0.006, housing, { radius: 0.0008 }), -0.016, 0.0115, 0.006));
-  // Clip: a flat foot over the top of the monitor and a leg down its back.
-  const clip = new Group();
-  clip.add(place(box(0.05, 0.004, 0.03, housing, { radius: 0.0015 }), 0, -0.013, -0.012));
-  clip.add(place(box(0.05, 0.045, 0.004, housing, { radius: 0.0015 }), 0, -0.035, -0.0185));
-  cam.add(clip);
-  return place(cam, x, top + 0.0145, z - 0.004);
+  // The tilt hinge the body rocks on, standing it off the clip's saddle.
+  cam.add(
+    place(
+      makeMesh(new CylinderGeometry(0.0028, 0.0028, 0.022, 20).rotateZ(Math.PI / 2), housing),
+      0,
+      -0.013,
+      -0.0065,
+    ),
+  );
+  // Nodded a touch down at the desk, as a webcam usually sits.
+  cam.rotation.x = 0.05;
+  const webcam = new Group();
+  webcam.add(place(cam, x, top + 0.0185, z - 0.004), place(webcamClip(housing), x, top, z));
+  return webcam;
 }
 
 function stickyNote(lines: string[], color: NoteColor, seed: number) {
