@@ -364,8 +364,9 @@ export function buildBackpack(): Group {
   group.add(makeMesh(floorStrap.geometry, strapMaterials));
   group.add(adjuster(floorStrap.frame(0.64), plastic, strapMaterials, true));
 
-  // Back to the right-hand wall, between the end of the desk and the bed.
-  group.position.set(ROOM.maxX - 0.15, 0, DESK.frontZ + 0.75);
+  // Back to the right-hand wall, between the end of the desk and the bed:
+  // its top rests on the wall and its foot stands clear of the skirting.
+  group.position.set(ROOM.maxX - 0.18, 0, DESK.frontZ + 0.75);
   group.rotation.y = -Math.PI / 2 + 0.3;
   return group;
 }
