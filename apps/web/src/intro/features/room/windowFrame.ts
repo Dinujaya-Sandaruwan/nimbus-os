@@ -17,6 +17,8 @@ const GLASS_X = X + 0.008;
 /** Sashes sit a little proud of the frame on the room side. */
 const SASH_BACK = X - 0.005;
 const SASH_FACE = X + 0.042;
+/** How far the glazing beads sink into the members round them. */
+const BEAD_SINK = 0.006;
 
 interface Rect {
   z0: number;
@@ -63,10 +65,16 @@ function shrink(rect: Rect, side: number, bottom = side): Rect {
  * and, just inside them, the dark spacer bar between the two panes.
  */
 function glazing(group: Group, rect: Rect, faceX: number, paint: Material, spacer: Material) {
-  for (const member of ring(rect, 0.014, 0.014))
-    group.add(slab(member, faceX - 0.004, faceX + 0.008, paint, 0.003));
+  const spacerFace = GLASS_X + 0.009;
+  // Each bead is solid back to the spacer and sunk into the member round it,
+  // past that member's rounded edge. Beads that only sat on the members
+  // left hairline slits along every joint and a hollow behind them, and
+  // seen at an angle, glimpses of the lit hollow or the sky through those
+  // slits sparkled along the edges as broken white dashes.
+  for (const member of ring(shrink(rect, -BEAD_SINK), 0.014 + BEAD_SINK, 0.014 + BEAD_SINK))
+    group.add(slab(member, spacerFace, faceX + 0.008, paint, 0.002));
   for (const member of ring(shrink(rect, 0.014), 0.006, 0.006))
-    group.add(slab(member, GLASS_X - 0.009, GLASS_X + 0.009, spacer, 0, false));
+    group.add(slab(member, GLASS_X - 0.009, spacerFace, spacer, 0, false));
 }
 
 /** Tilt-and-turn lever handle on a sash stile, lever hanging down (closed). */
