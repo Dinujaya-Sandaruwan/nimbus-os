@@ -2,6 +2,7 @@ import { BoxGeometry, Group, type Material, MeshStandardMaterial, PlaneGeometry 
 
 import { ROOM, SHELF } from '@/intro/shared/layout';
 import { makeMesh } from '@/intro/shared/render/meshes';
+import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
 import { bookSpineTexture, type ShelfBook } from './bookSpines';
@@ -28,9 +29,9 @@ const BOOKS: ShelfBook[] = [
     press: "O'REILLY",
     font: 'serif',
     mark: 'type',
-    width: 0.034,
-    height: 0.233,
-    depth: 0.178,
+    width: 0.031,
+    height: 0.226,
+    depth: 0.174,
   },
   // the black galaxy cover
   {
@@ -44,8 +45,8 @@ const BOOKS: ShelfBook[] = [
     font: 'sans',
     mark: 'type',
     width: 0.025,
-    height: 0.233,
-    depth: 0.178,
+    height: 0.229,
+    depth: 0.176,
   },
   // the 20th anniversary edition, parchment
   {
@@ -74,7 +75,7 @@ const BOOKS: ShelfBook[] = [
     font: 'sans',
     mark: 'type',
     width: 0.029,
-    height: 0.241,
+    height: 0.239,
     depth: 0.162,
   },
   // copper title on cream
@@ -90,8 +91,8 @@ const BOOKS: ShelfBook[] = [
     font: 'sans',
     mark: 'type',
     width: 0.028,
-    height: 0.237,
-    depth: 0.162,
+    height: 0.235,
+    depth: 0.159,
   },
   // the warm rust of the cover photo
   {
@@ -106,7 +107,7 @@ const BOOKS: ShelfBook[] = [
     mark: 'type',
     width: 0.026,
     height: 0.232,
-    depth: 0.158,
+    depth: 0.154,
   },
   // black on lemon yellow
   {
@@ -163,8 +164,8 @@ const BOOKS: ShelfBook[] = [
     font: 'hand',
     mark: 'type',
     width: 0.014,
-    height: 0.184,
-    depth: 0.158,
+    height: 0.186,
+    depth: 0.154,
   },
   // black and red on white
   {
@@ -198,11 +199,38 @@ function spineGeometry(width: number, height: number, depth: number, bow: number
 }
 
 /**
+ * The head of a page block: the edges of hundreds of sheets, each running
+ * from spine to fore-edge, so fine lines across the book's thickness (u)
+ * with the outermost pages, next to the covers, a shade darker.
+ */
+function pageEdgeTexture() {
+  const { canvas, ctx } = createCanvas(96, 16);
+  const rng = createRng(77);
+  ctx.fillStyle = '#efe7d2';
+  ctx.fillRect(0, 0, 96, 16);
+  for (let x = 0; x < 96; x++) {
+    const shade = (rng() - 0.5) * 0.36;
+    ctx.fillStyle = shade < 0 ? `rgba(120,100,70,${-shade})` : `rgba(255,252,240,${shade})`;
+    ctx.fillRect(x, 0, 1, 16);
+  }
+  for (const [x0, dir] of [
+    [0, 1],
+    [95, -1],
+  ] as const) {
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = `rgba(90,72,50,${0.3 * (1 - i / 6)})`;
+      ctx.fillRect(x0 + dir * i, 0, 1, 16);
+    }
+  }
+  return canvasTexture(canvas);
+}
+
+/**
  * One book standing on its tail, spine to +z, centred on x with its tail at
  * y = 0. Hardcovers have boards standing proud of the pages; a dust jacket
  * has slid down a few millimetres, so the cloth shows at the head.
  */
-function book(spec: ShelfBook, seed: number, pages: Material): Group {
+function book(spec: ShelfBook, seed: number, pages: Material[]): Group {
   const group = new Group();
   const rng = createRng(seed);
   const { width: w, height: h, depth: d } = spec;
@@ -225,7 +253,9 @@ function book(spec: ShelfBook, seed: number, pages: Material): Group {
 
   if (spec.kind === 'paperback') {
     const skin = 0.0007;
-    add(new BoxGeometry(w - 2 * skin, h - 0.001, d - skin), pages, 0, h / 2, -skin / 2);
+    // The page block sits a hair below the covers, its head just showing between them.
+    const block = h - 0.0025;
+    add(new BoxGeometry(w - 2 * skin, block, d - skin), pages, 0, block / 2, -skin / 2);
     for (const side of [-1, 1]) {
       const panel = add(new BoxGeometry(skin, h, d), cover, (side * (w - skin)) / 2, h / 2, 0);
       // A much-read paperback no longer closes flat: the front cover springs open a touch.
@@ -303,7 +333,10 @@ export function buildShelfBooks(surface: number): Group {
   const group = new Group();
   group.name = 'shelf-books';
   const rng = createRng(310);
-  const pages = new MeshStandardMaterial({ color: '#e3dac4', roughness: 0.92 });
+  const paper = new MeshStandardMaterial({ color: '#e3dac4', roughness: 0.92 });
+  const head = new MeshStandardMaterial({ map: pageEdgeTexture(), roughness: 0.95 });
+  // Box faces: sides, then head and tail, then spine and fore-edge.
+  const pages = [paper, paper, head, head, paper, paper];
   const front = ROOM.backZ + SHELF.depth - 0.012;
   let x = SHELF.minX + 0.03;
   BOOKS.forEach((spec, index) => {
