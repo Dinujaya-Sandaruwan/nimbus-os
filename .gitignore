@@ -38,3 +38,6 @@ pnpm-debug.log*
 *.swp
 .DS_Store
 Thumbs.db
+
+# Browser automation screenshots
+.playwright-mcp/
