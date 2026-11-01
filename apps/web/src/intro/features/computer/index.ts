@@ -9,8 +9,16 @@ import { buildPeripherals } from './peripherals';
 import { playClick, playPostBeep, startFanNoise } from './sounds';
 import { buildTower } from './tower';
 
+/**
+ * The power ring is always lit: a soft, steady blue in standby so it is easy
+ * to find, a brighter cool white once the machine is on. Levels are what is
+ * drawn at night, kept under the bloom threshold so it never haloes.
+ */
 const RING_STANDBY = new Color('#8fd3ff');
 const RING_ON = new Color('#d8f0ff');
+const RING_STANDBY_LEVEL = 0.5;
+const RING_HOVER_LEVEL = 0.8;
+const RING_ON_LEVEL = 0.85;
 const BLACK = new Color('#000000');
 const ACTIVE_LED = new Color('#cfe6ff').multiplyScalar(3);
 const FAN_SPEED = 26;
@@ -28,7 +36,7 @@ const STANDBY_RGB = 0;
 
 /**
  * The gaming PC: tower, monitor, keyboard and mouse. It idles in standby
- * (the power ring breathes) until `powerOn`, when the fans spin up, the RGB
+ * (the power ring glows steadily) until `powerOn`, when the fans spin up, the RGB
  * sweeps on, the POST beep sounds and the monitor wakes to the firmware splash.
  */
 export function buildComputer() {
@@ -49,7 +57,7 @@ export function buildComputer() {
 
   const strips = [...tower.strips, ...peripherals.strips];
   const color = new Color();
-  const state = { on: false, hovered: false, fanSpeed: 0, rgb: 0, ringBoost: 0 };
+  const state = { on: false, hovered: false, fanSpeed: 0, rgb: 0, ringBoost: 0, ringDay: 1 };
   let silence: () => void = () => undefined;
 
   function paintRgb(elapsed: number): void {
@@ -102,20 +110,24 @@ export function buildComputer() {
      * The screen shows a faint smear of the bright window by day.
      */
     setDaylight(t: number): void {
+      // An unlit ring looks dim against a sunlit room, so it brightens by day,
+      // when the bloom threshold is far higher.
+      state.ringDay = lerp3(t, 1, 1.4, 2.4);
       tower.glass.envMapIntensity = lerp3(t, 3.2, 2.2, 0.2);
       monitor.screen.envMapIntensity = lerp3(t, 1.4, 1.7, 2.6);
     },
 
     update(dt: number, elapsed: number): void {
       if (!state.on) {
-        // Standby: a slow breath, brighter under the cursor.
-        const breath = 0.5 + 0.5 * Math.sin(elapsed * 2.4);
-        const level = state.hovered ? 4 : 0.8 + breath * 1.6;
-        tower.buttonRing.color.copy(RING_STANDBY).multiplyScalar(level);
+        // Standby: a steady glow, brighter under the cursor.
+        const level = state.hovered ? RING_HOVER_LEVEL : RING_STANDBY_LEVEL;
+        tower.buttonRing.color.copy(RING_STANDBY).multiplyScalar(level * state.ringDay);
         paintRgb(elapsed);
         return;
       }
-      tower.buttonRing.color.copy(RING_ON).multiplyScalar(3 + state.ringBoost * 4);
+      // A brief brighter pulse as the button is pressed, then steady white.
+      const level = RING_ON_LEVEL + state.ringBoost * 0.4;
+      tower.buttonRing.color.copy(RING_ON).multiplyScalar(level * state.ringDay);
       tower.fans.forEach((fan, index) => {
         fan.rotor.rotation.z += dt * state.fanSpeed * FAN_SPEED * (0.92 + (index % 3) * 0.05);
       });

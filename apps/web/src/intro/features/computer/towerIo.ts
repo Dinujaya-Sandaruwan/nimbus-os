@@ -1,5 +1,6 @@
 import {
   Color,
+  DoubleSide,
   Group,
   LatheGeometry,
   type Mesh,
@@ -77,12 +78,22 @@ export function buildFrontIo(batch: Batch, m: TowerMaterials): FrontIo {
 
   // Black collar round the button, holding the light pipe.
   batch.cylinder(m.abs, 0.0152, 0.0016, 'y', -0.052, INSERT_Y + 0.0006, ROW_Z, { segments: 40 });
-  const ring = new MeshBasicMaterial({ color: new Color('#9fd8ff') });
-  const pipe = makeMesh(new TorusGeometry(0.0126, 0.00085, 8, 56), ring, {
+  // The light pipe: a frosted ring 3 mm wide, standing 2.7 mm proud of the
+  // collar and nearly flush with the cap, so its top and outer wall both show
+  // from across the room. Unlit, so it reads the same by day as at night;
+  // index.ts sets its brightness.
+  const ring = new MeshBasicMaterial({ color: new Color('#9fd8ff'), side: DoubleSide });
+  const pipeProfile = [
+    new Vector2(0.0107, 0.001),
+    new Vector2(0.0107, 0.0041),
+    new Vector2(0.0136, 0.0041),
+    new Vector2(0.014, 0.0037),
+    new Vector2(0.014, 0.001),
+  ];
+  const pipe = makeMesh(new LatheGeometry(pipeProfile, 56).rotateX(Math.PI / 2), ring, {
     castShadow: false,
     receiveShadow: false,
   });
-  pipe.position.z = 0.0015;
   pivot.add(pipe);
 
   // Machined aluminium cap with a chamfered rim; lathe profile, axis along z.
