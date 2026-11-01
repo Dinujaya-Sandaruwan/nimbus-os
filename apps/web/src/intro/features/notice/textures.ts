@@ -5,7 +5,6 @@ import {
   createCanvas,
   normalTexture,
   paintField,
-  wrapText,
 } from '@/intro/shared/textures/canvas';
 import { createRng, fbm } from '@/intro/shared/textures/noise';
 import { HAND_FONT } from '@/intro/shared/textures/stickyNote';
@@ -31,141 +30,239 @@ export function corkMaps() {
   };
 }
 
-/** Pixel layout of the notice sheet; the link hotspot is built from `button`. */
+/** Pixel size of the notice sheet. */
 export const NOTICE_CANVAS = { width: 920, height: 1200 } as const;
-export const NOTICE_BUTTON = { x: 70, y: 995, width: 580, height: 92 } as const;
 
-function check(ctx: CanvasRenderingContext2D, x: number, y: number, ok: boolean): void {
+/** Ruled paper: the first rule, the gap between rules, and the red margin. */
+const RULE_TOP = 150;
+const RULE_GAP = 60;
+const MARGIN_X = 104;
+const WRITE_X = 126;
+const WRITE_RIGHT = 860;
+const FONT_SIZE = 47;
+
+/** Blue-black ballpoint, and the brighter blue the link turns under the cursor. */
+const INK = [28, 36, 78] as const;
+const LINK_HOVER = [33, 78, 214] as const;
+
+const GREETING = 'Hey there,';
+const BODY =
+  'before you press that power button, a quick heads-up. Behind this room is Nimbus OS, a whole operating system (real Linux, running in an emulator) that boots right here in your browser. It has to download a lot first and then leans hard on your CPU and memory, so it will feel slow on older or low-end machines, and phones will really struggle. A recent laptop or desktop with Chrome, Edge, Firefox or Safari gives it the best chance. Thanks for your patience!';
+const SIGNATURE = '— Dinujaya';
+const LINK_LEAD = 'Only here to meet me?';
+const LINK_TEXT = 'Take the light page →';
+const POSTSCRIPT = 'p.s. the power button is on the PC, down to the right';
+
+interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Writes words along one ruled line the way a hand does: each word sits a
+ * pixel or two off the rule and leans a hair, the line drifts slightly
+ * uphill, and the pen presses harder on some words than others.
+ */
+function handLine(
+  ctx: CanvasRenderingContext2D,
+  rng: () => number,
+  words: string[],
+  x: number,
+  baseline: number,
+  ink: readonly [number, number, number],
+): number {
+  const space = ctx.measureText(' ').width * 0.95;
+  const drift = (rng() - 0.6) * 0.006;
+  let cursor = x;
+  for (const word of words) {
+    const w = ctx.measureText(word).width;
+    const alpha = 0.8 + rng() * 0.18;
+    const shade = 0.85 + rng() * 0.25;
+    ctx.save();
+    ctx.translate(cursor, baseline + (cursor - x) * drift + (rng() - 0.5) * 3.2);
+    ctx.rotate((rng() - 0.5) * 0.03);
+    ctx.fillStyle = `rgba(${ink.map((c) => Math.round(c * shade)).join(',')},${alpha.toFixed(2)})`;
+    ctx.fillText(word, 0, 0);
+    ctx.restore();
+    cursor += w + space * (0.9 + rng() * 0.25);
+  }
+  return cursor - space;
+}
+
+/** Breaks `text` into lines of words that fit between `x` and `right`. */
+function wrapWords(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  width: number,
+  first = 0,
+): string[][] {
+  const lines: string[][] = [[]];
+  let used = first;
+  const space = ctx.measureText(' ').width;
+  for (const word of text.split(' ')) {
+    const w = ctx.measureText(word).width;
+    const line = lines[lines.length - 1] ?? [];
+    if (line.length > 0 && used + space + w > width) {
+      lines.push([word]);
+      used = w;
+    } else {
+      line.push(word);
+      used += (line.length > 1 ? space : 0) + w;
+    }
+  }
+  return lines;
+}
+
+/** A pen stroke from (x0, y) to (x1, y) that wanders like a hand-drawn underline. */
+function handUnderline(
+  ctx: CanvasRenderingContext2D,
+  rng: () => number,
+  x0: number,
+  x1: number,
+  y: number,
+  color: string,
+): void {
   ctx.save();
-  ctx.lineWidth = 7;
+  ctx.strokeStyle = color;
   ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = ok ? '#1f7a4a' : '#c0392b';
+  ctx.lineWidth = 3.4;
   ctx.beginPath();
-  if (ok) {
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + 11, y + 12);
-    ctx.lineTo(x + 32, y - 14);
-  } else {
-    ctx.moveTo(x + 2, y - 12);
-    ctx.lineTo(x + 26, y + 12);
-    ctx.moveTo(x + 26, y - 12);
-    ctx.lineTo(x + 2, y + 12);
+  ctx.moveTo(x0 - 4, y + (rng() - 0.5) * 2);
+  const steps = 4;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    ctx.quadraticCurveTo(
+      x0 + (x1 - x0) * (t - 0.5 / steps),
+      y + (rng() - 0.5) * 4,
+      x0 + (x1 - x0) * t + (i === steps ? 6 : 0),
+      y + (rng() - 0.5) * 2.5 - t * 2,
+    );
   }
   ctx.stroke();
   ctx.restore();
 }
 
+/** A little cloud doodle, the kind drawn in a margin without lifting the pen much. */
+function cloudDoodle(ctx: CanvasRenderingContext2D, x: number, y: number, color: string): void {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.bezierCurveTo(x - 22, y, x - 22, y - 26, x - 2, y - 26);
+  ctx.bezierCurveTo(x + 2, y - 48, x + 34, y - 50, x + 40, y - 30);
+  ctx.bezierCurveTo(x + 50, y - 46, x + 76, y - 36, x + 70, y - 18);
+  ctx.bezierCurveTo(x + 88, y - 16, x + 86, y + 2, x + 68, y + 1);
+  ctx.lineTo(x + 2, y + 1);
+  ctx.stroke();
+  ctx.restore();
+}
+
 /**
- * The printed notice. Redrawn when the link is hovered, so it returns a
- * function that repaints the same canvas.
+ * The developer's handwritten note pinned to the board: why the OS behind
+ * the room is heavy, and a way out to the light portfolio page. Redrawn when
+ * the link is hovered, so it returns a function that repaints the same
+ * canvas, and the link's pixel bounds for the click target.
  */
-export function noticeTexture(): { texture: CanvasTexture; draw: (hovered: boolean) => void } {
+export function noticeTexture(): {
+  texture: CanvasTexture;
+  draw: (hovered: boolean) => void;
+  link: Rect;
+} {
   const { width, height } = NOTICE_CANVAS;
   const { canvas, ctx } = createCanvas(width, height);
 
-  // Paper fibre and a couple of fold lines, computed once.
+  // Paper fibre, computed once.
   const fibre = fbm(256, { cellsX: 32, octaves: 3, seed: 91 });
   const paper = createCanvas(256).ctx;
-  paintField(paper, fibre, 256, [232, 226, 212], [248, 245, 236]);
+  paintField(paper, fibre, 256, [236, 231, 218], [250, 247, 239]);
+
+  const link: Rect = { x: 0, y: 0, width: 0, height: 0 };
 
   const draw = (hovered: boolean): void => {
+    // The same seed every time, so hovering only changes the link's ink.
+    const rng = createRng(73);
     ctx.drawImage(paper.canvas, 0, 0, width, height);
-    const fold = ctx.createLinearGradient(0, height * 0.5 - 6, 0, height * 0.5 + 6);
-    fold.addColorStop(0, 'rgba(0,0,0,0)');
-    fold.addColorStop(0.5, 'rgba(0,0,0,0.07)');
-    fold.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = fold;
-    ctx.fillRect(0, height * 0.5 - 6, width, 12);
 
-    const ink = '#1b1d24';
-    const muted = '#5a5f6b';
-    const left = 70;
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left';
+    // Faint blue rules and the red margin of a pad sheet.
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(92, 128, 196, 0.32)';
+    for (let y = RULE_TOP; y < height - 20; y += RULE_GAP) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(206, 70, 70, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(MARGIN_X, 0);
+    ctx.lineTo(MARGIN_X, height);
+    ctx.stroke();
 
-    ctx.fillStyle = muted;
-    ctx.font = '600 26px "Inter Variable", sans-serif';
-    ctx.fillText('NIMBUS OS  ·  BEFORE YOU BOOT', left, 118);
-
-    // Rubber stamp.
+    // A faint ring where a mug once stood on it.
     ctx.save();
-    ctx.translate(700, 120);
-    ctx.rotate(-0.12);
-    ctx.strokeStyle = 'rgba(196, 38, 38, 0.85)';
-    ctx.fillStyle = 'rgba(196, 38, 38, 0.85)';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(-120, -48, 240, 96);
-    ctx.font = '800 58px "Inter Variable", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('NOTICE', 0, 20);
+    ctx.strokeStyle = 'rgba(140, 96, 52, 0.07)';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.ellipse(790, 1080, 74, 70, 0.3, 0.4, Math.PI * 1.75);
+    ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = ink;
-    ctx.font = '800 104px "Inter Variable", sans-serif';
-    ctx.fillText('Heavy site', left - 4, 270);
-    ctx.fillText('ahead.', left - 4, 372);
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.font = `600 ${FONT_SIZE}px ${HAND_FONT}`;
+    const baseline = (row: number) => RULE_TOP + row * RULE_GAP - 9;
+    const writeWidth = WRITE_RIGHT - WRITE_X;
+    let row = 0;
 
-    ctx.fillStyle = '#2b2f38';
-    ctx.font = '400 35px "Inter Variable", sans-serif';
-    const afterBody = wrapText(
+    handLine(ctx, rng, [GREETING], WRITE_X + 4, baseline(row++), INK);
+    // The body starts on the next line, indented a little like a new thought.
+    for (const [index, words] of wrapWords(ctx, BODY, writeWidth, 30).entries()) {
+      handLine(ctx, rng, words, WRITE_X + (index === 0 ? 30 : 0), baseline(row++), INK);
+    }
+
+    // Signature, pushed right, with a cloud for Nimbus beside it.
+    ctx.font = `700 ${FONT_SIZE + 4}px ${HAND_FONT}`;
+    const signWidth = ctx.measureText(SIGNATURE).width;
+    const signX = WRITE_RIGHT - signWidth - 120;
+    handLine(ctx, rng, [SIGNATURE], signX, baseline(row), INK);
+    cloudDoodle(ctx, signX + signWidth + 34, baseline(row) - 4, 'rgba(28,36,78,0.75)');
+    row += 2;
+
+    // The way out: the lead-in, then the link itself, underlined by hand.
+    ctx.font = `600 ${FONT_SIZE}px ${HAND_FONT}`;
+    const leadEnd = handLine(ctx, rng, LINK_LEAD.split(' '), WRITE_X, baseline(row), INK);
+    ctx.font = `700 ${FONT_SIZE + 2}px ${HAND_FONT}`;
+    const linkX = leadEnd + 18;
+    const linkInk = hovered ? LINK_HOVER : INK;
+    const linkEnd = handLine(ctx, rng, LINK_TEXT.split(' '), linkX, baseline(row), linkInk);
+    handUnderline(
       ctx,
-      'Behind this room is Nimbus OS — a full operating system that boots inside your browser. It downloads a lot and leans hard on your hardware.',
-      left,
-      448,
-      width - left * 2,
-      49,
+      rng,
+      linkX,
+      linkEnd,
+      baseline(row) + 9,
+      hovered ? 'rgba(33,78,214,0.9)' : 'rgba(28,36,78,0.82)',
     );
+    if (hovered)
+      handUnderline(ctx, rng, linkX + 6, linkEnd - 4, baseline(row) + 15, 'rgba(33,78,214,0.6)');
+    link.x = linkX - 14;
+    link.y = baseline(row) - FONT_SIZE;
+    link.width = linkEnd - linkX + 28;
+    link.height = FONT_SIZE + 30;
+    row += 2;
 
-    const items: [boolean, string][] = [
-      [true, 'Best on a desktop or laptop'],
-      [true, 'A recent Chrome, Edge, Firefox or Safari'],
-      [false, 'Phones and low-end devices will struggle'],
-    ];
-    ctx.font = '600 34px "Inter Variable", sans-serif';
-    items.forEach(([ok, text], index) => {
-      const y = afterBody + 36 + index * 60;
-      check(ctx, left, y - 12, ok);
-      ctx.fillStyle = ink;
-      ctx.fillText(text, left + 56, y);
-    });
-
-    ctx.strokeStyle = 'rgba(0,0,0,0.18)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([10, 10]);
-    ctx.beginPath();
-    ctx.moveTo(left, 912);
-    ctx.lineTo(width - left, 912);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = ink;
-    ctx.font = '600 36px "Inter Variable", sans-serif';
-    ctx.fillText('Only here to meet the developer?', left, 970);
-
-    const b = NOTICE_BUTTON;
-    ctx.fillStyle = hovered ? '#3552d8' : ink;
-    ctx.beginPath();
-    ctx.roundRect(b.x, b.y, b.width, b.height, 18);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 40px "Inter Variable", sans-serif';
-    ctx.fillText(hovered ? 'About the developer  ↗' : 'About the developer  →', b.x + 36, b.y + 60);
-    ctx.fillStyle = muted;
-    ctx.font = '400 26px "Inter Variable", sans-serif';
-    ctx.fillText(
-      'A light page. No OS, no waiting.',
-      b.x + b.width + 24,
-      b.y + 38,
-      width - b.x - b.width - 40,
-    );
-
+    // A p.s. squeezed in later in a different pen, a little smaller and on a slant.
     ctx.save();
-    ctx.translate(left + 6, 1160);
-    ctx.rotate(-0.025);
-    ctx.fillStyle = '#23409e';
-    ctx.font = `700 54px ${HAND_FONT}`;
-    ctx.fillText('p.s. ready? hit the power button on the PC  →', 0, 0, width - left * 2);
+    ctx.translate(WRITE_X + 10, baseline(row) + 6);
+    ctx.rotate(-0.02);
+    ctx.font = `600 ${FONT_SIZE - 5}px ${HAND_FONT}`;
+    handLine(ctx, rng, POSTSCRIPT.split(' '), 0, 0, [150, 40, 46]);
     ctx.restore();
 
     texture.needsUpdate = true;
@@ -173,7 +270,7 @@ export function noticeTexture(): { texture: CanvasTexture; draw: (hovered: boole
 
   const texture = canvasTexture(canvas);
   draw(false);
-  return { texture, draw };
+  return { texture, draw, link };
 }
 
 /** A polaroid: a little procedural "photo" and a handwritten caption. */

@@ -15,7 +15,7 @@ import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import { type NoteColor, stickyNoteTexture } from '@/intro/shared/textures/stickyNote';
 
 import { buildFairyLights } from './fairyLights';
-import { corkMaps, NOTICE_BUTTON, NOTICE_CANVAS, noticeTexture, polaroidTexture } from './textures';
+import { corkMaps, NOTICE_CANVAS, noticeTexture, polaroidTexture } from './textures';
 
 const PAPER = { width: 0.58, height: 0.757 } as const;
 const CORK_Z = ROOM.backZ + 0.028;
@@ -124,9 +124,9 @@ export function buildNotice() {
     group.add(place(pushpin(color), paperX + px, paperY + py, CORK_Z + 0.016));
   }
 
-  // Invisible target over the printed button.
+  // Invisible target over the handwritten link.
   const pxToMetre = PAPER.width / NOTICE_CANVAS.width;
-  const b = NOTICE_BUTTON;
+  const b = notice.link;
   const link = makeMesh(
     new PlaneGeometry(b.width * pxToMetre, b.height * pxToMetre),
     new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }),
