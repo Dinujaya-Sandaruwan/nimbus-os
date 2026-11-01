@@ -1,12 +1,10 @@
 import {
-  CylinderGeometry,
   DoubleSide,
   Group,
   MeshBasicMaterial,
   MeshStandardMaterial,
   type Object3D,
   PlaneGeometry,
-  SphereGeometry,
   Vector3,
 } from 'three';
 
@@ -15,36 +13,11 @@ import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 import { type NoteColor, stickyNoteTexture } from '@/intro/shared/textures/stickyNote';
 
 import { buildFairyLights } from './fairyLights';
+import { card, pushpin } from './parts';
 import { corkMaps, NOTICE_CANVAS, noticeTexture, polaroidTexture } from './textures';
 
 const PAPER = { width: 0.58, height: 0.757 } as const;
 const CORK_Z = ROOM.backZ + 0.028;
-
-function pushpin(color: string) {
-  const pin = new Group();
-  const plastic = new MeshStandardMaterial({ color, roughness: 0.25 });
-  pin.add(makeMesh(new SphereGeometry(0.0085, 16, 12), plastic));
-  const neck = makeMesh(
-    new CylinderGeometry(0.004, 0.006, 0.012, 12).rotateX(Math.PI / 2),
-    plastic,
-  );
-  neck.position.z = -0.008;
-  pin.add(neck);
-  return pin;
-}
-
-/** A flat card with a slight bow so light rakes across it. */
-function card(width: number, height: number, material: MeshStandardMaterial, bow = 0.004) {
-  const geometry = new PlaneGeometry(width, height, 6, 6);
-  const position = geometry.getAttribute('position');
-  for (let i = 0; i < position.count; i++) {
-    const u = position.getX(i) / width;
-    const v = position.getY(i) / height;
-    position.setZ(i, (1 - 4 * u * u) * bow * 0.5 + Math.max(0, -v) * bow);
-  }
-  geometry.computeVertexNormals();
-  return makeMesh(geometry, material, { castShadow: false });
-}
 
 /**
  * The cork board with the notice pinned to it: the site's warning, and the
