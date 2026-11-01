@@ -41,67 +41,169 @@
   outline-offset: 2px;
 }
 
+/* Shared by the three buttons: a solid, legible chip with a quick press. */
 .controls__back,
 .controls__time,
 .controls__sound {
   position: absolute;
-  border: 1px solid rgb(255 255 255 / 14%);
-  background: rgb(10 11 16 / 55%);
-  backdrop-filter: blur(8px);
-  color: #e8ebf2;
+  bottom: 16px;
+  box-sizing: border-box;
+  height: 48px;
   cursor: pointer;
+  font:
+    600 15px/1 'Inter Variable',
+    system-ui,
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
   transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.18s cubic-bezier(0.3, 0.7, 0.4, 1);
 }
 
-.controls__back:hover,
-.controls__time:hover,
-.controls__sound:hover,
 .controls__back:focus-visible,
 .controls__time:focus-visible,
 .controls__sound:focus-visible {
-  background: rgb(30 32 44 / 75%);
-  border-color: rgb(255 255 255 / 30%);
-  outline: none;
+  outline: 2px solid #f3efe6;
+  outline-offset: 3px;
 }
 
+.controls__back:active,
+.controls__time:active,
+.controls__sound:active {
+  transform: scale(0.95);
+  transition-duration: 0.08s;
+}
+
+/* Back to the room: a light pill on the left, the brightest thing on screen
+   while the notice is being read. */
 .controls__back {
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  padding: 12px 20px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px 0 8px;
+  border: 0;
   border-radius: 999px;
-  font:
-    600 14px/1 'Inter Variable',
-    system-ui,
-    sans-serif;
+  background: #f3efe6;
+  color: #16181f;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 60%) inset,
+    0 8px 24px rgb(0 0 0 / 38%);
+  animation: controls-back-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 .controls__back[hidden] {
   display: none;
 }
 
+.controls__back:hover {
+  background: #fffaf0;
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 60%) inset,
+    0 12px 28px rgb(0 0 0 / 42%);
+}
+
+.controls__back:active {
+  transform: scale(0.95);
+}
+
+.controls__back.is-leaving {
+  pointer-events: none;
+  animation: controls-back-out 0.22s ease-in both;
+}
+
+.controls__back-arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #16181f;
+  color: #f3efe6;
+  transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.controls__back-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.controls__back:hover .controls__back-arrow {
+  transform: translateX(-3px);
+}
+
+.controls__back-key {
+  margin-left: 2px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid rgb(22 24 31 / 22%);
+  color: rgb(22 24 31 / 62%);
+  font:
+    600 11px/1 'Inter Variable',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+
+@media (hover: none) {
+  .controls__back-key {
+    display: none;
+  }
+}
+
+@keyframes controls-back-in {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes controls-back-out {
+  to {
+    opacity: 0;
+    transform: translateX(-24px) scale(0.96);
+  }
+}
+
+/* Time of day and sound: dark glass chips in the bottom right. */
 .controls__time,
 .controls__sound {
+  border: 1px solid rgb(255 255 255 / 24%);
+  background: rgb(14 15 21 / 74%);
+  backdrop-filter: blur(10px);
+  color: #f4f1ea;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 30%);
+  animation: controls-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 2.3s backwards;
+}
+
+.controls__time:hover,
+.controls__sound:hover {
+  background: rgb(36 38 50 / 86%);
+  border-color: rgb(255 255 255 / 42%);
+  transform: translateY(-2px);
+}
+
+.controls__time:active,
+.controls__sound:active {
+  transform: scale(0.95);
+}
+
+.controls__sound {
   right: 16px;
-  bottom: 16px;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  width: 48px;
   display: grid;
   place-items: center;
   padding: 0;
+  border-radius: 50%;
+  animation-delay: 2.4s;
 }
 
-.controls__time {
-  right: 68px;
-}
-
-.controls__time svg,
 .controls__sound svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 
 .controls__sound .off,
@@ -113,6 +215,13 @@
   display: inline;
 }
 
+@keyframes controls-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
 /* In the corner opposite the buttons and as tall as them, so it never sits over the desk. */
 .controls__tip {
   position: absolute;
@@ -121,7 +230,7 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  height: 42px;
+  height: 48px;
   margin: 0;
   padding: 0 18px;
   border-radius: 999px;
@@ -147,19 +256,94 @@
   }
 }
 
-/* The icon is the time the button moves to: day, then evening, then night. */
-.controls__time svg {
+/* The time of day: icon and name of the time the button moves to next. */
+.controls__time {
+  right: 74px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 7px;
+  border-radius: 999px;
+}
+
+.controls__time-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+}
+
+.controls__time-icon svg,
+.controls__time-name {
   display: none;
 }
 
+.controls__time-icon svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.3s ease;
+}
+
+.controls__time[data-upcoming='day'] .sun {
+  color: #ffd27a;
+}
+
+.controls__time[data-upcoming='evening'] .sunset {
+  color: #ffb08a;
+}
+
+.controls__time[data-upcoming='night'] .moon {
+  color: #c9d3ff;
+}
+
+/* The incoming icon turns in and the name slides up whenever the time changes. */
 .controls__time[data-upcoming='day'] .sun,
 .controls__time[data-upcoming='evening'] .sunset,
 .controls__time[data-upcoming='night'] .moon {
-  display: inline;
+  display: block;
+  animation: controls-icon-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
 }
 
-.controls__time svg {
-  transition: transform 0.3s ease;
+.controls__time:hover .controls__time-icon svg {
+  transform: rotate(-18deg);
+}
+
+.controls__time-text {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+}
+
+.controls__time-caption {
+  color: rgb(244 241 234 / 62%);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.controls__time[data-upcoming='day'] [data-time='day'],
+.controls__time[data-upcoming='evening'] [data-time='evening'],
+.controls__time[data-upcoming='night'] [data-time='night'] {
+  display: block;
+  animation: controls-name-in 0.35s ease backwards;
+}
+
+@keyframes controls-icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.4);
+  }
+}
+
+@keyframes controls-name-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 /* While the room changes over: a ring turns around the icon, clicks are ignored. */
@@ -167,26 +351,27 @@
   cursor: progress;
 }
 
-.controls__time::after {
+.controls__time-icon::after {
   content: '';
   position: absolute;
-  inset: -1px;
+  inset: -3px;
   border-radius: 50%;
   border: 2px solid transparent;
-  border-top-color: rgb(255 255 255 / 85%);
+  border-top-color: #f4f1ea;
+  border-right-color: rgb(244 241 234 / 40%);
   opacity: 0;
   transition: opacity 0.15s ease;
   pointer-events: none;
 }
 
-.controls__time.is-pending::after {
+.controls__time.is-pending .controls__time-icon::after {
   opacity: 1;
   transition-delay: 0.12s;
   animation: controls-spin 0.8s linear infinite;
 }
 
-.controls__time.is-pending svg {
-  transform: scale(0.82);
+.controls__time.is-pending .controls__time-icon svg {
+  transform: scale(0.8);
 }
 
 @keyframes controls-spin {
@@ -196,7 +381,34 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .controls__time.is-pending::after {
+  .controls__back,
+  .controls__back.is-leaving,
+  .controls__time,
+  .controls__sound,
+  .controls__time[data-upcoming] .controls__time-icon svg,
+  .controls__time[data-upcoming] .controls__time-name {
+    animation-name: controls-fade;
+  }
+  .controls__back:hover,
+  .controls__time:hover,
+  .controls__sound:hover,
+  .controls__back:active,
+  .controls__time:active,
+  .controls__sound:active,
+  .controls__back:hover .controls__back-arrow,
+  .controls__time:hover .controls__time-icon svg {
+    transform: none;
+  }
+  .controls__back.is-leaving {
+    animation-direction: reverse;
+  }
+  .controls__time.is-pending .controls__time-icon::after {
     animation-duration: 2.4s;
+  }
+}
+
+@keyframes controls-fade {
+  from {
+    opacity: 0;
   }
 }
