@@ -55,15 +55,25 @@ function block(
   // Some blocks are busier than others, so the lights cluster.
   const busy = rng() * 0.35;
   if (office) {
-    // Ribbon glazing, floor after floor; a lit floor shows as a whole band.
+    // Ribbon glazing, floor after floor. A lit stretch is a row of panes,
+    // each a little brighter or dimmer behind its blinds, and kept dim: far
+    // off and through the haze, bright unbroken bands read as white dashes
+    // scratched on the glass rather than offices.
     for (let y = top + 4; y < layer.height; y += floor) {
       layer.albedo.fillStyle = shade('#56606c', 0.9 + rng() * 0.2);
       layer.albedo.fillRect(x + 2, y, w - 4, 3);
       let seg = x + 2;
       while (seg < x + w - 3) {
         const len = Math.min(x + w - 2 - seg, 6 + rng() * 30);
-        layer.light.fillStyle = shade(pick(lights, rng()), 0.5 + rng() * 0.3);
-        layer.light.fillRect(seg, y, len, 3);
+        const tint = pick(lights, rng());
+        const level = 0.26 + rng() * 0.16;
+        for (let pane = seg; pane < seg + len; pane += 4) {
+          // Varied by position, not the shared random stream, so the
+          // skyline's blocks and roofs stay where they were.
+          const vary = Math.abs(Math.sin(pane * 12.9898 + y * 78.233) * 43758.5453) % 1;
+          layer.light.fillStyle = shade(tint, level * (0.75 + vary * 0.5));
+          layer.light.fillRect(pane, y, Math.min(4, seg + len - pane), 3);
+        }
         turnRect(layer, busy + rng() * 1.2, seg, y, len, 3);
         seg += len + 1;
       }

@@ -44,8 +44,10 @@ const FRAGMENT = /* glsl */ `
     vec4 base = texture2D(albedoMap, vUv);
     if (base.a < 0.02) discard;
     vec4 lamp = texture2D(lightMap, vUv);
-    // Each window's turn to switch on is in the light map's alpha.
-    float on = 1.0 - smoothstep(litShare - 0.004, litShare + 0.004, lamp.a);
+    // Each window's turn to switch on is in the light map's alpha. The step
+    // is soft: seen at an angle, the map's mip levels blend neighbouring
+    // turns, and a hard cut flipped whole runs of windows as the camera moved.
+    float on = 1.0 - smoothstep(litShare - 0.03, litShare + 0.03, lamp.a);
     vec3 color = base.rgb * mix(low, high, smoothstep(band.x, band.y, vUv.y));
     color = mix(color, haze, hazeAmount);
     color += lamp.rgb * on * lightLevel * (1.0 - hazeAmount * 0.6);
