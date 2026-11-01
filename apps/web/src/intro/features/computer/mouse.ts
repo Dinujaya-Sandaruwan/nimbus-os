@@ -26,6 +26,29 @@ function halfWidth(front: number) {
 }
 
 /**
+ * Right-handed: the top leans down to the right, so the hand rests turned a
+ * little onto its side, and stays full height along the middle and left.
+ */
+function lean(side: number, y: number) {
+  return y > 0 ? 1 - 0.16 * Math.max(side, 0) ** 1.5 + 0.03 * Math.max(-side, 0) : 1;
+}
+
+/**
+ * Width scale on the flanks: the left swells out low into a thumb rest with
+ * a shallow groove above it where the thumb lies under the side buttons; the
+ * right falls in a little under the ring finger.
+ */
+function flank(side: number, y: number, front: number) {
+  const along = Math.exp(-(((front + 0.05) / 0.5) ** 2));
+  if (side < 0) {
+    const rest = 0.11 * along * Math.max(1 - Math.max(y, 0) / 0.3, 0);
+    const groove = 0.035 * along * Math.exp(-(((y - 0.32) / 0.14) ** 2));
+    return 1 + (rest - groove) * Math.min(-side * 1.6, 1);
+  }
+  return 1 - 0.04 * along * Math.exp(-(((y - 0.15) / 0.25) ** 2)) * Math.min(side * 1.6, 1);
+}
+
+/**
  * The shell is a sphere turned so its poles are the tip and the tail, which
  * keeps its texture even over the top where the seams are: a sphere point
  * (bx, by, bz) becomes (bz, bx, by) on the mouse, and the texture's wrap
@@ -47,7 +70,12 @@ function shellGeometry(): SphereGeometry {
     const front = -z;
     const full = Math.sign(x) * Math.abs(x) ** 0.8;
     const height = y > 0 ? HALF.height * rise(front) : HALF.base;
-    position.setXYZ(i, full * halfWidth(front), y * height, z * HALF.length);
+    position.setXYZ(
+      i,
+      full * halfWidth(front) * flank(full, y, front),
+      y * height * lean(full, y),
+      z * HALF.length,
+    );
   }
   geometry.computeVertexNormals();
   return geometry;
@@ -62,7 +90,7 @@ const PARTS = ['shell', 'groove', 'slot', 'thumb', 'base'] as const;
 type Part = (typeof PARTS)[number];
 
 /** Half-width of a parting line between two moulded parts, in millimetres. */
-const SEAM = 0.32;
+const SEAM = 0.42;
 
 /** Signed distance (mm) from a point to a rounded rectangle; negative inside. */
 function boxDistance(
@@ -122,7 +150,7 @@ function partAt(x: number, y: number, z: number): Part {
   const side = 0.6 ** 0.8 * half;
   if (mz < back + SEAM) {
     if (Math.abs(mz - back) < SEAM && Math.abs(mx) < side + SEAM) return 'groove';
-    if (mz < SLOT.z0 && Math.abs(mx) < SEAM) return 'groove';
+    if (mz < SLOT.z0 && Math.abs(mx) < SEAM * 1.5) return 'groove';
     if (mz > SLOT.z1 && Math.abs(Math.abs(mx) - SLOT.x) < SEAM) return 'groove';
     if (Math.abs(Math.abs(mx) - side) < SEAM) return 'groove';
   }
@@ -168,7 +196,7 @@ function logoCover(px: number, py: number, width: number, height: number) {
 /** Colour, relief and roughness of each part: satin shell, dull seams, dark slot. */
 const LOOK: Record<Part, { color: [number, number, number]; height: number; rough: number }> = {
   shell: { color: [212, 208, 199], height: 0.55, rough: 0.6 },
-  groove: { color: [92, 90, 86], height: 0.2, rough: 0.85 },
+  groove: { color: [58, 56, 53], height: 0.08, rough: 0.9 },
   slot: { color: [16, 16, 18], height: 0, rough: 0.9 },
   thumb: { color: [196, 192, 183], height: 0.68, rough: 0.5 },
   base: { color: [50, 51, 56], height: 0.5, rough: 0.7 },
@@ -279,8 +307,8 @@ function shellTextures() {
 }
 
 /**
- * Scroll wheel: a rubber tyre with fine ribs across its tread, on a grey
- * plastic hub that shows as a thin rim on each side. Axis along x.
+ * Scroll wheel: a grey rubber tyre with deep ribs across its tread, on a dark
+ * plastic hub that shows as a thin rim on each side, down in the black slot. Axis along x.
  */
 function wheel(radius: number, width: number) {
   const group = new Group();
@@ -293,18 +321,18 @@ function wheel(radius: number, width: number) {
     const r = Math.hypot(x, z);
     if (r < radius * 0.5) continue;
     const step = Math.round(((Math.atan2(z, x) + Math.PI) / (Math.PI * 2)) * ribs * 2);
-    const scale = step % 2 === 0 ? 1 : 0.955;
+    const scale = step % 2 === 0 ? 1 : 0.92;
     position.setX(i, x * scale);
     position.setZ(i, z * scale);
   }
   tyre.computeVertexNormals();
   tyre.rotateZ(Math.PI / 2);
   group.add(
-    makeMesh(tyre, new MeshStandardMaterial({ color: '#2e2f33', roughness: 0.88 }), {
+    makeMesh(tyre, new MeshStandardMaterial({ color: '#6a6c71', roughness: 0.92 }), {
       castShadow: false,
     }),
   );
-  const hub = new MeshStandardMaterial({ color: '#8b8c90', roughness: 0.45 });
+  const hub = new MeshStandardMaterial({ color: '#1d1e21', roughness: 0.6 });
   for (const side of [-1, 1]) {
     const rim = makeMesh(
       new CylinderGeometry(radius * 0.93, radius * 0.93, width * 0.11, 40).rotateZ(Math.PI / 2),
