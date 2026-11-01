@@ -4,6 +4,7 @@ import { DOOR, ROOM } from '@/intro/shared/layout';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { plasterMaps, woodMaps } from './textures';
+import { buildWallWear } from './wallWear';
 import { windowHole } from './window';
 
 /**
@@ -157,6 +158,8 @@ export function buildShell(): Group {
       place(box(to - from, 0.08, 0.015, skirting), (from + to) / 2, 0.04, ROOM.frontZ - 0.0075),
     );
   }
+
+  group.add(buildWallWear());
 
   return group;
 }
