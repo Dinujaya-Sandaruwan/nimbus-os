@@ -98,6 +98,13 @@
   display: none;
 }
 
+/* One ring drawn inside the pill: an outside ring round a light pill reads as
+   a double border. */
+.controls__back:focus-visible {
+  outline: 2px solid #16181f;
+  outline-offset: -4px;
+}
+
 .controls__back:hover {
   background: #fffaf0;
   transform: translateY(-2px);
