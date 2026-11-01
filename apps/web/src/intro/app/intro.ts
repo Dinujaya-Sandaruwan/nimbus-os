@@ -107,7 +107,13 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   /** Start-up costs, in ms, read by the bench in development. */
   const timings = { compileMs: 0, firstFrameAt: 0, firstFrameMs: 0 };
   const compileFrom = performance.now();
-  await renderer.compileAsync(scene, camera);
+  // Compiled as drawn: into the composer's half-float target, which leaves tone
+  // mapping and sRGB to the output pass. Against the screen, every program
+  // would be a variant the room never uses.
+  renderer.setRenderTarget(stage.composer.renderTarget1);
+  const warmed = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  await warmed;
   timings.compileMs = performance.now() - compileFrom;
   stage.refreshShadows();
 
