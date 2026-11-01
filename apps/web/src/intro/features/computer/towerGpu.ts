@@ -62,7 +62,7 @@ function hairpin(batch: Batch, m: TowerMaterials, y: number, from: number, to: n
 /**
  * The cooler as seen through the glass: a shroud frame round an exposed fin
  * stack, a gunmetal name plate in the middle, heatpipe hairpins in the open
- * windows either side, and a faint light line along the bottom.
+ * windows either side, and an RGB light strip along the bottom.
  */
 function coolerSide(batch: Batch, m: TowerMaterials, led: Led): void {
   const finsBottom = GPU.bottomY + 0.004;
@@ -134,11 +134,11 @@ function coolerSide(batch: Batch, m: TowerMaterials, led: Led): void {
     hairpin(batch, m, y, plateBack, GPU.back + 0.024);
   }
 
-  // A thin frosted light line along the bottom band.
+  // A frosted light strip along the bottom band, 3 mm tall so it reads through the glass.
   batch.box(
     led.material,
-    0.0008,
-    0.0016,
+    0.0012,
+    0.0032,
     plateFront - plateBack,
     face - 0.0003,
     GPU.bottomY + 0.0075,

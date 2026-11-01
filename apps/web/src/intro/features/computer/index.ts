@@ -33,6 +33,8 @@ const SPILL_LEVEL = 1.4;
 const SPILL = new Color('#d3defc');
 /** Share of full RGB brightness shown while the machine is off: none, it is off. */
 const STANDBY_RGB = 0;
+/** Brightest the front strips are drawn at night, like the fan rings: clear, short of blooming. */
+const FRONT_GLOW = 0.6;
 
 /**
  * The gaming PC: tower, monitor, keyboard and mouse. It idles in standby
@@ -85,6 +87,10 @@ export function buildComputer() {
         .multiplyScalar(2.6 * level * (index < tower.strips.length ? state.rgbDay : 1));
       strip.color.copy(color).addScalar(0.02);
     });
+    // The front strips fill from the bottom as the sweep comes in.
+    tower.front.paint(state.rgb, FRONT_GLOW * state.rgbDay, (along, out) =>
+      out.setHSL((elapsed * 0.07 + 0.3 - along * 0.4 + 1) % 1, 0.9, 0.55),
+    );
     tower.lights.forEach((light, index) => {
       light.color.setHSL((elapsed * 0.07 + index * 0.25) % 1, 0.9, 0.55);
       light.intensity = 0.55 * level;

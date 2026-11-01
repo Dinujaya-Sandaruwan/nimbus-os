@@ -102,11 +102,14 @@ function powerStage(batch: Batch, m: TowerMaterials): void {
   }
 }
 
-/** Four DIMM slots and their sticks, with heatspreaders and a frosted light bar along the top. */
-function memory(batch: Batch, m: TowerMaterials, led: Led): void {
+/**
+ * Four DIMM slots and their sticks, with heatspreaders and a frosted light bar
+ * along the top; each stick's bar has its own LED, so they can light in turn.
+ */
+function memory(batch: Batch, m: TowerMaterials, leds: Led[]): void {
   const length = RAM.top - RAM.bottom;
   const y = (RAM.top + RAM.bottom) / 2;
-  for (let i = 0; i < 4; i++) {
+  for (const [i, led] of leds.entries()) {
     const z = RAM.firstZ + i * RAM.pitch;
     // Slot, with its latches at both ends.
     batch.box(m.abs, 0.007, length + 0.01, 0.0062, out(0.0035), y, z);
@@ -203,10 +206,10 @@ export interface BoardParts {
 }
 
 /** The motherboard and what sits on it, apart from the CPU cooler. */
-export function buildBoard(batch: Batch, m: TowerMaterials, led: Led): BoardParts {
+export function buildBoard(batch: Batch, m: TowerMaterials, ram: Led[]): BoardParts {
   pcb(batch, m);
   powerStage(batch, m);
-  memory(batch, m, led);
+  memory(batch, m, ram);
   lowerBoard(batch, m);
   const atxFace = powerSocket(batch, m, ATX24.y, ATX24.z, 12, 2);
   const epsFace = powerSocket(batch, m, EPS.y, EPS.z, 2, 4);

@@ -2,6 +2,7 @@ import { Group, type Mesh, type MeshBasicMaterial, type PointLight } from 'three
 
 import { Batch } from './batch';
 import { createFan, type Fan, FAN_SIZE } from './fan';
+import { FrontStrips } from './frontStrips';
 import { buildBoard } from './towerBoard';
 import { buildCables } from './towerCables';
 import { buildCase } from './towerCase';
@@ -41,8 +42,13 @@ export interface Tower {
   button: Mesh;
   buttonRing: MeshBasicMaterial;
   hotspot: Mesh;
-  /** RGB colours (RAM, pump, GPU) set each frame; the PC shows a diffused version of them. */
+  /**
+   * RGB colours set each frame (the four RAM sticks, then the pump and the
+   * GPU); the PC shows a diffused version of them.
+   */
   strips: MeshBasicMaterial[];
+  /** The light strips down the front of the case. */
+  front: FrontStrips;
   lights: PointLight[];
   /** The tempered glass side, whose reflections change with the time of day. */
   glass: TemperedGlass;
@@ -56,10 +62,11 @@ export function buildTower(): Tower {
   const m = createTowerMaterials();
   const batch = new Batch();
 
-  // Smoked RAM diffusers: a soft coloured line, dimmer than the pump and GPU.
-  const ram = new Led(0.1, '#5a5c61');
-  const pump = new Led(0.2);
-  const gpu = new Led(0.2);
+  // Smoked RAM diffusers, one per stick so they can light in turn: a soft
+  // coloured line, a little dimmer than the pump and GPU.
+  const ram = Array.from({ length: 4 }, () => new Led(0.17, '#62646a'));
+  const pump = new Led(0.24);
+  const gpu = new Led(0.24);
   const shell = buildCase(batch, m);
   const front = buildFrontIo(batch, m);
   const board = buildBoard(batch, m, ram);
@@ -67,8 +74,9 @@ export function buildTower(): Tower {
   const card = buildGpu(batch, m, gpu);
   buildCables(batch, m, { ...board, plugFace: card.plugFace });
 
+  const strips = new FrontStrips();
   const meshes = batch.build();
-  group.add(shell.group, front.group, ...fans.map((fan) => fan.group), ...meshes);
+  group.add(shell.group, front.group, strips.mesh, ...fans.map((fan) => fan.group), ...meshes);
 
   const ring = new RingLight(front.ring, 1);
   const caseLight = new CaseLight(2.8, 0.5);
@@ -84,7 +92,7 @@ export function buildTower(): Tower {
   group.add(glow.light);
   // The case's paint wraps everything, so it is drawn whenever any of the lights are.
   const body = meshes.find((mesh) => mesh.material === m.paint);
-  if (body) syncBefore(body, [ram, pump, gpu, ring, caseLight, glow]);
+  if (body) syncBefore(body, [...ram, pump, gpu, ring, caseLight, glow]);
 
   return {
     group,
@@ -92,7 +100,8 @@ export function buildTower(): Tower {
     button: front.button,
     buttonRing: ring.source,
     hotspot: front.hotspot,
-    strips: [ram.source, pump.source, gpu.source],
+    strips: [...ram.map((led) => led.source), pump.source, gpu.source],
+    front: strips,
     lights: [caseLight.source, glow.source],
     glass: m.glass,
   };
