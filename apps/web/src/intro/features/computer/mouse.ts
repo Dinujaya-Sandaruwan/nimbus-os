@@ -26,16 +26,24 @@ function halfWidth(front: number) {
 }
 
 /**
+ * The shell is a sphere turned so its poles are the tip and the tail, which
+ * keeps its texture even over the top where the seams are: a sphere point
+ * (bx, by, bz) becomes (bz, bx, by) on the mouse, and the texture's wrap
+ * falls underneath.
+ */
+function unit(bx: number, by: number, bz: number): [number, number, number] {
+  return [bz, bx, by];
+}
+
+/**
  * Shell: a sphere pulled into a mouse, fuller at the sides than an egg, flat
  * underneath and highest just behind the middle; the buttons are at -z.
  */
 function shellGeometry(): SphereGeometry {
-  const geometry = new SphereGeometry(1, 64, 40);
+  const geometry = new SphereGeometry(1, 96, 64);
   const position = geometry.getAttribute('position');
   for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const y = position.getY(i);
-    const z = position.getZ(i);
+    const [x, y, z] = unit(position.getX(i), position.getY(i), position.getZ(i));
     const front = -z;
     const full = Math.sign(x) * Math.abs(x) ** 0.8;
     const height = y > 0 ? HALF.height * rise(front) : HALF.base;
@@ -50,39 +58,73 @@ function topAt(front: number) {
   return Math.sqrt(1 - front * front) * HALF.height * rise(front);
 }
 
-type Part = 'shell' | 'groove' | 'slot' | 'thumb' | 'base';
+const PARTS = ['shell', 'groove', 'slot', 'thumb', 'base'] as const;
+type Part = (typeof PARTS)[number];
 
-/** Rounded-rectangle test in the shell's unit coordinates. */
-function inside(a: number, b: number, a0: number, a1: number, b0: number, b1: number, pad = 0) {
-  return a > a0 - pad && a < a1 + pad && b > b0 - pad && b < b1 + pad;
+/** Half-width of a parting line between two moulded parts, in millimetres. */
+const SEAM = 0.32;
+
+/** Signed distance (mm) from a point to a rounded rectangle; negative inside. */
+function boxDistance(
+  a: number,
+  b: number,
+  a0: number,
+  a1: number,
+  b0: number,
+  b1: number,
+  radius: number,
+) {
+  const qa = Math.abs(a - (a0 + a1) / 2) - (a1 - a0) / 2 + radius;
+  const qb = Math.abs(b - (b0 + b1) / 2) - (b1 - b0) / 2 + radius;
+  const outside = Math.hypot(Math.max(qa, 0), Math.max(qb, 0));
+  return outside + Math.min(Math.max(qa, qb), 0) - radius;
 }
 
-/** What part of the mouse a point on the unit sphere is: seams, buttons, the wheel slot. */
+/** The wheel's slot and the DPI button behind it, across (x) and along (z) the top in mm. */
+const SLOT = { x: 4.2, z0: -38.5, z1: -21.5 };
+const DPI = { x: 3.2, z0: -18.5, z1: -13.5 };
+/** The two thumb buttons on the left flank, along (z) and up (y) it in mm. */
+const THUMB = [
+  { z0: -27, z1: -11.5 },
+  { z0: -10, z1: 5.5 },
+];
+
+/**
+ * What part of the mouse a point on the unit shell is: the base, the parting
+ * lines between moulded parts, the wheel slot or a thumb button. Seams are
+ * measured in millimetres on the shell so they are the same width everywhere.
+ */
 function partAt(x: number, y: number, z: number): Part {
-  const seam = 0.007;
-  if (y < -0.18) return 'base';
-  if (Math.abs(y + 0.18) < 0.018) return 'groove';
-  // Thumb buttons on the left flank, split in two.
-  if (x < -0.6 && y > 0.12) {
-    for (const [z0, z1] of [
-      [-0.44, -0.17],
-      [-0.15, 0.12],
-    ] as const) {
-      if (inside(z, y, z0, z1, 0.2, 0.48)) return 'thumb';
-      if (inside(z, y, z0, z1, 0.2, 0.48, seam * 1.2)) return 'groove';
+  // Parting line between the shell and the dark base, just under the widest point.
+  if (y < -0.24) return 'base';
+  if (y < -0.12) return 'groove';
+  const front = -z;
+  const half = halfWidth(front) * 1000;
+  const mx = Math.sign(x) * Math.abs(x) ** 0.8 * half;
+  const mz = z * HALF.length * 1000;
+  const my = y * HALF.height * rise(front) * 1000;
+  if (x < -0.55 && y > 0.05) {
+    for (const button of THUMB) {
+      const d = boxDistance(mz, my, button.z0, button.z1, 5.5, 13.5, 2.2);
+      if (d < -SEAM) return 'thumb';
+      if (d < SEAM) return 'groove';
     }
   }
-  if (y < 0) return 'shell';
-  // Wheel slot and the DPI button behind it.
-  if (inside(x, z, -0.1, 0.1, -0.6, -0.37)) return 'slot';
-  if (inside(x, z, -0.07, 0.07, -0.29, -0.2) && !inside(x, z, -0.07, 0.07, -0.29, -0.2, -0.02))
-    return 'groove';
-  // Left and right buttons: split down the middle, cut off across the back and down the sides.
-  const back = -0.12 - 0.25 * x * x;
-  if (z < back + 0.008 && Math.abs(x) < 0.6 + seam) {
-    if (Math.abs(z - back) < 0.0045) return 'groove';
-    if (Math.abs(x) < seam && z < -0.6) return 'groove';
-    if (Math.abs(Math.abs(x) - 0.6) < seam) return 'groove';
+  if (y < 0.3) return 'shell';
+  const slot = boxDistance(mx, mz, -SLOT.x, SLOT.x, SLOT.z0, SLOT.z1, 2.6);
+  if (slot < 0) return 'slot';
+  if (slot < SEAM * 1.4) return 'groove';
+  if (Math.abs(boxDistance(mx, mz, -DPI.x, DPI.x, DPI.z0, DPI.z1, 1.4)) < SEAM) return 'groove';
+  // Left and right buttons: split down the middle in front of the wheel, a
+  // channel for the wheel and DPI button behind it, cut across the back and
+  // down each side.
+  const back = (-0.12 - 0.25 * x * x) * HALF.length * 1000;
+  const side = 0.6 ** 0.8 * half;
+  if (mz < back + SEAM) {
+    if (Math.abs(mz - back) < SEAM && Math.abs(mx) < side + SEAM) return 'groove';
+    if (mz < SLOT.z0 && Math.abs(mx) < SEAM) return 'groove';
+    if (mz > SLOT.z1 && Math.abs(Math.abs(mx) - SLOT.x) < SEAM) return 'groove';
+    if (Math.abs(Math.abs(mx) - side) < SEAM) return 'groove';
   }
   return 'shell';
 }
@@ -100,15 +142,22 @@ function inLogo(mx: number, mz: number) {
   );
 }
 
+/** Where a texel's sample lands on the unit shell. */
+function shellPoint(u: number, v: number) {
+  const theta = v * Math.PI;
+  const phi = u * Math.PI * 2;
+  return unit(-Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta));
+}
+
 /** How much of one texel the logo covers, 0 to 255, sampled 4 x 4 so its edge is smooth. */
 function logoCover(px: number, py: number, width: number, height: number) {
   let hits = 0;
   for (let sy = 0; sy < 4; sy++) {
-    const theta = ((py + (sy + 0.5) / 4) / height) * Math.PI;
     for (let sx = 0; sx < 4; sx++) {
-      const phi = ((px + (sx + 0.5) / 4) / width) * Math.PI * 2;
-      const mx = -Math.cos(phi) * Math.sin(theta) * HALF.width * 1000;
-      const mz = Math.sin(phi) * Math.sin(theta) * HALF.length * 1000;
+      const [x, y, z] = shellPoint((px + (sx + 0.5) / 4) / width, (py + (sy + 0.5) / 4) / height);
+      if (y < 0.5) continue;
+      const mx = x * HALF.width * 1000;
+      const mz = z * HALF.length * 1000;
       // Drawn at 70 % of the size it is defined at, about 11 mm across.
       if (inLogo(mx / 0.7, (mz - 31) / 0.7 + 29)) hits++;
     }
@@ -116,90 +165,172 @@ function logoCover(px: number, py: number, width: number, height: number) {
   return Math.round((hits / 16) * 255);
 }
 
-const COLORS: Record<Part, [number, number, number]> = {
-  shell: [214, 210, 201],
-  groove: [158, 154, 147],
-  slot: [18, 18, 20],
-  thumb: [196, 192, 183],
-  base: [52, 53, 58],
+/** Colour, relief and roughness of each part: satin shell, dull seams, dark slot. */
+const LOOK: Record<Part, { color: [number, number, number]; height: number; rough: number }> = {
+  shell: { color: [212, 208, 199], height: 0.55, rough: 0.6 },
+  groove: { color: [92, 90, 86], height: 0.2, rough: 0.85 },
+  slot: { color: [16, 16, 18], height: 0, rough: 0.9 },
+  thumb: { color: [196, 192, 183], height: 0.68, rough: 0.5 },
+  base: { color: [50, 51, 56], height: 0.5, rough: 0.7 },
 };
-const HEIGHTS: Record<Part, number> = { shell: 0.5, groove: 0.3, slot: 0, thumb: 0.62, base: 0.5 };
 
 /**
- * Paints the shell's colour and bump maps, and the logo's mask, pixel by
- * pixel in the sphere's own UV layout so every seam lands on the surface.
+ * Averages the look over a texel: one look where all four corners are the
+ * same part, 4 x 4 samples where a seam crosses it, so parting lines come out
+ * crisp and unstepped. Seams are several texels wide, so corners catch them.
  */
-function shellTextures() {
-  const width = 1024;
-  const height = 512;
-  const color = createCanvas(width, height);
-  const bump = createCanvas(width, height);
-  const logo = createCanvas(width, height);
-  const colorData = color.ctx.createImageData(width, height);
-  const bumpData = bump.ctx.createImageData(width, height);
-  const logoData = logo.ctx.createImageData(width, height);
-  const rng = createRng(41);
-  for (let py = 0; py < height; py++) {
-    // SphereGeometry: canvas row is the polar angle, column the azimuth.
-    const theta = ((py + 0.5) / height) * Math.PI;
-    for (let px = 0; px < width; px++) {
-      const phi = ((px + 0.5) / width) * Math.PI * 2;
-      const x = -Math.cos(phi) * Math.sin(theta);
-      const y = Math.cos(theta);
-      const z = Math.sin(phi) * Math.sin(theta);
-      const part = partAt(x, y, z);
-      // Fine moulded texture: a faint speckle in colour and surface.
-      const grain = rng() - 0.5;
-      const [r, g, b] = COLORS[part];
-      const i = (py * width + px) * 4;
-      colorData.data[i] = r + grain * 4;
-      colorData.data[i + 1] = g + grain * 4;
-      colorData.data[i + 2] = b + grain * 4;
-      colorData.data[i + 3] = 255;
-      const level = Math.round((HEIGHTS[part] + grain * 0.03) * 255);
-      bumpData.data[i] = level;
-      bumpData.data[i + 1] = level;
-      bumpData.data[i + 2] = level;
-      bumpData.data[i + 3] = 255;
-      const cover = y > 0.5 ? logoCover(px, py, width, height) : 0;
-      logoData.data[i] = cover;
-      logoData.data[i + 1] = cover;
-      logoData.data[i + 2] = cover;
-      logoData.data[i + 3] = 255;
+function texelLook(px: number, py: number, width: number, height: number, grid: Uint8Array) {
+  const row = width + 1;
+  const first = grid[py * row + px] ?? 0;
+  if (
+    grid[py * row + px + 1] === first &&
+    grid[(py + 1) * row + px] === first &&
+    grid[(py + 1) * row + px + 1] === first
+  ) {
+    return LOOK[PARTS[first] ?? 'shell'];
+  }
+  const sum = { color: [0, 0, 0] as [number, number, number], height: 0, rough: 0 };
+  for (let sy = 0; sy < 4; sy++) {
+    for (let sx = 0; sx < 4; sx++) {
+      const [x, y, z] = shellPoint((px + (sx + 0.5) / 4) / width, (py + (sy + 0.5) / 4) / height);
+      const look = LOOK[partAt(x, y, z)];
+      sum.color[0] += look.color[0] / 16;
+      sum.color[1] += look.color[1] / 16;
+      sum.color[2] += look.color[2] / 16;
+      sum.height += look.height / 16;
+      sum.rough += look.rough / 16;
     }
   }
-  color.ctx.putImageData(colorData, 0, 0);
-  bump.ctx.putImageData(bumpData, 0, 0);
-  logo.ctx.putImageData(logoData, 0, 0);
+  return sum;
+}
+
+/** The part at every texel corner, shared by the four texels that meet there. */
+function partGrid(width: number, height: number) {
+  const grid = new Uint8Array((width + 1) * (height + 1));
+  const cosPhi = new Float32Array(width + 1);
+  const sinPhi = new Float32Array(width + 1);
+  for (let px = 0; px <= width; px++) {
+    cosPhi[px] = Math.cos((px / width) * Math.PI * 2);
+    sinPhi[px] = Math.sin((px / width) * Math.PI * 2);
+  }
+  for (let py = 0; py <= height; py++) {
+    const theta = (py / height) * Math.PI;
+    const ring = Math.sin(theta);
+    const along = Math.cos(theta);
+    for (let px = 0; px <= width; px++) {
+      // The same turn as unit(): (bx, by, bz) -> (bz, bx, by).
+      const x = (sinPhi[px] ?? 0) * ring;
+      const y = -(cosPhi[px] ?? 0) * ring;
+      grid[py * (width + 1) + px] = PARTS.indexOf(partAt(x, y, along));
+    }
+  }
+  return grid;
+}
+
+/**
+ * Paints the shell's colour, its relief (red) and roughness (green) in one
+ * map, and the logo's mask, texel by texel in the sphere's own UV layout so
+ * every seam lands on the surface.
+ */
+function shellTextures() {
+  const width = 1536;
+  const height = 768;
+  const canvases = [0, 1, 2].map(() => createCanvas(width, height));
+  const images = canvases.map(({ ctx }) => ctx.createImageData(width, height));
+  const [colorData, surfaceData, logoData] = images.map((image) => image.data);
+  if (!colorData || !surfaceData || !logoData) throw new Error('mouse textures');
+  const rng = createRng(41);
+  const grid = partGrid(width, height);
+  for (let py = 0; py < height; py++) {
+    for (let px = 0; px < width; px++) {
+      const look = texelLook(px, py, width, height, grid);
+      // Fine moulded texture: a faint speckle in colour and surface.
+      const grain = rng() - 0.5;
+      const i = (py * width + px) * 4;
+      colorData[i] = look.color[0] + grain * 3;
+      colorData[i + 1] = look.color[1] + grain * 3;
+      colorData[i + 2] = look.color[2] + grain * 3;
+      colorData[i + 3] = 255;
+      surfaceData[i] = Math.round((look.height + grain * 0.025) * 255);
+      surfaceData[i + 1] = Math.round((look.rough + grain * 0.04) * 255);
+      surfaceData[i + 3] = 255;
+      // The logo sits on top of the hump: the middle columns, a third of the way from the tail.
+      const onHump = py > height * 0.25 && py < height * 0.42 && Math.abs(px / width - 0.5) < 0.07;
+      const cover = onHump ? logoCover(px, py, width, height) : 0;
+      logoData[i] = cover;
+      logoData[i + 1] = cover;
+      logoData[i + 2] = cover;
+      logoData[i + 3] = 255;
+    }
+  }
+  canvases.forEach(({ ctx }, index) => {
+    const image = images[index];
+    if (image) ctx.putImageData(image, 0, 0);
+  });
+  const [color, surface, logo] = canvases.map(({ canvas }) => canvas);
+  if (!color || !surface || !logo) throw new Error('mouse textures');
+  const surfaceMap = canvasTexture(surface, { color: false });
   return {
-    map: canvasTexture(color.canvas),
-    bumpMap: canvasTexture(bump.canvas, { color: false }),
-    alphaMap: canvasTexture(logo.canvas, { color: false }),
+    map: canvasTexture(color),
+    bumpMap: surfaceMap,
+    roughnessMap: surfaceMap,
+    alphaMap: canvasTexture(logo, { color: false }),
   };
 }
 
-/** Rubber tread round the scroll wheel: fine ribs across it. */
-function treadTexture() {
-  const { canvas, ctx } = createCanvas(256, 16);
-  ctx.fillStyle = '#3a3b40';
-  ctx.fillRect(0, 0, 256, 16);
-  ctx.fillStyle = '#1d1e21';
-  for (let i = 0; i < 36; i++) ctx.fillRect((i * 256) / 36, 0, 2.6, 16);
-  return canvasTexture(canvas);
+/**
+ * Scroll wheel: a rubber tyre with fine ribs across its tread, on a grey
+ * plastic hub that shows as a thin rim on each side. Axis along x.
+ */
+function wheel(radius: number, width: number) {
+  const group = new Group();
+  const ribs = 44;
+  const tyre = new CylinderGeometry(radius, radius, width * 0.78, ribs * 2, 1);
+  const position = tyre.getAttribute('position');
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    const r = Math.hypot(x, z);
+    if (r < radius * 0.5) continue;
+    const step = Math.round(((Math.atan2(z, x) + Math.PI) / (Math.PI * 2)) * ribs * 2);
+    const scale = step % 2 === 0 ? 1 : 0.955;
+    position.setX(i, x * scale);
+    position.setZ(i, z * scale);
+  }
+  tyre.computeVertexNormals();
+  tyre.rotateZ(Math.PI / 2);
+  group.add(
+    makeMesh(tyre, new MeshStandardMaterial({ color: '#2e2f33', roughness: 0.88 }), {
+      castShadow: false,
+    }),
+  );
+  const hub = new MeshStandardMaterial({ color: '#8b8c90', roughness: 0.45 });
+  for (const side of [-1, 1]) {
+    const rim = makeMesh(
+      new CylinderGeometry(radius * 0.93, radius * 0.93, width * 0.11, 40).rotateZ(Math.PI / 2),
+      hub,
+      { castShadow: false },
+    );
+    rim.position.x = side * width * 0.445;
+    group.add(rim);
+  }
+  return group;
 }
 
 /**
- * A wireless mouse in the keyboard's off-white: split left and right buttons,
- * a ribbed wheel in its slot, a DPI button, two thumb buttons on the left,
- * a dark base and a cloud logo that lights up with the rest of the RGB.
+ * A wireless mouse in the keyboard's off-white: split left and right buttons
+ * with a channel for the wheel and DPI button, a ribbed wheel in its slot, two
+ * thumb buttons on the left, a dark base and a cloud logo that lights up with
+ * the rest of the RGB. Wireless, so no cable.
  */
 export function buildMouse(strips: MeshBasicMaterial[]) {
   const group = new Group();
-  const { map, bumpMap, alphaMap } = shellTextures();
+  const { map, bumpMap, roughnessMap, alphaMap } = shellTextures();
   const geometry = shellGeometry();
   const body = makeMesh(
     geometry,
-    new MeshStandardMaterial({ map, bumpMap, bumpScale: 1.2, roughness: 0.5 }),
+    // Satin moulded plastic: soft highlights, no gloss.
+    new MeshStandardMaterial({ map, bumpMap, bumpScale: 1.6, roughnessMap, roughness: 1 }),
   );
   body.position.y = HALF.base;
   group.add(body);
@@ -218,15 +349,15 @@ export function buildMouse(strips: MeshBasicMaterial[]) {
   logo.position.y = HALF.base;
   group.add(logo);
 
-  // Wheel: ribbed rubber, standing about 3 mm proud of the slot.
-  const wheelFront = 0.485;
-  const radius = 0.0055;
-  const wheel = makeMesh(
-    new CylinderGeometry(radius, radius, 0.0042, 40).rotateZ(Math.PI / 2),
-    new MeshStandardMaterial({ map: treadTexture(), roughness: 0.85 }),
-    { castShadow: false },
+  // Wheel: 20 mm across, standing about 3.5 mm proud of its slot.
+  const wheelFront = -((SLOT.z0 + SLOT.z1) / 2) / (HALF.length * 1000);
+  const radius = 0.0098;
+  const scroll = wheel(radius, 0.0068);
+  scroll.position.set(
+    0,
+    HALF.base + topAt(wheelFront) - radius + 0.0035,
+    -wheelFront * HALF.length,
   );
-  wheel.position.set(0, HALF.base + topAt(wheelFront) - radius + 0.003, -wheelFront * HALF.length);
-  group.add(wheel);
+  group.add(scroll);
   return group;
 }
