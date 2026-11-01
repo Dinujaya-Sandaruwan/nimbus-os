@@ -37,13 +37,25 @@ function surface(x: number, z: number): number {
   return THICKNESS + Math.max(-THICKNESS * 0.4, swell) + ruck + curl;
 }
 
+/**
+ * The woven top on a 2 cm grid. Normals come from the surface itself rather
+ * than from the triangles, so the ruck and the curl shade as smoothly as on a
+ * grid four times as dense.
+ */
 function weave(): BufferGeometry {
-  const geometry = new PlaneGeometry(WIDTH, DEPTH, 210, 190).rotateX(-Math.PI / 2);
+  const geometry = new PlaneGeometry(WIDTH, DEPTH, 105, 95).rotateX(-Math.PI / 2);
   const position = geometry.getAttribute('position');
+  const normal = geometry.getAttribute('normal');
+  const e = 0.001;
   for (let i = 0; i < position.count; i++) {
-    position.setY(i, surface(position.getX(i), position.getZ(i)));
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    position.setY(i, surface(x, z));
+    const dx = (surface(x + e, z) - surface(x - e, z)) / (2 * e);
+    const dz = (surface(x, z + e) - surface(x, z - e)) / (2 * e);
+    const length = Math.hypot(dx, 1, dz);
+    normal.setXYZ(i, -dx / length, 1 / length, -dz / length);
   }
-  geometry.computeVertexNormals();
   return geometry;
 }
 
