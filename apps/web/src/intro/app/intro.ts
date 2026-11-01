@@ -88,6 +88,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     renderer.toneMappingExposure = lerp3(t, 1.3, 1.15, 0.95);
     // Sunlit white paper would otherwise glow; only real lights should.
     if (stage.bloom) stage.bloom.threshold = lerp3(t, 0.9, 1.1, 2.2);
+    // The sun moves with the time of day, and the shadow maps are static otherwise.
+    stage.refreshShadows();
   });
   freezeStatic(scene);
 
