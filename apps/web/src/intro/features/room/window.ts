@@ -139,10 +139,11 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
     buildSillPlant(),
   );
 
-  // Kept clear of the sill and reveal: an area light grazing a surface
-  // right next to it paints a hot line along it.
+  // Sky light through the glass. It sits just outside the frame, not in the
+  // room: an area light shines from both faces, so one hung in front of the
+  // window lit the sashes and handles from behind it and burned them white.
   const light = new RectAreaLight('#8ea3e0', 5, WINDOW.width - 0.2, WINDOW.height - 0.3);
-  light.position.set(WALL + 0.06, WINDOW.y + 0.06, WINDOW.z);
+  light.position.set(WALL - WINDOW.depth * 2, WINDOW.y + 0.06, WINDOW.z);
   light.lookAt(WALL + 1, WINDOW.y - 0.3, WINDOW.z);
   group.add(light);
   return {

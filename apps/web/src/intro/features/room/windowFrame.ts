@@ -23,14 +23,18 @@ interface Rect {
   y1: number;
 }
 
-/** A box spanning `rect` between `x0` and `x1`. */
-function slab(rect: Rect, x0: number, x1: number, material: Material, radius = 0) {
+/**
+ * A box spanning `rect` between `x0` and `x1`. Members cast shadows, so the
+ * sun through the window throws the frame's bars across the room and the
+ * hardware sits in the frame's shade instead of glowing through it.
+ */
+function slab(rect: Rect, x0: number, x1: number, material: Material, radius = 0, cast = true) {
   const width = rect.z1 - rect.z0;
   const height = rect.y1 - rect.y0;
   return place(
     box(x1 - x0, height, width, material, {
       radius: Math.min(radius, width / 2 - 1e-4, height / 2 - 1e-4),
-      castShadow: false,
+      castShadow: cast,
     }),
     (x0 + x1) / 2,
     (rect.y0 + rect.y1) / 2,
@@ -60,7 +64,7 @@ function glazing(group: Group, rect: Rect, faceX: number, paint: Material, space
   for (const member of ring(rect, 0.014, 0.014))
     group.add(slab(member, faceX - 0.004, faceX + 0.008, paint, 0.003));
   for (const member of ring(shrink(rect, 0.014), 0.006, 0.006))
-    group.add(slab(member, GLASS_X - 0.009, GLASS_X + 0.009, spacer));
+    group.add(slab(member, GLASS_X - 0.009, GLASS_X + 0.009, spacer, 0, false));
 }
 
 /** Tilt-and-turn lever handle on a sash stile, lever hanging down (closed). */
@@ -104,7 +108,9 @@ function hinge(z: number, y: number, hardware: Material) {
 export function buildWindowFrame(): { group: Group; daylight: Daylight } {
   const group = new Group();
   const paint = new MeshStandardMaterial({ color: '#d9d4ca', roughness: 0.55 });
-  const spacer = new MeshStandardMaterial({ color: '#4b4e54', roughness: 0.4, metalness: 0.6 });
+  // Warm-edge spacer: matte plastic, not bare aluminium, so the low sun
+  // glancing off it doesn't flare.
+  const spacer = new MeshStandardMaterial({ color: '#45474c', roughness: 0.85, metalness: 0.1 });
   const gasket = new MeshStandardMaterial({ color: '#1a1b1d', roughness: 0.9 });
   // Satin powder-coated, like real window furniture: polished metal blooms in the sun.
   const hardware = new MeshStandardMaterial({ color: '#dddbd6', roughness: 0.48, metalness: 0.15 });
@@ -185,7 +191,7 @@ export function buildWindowFrame(): { group: Group; daylight: Daylight } {
       0.003,
       0.003,
     ))
-      group.add(slab(member, FRAME_FACE - 0.002, FRAME_FACE + 0.004, gasket));
+      group.add(slab(member, FRAME_FACE - 0.002, FRAME_FACE + 0.004, gasket, 0, false));
     glazing(group, shrink(sash, 0.055, 0.072), SASH_FACE, paint, spacer);
 
     // Handle on the stile by the mullion, hinges on the outer stile.
