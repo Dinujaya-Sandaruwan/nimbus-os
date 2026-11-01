@@ -4,7 +4,7 @@ import { CORKBOARD, ROOM } from '@/intro/shared/layout';
 import { place } from '@/intro/shared/render/meshes';
 import { type NoteColor, stickyNoteTexture } from '@/intro/shared/textures/stickyNote';
 
-import { card, pushpin } from './parts';
+import { card, cardHeight, cardShadow, pinShadow, pushpin } from './parts';
 import {
   bigOTexture,
   cheatSheetTexture,
@@ -32,6 +32,8 @@ interface Pinned {
   pinX?: number;
   roughness?: number;
   bow?: number;
+  /** How far the bottom corners lift off the cork; thin paper curls more than card. */
+  curl?: number;
 }
 
 /**
@@ -87,6 +89,7 @@ export function buildPinnedItems(): Group {
       pin: '#e0b400',
       roughness: 0.45,
       bow: 0.003,
+      curl: 0.0015,
     },
     {
       map: gitLogTexture(),
@@ -98,6 +101,7 @@ export function buildPinnedItems(): Group {
       pin: '#e0b400',
       roughness: 0.6,
       bow: 0.006,
+      curl: 0.008,
     },
     {
       map: bigOTexture(),
@@ -109,7 +113,16 @@ export function buildPinnedItems(): Group {
       pin: '#2f6bd8',
       pinX: 0.02,
     },
-    { map: stickerTexture(), width: 0.08, height: 0.08, x: -0.17, y: -0.075, tilt: 0.2, bow: 0 },
+    {
+      map: stickerTexture(),
+      width: 0.08,
+      height: 0.08,
+      x: -0.17,
+      y: -0.075,
+      tilt: 0.2,
+      bow: 0,
+      curl: 0,
+    },
   ];
 
   items.forEach((item, index) => {
@@ -119,24 +132,27 @@ export function buildPinnedItems(): Group {
       side: DoubleSide,
       alphaTest: 0.5,
     });
-    const sheet = card(item.width, item.height, material, item.bow ?? 0.004);
+    const shape = { bow: item.bow ?? 0.004, curl: item.curl ?? 0.004 };
+    const sheet = card(item.width, item.height, material, shape);
     const px = right + item.x;
     const py = y + item.y;
     sheet.position.set(px, py, CORK_Z + 0.002 + index * 0.0012);
     sheet.rotation.z = item.tilt;
     group.add(sheet);
+    const shadow = cardShadow(item.width, item.height, shape.curl);
+    shadow.position.add(sheet.position).setZ(CORK_Z + 0.0005);
+    shadow.rotation.z = item.tilt;
+    group.add(shadow);
     if (item.pin) {
       // The pin goes through the top margin, turned with the sheet.
-      const top = item.height / 2 - 0.009;
       const along = item.pinX ?? 0;
-      group.add(
-        place(
-          pushpin(item.pin),
-          px + Math.cos(item.tilt) * along - Math.sin(item.tilt) * top,
-          py + Math.sin(item.tilt) * along + Math.cos(item.tilt) * top,
-          CORK_Z + 0.016 + index * 0.0012,
-        ),
-      );
+      const top = item.height / 2 - 0.009;
+      sheet.add(place(pushpin(item.pin), along, top, 0.014));
+      const spot = pinShadow();
+      spot.position.x += along;
+      spot.position.y += top;
+      spot.position.z = 0.001 + cardHeight(item.width, item.height, along, top, shape);
+      sheet.add(spot);
     }
   });
 
@@ -154,11 +170,15 @@ export function buildPinnedItems(): Group {
         roughness: 0.85,
         side: DoubleSide,
       }),
-      0.01,
+      { bow: 0.004, curl: 0.007 },
     );
     note.position.set(right + nx, y + ny, CORK_Z + 0.004 + index * 0.001);
     note.rotation.z = tilt;
     group.add(note);
+    const shadow = cardShadow(0.075, 0.075, 0.007);
+    shadow.position.add(note.position).setZ(CORK_Z + 0.0005);
+    shadow.rotation.z = tilt;
+    group.add(shadow);
   });
   return group;
 }

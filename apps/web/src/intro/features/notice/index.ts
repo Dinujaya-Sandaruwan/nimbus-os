@@ -13,7 +13,7 @@ import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { corkMaps } from './cork';
 import { buildFairyLights } from './fairyLights';
-import { card, pushpin } from './parts';
+import { card, cardHeight, cardShadow, pinShadow, pushpin } from './parts';
 import { buildPinnedItems } from './pinned';
 import { NOTICE_CANVAS, noticeTexture } from './textures';
 
@@ -86,16 +86,26 @@ export function buildNotice() {
   });
   const paperX = x - width / 2 + PAPER.width / 2 + 0.06;
   const paperY = y + 0.01;
-  const paper = card(PAPER.width, PAPER.height, paperMaterial, 0.006);
+  const shape = { bow: 0.006, curl: 0.005 };
+  const paper = card(PAPER.width, PAPER.height, paperMaterial, shape);
   paper.position.set(paperX, paperY, CORK_Z + 0.004);
   paper.rotation.z = -0.012;
   group.add(paper);
+  const shadow = cardShadow(PAPER.width, PAPER.height, shape.curl);
+  shadow.position.add(paper.position).setZ(CORK_Z + 0.0005);
+  shadow.rotation.z = paper.rotation.z;
+  group.add(shadow);
 
   for (const [px, py, color] of [
     [-0.25, 0.355, '#d23a3a'],
     [0.25, 0.355, '#2f6bd8'],
   ] as const) {
-    group.add(place(pushpin(color), paperX + px, paperY + py, CORK_Z + 0.016));
+    paper.add(place(pushpin(color), px, py, 0.012));
+    const spot = pinShadow();
+    spot.position.x += px;
+    spot.position.y += py;
+    spot.position.z = 0.001 + cardHeight(PAPER.width, PAPER.height, px, py, shape);
+    paper.add(spot);
   }
 
   // Invisible target over the handwritten link.
