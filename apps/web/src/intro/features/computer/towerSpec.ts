@@ -64,5 +64,16 @@ export const ROOF_FAN = { y: H - SHEET - 0.027 - 0.013, z: [-0.128, -0.003] } as
 /** The board's power sockets: 24-pin at the front edge, 8-pin CPU power top left. */
 export const ATX24 = { y: 0.345, z: BOARD.front - 0.008 } as const;
 export const EPS = { y: BOARD.top - 0.0075, z: -0.165 } as const;
-/** The graphics card's two 8-pin sockets, and where their cables drop through the shroud. */
-export const GPU_POWER = { z: [0.01, 0.034], cutout: { x: -0.07, z: 0.022 } } as const;
+/**
+ * The graphics card's two 8-pin sockets, near its front end as on real cards.
+ * Each cable leaves its plug toward the glass, runs forward along the card's
+ * top edge (the rear plug's cable on the outside), and turns down in front of
+ * the card into the shroud: `outX` is each run's centre, `dropZ` the drop's
+ * depth, and `cutout` the slot in the shroud they disappear into.
+ */
+export const GPU_POWER = {
+  z: [0.052, 0.076],
+  outX: [-0.0882, -0.0708],
+  dropZ: 0.106,
+  cutout: { x: -0.0793, z: 0.106, width: 0.04, depth: 0.019 },
+} as const;

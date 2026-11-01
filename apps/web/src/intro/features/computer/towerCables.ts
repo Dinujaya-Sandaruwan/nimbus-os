@@ -1,8 +1,15 @@
-import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three';
+import {
+  CatmullRomCurve3,
+  CurvePath,
+  LineCurve3,
+  QuadraticBezierCurve3,
+  TubeGeometry,
+  Vector3,
+} from 'three';
 
 import { type Batch } from './batch';
 import { type TowerMaterials } from './towerMaterials';
-import { ATX24, EPS, GPU, GPU_POWER, TRAY_X } from './towerSpec';
+import { ATX24, EPS, GPU, GPU_POWER, SHROUD_TOP, TRAY_X } from './towerSpec';
 
 type Point = [number, number, number];
 
@@ -60,36 +67,113 @@ function atx(batch: Batch, m: TowerMaterials, face: number): void {
 }
 
 /**
- * The card's two 8-pins: out of the plugs toward the glass, a turn down past
- * the card's face, a comb on each, and down through the cut-out in the shroud.
+ * A centreline from `start` through `corners` to `end`, straight runs joined
+ * by rounded bends; `radii` gives each corner's bend radius.
+ */
+function roundedPath(
+  start: Vector3,
+  corners: Vector3[],
+  end: Vector3,
+  radii: number[],
+): CurvePath<Vector3> {
+  const path = new CurvePath<Vector3>();
+  let from = start.clone();
+  corners.forEach((corner, i) => {
+    const r = radii[i] ?? 0;
+    const next = corners[i + 1] ?? end;
+    const into = corner.clone().sub(from).normalize();
+    const out = next.clone().sub(corner).normalize();
+    const bendStart = corner.clone().addScaledVector(into, -r);
+    const bendEnd = corner.clone().addScaledVector(out, r);
+    path.add(new LineCurve3(from, bendStart));
+    path.add(new QuadraticBezierCurve3(bendStart, corner.clone(), bendEnd));
+    from = bendEnd;
+  });
+  path.add(new LineCurve3(from, end.clone()));
+  return path;
+}
+
+/**
+ * Lays a flat bundle of wires along `path`: each wire keeps its place in the
+ * bundle (offset `a` along the starting `normal`, `b` across it) through the
+ * bends, so the wires on the outside of a bend run longer, like a real loom.
+ */
+function bundle(
+  batch: Batch,
+  m: TowerMaterials,
+  path: CurvePath<Vector3>,
+  normal: Vector3,
+  offsets: [number, number][],
+): void {
+  const points = path.getSpacedPoints(Math.max(24, Math.round(path.getLength() / 0.004)));
+  const n = normal.clone();
+  const tangent = new Vector3();
+  const previous = new Vector3();
+  const axis = new Vector3();
+  const across = new Vector3();
+  const rails: Point[][] = offsets.map(() => []);
+  points.forEach((p, i) => {
+    const ahead = points[Math.min(i + 1, points.length - 1)] ?? p;
+    const behind = points[Math.max(i - 1, 0)] ?? p;
+    tangent.subVectors(ahead, behind).normalize();
+    if (i > 0) {
+      // Parallel transport: turn the normal by the same rotation as the tangent.
+      axis.crossVectors(previous, tangent);
+      const sin = axis.length();
+      if (sin > 1e-6) n.applyAxisAngle(axis.divideScalar(sin), Math.asin(Math.min(sin, 1)));
+    }
+    previous.copy(tangent);
+    across.crossVectors(tangent, n);
+    offsets.forEach(([a, b], w) => {
+      rails[w]?.push([
+        p.x + n.x * a + across.x * b,
+        p.y + n.y * a + across.y * b,
+        p.z + n.z * a + across.z * b,
+      ]);
+    });
+  });
+  for (const rail of rails) wire(batch, m, rail);
+}
+
+/**
+ * The card's two 8-pins: out of the plugs toward the glass, a turn forward
+ * along the card's top edge, then a turn down in front of the card's end and
+ * into the slot in the shroud. The rear plug's cable takes the outer lane so
+ * the two never cross, and a comb holds all sixteen wires on the drop.
  */
 function pcie(batch: Batch, m: TowerMaterials, face: number): void {
   const plugY = GPU.pcbY + (2 * PITCH + 0.0012) / 2;
-  const turn = { x: face, y: plugY - 0.0108 };
-  for (const zc of GPU_POWER.z) {
-    for (let row = 0; row < 2; row++) {
-      const y0 = plugY + (row - 0.5) * PITCH;
-      const r = y0 - turn.y;
-      const x = turn.x - r;
-      for (let col = 0; col < 4; col++) {
-        // Bunch the columns slightly as they drop toward the cut-out.
-        const z = zc + (col - 1.5) * PITCH;
-        const zLow = GPU_POWER.cutout.z + (zc - GPU_POWER.cutout.z) * 0.9 + (col - 1.5) * PITCH;
-        wire(batch, m, [
-          [face + 0.002, y0, z],
-          [turn.x, y0, z],
-          [turn.x - r * S45, turn.y + r * S45, z],
-          [x, turn.y, z],
-          [x, 0.19, z],
-          [x, 0.15, zLow],
-          [x, 0.1, zLow],
-        ]);
-      }
-    }
-    const combX = turn.x - (plugY - turn.y);
-    batch.box(m.abs, 2 * PITCH + 0.0044, 0.0032, 4 * PITCH + 0.0036, combX, 0.196, zc, {
-      radius: 0.0008,
-    });
+  const up = new Vector3(0, 1, 0);
+  const offsets: [number, number][] = [];
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 4; col++) offsets.push([(row - 0.5) * PITCH, (col - 1.5) * PITCH]);
+  }
+  GPU_POWER.z.forEach((zc, i) => {
+    const x = GPU_POWER.outX[i];
+    const path = roundedPath(
+      new Vector3(face + 0.002, plugY, zc),
+      [new Vector3(x, plugY, zc), new Vector3(x, plugY, GPU_POWER.dropZ)],
+      new Vector3(x, SHROUD_TOP - 0.03, GPU_POWER.dropZ),
+      [0.013, 0.014],
+    );
+    bundle(batch, m, path, up, offsets);
+  });
+  // Combs across both cables on the drop: two rows deep, eight wires wide.
+  const left = GPU_POWER.outX[0] - 1.5 * PITCH - 0.0034;
+  const right = GPU_POWER.outX[1] + 1.5 * PITCH + 0.0034;
+  for (const y of [0.198, 0.158]) {
+    batch.box(
+      m.abs,
+      right - left,
+      0.0034,
+      2 * PITCH + 0.0044,
+      (left + right) / 2,
+      y,
+      GPU_POWER.dropZ,
+      {
+        radius: 0.0008,
+      },
+    );
   }
 }
 

@@ -312,9 +312,9 @@ function shroud(batch: Batch, m: TowerMaterials, group: Group): void {
     {
       x: GPU_POWER.cutout.x - centreX,
       y: -(GPU_POWER.cutout.z - centreZ),
-      width: 0.032,
-      height: 0.05,
-      radius: 0.006,
+      width: GPU_POWER.cutout.width,
+      height: GPU_POWER.cutout.depth,
+      radius: 0.005,
     },
     { x: TRAY_X - 0.03 - centreX, y: -(0.109 - centreZ), width: 0.04, height: 0.02, radius: 0.006 },
   ];
