@@ -77,6 +77,30 @@ export class CaseLight {
   }
 }
 
+/**
+ * A small coloured light low in the case, standing in for the glow the fans
+ * and strips throw on the parts round them. It takes the RGB colour at full
+ * saturation but is weak and short-reaching, so it tints the interior, the
+ * glass and a hand's width of desk by the tower without reaching the wall.
+ * Dark while the machine is off.
+ */
+export class RgbLight {
+  readonly source = new PointLight('#ffffff', 0);
+  readonly light: PointLight;
+
+  constructor(
+    private readonly strength: number,
+    distance: number,
+  ) {
+    this.light = new PointLight('#ffffff', 0, distance, 2);
+  }
+
+  sync(): void {
+    this.light.intensity = this.source.intensity * this.strength;
+    this.light.color.copy(this.source.color);
+  }
+}
+
 /** Runs every `sync` just before `mesh` is drawn, so the quiet copies are never a frame behind. */
 export function syncBefore(mesh: Mesh, items: { sync(): void }[]): void {
   mesh.onBeforeRender = () => {

@@ -9,7 +9,7 @@ import { buildCooler } from './towerCooler';
 import { buildGpu } from './towerGpu';
 import { type TemperedGlass } from './towerGlass';
 import { buildFrontIo } from './towerIo';
-import { CaseLight, Led, RingLight, syncBefore } from './towerLeds';
+import { CaseLight, Led, RgbLight, RingLight, syncBefore } from './towerLeds';
 import { createTowerMaterials } from './towerMaterials';
 import { D, FRONT_FAN, RADIATOR, ROOF_FAN, SHEET } from './towerSpec';
 
@@ -76,9 +76,15 @@ export function buildTower(): Tower {
   // washes across the board from the front instead of flaring on a nickel ring.
   caseLight.light.position.set(-0.088, 0.33, 0.15);
   group.add(caseLight.light);
+  // The build's colour, between the shroud and the card by the glass: it lights the
+  // GPU's underside and the shroud, shows in the glass and spills a little
+  // onto the desk beside the tower.
+  const glow = new RgbLight(0.7, 0.45);
+  glow.light.position.set(-0.075, 0.17, 0.04);
+  group.add(glow.light);
   // The case's paint wraps everything, so it is drawn whenever any of the lights are.
   const body = meshes.find((mesh) => mesh.material === m.paint);
-  if (body) syncBefore(body, [ram, pump, gpu, ring, caseLight]);
+  if (body) syncBefore(body, [ram, pump, gpu, ring, caseLight, glow]);
 
   return {
     group,
@@ -87,7 +93,7 @@ export function buildTower(): Tower {
     buttonRing: ring.source,
     hotspot: front.hotspot,
     strips: [ram.source, pump.source, gpu.source],
-    lights: [caseLight.source],
+    lights: [caseLight.source, glow.source],
     glass: m.glass,
   };
 }
