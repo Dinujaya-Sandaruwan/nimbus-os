@@ -80,7 +80,7 @@ function spring(from: Vector3, to: Vector3, steel: Material) {
   // a separate glint of steel rather than a solid braid; hooks clear of them.
   const coiled = length - hook * 4;
   const turns = Math.floor(coiled / (wire * 4.2));
-  const perTurn = 24;
+  const perTurn = 16;
   const points: Vector3[] = [];
   for (let i = 0; i <= turns * perTurn; i++) {
     const t = i / (turns * perTurn);
@@ -93,7 +93,7 @@ function spring(from: Vector3, to: Vector3, steel: Material) {
         .addScaledVector(v, Math.sin(angle) * radius),
     );
   }
-  group.add(tube(points, wire, steel, { segments: points.length * 2, radialSegments: 8 }));
+  group.add(tube(points, wire, steel, { segments: points.length, radialSegments: 6 }));
 
   // Each hook: the wire leaves the last coil across its middle and closes
   // into a loop standing in line with the spring.
