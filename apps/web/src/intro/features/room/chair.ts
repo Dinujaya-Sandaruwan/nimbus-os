@@ -1,5 +1,6 @@
 import {
   CylinderGeometry,
+  DoubleSide,
   Group,
   MathUtils,
   type Material,
@@ -15,12 +16,14 @@ import { createRng } from '@/intro/shared/textures/noise';
 import {
   backPanel,
   leatherette,
+  pipingLeather,
   rearPanel,
   seatPanel,
   smoothstep,
   softBox,
   upholstery,
 } from './chairParts';
+import { type PaddedShape, piping, strap } from './chairTrim';
 
 /** Seat cushion: 52 by 50 cm, with raised side bolsters and a front that rolls down. */
 const SEAT = { width: 0.52, height: 0.1, depth: 0.5, y: 0.455, z: 0.02 };
@@ -58,28 +61,46 @@ function seatGeometry() {
   });
 }
 
-function backGeometry() {
-  const halfW = BACK.width / 2;
-  const halfH = BACK.height / 2;
-  return softBox(BACK.width, BACK.height, BACK.depth, 0.045, [24, 40, 4], (p) => {
-    const t = (p.y + halfH) / (2 * halfH);
-    const across = Math.abs(p.x) / halfW;
-    p.x *= backWidth(t);
-    // Wings fold forward round the sitter, fading out at the head.
-    const wing = smoothstep(0.45, 0.98, across) * (1 - smoothstep(0.72, 0.84, t));
-    p.z += 0.075 * wing * smoothstep(0, 0.12, t);
-    // The whole back is slightly dished, its middle (lumbar) proud.
-    p.z += 0.02 * Math.exp(-(((t - 0.32) / 0.18) ** 2)) - 0.035 * (t - 0.5) ** 2;
-  });
+/** Edge radius of the backrest: tight enough that its outline reads crisp. */
+const BACK_RADIUS = 0.032;
+
+/** Bends the backrest's box into its shape: wings, a waist, shoulders, a narrow head. */
+function bendBack(p: Vector3) {
+  const t = p.y / BACK.height + 0.5;
+  const across = Math.abs(p.x) / (BACK.width / 2);
+  p.x *= backWidth(t);
+  // Wings fold forward round the sitter, fading out at the head.
+  const wing = smoothstep(0.45, 0.98, across) * (1 - smoothstep(0.72, 0.84, t));
+  p.z += 0.075 * wing * smoothstep(0, 0.12, t);
+  // The whole back is slightly dished, its middle (lumbar) proud.
+  p.z += 0.02 * Math.exp(-(((t - 0.32) / 0.18) ** 2)) - 0.035 * (t - 0.5) ** 2;
 }
 
-/** A padded pillow: a soft box whose faces swell out in the middle. */
-function pillowGeometry(width: number, height: number, depth: number) {
-  return softBox(width, height, depth, Math.min(height, depth) * 0.42, [12, 8, 4], (p) => {
-    const swell =
-      Math.max(0, 1 - (p.x / (width / 2)) ** 2) * Math.max(0, 1 - (p.y / (height / 2)) ** 2);
-    p.z *= 1 + 0.45 * swell;
-  });
+const BACK_SHAPE: PaddedShape = {
+  half: new Vector3(BACK.width / 2, BACK.height / 2, BACK.depth / 2),
+  radius: BACK_RADIUS,
+  deform: bendBack,
+};
+
+/**
+ * A padded pillow: a soft box whose front and back swell a little in the
+ * middle, firm enough to keep a defined, piped edge.
+ */
+function pillowShape(width: number, height: number, depth: number): PaddedShape {
+  return {
+    half: new Vector3(width / 2, height / 2, depth / 2),
+    radius: Math.min(height, depth) * 0.28,
+    deform: (p) => {
+      const swell =
+        Math.max(0, 1 - (p.x / (width / 2)) ** 2) * Math.max(0, 1 - (p.y / (height / 2)) ** 2);
+      p.z *= 1 + 0.18 * swell;
+    },
+  };
+}
+
+function paddedGeometry(shape: PaddedShape, segments: [number, number, number]) {
+  const { half, radius, deform } = shape;
+  return softBox(half.x * 2, half.y * 2, half.z * 2, radius, segments, deform);
 }
 
 /** A twin-wheel caster turned to `swivel`: wheels, the hood between them and the stem. */
@@ -246,22 +267,62 @@ export function buildChair(): Group {
   );
   for (const side of [-1, 1] as const) group.add(armrest(side, nylon, steel, plain));
 
+  const pipe = pipingLeather();
   const back = new Group();
-  back.add(
+  // The shell and its trim share one frame, centred on the shell.
+  const shell = new Group();
+  shell.position.y = BACK.height / 2;
+  shell.add(
+    makeMesh(paddedGeometry(BACK_SHAPE, [24, 40, 4]), [
+      plain,
+      plain,
+      plain,
+      plain,
+      backFront,
+      backRear,
+    ]),
+  );
+  // Oxblood piping welted into both edges, up the sides and over the top.
+  const foot = -BACK.height / 2 + 0.03;
+  for (const face of [1, -1] as const)
+    shell.add(
+      makeMesh(piping(BACK_SHAPE, face, 0.0055, { bottom: foot }), pipe, { castShadow: false }),
+    );
+  back.add(shell);
+
+  // Head pillow, piped front and back, on a webbing strap round the head
+  // of the backrest that buckles at the rear.
+  const headShape = pillowShape(0.26, 0.14, 0.065);
+  const head = new Group();
+  head.add(makeMesh(paddedGeometry(headShape, [12, 8, 4]), plain));
+  for (const face of [1, -1] as const)
+    head.add(
+      makeMesh(piping(headShape, face, 0.0042, { closed: true }), pipe, { castShadow: false }),
+    );
+  back.add(place(head, 0, 0.72, 0.088));
+  const webbing = new MeshStandardMaterial({
+    color: '#161618',
+    roughness: 0.85,
+    side: DoubleSide,
+  });
+  const band = strap(BACK_SHAPE, 0.745 - BACK.height / 2, 0.026, 0.0025);
+  shell.add(makeMesh(band.geometry, webbing, { castShadow: false }));
+  shell.add(
     place(
-      makeMesh(backGeometry(), [plain, plain, plain, plain, backFront, backRear]),
-      0,
-      BACK.height / 2,
-      0,
+      box(0.04, 0.034, 0.008, nylon, { radius: 0.003, castShadow: false }),
+      band.rear.x,
+      band.rear.y,
+      band.rear.z - 0.004,
     ),
   );
-  // Pillows held on by straps through the harness slots.
-  const head = makeMesh(pillowGeometry(0.25, 0.13, 0.07), plain);
-  back.add(place(head, 0, 0.72, 0.085));
-  const lumbar = makeMesh(pillowGeometry(0.3, 0.16, 0.085), plain);
+
+  const lumbarShape = pillowShape(0.3, 0.16, 0.085);
+  const lumbar = new Group();
+  lumbar.add(makeMesh(paddedGeometry(lumbarShape, [12, 8, 4]), plain));
+  lumbar.add(
+    makeMesh(piping(lumbarShape, 1, 0.0042, { closed: true }), pipe, { castShadow: false }),
+  );
   back.add(place(lumbar, 0, 0.2, 0.115, [0.06, 0, 0]));
-  for (const x of [-0.08, 0.08])
-    back.add(place(box(0.025, 0.12, 0.004, nylon, { castShadow: false }), x, 0.71, 0.04));
   back.position.copy(PIVOT);
   back.rotation.x = RECLINE;
   group.add(back);

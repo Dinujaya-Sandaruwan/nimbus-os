@@ -2,7 +2,8 @@ import {
   BoxGeometry,
   type BufferGeometry,
   MathUtils,
-  MeshStandardMaterial,
+  MeshPhysicalMaterial,
+  type MeshPhysicalMaterialParameters,
   type Texture,
   Vector3,
 } from 'three';
@@ -94,7 +95,9 @@ export function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 const SIZE = 512;
-const BLACK = '#18181b';
+/** Black leatherette, lifted to a real black hide's albedo (about 0.04) so it shades instead of reading as a hole. */
+const BLACK = '#3a3a3e';
+const SHELL = '#36363a';
 const RED = '#6a1820';
 const THREAD = '#7a2a30';
 
@@ -122,11 +125,11 @@ function seam(
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   const length = Math.hypot(dx, dy);
-  const nx = (-dy / length) * 6;
-  const ny = (dx / length) * 6;
+  const nx = (-dy / length) * 4.5;
+  const ny = (dx / length) * 4.5;
   color.strokeStyle = THREAD;
-  color.lineWidth = 1.6;
-  color.setLineDash([5, 4]);
+  color.lineWidth = 1.3;
+  color.setLineDash([3, 2.5]);
   for (const side of [-1, 1]) {
     color.beginPath();
     color.moveTo(from[0] + nx * side, from[1] + ny * side);
@@ -175,10 +178,10 @@ function panel(
   blurred.ctx.filter = 'blur(2.5px)';
   blurred.ctx.drawImage(height.canvas, 0, 0);
   const pixels = blurred.ctx.getImageData(0, 0, SIZE, SIZE).data;
-  const grain = fbm(SIZE, { cellsX: 96, octaves: 2, seed });
+  const grain = fbm(SIZE, { cellsX: 220, octaves: 2, seed });
   const field = new Float32Array(SIZE * SIZE);
   for (let i = 0; i < field.length; i++)
-    field[i] = (pixels[i * 4] ?? 0) / 255 + ((grain[i] ?? 0) - 0.5) * 0.05;
+    field[i] = (pixels[i * 4] ?? 0) / 255 + ((grain[i] ?? 0) - 0.5) * 0.07;
   return { map: canvasTexture(color.canvas), normalMap: normalTexture(field, SIZE, 2.2) };
 }
 
@@ -215,6 +218,15 @@ export function backPanel(): PanelMaps {
     const rows = 8;
     const rowH = (SIZE * 0.62) / rows;
     for (let r = 0; r < rows; r++) puff(height, x0, top + r * rowH, x1 - x0, rowH);
+    // Perforated centre: staggered rows of punched holes for breathing.
+    color.fillStyle = '#19191c';
+    for (let row = 0, y = top + 5; y < top + rows * rowH - 4; row++, y += 7) {
+      for (let x = x0 + 7 + (row % 2) * 3.5; x < x1 - 5; x += 7) {
+        color.beginPath();
+        color.arc(x, y, 1.15, 0, Math.PI * 2);
+        color.fill();
+      }
+    }
     for (const x of [x0, x1]) seam(color, height, [x, SIZE * 0.17], [x, SIZE]);
     for (let r = 0; r <= rows; r++) seam(color, height, [x0, top + r * rowH], [x1, top + r * rowH]);
     // The head section, stitched off from the shoulders.
@@ -239,47 +251,47 @@ export function backPanel(): PanelMaps {
 }
 
 /**
- * The backrest's rear: oxblood piping round the edge, a stitched shell
- * panel set a little in from it, the head stitched off as on the front and
- * a raised diamond emblem between the shoulders. Symmetric, because a box's
- * rear face is mirrored in u.
+ * The backrest's rear: a stitched shell panel set a little in from the
+ * edge (the piping cord itself is modelled), split into a centre and two
+ * side panels by double-needle seams, the head stitched off as on the front
+ * and a small debossed diamond between the shoulders. Symmetric, because a
+ * box's rear face is mirrored in u.
  */
 export function rearPanel(): PanelMaps {
   return panel(53, (color, height) => {
-    // Piping: a rolled cord along both sides and over the top.
-    const pipe = SIZE * 0.022;
-    color.fillStyle = RED;
-    color.fillRect(0, 0, pipe, SIZE);
-    color.fillRect(SIZE - pipe, 0, pipe, SIZE);
-    color.fillRect(0, 0, SIZE, pipe);
-    height.fillStyle = '#ffffff';
-    for (const [x, y, w, h] of [
-      [0, 0, pipe, SIZE],
-      [SIZE - pipe, 0, pipe, SIZE],
-      [0, 0, SIZE, pipe],
-    ] as const)
-      height.fillRect(x, y, w, h);
-
-    // The shell panel, sunk a touch below the border round it.
+    // The shell panel, sunk a touch below the rolled border round it.
     const x0 = SIZE * 0.1;
     const x1 = SIZE * 0.9;
     const y0 = SIZE * 0.07;
     const y1 = SIZE * 0.95;
     height.fillStyle = '#b4b4b4';
     height.fillRect(x0, y0, x1 - x0, y1 - y0);
-    color.fillStyle = '#141417';
+    color.fillStyle = SHELL;
     color.fillRect(x0, y0, x1 - x0, y1 - y0);
     seam(color, height, [x0, y0], [x1, y0]);
     seam(color, height, [x1, y0], [x1, y1]);
     seam(color, height, [x1, y1], [x0, y1]);
     seam(color, height, [x0, y1], [x0, y0]);
     seam(color, height, [x0, SIZE * 0.17], [x1, SIZE * 0.17]);
+    // Side panels, each padded a little proud of the centre.
+    for (const [a, b] of [
+      [x0, SIZE * 0.33],
+      [SIZE * 0.67, x1],
+    ] as const) {
+      const g = height.createLinearGradient(a, 0, b, 0);
+      g.addColorStop(0, '#b4b4b4');
+      g.addColorStop(0.5, '#c6c6c6');
+      g.addColorStop(1, '#b4b4b4');
+      height.fillStyle = g;
+      height.fillRect(a, SIZE * 0.17, b - a, y1 - SIZE * 0.17);
+    }
+    for (const x of [SIZE * 0.33, SIZE * 0.67]) seam(color, height, [x, SIZE * 0.17], [x, y1]);
 
-    // Diamond emblem, embossed and outlined in thread.
+    // A small diamond, debossed into the centre panel and outlined in thread.
     const cx = SIZE / 2;
-    const cy = SIZE * 0.34;
-    const rx = SIZE * 0.07;
-    const ry = SIZE * 0.05;
+    const cy = SIZE * 0.3;
+    const rx = SIZE * 0.038;
+    const ry = SIZE * 0.027;
     const diamond = (ctx: CanvasRenderingContext2D, grow: number) => {
       ctx.beginPath();
       ctx.moveTo(cx, cy - ry - grow);
@@ -288,37 +300,52 @@ export function rearPanel(): PanelMaps {
       ctx.lineTo(cx - rx - grow, cy);
       ctx.closePath();
     };
-    height.fillStyle = '#f0f0f0';
+    height.fillStyle = '#a4a4a4';
     diamond(height, 0);
     height.fill();
-    color.fillStyle = RED;
-    diamond(color, -SIZE * 0.022);
+    color.fillStyle = '#3a1418';
+    diamond(color, -SIZE * 0.01);
     color.fill();
     color.strokeStyle = THREAD;
-    color.lineWidth = 1.6;
-    color.setLineDash([5, 4]);
+    color.lineWidth = 1.2;
+    color.setLineDash([3, 3]);
     diamond(color, 0);
     color.stroke();
     color.setLineDash([]);
   });
 }
 
-/** Plain leatherette for the sides and back: fine grain only. */
-export function leatherette(): MeshStandardMaterial {
-  const size = 256;
-  const grain = fbm(size, { cellsX: 48, octaves: 3, seed: 5 });
-  return new MeshStandardMaterial({
-    color: BLACK,
-    roughness: 0.58,
-    normalMap: normalTexture(grain, size, 0.3, { repeat: [6, 6] }),
+/**
+ * Leather's finish: a soft, broad sheen from a thin clear coat over a
+ * satin base, so a padded curve picks up a highlight without looking wet.
+ */
+function leather(options: MeshPhysicalMaterialParameters): MeshPhysicalMaterial {
+  return new MeshPhysicalMaterial({
+    roughness: 0.5,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.42,
+    ...options,
   });
 }
 
+/** Pebbled grain for plain leatherette faces, tiled. */
+function grainNormal(seed: number, repeat: number): Texture {
+  const size = 256;
+  const grain = fbm(size, { cellsX: 64, octaves: 3, seed });
+  return normalTexture(grain, size, 1.6, { repeat: [repeat, repeat] });
+}
+
+/** Plain leatherette for the sides and back: grain only. */
+export function leatherette(): MeshPhysicalMaterial {
+  return leather({ color: BLACK, normalMap: grainNormal(5, 6) });
+}
+
+/** Oxblood leatherette for the piping cords. */
+export function pipingLeather(): MeshPhysicalMaterial {
+  return leather({ color: RED, roughness: 0.46, normalMap: grainNormal(9, 2) });
+}
+
 /** Material for an upholstered face with its panel maps. */
-export function upholstery(maps: PanelMaps): MeshStandardMaterial {
-  return new MeshStandardMaterial({
-    map: maps.map,
-    normalMap: maps.normalMap,
-    roughness: 0.56,
-  });
+export function upholstery(maps: PanelMaps): MeshPhysicalMaterial {
+  return leather({ map: maps.map, normalMap: maps.normalMap });
 }
