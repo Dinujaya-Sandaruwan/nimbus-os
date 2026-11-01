@@ -66,7 +66,8 @@ export function createHint(button: Vector3, eye: Vector3) {
     x: Math.min(Math.max(aim.x, PATCH.left + 0.3), PATCH.right - 0.06),
     y: PATCH.bottom + 0.022,
   });
-  const words = drawWords(w, h, at);
+  // The words end a hand's width short of the arrow's tip, leaving it room to curve.
+  const words = drawWords(w, h, at, tip.x - EM * PPM * 0.9);
   const arrow = drawArrow(w, h, words.end, tip, at(aim));
   const shown = createCanvas(w, h);
   const texture = canvasTexture(shown.canvas);
@@ -106,7 +107,10 @@ export function createHint(button: Vector3, eye: Vector3) {
     const { ctx } = shown;
     ctx.clearRect(0, 0, w, h);
     const reach = Math.min(t / WRITE, 1);
-    if (reach > 0) {
+    if (reach >= 1) {
+      // Written: the whole note, with no edge left to fade its last letters.
+      ctx.drawImage(words.canvas, 0, 0);
+    } else if (reach > 0) {
       // A soft edge travelling across the words, like the chalk moving.
       const edge = words.right * reach;
       ctx.save();
@@ -219,24 +223,36 @@ function prepare(ctx: CanvasRenderingContext2D) {
   ctx.textBaseline = 'alphabetic';
 }
 
-/** The two lines of words and their underline. Returns where the words end. */
-function drawWords(w: number, h: number, at: (p: Point) => Point) {
+const FONT = "Caveat, 'Segoe Print', cursive";
+
+/**
+ * The two lines of words and their underline, ending left of `limit` (canvas
+ * pixels): if the hand font is missing and a wider one stands in, the words
+ * shrink to fit rather than run off the wall patch. Returns where they end.
+ */
+function drawWords(w: number, h: number, at: (p: Point) => Point, limit: number) {
   const { canvas, ctx } = createCanvas(w, h);
   prepare(ctx);
   const rng = createRng(17);
   const one = 'Click here to';
   const two = 'turn on the computer';
-  const sizeOne = EM * PPM;
-  const sizeTwo = sizeOne * 1.12;
 
   // Line two's baseline start, in wall metres, under line one and indented.
   const origin = at({ x: PATCH.left + 0.04, y: PATCH.bottom + 0.125 });
+  // Everything below scales with the letter size, so measure once at full
+  // size and shrink the lot if line two would end past the limit.
+  const full = EM * PPM;
+  ctx.font = `700 ${full * 1.12}px ${FONT}`;
+  const fullTail = full * 0.5 + ctx.measureText(two).width + full * 0.28;
+  const sizeOne = full * Math.min(1, (limit - origin.x) / (fullTail * Math.cos(TILT)));
+  const sizeTwo = sizeOne * 1.12;
+
   ctx.translate(origin.x, origin.y);
   ctx.rotate(TILT);
-  ctx.font = `700 ${sizeOne}px Caveat, 'Segoe Print', cursive`;
+  ctx.font = `700 ${sizeOne}px ${FONT}`;
   chalkText(ctx, one, 0, -sizeOne * 1.12, rng);
   const indent = sizeOne * 0.5;
-  ctx.font = `700 ${sizeTwo}px Caveat, 'Segoe Print', cursive`;
+  ctx.font = `700 ${sizeTwo}px ${FONT}`;
   chalkText(ctx, two, indent, 0, rng);
   const length = ctx.measureText(two).width;
   // Underline right under line two, drooping a little in the middle.
