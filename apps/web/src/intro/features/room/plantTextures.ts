@@ -228,11 +228,16 @@ export function monsteraLeafTextures(options: {
   ctx.fill();
   mottle(ctx, size, size, seed * 13 + 1, 0.22, colors.tint && { to: colors.tint, strength: 0.5 });
 
-  // Veins: evenly spaced along the midrib, two more fanning into the lobes.
-  const veins: number[] = [];
+  // Veins: roughly evenly spaced along the midrib, never quite matching
+  // side to side, and two more fanning into the lobes.
   const count = 8;
-  for (let k = 0; k < count; k++)
-    veins.push(0.19 + (k / (count - 1)) * 0.66 + (rng() - 0.5) * 0.02);
+  const veinsBySide = new Map<number, number[]>();
+  for (const side of [-1, 1]) {
+    const row: number[] = [];
+    for (let k = 0; k < count; k++)
+      row.push(0.19 + (k / (count - 1)) * 0.66 + (rng() - 0.5) * 0.045);
+    veinsBySide.set(side, row);
+  }
   ctx.save();
   tracePath(ctx, f, MONSTERA);
   ctx.clip();
@@ -241,7 +246,7 @@ export function monsteraLeafTextures(options: {
     target.strokeStyle = isBump ? '#5c5c5c' : rgb(colors.vein, 0.32);
     target.lineCap = 'round';
     for (const side of [-1, 1]) {
-      for (const t0 of veins) {
+      for (const t0 of veinsBySide.get(side) ?? []) {
         target.lineWidth = isBump ? 5 : 2.4;
         target.beginPath();
         for (let s = 0; s <= 1.0001; s += 0.1) {
@@ -275,11 +280,15 @@ export function monsteraLeafTextures(options: {
     margin(ctx, f, MONSTERA, [20, 44, 22], 6, 0.35);
   }
 
-  // Splits between neighbouring veins, wider at the margin.
+  // Splits between neighbouring veins, wider at the margin, and holes by the
+  // midrib. The whole blade is kept first: the cut-outs are rounded off below
+  // and the colour under every edge must stay leaf, never the empty canvas.
+  const blade = ctx.getImageData(0, 0, size, size);
   ctx.save();
   ctx.globalCompositeOperation = 'destination-out';
   ctx.fillStyle = '#000';
   for (const side of [-1, 1]) {
+    const veins = veinsBySide.get(side) ?? [];
     const gaps: number[] = [];
     for (let k = 0; k < veins.length - 1; k++) gaps.push(k);
     gaps.sort(() => rng() - 0.5);
@@ -287,8 +296,9 @@ export function monsteraLeafTextures(options: {
     for (let k = 0; k < veins.length - 1; k++) {
       const t0 = ((veins[k] ?? 0) + (veins[k + 1] ?? 0)) / 2;
       if (cut.has(k)) {
-        const s0 = 0.2 + rng() * 0.25;
-        const wide = 12 + rng() * 12;
+        // Some splits run nearly to the midrib, some barely start.
+        const s0 = 0.12 + rng() * 0.36;
+        const wide = 10 + rng() * 12;
         const left: [number, number][] = [];
         const right: [number, number][] = [];
         for (let i = 0; i <= 12; i++) {
@@ -300,7 +310,7 @@ export function monsteraLeafTextures(options: {
           const dx = f.x(n2) - px;
           const dy = f.y(t2) - py;
           const len = Math.hypot(dx, dy) || 1;
-          const half = 1 + wide * Math.pow(i / 12, 1.6);
+          const half = 2.6 + wide * Math.pow(i / 12, 1.5);
           left.push([px - (dy / len) * half, py + (dx / len) * half]);
           right.push([px + (dy / len) * half, py - (dx / len) * half]);
         }
@@ -313,16 +323,16 @@ export function monsteraLeafTextures(options: {
         ctx.closePath();
         ctx.fill();
       }
-      if (holes && k > 0 && k < veins.length - 2 && rng() > 0.3) {
-        const s = 0.14 + rng() * 0.1;
+      if (holes && k > 0 && k < veins.length - 2 && rng() > 0.25) {
+        const s = 0.13 + rng() * 0.12;
         const [n, t] = monsteraVein(t0, s, side);
         const [n2, t2] = monsteraVein(t0, s + 0.05, side);
         ctx.beginPath();
         ctx.ellipse(
           f.x(n),
           f.y(t),
-          5 + rng() * 6,
-          2.2 + rng() * 1.5,
+          12 + rng() * 13,
+          3.5 + rng() * 3.5,
           Math.atan2(f.y(t2) - f.y(t), f.x(n2) - f.x(n)),
           0,
           Math.PI * 2,
@@ -332,7 +342,57 @@ export function monsteraLeafTextures(options: {
     }
   }
   ctx.restore();
+  roundCutouts(ctx, blade, age === 'old' ? [92, 70, 34] : [22, 46, 24]);
   return finish(color, bump);
+}
+
+/** Box-blurs a single-channel field in place, `radius` pixels each way, rows then columns. */
+function blurField(field: Float32Array, size: number, radius: number): void {
+  const line = new Float32Array(size);
+  for (const vertical of [false, true]) {
+    for (let a = 0; a < size; a++) {
+      const at = (b: number) => (vertical ? b * size + a : a * size + b);
+      let sum = 0;
+      for (let b = -radius; b <= radius; b++)
+        sum += field[at(Math.min(size - 1, Math.max(0, b)))] ?? 0;
+      for (let b = 0; b < size; b++) {
+        line[b] = sum / (radius * 2 + 1);
+        sum +=
+          (field[at(Math.min(size - 1, b + radius + 1))] ?? 0) -
+          (field[at(Math.max(0, b - radius))] ?? 0);
+      }
+      for (let b = 0; b < size; b++) field[at(b)] = line[b] ?? 0;
+    }
+  }
+}
+
+/**
+ * Rounds the cut-outs off and pads the colour past every edge. Splits cut
+ * with straight lines leave square-cornered segments like comb teeth; a real
+ * leaf tears and grows into rounded lobes and slits. Blurring the alpha and
+ * cutting it again at half rounds every corner. The colour under the new
+ * alpha comes from the uncut blade, and outside the blade from `pad`, so
+ * filtering at the edge blends towards leaf, never towards the black (or
+ * white) of an empty canvas. The last few pixels in from an edge darken a
+ * little, as a leaf's margin does.
+ */
+function roundCutouts(ctx: CanvasRenderingContext2D, blade: ImageData, pad: Rgb): void {
+  const size = blade.width;
+  const cut = ctx.getImageData(0, 0, size, size);
+  const field = new Float32Array(size * size);
+  for (let i = 0; i < field.length; i++) field[i] = (cut.data[i * 4 + 3] ?? 0) / 255;
+  blurField(field, size, 3);
+  blurField(field, size, 2);
+  const out = ctx.createImageData(size, size);
+  for (let i = 0; i < field.length; i++) {
+    const v = field[i] ?? 0;
+    const inside = (blade.data[i * 4 + 3] ?? 0) > 0;
+    const rim = 1 - 0.28 * (1 - Math.min(1, Math.max(0, (v - 0.5) / 0.22)));
+    for (let c = 0; c < 3; c++)
+      out.data[i * 4 + c] = (inside ? (blade.data[i * 4 + c] ?? 0) : (pad[c] ?? 0)) * rim;
+    out.data[i * 4 + 3] = Math.min(1, Math.max(0, (v - 0.42) / 0.16)) * 255;
+  }
+  ctx.putImageData(out, 0, 0);
 }
 
 // ------------------------------------------------------------- Snake plant

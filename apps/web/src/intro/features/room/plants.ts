@@ -109,14 +109,16 @@ export function buildMonstera(): Group {
         length,
         width: length * 0.9,
         base: MONSTERA_STALK,
-        along: 10,
-        across: 8,
-        // New leaves are still half rolled; older ones open out and droop at the edges.
-        fold: young ? 0.3 : 0.12,
-        cup: young ? length * 0.12 : -length * 0.1,
-        bend: young ? 0.25 : 0.35 + pitch * 0.5,
-        twist: (rng() - 0.5) * 0.3,
-        wave: young ? 0.002 : 0.006,
+        along: 18,
+        across: 14,
+        // New leaves are still half rolled; older ones open out, the two
+        // halves hang off the midrib like a tent and the margin ripples
+        // where the segments between the splits flop their own way.
+        fold: young ? 0.3 : 0.18,
+        cup: young ? length * 0.12 : -length * (0.2 + rng() * 0.08),
+        bend: young ? 0.25 : 0.55 + pitch * 0.6,
+        twist: (rng() - 0.5) * 0.45,
+        wave: young ? 0.002 : 0.011,
         seed: 50 + index,
         widths: looks[kind].widths,
       }),
