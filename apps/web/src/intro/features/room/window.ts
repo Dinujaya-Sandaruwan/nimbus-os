@@ -42,7 +42,9 @@ function buildReveal(): Group {
   group.add(place(box(depth, height, 0.02, plaster), x, y, z - width / 2 - 0.01));
   group.add(place(box(depth, height, 0.02, plaster), x, y, z + width / 2 + 0.01));
 
-  const sill = new MeshStandardMaterial({ color: '#e1ddd4', roughness: 0.45 });
+  // Painted MDF, a step below the frame's white and satin rather than glossy,
+  // so the daylight pouring over it doesn't burn out to a flat white bar.
+  const sill = new MeshStandardMaterial({ color: '#c9c4ba', roughness: 0.68 });
   group.add(
     place(
       box(depth * 0.55 + 0.08, 0.03, width + 0.14, sill, { radius: 0.005 }),
@@ -127,10 +129,11 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
   const group = new Group();
   group.name = 'window';
   const view = buildWindowView();
+  const frame = buildWindowFrame();
   group.add(
     view.group,
     buildReveal(),
-    buildWindowFrame(),
+    frame.group,
     buildCurtains(),
     buildRadiator(WALL, WINDOW.z, WINDOW.width * 0.8),
     buildSillPlant(),
@@ -146,6 +149,7 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
     group,
     daylight: allOf(
       view.daylight,
+      frame.daylight,
       lightBlend(
         light,
         { color: '#8ea3e0', intensity: 5 },

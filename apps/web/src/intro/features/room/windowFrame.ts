@@ -1,6 +1,7 @@
 import { CylinderGeometry, Group, type Material, MeshStandardMaterial, PlaneGeometry } from 'three';
 
 import { ROOM, WINDOW } from '@/intro/shared/layout';
+import { type Daylight, lerp3 } from '@/intro/shared/render/daylight';
 import { glass } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
@@ -100,7 +101,7 @@ function hinge(z: number, y: number, hardware: Material) {
  * double glazed behind beads, sealed with a rubber gasket, hung on barrel
  * hinges and closed with a lever handle; a trickle vent sits in the head.
  */
-export function buildWindowFrame(): Group {
+export function buildWindowFrame(): { group: Group; daylight: Daylight } {
   const group = new Group();
   const paint = new MeshStandardMaterial({ color: '#d9d4ca', roughness: 0.55 });
   const spacer = new MeshStandardMaterial({ color: '#4b4e54', roughness: 0.4, metalness: 0.6 });
@@ -195,13 +196,21 @@ export function buildWindowFrame(): Group {
     group.add(hinge(hinged, sash.y1 - 0.09, hardware), hinge(hinged, sash.y0 + 0.1, hardware));
   }
 
-  const pane = makeMesh(
-    new PlaneGeometry(inner.z1 - inner.z0, inner.y1 - inner.y0),
-    glass('#a9b8d6', 0.05),
-    { castShadow: false, receiveShadow: false },
-  );
+  const sheet = glass('#a9b8d6', 0.05);
+  const pane = makeMesh(new PlaneGeometry(inner.z1 - inner.z0, inner.y1 - inner.y0), sheet, {
+    castShadow: false,
+    receiveShadow: false,
+  });
   pane.rotation.y = Math.PI / 2;
   pane.position.set(GLASS_X, y, z);
   group.add(pane);
-  return group;
+  return {
+    group,
+    // With the street dark behind it, glass turns into a mirror of the lit
+    // room; by day the view outside swamps the reflection.
+    daylight: (t) => {
+      sheet.opacity = lerp3(t, 0.2, 0.11, 0.05);
+      sheet.envMapIntensity = lerp3(t, 2.4, 1.9, 1.6);
+    },
+  };
 }
