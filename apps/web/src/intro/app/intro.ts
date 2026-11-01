@@ -230,10 +230,12 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     if (new URLSearchParams(window.location.search).has('bench')) {
       // Pinned for the bench so every screenshot matches: 10:10:30 on the clock.
       const benchClock = new Date(2026, 0, 1, 10, 10, 30);
+      // Where the room opens, before the visitor has turned the camera.
+      const benchHome = rig.homePose();
       void import('./bench').then(({ installBench }) =>
         installBench({
           stage,
-          homePose: () => rig.homePose(),
+          homePose: () => benchHome,
           noticePose: () => rig.fitPose(notice.boardFocus, 1.08),
           freeze(level) {
             applyDaylight(level);
