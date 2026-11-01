@@ -17,6 +17,7 @@ import { glow, metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 import type { Quality } from '@/intro/shared/render/quality';
 
+import { buildChair } from './chair';
 import { lampDetails } from './lampParts';
 import { woodMaps } from './textures';
 
@@ -235,47 +236,6 @@ function buildShelf(): Group {
 }
 
 /** Gaming chair rolled off to the side of the room, out of the way of the desk and the board. */
-function buildChair(): Group {
-  const group = new Group();
-  group.name = 'chair';
-  const leather = new MeshStandardMaterial({ color: '#141417', roughness: 0.48, metalness: 0 });
-  const accent = new MeshStandardMaterial({ color: '#8c1c2a', roughness: 0.5 });
-  const steel = metal('#1d1e22', 0.4);
-
-  for (let i = 0; i < 5; i++) {
-    const angle = (i / 5) * Math.PI * 2;
-    const leg = box(0.3, 0.035, 0.05, steel, { radius: 0.01 });
-    leg.position.set(Math.cos(angle) * 0.15, 0.075, Math.sin(angle) * 0.15);
-    leg.rotation.y = -angle;
-    group.add(leg);
-    const wheel = makeMesh(new CylinderGeometry(0.028, 0.028, 0.03, 16), steel);
-    wheel.rotation.x = Math.PI / 2;
-    wheel.rotation.y = -angle;
-    wheel.position.set(Math.cos(angle) * 0.29, 0.03, Math.sin(angle) * 0.29);
-    group.add(wheel);
-  }
-  group.add(place(makeMesh(new CylinderGeometry(0.025, 0.028, 0.32, 16), steel), 0, 0.25, 0));
-  group.add(place(box(0.52, 0.1, 0.52, leather, { radius: 0.04, segments: 3 }), 0, 0.46, 0));
-
-  const back = new Group();
-  back.add(place(box(0.5, 0.82, 0.1, leather, { radius: 0.045, segments: 3 }), 0, 0.41, 0));
-  back.add(place(box(0.05, 0.7, 0.02, accent, { radius: 0.008 }), -0.17, 0.4, 0.05));
-  back.add(place(box(0.05, 0.7, 0.02, accent, { radius: 0.008 }), 0.17, 0.4, 0.05));
-  back.add(place(box(0.26, 0.12, 0.08, leather, { radius: 0.04, segments: 3 }), 0, 0.72, 0.08));
-  back.position.set(0, 0.5, -0.24);
-  back.rotation.x = -0.12;
-  group.add(back);
-
-  for (const x of [-0.27, 0.27]) {
-    group.add(place(box(0.035, 0.22, 0.04, steel), x, 0.6, -0.02));
-    group.add(place(box(0.07, 0.03, 0.26, leather, { radius: 0.012 }), x, 0.72, 0.02));
-  }
-
-  group.position.set(-1.9, 0, -0.6);
-  group.rotation.y = 0.9;
-  return group;
-}
-
 export function buildFurniture(quality: Quality) {
   const group = new Group();
   const lamp = buildLamp(quality);
