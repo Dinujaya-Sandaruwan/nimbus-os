@@ -21,7 +21,7 @@ const LINK_HOVER = [33, 78, 214] as const;
 
 const GREETING = 'Hey there,';
 const BODY =
-  'before you press that power button, a quick heads-up. Behind this room is Nimbus OS, a whole operating system (real Linux, running in an emulator) that boots right here in your browser. It has to download a lot first and then leans hard on your CPU and memory, so it will feel slow on older or low-end machines, and phones will really struggle. A recent laptop or desktop with Chrome, Edge, Firefox or Safari gives it the best chance. Thanks for your patience!';
+  'before you press that power button, a quick heads-up. Behind this room is Nimbus OS, a whole operating system (real Linux in an emulator) running in your browser. Only about 8 MB comes down before it boots; the rest streams in as needed. The real work is your computer pretending to be another machine, which leans hard on your CPU and memory, so older or low-end machines feel slow and phones struggle. A recent laptop or desktop with Chrome, Edge, Firefox or Safari works best. Thanks for your patience!';
 const SIGNATURE = '— Dinujaya';
 const LINK_LEAD = 'Only here to meet me?';
 const LINK_TEXT = 'Take the light page →';
