@@ -3,45 +3,19 @@ import {
   DoubleSide,
   Group,
   IcosahedronGeometry,
-  PlaneGeometry,
   MeshStandardMaterial,
   TorusGeometry,
   Vector3,
 } from 'three';
 
-import { CORKBOARD, ROOM } from '@/intro/shared/layout';
-import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+import { ROOM } from '@/intro/shared/layout';
+import { makeMesh, place } from '@/intro/shared/render/meshes';
 import { createCanvas, canvasTexture } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
 import { buildBackpack } from './backpack';
 import { buildPower } from './power';
-import { cardboardTexture, pizzaLidTexture } from './textures';
-
-/** Moving boxes nobody unpacked, stacked under the notice board, pizza box on top. */
-function buildBoxes(): Group {
-  const group = new Group();
-  const big = new MeshStandardMaterial({ map: cardboardTexture(7), roughness: 0.95 });
-  const small = new MeshStandardMaterial({ map: cardboardTexture(19), roughness: 0.95 });
-  const x = CORKBOARD.x - 0.2;
-  const z = ROOM.backZ + 0.3;
-  group.add(place(box(0.55, 0.42, 0.45, big, { radius: 0.01 }), x, 0.21, z, [0, 0.08, 0]));
-  group.add(
-    place(box(0.42, 0.3, 0.36, small, { radius: 0.01 }), x + 0.05, 0.57, z + 0.02, [0, -0.12, 0]),
-  );
-
-  const pizza = new MeshStandardMaterial({ color: '#c9a778', roughness: 0.9 });
-  const lid = box(0.36, 0.035, 0.36, pizza, { radius: 0.004 });
-  group.add(place(lid, x + 0.02, 0.74, z + 0.04, [0, 0.35, 0]));
-  // The printed top of the lid.
-  const print = makeMesh(
-    new PlaneGeometry(0.352, 0.352),
-    new MeshStandardMaterial({ map: pizzaLidTexture(), roughness: 0.85 }),
-    { castShadow: false },
-  );
-  group.add(place(print, x + 0.02, 0.7578, z + 0.04, [-Math.PI / 2, 0, 0.35]));
-  return group;
-}
+import { buildMovingBoxes } from './cardboard';
 
 /**
  * A ball of screwed-up paper: a sphere dented along a handful of random
@@ -153,6 +127,6 @@ function buildBin(): Group {
 export function buildClutter(): Group {
   const group = new Group();
   group.name = 'clutter';
-  group.add(buildBoxes(), buildBin(), buildPower(), buildBackpack());
+  group.add(buildMovingBoxes(), buildBin(), buildPower(), buildBackpack());
   return group;
 }
