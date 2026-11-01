@@ -1,11 +1,22 @@
 import './hint.css';
 
 const SVG = 'http://www.w3.org/2000/svg';
+/** The note is written slightly uphill, as a hand writes on a wall. */
+const TILT = (-4 * Math.PI) / 180;
+const COS = Math.cos(TILT);
+const SIN = Math.sin(TILT);
+/** Clearance from the screen edges; the bottom keeps clear of the room controls. */
+const MARGIN = 16;
+const MARGIN_BOTTOM = 84;
 
 interface Point {
   x: number;
   y: number;
 }
+
+/** Where the note sits relative to the button. */
+type Side = 'up-left' | 'up-right' | 'up' | 'down-left' | 'down-right' | 'above';
+const SIDES: Side[] = ['up-left', 'up-right', 'up', 'down-left', 'down-right', 'above'];
 
 function el<K extends keyof SVGElementTagNameMap>(
   name: K,
@@ -17,6 +28,21 @@ function el<K extends keyof SVGElementTagNameMap>(
 }
 
 const f1 = (n: number) => n.toFixed(1);
+const pt = (p: Point) => `${f1(p.x)} ${f1(p.y)}`;
+
+/** Note space (origin on line two's baseline, tilted) to screen space. */
+function toScreen(anchor: Point, local: Point): Point {
+  return {
+    x: anchor.x + local.x * COS - local.y * SIN,
+    y: anchor.y + local.x * SIN + local.y * COS,
+  };
+}
+
+function toLocal(anchor: Point, screen: Point): Point {
+  const dx = screen.x - anchor.x;
+  const dy = screen.y - anchor.y;
+  return { x: dx * COS + dy * SIN, y: -dx * SIN + dy * COS };
+}
 
 /** A hand-drawn loop around a point: a bit more than one turn, never quite round. */
 function loopPath(center: Point, radius: number): string {
@@ -39,7 +65,10 @@ function loopPath(center: Point, radius: number): string {
  * The pencil note pointing at the power button: "Click here to turn on the
  * computer", a curved arrow and a scribbled circle. It is an SVG overlay
  * re-laid out from the button's projected screen position every frame, so it
- * stays pinned as the camera sways and on any screen size.
+ * stays pinned as the camera moves and on any screen size. The words go on
+ * whichever side of the button has room, the arrow leaves the words from the
+ * edge facing the button and lands pointing straight at it, and when the
+ * camera leaves no room for the note at all it fades out.
  */
 export function createHint(container: HTMLElement) {
   const root = el('svg', { class: 'hint', 'aria-hidden': 'true' });
@@ -59,20 +88,34 @@ export function createHint(container: HTMLElement) {
   root.append(defs);
 
   const group = el('g', { class: 'hint__ink', filter: 'url(#hint-pencil)' });
+  // The words and their underline share one tilted frame, so the line runs
+  // with the writing instead of drifting away from it towards the end.
+  const note = el('g', { class: 'hint__note' });
   const lineOne = el('text', { class: 'hint__text hint__text--one' });
   lineOne.textContent = 'Click here to';
   const lineTwo = el('text', { class: 'hint__text hint__text--two' });
   lineTwo.textContent = 'turn on the computer';
   const underline = el('path', { class: 'hint__stroke hint__stroke--underline', pathLength: '1' });
+  note.append(lineOne, lineTwo, underline);
   const arrow = el('path', { class: 'hint__stroke hint__stroke--arrow', pathLength: '1' });
   const head = el('path', { class: 'hint__stroke hint__stroke--head', pathLength: '1' });
   const loop = el('path', { class: 'hint__stroke hint__stroke--loop', pathLength: '1' });
-  group.append(lineOne, lineTwo, underline, arrow, head, loop);
+  group.append(note, arrow, head, loop);
   root.append(group);
   container.append(root);
 
   let last = { x: NaN, y: NaN, r: NaN, w: 0, h: 0 };
+  let side: Side = 'up-left';
   let drawn = false;
+  // Caveat may arrive after the first layout; measure again once it has.
+  void document.fonts.ready.then(() => (last = { ...last, w: 0 }));
+
+  /** Text widths in px, measured, with estimates until the text renders. */
+  function measure(size: number) {
+    const one = lineOne.getComputedTextLength() || size * 4.6;
+    const two = lineTwo.getComputedTextLength() || size * 8.4;
+    return { one, two };
+  }
 
   function layout(button: Point, radius: number): void {
     const width = window.innerWidth;
@@ -81,65 +124,143 @@ export function createHint(container: HTMLElement) {
     root.style.setProperty('--hint-size', `${size}px`);
     root.setAttribute('viewBox', `0 0 ${width} ${height}`);
 
-    const textWidth = size * 8.4;
-    const textHeight = size * 2.2;
-    const gap = size * 2.6;
-    // Prefer up and to the left of the button; on narrow screens go straight up.
-    let right = button.x - gap;
-    let bottom = button.y - gap * 1.05;
-    if (right - textWidth < 16) {
-      right = Math.min(button.x + textWidth * 0.35, width - 16);
-      bottom = button.y - gap * 1.6;
-    }
-    right = Math.min(Math.max(right, textWidth + 16), width - 16);
-    bottom = Math.min(Math.max(bottom, textHeight + 16), height - 16);
-    const left = right - textWidth;
-
-    lineOne.setAttribute('x', f1(left));
-    lineOne.setAttribute('y', f1(bottom - size * 1.1));
-    lineTwo.setAttribute('x', f1(left + size * 0.5));
-    lineTwo.setAttribute('y', f1(bottom));
-    underline.setAttribute(
-      'd',
-      `M${f1(left + size * 0.55)} ${f1(bottom + size * 0.28)} Q${f1(left + textWidth * 0.5)} ${f1(bottom + size * 0.42)} ${f1(right - size * 0.1)} ${f1(bottom + size * 0.18)}`,
-    );
-
-    // Arrow from the end of the text, bowing up, stopping short of the loop.
-    const start = { x: right + size * 0.25, y: bottom - size * 0.55 };
-    const loopRadius = Math.max(radius * 2.1, size * 0.62);
-    const dx = button.x - start.x;
-    const dy = button.y - start.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const end = {
-      x: button.x - (dx / length) * (loopRadius + size * 0.3),
-      y: button.y - (dy / length) * (loopRadius + size * 0.3),
+    const { one, two } = measure(size);
+    const indent = size * 0.5;
+    const textWidth = Math.max(one, indent + two);
+    // The note's footprint in its own frame: line one's ascenders to the
+    // underline and descenders below line two.
+    const box = {
+      left: -size * 0.1,
+      top: -size * 1.95,
+      right: textWidth + size * 0.1,
+      bottom: size * 0.45,
     };
-    // Bend towards the upper side of the chord.
-    let nx = -dy / length;
-    let ny = dx / length;
-    if (ny > 0) {
+    const boxWidth = box.right - box.left;
+    const boxHeight = box.bottom - box.top;
+    const loopRadius = Math.max(radius * 2.1, size * 0.62);
+    const gapX = Math.max(size * 1.8, loopRadius + size * 0.9);
+    const gapY = Math.max(size * 2.1, loopRadius + size * 1.1);
+
+    /** The anchor (line two's baseline start) that puts the box at `left`, `top`. */
+    const anchorAt = (left: number, top: number): Point => ({
+      x: left - box.left,
+      y: top - box.top,
+    });
+    function anchorFor(choice: Side): Point {
+      const above = button.y - gapY - boxHeight;
+      const below = button.y + gapY;
+      switch (choice) {
+        case 'up-left':
+          return anchorAt(button.x - gapX - boxWidth, above);
+        case 'up-right':
+          return anchorAt(button.x + gapX, above);
+        case 'up':
+          return anchorAt(button.x - boxWidth / 2, above - size * 0.6);
+        case 'down-left':
+          return anchorAt(button.x - gapX - boxWidth, below);
+        case 'down-right':
+          return anchorAt(button.x + gapX, below);
+        case 'above': {
+          // Last resort: straight above, slid sideways to stay on screen.
+          const left = Math.min(
+            Math.max(button.x - boxWidth / 2, MARGIN),
+            width - MARGIN - boxWidth,
+          );
+          return anchorAt(left, above - size * 0.6);
+        }
+      }
+    }
+    function fits(anchor: Point): boolean {
+      const corners = [
+        { x: box.left, y: box.top },
+        { x: box.right, y: box.top },
+        { x: box.left, y: box.bottom },
+        { x: box.right, y: box.bottom },
+      ].map((corner) => toScreen(anchor, corner));
+      return corners.every(
+        (c) =>
+          c.x >= MARGIN && c.x <= width - MARGIN && c.y >= MARGIN && c.y <= height - MARGIN_BOTTOM,
+      );
+    }
+
+    // Stay put while the current side still fits, so the note doesn't hop
+    // back and forth as the camera drifts across a boundary.
+    let anchor = anchorFor(side);
+    if (!fits(anchor)) {
+      const found = SIDES.find((choice) => fits(anchorFor(choice)));
+      root.classList.toggle('is-cramped', !found);
+      if (!found) return;
+      side = found;
+      anchor = anchorFor(side);
+    }
+    root.classList.remove('is-cramped');
+
+    note.setAttribute('transform', `rotate(${f1((TILT * 180) / Math.PI)} ${pt(anchor)})`);
+    lineOne.setAttribute('x', f1(anchor.x));
+    lineOne.setAttribute('y', f1(anchor.y - size * 1.1));
+    lineTwo.setAttribute('x', f1(anchor.x + indent));
+    lineTwo.setAttribute('y', f1(anchor.y));
+    // A quick stroke just under the baseline, through the descenders, from a
+    // touch before the words to a touch past them, lifting as it goes.
+    const a = { x: anchor.x + indent - size * 0.15, y: anchor.y + size * 0.19 };
+    const c = { x: anchor.x + indent + two * 0.5, y: anchor.y + size * 0.27 };
+    const b = { x: anchor.x + indent + two + size * 0.12, y: anchor.y + size * 0.1 };
+    underline.setAttribute('d', `M${pt(a)} Q${pt(c)} ${pt(b)}`);
+
+    // The arrow leaves the note where a line from its middle towards the
+    // button crosses a margin round the words, so it never cuts through them.
+    const pad = size * 0.32;
+    const centre = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
+    const target = toLocal(anchor, button);
+    const dx = target.x - centre.x;
+    const dy = target.y - centre.y;
+    const exit = Math.min(
+      dx > 0
+        ? (box.right + pad - centre.x) / dx
+        : dx < 0
+          ? (box.left - pad - centre.x) / dx
+          : Infinity,
+      dy > 0
+        ? (box.bottom + pad - centre.y) / dy
+        : dy < 0
+          ? (box.top - pad - centre.y) / dy
+          : Infinity,
+    );
+    const start = toScreen(anchor, { x: centre.x + dx * exit, y: centre.y + dy * exit });
+    const middle = toScreen(anchor, centre);
+
+    // One easy curve, bowed away from the words.
+    const stop = loopRadius + size * 0.28;
+    const chordX = button.x - start.x;
+    const chordY = button.y - start.y;
+    const chord = Math.hypot(chordX, chordY) || 1;
+    const rough = { x: button.x - (chordX / chord) * stop, y: button.y - (chordY / chord) * stop };
+    const span = Math.hypot(rough.x - start.x, rough.y - start.y);
+    let nx = -chordY / chord;
+    let ny = chordX / chord;
+    const mid = { x: (start.x + rough.x) / 2, y: (start.y + rough.y) / 2 };
+    if (nx * (mid.x - middle.x) + ny * (mid.y - middle.y) < 0) {
       nx = -nx;
       ny = -ny;
     }
-    const bow = Math.min(length * 0.32, size * 3);
-    const control = {
-      x: (start.x + end.x) / 2 + nx * bow,
-      y: (start.y + end.y) / 2 + ny * bow,
-    };
-    arrow.setAttribute(
-      'd',
-      `M${f1(start.x)} ${f1(start.y)} Q${f1(control.x)} ${f1(control.y)} ${f1(end.x)} ${f1(end.y)}`,
-    );
+    const bow = Math.min(span * 0.3, size * 2.4);
+    const control = { x: mid.x + nx * bow, y: mid.y + ny * bow };
+    // End on the line from the control point to the button, so the curve
+    // arrives heading straight at it and the head points right at the button.
+    const inX = button.x - control.x;
+    const inY = button.y - control.y;
+    const inLength = Math.hypot(inX, inY) || 1;
+    const end = { x: button.x - (inX / inLength) * stop, y: button.y - (inY / inLength) * stop };
+    arrow.setAttribute('d', `M${pt(start)} Q${pt(control)} ${pt(end)}`);
 
-    const tx = end.x - control.x;
-    const ty = end.y - control.y;
-    const tangent = Math.atan2(ty, tx);
-    const wing = size * 0.62;
-    const a1 = tangent + Math.PI - 0.5;
-    const a2 = tangent + Math.PI + 0.42;
+    // Two quick, slightly uneven strokes for the head.
+    const heading = Math.atan2(inY, inX);
+    const wing = Math.min(size * 0.55, Math.max(span * 0.35, size * 0.3));
+    const w1 = heading + Math.PI - 0.48;
+    const w2 = heading + Math.PI + 0.42;
     head.setAttribute(
       'd',
-      `M${f1(end.x + Math.cos(a1) * wing)} ${f1(end.y + Math.sin(a1) * wing)} L${f1(end.x)} ${f1(end.y)} L${f1(end.x + Math.cos(a2) * wing * 0.9)} ${f1(end.y + Math.sin(a2) * wing * 0.9)}`,
+      `M${f1(end.x + Math.cos(w1) * wing)} ${f1(end.y + Math.sin(w1) * wing)} L${pt(end)} L${f1(end.x + Math.cos(w2) * wing * 0.9)} ${f1(end.y + Math.sin(w2) * wing * 0.9)}`,
     );
     loop.setAttribute('d', loopPath(button, loopRadius));
   }

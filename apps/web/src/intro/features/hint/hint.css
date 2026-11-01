@@ -12,7 +12,8 @@
 }
 
 .hint.is-gone,
-.hint.is-offscreen {
+.hint.is-offscreen,
+.hint.is-cramped {
   opacity: 0;
 }
 
@@ -34,7 +35,7 @@
   opacity: 0;
   transform-box: fill-box;
   transform-origin: left bottom;
-  transform: rotate(-4deg) translateY(4px);
+  transform: translateY(4px);
   transition:
     opacity 0.5s ease,
     transform 0.5s ease;
@@ -61,7 +62,7 @@
 /* Drawn in the order a hand would: words, underline, arrow, head, loop. */
 .is-drawn .hint__text {
   opacity: 1;
-  transform: rotate(-4deg);
+  transform: none;
 }
 .is-drawn .hint__text--two {
   transition-delay: 0.35s;
@@ -102,7 +103,7 @@
 }
 
 .hint.is-emphasis .hint__text {
-  transform: rotate(-4deg) scale(1.04);
+  transform: scale(1.04);
 }
 
 @media (prefers-reduced-motion: reduce) {
