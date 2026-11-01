@@ -134,19 +134,21 @@ function growWood(spec: WoodSpec): WoodFields {
     }
   }
 
-  // Open pores: specks one pixel wide and a few long, running with the grain.
+  // Open pores: faint dark specks one pixel wide, running with the grain and
+  // fading in and out along their length. Colour and sheen only: a one-pixel
+  // dip in the normal map catches a lamp as a row of bright dashes.
   const rng = createRng(seed + 4);
   const count = Math.round(spec.pores * size * size);
   for (let p = 0; p < count; p++) {
     const px = Math.floor(rng() * size);
     const py = Math.floor(rng() * size);
-    const length = 1 + Math.floor(rng() * 3);
-    const depth = 0.8 + rng() * 0.12;
+    const length = 2 + Math.floor(rng() * 5);
+    const depth = 0.06 + rng() * 0.08;
     for (let k = 0; k < length; k++) {
       const i = ((py + k) % size) * size + px;
-      tone[i] = (tone[i] ?? 0) * depth;
-      height[i] = (height[i] ?? 0) - 0.05;
-      rough[i] = (rough[i] ?? 0) + 0.06;
+      const fade = Math.sin(((k + 0.5) / length) * Math.PI);
+      tone[i] = (tone[i] ?? 0) * (1 - depth * fade);
+      rough[i] = (rough[i] ?? 0) + 0.05 * fade;
     }
   }
   return { size, tone, warmth, height, rough };
@@ -289,7 +291,7 @@ export function deskTopMaps(seed: number): SurfaceMaps {
     dark,
     light,
     gaps: false,
-    pores: 0.05,
+    pores: 0.015,
     relief: 0.2,
     roughness: 0.42,
     seed,
