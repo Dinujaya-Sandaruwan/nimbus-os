@@ -88,12 +88,20 @@ export function finTexture(): Texture {
   return canvasTexture(canvas, { repeat: [1, 1] });
 }
 
+/** A window cut in the shroud's side, as fractions of its length (back to front) and height. */
+export interface ShroudWindow {
+  u0: number;
+  u1: number;
+  v0: number;
+  v1: number;
+}
+
 /**
- * The glass-side face of the power supply shroud: powder-coated steel with a
- * pressed recess, a row of vent slots and a small debossed badge. u runs back
- * to front, v bottom to top.
+ * The shroud's glass-side face: powder coat, vent slots toward the front and a
+ * window over the power supply. The window is left transparent, so the face is
+ * drawn with an alpha test and the supply shows through it.
  */
-export function shroudSideTexture(): Texture {
+export function shroudSideTexture(window: ShroudWindow): Texture {
   const width = 1024;
   const height = 256;
   const { canvas, ctx } = createCanvas(width, height);
@@ -106,13 +114,28 @@ export function shroudSideTexture(): Texture {
     ctx.fillStyle = `rgba(${shade}, ${shade}, ${shade + 3}, 0.35)`;
     ctx.fillRect(rng() * width, rng() * height, 1.5, 1.5);
   }
-  // Pressed recess: a soft dark line above, a catch-light below.
+  // The window: a soft shadow above its rolled lip, a catch-light below, then cut out.
+  const wx = window.u0 * width;
+  const wy = (1 - window.v1) * height;
+  const ww = (window.u1 - window.u0) * width;
+  const wh = (window.v1 - window.v0) * height;
   ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(40, 42, 520, 170);
-  ctx.strokeStyle = 'rgba(120, 125, 135, 0.18)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(wx - 3, wy - 3, ww + 6, wh + 6, 14);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(120, 125, 135, 0.2)';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(43, 45, 520, 170);
+  ctx.beginPath();
+  ctx.roundRect(wx - 1, wy + 1, ww + 2, wh + 2, 12);
+  ctx.stroke();
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.roundRect(wx, wy, ww, wh, 11);
+  ctx.fill();
+  ctx.restore();
   // Vent slots toward the front, where the bottom fan blows in.
   for (let i = 0; i < 22; i++) {
     const x = 640 + i * 16;
@@ -123,12 +146,32 @@ export function shroudSideTexture(): Texture {
     ctx.fillStyle = 'rgba(140, 145, 155, 0.18)';
     ctx.fillRect(x + 1, 199, 5, 1.5);
   }
-  // Debossed badge.
-  ctx.font = '600 30px "Inter Variable", sans-serif';
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
-  ctx.fillText('N I M B U S', 220, 140);
-  ctx.fillStyle = 'rgba(150, 155, 165, 0.22)';
-  ctx.fillText('N I M B U S', 221, 141.5);
+  return canvasTexture(canvas);
+}
+
+/**
+ * The spec label on the power supply's side, seen through the shroud window:
+ * printed in grey on black, the way premium supplies are, so it reads as a
+ * part rather than a sign.
+ */
+export function psuLabelTexture(): Texture {
+  const width = 512;
+  const height = 256;
+  const { canvas, ctx } = createCanvas(width, height);
+  ctx.fillStyle = '#111215';
+  ctx.fillRect(0, 0, width, height);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#9a9ea6';
+  ctx.font = '600 44px "Inter Variable", sans-serif';
+  ctx.fillText('N I M B U S', 36, 92);
+  ctx.fillStyle = '#80848c';
+  ctx.font = '500 24px "Inter Variable", sans-serif';
+  ctx.fillText('PLATINUM  850 W', 38, 136);
+  ctx.fillRect(38, 158, 436, 1.5);
+  ctx.fillStyle = '#62666d';
+  ctx.font = '400 13px "Inter Variable", sans-serif';
+  ctx.fillText('FULLY MODULAR  |  ATX 3.1  |  12V-2x6', 38, 186);
+  ctx.fillText('AC INPUT 100-240V ~ 10A 50/60Hz', 38, 208);
   return canvasTexture(canvas);
 }
 

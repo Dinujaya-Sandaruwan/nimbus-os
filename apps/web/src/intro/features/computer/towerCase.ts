@@ -4,7 +4,7 @@ import { makeMesh } from '@/intro/shared/render/meshes';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 
 import { type Batch } from './batch';
-import { filterAlpha, perforationAlpha, shroudSideTexture } from './caseTextures';
+import { filterAlpha, perforationAlpha, psuLabelTexture, shroudSideTexture } from './caseTextures';
 import { extrude, knurledHead, plateShape } from './shapes';
 import { type TowerMaterials } from './towerMaterials';
 import {
@@ -341,10 +341,36 @@ function shroud(batch: Batch, m: TowerMaterials, group: Group): void {
       FLAT,
     );
   }
-  // Glass-side face and the front, with a rounded top edge.
-  batch.box(m.paint, 0.0015, SHROUD_TOP - SHEET, length, inner, (SHROUD_TOP + SHEET) / 2, centreZ, {
-    radius: 0.0007,
-  });
+  // Glass-side face, with a window over the power supply, and the front, with
+  // a rounded top edge.
+  const faceHeight = SHROUD_TOP - SHEET;
+  const faceY = (SHROUD_TOP + SHEET) / 2;
+  const win = { z0: back + 0.022, z1: back + 0.152, y0: 0.03, y1: 0.09, radius: 0.005 };
+  const hole = {
+    x: (win.z0 + win.z1) / 2 - centreZ,
+    y: (win.y0 + win.y1) / 2 - faceY,
+    width: win.z1 - win.z0,
+    height: win.y1 - win.y0,
+    radius: win.radius,
+  };
+  // Drawn in (z, y), then turned to stand along the glass.
+  batch.add(
+    m.paint,
+    extrude(plateShape(length, faceHeight, 0.0007, [hole]), 0.0015).rotateY(-Math.PI / 2),
+    inner,
+    faceY,
+    centreZ,
+  );
+  const lip = plateShape(hole.width + 0.003, hole.height + 0.003, hole.radius + 0.0015, [
+    { x: 0, y: 0, width: hole.width, height: hole.height, radius: hole.radius },
+  ]);
+  batch.add(
+    m.edge,
+    extrude(lip, 0.0022).rotateY(-Math.PI / 2),
+    inner,
+    faceY + hole.y,
+    centreZ + hole.x,
+  );
   batch.box(
     m.paint,
     width,
@@ -357,25 +383,47 @@ function shroud(batch: Batch, m: TowerMaterials, group: Group): void {
   batch.cylinder(m.paint, 0.003, length, 'z', inner + 0.0022, SHROUD_TOP - 0.003, centreZ, {
     segments: 10,
   });
+  const planeLength = length - 0.004;
+  const planeHeight = faceHeight - 0.006;
+  const planeY = faceY - 0.001;
+  const planeBack = centreZ - planeLength / 2;
+  const planeBottom = planeY - planeHeight / 2;
   const face = new MeshStandardMaterial({
-    map: shroudSideTexture(),
+    map: shroudSideTexture({
+      u0: (win.z0 - planeBack) / planeLength,
+      u1: (win.z1 - planeBack) / planeLength,
+      v0: (win.y0 - planeBottom) / planeHeight,
+      v1: (win.y1 - planeBottom) / planeHeight,
+    }),
     roughness: 0.6,
     metalness: 0.25,
+    alphaTest: 0.5,
   });
-  const side = makeMesh(new PlaneGeometry(length - 0.004, SHROUD_TOP - SHEET - 0.006), face, {
+  const side = makeMesh(new PlaneGeometry(planeLength, planeHeight), face, {
     castShadow: false,
   });
   side.rotation.y = -Math.PI / 2;
-  side.position.set(inner - 0.0009, (SHROUD_TOP + SHEET) / 2 - 0.001, centreZ);
+  side.position.set(inner - 0.0009, planeY, centreZ);
   group.add(side);
 
-  // The power supply inside: a black box with its modular sockets and fan grille.
+  // The power supply inside: a black box with its modular sockets, and its
+  // spec label facing the window.
   const psuTop = 0.094;
-  batch.box(m.abs, 0.15, psuTop - SHEET, 0.16, 0.0, (psuTop + SHEET) / 2, back + 0.08);
-  batch.box(m.rubber, 0.13, 0.002, 0.12, 0.0, psuTop + 0.001, back + 0.08);
+  const psuZ = back + 0.08;
+  batch.box(m.abs, 0.15, psuTop - SHEET, 0.16, 0.0, (psuTop + SHEET) / 2, psuZ);
+  batch.box(m.rubber, 0.13, 0.002, 0.12, 0.0, psuTop + 0.001, psuZ);
   for (let i = 0; i < 4; i++) {
     batch.box(m.cover, 0.012, 0.022, 0.008, -0.055 + i * 0.016, psuTop - 0.03, back + 0.164);
   }
+  const label = makeMesh(
+    new PlaneGeometry(0.11, 0.055),
+    new MeshStandardMaterial({ map: psuLabelTexture(), roughness: 0.55, metalness: 0 }),
+    { castShadow: false },
+  );
+  label.rotation.y = -Math.PI / 2;
+  // Low on the side: the room looks down through the window from desk height.
+  label.position.set(-0.0753, 0.034, psuZ);
+  group.add(label);
 }
 
 /**
@@ -398,10 +446,19 @@ function slots(batch: Batch, m: TowerMaterials): void {
     }
   }
   batch.box(m.interior, 0.008, pitch * 7, 0.006, x0 - 0.006, top - pitch * 3.5, z + 0.003);
+  // Each bracket bends over the bar in a tab held by a thumbscrew: the card's
+  // zinc ones on top, the blanks' painted ones below. These are what you see
+  // of the slots through the glass.
   for (let i = 0; i < 6; i++) {
-    batch.cylinder(m.nickel, 0.0022, 0.002, 'z', x0 - 0.006, top - pitch * (i + 0.5), z + 0.0068, {
-      segments: 10,
+    const y = top - pitch * (i + 0.5);
+    batch.box(i < 3 ? m.zinc : m.edge, 0.0105, pitch - 0.0035, 0.0009, x0 - 0.0058, y, z + 0.0065, {
+      radius: 0.0003,
     });
+    batch.add(m.nickel, knurledHead(0.0026, 0.0024), x0 - 0.0058, y, z + 0.0081, [
+      Math.PI / 2,
+      0,
+      0,
+    ]);
   }
 }
 
