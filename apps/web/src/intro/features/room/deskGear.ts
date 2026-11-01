@@ -1,4 +1,5 @@
 import {
+  CircleGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
   LatheGeometry,
@@ -17,7 +18,7 @@ import { box, makeMesh, place, tube } from '@/intro/shared/render/meshes';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
-import { canTexture, smudgeTexture } from './propTextures';
+import { canTexture, lidTexture, smudgeTexture } from './propTextures';
 
 /**
  * Radius and height of a 500 ml can's aluminium, from the domed base up
@@ -52,9 +53,9 @@ export function can(base: string, accent: string, name: string): Group {
   const group = new Group();
   const aluminium = new MeshStandardMaterial({
     color: '#a2a6ad',
-    roughness: 0.3,
+    roughness: 0.42,
     metalness: 1,
-    envMapIntensity: 0.8,
+    envMapIntensity: 0.65,
   });
   group.add(
     makeMesh(
@@ -81,8 +82,31 @@ export function can(base: string, accent: string, name: string): Group {
       0,
     ),
   );
+  // The lid panel: turned aluminium, matte with fine rings and a raised bead,
+  // laid over the lathe's flat bottom of the recess.
+  const lidMap = lidTexture();
+  group.add(
+    place(
+      makeMesh(
+        new CircleGeometry(0.0262, 64).rotateX(-Math.PI / 2),
+        new MeshStandardMaterial({
+          color: '#aeb2b8',
+          metalness: 1,
+          roughness: 1,
+          roughnessMap: lidMap,
+          bumpMap: lidMap,
+          bumpScale: 0.6,
+          envMapIntensity: 0.6,
+        }),
+        { castShadow: false },
+      ),
+      0,
+      0.16328,
+      0,
+    ),
+  );
   // Ring pull, riveted near the middle of the lid and lying towards the rim.
-  const tab = metal('#b4b8bf', 0.32);
+  const tab = metal('#c2c6cc', 0.36);
   group.add(
     place(box(0.008, 0.0007, 0.008, tab, { radius: 0.0025, castShadow: false }), 0, 0.1638, 0),
   );

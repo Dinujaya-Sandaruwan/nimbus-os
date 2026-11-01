@@ -245,3 +245,32 @@ export function smudgeTexture(
   texture.offset.set(0.5, 0.5);
   return texture;
 }
+
+/**
+ * A drinks-can lid seen from above: red is relief, green roughness. Fine
+ * concentric lathe marks over the whole disc, the raised bead that stiffens
+ * the panel near its edge and the countersink falling to the rim.
+ */
+export function lidTexture(): Texture {
+  const size = 512;
+  const { canvas, ctx } = createCanvas(size, size);
+  const centre = size / 2;
+  const rng = createRng(77);
+  ctx.fillStyle = 'rgb(128, 110, 0)';
+  ctx.fillRect(0, 0, size, size);
+  ctx.lineWidth = 1.2;
+  for (let r = 1; r < centre; r += 1) {
+    const f = r / centre;
+    // Relief: the stiffening bead at 82 % and the countersink at the edge.
+    const bead = Math.exp(-(((f - 0.82) / 0.035) ** 2));
+    const sink = Math.max(f - 0.93, 0) / 0.07;
+    const height = 128 + bead * 90 - sink * 110 + (rng() - 0.5) * 10;
+    // Roughness: brushed by the turning tool, each ring a little different.
+    const rough = 100 + (rng() - 0.5) * 46 + bead * 20;
+    ctx.strokeStyle = `rgb(${Math.round(height)}, ${Math.round(rough)}, 0)`;
+    ctx.beginPath();
+    ctx.arc(centre, centre, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  return canvasTexture(canvas, { color: false });
+}
