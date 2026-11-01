@@ -17,6 +17,7 @@ import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { type NoteColor, stickyNoteTexture } from '@/intro/shared/textures/stickyNote';
 
 import { buildMonitorStand } from './monitorStand';
+import { screenSplashTexture } from './screenSplash';
 
 const SIDE_BEZEL = 0.008;
 const CHIN = 0.022;
@@ -236,7 +237,9 @@ export function buildMonitor(): Monitor {
     clearcoat: 0.45,
     // Anti-glare coating: a lamp shows as a broad smear, not a sharp point.
     clearcoatRoughness: 0.55,
+    // Dark until the PC posts; then the firmware splash glows through.
     emissive: new Color('#000000'),
+    emissiveMap: screenSplashTexture(),
     // Low, or the lamp glares across it as the camera closes in.
     envMapIntensity: 1.4,
   });

@@ -134,7 +134,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     await wait(tweens, 0.5);
     await rig.flyTo(tweens, rig.fillPose(computer.screen, 0.9), { duration: 3, arc: 0.08 });
 
-    // The panel fills the view and stays black; the page follows it.
+    // The splash fills the view, then the page fades to black like the panel
+    // dropping its picture as the OS takes over.
     const curtain = document.createElement('div');
     curtain.className = 'intro-curtain';
     document.body.append(curtain);

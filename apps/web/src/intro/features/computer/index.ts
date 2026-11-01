@@ -13,13 +13,15 @@ const RING_ON = new Color('#d8f0ff');
 const BLACK = new Color('#000000');
 const ACTIVE_LED = new Color('#cfe6ff').multiplyScalar(3);
 const FAN_SPEED = 26;
+/** Brightness of the firmware splash: a lit panel, short of blooming. */
+const SPLASH_LEVEL = 0.9;
 /** Share of full RGB brightness shown while the machine is off: none, it is off. */
 const STANDBY_RGB = 0;
 
 /**
  * The gaming PC: tower, monitor, keyboard and mouse. It idles in standby
  * (the power ring breathes) until `powerOn`, when the fans spin up, the RGB
- * sweeps on and the POST beep sounds. The monitor never shows a picture.
+ * sweeps on, the POST beep sounds and the monitor wakes to the firmware splash.
  */
 export function buildComputer() {
   const group = new Group();
@@ -136,6 +138,13 @@ export function buildComputer() {
       void wait(tweens, 0.95).then(() => {
         playPostBeep();
         monitor.standby.color.copy(ACTIVE_LED);
+        // The panel wakes a beat after the beep, its backlight ramping up.
+        void tweens.run({
+          duration: 0.5,
+          delay: 0.25,
+          easing: ease.outCubic,
+          update: (t) => monitor.screen.emissive.setScalar(t * SPLASH_LEVEL),
+        });
       });
 
       await tweens.run({
