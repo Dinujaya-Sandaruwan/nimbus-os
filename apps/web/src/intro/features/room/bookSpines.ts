@@ -144,16 +144,16 @@ export function bookSpineTexture(book: ShelfBook, seed: number): Texture {
   } else {
     ctx.save();
     ctx.translate(width / 2, height * 0.5);
-    ctx.rotate(-Math.PI / 2);
+    ctx.rotate(Math.PI / 2);
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     const big = book.font === 'condensed' || book.font === 'hand';
     const size = Math.min(width * (big ? 0.62 : 0.5), 36);
     const weight = book.font === 'serif' ? 500 : book.font === 'hand' ? 700 : 800;
     const title = book.font === 'serif' ? book.title : book.title.toUpperCase();
-    // Rotated, x runs up the spine from its middle: the title fills the lower
-    // part, the author sits above. A title too long for one line at a
-    // readable size goes on two, side by side across the spine.
+    // Rotated a quarter turn clockwise, as English spines read top to bottom: x
+    // runs down the spine from its middle, the title above and the author below it. A title
+    // too long for one line at a readable size goes on two, side by side across the spine.
     const span = height * 0.56;
     ctx.font = `${weight} ${size}px ${family}`;
     const fits = span / ctx.measureText(title).width;
@@ -163,15 +163,15 @@ export function bookSpineTexture(book: ShelfBook, seed: number): Texture {
       const small = size * 0.6;
       ctx.font = `${weight} ${small}px ${family}`;
       lines.forEach((line, i) => {
-        ctx.fillText(line, -height * 0.04, (i - 0.5) * small * 1.08, span);
+        ctx.fillText(line, -height * 0.1, (i - 0.5) * small * 1.08, span);
       });
     } else {
       ctx.font = `${weight} ${size * Math.min(1, Math.max(fits, 0.8))}px ${family}`;
-      ctx.fillText(title, -height * 0.04, 0, span);
+      ctx.fillText(title, -height * 0.1, 0, span);
     }
     ctx.font = `${book.font === 'serif' ? 'italic ' : ''}500 ${size * 0.58}px ${family}`;
     ctx.fillStyle = book.authorInk ?? book.ink;
-    ctx.fillText(book.author, height * 0.34, 0, height * 0.19);
+    ctx.fillText(book.author, height * 0.3, 0, height * 0.19);
     ctx.fillStyle = book.ink;
     ctx.restore();
   }
