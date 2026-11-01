@@ -164,7 +164,7 @@ export function buildDeskMat() {
   const length = path.getLength();
   group.add(
     makeMesh(
-      new TubeGeometry(path, 1400, bead, 8, true),
+      new TubeGeometry(path, 700, bead, 8, true),
       new MeshPhysicalMaterial({
         map: stitchTexture(length),
         roughness: 0.9,
