@@ -86,8 +86,9 @@ export function roomSteps(quality: Quality) {
     setDaylight(t: number): void {
       allOf(...daylights)(t);
     },
-    update(): void {
-      clock.update();
+    /** Per frame: `now` is the time the wall clock shows. */
+    update(now: Date): void {
+      clock.update(now);
     },
   };
 }

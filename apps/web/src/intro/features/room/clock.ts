@@ -109,8 +109,8 @@ export function buildClock() {
 
   return {
     group,
-    update(): void {
-      const now = new Date();
+    /** Sets the hands to `now`: the visitor's time, or one matching the light shown. */
+    update(now: Date): void {
       const s = now.getSeconds() + now.getMilliseconds() / 1000;
       const m = now.getMinutes() + s / 60;
       const h = (now.getHours() % 12) + m / 60;

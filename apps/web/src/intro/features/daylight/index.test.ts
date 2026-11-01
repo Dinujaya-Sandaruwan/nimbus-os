@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createDaylightCycle, pinnedTimeOfDay, timeOfDayAt } from './index';
+import { createDaylightCycle, pinnedTimeOfDay, timeOfDayAt, wallClockTime } from './index';
 
 const at = (hours: number, minutes = 0) => new Date(2026, 10, 1, hours, minutes);
 
@@ -26,6 +26,20 @@ describe('pinnedTimeOfDay', () => {
     expect(pinnedTimeOfDay('?time=evening')).toBe('evening');
     expect(pinnedTimeOfDay('?time=noon')).toBeNull();
     expect(pinnedTimeOfDay('')).toBeNull();
+  });
+});
+
+describe('wallClockTime', () => {
+  it('keeps the real time when the room shows the real part of the day', () => {
+    const now = at(14, 20);
+    expect(wallClockTime('day', now)).toBe(now);
+  });
+
+  it('moves the hour into the part of the day shown, keeping the minutes', () => {
+    const shown = wallClockTime('day', at(6, 13));
+    expect([shown.getHours(), shown.getMinutes()]).toEqual([12, 13]);
+    expect(wallClockTime('evening', at(9, 5)).getHours()).toBe(18);
+    expect(wallClockTime('night', at(12, 0)).getHours()).toBe(23);
   });
 });
 

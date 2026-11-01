@@ -33,6 +33,22 @@ export function nextTimeOfDay(time: TimeOfDay): TimeOfDay {
   return NEXT[time];
 }
 
+/** An hour that reads as each part of the day on a wall clock. */
+const SHOWN_HOUR: Record<TimeOfDay, number> = { day: 12, evening: 18, night: 23 };
+
+/**
+ * What the wall clock should read while the room shows `time`: the real time
+ * when that is the part of the day it is, otherwise an hour in the middle of
+ * the part shown, keeping the real minutes and seconds so the hands still
+ * move. A pinned or toggled noon then never shows a quarter past six.
+ */
+export function wallClockTime(time: TimeOfDay, now: Date): Date {
+  if (timeOfDayAt(now) === time) return now;
+  const shown = new Date(now);
+  shown.setHours(SHOWN_HOUR[time]);
+  return shown;
+}
+
 /**
  * Night, evening and day for the room. It follows the visitor's clock,
  * easing to the next part of the day as it comes round. A pick from the

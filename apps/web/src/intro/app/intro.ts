@@ -4,7 +4,7 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { createCameraRig } from '@/intro/features/camera/rig';
 import { buildComputer } from '@/intro/features/computer';
 import { createControls } from '@/intro/features/controls';
-import { createDaylightCycle, nextTimeOfDay } from '@/intro/features/daylight';
+import { createDaylightCycle, nextTimeOfDay, wallClockTime } from '@/intro/features/daylight';
 import { createHint } from '@/intro/features/hint';
 import { createLoader, nextPaint } from '@/intro/features/loader';
 import { buildNotice } from '@/intro/features/notice';
@@ -208,7 +208,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   stage.onFrame((dt, elapsed) => {
     tweens.tick(dt);
     daylight.update(dt);
-    room.update();
+    room.update(wallClockTime(daylight.timeOfDay, new Date()));
     computer.update(dt, elapsed);
     rig.update(dt);
     picker.update();
