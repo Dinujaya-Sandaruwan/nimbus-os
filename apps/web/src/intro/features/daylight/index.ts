@@ -66,7 +66,8 @@ export function createDaylightCycle(
   let level = LEVEL[target];
   let from = level;
   let elapsed = TRANSITION;
-  let sinceCheck = 0;
+  /** When the room last looked at the clock, in clock milliseconds. */
+  let checked = clock().getTime();
   let finish: (() => void) | null = null;
   const listeners = new Set<(time: TimeOfDay) => void>();
   apply(level);
@@ -107,10 +108,12 @@ export function createDaylightCycle(
       });
     },
     update(dt: number): void {
-      sinceCheck += dt;
-      if (!pinned && sinceCheck >= CLOCK_CHECK && elapsed >= TRANSITION) {
-        sinceCheck = 0;
-        const now = timeOfDayAt(clock());
+      // By the clock rather than summed frame times: a room at rest draws
+      // only now and then, so frame times add up to far less than real time.
+      const time = clock();
+      if (!pinned && time.getTime() - checked >= CLOCK_CHECK * 1000 && elapsed >= TRANSITION) {
+        checked = time.getTime();
+        const now = timeOfDayAt(time);
         if (heldFrom !== null && now !== heldFrom) heldFrom = null;
         if (heldFrom === null) moveTo(now);
       }
