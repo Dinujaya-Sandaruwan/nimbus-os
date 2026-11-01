@@ -6,6 +6,7 @@ import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
 import { bookSpineTexture, type ShelfBook } from './bookSpines';
+import { DISPLAY_BOOK, DISPLAY_LEAN, displayBook } from './displayBook';
 
 /** Hardcover boards and how far they stand proud of the page block. */
 const BOARD = 0.0028;
@@ -325,9 +326,11 @@ function book(spec: ShelfBook, seed: number, pages: Material[]): Group {
 }
 
 /**
- * The books on the wall shelf, spines roughly lined up with its front edge
- * the way they get pushed in, heights and depths all over the place, the
- * last one fallen against its neighbour.
+ * The books on the wall shelf: The 48 Laws of Power first, stood face-out
+ * and leaning back against the wall so its cover shows, then the rest with
+ * spines roughly lined up with the shelf's front edge the way they get
+ * pushed in, heights and depths all over the place, the last one fallen
+ * against its neighbour.
  */
 export function buildShelfBooks(surface: number): Group {
   const group = new Group();
@@ -338,7 +341,20 @@ export function buildShelfBooks(surface: number): Group {
   // Box faces: sides, then head and tail, then spine and fore-edge.
   const pages = [paper, paper, head, head, paper, paper];
   const front = ROOM.backZ + SHELF.depth - 0.012;
-  let x = SHELF.minX + 0.03;
+  let x = SHELF.minX + 0.025;
+
+  // Its foot stands off the wall just far enough for its top to rest there.
+  const shown = displayBook(99, { paper, edge: head });
+  const cover = DISPLAY_BOOK.depth;
+  shown.rotation.x = -DISPLAY_LEAN;
+  shown.position.set(
+    x + cover / 2,
+    surface,
+    ROOM.backZ + 0.002 + DISPLAY_BOOK.height * Math.sin(DISPLAY_LEAN),
+  );
+  group.add(shown);
+  x += cover + 0.014;
+
   BOOKS.forEach((spec, index) => {
     const mesh = book(spec, 100 + index, pages);
     const z = front - spec.depth / 2 - rng() * 0.012;

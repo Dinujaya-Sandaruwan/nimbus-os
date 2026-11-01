@@ -30,15 +30,15 @@ function buildShelfProps(): Group {
   group.add(buildShelfBooks(surface));
   group.add(
     place(
-      contactShadow({ width: 0.315, depth: 0.19, strength: 0.45 }),
-      1.7665,
+      contactShadow({ width: 0.47, depth: 0.19, strength: 0.45 }),
+      1.843,
       surface + 0.0006,
-      -2.085,
+      -2.09,
     ),
   );
 
   // Succulent in a pot.
-  const potX = 2.08;
+  const potX = 2.15;
   const potZ = ROOM.backZ + 0.1;
   group.add(
     place(
@@ -124,7 +124,7 @@ function buildShelfProps(): Group {
     Array<string>(9).fill('#0046ad'),
   ].map((colors) => new MeshStandardMaterial({ map: cubeFaceTexture(colors), roughness: 0.35 }));
   const cube = makeMesh(new BoxGeometry(0.056, 0.056, 0.056), faces);
-  cube.position.set(2.22, surface + 0.028, ROOM.backZ + 0.12);
+  cube.position.set(2.28, surface + 0.028, ROOM.backZ + 0.12);
   cube.rotation.y = 0.5;
   group.add(cube);
 
@@ -161,7 +161,7 @@ function buildShelfProps(): Group {
       0,
     ),
   );
-  robot.position.set(2.36, surface, ROOM.backZ + 0.11);
+  robot.position.set(2.405, surface, ROOM.backZ + 0.11);
   robot.rotation.y = -0.35;
   group.add(robot);
   return group;
