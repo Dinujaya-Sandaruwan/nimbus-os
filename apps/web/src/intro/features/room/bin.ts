@@ -41,7 +41,7 @@ function perforation() {
       // u = 0.5 is the back of the cylinder, towards the wall.
       if (Math.abs(x - width / 2) < 9) continue;
       ctx.beginPath();
-      ctx.arc(x, y, 2.9, 0, Math.PI * 2);
+      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
   }
