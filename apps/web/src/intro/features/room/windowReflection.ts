@@ -10,6 +10,7 @@ import {
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 import { type Daylight, lerp3 } from '@/intro/shared/render/daylight';
+import { MIRROR_LAYER } from '@/intro/shared/render/mirrorLayer';
 import { keepApart } from '@/intro/shared/render/staticBatch';
 
 /** Share of the room the glass gives back looking straight at it: four faces of double glazing. */
@@ -124,6 +125,8 @@ export function buildWindowReflection(
     if (size.x !== target.width || size.y !== target.height) target.setSize(size.x, size.y);
     texel.value.set(1 / size.x, 1 / size.y);
     const shown = hidden.map((object) => object.visible);
+    // Only what is big or bright enough to show in the glass (see chooseMirrored).
+    mirror.getReflectionCamera(camera).layers.set(MIRROR_LAYER);
     for (const object of hidden) object.visible = false;
     render(renderer, scene, camera, geometry, mat, group);
     hidden.forEach((object, index) => (object.visible = shown[index] ?? true));

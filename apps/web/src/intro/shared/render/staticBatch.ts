@@ -185,8 +185,9 @@ const standInMaterial = new MeshNormalMaterial();
  * triangles of all static meshes under one part of the room, whatever their
  * materials, into one stand-in per part that only that pass sees, on
  * `layer`. Every other object is put on `layer` too, so the pass still draws
- * whatever has no stand-in. The main pass, the shadow maps, the mirror and
- * the pointer look at layer 0 alone, so they never see a stand-in.
+ * whatever has no stand-in. The main pass, the shadow maps and the pointer
+ * look at layer 0 alone, and the mirror only at what is on layer 0 too (see
+ * chooseMirrored), so they never see a stand-in.
  *
  * Call after `batchStatic`, with the same `depth` and `keep`, and only
  * when nothing will be added to `root` afterwards: a later object would be

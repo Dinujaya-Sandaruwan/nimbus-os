@@ -18,6 +18,7 @@ import { bakeEnvironment } from '@/intro/shared/render/environment';
 import { startFrameGovernor } from '@/intro/shared/render/governor';
 import { createLightSets } from '@/intro/shared/render/lightSets';
 import { dedupeMaterials } from '@/intro/shared/render/materialDedupe';
+import { chooseMirrored } from '@/intro/shared/render/mirrorLayer';
 import { freezeStatic } from '@/intro/shared/render/meshes';
 import { batchStatic, buildNormalStandIns } from '@/intro/shared/render/staticBatch';
 import { createStage, NORMALS_LAYER } from '@/intro/shared/render/stage';
@@ -149,6 +150,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
       ? buildNormalStandIns(scene, NORMALS_LAYER, { keep: pickable })
       : null;
   if (standIns) stage.useNormalsLayer();
+  // The window's mirror draws only what would show in it.
+  const mirrored = chooseMirrored(scene);
   freezeStatic(scene);
   let lastFrameAt = 0;
   // Lights that are dark are hidden, so fragments don't pay for them. The
@@ -368,6 +371,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
         materials,
         batches,
         standIns,
+        mirrored,
       },
     });
     // The first frame, from navigation, and how long it took with the GPU waited for.
