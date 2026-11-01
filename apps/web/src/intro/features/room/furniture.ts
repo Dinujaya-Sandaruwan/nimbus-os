@@ -4,6 +4,7 @@ import {
   Group,
   LatheGeometry,
   PointLight,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   SphereGeometry,
   SpotLight,
@@ -20,6 +21,7 @@ import type { Quality } from '@/intro/shared/render/quality';
 import { buildChair } from './chair';
 import { lampDetails } from './lampParts';
 import { woodMaps } from './textures';
+import { deskTopMaps } from './woodSurfaces';
 
 function buildDesk(): Group {
   const group = new Group();
@@ -28,26 +30,19 @@ function buildDesk(): Group {
   const centerX = (DESK.minX + DESK.maxX) / 2;
   const centerZ = ROOM.backZ + DESK.depth / 2;
 
-  const walnut = woodMaps(
-    {
-      planks: 1,
-      dark: [44, 28, 18],
-      light: [112, 76, 50],
-      seed: 31,
-      seams: false,
-      rings: 0.2,
-      size: 1024,
-      lines: 24,
-      grainCells: 9,
-      octaves: 3,
-      pores: 0.7,
-    },
-    [1, 1],
-  );
+  // Turned a quarter so the grain runs the length of the top.
+  const walnut = deskTopMaps(31);
   walnut.map.rotation = Math.PI / 2;
   walnut.roughnessMap.rotation = Math.PI / 2;
   walnut.normalMap.rotation = Math.PI / 2;
-  const top = new MeshStandardMaterial({ ...walnut, roughness: 1, envMapIntensity: 1.2 });
+  // Satin lacquer: a thin clear coat over the open grain, glossier than the wood under it.
+  const top = new MeshPhysicalMaterial({
+    ...walnut,
+    roughness: 1,
+    envMapIntensity: 1.1,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.32,
+  });
   group.add(
     place(
       box(width, DESK.thickness, DESK.depth, top, { radius: 0.006 }),
