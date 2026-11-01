@@ -83,14 +83,20 @@ export function normalTexture(
   options: TextureOptions = {},
 ): DataTexture {
   const data = new Uint8Array(size * size * 4);
-  const at = (x: number, y: number): number =>
-    height[((y + size) % size) * size + ((x + size) % size)] ?? 0;
+  // Neighbour rows and columns, wrapped once up front rather than per sample.
+  const left = Int32Array.from({ length: size }, (_, x) => (x + size - 1) % size);
+  const right = Int32Array.from({ length: size }, (_, x) => (x + 1) % size);
   for (let y = 0; y < size; y++) {
+    const row = y * size;
+    const up = ((y + size - 1) % size) * size;
+    const down = ((y + 1) % size) * size;
     for (let x = 0; x < size; x++) {
-      const dx = (at(x + 1, y) - at(x - 1, y)) * strength;
-      const dy = (at(x, y + 1) - at(x, y - 1)) * strength;
-      const len = Math.hypot(dx, dy, 1);
-      const i = (y * size + x) * 4;
+      const dx =
+        ((height[row + (right[x] ?? 0)] ?? 0) - (height[row + (left[x] ?? 0)] ?? 0)) * strength;
+      const dy = ((height[down + x] ?? 0) - (height[up + x] ?? 0)) * strength;
+      // Math.hypot is several times slower than a plain square root here.
+      const len = Math.sqrt(dx * dx + dy * dy + 1);
+      const i = (row + x) * 4;
       data[i] = Math.round((-dx / len) * 127.5 + 127.5);
       data[i + 1] = Math.round((-dy / len) * 127.5 + 127.5);
       data[i + 2] = Math.round((1 / len) * 127.5 + 127.5);
