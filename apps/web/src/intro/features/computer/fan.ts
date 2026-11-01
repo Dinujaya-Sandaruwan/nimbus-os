@@ -12,6 +12,7 @@ import {
   Shape,
   ShapeGeometry,
   SphereGeometry,
+  TorusGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -95,6 +96,28 @@ function frameGeometry(): BufferGeometry {
   return merged;
 }
 
+/**
+ * The rounded lips where the duct meets each face, and the rim of the hub cap:
+ * thin satin beads that catch a line of light, so the fan reads as a ring
+ * round its blades instead of a black square.
+ */
+function lipGeometry(): BufferGeometry {
+  const parts: BufferGeometry[] = [];
+  for (const sz of [-1, 1]) {
+    parts.push(
+      new TorusGeometry(DUCT + 0.0006, 0.0011, 6, 64).translate(
+        0,
+        0,
+        sz * (FAN_DEPTH / 2 - 0.0004),
+      ),
+    );
+  }
+  parts.push(new TorusGeometry(0.0195, 0.0007, 6, 48).translate(0, 0, 0.0075));
+  const merged = mergeGeometries(parts.map((part) => part.toNonIndexed()));
+  parts.forEach((part) => part.dispose());
+  return merged;
+}
+
 /** Grey rubber pads pressed into the corners, both faces. */
 function padGeometry(): BufferGeometry {
   const parts: BufferGeometry[] = [];
@@ -117,11 +140,13 @@ function padGeometry(): BufferGeometry {
 let shared: {
   frame: BufferGeometry;
   pads: BufferGeometry;
+  lips: BufferGeometry;
   blades: BufferGeometry;
   hub: BufferGeometry;
   sticker: BufferGeometry;
   frameMaterial: MeshStandardMaterial;
   padMaterial: MeshStandardMaterial;
+  lipMaterial: MeshStandardMaterial;
   bladeMaterial: MeshStandardMaterial;
   hubMaterial: MeshStandardMaterial;
   stickerMaterial: MeshStandardMaterial;
@@ -148,11 +173,13 @@ function sharedParts() {
   shared = {
     frame: frameGeometry(),
     pads: padGeometry(),
+    lips: lipGeometry(),
     blades,
     hub,
     sticker: new CircleGeometry(0.0175, 32).rotateY(Math.PI),
-    frameMaterial: new MeshStandardMaterial({ color: '#121316', roughness: 0.62, metalness: 0 }),
+    frameMaterial: new MeshStandardMaterial({ color: '#1a1b1f', roughness: 0.52, metalness: 0.05 }),
     padMaterial: new MeshStandardMaterial({ color: '#2b2c30', roughness: 0.9 }),
+    lipMaterial: new MeshStandardMaterial({ color: '#34363c', roughness: 0.36, metalness: 0.1 }),
     // Satin black blades with a slight sheen along their camber.
     bladeMaterial: new MeshStandardMaterial({
       color: '#1c1d21',
@@ -181,6 +208,7 @@ export function createFan(): Fan {
   const group = new Group();
   group.add(makeMesh(parts.frame, parts.frameMaterial, { castShadow: false }));
   group.add(makeMesh(parts.pads, parts.padMaterial, { castShadow: false }));
+  group.add(makeMesh(parts.lips, parts.lipMaterial, { castShadow: false }));
   const sticker = makeMesh(parts.sticker, parts.stickerMaterial, { castShadow: false });
   sticker.position.z = -FAN_DEPTH / 2 - 0.0001;
   group.add(sticker);
