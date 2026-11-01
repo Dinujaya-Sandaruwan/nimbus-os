@@ -44,6 +44,22 @@ function smoothSeams(geometry: BufferGeometry): void {
 }
 
 /**
+ * Moves a point on (or beyond) a box of half size `half` onto the box rounded
+ * by `radius`, pushed out a further `offset`: how softBox rounds its corners,
+ * shared so trim can sit exactly on a padded part.
+ */
+export function roundOnto(p: Vector3, half: Vector3, radius: number, offset = 0): Vector3 {
+  const inner = new Vector3(
+    MathUtils.clamp(p.x, radius - half.x, half.x - radius),
+    MathUtils.clamp(p.y, radius - half.y, half.y - radius),
+    MathUtils.clamp(p.z, radius - half.z, half.z - radius),
+  );
+  const out = p.clone().sub(inner);
+  if (out.lengthSq() < 1e-12) out.set(0, 1, 0);
+  return p.copy(inner).addScaledVector(out.normalize(), radius + offset);
+}
+
+/**
  * A finely divided box with rounded edges, then bent by `deform`: the base
  * of every padded part of the chair. Faces keep a box's six material groups
  * (+x, -x, +y, -y, +z, -z) and its UVs, so a panel texture lands on one face.
@@ -59,20 +75,11 @@ export function softBox(
   const geometry = new BoxGeometry(width, height, depth, ...segments);
   const position = geometry.getAttribute('position');
   const half = new Vector3(width / 2, height / 2, depth / 2);
-  const core = half.clone().subScalar(radius);
   const p = new Vector3();
-  const inner = new Vector3();
   for (let i = 0; i < position.count; i++) {
     p.fromBufferAttribute(position, i);
     p.set(bunch(p.x / half.x) * half.x, bunch(p.y / half.y) * half.y, bunch(p.z / half.z) * half.z);
-    inner.set(
-      MathUtils.clamp(p.x, -core.x, core.x),
-      MathUtils.clamp(p.y, -core.y, core.y),
-      MathUtils.clamp(p.z, -core.z, core.z),
-    );
-    const out = p.clone().sub(inner);
-    if (out.lengthSq() < 1e-12) out.set(0, 1, 0);
-    p.copy(inner).addScaledVector(out.normalize(), radius);
+    roundOnto(p, half, radius);
     deform?.(p);
     position.setXYZ(i, p.x, p.y, p.z);
   }
