@@ -108,8 +108,9 @@ export function cheatSheetTexture(): Texture {
 
 /** A strip from a receipt printer: the project's own `git log --oneline`. */
 export function gitLogTexture(): Texture {
-  const width = 256;
-  const height = 720;
+  // Drawn at about 5700 texels a metre so the tiny print stays crisp up close.
+  const width = 512;
+  const height = 1440;
   const { canvas, ctx } = createCanvas(width, height);
   paper(ctx, width, height, 302, [246, 245, 240]);
   const rng = createRng(303);
@@ -117,43 +118,36 @@ export function gitLogTexture(): Texture {
   // Thermal print fades unevenly along the roll.
   const ink = () => `rgba(30, 30, 34, ${0.72 + rng() * 0.22})`;
   ctx.fillStyle = ink();
-  ctx.font = `700 19px ${MONO}`;
-  ctx.fillText('$ git log --oneline', 18, 70);
-  ctx.font = `500 14px ${MONO}`;
+  ctx.font = `700 36px ${MONO}`;
+  ctx.fillText('$ git log --oneline', 34, 190);
+  // Short enough that every commit fits on one line of the strip.
+  ctx.font = `500 26px ${MONO}`;
   const commits: [string, string][] = [
-    ['5b77f3b', 'Style: stitch the'],
-    ['', '  headband caps'],
-    ['93a8b89', 'Style: brushed can'],
-    ['', '  lids'],
-    ['9af174f', 'Update: hang the'],
-    ['', '  pencil sketch'],
-    ['a41c0de', 'Bugfix: stop fan'],
-    ['', '  flicker'],
+    ['5b77f3b', 'Style: stitch caps'],
+    ['93a8b89', 'Style: brushed lids'],
+    ['9af174f', 'Update: hang sketch'],
+    ['a41c0de', 'Bugfix: fan flicker'],
     ['77e2b19', 'Update: boot Linux'],
-    ['', '  in the browser'],
-    ['3f09d2a', 'Bugfix: works on'],
-    ['', '  my machine'],
+    ['3f09d2a', 'Bugfix: my machine'],
     ['c0ffee1', 'Chore: more coffee'],
-    ['e3b0c44', 'Update: first'],
-    ['', '  window manager'],
-    ['b16b00b', 'Refactor: split'],
-    ['', '  intro features'],
+    ['e3b0c44', 'Update: first WM'],
+    ['b16b00b', 'Refactor: split app'],
     ['1a2b3c4', 'Update: hello world'],
   ];
   commits.forEach(([hash, message], index) => {
-    const y = 110 + index * 32;
+    const y = 280 + index * 92;
     ctx.fillStyle = ink();
-    if (hash) ctx.fillText(hash, 18, y);
-    ctx.fillText(message, 86, y);
+    ctx.fillText(hash, 34, y);
+    ctx.fillText(message, 166, y);
   });
   ctx.fillStyle = ink();
-  ctx.fillText('(END)', 18, 110 + commits.length * 32 + 6);
+  ctx.fillText('(END)', 34, 280 + commits.length * 92);
 
   // Torn bottom edge: the paper simply isn't there.
   ctx.globalCompositeOperation = 'destination-out';
   ctx.beginPath();
   ctx.moveTo(0, height);
-  for (let x = 0; x <= width; x += 10) ctx.lineTo(x, height - 6 - rng() * 12);
+  for (let x = 0; x <= width; x += 20) ctx.lineTo(x, height - 12 - rng() * 24);
   ctx.lineTo(width, height);
   ctx.fill();
   ctx.globalCompositeOperation = 'source-over';
