@@ -15,8 +15,19 @@ interface Point {
 }
 
 /** Where the note sits relative to the button. */
-type Side = 'up-left' | 'up-right' | 'up' | 'down-left' | 'down-right' | 'above';
-const SIDES: Side[] = ['up-left', 'up-right', 'up', 'down-left', 'down-right', 'above'];
+type Side = 'up-left' | 'up-right' | 'up' | 'left' | 'right' | 'down-left' | 'down-right' | 'above';
+// Level with the button beats below it: a note hanging under the button
+// near the top of the screen leaves only a stub of an arrow.
+const SIDES: Side[] = [
+  'up-left',
+  'up-right',
+  'up',
+  'left',
+  'right',
+  'down-left',
+  'down-right',
+  'above',
+];
 
 function el<K extends keyof SVGElementTagNameMap>(
   name: K,
@@ -140,6 +151,8 @@ export function createHint(container: HTMLElement) {
     const loopRadius = Math.max(radius * 2.1, size * 0.62);
     const gapX = Math.max(size * 1.8, loopRadius + size * 0.9);
     const gapY = Math.max(size * 2.1, loopRadius + size * 1.1);
+    // Beside the button the arrow runs mostly sideways, so give it more room.
+    const gapSide = Math.max(size * 4, loopRadius + size * 2.8);
 
     /** The anchor (line two's baseline start) that puts the box at `left`, `top`. */
     const anchorAt = (left: number, top: number): Point => ({
@@ -149,6 +162,9 @@ export function createHint(container: HTMLElement) {
     function anchorFor(choice: Side): Point {
       const above = button.y - gapY - boxHeight;
       const below = button.y + gapY;
+      // Beside the button, slid down off the top edge if need be (the tilt
+      // lifts the far corner, hence the allowance).
+      const level = Math.max(button.y - boxHeight * 1.05, MARGIN + boxWidth * Math.abs(SIN) + 2);
       switch (choice) {
         case 'up-left':
           return anchorAt(button.x - gapX - boxWidth, above);
@@ -156,6 +172,11 @@ export function createHint(container: HTMLElement) {
           return anchorAt(button.x + gapX, above);
         case 'up':
           return anchorAt(button.x - boxWidth / 2, above - size * 0.6);
+        case 'left':
+          // Just above the button's line, so the arrow dips down onto it.
+          return anchorAt(button.x - gapSide - boxWidth, level);
+        case 'right':
+          return anchorAt(button.x + gapSide, level);
         case 'down-left':
           return anchorAt(button.x - gapX - boxWidth, below);
         case 'down-right':
