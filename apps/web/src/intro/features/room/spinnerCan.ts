@@ -519,16 +519,23 @@ export function spinnerLabelTexture(flavour: CanFlavour): Texture {
   vitamins(ctx, W * 0.65, H * 0.07);
 
   if (flavour === 'watermelon') {
-    watermelonSlice(ctx, W * 0.72, H * 0.6, 62);
+    // The slice under the drink's name and the flavour across the foot, both
+    // kept within the face that turns to the room rather than round the side.
+    watermelonSlice(ctx, W * 0.62, H * 0.765, 44);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `italic 900 40px ${SANS}`;
     ctx.lineJoin = 'round';
-    ctx.lineWidth = 8;
     ctx.strokeStyle = '#ffffff';
-    ctx.strokeText('WATERMELON FLAVORED', W * 0.5, H * 0.905);
     ctx.fillStyle = '#e01b2a';
-    ctx.fillText('WATERMELON FLAVORED', W * 0.5, H * 0.905);
+    for (const [text, size, y] of [
+      ['WATERMELON', 40, H * 0.875],
+      ['FLAVORED', 30, H * 0.945],
+    ] as const) {
+      ctx.font = `italic 900 ${size}px ${SANS}`;
+      ctx.lineWidth = size * 0.2;
+      ctx.strokeText(text, W * 0.5, y);
+      ctx.fillText(text, W * 0.5, y);
+    }
   }
 
   // The slogan in silver script.
