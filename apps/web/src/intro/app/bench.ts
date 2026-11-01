@@ -3,7 +3,8 @@
  * server (see intro.ts). It renders a fixed set of camera poses with the
  * clock, the sky, the curtains and the chalk note held still, and records
  * for each: milliseconds per frame (each frame waited for with readPixels),
- * draw calls and triangles over every pass, and a PNG for pixel diffs.
+ * the main-thread time spent issuing it, draw calls and triangles over
+ * every pass, and a PNG for pixel diffs.
  *
  * In the console:
  *   await __bench.run({ time: 'night', pr: 1 })  // numbers per pose
@@ -59,6 +60,8 @@ interface Result {
   width: number;
   height: number;
   ms: number;
+  /** Main-thread time to issue one frame, before the GPU is waited for. */
+  cpu: number;
   calls: number;
   triangles: number;
   png: Blob;
@@ -225,14 +228,18 @@ export function installBench(room: BenchRoom): void {
     sync();
     // Median, not mean: one stray stall (GC, another tab) shouldn't move a pose's time.
     const times: number[] = [];
+    const cpuTimes: number[] = [];
     for (let i = 0; i < frames; i++) {
       const start = realNow();
       frozen(() => composer.render(0));
+      cpuTimes.push(realNow() - start);
       sync();
       times.push(realNow() - start);
     }
-    times.sort((a, b) => a - b);
-    const ms = times[Math.floor(times.length / 2)] ?? 0;
+    const median = (values: number[]): number =>
+      values.sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
+    const ms = median(times);
+    const cpu = median(cpuTimes);
     // The drawing buffer still holds the last frame until this task ends.
     const png = new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob'))), 'image/png'),
@@ -244,6 +251,7 @@ export function installBench(room: BenchRoom): void {
       width: canvas.width,
       height: canvas.height,
       ms: Math.round(ms * 10) / 10,
+      cpu: Math.round(cpu * 10) / 10,
       calls,
       triangles,
       png: blob,
@@ -322,7 +330,7 @@ export function installBench(room: BenchRoom): void {
 
     /** Compares every result so far with the same pose, time and ratio saved under `name`. */
     async diff(name = 'baseline', threshold = 8) {
-      const rows: (PixelDiff & { key: string; ms: string; calls: string })[] = [];
+      const rows: (PixelDiff & { key: string; ms: string; cpu: string; calls: string })[] = [];
       for (const result of last) {
         const saved = await load(`${name}/${key(result)}`);
         if (!saved) continue;
@@ -333,6 +341,7 @@ export function installBench(room: BenchRoom): void {
           meanAbs: Math.round(d.meanAbs * 1000) / 1000,
           overPct: Math.round(d.overPct * 1000) / 1000,
           ms: `${saved.ms} -> ${result.ms}`,
+          cpu: `${(saved as Partial<Result>).cpu ?? '?'} -> ${result.cpu}`,
           calls: `${saved.calls} -> ${result.calls}`,
         });
       }
