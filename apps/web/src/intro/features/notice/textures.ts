@@ -1,4 +1,4 @@
-import { type CanvasTexture, type Texture } from 'three';
+import { type CanvasTexture } from 'three';
 
 import {
   canvasTexture,
@@ -271,77 +271,4 @@ export function noticeTexture(): {
   const texture = canvasTexture(canvas);
   draw(false);
   return { texture, draw, link };
-}
-
-/** A polaroid: a little procedural "photo" and a handwritten caption. */
-export function polaroidTexture(kind: 'mountains' | 'terminal', caption: string): Texture {
-  const width = 300;
-  const height = 360;
-  const { canvas, ctx } = createCanvas(width, height);
-  ctx.fillStyle = '#f2efe8';
-  ctx.fillRect(0, 0, width, height);
-  const px = 20;
-  const py = 20;
-  const pw = width - 40;
-  const ph = 260;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(px, py, pw, ph);
-  ctx.clip();
-  if (kind === 'mountains') {
-    const sky = ctx.createLinearGradient(0, py, 0, py + ph);
-    sky.addColorStop(0, '#2b3a7a');
-    sky.addColorStop(0.55, '#e0785a');
-    sky.addColorStop(1, '#f6c177');
-    ctx.fillStyle = sky;
-    ctx.fillRect(px, py, pw, ph);
-    ctx.fillStyle = '#fbe3a4';
-    ctx.beginPath();
-    ctx.arc(px + pw * 0.62, py + ph * 0.6, 26, 0, Math.PI * 2);
-    ctx.fill();
-    const ridges: [string, number, number][] = [
-      ['#5b3a6e', 0.62, 1],
-      ['#2e2446', 0.75, 2],
-    ];
-    for (const [color, base, seed] of ridges) {
-      const rng = createRng(seed);
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(px, py + ph);
-      for (let x = 0; x <= pw; x += 20) ctx.lineTo(px + x, py + ph * base - rng() * 50);
-      ctx.lineTo(px + pw, py + ph);
-      ctx.fill();
-    }
-  } else {
-    ctx.fillStyle = '#0d1117';
-    ctx.fillRect(px, py, pw, ph);
-    ctx.font = '500 15px "JetBrains Mono Variable", monospace';
-    const lines = [
-      '$ pnpm dev',
-      '  ready in 312 ms',
-      '$ git commit -m',
-      '  "it works??"',
-      '$ ./boot nimbus',
-      '  [ OK ] kernel',
-      '  [ OK ] desktop',
-      '$ _',
-    ];
-    lines.forEach((line, index) => {
-      ctx.fillStyle = line.startsWith('$') ? '#7ee787' : '#c9d1d9';
-      ctx.fillText(line, px + 14, py + 30 + index * 29);
-    });
-  }
-  ctx.restore();
-  // Gloss and a little fading.
-  const sheen = ctx.createLinearGradient(px, py, px + pw, py + ph);
-  sheen.addColorStop(0, 'rgba(255,255,255,0.12)');
-  sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
-  ctx.fillStyle = sheen;
-  ctx.fillRect(px, py, pw, ph);
-
-  ctx.fillStyle = '#2a2d3a';
-  ctx.font = `600 38px ${HAND_FONT}`;
-  ctx.textAlign = 'center';
-  ctx.fillText(caption, width / 2, 330);
-  return canvasTexture(canvas);
 }

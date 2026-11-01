@@ -10,11 +10,11 @@ import {
 
 import { CORKBOARD, ROOM } from '@/intro/shared/layout';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
-import { type NoteColor, stickyNoteTexture } from '@/intro/shared/textures/stickyNote';
 
 import { buildFairyLights } from './fairyLights';
 import { card, pushpin } from './parts';
-import { corkMaps, NOTICE_CANVAS, noticeTexture, polaroidTexture } from './textures';
+import { buildPinnedItems } from './pinned';
+import { corkMaps, NOTICE_CANVAS, noticeTexture } from './textures';
 
 const PAPER = { width: 0.58, height: 0.757 } as const;
 const CORK_Z = ROOM.backZ + 0.028;
@@ -112,46 +112,8 @@ export function buildNotice() {
   );
   paper.add(link);
 
-  // Polaroids and sticky notes on the right half of the board.
-  const right = x + width / 2;
-  const photos: [Parameters<typeof polaroidTexture>, number, number, number, string][] = [
-    [['mountains', 'first boot ✦'], right - 0.15, y + 0.2, 0.07, '#e0b400'],
-    [['terminal', 'it works??'], right - 0.33, y - 0.12, -0.09, '#2da44e'],
-  ];
-  for (const [args, px, py, tilt, pinColor] of photos) {
-    const photo = card(
-      0.15,
-      0.18,
-      new MeshStandardMaterial({
-        map: polaroidTexture(...args),
-        roughness: 0.45,
-        side: DoubleSide,
-      }),
-      0.003,
-    );
-    photo.position.set(px, py, CORK_Z + 0.003);
-    photo.rotation.z = tilt;
-    group.add(photo, place(pushpin(pinColor), px, py + 0.072, CORK_Z + 0.014));
-  }
-  const notes: [string[], NoteColor, number, number, number][] = [
-    [['sleep is', 'a bug'], 'green', right - 0.12, y - 0.24, 0.12],
-    [['ship', 'v1.0 !!'], 'blue', right - 0.1, y + 0.0, -0.06],
-  ];
-  notes.forEach(([lines, color, px, py, tilt], index) => {
-    const note = card(
-      0.075,
-      0.075,
-      new MeshStandardMaterial({
-        map: stickyNoteTexture(lines, color, 40 + index),
-        roughness: 0.85,
-        side: DoubleSide,
-      }),
-      0.01,
-    );
-    note.position.set(px, py, CORK_Z + 0.004 + index * 0.001);
-    note.rotation.z = tilt;
-    group.add(note);
-  });
+  // Programmer things pinned up beside the note.
+  group.add(buildPinnedItems());
 
   const fairy = buildFairyLights();
   group.add(fairy.group);
