@@ -196,9 +196,11 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
 
   // Lamplight bouncing off the desk mat lifts the front of the monitor and the PC
   // out of the dark, the way a real pool of light on a desk does.
-  const bounce = new PointLight('#ffc690', 0.45, 2.6, 1.2);
-  // Low over the mat, so its reflection lands below the screen, not on it.
-  bounce.position.set(0.98, 0.8, -1.5);
+  const bounce = new PointLight('#ffc690', 0.55, 2.6, 1.2);
+  // Over the front edge of the desk, low enough that its reflection lands
+  // below the screen and high enough (a hand above the keys) that it never
+  // burns a hot spot into the caps right under it.
+  bounce.position.set(0.98, 0.93, -1.4);
   group.add(bounce);
   return { group, daylight: nightLamp([light, bounce], [bulbGlow, lining]) };
 }

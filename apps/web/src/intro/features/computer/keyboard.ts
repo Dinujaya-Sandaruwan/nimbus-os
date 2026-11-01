@@ -5,6 +5,7 @@ import {
   Euler,
   Group,
   Matrix4,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   Quaternion,
   Vector3,
@@ -236,8 +237,14 @@ export function buildKeyboard() {
     body.add(
       makeMesh(
         merged,
-        // PBT plastic: a dry, slightly textured matte.
-        new MeshStandardMaterial({ color: tones[tone], roughness: 0.72, envMapIntensity: 0.6 }),
+        // PBT plastic: a dry, grainy matte with a weak, wide sheen, so a lamp
+        // close overhead lifts a whole cap a little instead of burning a spot.
+        new MeshPhysicalMaterial({
+          color: tones[tone],
+          roughness: 0.86,
+          specularIntensity: 0.32,
+          envMapIntensity: 0.5,
+        }),
       ),
     );
   }
