@@ -76,6 +76,22 @@ function powerStage(batch: Batch, m: TowerMaterials): void {
     segments: 12,
   });
 
+  // Left VRM heatsink, stepping out of the I/O shroud beside the socket: a
+  // gunmetal block with deep horizontal fins, so it reads past the rear fan.
+  const vrmBack = shroudFront - 0.001;
+  const vrmFront = -0.138;
+  const vz = (vrmBack + vrmFront) / 2;
+  const vl = vrmFront - vrmBack;
+  batch.box(m.gunmetal, 0.01, 0.09, vl, out(0.005), 0.36, vz, { radius: 0.0015 });
+  for (let i = 0; i < 12; i++) {
+    batch.box(m.anodised, 0.014, 0.0014, vl - 0.002, out(0.016), 0.319 + i * 0.0074, vz, {
+      castShadow: true,
+    });
+  }
+  batch.box(m.aluminium, 0.016, 0.09, 0.0018, out(0.016), 0.36, vrmFront + 0.0009, {
+    radius: 0.0005,
+  });
+
   // Solid capacitors and chokes peeking out between the socket and the RAM.
   for (const y of [0.338, 0.35, 0.378, 0.39]) {
     batch.cylinder(m.abs, 0.0038, 0.0072, 'x', out(0.0036), y, -0.046, { segments: 14 });
@@ -130,9 +146,18 @@ function lowerBoard(batch: Batch, m: TowerMaterials): void {
     batch.box(m.abs, 0.01, 0.0072, 0.007, out(0.005), y, -0.057);
   }
 
-  // Chipset heatsink, front lower corner.
-  batch.box(m.gunmetal, 0.009, 0.044, 0.06, out(0.0045), 0.178, -0.012, { radius: 0.0015 });
-  batch.box(m.aluminium, 0.0008, 0.03, 0.044, out(0.0094), 0.178, -0.012, { radius: 0.0004 });
+  // Chipset cover over the front lower corner, under the card: a satin
+  // shroud with a raised gunmetal plate, a brushed inlay and a fine groove.
+  const chipZ = -0.012;
+  const chipY = 0.18;
+  batch.box(m.cover, 0.007, 0.046, 0.06, out(0.0035), chipY, chipZ, { radius: 0.002 });
+  batch.box(m.gunmetal, 0.004, 0.036, 0.048, out(0.009), chipY, chipZ + 0.004, {
+    radius: 0.0015,
+  });
+  batch.box(m.aluminium, 0.0008, 0.022, 0.034, out(0.0114), chipY, chipZ + 0.004, {
+    radius: 0.0004,
+  });
+  batch.box(m.rubber, 0.0004, 0.0009, 0.04, out(0.0114), chipY - 0.014, chipZ + 0.004);
 
   // Right-angled SATA ports on the front edge, stacked in pairs.
   for (const y of [0.17, 0.179, 0.192, 0.201]) {
