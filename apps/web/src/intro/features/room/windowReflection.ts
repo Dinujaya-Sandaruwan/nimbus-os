@@ -15,6 +15,13 @@ import { type Daylight, lerp3 } from '@/intro/shared/render/daylight';
 const FACING = 0.16;
 /** Reflection resolution against the screen's: glass blurs it a little anyway. */
 const RESOLUTION = 0.5;
+/**
+ * Coverage samples per mirror texel. Lit slivers in the mirror (the monitor's
+ * screen seen edge on, case LEDs, fairy bulbs) are thinner than a texel, and
+ * with two samples they were either caught or missed outright, so they blinked
+ * on and off as the camera crept. Four catch a share of them every frame.
+ */
+const SAMPLES = 4;
 
 const SHADER = {
   name: 'WindowReflection',
@@ -23,6 +30,7 @@ const SHADER = {
     tDiffuse: { value: null },
     textureMatrix: { value: null },
     strength: { value: 0 },
+    texel: { value: new Vector2(1, 1) },
   },
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix;
@@ -40,14 +48,32 @@ const SHADER = {
     uniform vec3 color;
     uniform sampler2D tDiffuse;
     uniform float strength;
+    uniform vec2 texel;
     varying vec4 vUv;
     varying vec3 vView;
     varying vec3 vNormal;
+    // One bilinear tap, weighted down the brighter it is (Karis), so a single
+    // lit texel can't outweigh the dimmer ones round it.
+    vec3 tap(vec2 uv, inout float total) {
+      vec3 c = texture2D(tDiffuse, uv).rgb;
+      float weight = 1.0 / (1.0 + max(c.r, max(c.g, c.b)));
+      total += weight;
+      return c * weight;
+    }
     void main() {
       // Glass reflects more the more obliquely it is seen (Schlick).
       float facing = abs(dot(normalize(vNormal), normalize(vView)));
       float fresnel = ${FACING.toFixed(2)} + (1.0 - ${FACING.toFixed(2)}) * pow(1.0 - facing, 5.0);
-      vec3 room = texture2DProj(tDiffuse, vUv).rgb;
+      // Four taps half a texel apart (a 3x3 texel tent) instead of one: a
+      // highlight slipping across a texel edge fades between them rather than
+      // jumping, and an isolated bright texel stays a faint speck.
+      vec2 uv = vUv.xy / vUv.w;
+      float total = 0.0;
+      vec3 room = tap(uv + vec2(-0.5, -0.5) * texel, total)
+        + tap(uv + vec2(0.5, -0.5) * texel, total)
+        + tap(uv + vec2(-0.5, 0.5) * texel, total)
+        + tap(uv + vec2(0.5, 0.5) * texel, total);
+      room /= total;
       gl_FragColor = vec4(room * color * fresnel * strength, 1.0);
     }`,
 };
@@ -74,7 +100,7 @@ export function buildWindowReflection(
   const mirror = new Reflector(new PlaneGeometry(width, height), {
     color: new Color('#e2ebe6'),
     clipBias: 0.002,
-    multisample: 2,
+    multisample: SAMPLES,
     shader: SHADER,
   });
   const material = mirror.material as ShaderMaterial;
@@ -82,6 +108,7 @@ export function buildWindowReflection(
   material.blending = AdditiveBlending;
   material.depthWrite = false;
   const strength = material.uniforms.strength as { value: number };
+  const texel = material.uniforms.texel as { value: Vector2 };
 
   const render = mirror.onBeforeRender.bind(mirror);
   const target = mirror.getRenderTarget();
@@ -92,6 +119,7 @@ export function buildWindowReflection(
     if (scene.overrideMaterial !== null || strength.value < 0.01) return;
     renderer.getDrawingBufferSize(size).multiplyScalar(RESOLUTION).round();
     if (size.x !== target.width || size.y !== target.height) target.setSize(size.x, size.y);
+    texel.value.set(1 / size.x, 1 / size.y);
     const shown = hidden.map((object) => object.visible);
     for (const object of hidden) object.visible = false;
     render(renderer, scene, camera, geometry, mat, group);
