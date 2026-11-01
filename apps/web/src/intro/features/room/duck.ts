@@ -123,8 +123,8 @@ export function buildDuck(): Group {
     makeMesh(
       sdfGeometry(vinylField, new Vector3(0, 0.042, 0), {
         reach: 0.08,
-        widthSegments: 224,
-        heightSegments: 168,
+        widthSegments: 160,
+        heightSegments: 120,
       }),
       vinyl,
     ),
@@ -140,8 +140,8 @@ export function buildDuck(): Group {
     makeMesh(
       sdfGeometry(billField, new Vector3(0, 0.0595, 0.04), {
         reach: 0.03,
-        widthSegments: 128,
-        heightSegments: 96,
+        widthSegments: 96,
+        heightSegments: 72,
       }),
       bill,
       { castShadow: false },
