@@ -1,6 +1,8 @@
 import type { Stage } from './stage';
 
 const SAMPLE_FRAMES = 90;
+/** Frames enough to tell when they are far too slow, at least twice the target. */
+const QUICK_FRAMES = 20;
 const TARGET_MS = 1000 / 45;
 const STEP = 0.25;
 
@@ -26,10 +28,11 @@ export function startFrameGovernor(stage: Stage): () => void {
       return true;
     }
     samples.push(dt * 1000);
-    if (samples.length < SAMPLE_FRAMES) return true;
-
+    if (samples.length < QUICK_FRAMES) return true;
     samples.sort((a, b) => a - b);
     const median = samples[Math.floor(samples.length / 2)] ?? 0;
+    // Far too slow is clear in a few frames; anything close takes a longer look.
+    if (samples.length < SAMPLE_FRAMES && median < TARGET_MS * 2) return true;
     samples.length = 0;
 
     if (median > TARGET_MS && ratio - STEP >= stage.quality.minPixelRatio - 0.001) {
