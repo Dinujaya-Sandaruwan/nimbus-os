@@ -46,7 +46,7 @@ export interface Tower {
   button: Mesh;
   buttonRing: MeshBasicMaterial;
   hotspot: Mesh;
-  /** RGB colours (RAM, pump, GPU) set each frame; the PC shows a quiet version of them. */
+  /** RGB colours (RAM, pump, GPU) set each frame; the PC shows a diffused version of them. */
   strips: MeshBasicMaterial[];
   lights: PointLight[];
   /** The tempered glass side, whose reflections change with the time of day. */
@@ -61,10 +61,10 @@ export function buildTower(): Tower {
   const m = createTowerMaterials();
   const batch = new Batch();
 
-  // Smoked RAM diffusers: a faint off-white line, never a bar of light.
-  const ram = new Led(0.028, '#5a5c61');
-  const pump = new Led(0.08);
-  const gpu = new Led(0.08);
+  // Smoked RAM diffusers: a soft coloured line, dimmer than the pump and GPU.
+  const ram = new Led(0.1, '#5a5c61');
+  const pump = new Led(0.2);
+  const gpu = new Led(0.2);
   const shell = buildCase(batch, m);
   const front = buildFrontIo(batch, m);
   const board = buildBoard(batch, m, ram);
@@ -76,7 +76,7 @@ export function buildTower(): Tower {
   group.add(shell.group, front.group, ...fans.map((fan) => fan.group), ...meshes);
 
   const ring = new RingLight(front.ring, 0.35);
-  const caseLight = new CaseLight(2.2, 0.5);
+  const caseLight = new CaseLight(3.2, 0.5);
   // Down the front pillar behind the glass, clear of the metal fittings, so it
   // washes across the board from the front instead of flaring on a nickel ring.
   caseLight.light.position.set(-0.088, 0.33, 0.15);

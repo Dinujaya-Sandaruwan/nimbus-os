@@ -1,12 +1,12 @@
 import {
+  BackSide,
   BoxGeometry,
   type BufferGeometry,
   CircleGeometry,
-  Color,
   CylinderGeometry,
   DoubleSide,
   Group,
-  MeshBasicMaterial,
+  type MeshBasicMaterial,
   MeshStandardMaterial,
   Path,
   Shape,
@@ -20,6 +20,7 @@ import { makeMesh, markDynamic } from '@/intro/shared/render/meshes';
 
 import { extrude, roundedRect } from './shapes';
 import { fanStickerTexture } from './textures';
+import { Led } from './towerLeds';
 
 export const FAN_SIZE = 0.12;
 const FAN_DEPTH = 0.025;
@@ -28,6 +29,11 @@ const BLADES = 9;
 const DUCT = 0.0572;
 /** Mounting holes sit 105 mm apart. */
 const HOLE = 0.0525;
+/**
+ * Glow of the lit band at full RGB: index.ts paints up to about 3, so this
+ * lands near 0.6, a clear colour in the dark room yet under the night bloom.
+ */
+const FAN_GLOW = 0.2;
 
 /** One swept blade with a twist, so it reads as a real impeller and not a pinwheel. */
 function bladeGeometry(): BufferGeometry {
@@ -149,6 +155,7 @@ let shared: {
   lipMaterial: MeshStandardMaterial;
   bladeMaterial: MeshStandardMaterial;
   hubMaterial: MeshStandardMaterial;
+  band: BufferGeometry;
   stickerMaterial: MeshStandardMaterial;
 } | null = null;
 
@@ -177,6 +184,10 @@ function sharedParts() {
     blades,
     hub,
     sticker: new CircleGeometry(0.0175, 32).rotateY(Math.PI),
+    // The lit band lines the duct over most of its depth, just inside the wall.
+    band: new CylinderGeometry(DUCT - 0.0003, DUCT - 0.0003, FAN_DEPTH * 0.7, 64, 1, true).rotateX(
+      Math.PI / 2,
+    ),
     frameMaterial: new MeshStandardMaterial({ color: '#1a1b1f', roughness: 0.52, metalness: 0.05 }),
     padMaterial: new MeshStandardMaterial({ color: '#2b2c30', roughness: 0.9 }),
     lipMaterial: new MeshStandardMaterial({ color: '#34363c', roughness: 0.36, metalness: 0.1 }),
@@ -195,7 +206,7 @@ function sharedParts() {
 export interface Fan {
   group: Group;
   rotor: Group;
-  /** The fan's RGB colour, set each frame. These fans are plain black, so nothing draws it. */
+  /** The fan's RGB colour, set each frame; a frosted band inside the duct shows a softened copy. */
   ring: MeshBasicMaterial;
 }
 
@@ -218,6 +229,12 @@ export function createFan(): Fan {
   rotor.add(makeMesh(parts.hub, parts.hubMaterial, { castShadow: false }));
   group.add(rotor);
 
-  const ring = new MeshBasicMaterial({ color: new Color('#050507') });
-  return { group, rotor, ring };
+  // ARGB fans light a frosted band round the inside of the duct, so the
+  // colour shows through the blades from the front and edge-on through the glass.
+  const led = new Led(FAN_GLOW, '#8e9299');
+  led.material.side = BackSide;
+  const band = makeMesh(parts.band, led.material, { castShadow: false, receiveShadow: false });
+  band.onBeforeRender = () => led.sync();
+  group.add(band);
+  return { group, rotor, ring: led.source };
 }

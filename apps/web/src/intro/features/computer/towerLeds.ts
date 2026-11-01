@@ -2,6 +2,7 @@ import { Color, type Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight }
 
 const pale = new Color();
 const grey = new Color();
+const WARM = new Color('#ffe6cc');
 
 /**
  * index.ts paints the RGB in bright, saturated colour. The PC shows it the
@@ -17,6 +18,8 @@ export class Led {
   constructor(
     private readonly strength: number,
     color = '#9a9ea6',
+    /** How far the colour is washed toward white by the diffuser. */
+    private readonly wash = 0.3,
   ) {
     this.material = new MeshStandardMaterial({
       color,
@@ -29,8 +32,8 @@ export class Led {
   sync(): void {
     const c = this.source.color;
     const level = Math.max(c.r, c.g, c.b);
-    // Mostly white with a hint of the hue, kept well under the bloom threshold.
-    pale.copy(c).lerp(grey.setScalar(level), 0.78);
+    // The diffuser softens the hue a little; the strength keeps it under bloom.
+    pale.copy(c).lerp(grey.setScalar(level), this.wash);
     this.material.emissive.copy(pale).multiplyScalar(this.strength);
   }
 }
@@ -50,10 +53,10 @@ export class RingLight {
 }
 
 /**
- * One soft, warm-white light inside the case in place of coloured lamps, like
- * the LED strip a builder tucks behind the top edge. index.ts drives `source`
- * (its colour cycles, which is ignored: the strip is plain white); the real
- * light follows at a fraction. In standby the strip keeps a low glow, so the
+ * One soft light inside the case, like the LED strip a builder tucks behind
+ * the top edge. index.ts drives `source`; the real light follows at a
+ * fraction, warm white with the RGB colour mixed in as it comes up, so the
+ * board takes on the build's colour once the machine is on. In standby the strip keeps a low glow, so the
  * parts behind the glass still read at night instead of a black box.
  */
 export class CaseLight {
@@ -68,7 +71,9 @@ export class CaseLight {
   }
 
   sync(): void {
-    this.light.intensity = this.standby + this.source.intensity * this.strength;
+    const on = this.source.intensity;
+    this.light.intensity = this.standby + on * this.strength;
+    this.light.color.copy(WARM).lerp(this.source.color, Math.min(on, 0.5));
   }
 }
 
