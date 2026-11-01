@@ -39,6 +39,15 @@ class SceneFirstComposer extends EffectComposer {
   }
 }
 
+/**
+ * Longest step animations take in one frame, in seconds. Slow frames still
+ * move everything on by the time that really passed, so a 1.6 s flight takes
+ * 1.6 s at 8 fps too; only a stall longer than this (a backgrounded tab, a
+ * shader compile) is skipped rather than jumped. Damping is exponential, so
+ * steps this long stay stable.
+ */
+const MAX_DT = 0.25;
+
 export interface FrameInfo {
   /**
    * The previous frame was drawn straight before this one, so `dt` is a real
@@ -201,9 +210,8 @@ export function createStage(container: HTMLElement): Stage {
   function frame(now: number): void {
     pending = 0;
     // Waking from rest counts as one 60 Hz frame, as if the loop had been
-    // running, so damping and tweens set off at their usual pace. Clamp so a
-    // backgrounded tab does not jump animations forward.
-    const dt = asleep ? 1 / 60 : Math.min(Math.max(now - lastTime, 0) / 1000, 1 / 20);
+    // running, so damping and tweens set off at their usual pace.
+    const dt = asleep ? 1 / 60 : Math.min(Math.max(now - lastTime, 0) / 1000, MAX_DT);
     info.continuous = !asleep;
     asleep = false;
     lastTime = now;
