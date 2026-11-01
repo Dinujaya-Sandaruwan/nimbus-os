@@ -54,6 +54,8 @@ export function buildSconce(): { group: Group; daylight: Daylight } {
     down: 3.4,
     reach: 2.6,
     fill: 0.6,
+    // Out in the room, clear of the walls either side of the corner.
+    bounceAt: [-0.6, 0.5, 0.6],
   });
   shade.group.position.set(SCONCE.x, SCONCE.y, SCONCE.z);
   group.add(shade.group);

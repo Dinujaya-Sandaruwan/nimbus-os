@@ -320,10 +320,12 @@ function buildNightstand(quality: Quality): { group: Group; daylight: Daylight }
     bottom: 0.13,
     height: 0.16,
     color: '#ffb36b',
-    up: 2.2,
+    up: 1.7,
     down: 2.4,
     reach: 3.2,
     fill: 0.9,
+    // Out over the bed, clear of the wall behind the lamp.
+    bounceAt: [0, 0.6, -0.9],
     shadowSize: quality.lampShadowSize,
   });
   shade.group.position.set(lampX, shadeY, lampZ);

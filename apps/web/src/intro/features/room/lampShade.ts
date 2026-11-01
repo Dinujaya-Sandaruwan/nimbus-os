@@ -30,6 +30,12 @@ export interface DrumShadeOptions {
   reach: number;
   /** Soft light all round, standing in for what the walls and ceiling bounce back. */
   fill: number;
+  /**
+   * Where the bounce light hangs, from the shade's middle. Keep it out
+   * in the room: one hung over a lamp that stands by a wall paints a round
+   * hot spot on the wall above the shade.
+   */
+  bounceAt?: [number, number, number];
   /** Shadows for the down beam, which lights things standing under the lamp. */
   shadowSize?: number;
 }
@@ -60,10 +66,12 @@ function shadeGlow(): Texture {
 
 /**
  * A drum lamp shade, centred on the group's origin, with its light leaving
- * through the open top and bottom as two beams. The beams are narrower than
- * the openings, so the inside of the shade is never lit hot: on a real lamp
+ * through the open top and bottom as two beams. The beams just clear the
+ * openings, so the inside of the shade is never lit hot: on a real lamp
  * the shade is what stops the light, and the wall above and the table
- * below are what show it is on.
+ * below are what show it is on. The beams have firm edges, as a shade's
+ * rim casts: on a wall beside the lamp they draw a cone that opens from the
+ * rim with a clear edge, not a soft round glow.
  */
 export function drumShade(options: DrumShadeOptions) {
   const { top, bottom, height, color, up, down, reach, fill } = options;
@@ -89,9 +97,10 @@ export function drumShade(options: DrumShadeOptions) {
 
   const bulbY = BULB * height;
   const beam = (strength: number, rim: number, direction: 1 | -1) => {
-    // From the bulb to the rim it leaves through: as wide as the opening allows.
+    // From the bulb to the rim it leaves through: exactly as wide as the
+    // opening, so the edge it draws on a wall starts at the rim.
     const throwTo = height / 2 - direction * bulbY;
-    const light = new SpotLight(color, strength, reach, Math.atan(rim / throwTo) * 0.9, 0.9, 2);
+    const light = new SpotLight(color, strength, reach, Math.atan(rim / throwTo), 0.12, 2);
     light.position.set(0, bulbY, 0);
     light.target.position.set(0, bulbY + direction, 0);
     group.add(light, light.target);
@@ -109,9 +118,9 @@ export function drumShade(options: DrumShadeOptions) {
     downBeam.shadow.camera.far = reach;
   }
 
-  // Well above the shade, where the up beam lands, so it never lights the shade from inside.
+  // Above the shade, so it never lights the shade from inside.
   const bounce = new PointLight(color, fill, reach * 1.6, 1.4);
-  bounce.position.set(0, 0.8, 0);
+  bounce.position.set(...(options.bounceAt ?? [0, 0.8, 0]));
   group.add(bounce);
 
   return { group, lights: [upBeam, downBeam, bounce], glows: [linen, bulbGlow] };
