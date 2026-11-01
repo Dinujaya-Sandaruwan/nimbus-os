@@ -11,8 +11,14 @@ All notable changes to this project are documented here. The format follows
 - Nimbus now opens in a 3D programmer's room. Press the power
   button on the PC under the desk: the fans and lights spin up, the camera
   flies into the monitor and Nimbus boots on it. Linux starts during the
-  fly-in, so the desktop is ready sooner. The notice board can be read up
-  close and links to the developer's portfolio. Add `?skip-intro` to the
+  fly-in, so the desktop is ready sooner. The power button's ring is always
+  lit, so it is easy to find, and a chalk note on the wall points to it.
+  The notice board can be read up close: a handwritten note explains why
+  a whole operating system in the browser is slow on low-end devices and
+  links to the developer's portfolio, and "Back to room" at the bottom
+  left (or Esc) returns to the room. A framed pencil sketch hangs by the
+  desk, which holds Spinner energy drink cans, and the shelf holds real
+  books such as Deep Work and Atomic Habits. Add `?skip-intro` to the
   address to go straight to the desktop. Drag, pinch, scroll or use the
   arrow keys to look around the whole room: a made bed with a bedside
   lamp, a window onto the city, a wardrobe, a door, a rug, a
