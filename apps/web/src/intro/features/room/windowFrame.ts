@@ -2,7 +2,7 @@ import { CylinderGeometry, Group, type Material, MeshStandardMaterial, PlaneGeom
 
 import { ROOM, WINDOW } from '@/intro/shared/layout';
 import { type Daylight, lerp3 } from '@/intro/shared/render/daylight';
-import { glass } from '@/intro/shared/render/materials';
+import { fadeGrazingLight, glass } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
 import { buildWindowReflection } from './windowReflection';
@@ -117,13 +117,17 @@ function hinge(z: number, y: number, hardware: Material) {
  */
 export function buildWindowFrame(): { group: Group; daylight: Daylight } {
   const group = new Group();
-  const paint = new MeshStandardMaterial({ color: '#d9d4ca', roughness: 0.55 });
+  const paint = fadeGrazingLight(new MeshStandardMaterial({ color: '#d9d4ca', roughness: 0.55 }));
   // Warm-edge spacer: matte plastic, not bare aluminium, so the low sun
   // glancing off it doesn't flare.
-  const spacer = new MeshStandardMaterial({ color: '#45474c', roughness: 0.85, metalness: 0.1 });
-  const gasket = new MeshStandardMaterial({ color: '#1a1b1d', roughness: 0.9 });
+  const spacer = fadeGrazingLight(
+    new MeshStandardMaterial({ color: '#45474c', roughness: 0.85, metalness: 0.1 }),
+  );
+  const gasket = fadeGrazingLight(new MeshStandardMaterial({ color: '#1a1b1d', roughness: 0.9 }));
   // Satin powder-coated, like real window furniture: polished metal blooms in the sun.
-  const hardware = new MeshStandardMaterial({ color: '#dddbd6', roughness: 0.48, metalness: 0.15 });
+  const hardware = fadeGrazingLight(
+    new MeshStandardMaterial({ color: '#dddbd6', roughness: 0.48, metalness: 0.15 }),
+  );
   const { z, y, width, height } = WINDOW;
   const outer: Rect = {
     z0: z - width / 2,
@@ -167,10 +171,16 @@ export function buildWindowFrame(): { group: Group; daylight: Daylight } {
     const ventY = outer.y1 - FRAME / 2;
     group.add(
       place(
-        box(0.012, 0.017, 0.3, new MeshStandardMaterial({ color: '#eceae5', roughness: 0.5 }), {
-          radius: 0.003,
-          castShadow: false,
-        }),
+        box(
+          0.012,
+          0.017,
+          0.3,
+          fadeGrazingLight(new MeshStandardMaterial({ color: '#eceae5', roughness: 0.5 })),
+          {
+            radius: 0.003,
+            castShadow: false,
+          },
+        ),
         FRAME_FACE + 0.006,
         ventY,
         ventZ,

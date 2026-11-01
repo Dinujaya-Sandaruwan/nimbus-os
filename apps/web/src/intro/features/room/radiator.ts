@@ -9,7 +9,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-import { metal } from '@/intro/shared/render/materials';
+import { fadeGrazingLight, metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place, tube } from '@/intro/shared/render/meshes';
 
 /** Distance between sections along the radiator, as on a real cast-iron one. */
@@ -33,7 +33,9 @@ const SECTION_DEPTH = 0.052;
  */
 export function buildRadiator(wall: number, z: number, span: number): Group {
   const group = new Group();
-  const paint = new MeshStandardMaterial({ color: '#e6e3dc', roughness: 0.42 });
+  // Its columns are thin and close, so seen along the wall their lit sides
+  // would shimmer as slivers; see fadeGrazingLight.
+  const paint = fadeGrazingLight(new MeshStandardMaterial({ color: '#e6e3dc', roughness: 0.42 }));
   const sections = Math.round(span / PITCH);
   const length = sections * PITCH;
   const start = z - length / 2 + PITCH / 2;

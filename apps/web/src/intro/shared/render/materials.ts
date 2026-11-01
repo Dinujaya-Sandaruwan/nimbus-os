@@ -39,3 +39,25 @@ export function glow(color: ColorRepresentation, intensity: number): MeshStandar
     metalness: 0,
   });
 }
+
+/**
+ * Fades the direct light on faces seen almost edge on. Thin trim (window
+ * beads, sash rails, radiator fins) shows faces lit by a low sun or lamp as
+ * slivers under a pixel wide, and the multisampling and shadow map cut those
+ * slivers into bright dashes that crawl as the camera moves. Seen that edge
+ * on a face covers next to nothing on screen, so dropping its direct light
+ * loses no real detail; ambient and reflected light still shade it.
+ */
+export function fadeGrazingLight<T extends MeshStandardMaterial>(material: T): T {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      `#include <lights_fragment_end>
+      float facing = smoothstep(0.0, 0.2, dot(normal, normalize(vViewPosition)));
+      reflectedLight.directDiffuse *= facing;
+      reflectedLight.directSpecular *= facing;`,
+    );
+  };
+  material.customProgramCacheKey = () => 'fade-grazing-light';
+  return material;
+}
