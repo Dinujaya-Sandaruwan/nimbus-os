@@ -10,24 +10,10 @@ import { BED, DESK, ROOM } from '@/intro/shared/layout';
 import { metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
-import { printTexture, rugTextures } from './decorTextures';
+import { printTexture } from './decorTextures';
 import { buildGuitar } from './guitar';
 import { buildMonstera, buildPothos } from './plants';
-
-/** Woven rug in the middle of the floor, between the desk and the bed. */
-function buildRug(): Group {
-  const group = new Group();
-  const { map, normalMap } = rugTextures();
-  const rug = box(
-    2.1,
-    0.008,
-    1.9,
-    new MeshStandardMaterial({ map, normalMap, roughness: 1, envMapIntensity: 0.3 }),
-    { castShadow: false },
-  );
-  group.add(place(rug, -0.2, 0.004, 0.35));
-  return group;
-}
+import { buildRug } from './rug';
 
 /** Monstera in a stoneware pot by the window. */
 function buildFloorPlant(): Group {
