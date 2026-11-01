@@ -96,7 +96,10 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
   const pivot = base.clone().add(new Vector3(0, 0.035, 0));
   const elbow = new Vector3(0.55, 1.2, -2.0);
   const head = new Vector3(0.84, 1.2, -1.76);
-  const aim = new Vector3(0.92, DESK.topY, -1.68);
+  // Turned down beside the keyboard and back towards the wall rather than
+  // square onto the keys: they sit in the edge of the pool, not its burning
+  // centre, and the back of the cone draws a hard line on the wall.
+  const aim = new Vector3(0.66, DESK.topY, -1.98);
 
   group.add(
     place(
@@ -182,7 +185,7 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
     ),
   );
 
-  const light = new SpotLight('#ffb36b', 1.35, 0, 0.72, 0.8, 2);
+  const light = new SpotLight('#ffb36b', 1.35, 0, 0.72, 0.2, 2);
   light.position.copy(head).addScaledVector(pointing, 0.07);
   light.target.position.copy(aim);
   light.castShadow = quality.shadows;
