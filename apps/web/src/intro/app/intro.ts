@@ -48,6 +48,33 @@ export interface IntroHandlers {
  * the desktop, removing the room once the screen is black.
  */
 export async function startIntro(container: HTMLElement, handlers: IntroHandlers): Promise<void> {
+  /** Start-up costs, in ms, read by the bench in development. */
+  const timings = {
+    compileMs: 0,
+    firstFrameAt: 0,
+    firstFrameMs: 0,
+    /** Each build step, by its loader label. */
+    steps: {} as Record<string, number>,
+    /** Main-thread tasks over 50 ms since navigation: [start, duration]. */
+    longTasks: [] as [number, number][],
+  };
+  if (import.meta.env.DEV && PerformanceObserver.supportedEntryTypes.includes('longtask')) {
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        timings.longTasks.push([Math.round(entry.startTime), Math.round(entry.duration)]);
+      }
+    }).observe({ type: 'longtask', buffered: true });
+  }
+  /** Runs one build step, timing it in development. */
+  const timed = <T>(label: string, run: () => T): T => {
+    if (!import.meta.env.DEV) return run();
+    const from = performance.now();
+    try {
+      return run();
+    } finally {
+      timings.steps[label] = Math.round(performance.now() - from);
+    }
+  };
   const loader = createLoader(document.body);
   loader.progress('Finding the light switch', 0.02);
   await loadFonts();
@@ -62,14 +89,14 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   for (const [index, [label, run]] of room.steps.entries()) {
     loader.progress(label, (index + 0.5) / total);
     await nextPaint();
-    run();
+    timed(label, run);
   }
   loader.progress('Pinning up the notice', (room.steps.length + 0.5) / total);
   await nextPaint();
-  const notice = buildNotice();
+  const notice = timed('notice', buildNotice);
   loader.progress('Plugging in the PC', (room.steps.length + 1.5) / total);
   await nextPaint();
-  const computer = buildComputer();
+  const computer = timed('computer', buildComputer);
   // The camera frames the room before the note is chalked, so its arrow can aim
   // at the power button as seen from where the camera rests.
   const rig = createCameraRig(camera, stage.canvas, { onFirstLook: () => controls.hideTip() });
@@ -89,10 +116,10 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     ],
     size: [CORKBOARD.width, 0.08] as [number, number],
   };
-  const reflections = {
+  const reflections = timed('reflections', () => ({
     night: bakeEnvironment(renderer, [...room.envPanels.night, fairyLights]),
     day: bakeEnvironment(renderer, room.envPanels.day, '#3b3936'),
-  };
+  }));
   // Only the sun moves with the time of day. The other shadow maps are drawn
   // when their light comes on and once a fade settles, not on its every frame.
   type Shadowed = Light & { shadow?: LightShadow };
@@ -131,17 +158,19 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   const daylight = createDaylightCycle(applyDaylight);
   // Parts built alike share one material. Any the daylight changes keep
   // their own: the sweep shows which, and the room is put back after it.
-  const materials = dedupeMaterials(scene, (step) => {
-    for (const level of [0, 0.25, 0.5, 0.75, 1]) {
-      applyDaylight(level);
-      step();
-    }
-    applyDaylight(daylight.level);
-  });
+  const materials = timed('materials', () =>
+    dedupeMaterials(scene, (step) => {
+      for (const level of [0, 0.25, 0.5, 0.75, 1]) {
+        applyDaylight(level);
+        step();
+      }
+      applyDaylight(daylight.level);
+    }),
+  );
   // Static parts that share a material are drawn as one mesh per part of
   // the room. The pointer's targets stay as they are to be picked.
   const pickable = [...computer.powerTargets, ...notice.linkTargets, ...notice.paperTargets];
-  const batches = batchStatic(scene, { keep: pickable });
+  const batches = timed('batches', () => batchStatic(scene, { keep: pickable }));
   // The ambient occlusion only needs triangles, so it draws each part of the
   // room as one stand-in, materials and all. Nothing is added to the scene
   // after this.
@@ -173,8 +202,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   });
 
   rig.update(0);
-  /** Start-up costs, in ms, read by the bench in development. */
-  const timings = { compileMs: 0, firstFrameAt: 0, firstFrameMs: 0 };
   const compileFrom = performance.now();
   // Only the lights for now: the other sets compile once the room is up.
   await lightSets.warmUp(lights.wanted());
