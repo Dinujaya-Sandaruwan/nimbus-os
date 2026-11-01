@@ -213,6 +213,68 @@ const HANG = [
   { swivel: -0.11, pins: 0.07, lean: 0.02 },
 ];
 
+/**
+ * The leather cushion under the band: a flat, padded tube along the arch,
+ * each end closed by a rounded cap of leather sewn on with a ring of
+ * stitches, and a stitched welt down both long edges.
+ */
+function bandCushion({ leather, thread }: Finishes): Group {
+  const group = new Group();
+  const radius = CUP_X - 0.009;
+  const tube = 0.0055;
+  const flat = 2.5;
+  const start = Math.PI * 0.11;
+  const arc = Math.PI * 0.78;
+  const pad = makeMesh(new TorusGeometry(radius, tube, 20, 72, arc), leather);
+  pad.rotation.z = start;
+  pad.scale.z = flat;
+  group.add(pad);
+
+  // Thread with its dashes spaced for each seam's length: about 2.5 mm a stitch.
+  const sewn = (repeat: number) => {
+    const material = thread.clone();
+    const map = thread.alphaMap?.clone();
+    if (map) {
+      map.repeat.set(repeat, 1);
+      map.needsUpdate = true;
+      material.alphaMap = map;
+    }
+    return material;
+  };
+  const welt = sewn(Math.round((radius * arc) / 0.01));
+  for (const side of [-1, 1]) {
+    const edge = makeMesh(new TorusGeometry(radius, 0.00055, 4, 72, arc), welt, {
+      castShadow: false,
+    });
+    edge.rotation.z = start;
+    edge.position.z = side * (tube * flat - 0.0004);
+    group.add(edge);
+  }
+
+  const cap = new SphereGeometry(tube, 24, 16).scale(1, 1, flat);
+  const ring = new TorusGeometry(tube * 1.03, 0.00055, 4, 48)
+    .rotateX(Math.PI / 2)
+    .scale(1, 1, flat);
+  const ringThread = sewn(Math.round((2 * Math.PI * tube * 1.8) / 0.01));
+  for (const angle of [start, start + arc]) {
+    // A rounded end, pushed a little past the cut so it reads as a sewn-on cap.
+    const inward = angle === start ? 1 : -1;
+    const end = makeMesh(cap, leather, { castShadow: false });
+    const along = angle - inward * 0.012;
+    end.position.set(Math.cos(along) * radius, Math.sin(along) * radius, 0);
+    end.scale.set(1, 1.25, 1);
+    end.rotation.z = along;
+    group.add(end);
+    // The seam where the cap meets the cushion, a few millimetres back from the tip.
+    const seam = makeMesh(ring, ringThread, { castShadow: false });
+    const at = angle + inward * 0.02;
+    seam.position.set(Math.cos(at) * radius, Math.sin(at) * radius, 0);
+    seam.rotation.z = at;
+    group.add(seam);
+  }
+  return group;
+}
+
 /** Closed-back over-ear headphones hanging on a stand: cushions facing each other. */
 function headphones(): Group {
   const group = new Group();
@@ -264,13 +326,7 @@ function headphones(): Group {
   const outer = makeMesh(new TorusGeometry(CUP_X, 0.0045, 10, 64, Math.PI), shell);
   outer.scale.z = 3.4;
   band.add(outer);
-  const pad = makeMesh(
-    new TorusGeometry(CUP_X - 0.009, 0.0055, 12, 64, Math.PI * 0.78),
-    finishes.leather,
-  );
-  pad.rotation.z = Math.PI * 0.11;
-  pad.scale.z = 2.5;
-  band.add(pad);
+  band.add(bandCushion(finishes));
   band.position.y = 0.022;
   // A headband is taller than a semicircle.
   band.scale.y = 1.12;
