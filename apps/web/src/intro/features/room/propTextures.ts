@@ -201,6 +201,11 @@ export function printoutTexture(): Texture {
   ctx.beginPath();
   ctx.arc(width - 232, height - 258, 90, 1.9, Math.PI * 2.2);
   ctx.stroke();
+  // Where it was folded in half: a faint scuffed line across the middle.
+  ctx.fillStyle = 'rgba(90, 84, 76, 0.1)';
+  ctx.fillRect(0, height / 2 - 1, width, 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.fillRect(0, height / 2 + 1, width, 2);
   return canvasTexture(canvas);
 }
 

@@ -232,33 +232,37 @@ function buildShelfProps(): Group {
 }
 
 /**
- * An A4 sheet lying on the desk: flat in the middle, its long edges lifting
- * a few millimetres where the page was curled by the printer, with one corner
- * dog-eared up. Built lying down, so it can be placed and turned freely.
+ * An A4 sheet lying on the desk: folded in half once and flattened again, so
+ * it tents along the crease, its long edges lifting where the printer curled
+ * the page and one near corner dog-eared up. Built lying down, so it can be
+ * placed and turned freely.
  */
 function printout(): Group {
   const width = 0.21;
   const length = 0.297;
-  const geometry = new PlaneGeometry(width, length, 24, 32).rotateX(-Math.PI / 2);
+  const geometry = new PlaneGeometry(width, length, 32, 48).rotateX(-Math.PI / 2);
   const position = geometry.getAttribute('position');
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i) / (width / 2);
     const z = position.getZ(i) / (length / 2);
-    const curl = 0.0035 * Math.abs(x) ** 3;
-    // The near right corner, lifted where it was thumbed.
-    const corner = Math.max(0, x + z - 1.55);
-    position.setY(i, 0.0004 + curl + 0.03 * corner * corner);
+    // The fold: a ridge across the middle, each half sagging a little
+    // between it and its edge.
+    const fold = 0.0055 * (1 - Math.abs(z)) ** 1.4;
+    const curl = 0.0045 * Math.abs(x) ** 3;
+    // The near right corner, turned up where it was thumbed.
+    const corner = Math.max(0, x + z - 1.4);
+    position.setY(i, 0.0004 + fold + curl + 0.05 * corner * corner);
   }
   geometry.computeVertexNormals();
   const sheet = makeMesh(
     geometry,
     new MeshStandardMaterial({
       map: printoutTexture(),
-      roughness: 0.88,
+      color: '#f0eee8',
+      roughness: 0.92,
       side: DoubleSide,
-      envMapIntensity: 0.6,
+      envMapIntensity: 0.45,
     }),
-    { castShadow: false },
   );
   return new Group().add(sheet);
 }
