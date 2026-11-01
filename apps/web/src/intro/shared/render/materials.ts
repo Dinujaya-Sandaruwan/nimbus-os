@@ -7,6 +7,8 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 
+import { markBatchSafe } from './staticBatch';
+
 /** Matte or satin plastic. */
 export function plastic(color: ColorRepresentation, roughness = 0.55): MeshStandardMaterial {
   return new MeshStandardMaterial({ color, roughness, metalness: 0 });
@@ -59,6 +61,8 @@ export function fadeGrazingLight<T extends MeshStandardMaterial>(material: T): T
   // Shared hooks, so materials patched alike still count as the same (see materialDedupe.ts).
   material.onBeforeCompile = fadeGrazingShader;
   material.customProgramCacheKey = fadeGrazingKey;
+  // It only dims direct light, so parts can still share it, in any colour.
+  markBatchSafe(material, { tint: true });
   return material;
 }
 

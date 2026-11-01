@@ -72,6 +72,8 @@ export function dedupeMaterials(
       ? mesh.material.map((material) => replace.get(material) ?? material)
       : (replace.get(mesh.material) ?? mesh.material);
   });
+  // Flagged too, so static batching leaves them alone as well.
+  for (const material of live) material.userData.live = true;
   return { before: all.size, after: all.size - replace.size, live: live.size };
 }
 
@@ -80,13 +82,21 @@ function materialsOf(object: Drawable): Material[] {
   return Array.isArray(object.material) ? object.material : [object.material];
 }
 
-/** A string equal for two materials exactly when they draw the same; null to leave it alone. */
-function fingerprint(material: Material, functions: Map<unknown, number>): string | null {
+/**
+ * A string equal for two materials exactly when they draw the same; null to
+ * leave it alone. `functions` numbers hooks by identity and must be reused
+ * across the materials compared; `ignore` names more properties to leave out.
+ */
+export function fingerprint(
+  material: Material,
+  functions: Map<unknown, number>,
+  ignore: ReadonlySet<string> = new Set(),
+): string | null {
   if ((material as Material & { isShaderMaterial?: boolean }).isShaderMaterial) return null;
   const record = material as unknown as Record<string, unknown>;
   const parts: string[] = [];
   for (const name of Object.keys(record).sort()) {
-    if (IGNORED.has(name)) continue;
+    if (IGNORED.has(name) || ignore.has(name)) continue;
     parts.push(`${name}=${describe(record[name], functions, 0)}`);
   }
   return parts.join(';');

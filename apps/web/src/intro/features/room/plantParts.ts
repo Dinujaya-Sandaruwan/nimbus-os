@@ -17,6 +17,7 @@ import {
 } from 'three';
 
 import { makeMesh } from '@/intro/shared/render/meshes';
+import { markBatchSafe } from '@/intro/shared/render/staticBatch';
 import { createRng } from '@/intro/shared/textures/noise';
 
 import { type LeafTextures, soilTexture } from './plantTextures';
@@ -210,6 +211,8 @@ export function leafLook(
   material.onBeforeRender = (_renderer, scene) => {
     normalPass.value = scene.overrideMaterial !== null;
   };
+  // Nothing in the patch is per leaf, so a plant's leaves can be drawn as one.
+  markBatchSafe(material);
   return { material, widths: textures.widths, normalPass };
 }
 

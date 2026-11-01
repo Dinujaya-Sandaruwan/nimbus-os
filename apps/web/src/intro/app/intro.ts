@@ -19,6 +19,7 @@ import { startFrameGovernor } from '@/intro/shared/render/governor';
 import { createLightSets } from '@/intro/shared/render/lightSets';
 import { dedupeMaterials } from '@/intro/shared/render/materialDedupe';
 import { freezeStatic } from '@/intro/shared/render/meshes';
+import { batchStatic } from '@/intro/shared/render/staticBatch';
 import { createStage } from '@/intro/shared/render/stage';
 import { createPicker } from '@/intro/shared/interaction/picker';
 
@@ -135,6 +136,11 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
       step();
     }
     applyDaylight(daylight.level);
+  });
+  // Static parts that share a material are drawn as one mesh per part of
+  // the room. The pointer's targets stay as they are to be picked.
+  const batches = batchStatic(scene, {
+    keep: [...computer.powerTargets, ...notice.linkTargets, ...notice.paperTargets],
   });
   freezeStatic(scene);
   let lastFrameAt = 0;
@@ -353,6 +359,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
         lightSets,
         lights,
         materials,
+        batches,
       },
     });
     // The first frame, from navigation, and how long it took with the GPU waited for.

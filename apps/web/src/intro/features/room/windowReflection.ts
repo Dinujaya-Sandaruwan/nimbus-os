@@ -10,6 +10,7 @@ import {
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 import { type Daylight, lerp3 } from '@/intro/shared/render/daylight';
+import { keepApart } from '@/intro/shared/render/staticBatch';
 
 /** Share of the room the glass gives back looking straight at it: four faces of double glazing. */
 const FACING = 0.16;
@@ -107,6 +108,8 @@ export function buildWindowReflection(
   material.transparent = true;
   material.blending = AdditiveBlending;
   material.depthWrite = false;
+  // Hidden for the mirror, so not merged with anything outside them.
+  for (const object of hidden) keepApart(object);
   const strength = material.uniforms.strength as { value: number };
   const texel = material.uniforms.texel as { value: Vector2 };
 
