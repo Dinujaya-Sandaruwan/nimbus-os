@@ -38,8 +38,8 @@ function wire(batch: Batch, m: TowerMaterials, points: Point[]): void {
  * grommet in the tray. Wires on the outside of each bend swing wider.
  */
 function atx(batch: Batch, m: TowerMaterials, face: number): void {
-  const turn1 = { x: face - 0.01, z: ATX24.z + 0.008 };
-  const turn2 = { x: face - 0.006, z: 0.0445 };
+  const turn1 = { x: face - 0.02, z: ATX24.z + 0.01 };
+  const turn2 = { x: face - 0.016, z: 0.042 };
   for (let row = 0; row < 2; row++) {
     const z0 = ATX24.z + (row - 0.5) * PITCH;
     const r1 = turn1.z - z0;
