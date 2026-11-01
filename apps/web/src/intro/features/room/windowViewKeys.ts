@@ -37,11 +37,13 @@ export function colorKeys(
 
 /**
  * How much brighter the view is than the room it is seen from. By day the
- * outdoors is many times brighter than a room lit only through its window,
- * so, exposed for the room, the view all but burns out, as in a photo. At
- * night the lit room is the brighter side, so the view keeps its own level.
+ * outdoors is brighter than a room lit only through its window, so the view
+ * runs bright, but not so far that the sky in the upper lights burns out to
+ * flat white: it keeps its blue and its clouds, and the far towers fade into
+ * it instead of glowing whiter than the sky. At night the lit room is the
+ * brighter side, so the view keeps its own level.
  */
-export const outsideGain = (t: number): number => lerp3(t, 1, 1.6, 5);
+export const outsideGain = (t: number): number => lerp3(t, 1, 1.6, 2.4);
 
 /** A number with night, evening and day keys. */
 export function levelKeys(keys: Keys<number>): (t: number) => number {
