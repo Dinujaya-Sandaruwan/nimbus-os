@@ -92,5 +92,5 @@ export function buildDecor(): Group {
 
 /** The guitar on its stand between the door and the bedside table, turned a little to the room. */
 function placeGuitar(): Group {
-  return place(buildGuitar(), 0.48, 0, ROOM.frontZ - 0.42, [0, -0.3, 0]);
+  return place(buildGuitar(), 0.58, 0, ROOM.frontZ - 0.42, [0, -0.3, 0]);
 }
