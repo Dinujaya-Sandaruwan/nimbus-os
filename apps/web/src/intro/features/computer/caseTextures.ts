@@ -30,15 +30,15 @@ export function perforationAlpha(repeat: [number, number]): Texture {
   return canvasTexture(canvas, { color: false, repeat });
 }
 
-/** Square-woven nylon mesh of a magnetic dust filter, as an alpha map. */
+/** Square-woven nylon mesh of a magnetic dust filter, as an alpha map: fine and dense, so what is under it shows only dimly. */
 export function filterAlpha(repeat: [number, number]): Texture {
   const size = 16;
   const { canvas, ctx } = createCanvas(size, size);
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, size, size);
   ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, size, 5);
-  ctx.fillRect(0, 0, 5, size);
+  ctx.fillRect(0, 0, size, 11);
+  ctx.fillRect(0, 0, 11, size);
   return canvasTexture(canvas, { color: false, repeat });
 }
 

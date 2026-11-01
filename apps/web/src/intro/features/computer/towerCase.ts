@@ -262,18 +262,19 @@ function frontBezel(batch: Batch, m: TowerMaterials, group: Group): void {
 function topFilter(batch: Batch, m: TowerMaterials, group: Group): void {
   const width = VENT.width + 0.014;
   const depth = VENT.depth + 0.014;
-  const y = H + 0.0009;
+  // Flush with the roof: a hairline frame and the mesh just above the steel.
+  const y = H + 0.0004;
   const ring = plateShape(width, depth, 0.008, [
-    { x: 0, y: 0, width: width - 0.012, height: depth - 0.012, radius: 0.004 },
+    { x: 0, y: 0, width: width - 0.008, height: depth - 0.008, radius: 0.005 },
   ]);
-  batch.add(m.abs, extrude(ring, 0.0018, 0.0005), VENT.x, y, VENT.z, FLAT);
+  batch.add(m.abs, extrude(ring, 0.0008, 0.0002), VENT.x, y, VENT.z, FLAT);
   // Finger notch at the back edge, for lifting it off.
-  batch.box(m.abs, 0.026, 0.0014, 0.006, VENT.x, y + 0.0002, VENT.z - depth / 2 - 0.002, {
-    radius: 0.0006,
+  batch.box(m.abs, 0.022, 0.0008, 0.004, VENT.x, y, VENT.z - depth / 2 - 0.0015, {
+    radius: 0.0003,
   });
   const mesh = new MeshStandardMaterial({
-    color: '#16171a',
-    roughness: 0.7,
+    color: '#141518',
+    roughness: 0.62,
     alphaMap: filterAlpha([(width - 0.01) / 0.0011, (depth - 0.01) / 0.0011]),
     transparent: true,
     side: DoubleSide,
