@@ -1,0 +1,91 @@
+import { AdditiveBlending, Color, type Mesh, PlaneGeometry, type ShaderMaterial, Vector2 } from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+import { type Daylight, lerp3 } from '@/intro/shared/render/daylight';
+
+/** Share of the room the glass gives back looking straight at it: four faces of double glazing. */
+const FACING = 0.16;
+/** Reflection resolution against the screen's: glass blurs it a little anyway. */
+const RESOLUTION = 0.5;
+
+const SHADER = {
+  name: 'WindowReflection',
+  uniforms: {
+    color: { value: null },
+    tDiffuse: { value: null },
+    textureMatrix: { value: null },
+    strength: { value: 0 },
+  },
+  vertexShader: /* glsl */ `
+    uniform mat4 textureMatrix;
+    varying vec4 vUv;
+    varying vec3 vView;
+    varying vec3 vNormal;
+    void main() {
+      vUv = textureMatrix * vec4(position, 1.0);
+      vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+      vView = -viewPosition.xyz;
+      vNormal = normalMatrix * vec3(0.0, 0.0, 1.0);
+      gl_Position = projectionMatrix * viewPosition;
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform vec3 color;
+    uniform sampler2D tDiffuse;
+    uniform float strength;
+    varying vec4 vUv;
+    varying vec3 vView;
+    varying vec3 vNormal;
+    void main() {
+      // Glass reflects more the more obliquely it is seen (Schlick).
+      float facing = abs(dot(normalize(vNormal), normalize(vView)));
+      float fresnel = ${FACING.toFixed(2)} + (1.0 - ${FACING.toFixed(2)}) * pow(1.0 - facing, 5.0);
+      vec3 room = texture2DProj(tDiffuse, vUv).rgb;
+      gl_FragColor = vec4(room * color * fresnel * strength, 1.0);
+    }`,
+};
+
+/**
+ * The room seen in the window glass: a planar mirror of the real scene,
+ * added on top of the view outside. At night the street is dark and the
+ * glass mostly gives back the lit room, lamps and all; by day the view
+ * swamps it, so it is not rendered at all.
+ */
+export function buildWindowReflection(
+  width: number,
+  height: number,
+): {
+  mesh: Mesh;
+  daylight: Daylight;
+} {
+  const mirror = new Reflector(new PlaneGeometry(width, height), {
+    color: new Color('#e2ebe6'),
+    clipBias: 0.002,
+    multisample: 2,
+    shader: SHADER,
+  });
+  const material = mirror.material as ShaderMaterial;
+  material.transparent = true;
+  material.blending = AdditiveBlending;
+  material.depthWrite = false;
+  const strength = material.uniforms.strength as { value: number };
+
+  const render = mirror.onBeforeRender.bind(mirror);
+  const target = mirror.getRenderTarget();
+  const size = new Vector2();
+  mirror.onBeforeRender = (renderer, scene, camera, geometry, mat, group) => {
+    // Not in the ambient-occlusion pass (it draws with one override
+    // material), and not when the reflection would not show.
+    if (scene.overrideMaterial !== null || strength.value < 0.01) return;
+    renderer.getDrawingBufferSize(size).multiplyScalar(RESOLUTION).round();
+    if (size.x !== target.width || size.y !== target.height) target.setSize(size.x, size.y);
+    render(renderer, scene, camera, geometry, mat, group);
+  };
+
+  return {
+    mesh: mirror,
+    daylight: (t) => {
+      strength.value = lerp3(t, 1, 0.55, 0);
+      mirror.visible = strength.value >= 0.01;
+    },
+  };
+}

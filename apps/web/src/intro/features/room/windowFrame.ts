@@ -5,6 +5,8 @@ import { type Daylight, lerp3 } from '@/intro/shared/render/daylight';
 import { glass } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
+import { buildWindowReflection } from './windowReflection';
+
 /** Wall face of the window; x grows into the room. */
 const WALL = ROOM.minX;
 /** Centre of the outer frame's depth, set back in the reveal. */
@@ -210,13 +212,20 @@ export function buildWindowFrame(): { group: Group; daylight: Daylight } {
   pane.rotation.y = Math.PI / 2;
   pane.position.set(GLASS_X, y, z);
   group.add(pane);
+  // The real room mirrored in the glass, a hair in front of it.
+  const reflection = buildWindowReflection(inner.z1 - inner.z0, inner.y1 - inner.y0);
+  reflection.mesh.rotation.y = Math.PI / 2;
+  reflection.mesh.position.set(GLASS_X + 0.001, y, z);
+  group.add(reflection.mesh);
   return {
     group,
     // With the street dark behind it, glass turns into a mirror of the lit
-    // room; by day the view outside swamps the reflection.
+    // room; by day the view outside swamps the reflection. The baked stand-in
+    // room in the environment map only adds a faint sheen over the real one.
     daylight: (t) => {
       sheet.opacity = lerp3(t, 0.2, 0.11, 0.05);
-      sheet.envMapIntensity = lerp3(t, 2.4, 1.9, 1.6);
+      sheet.envMapIntensity = lerp3(t, 0.6, 0.8, 1.6);
+      reflection.daylight(t);
     },
   };
 }
