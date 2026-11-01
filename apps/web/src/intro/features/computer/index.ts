@@ -112,11 +112,10 @@ export function buildComputer() {
     },
 
     /**
-     * Reflections for the time of day, 0 (night) to 1 (day). By day the
-     * bright room would wash the whole glass side milky, so it reflects
-     * little and the parts show through clearly; at night the dark room
-     * leaves only the lamps, which the glass picks out as bright streaks.
-     * The screen shows a faint smear of the bright window by day.
+     * Reflections and lights for the time of day, 0 (night) to 1 (day). The
+     * glass side keeps its reflection toward grazing angles at every hour
+     * (see towerGlass.ts); the screen shows a faint smear of the bright
+     * window by day.
      */
     setDaylight(t: number): void {
       // An unlit ring looks dim against a sunlit room, so it brightens by day,
@@ -124,7 +123,7 @@ export function buildComputer() {
       state.ringDay = lerp3(t, 1, 1.4, 2.4);
       // The RGB too, so the lit fans still show against a bright room.
       state.rgbDay = lerp3(t, 1, 1.2, 1.8);
-      tower.glass.envMapIntensity = lerp3(t, 3.2, 2.2, 0.2);
+      tower.glass.daylight(t);
       monitor.screen.envMapIntensity = lerp3(t, 1.4, 1.7, 2.6);
     },
 

@@ -1,10 +1,4 @@
-import {
-  Group,
-  type Mesh,
-  type MeshBasicMaterial,
-  type MeshPhysicalMaterial,
-  type PointLight,
-} from 'three';
+import { Group, type Mesh, type MeshBasicMaterial, type PointLight } from 'three';
 
 import { Batch } from './batch';
 import { createFan, type Fan, FAN_SIZE } from './fan';
@@ -13,6 +7,7 @@ import { buildCables } from './towerCables';
 import { buildCase } from './towerCase';
 import { buildCooler } from './towerCooler';
 import { buildGpu } from './towerGpu';
+import { type TemperedGlass } from './towerGlass';
 import { buildFrontIo } from './towerIo';
 import { CaseLight, Led, RingLight, syncBefore } from './towerLeds';
 import { createTowerMaterials } from './towerMaterials';
@@ -50,7 +45,7 @@ export interface Tower {
   strips: MeshBasicMaterial[];
   lights: PointLight[];
   /** The tempered glass side, whose reflections change with the time of day. */
-  glass: MeshPhysicalMaterial;
+  glass: TemperedGlass;
 }
 
 /** Mid-tower with a glass side and a mesh front, origin at the centre of its footprint. */

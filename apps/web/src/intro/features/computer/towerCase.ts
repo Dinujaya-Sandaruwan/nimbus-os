@@ -163,7 +163,7 @@ function glassPanel(batch: Batch, m: TowerMaterials, group: Group): void {
     extrude(plateShape(length, height, 0.003), GLASS_T, 0.0008, 16).rotateY(-Math.PI / 2),
     // The faces are see-through; the ground edge round them is solid, so the
     // panel's outline stays crisp instead of shimmering as a sliver of blend.
-    [m.glass, m.glassEdge],
+    [m.glass.material, m.glassEdge],
     { castShadow: false, receiveShadow: false },
   );
   pane.position.set(x, H / 2, centreZ);

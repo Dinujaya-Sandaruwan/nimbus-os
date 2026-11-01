@@ -1,14 +1,9 @@
-import {
-  CustomBlending,
-  MeshPhysicalMaterial,
-  MeshStandardMaterial,
-  OneFactor,
-  OneMinusSrcAlphaFactor,
-} from 'three';
+import { MeshStandardMaterial } from 'three';
 
 import { metal, plastic } from '@/intro/shared/render/materials';
 
 import { braidTexture, finTexture, grainTexture } from './caseTextures';
+import { createTemperedGlass } from './towerGlass';
 
 /** Every surface finish in the PC, made once and shared by all its parts. */
 export function createTowerMaterials() {
@@ -57,29 +52,13 @@ export function createTowerMaterials() {
     }),
     /** The edges of a fin stack, seen side-on. */
     fins: new MeshStandardMaterial({ map: fins, roughness: 0.45, metalness: 0.6 }),
+    /** Smoked tempered glass for the side panel. */
+    glass: createTemperedGlass(),
     /**
-     * Tempered glass: a faint grey tint over the interior with the room's
-     * reflection added on top. The blend adds the lit colour at full strength
-     * and only dims what is behind by the opacity, the way real glass passes
-     * most light and reflects a little, instead of fading its reflection out
-     * with its opacity.
+     * The ground edge of the glass: pale green-grey like real tempered glass
+     * seen edge on, so the pane's front and top edges catch a thin line of light.
      */
-    glass: new MeshPhysicalMaterial({
-      color: '#040506',
-      roughness: 0.06,
-      metalness: 0,
-      ior: 1.52,
-      specularIntensity: 0.9,
-      transparent: true,
-      opacity: 0.14,
-      depthWrite: false,
-      envMapIntensity: 1.25,
-      blending: CustomBlending,
-      blendSrc: OneFactor,
-      blendDst: OneMinusSrcAlphaFactor,
-    }),
-    /** The ground edge of the glass, dark green-black like real tempered glass seen edge-on. */
-    glassEdge: new MeshStandardMaterial({ color: '#0b1210', roughness: 0.3, metalness: 0 }),
+    glassEdge: new MeshStandardMaterial({ color: '#4a5c56', roughness: 0.22, metalness: 0 }),
   };
 }
 
