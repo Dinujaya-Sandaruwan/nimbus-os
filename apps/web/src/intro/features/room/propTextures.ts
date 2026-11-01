@@ -13,8 +13,12 @@ export function canTexture(base: string, accent: string, name: string): Texture 
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = accent;
   ctx.beginPath();
+  // Three whole waves round the can, drawn finely, so the swoosh meets itself
+  // without a step where the label wraps.
   ctx.moveTo(0, 150);
-  for (let x = 0; x <= width; x += 16) ctx.lineTo(x, 150 + Math.sin(x / 30) * 18);
+  for (let x = 0; x <= width; x += 2) {
+    ctx.lineTo(x, 150 + Math.sin((x / width) * Math.PI * 6) * 18);
+  }
   ctx.lineTo(width, height);
   ctx.lineTo(0, height);
   ctx.fill();
