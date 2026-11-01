@@ -18,38 +18,40 @@ import { box, makeMesh, place, tube } from '@/intro/shared/render/meshes';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
-import { canTexture, lidTexture, smudgeTexture } from './propTextures';
+import { lidTexture, smudgeTexture } from './propTextures';
+import { type CanFlavour, spinnerLabelTexture } from './spinnerCan';
 
 /**
- * Radius and height of a 500 ml can's aluminium, from the domed base up
- * through the stand ring, the straight wall, the necked shoulder and the
- * rolled rim, down into the recessed lid.
+ * Radius and height of a slim 250 ml can's aluminium (53 mm across, 134 mm
+ * tall), from the domed base up through the stand ring, the straight wall,
+ * the short necked shoulder and the rolled rim, down into the recessed lid.
  */
 const CAN_PROFILE: [number, number][] = [
-  [0, 0.0045],
-  [0.02, 0.0028],
-  [0.0252, 0.0004],
-  [0.0262, 0],
-  [0.0275, 0.0008],
-  [0.031, 0.006],
-  [0.0329, 0.013],
-  [0.033, 0.016],
-  [0.033, 0.146],
-  [0.0326, 0.151],
-  [0.0305, 0.157],
-  [0.0287, 0.1625],
-  [0.0286, 0.1665],
-  [0.0293, 0.1677],
-  [0.0291, 0.1688],
-  [0.028, 0.169],
-  [0.0272, 0.1678],
-  [0.0268, 0.1638],
-  [0.0262, 0.1632],
-  [0, 0.1632],
+  [0, 0.004],
+  [0.016, 0.0026],
+  [0.0205, 0.0004],
+  [0.0214, 0],
+  [0.0226, 0.0008],
+  [0.0252, 0.005],
+  [0.0264, 0.0105],
+  [0.0265, 0.013],
+  [0.0265, 0.118],
+  [0.0262, 0.1215],
+  [0.025, 0.1265],
+  [0.024, 0.1305],
+  [0.0239, 0.1318],
+  [0.0246, 0.1328],
+  [0.0244, 0.1338],
+  [0.0234, 0.134],
+  [0.0227, 0.133],
+  [0.0223, 0.13],
+  [0.0218, 0.1294],
+  [0, 0.1294],
 ];
 
 /** An energy drink can, printed wall over spun aluminium, with its ring pull. */
-export function can(base: string, accent: string, name: string): Group {
+/** A Spinner can (the Sri Lankan caffeinated drink) in the given flavour. */
+export function can(flavour: CanFlavour): Group {
   const group = new Group();
   const aluminium = new MeshStandardMaterial({
     color: '#a2a6ad',
@@ -70,15 +72,16 @@ export function can(base: string, accent: string, name: string): Group {
   group.add(
     place(
       makeMesh(
-        new CylinderGeometry(0.0331, 0.0331, 0.128, 48, 1, true),
+        // Starting the wrap at the back puts the middle of the label at the front.
+        new CylinderGeometry(0.0266, 0.0266, 0.105, 64, 1, true, Math.PI),
         new MeshStandardMaterial({
-          map: canTexture(base, accent, name),
+          map: spinnerLabelTexture(flavour),
           metalness: 0.5,
           roughness: 0.3,
         }),
       ),
       0,
-      0.081,
+      0.0655,
       0,
     ),
   );
@@ -88,7 +91,7 @@ export function can(base: string, accent: string, name: string): Group {
   group.add(
     place(
       makeMesh(
-        new CircleGeometry(0.0262, 64).rotateX(-Math.PI / 2),
+        new CircleGeometry(0.0218, 64).rotateX(-Math.PI / 2),
         new MeshStandardMaterial({
           color: '#aeb2b8',
           metalness: 1,
@@ -101,14 +104,14 @@ export function can(base: string, accent: string, name: string): Group {
         { castShadow: false },
       ),
       0,
-      0.16328,
+      0.12948,
       0,
     ),
   );
   // Ring pull, riveted near the middle of the lid and lying towards the rim.
   const tab = metal('#c2c6cc', 0.36);
   group.add(
-    place(box(0.008, 0.0007, 0.008, tab, { radius: 0.0025, castShadow: false }), 0, 0.1638, 0),
+    place(box(0.008, 0.0007, 0.008, tab, { radius: 0.0025, castShadow: false }), 0, 0.13, 0),
   );
   // The finger ring of the tab: a flat stadium-shaped loop.
   group.add(
@@ -119,7 +122,7 @@ export function can(base: string, accent: string, name: string): Group {
         { castShadow: false },
       ),
       0,
-      0.1639,
+      0.1301,
       0.0095,
     ),
   );
@@ -127,7 +130,7 @@ export function can(base: string, accent: string, name: string): Group {
     place(
       makeMesh(new CylinderGeometry(0.0022, 0.0022, 0.0008, 16), tab, { castShadow: false }),
       0,
-      0.1641,
+      0.1303,
       0,
     ),
   );
@@ -136,7 +139,7 @@ export function can(base: string, accent: string, name: string): Group {
     place(
       box(0.011, 0.0002, 0.013, metal('#8c9097', 0.4), { radius: 0.004, castShadow: false }),
       0,
-      0.1633,
+      0.1295,
       -0.012,
     ),
   );

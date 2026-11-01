@@ -205,11 +205,12 @@ function buildDeskProps(): Group {
   const stand = place(headphoneStand(), 0.47, top, -1.55, [0, 0.35, 0]);
   group.add(stand, headphoneCable(stand));
 
-  group.add(place(can('#0c2a3f', '#26d1ff', 'VOLT'), 1.93, top, -2.07));
-  group.add(place(can('#1a1a1a', '#c7ff3a', 'BYTE'), 1.9, top, -1.91, [0, 1.2, 0]));
-  const fallen = can('#3a0d24', '#ff4f8b', 'VOLT');
+  // Spinner cans: an unopened blue and a watermelon, and an empty blue on its side.
+  group.add(place(can('original'), 1.93, top, -2.07, [0, -0.35, 0]));
+  group.add(place(can('watermelon'), 1.89, top, -1.93, [0, -0.75, 0]));
+  const fallen = can('original');
   fallen.rotation.set(0, 0.7, Math.PI / 2);
-  group.add(place(fallen, 1.83, top + 0.033, -1.55));
+  group.add(place(fallen, 1.83, top + 0.0265, -1.55));
 
   group.add(place(buildDuck(), 1.36, top + 0.006, -1.9, [0, -0.5, 0]));
 

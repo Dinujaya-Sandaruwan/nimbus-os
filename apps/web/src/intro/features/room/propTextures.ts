@@ -4,33 +4,6 @@ import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { HAND_FONT } from '@/intro/shared/textures/stickyNote';
 import { createRng } from '@/intro/shared/textures/noise';
 
-/** Energy drink can wrap (a made-up brand). */
-export function canTexture(base: string, accent: string, name: string): Texture {
-  const width = 512;
-  const height = 256;
-  const { canvas, ctx } = createCanvas(width, height);
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  // Three whole waves round the can, drawn finely, so the swoosh meets itself
-  // without a step where the label wraps.
-  ctx.moveTo(0, 150);
-  for (let x = 0; x <= width; x += 2) {
-    ctx.lineTo(x, 150 + Math.sin((x / width) * Math.PI * 6) * 18);
-  }
-  ctx.lineTo(width, height);
-  ctx.lineTo(0, height);
-  ctx.fill();
-  ctx.font = '800 64px "Inter Variable", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffffff';
-  for (const x of [width * 0.25, width * 0.75]) ctx.fillText(name, x, 118);
-  ctx.font = '600 20px "Inter Variable", sans-serif';
-  ctx.fillText('ZERO SUGAR · 500ML', width * 0.25, 200);
-  return canvasTexture(canvas);
-}
-
 /** The code on the printed page: the emulator's boot routine. */
 const PRINTED_CODE = [
   "import { V86 } from 'v86';",
