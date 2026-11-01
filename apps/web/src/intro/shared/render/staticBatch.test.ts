@@ -1,4 +1,12 @@
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
+import {
+  BoxGeometry,
+  Group,
+  InstancedMesh,
+  Mesh,
+  MeshStandardMaterial,
+  type Object3D,
+  Vector3,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { batchStatic, markBatchSafe } from './staticBatch';
@@ -87,6 +95,14 @@ describe('batchStatic', () => {
     // The one plain mesh left has nothing to merge with.
     expect(batchStatic(root, { depth: 1, keep: [kept] }).merged).toBe(0);
     expect(meshesOf(root)).toHaveLength(7);
+  });
+
+  it('never folds an instanced mesh into a merged one', () => {
+    const material = new MeshStandardMaterial();
+    const instanced = new InstancedMesh(new BoxGeometry(), material, 4);
+    const { root } = room(instanced, at(new Mesh(new BoxGeometry(), material), 2));
+    expect(batchStatic(root, { depth: 1 }).merged).toBe(0);
+    expect(instanced.parent).not.toBeNull();
   });
 
   it('merges a patched material once it is vouched for', () => {

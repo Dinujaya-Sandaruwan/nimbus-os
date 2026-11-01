@@ -186,10 +186,25 @@ function clusterOf(path: readonly Object3D[], depth: number): Object3D {
   return cluster;
 }
 
+/**
+ * A mesh drawn once from its own vertices. Instanced meshes say `Mesh` for
+ * their type too, so the flags are what tell them apart.
+ */
+function single(mesh: Mesh): boolean {
+  const kind = mesh as Mesh & {
+    isInstancedMesh?: boolean;
+    isBatchedMesh?: boolean;
+    isSkinnedMesh?: boolean;
+  };
+  const geometry = mesh.geometry as BufferGeometry & { isInstancedBufferGeometry?: boolean };
+  if (kind.isInstancedMesh === true || kind.isBatchedMesh === true) return false;
+  return kind.isSkinnedMesh !== true && geometry.isInstancedBufferGeometry !== true;
+}
+
 function mergeable(mesh: Mesh): boolean {
   const own = (key: string): boolean => Object.prototype.hasOwnProperty.call(mesh, key);
   const geometry = mesh.geometry as BufferGeometry | undefined;
-  if (mesh.type !== 'Mesh' || !geometry?.attributes.position) return false;
+  if (!single(mesh) || !geometry?.attributes.position) return false;
   if (own('onBeforeRender') || own('onAfterRender') || mesh.renderOrder !== 0) return false;
   if (mesh.customDepthMaterial || mesh.customDistanceMaterial) return false;
   if (mesh.morphTargetInfluences || Object.keys(geometry.morphAttributes).length > 0) return false;
