@@ -13,15 +13,21 @@ const STEP = 0.25;
  * Resolution is the cheapest knob that does not change how the room looks.
  * Until it has decided it keeps the loop drawing, as a room at rest would
  * otherwise give it no frame times; only frames drawn back to back count.
+ * While `paused` says the room has nothing new to show (a move waiting for
+ * its shaders), it neither keeps the loop drawing nor counts frames, so the
+ * GPU is left to the compile.
  */
-export function startFrameGovernor(stage: Stage): () => void {
+export function startFrameGovernor(
+  stage: Stage,
+  { paused = () => false }: { paused?: () => boolean } = {},
+): () => void {
   const samples: number[] = [];
   let ratio = stage.quality.pixelRatio;
   let settled = false;
   let skip = 20; // shader warm-up frames
 
   const unsubscribe = stage.onFrame((dt, _elapsed, { continuous }) => {
-    if (settled) return undefined;
+    if (settled || paused()) return undefined;
     if (!continuous) return true;
     if (skip > 0) {
       skip -= 1;

@@ -17,6 +17,8 @@ export type LightSet = ReadonlySet<Light>;
 
 /** How long one background compile slice may hold the main thread, in ms. */
 const SLICE_MS = 6;
+/** The same for a set the room is waiting on: fewer, longer slices finish it sooner. */
+const URGENT_SLICE_MS = 40;
 /** How often a background compile looks again whether the frames have stopped, in ms. */
 const BUSY_RETRY_MS = 120;
 
@@ -293,7 +295,10 @@ export function createLightSets(
 
   const nextSlice = (): Promise<void> =>
     new Promise((resolve) => {
-      if ('requestIdleCallback' in window)
+      // A set the room is waiting on goes on after any frame due, not at idle,
+      // which frames drawn back to back leave little of.
+      if (urgent()) setTimeout(resolve, 0);
+      else if ('requestIdleCallback' in window)
         window.requestIdleCallback(() => resolve(), { timeout: 50 });
       else setTimeout(resolve, 0);
     });
@@ -336,13 +341,14 @@ export function createLightSets(
     const objects = drawables();
     const list = [...objects, ...standIns(set, objects)];
     const pending = new Set<Program>();
+    const sliceMs = (): number => (job.urgent ? URGENT_SLICE_MS : SLICE_MS);
     let index = 0;
     while (index < list.length) {
       await nextQuietSlice();
       if (interrupted()) return false;
       const start = performance.now();
       // One object per compile() call: a single new program can take a while.
-      while (index < list.length && performance.now() - start < SLICE_MS) {
+      while (index < list.length && performance.now() - start < sliceMs()) {
         const chunk = list.slice(index, index + 1);
         index += chunk.length;
         compileChunk(set, chunk).forEach((program) => pending.add(program));
@@ -357,7 +363,7 @@ export function createLightSets(
       if (interrupted()) return false;
       const start = performance.now();
       for (const program of pending) {
-        if (performance.now() - start > SLICE_MS) break;
+        if (performance.now() - start > sliceMs()) break;
         if (!program.isReady()) continue;
         program.getUniforms();
         program.getAttributes();

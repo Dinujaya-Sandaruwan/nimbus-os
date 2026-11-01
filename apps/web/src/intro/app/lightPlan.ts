@@ -18,6 +18,8 @@ interface PlanOptions {
   /** Lights that are dark until the PC is switched on, whatever the time of day. */
   powerLights: readonly Light[];
   isPoweredOn: () => boolean;
+  /** Asks for a frame: a move held for its lights can go on. */
+  wake: () => void;
 }
 
 /**
@@ -34,6 +36,7 @@ export function planLights({
   applyDaylight,
   powerLights,
   isPoweredOn,
+  wake,
 }: PlanOptions) {
   const power = new Set(powerLights);
   const lit: Light[][] = [];
@@ -65,6 +68,8 @@ export function planLights({
   let low = rested;
   let high = rested;
   let moving = false;
+  /** The set a held move waits for; the room is woken once, when it is compiled. */
+  let awaited: LightSet | null = null;
 
   /** The lights to draw now, with the range of a move widened to cover where it is. */
   const wanted = (): LightSet => {
@@ -96,7 +101,8 @@ export function planLights({
     /**
      * Whether the daylight may move on this frame. A move waits, holding its
      * first frame, until the lights it passes through are compiled, rather
-     * than draw without some of them or stall on compiling them.
+     * than draw without some of them or stall on compiling them. Meanwhile
+     * the room need not redraw the same picture; `wake` restarts it.
      */
     canMove(): boolean {
       if (!daylight.moving) return true;
@@ -110,7 +116,13 @@ export function planLights({
         isPoweredOn(),
       );
       if (sets.canShow(set)) return true;
-      void sets.prepare(set, true);
+      if (awaited !== set) {
+        awaited = set;
+        void sets.prepare(set, true).then(() => {
+          if (awaited === set) awaited = null;
+          wake();
+        });
+      }
       return false;
     },
 

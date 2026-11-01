@@ -143,6 +143,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     applyDaylight,
     powerLights: computer.powerLights,
     isPoweredOn: () => computer.isOn,
+    wake: () => stage.invalidate(),
   });
 
   rig.update(0);
@@ -293,12 +294,16 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   // between frames drawn back to back, so while the room rests they hold
   // still and pick up where they stopped, rather than jump on each clock tick.
   let swaySeconds = 0;
+  /** A move of the daylight is waiting for its lights to compile. */
+  let held = false;
   stage.onFrame((dt, elapsed, info) => {
     lastFrameAt = performance.now();
     if (info.continuous) swaySeconds += dt;
     tweens.tick(dt);
     fading = daylight.moving;
-    daylight.update(lights.canMove() ? dt : 0);
+    const canMove = lights.canMove();
+    held = daylight.moving && !canMove;
+    daylight.update(canMove ? dt : 0);
     // Settled: the fixed shadows catch up with anything that moved meanwhile.
     const settled = fading && !isMoving();
     fading = false;
@@ -314,8 +319,9 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     // however the machine was switched on.
     const writing = hint.update(dt, state === 'room' && !computer.isOn);
     // Draw again next frame while anything is on the move; the fans spin
-    // for as long as the machine is on.
-    return tweens.busy || daylight.moving || computer.isOn || looking || writing;
+    // for as long as the machine is on. A move held for its lights draws
+    // nothing new, so it leaves the GPU to compile them until it is woken.
+    return tweens.busy || (daylight.moving && canMove) || computer.isOn || looking || writing;
   });
 
   stage.canvas.addEventListener('webglcontextlost', (event) => {
@@ -372,7 +378,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
   stage.start();
   everySecond();
-  const stopGovernor = startFrameGovernor(stage);
+  const stopGovernor = startFrameGovernor(stage, { paused: () => held });
   // Everything else the visitor can reach, compiled a little at a time once
   // the first frame is up.
   const afterFirst = stage.onFrame(() => {
