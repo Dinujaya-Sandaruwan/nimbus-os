@@ -13,7 +13,6 @@ import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
 import { createRng } from '@/intro/shared/textures/noise';
 
 import { backPanel, leatherette, seatPanel, smoothstep, softBox, upholstery } from './chairParts';
-import { buildHoodie } from './hoodie';
 
 /** Seat cushion: 52 by 50 cm, with raised side bolsters and a front that rolls down. */
 const SEAT = { width: 0.52, height: 0.1, depth: 0.5, y: 0.455, z: 0.02 };
@@ -254,19 +253,6 @@ export function buildChair(): Group {
   back.add(place(lumbar, 0, 0.2, 0.115, [0.06, 0, 0]));
   for (const x of [-0.08, 0.08])
     back.add(place(box(0.025, 0.12, 0.004, nylon, { castShadow: false }), x, 0.71, 0.04));
-  // A hoodie slung over the top, the backrest's head dished back a centimetre.
-  back.add(
-    place(
-      buildHoodie({
-        top: BACK.height + 0.002,
-        width: BACK.width * backWidth(0.97),
-        depth: BACK.depth,
-      }),
-      0,
-      0,
-      -0.009,
-    ),
-  );
   back.position.copy(PIVOT);
   back.rotation.x = RECLINE;
   group.add(back);
