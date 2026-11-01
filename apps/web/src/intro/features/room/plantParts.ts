@@ -153,6 +153,8 @@ export function aimLeaf(mesh: Mesh, direction: Vector3, facing = UP, roll = 0): 
 export interface LeafLook {
   material: MeshPhysicalMaterial;
   widths: Float32Array;
+  /** Set while the leaf is drawn into the ambient occlusion's normal buffer. */
+  normalPass: { value: boolean };
 }
 
 /**
@@ -179,17 +181,36 @@ export function leafLook(
     sheenColor: '#c6dca8',
     envMapIntensity: 0.8,
   });
+  // The ambient-occlusion pass draws the scene with one shared normal
+  // material, which knows nothing of the alpha cut-out: every leaf went in as
+  // its whole card, and the occlusion round that card's outline painted a pale
+  // halo just off each leaf's edge. So leaves opt out of the override and, in
+  // that pass, write their own view normals with the cut-out still applied.
+  material.allowOverride = false;
+  const normalPass = { value: false };
   material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <map_fragment>',
-      `#include <map_fragment>
+    shader.uniforms.normalPass = normalPass;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'uniform bool normalPass;\nvoid main() {')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
       if (!gl_FrontFacing) {
         float luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(luma), 0.3) * 1.25;
       }`,
-    );
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+      if (normalPass) gl_FragColor = vec4(normalize(normal) * 0.5 + 0.5, 1.0);`,
+      );
   };
-  return { material, widths: textures.widths };
+  // The pass is told apart by the override material the scene carries then.
+  material.onBeforeRender = (_renderer, scene) => {
+    normalPass.value = scene.overrideMaterial !== null;
+  };
+  return { material, widths: textures.widths, normalPass };
 }
 
 /** Stem or vine along a smooth curve, thinning from `start` to `end` radius. */
