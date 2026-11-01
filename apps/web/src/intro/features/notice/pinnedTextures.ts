@@ -240,11 +240,13 @@ export function indexCardTexture(): Texture {
   ctx.font = `600 28px ${HAND_FONT}`;
   ctx.fillText('WASM x86 emulator', 186, 214);
   ctx.save();
-  ctx.translate(40, 300);
+  ctx.translate(36, 286);
   ctx.rotate(-0.06);
   ctx.fillStyle = '#c0392b';
   ctx.font = `700 32px ${HAND_FONT}`;
-  ctx.fillText('~60 MB download!', 0, 0);
+  // Snapshot (5 MB) + v86.wasm (2 MB) + BIOS and file index; the 120 MB root fs streams in per file.
+  ctx.fillText('~8 MB to boot,', 0, 0);
+  ctx.fillText('the rest on demand', 0, 36);
   ctx.restore();
   return canvasTexture(canvas);
 }
