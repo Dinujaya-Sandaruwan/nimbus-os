@@ -54,6 +54,10 @@ export function buildSconce(): { group: Group; daylight: Daylight } {
     down: 3.4,
     reach: 2.6,
     fill: 0.6,
+    // Close to the wall a firm cone looks cut out; blur it, and let the
+    // cloth show the bulb behind it.
+    penumbra: 0.7,
+    litCloth: true,
     // Out in the room, clear of the walls either side of the corner.
     bounceAt: [-0.6, 0.5, 0.6],
   });
