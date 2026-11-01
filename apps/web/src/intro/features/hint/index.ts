@@ -29,12 +29,13 @@ interface Point {
 
 /**
  * The wall patch the note is written on, in metres: over the monitor's right
- * half (clear of its webcam), under the shelf, left of the sconce, its bottom just over the
- * tower's top so the arrow can reach down to the power button.
+ * half (clear of its webcam), under the shelf, reaching in under the sconce's
+ * shade, its bottom just over the tower's top so the arrow can reach down to
+ * the power button on the tower's front.
  */
 const PATCH = {
   left: MONITOR.x + 0.2,
-  right: SCONCE.x - 0.1,
+  right: SCONCE.x + 0.04,
   bottom: DESK.topY + TOWER.height + 0.01,
   top: DESK.topY + TOWER.height + 0.44,
 };
@@ -45,8 +46,13 @@ const PATCH = {
  * screen overlay: it foreshortens with the wall from any angle, the monitor
  * and shelf hide it like anything else on the wall, and the room's own light
  * falls on it, so it is never brighter than chalk would be.
+ *
+ * The button is on the tower's front, well in front of the wall, so the arrow
+ * aims where the button lands on the wall as seen from `eye` (the resting
+ * camera): from there its tip sits just over the tower, right above the
+ * button, and its head points straight at it.
  */
-export function createHint(button: Vector3) {
+export function createHint(button: Vector3, eye: Vector3) {
   const width = PATCH.right - PATCH.left;
   const height = PATCH.top - PATCH.bottom;
   const w = Math.round(width * PPM);
@@ -54,8 +60,14 @@ export function createHint(button: Vector3) {
   /** Wall metres to canvas pixels (canvas y runs down). */
   const at = (p: Point): Point => ({ x: (p.x - PATCH.left) * PPM, y: (PATCH.top - p.y) * PPM });
 
+  const aim = onWall(button, eye);
+  // Just over the tower's top, in line with the button, kept inside the patch.
+  const tip = at({
+    x: Math.min(Math.max(aim.x, PATCH.left + 0.3), PATCH.right - 0.06),
+    y: PATCH.bottom + 0.022,
+  });
   const words = drawWords(w, h, at);
-  const arrow = drawArrow(w, h, at, button, words.end);
+  const arrow = drawArrow(w, h, words.end, tip, at(aim));
   const shown = createCanvas(w, h);
   const texture = canvasTexture(shown.canvas);
 
@@ -251,22 +263,22 @@ function drawWords(w: number, h: number, at: (p: Point) => Point) {
 
 /**
  * An arrow from the end of the words, bowing out to the right and down to
- * just above the tower, its head pointing at the power button.
+ * `tip`, just above the tower; its last stretch and head line up with `aim`,
+ * where the power button lands on the wall from the resting camera, so from
+ * there the arrow points straight at the button. All in canvas pixels.
  */
-function drawArrow(
-  w: number,
-  h: number,
-  at: (p: Point) => Point,
-  button: Vector3,
-  start: Point,
-): HTMLCanvasElement {
+function drawArrow(w: number, h: number, start: Point, tip: Point, aim: Point): HTMLCanvasElement {
   const { canvas, ctx } = createCanvas(w, h);
   prepare(ctx);
   const rng = createRng(41);
   const size = EM * PPM;
-  // On the wall right behind the button and a little above the tower's top.
-  const tip = at({ x: button.x + 0.16, y: PATCH.bottom + 0.02 });
-  const control = { x: Math.max(start.x, tip.x) + size * 1.1, y: start.y + size * 0.15 };
+  // The control point sits back along the line from the button through the
+  // tip, so the curve arrives heading at the button.
+  const dx = tip.x - aim.x;
+  const dy = tip.y - aim.y;
+  const away = Math.hypot(dx, dy) || 1;
+  const reach = Math.max(Math.abs(tip.y - start.y) * 0.85, size * 0.6);
+  const control = { x: tip.x + (dx / away) * reach, y: tip.y + (dy / away) * reach };
   chalkCurve(ctx, start, control, tip, size * 0.085, rng);
 
   // The head lies along the curve's last stretch.
@@ -286,4 +298,10 @@ function drawArrow(
   }
   grain(ctx, w, h, 9);
   return canvas;
+}
+
+/** Where the line from `eye` through `point` meets the back wall, in wall metres. */
+function onWall(point: Vector3, eye: Vector3): Point {
+  const t = (ROOM.backZ - eye.z) / (point.z - eye.z);
+  return { x: eye.x + (point.x - eye.x) * t, y: eye.y + (point.y - eye.y) * t };
 }

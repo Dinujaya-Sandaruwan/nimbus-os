@@ -59,7 +59,11 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   loader.progress('Plugging in the PC', (room.steps.length + 1.5) / total);
   await nextPaint();
   const computer = buildComputer();
-  const hint = createHint(computer.powerButtonPosition(new Vector3()));
+  // The camera frames the room before the note is chalked, so its arrow can aim
+  // at the power button as seen from where the camera rests.
+  const rig = createCameraRig(camera, stage.canvas, { onFirstLook: () => controls.hideTip() });
+  stage.onResize((width, height) => rig.resize(width, height));
+  const hint = createHint(computer.powerButtonPosition(new Vector3()), rig.homePose().position);
   scene.add(room.group, notice.group, computer.group, hint.group);
 
   loader.progress('Warming up the GPU', (room.steps.length + 2.5) / total);
@@ -95,8 +99,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   });
   freezeStatic(scene);
 
-  const rig = createCameraRig(camera, stage.canvas, { onFirstLook: () => controls.hideTip() });
-  stage.onResize((width, height) => rig.resize(width, height));
   rig.update(0);
   await renderer.compileAsync(scene, camera);
   stage.refreshShadows();
