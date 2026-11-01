@@ -14,7 +14,14 @@
  *   await __bench.idle(5)                       // frames the live loop draws per second at rest
  *   await __bench.send('http://127.0.0.1:5199/run', { width: 480 }) // POST PNGs + numbers to a local file sink
  */
-import { type DataTexture, type PerspectiveCamera, Vector3, type WebGLRenderTarget } from 'three';
+import {
+  type DataTexture,
+  type Object3D,
+  type PerspectiveCamera,
+  type Texture,
+  Vector3,
+  type WebGLRenderTarget,
+} from 'three';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 
 import type { Pose } from '@/intro/features/camera/rig';
@@ -51,7 +58,14 @@ interface RunOptions {
    * wanders between passes, so 3 gives steadier numbers than one long pass.
    */
   passes?: number;
+  /**
+   * Extra poses rendered after the named ones, by name: [position, target, fov].
+   * For close-ups of one object, e.g. `{ duck: [[1.5, 1, -1.6], [1.36, 0.8, -1.9], 30] }`.
+   */
+  extra?: Record<string, [Vec3, Vec3, number?]>;
 }
+
+type Vec3 = [number, number, number];
 
 interface Result {
   pose: string;
@@ -150,6 +164,50 @@ function targetBytes(stage: Stage): number {
     if (target.depthBuffer) bytes += pixels * 4 * samples;
   }
   return bytes;
+}
+
+/** Bytes per texel of the formats the room uploads; anything else counts as RGBA8. */
+const TEXEL: Partial<Record<number, number>> = { 1016: 8 /* HalfFloat */, 1015: 16 /* Float */ };
+
+/** Rough GPU bytes of one texture: its image at its texel size, plus a third for mipmaps. */
+function textureBytes(texture: Texture): number {
+  const image = texture.image as { width?: number; height?: number; depth?: number } | null;
+  const images = Array.isArray(texture.image) ? (texture.image as (typeof image)[]) : [image];
+  let bytes = 0;
+  for (const level of images) {
+    const width = level?.width ?? 0;
+    const height = level?.height ?? 0;
+    bytes += width * height * (level?.depth ?? 1) * (TEXEL[texture.type] ?? 4);
+  }
+  const mipped = texture.generateMipmaps && texture.minFilter >= 1004; /* a mipmap filter */
+  return mipped ? (bytes * 4) / 3 : bytes;
+}
+
+/**
+ * Every texture the scene's materials, uniforms and environment use, once
+ * each, with the path of the first object found using it.
+ */
+function sceneTextures(root: Object3D, extra: (Texture | null)[]): Map<Texture, string> {
+  const found = new Map<Texture, string>();
+  let user = 'scene';
+  const take = (value: unknown): void => {
+    if ((value as Texture | null)?.isTexture && !found.has(value as Texture))
+      found.set(value as Texture, user);
+  };
+  extra.forEach(take);
+  root.traverse((object) => {
+    const names: string[] = [];
+    for (let o: Object3D | null = object; o; o = o.parent) if (o.name) names.unshift(o.name);
+    user = names.slice(-3).join('/') || object.type;
+    const { material } = object as Object3D & { material?: unknown };
+    for (const m of Array.isArray(material) ? material : [material]) {
+      if (!m || typeof m !== 'object') continue;
+      Object.values(m as Record<string, unknown>).forEach(take);
+      const uniforms = (m as { uniforms?: Record<string, { value: unknown }> }).uniforms;
+      if (uniforms) Object.values(uniforms).forEach((u) => take(u.value));
+    }
+  });
+  return found;
 }
 
 const DB = 'intro-bench';
@@ -261,7 +319,14 @@ export function installBench(room: BenchRoom): void {
   const summary = (results: Result[]) => results.map(({ png: _png, ...numbers }) => numbers);
 
   const bench = {
-    async run({ time = 'night', pr = 1, frames = 8, only, passes = 1 }: RunOptions = {}) {
+    async run({
+      time = 'night',
+      pr = 1,
+      frames = 8,
+      only,
+      passes = 1,
+      extra = {},
+    }: RunOptions = {}) {
       const before = renderer.getPixelRatio();
       stage.stop();
       try {
@@ -269,8 +334,14 @@ export function installBench(room: BenchRoom): void {
         stage.setPixelRatio(pr);
         const results: Result[] = [];
         for (let pass = 0; pass < passes; pass++) {
-          for (const [name, at] of poses(room)) {
-            if (only && !only.includes(name)) continue;
+          const close = Object.entries(extra).map(
+            ([name, [position, target, fov]]): [string, () => Pose] => [
+              name,
+              () => pose(position, target, fov),
+            ],
+          );
+          for (const [name, at] of [...poses(room), ...close]) {
+            if (only && !only.includes(name) && !(name in extra)) continue;
             await nextTask();
             const result = await measure(name, at(), time, pr, frames);
             const best = results.findIndex((r) => r.pose === name);
@@ -290,17 +361,38 @@ export function installBench(room: BenchRoom): void {
     /** This session's results so far, without the PNGs. */
     results: () => summary(last),
 
-    /** Renderer counts and an estimate of render-target memory, in MB. */
+    /** Renderer counts and estimates of render-target and texture memory, in MB. */
     memory() {
       const { geometries, textures } = renderer.info.memory;
+      const used = sceneTextures(stage.scene, [stage.scene.environment]);
+      let bytes = 0;
+      for (const texture of used.keys()) bytes += textureBytes(texture);
       return {
         geometries,
         textures,
+        sceneTextures: used.size,
+        texturesMB: Math.round(bytes / 2 ** 20),
         programs: renderer.info.programs?.length ?? 0,
         targetsMB: Math.round(targetBytes(stage) / 2 ** 20),
         pixelRatio: renderer.getPixelRatio(),
         canvas: [canvas.width, canvas.height],
       };
+    },
+
+    /** The scene's biggest textures by estimated GPU memory, in MB. */
+    textures(count = 20) {
+      return [...sceneTextures(stage.scene, [stage.scene.environment])]
+        .map(([texture, user]) => {
+          const image = texture.image as { width?: number; height?: number } | null;
+          return {
+            name: texture.name || user,
+            size: `${image?.width ?? 0}x${image?.height ?? 0}`,
+            mips: texture.generateMipmaps,
+            MB: Math.round((textureBytes(texture) / 2 ** 20) * 100) / 100,
+          };
+        })
+        .sort((a, b) => b.MB - a.MB)
+        .slice(0, count);
     },
 
     /** Frames the live loop renders per second over `seconds` with nobody touching anything. */
