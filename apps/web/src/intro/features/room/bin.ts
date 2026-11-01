@@ -1,11 +1,12 @@
 import {
+  Box3,
   CylinderGeometry,
   DoubleSide,
+  Euler,
   Group,
-  IcosahedronGeometry,
+  type Mesh,
   MeshStandardMaterial,
   TorusGeometry,
-  Vector3,
 } from 'three';
 
 import { ROOM } from '@/intro/shared/layout';
@@ -13,35 +14,7 @@ import { contactShadow, makeMesh, place } from '@/intro/shared/render/meshes';
 import { createCanvas, canvasTexture } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
-/**
- * A ball of screwed-up paper: a sphere dented along a handful of random
- * fold lines, so it shows the sharp creases and flat facets of real paper.
- */
-function crumpledPaper(seed: number) {
-  const rng = createRng(seed);
-  const geometry = new IcosahedronGeometry(1, 3);
-  const folds = Array.from({ length: 7 }, () => ({
-    normal: new Vector3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize(),
-    frequency: 0.7 + rng() * 1.3,
-    phase: rng(),
-    depth: 0.08 + rng() * 0.1,
-  }));
-  const position = geometry.getAttribute('position');
-  const point = new Vector3();
-  for (let i = 0; i < position.count; i++) {
-    point.fromBufferAttribute(position, i);
-    let radius = 1;
-    for (const fold of folds) {
-      const wave = (point.dot(fold.normal) * fold.frequency + fold.phase) % 1;
-      // A triangle wave: sharp ridges and valleys, flat between.
-      radius -= fold.depth * Math.abs(((wave + 1) % 1) * 2 - 1);
-    }
-    point.multiplyScalar(radius + 0.3);
-    position.setXYZ(i, point.x, point.y, point.z);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
-}
+import { crumpledPaper, type PaperKind, paperMaterials } from './binPaper';
 
 /** Wall of the bin: 30 cm tall, tapering from 26 cm across at the rim to 22 at the foot. */
 const BIN = { height: 0.3, top: 0.13, foot: 0.11 } as const;
@@ -173,6 +146,17 @@ function binShell(): Group {
   return group;
 }
 
+const box = new Box3();
+
+/** Sets a ball's height so its lowest point sinks a hair into whatever it rests on. */
+function restOn(ball: Mesh, surface: number): Mesh {
+  ball.position.y = 0;
+  ball.updateMatrixWorld(true);
+  box.setFromObject(ball, true);
+  ball.position.y = surface - box.min.y - 0.002;
+  return ball;
+}
+
 /** Bin under the desk, overflowing, with a few paper balls that missed. */
 export function buildBin(): Group {
   const group = new Group();
@@ -180,24 +164,50 @@ export function buildBin(): Group {
   const binZ = ROOM.backZ + 0.3;
   group.add(place(binShell(), binX, 0, binZ));
 
-  const rng = createRng(12);
-  const balls: Vector3[] = [
-    new Vector3(binX - 0.03, 0.29, binZ + 0.02),
-    new Vector3(binX + 0.05, 0.31, binZ - 0.03),
-    new Vector3(binX + 0.01, 0.34, binZ + 0.01),
-    new Vector3(binX + 0.22, 0.035, binZ + 0.18),
-    new Vector3(binX - 0.2, 0.035, binZ + 0.3),
-    new Vector3(binX + 0.4, 0.035, binZ + 0.45),
+  const paper = paperMaterials();
+  const ball = (seed: number, kind: PaperKind, diameter: number) => {
+    const rng = createRng(seed * 13 + 1);
+    const mesh = makeMesh(crumpledPaper(seed), paper[kind]);
+    mesh.scale.setScalar(diameter);
+    mesh.setRotationFromEuler(new Euler(rng() * 6.3, rng() * 6.3, rng() * 6.3));
+    return mesh;
+  };
+
+  // Overflowing at the top.
+  const top: [number, number, number, PaperKind, number][] = [
+    [-0.03, 0.29, 0.02, 'printed', 0.065],
+    [0.05, 0.31, -0.03, 'plain', 0.07],
+    [0.01, 0.34, 0.01, 'ruled', 0.06],
   ];
-  // Off-white printer paper, a step below the white of the walls' highlights.
-  const paper = new MeshStandardMaterial({ color: '#d6d2c8', roughness: 0.95, flatShading: true });
-  balls.forEach((position, index) => {
-    const r = 0.03 + rng() * 0.01;
-    const ball = makeMesh(crumpledPaper(index * 7 + 3), paper);
-    ball.scale.set(r, r * (0.8 + rng() * 0.25), r * (0.9 + rng() * 0.2));
-    ball.position.copy(position);
-    ball.rotation.set(rng() * Math.PI, rng() * Math.PI, rng() * Math.PI);
-    group.add(ball);
+  top.forEach(([x, y, z, kind, diameter], index) => {
+    group.add(place(ball(index + 1, kind, diameter), binX + x, y, binZ + z));
+  });
+
+  // Shots that missed: different sheets screwed up to different sizes, each
+  // lying on the boards with a soft shadow under it.
+  const missed: [number, number, PaperKind, number][] = [
+    [0.22, 0.18, 'printed', 0.068],
+    [-0.07, 0.42, 'plain', 0.056],
+    [0.4, 0.45, 'ruled', 0.074],
+  ];
+  missed.forEach(([x, z, kind, diameter], index) => {
+    const mesh = restOn(ball(index + 11, kind, diameter), 0);
+    group.add(place(mesh, binX + x, mesh.position.y, binZ + z));
+    const footprint = diameter * 0.7;
+    group.add(
+      place(
+        contactShadow({
+          width: footprint,
+          depth: footprint,
+          radius: footprint / 2,
+          spread: 0.018,
+          strength: 0.5,
+        }),
+        binX + x,
+        0.0005,
+        binZ + z,
+      ),
+    );
   });
   return group;
 }
