@@ -3,9 +3,10 @@ import { Group, MeshStandardMaterial, Path, PlaneGeometry, Shape, ShapeGeometry 
 import { DOOR, ROOM } from '@/intro/shared/layout';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
-import { plasterMaps, woodMaps } from './textures';
+import { plasterMaps } from './textures';
 import { buildWallWear } from './wallWear';
 import { windowHole } from './window';
+import { floorboardMaps } from './woodSurfaces';
 
 /**
  * Walls, floor and ceiling. The back wall is a shape rather than a plane so
@@ -89,10 +90,8 @@ export function buildShell(): Group {
   ceiling.position.set((ROOM.minX + ROOM.maxX) / 2, ROOM.ceilingY, (ROOM.backZ + ROOM.frontZ) / 2);
   group.add(ceiling);
 
-  const floorMaps = woodMaps(
-    { planks: 6, dark: [34, 22, 15], light: [92, 63, 42], seed: 21, seams: true },
-    [width / 1.1, depth / 1.1],
-  );
+  // Boards about 18 cm wide; the tile is two board lengths (2.2 m) long.
+  const floorMaps = floorboardMaps(21, [width / 1.1, depth / 2.2]);
   const floor = makeMesh(
     new PlaneGeometry(width, depth),
     new MeshStandardMaterial({ ...floorMaps, roughness: 1, envMapIntensity: 0.8 }),
