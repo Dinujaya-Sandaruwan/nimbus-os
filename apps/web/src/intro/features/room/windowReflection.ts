@@ -101,7 +101,10 @@ export function buildWindowReflection(
   return {
     mesh: mirror,
     daylight: (t) => {
-      strength.value = lerp3(t, 1, 0.55, 0);
+      // At dusk the sky outside still outshines the room, so its mirror image
+      // is faint: stronger, the bed, lamp and pictures hung in the glass over
+      // the sunset like a second room.
+      strength.value = lerp3(t, 1, 0.3, 0);
       mirror.visible = strength.value >= 0.01;
     },
   };
