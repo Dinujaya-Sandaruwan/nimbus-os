@@ -126,7 +126,14 @@ export function buildNotice() {
     paperTargets: [paper] as Object3D[],
     /** Switches the fairy lights on for the evening and night. */
     setDaylight: fairy.daylight,
-    /** Where the camera looks when the reader wants to read the notice. */
+    /** The whole framed board, centred, for reading on a landscape screen. */
+    boardFocus: {
+      center: new Vector3(x, y, CORK_Z),
+      normal: new Vector3(0, 0, 1),
+      width: width + rail * 2,
+      height: height + rail * 2,
+    },
+    /** Just the note, for portrait screens where the whole board would make it too small. */
     focus: { center: paperCenter, normal: new Vector3(0, 0, 1), ...PAPER },
     setLinkHovered(value: boolean): void {
       if (value === hovered) return;

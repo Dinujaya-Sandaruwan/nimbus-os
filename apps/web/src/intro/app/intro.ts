@@ -109,7 +109,10 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     if (state !== 'room') return;
     state = 'moving';
     picker.clear();
-    await rig.flyTo(tweens, rig.fitPose(notice.focus, 1.14), { duration: 1.6, arc: 0.04 });
+    // Landscape screens frame the whole board centred; portrait ones go in close on the note.
+    const landscape = stage.canvas.clientWidth >= stage.canvas.clientHeight;
+    const pose = landscape ? rig.fitPose(notice.boardFocus, 1.08) : rig.fitPose(notice.focus, 1.14);
+    await rig.flyTo(tweens, pose, { duration: 1.6, arc: 0.04 });
     state = 'reading';
     controls.setBackVisible(true);
   }
