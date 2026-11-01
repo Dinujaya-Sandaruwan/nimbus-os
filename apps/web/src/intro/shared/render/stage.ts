@@ -39,6 +39,54 @@ class SceneFirstComposer extends EffectComposer {
   }
 }
 
+/** A post-processing chain and the targets it draws through, sized for one pixel ratio. */
+interface Chain {
+  composer: EffectComposer;
+  bloom: UnrealBloomPass | null;
+  dispose(): void;
+}
+
+function buildChain(
+  renderer: WebGLRenderer,
+  scene: Scene,
+  camera: PerspectiveCamera,
+  quality: Quality,
+): Chain {
+  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: quality.msaa });
+  const composer = new SceneFirstComposer(renderer, target);
+  // Same colour format as the scene target, so the passes stay as precise.
+  composer.renderTarget2.dispose();
+  composer.renderTarget2 = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
+  composer.renderTarget2.texture.name = 'EffectComposer.rt2';
+  composer.addPass(new RenderPass(scene, camera));
+  if (quality.ao) {
+    // Darkens creases, corners and the floor under furniture, which flat
+    // lighting alone never does; most of what makes the room read as real.
+    const ao = new GTAOPass(scene, camera, 1, 1);
+    ao.updateGtaoMaterial({
+      radius: 0.3,
+      distanceExponent: 1.4,
+      thickness: 1,
+      scale: 1.1,
+      samples: 16,
+    });
+    ao.blendIntensity = 0.9;
+    composer.addPass(ao);
+  }
+  const bloom = quality.bloom ? new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.5, 0.9) : null;
+  if (bloom) composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  composer.addPass(createFinishPass());
+  return {
+    composer,
+    bloom,
+    dispose() {
+      for (const pass of composer.passes) pass.dispose();
+      composer.dispose();
+    },
+  };
+}
+
 /**
  * Longest step animations take in one frame, in seconds. Slow frames still
  * move everything on by the time that really passed, so a 1.6 s flight takes
@@ -65,8 +113,10 @@ export interface Stage {
   camera: PerspectiveCamera;
   quality: Quality;
   canvas: HTMLCanvasElement;
-  /** The post-processing chain every frame goes through. */
+  /** The post-processing chain frames at full resolution go through. */
   composer: EffectComposer;
+  /** The chain moving frames go through, while they are drawn below full resolution. */
+  readonly motionComposer: EffectComposer | null;
   /** The glow pass, if this device runs one; its threshold follows the time of day. */
   bloom: UnrealBloomPass | null;
   /**
@@ -81,13 +131,15 @@ export interface Stage {
   invalidate(moving?: boolean): void;
   onResize(callback: (width: number, height: number) => void): () => void;
   /**
-   * Resize to this pixel ratio now. The running loop picks its own ratio
-   * again on its next frame, so this pins it only while stopped (the bench).
+   * Resize to this pixel ratio now. The running loop puts back the full ratio
+   * on its next frame, so this pins it only while stopped (the bench).
    */
   setPixelRatio(ratio: number): void;
   /**
-   * The pixel ratio frames are drawn at while something moves. Once the room
-   * has been still for a moment it is drawn once more at the tier's full ratio.
+   * The pixel ratio frames are drawn at while something moves, scaled up onto
+   * the canvas. Once the room has been still for a moment it is drawn once more
+   * at the tier's full ratio. Both sets of targets stay allocated, so switching
+   * between them costs nothing; changing this ratio resizes the moving set.
    */
   setMotionPixelRatio(ratio: number): void;
   /** Re-render the shadow maps on the next frame (they are static otherwise). */
@@ -124,37 +176,19 @@ export function createStage(container: HTMLElement): Stage {
   const scene = new Scene();
   const camera = new PerspectiveCamera(45, 1, 0.03, 40);
 
-  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: quality.msaa });
-  const composer = new SceneFirstComposer(renderer, target);
-  // Same colour format as the scene target, so the passes stay as precise.
-  composer.renderTarget2.dispose();
-  composer.renderTarget2 = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
-  composer.renderTarget2.texture.name = 'EffectComposer.rt2';
-  composer.addPass(new RenderPass(scene, camera));
-  if (quality.ao) {
-    // Darkens creases, corners and the floor under furniture, which flat
-    // lighting alone never does; most of what makes the room read as real.
-    const ao = new GTAOPass(scene, camera, 1, 1);
-    ao.updateGtaoMaterial({
-      radius: 0.3,
-      distanceExponent: 1.4,
-      thickness: 1,
-      scale: 1.1,
-      samples: 16,
-    });
-    ao.blendIntensity = 0.9;
-    composer.addPass(ao);
-  }
-  const bloom = quality.bloom ? new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.5, 0.9) : null;
-  if (bloom) composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-  composer.addPass(createFinishPass());
+  // The canvas and this chain stay at the tier's full ratio. Moving frames go
+  // through a second chain, kept sized at the motion ratio, whose last pass
+  // scales them up onto the canvas, so starting or stopping a move never
+  // reallocates a target or resizes the canvas.
+  const rest = buildChain(renderer, scene, camera, quality);
+  let motion: Chain | null = null;
 
   const frameCallbacks = new Set<FrameCallback>();
   const resizeCallbacks = new Set<(width: number, height: number) => void>();
   let lastTime = performance.now();
   const restRatio = quality.pixelRatio;
   let motionRatio = quality.pixelRatio;
+  let size = { width: 1, height: 1 };
   /** When a frame callback last asked for another frame. */
   let lastBusy = -Infinity;
   let settleTimer = 0;
@@ -179,22 +213,40 @@ export function createStage(container: HTMLElement): Stage {
     else request();
   }
 
-  /** Sizes the canvas and every target to the container at the current pixel ratio. */
-  function fit(): void {
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-    renderer.setSize(width, height);
-    composer.setPixelRatio(renderer.getPixelRatio());
-    composer.setSize(width, height);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    for (const callback of resizeCallbacks) callback(width, height);
+  function sizeChain(chain: Chain, ratio: number): void {
+    chain.composer.setPixelRatio(ratio);
+    chain.composer.setSize(size.width, size.height);
   }
 
-  function drawAtRatio(ratio: number): void {
-    if (renderer.getPixelRatio() === ratio) return;
-    renderer.setPixelRatio(ratio);
+  /** Sizes the canvas and every target to the container at the current pixel ratio. */
+  function fit(): void {
+    size = {
+      width: container.clientWidth || window.innerWidth,
+      height: container.clientHeight || window.innerHeight,
+    };
+    renderer.setSize(size.width, size.height);
+    sizeChain(rest, renderer.getPixelRatio());
+    if (motion) sizeChain(motion, motionRatio);
+    camera.aspect = size.width / size.height;
+    camera.updateProjectionMatrix();
+    for (const callback of resizeCallbacks) callback(size.width, size.height);
+  }
+
+  /** Puts back the full ratio after `setPixelRatio` pinned another one. */
+  function restoreRatio(): void {
+    if (renderer.getPixelRatio() === restRatio) return;
+    renderer.setPixelRatio(restRatio);
     fit();
+  }
+
+  /** The motion chain, following the rest chain's glow, which follows the time of day. */
+  function motionChain(): Chain | null {
+    if (motion?.bloom && rest.bloom) {
+      motion.bloom.threshold = rest.bloom.threshold;
+      motion.bloom.strength = rest.bloom.strength;
+      motion.bloom.radius = rest.bloom.radius;
+    }
+    return motion;
   }
 
   function resize(): void {
@@ -229,8 +281,8 @@ export function createStage(container: HTMLElement): Stage {
     const time = performance.now();
     if (busy) lastBusy = time;
     const still = time - lastBusy >= SETTLE_MS;
-    drawAtRatio(still ? restRatio : motionRatio);
-    composer.render(dt);
+    restoreRatio();
+    ((!still && motionChain()) || rest).composer.render(dt);
     const more = busy || again;
     if (more) request();
     else if (!still && running) {
@@ -250,8 +302,11 @@ export function createStage(container: HTMLElement): Stage {
     camera,
     quality,
     canvas,
-    composer,
-    bloom,
+    composer: rest.composer,
+    bloom: rest.bloom,
+    get motionComposer() {
+      return motion?.composer ?? null;
+    },
     onFrame(callback) {
       frameCallbacks.add(callback);
       return () => frameCallbacks.delete(callback);
@@ -271,6 +326,13 @@ export function createStage(container: HTMLElement): Stage {
     },
     setMotionPixelRatio(ratio) {
       motionRatio = ratio;
+      if (ratio < restRatio) {
+        motion ??= buildChain(renderer, scene, camera, quality);
+        sizeChain(motion, ratio);
+      } else {
+        motion?.dispose();
+        motion = null;
+      }
       invalidate();
     },
     refreshShadows() {
@@ -297,8 +359,8 @@ export function createStage(container: HTMLElement): Stage {
       cancelAnimationFrame(pending);
       window.clearTimeout(settleTimer);
       observer.disconnect();
-      composer.dispose();
-      target.dispose();
+      rest.dispose();
+      motion?.dispose();
       renderer.dispose();
       // Give the GPU memory back now rather than whenever the canvas is collected.
       renderer.forceContextLoss();

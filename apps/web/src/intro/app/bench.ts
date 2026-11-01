@@ -120,7 +120,7 @@ function seedAoNoise(stage: Stage): void {
   }
 }
 
-/** Rough GPU bytes of every render target the composer and its passes hold. */
+/** Rough GPU bytes of every render target the composers and their passes hold. */
 function targetBytes(stage: Stage): number {
   const seen = new Set<WebGLRenderTarget>();
   const visit = (value: unknown): void => {
@@ -128,9 +128,12 @@ function targetBytes(stage: Stage): number {
     else if ((value as WebGLRenderTarget | null)?.isRenderTarget)
       seen.add(value as WebGLRenderTarget);
   };
-  visit(stage.composer.renderTarget1);
-  visit(stage.composer.renderTarget2);
-  for (const pass of stage.composer.passes) Object.values(pass).forEach(visit);
+  for (const composer of [stage.composer, stage.motionComposer]) {
+    if (!composer) continue;
+    visit(composer.renderTarget1);
+    visit(composer.renderTarget2);
+    for (const pass of composer.passes) Object.values(pass).forEach(visit);
+  }
   let bytes = 0;
   for (const target of seen) {
     const pixels = target.width * target.height;
@@ -291,14 +294,18 @@ export function installBench(room: BenchRoom): void {
 
     /** Frames the live loop renders per second over `seconds` with nobody touching anything. */
     async idle(seconds = 5) {
-      const render = composer.render.bind(composer);
       let count = 0;
-      composer.render = (dt?: number) => {
-        count += 1;
-        render(dt);
-      };
+      const restore = [stage.composer, stage.motionComposer].map((chain) => {
+        if (!chain) return () => undefined;
+        const render = chain.render.bind(chain);
+        chain.render = (dt?: number) => {
+          count += 1;
+          render(dt);
+        };
+        return () => (chain.render = render);
+      });
       await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
-      composer.render = render;
+      restore.forEach((undo) => undo());
       return Math.round((count / seconds) * 100) / 100;
     },
 
