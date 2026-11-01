@@ -1,5 +1,4 @@
 import {
-  BackSide,
   BoxGeometry,
   type BufferGeometry,
   CircleGeometry,
@@ -9,6 +8,7 @@ import {
   type MeshBasicMaterial,
   MeshStandardMaterial,
   Path,
+  RingGeometry,
   Shape,
   ShapeGeometry,
   SphereGeometry,
@@ -30,7 +30,7 @@ const DUCT = 0.0572;
 /** Mounting holes sit 105 mm apart. */
 const HOLE = 0.0525;
 /**
- * Glow of the lit band at full RGB: index.ts paints up to about 3, so this
+ * Glow of the lit ring at full RGB: index.ts paints up to about 3, so this
  * lands near 0.6, a clear colour in the dark room yet under the night bloom.
  */
 const FAN_GLOW = 0.2;
@@ -143,6 +143,25 @@ function padGeometry(): BufferGeometry {
   return merged;
 }
 
+/**
+ * The ARGB ring: a thin frosted annulus in each mouth of the duct, just
+ * inside the lip, where the case's fan bracket leaves it in view. It lies
+ * flat across the mouth, so it shows as a whole ring from any angle in front
+ * of the fan (a band down inside the duct only ever showed its far side, as
+ * a crescent).
+ */
+function ringGeometry(): BufferGeometry {
+  const inner = DUCT - 0.0036;
+  const outer = DUCT - 0.0006;
+  const z = FAN_DEPTH / 2 - 0.0012;
+  const intake = new RingGeometry(inner, outer, 72).translate(0, 0, z);
+  const exhaust = new RingGeometry(inner, outer, 72).rotateY(Math.PI).translate(0, 0, -z);
+  const merged = mergeGeometries([intake, exhaust]);
+  intake.dispose();
+  exhaust.dispose();
+  return merged;
+}
+
 let shared: {
   frame: BufferGeometry;
   pads: BufferGeometry;
@@ -155,7 +174,7 @@ let shared: {
   lipMaterial: MeshStandardMaterial;
   bladeMaterial: MeshStandardMaterial;
   hubMaterial: MeshStandardMaterial;
-  band: BufferGeometry;
+  ring: BufferGeometry;
   stickerMaterial: MeshStandardMaterial;
 } | null = null;
 
@@ -184,10 +203,7 @@ function sharedParts() {
     blades,
     hub,
     sticker: new CircleGeometry(0.0175, 32).rotateY(Math.PI),
-    // The lit band lines the duct over most of its depth, just inside the wall.
-    band: new CylinderGeometry(DUCT - 0.0003, DUCT - 0.0003, FAN_DEPTH * 0.7, 64, 1, true).rotateX(
-      Math.PI / 2,
-    ),
+    ring: ringGeometry(),
     frameMaterial: new MeshStandardMaterial({ color: '#1a1b1f', roughness: 0.52, metalness: 0.05 }),
     padMaterial: new MeshStandardMaterial({ color: '#2b2c30', roughness: 0.9 }),
     lipMaterial: new MeshStandardMaterial({ color: '#34363c', roughness: 0.36, metalness: 0.1 }),
@@ -206,7 +222,7 @@ function sharedParts() {
 export interface Fan {
   group: Group;
   rotor: Group;
-  /** The fan's RGB colour, set each frame; a frosted band inside the duct shows a softened copy. */
+  /** The fan's RGB colour, set each frame; a frosted ring on each face shows a softened copy. */
   ring: MeshBasicMaterial;
 }
 
@@ -229,12 +245,10 @@ export function createFan(): Fan {
   rotor.add(makeMesh(parts.hub, parts.hubMaterial, { castShadow: false }));
   group.add(rotor);
 
-  // ARGB fans light a frosted band round the inside of the duct, so the
-  // colour shows through the blades from the front and edge-on through the glass.
-  const led = new Led(FAN_GLOW, '#46494e');
-  led.material.side = BackSide;
-  const band = makeMesh(parts.band, led.material, { castShadow: false, receiveShadow: false });
-  band.onBeforeRender = () => led.sync();
-  group.add(band);
+  // Frosted but not washed out: the ring is thin, so its colour must be clear to read.
+  const led = new Led(FAN_GLOW, '#2c2e33', 0.12);
+  const ring = makeMesh(parts.ring, led.material, { castShadow: false, receiveShadow: false });
+  ring.onBeforeRender = () => led.sync();
+  group.add(ring);
   return { group, rotor, ring: led.source };
 }
