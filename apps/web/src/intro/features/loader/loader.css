@@ -45,10 +45,39 @@
 }
 
 .loader__bar {
+  position: relative;
   height: 2px;
   background: #15171d;
   overflow: hidden;
   border-radius: 2px;
+}
+
+/*
+ * A glint that keeps sweeping along the bar. It only animates transform, so
+ * the compositor runs it even while a build step holds the main thread and
+ * the bar itself can't move.
+ */
+.loader__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 55%), transparent);
+  transform: translateX(-100%);
+  animation: loader-glint 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes loader-glint {
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader__bar::after {
+    animation-duration: 3s;
+  }
 }
 
 .loader__bar span {
