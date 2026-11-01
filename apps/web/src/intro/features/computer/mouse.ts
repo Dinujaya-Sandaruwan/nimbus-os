@@ -4,6 +4,7 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   SphereGeometry,
+  type BufferGeometry,
 } from 'three';
 
 import { makeMesh } from '@/intro/shared/render/meshes';
@@ -64,7 +65,7 @@ function unit(bx: number, by: number, bz: number): [number, number, number] {
  * underneath and highest just behind the middle; the buttons are at -z.
  */
 function shellGeometry(): SphereGeometry {
-  const geometry = new SphereGeometry(1, 96, 64);
+  const geometry = new SphereGeometry(1, 64, 48);
   const position = geometry.getAttribute('position');
   for (let i = 0; i < position.count; i++) {
     const [x, y, z] = unit(position.getX(i), position.getY(i), position.getZ(i));
@@ -80,6 +81,29 @@ function shellGeometry(): SphereGeometry {
   }
   geometry.computeVertexNormals();
   return geometry;
+}
+
+/**
+ * The part of the shell the logo can light: the triangles that touch the
+ * logo's patch of the UV layout (see shellTextures), so the skin over it
+ * doesn't draw the whole mouse a second time.
+ */
+function logoPatch(shell: BufferGeometry): BufferGeometry {
+  const uv = shell.getAttribute('uv');
+  const index = shell.getIndex();
+  if (!index) return shell;
+  const inPatch = (vertex: number) => {
+    const fromTop = 1 - uv.getY(vertex);
+    return Math.abs(uv.getX(vertex) - 0.5) < 0.08 && fromTop > 0.23 && fromTop < 0.44;
+  };
+  const kept: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const [a, b, c] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    if (inPatch(a) || inPatch(b) || inPatch(c)) kept.push(a, b, c);
+  }
+  const patch = shell.clone();
+  patch.setIndex(kept);
+  return patch;
 }
 
 /** Height of the top of the shell above its base along the centre line, at `front`. */
@@ -375,7 +399,7 @@ export function buildMouse(strips: MeshBasicMaterial[]) {
     }),
   );
   strips.push(glow);
-  const logo = makeMesh(geometry, glow, { castShadow: false });
+  const logo = makeMesh(logoPatch(geometry), glow, { castShadow: false });
   logo.scale.setScalar(1.002);
   logo.position.y = HALF.base;
   group.add(logo);
