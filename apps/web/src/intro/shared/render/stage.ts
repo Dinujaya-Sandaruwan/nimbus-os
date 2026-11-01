@@ -1,6 +1,7 @@
 import {
   ACESFilmicToneMapping,
   HalfFloatType,
+  type Material,
   PCFShadowMap,
   PerspectiveCamera,
   Scene,
@@ -43,6 +44,8 @@ class SceneFirstComposer extends EffectComposer {
 interface Chain {
   composer: EffectComposer;
   bloom: UnrealBloomPass | null;
+  /** Materials the passes draw the scene's meshes with, in place of their own. */
+  passMaterials: Material[];
   dispose(): void;
 }
 
@@ -59,10 +62,10 @@ function buildChain(
   composer.renderTarget2 = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
   composer.renderTarget2.texture.name = 'EffectComposer.rt2';
   composer.addPass(new RenderPass(scene, camera));
-  if (quality.ao) {
-    // Darkens creases, corners and the floor under furniture, which flat
-    // lighting alone never does; most of what makes the room read as real.
-    const ao = new GTAOPass(scene, camera, 1, 1);
+  // Darkens creases, corners and the floor under furniture, which flat
+  // lighting alone never does; most of what makes the room read as real.
+  const ao = quality.ao ? new GTAOPass(scene, camera, 1, 1) : null;
+  if (ao) {
     ao.updateGtaoMaterial({
       radius: 0.3,
       distanceExponent: 1.4,
@@ -80,6 +83,7 @@ function buildChain(
   return {
     composer,
     bloom,
+    passMaterials: ao ? [ao.normalMaterial] : [],
     dispose() {
       for (const pass of composer.passes) pass.dispose();
       composer.dispose();
@@ -119,6 +123,11 @@ export interface Stage {
   readonly motionComposer: EffectComposer | null;
   /** The glow pass, if this device runs one; its threshold follows the time of day. */
   bloom: UnrealBloomPass | null;
+  /**
+   * Materials the passes draw the scene's meshes with in place of their own
+   * (the ambient occlusion's normals), which need programs of their own.
+   */
+  passMaterials: readonly Material[];
   /**
    * Called before each frame is drawn. Frames are drawn on demand: while any
    * callback returns true, or after `invalidate`. Returns an unsubscribe function.
@@ -304,6 +313,7 @@ export function createStage(container: HTMLElement): Stage {
     canvas,
     composer: rest.composer,
     bloom: rest.bloom,
+    passMaterials: rest.passMaterials,
     get motionComposer() {
       return motion?.composer ?? null;
     },
