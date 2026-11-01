@@ -79,8 +79,8 @@ export function buildTower(): Tower {
   // The build's colour, between the shroud and the card by the glass: it lights the
   // GPU's underside and the shroud, shows in the glass and spills a little
   // onto the desk beside the tower.
-  const glow = new RgbLight(0.7, 0.45);
-  glow.light.position.set(-0.075, 0.17, 0.04);
+  const glow = new RgbLight(1.1, 0.45);
+  glow.light.position.set(-0.08, 0.182, -0.04);
   group.add(glow.light);
   // The case's paint wraps everything, so it is drawn whenever any of the lights are.
   const body = meshes.find((mesh) => mesh.material === m.paint);

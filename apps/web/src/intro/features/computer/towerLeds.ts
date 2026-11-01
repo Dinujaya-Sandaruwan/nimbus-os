@@ -92,7 +92,7 @@ export class RgbLight {
     private readonly strength: number,
     distance: number,
   ) {
-    this.light = new PointLight('#ffffff', 0, distance, 2);
+    this.light = new PointLight('#ffffff', 0, distance, 1);
   }
 
   sync(): void {
