@@ -11,10 +11,11 @@ import {
 import { CORKBOARD, ROOM } from '@/intro/shared/layout';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
 
+import { corkMaps } from './cork';
 import { buildFairyLights } from './fairyLights';
 import { card, pushpin } from './parts';
 import { buildPinnedItems } from './pinned';
-import { corkMaps, NOTICE_CANVAS, noticeTexture } from './textures';
+import { NOTICE_CANVAS, noticeTexture } from './textures';
 
 const PAPER = { width: 0.58, height: 0.757 } as const;
 const CORK_Z = ROOM.backZ + 0.028;

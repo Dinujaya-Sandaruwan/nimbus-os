@@ -1,34 +1,8 @@
 import { type CanvasTexture } from 'three';
 
-import {
-  canvasTexture,
-  createCanvas,
-  normalTexture,
-  paintField,
-} from '@/intro/shared/textures/canvas';
+import { canvasTexture, createCanvas, paintField } from '@/intro/shared/textures/canvas';
 import { createRng, fbm } from '@/intro/shared/textures/noise';
 import { HAND_FONT } from '@/intro/shared/textures/stickyNote';
-
-/** Cork: warm speckled granules, with a normal map so it catches the fairy lights. */
-export function corkMaps() {
-  const size = 512;
-  const field = fbm(size, { cellsX: 64, octaves: 3, gain: 0.55, seed: 21 });
-  const { canvas, ctx } = createCanvas(size);
-  paintField(ctx, field, size, [104, 66, 36], [176, 128, 80]);
-  const rng = createRng(22);
-  for (let i = 0; i < 5000; i++) {
-    const dark = rng() > 0.4;
-    ctx.fillStyle = dark
-      ? `rgba(55, 30, 12, ${0.25 + rng() * 0.3})`
-      : `rgba(215, 170, 115, ${rng() * 0.3})`;
-    const r = 0.6 + rng() * 1.6;
-    ctx.fillRect(rng() * size, rng() * size, r, r);
-  }
-  return {
-    map: canvasTexture(canvas, { repeat: [2, 1.6] }),
-    normalMap: normalTexture(field, size, 2.2, { repeat: [2, 1.6] }),
-  };
-}
 
 /** Pixel size of the notice sheet. */
 export const NOTICE_CANVAS = { width: 920, height: 1200 } as const;
