@@ -71,6 +71,8 @@ export interface Peripherals {
 export function createRgb(tower: Tower, peripherals: Peripherals) {
   let settle = 0;
   let elapsed = 0;
+  /** Everything was last painted dark, as it is until the first part lights. */
+  let dark = false;
 
   /** The colour for a part `height` up the case: the boot colour, spreading into the wave. */
   function hueAt(height: number): number {
@@ -93,6 +95,12 @@ export function createRgb(tower: Tower, peripherals: Peripherals) {
      * they still read in daylight.
      */
     paint(clock: number, time: number, day: number): void {
+      // Until the pump, the first part to light, comes on, every level is 0
+      // and the colours come out the same whatever the time: paint them once.
+      if (clock <= BOOT.pump) {
+        if (dark) return;
+        dark = true;
+      } else dark = false;
       elapsed = time;
       settle = smooth((clock - BOOT.settleFrom) / (BOOT.settleTo - BOOT.settleFrom));
 

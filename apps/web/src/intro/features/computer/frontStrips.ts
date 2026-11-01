@@ -38,6 +38,8 @@ export class FrontStrips {
   /** Each vertex's height up the case, 0 at the bottom of the strips to 1 at the top. */
   private readonly along: Float32Array;
   private readonly colours: BufferAttribute;
+  /** The strips were last painted with nothing filled, all dark. */
+  private dark = true;
 
   constructor() {
     const length = TOP - BOTTOM;
@@ -67,6 +69,9 @@ export class FrontStrips {
    * the colour `colourAt` gives for its height, times `level`.
    */
   paint(fill: number, level: number, colourAt: (along: number, out: Color) => Color): void {
+    // Nothing filled is all dark whatever the colours, so skip the upload.
+    if (fill <= 0 && this.dark) return;
+    this.dark = fill <= 0;
     const array = this.colours.array as Float32Array;
     this.along.forEach((along, i) => {
       const on = Math.min(Math.max((fill * (1 + EDGE) - along) / EDGE, 0), 1) * level;
