@@ -9,11 +9,12 @@ import {
   RingGeometry,
   Shape,
   ShapeGeometry,
+  SphereGeometry,
   Vector3,
 } from 'three';
 
 import { metal, plastic } from '@/intro/shared/render/materials';
-import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
+import { box, makeMesh, place, rod, tube } from '@/intro/shared/render/meshes';
 
 import { rosetteTexture, soundHoleTexture, tortoiseTexture } from './guitarTextures';
 
@@ -268,12 +269,19 @@ function buildNeck(): Group {
   return group;
 }
 
-/** Folding floor stand: a tripod, two padded arms for the body and a yoke for the neck. */
+/** Height of the neck yoke's cradle, and how far back the neck sits there (stand space). */
+const YOKE = { y: 0.725, z: 0.034 };
+
+/**
+ * Folding floor stand: a tripod, two padded arms for the body, and a post
+ * that climbs behind the body, clears its upper bout and bends forward into
+ * a foam-sleeved U yoke cradling the back of the neck.
+ */
 function buildStand(): Group {
   const group = new Group();
   const steel = metal('#151518', 0.45);
   const foam = new MeshStandardMaterial({ color: '#1c1c1e', roughness: 0.95 });
-  const hub = new Vector3(0, 0.16, 0.08);
+  const hub = new Vector3(0, 0.16, 0.06);
   for (const foot of [
     new Vector3(-0.18, 0, -0.1),
     new Vector3(0.18, 0, -0.1),
@@ -282,13 +290,50 @@ function buildStand(): Group {
     group.add(rod(hub, foot, 0.006, steel));
     group.add(place(box(0.03, 0.012, 0.03, foam, { radius: 0.005 }), foot.x, 0.006, foot.z));
   }
-  const yoke = new Vector3(0, 0.74, 0.09);
-  group.add(rod(hub, yoke, 0.008, steel));
   for (const side of [-1, 1]) {
     const tip = new Vector3(side * 0.11, 0.07, -0.1);
     group.add(rod(hub, tip, 0.006, steel));
     group.add(place(box(0.03, 0.024, 0.06, foam, { radius: 0.01 }), tip.x, tip.y + 0.01, tip.z));
-    group.add(rod(yoke, yoke.clone().add(new Vector3(side * 0.035, 0.04, -0.02)), 0.005, steel));
+  }
+
+  // The post, leaning back with the guitar and bending forward at the top.
+  const back = YOKE.z + 0.012;
+  group.add(
+    tube(
+      [
+        hub,
+        new Vector3(0, 0.4, 0.1),
+        new Vector3(0, 0.6, 0.13),
+        new Vector3(0, 0.68, 0.105),
+        new Vector3(0, YOKE.y - 0.008, back + 0.012),
+        new Vector3(0, YOKE.y, back),
+      ],
+      0.008,
+      steel,
+      { segments: 40 },
+    ),
+  );
+  // The U yoke: a crossbar behind the neck and an arm up each side of it,
+  // sleeved in foam, with rubber caps on the tips.
+  const arm = 0.034;
+  group.add(
+    tube(
+      [
+        new Vector3(-arm, YOKE.y + 0.03, YOKE.z - 0.035),
+        new Vector3(-arm, YOKE.y + 0.006, YOKE.z - 0.006),
+        new Vector3(-arm + 0.012, YOKE.y, back),
+        new Vector3(arm - 0.012, YOKE.y, back),
+        new Vector3(arm, YOKE.y + 0.006, YOKE.z - 0.006),
+        new Vector3(arm, YOKE.y + 0.03, YOKE.z - 0.035),
+      ],
+      0.0075,
+      foam,
+      { segments: 40, radialSegments: 10 },
+    ),
+  );
+  for (const side of [-1, 1]) {
+    const cap = makeMesh(new SphereGeometry(0.0085, 12, 8), foam, { castShadow: false });
+    group.add(place(cap, side * arm, YOKE.y + 0.03, YOKE.z - 0.035));
   }
   return group;
 }
