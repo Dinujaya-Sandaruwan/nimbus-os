@@ -1,18 +1,10 @@
-import {
-  CylinderGeometry,
-  DoubleSide,
-  Group,
-  MeshStandardMaterial,
-  PlaneGeometry,
-  RectAreaLight,
-  SphereGeometry,
-} from 'three';
+import { Group, MeshStandardMaterial, RectAreaLight } from 'three';
 
 import { ROOM, WINDOW } from '@/intro/shared/layout';
 import { allOf, type Daylight, lightBlend } from '@/intro/shared/render/daylight';
-import { metal } from '@/intro/shared/render/materials';
-import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+import { box, place } from '@/intro/shared/render/meshes';
 
+import { buildCurtains } from './curtains';
 import { buildSnakePlant } from './plants';
 import { buildRadiator } from './radiator';
 import { buildWindowFrame } from './windowFrame';
@@ -56,64 +48,6 @@ function buildReveal(): Group {
   return group;
 }
 
-/** Curtain pulled to one side: a cloth with soft folds hanging from the rod. */
-function curtain(width: number, height: number, material: MeshStandardMaterial) {
-  const geometry = new PlaneGeometry(width, height, 48, 1);
-  const position = geometry.attributes.position;
-  if (position) {
-    for (let i = 0; i < position.count; i++) {
-      const u = position.getX(i) / width + 0.5;
-      position.setZ(i, Math.sin(u * Math.PI * 9) * 0.03 + Math.sin(u * Math.PI * 3.3) * 0.015);
-    }
-    geometry.computeVertexNormals();
-  }
-  // Casts, so the sun through the window catches the folds.
-  const mesh = makeMesh(geometry, material);
-  mesh.rotation.y = Math.PI / 2;
-  return mesh;
-}
-
-function buildCurtains(): Group {
-  const group = new Group();
-  const { z, width } = WINDOW;
-  const rodY = WINDOW.y + WINDOW.height / 2 + 0.17;
-  const rodX = WALL + 0.11;
-  const steel = metal('#2a2b30', 0.4);
-  const rodLength = width + 1.1;
-  group.add(
-    place(makeMesh(new CylinderGeometry(0.011, 0.011, rodLength, 16), steel), rodX, rodY, z, [
-      Math.PI / 2,
-      0,
-      0,
-    ]),
-  );
-  for (const end of [-1, 1]) {
-    group.add(
-      place(
-        makeMesh(new SphereGeometry(0.022, 16, 12), steel),
-        rodX,
-        rodY,
-        z + (end * rodLength) / 2,
-      ),
-    );
-    group.add(
-      place(box(0.11, 0.02, 0.02, steel), WALL + 0.055, rodY, z + end * (rodLength / 2 - 0.12)),
-    );
-  }
-
-  const cloth = new MeshStandardMaterial({ color: '#3c4a5e', roughness: 0.95, side: DoubleSide });
-  const drop = rodY - 0.02;
-  for (const [cz, w] of [
-    [z - width / 2 - 0.12, 0.5],
-    [z + width / 2 + 0.12, 0.5],
-  ] as const) {
-    const mesh = curtain(w, drop, cloth);
-    mesh.position.set(rodX, drop / 2 + 0.02, cz);
-    group.add(mesh);
-  }
-  return group;
-}
-
 /** A snake plant in a terracotta pot on the sill. */
 function buildSillPlant(): Group {
   const sillY = WINDOW.y - WINDOW.height / 2;
@@ -130,11 +64,12 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
   group.name = 'window';
   const view = buildWindowView();
   const frame = buildWindowFrame();
+  const curtains = buildCurtains();
   group.add(
     view.group,
     buildReveal(),
     frame.group,
-    buildCurtains(),
+    curtains.group,
     buildRadiator(WALL, WINDOW.z, WINDOW.width * 0.8),
     buildSillPlant(),
   );
@@ -151,6 +86,7 @@ export function buildWindow(): { group: Group; daylight: Daylight } {
     daylight: allOf(
       view.daylight,
       frame.daylight,
+      curtains.daylight,
       lightBlend(
         light,
         { color: '#8ea3e0', intensity: 5 },
