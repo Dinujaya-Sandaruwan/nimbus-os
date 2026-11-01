@@ -17,19 +17,27 @@ export interface SurfaceMaps {
   normalMap: Texture;
 }
 
-/** Painted plaster: fine orange-peel bumps and a slightly blotchy satin sheen, between two paint tones. */
+/** How many times finer the orange peel tiles than the paint's colour. */
+const PEEL_DENSITY = 8;
+
+/**
+ * Painted plaster: a slightly blotchy satin sheen between two paint tones,
+ * over a roller's orange peel a couple of millimetres across. The peel tiles
+ * on its own, much finer than the colour, and is barely raised, so it only
+ * shows where light grazes the wall.
+ */
 export function plasterMaps(repeat: [number, number], paint: [Rgb, Rgb]): SurfaceMaps {
   const size = 512;
-  const field = fbm(size, { cellsX: 160, octaves: 2, gain: 0.5, seed: 11 });
   const blotch = fbm(size, { cellsX: 3, octaves: 3, seed: 12 });
+  const peel = fbm(size, { cellsX: 128, octaves: 2, gain: 0.45, seed: 11 });
   const { canvas, ctx } = createCanvas(size);
-  const tone = new Float32Array(size * size);
-  for (let i = 0; i < tone.length; i++) tone[i] = (blotch[i] ?? 0) * 0.85 + (field[i] ?? 0) * 0.15;
-  paintField(ctx, tone, size, paint[0], paint[1]);
+  paintField(ctx, blotch, size, paint[0], paint[1]);
   return {
     map: canvasTexture(canvas, { repeat }),
     roughnessMap: fieldTexture(blotch, size, (v) => 0.82 + v * 0.12, { repeat }),
-    normalMap: normalTexture(field, size, 0.09, { repeat }),
+    normalMap: normalTexture(peel, size, 0.035, {
+      repeat: [repeat[0] * PEEL_DENSITY, repeat[1] * PEEL_DENSITY],
+    }),
   };
 }
 
