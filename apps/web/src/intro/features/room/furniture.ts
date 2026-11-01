@@ -220,16 +220,35 @@ function buildShelf(): Group {
       ROOM.backZ + SHELF.depth / 2,
     ),
   );
+  // Two steel L brackets: one bent strip, its upright screwed flat to the
+  // wall and its arm running back under the board from the same corner, a
+  // diagonal strut bracing the two and a screw up into the board.
   const bracket = metal('#15161a', 0.5);
+  const screw = metal('#3a3b40', 0.4);
+  const underside = SHELF.y - 0.0125;
+  const strip = 0.004;
+  const upright = 0.15;
+  const arm = SHELF.depth - 0.03;
+  const brace = 0.1;
+  const head = (from: Vector3, to: Vector3) =>
+    group.add(rod(from, to, 0.0035, screw, { radialSegments: 10 }));
   for (const x of [SHELF.minX + 0.12, SHELF.maxX - 0.12]) {
-    group.add(place(box(0.02, 0.14, 0.004, bracket), x, SHELF.y - 0.08, ROOM.backZ + 0.002));
+    const wall = ROOM.backZ;
     group.add(
-      place(
-        box(0.02, 0.004, SHELF.depth - 0.03, bracket),
-        x,
-        SHELF.y - 0.015,
-        ROOM.backZ + SHELF.depth / 2,
-      ),
+      place(box(0.022, upright, strip, bracket), x, underside - upright / 2, wall + strip / 2),
+    );
+    group.add(place(box(0.022, strip, arm, bracket), x, underside - strip / 2, wall + arm / 2));
+    // Strut from low on the upright to partway along the arm.
+    const from = new Vector3(x, underside - brace, wall + strip);
+    const to = new Vector3(x, underside - strip, wall + brace);
+    group.add(rod(from, to, 0.0032, bracket, { radialSegments: 8 }));
+    for (const y of [underside - 0.04, underside - 0.125]) {
+      head(new Vector3(x, y, wall + strip), new Vector3(x, y, wall + strip + 0.0018));
+    }
+    const under = underside - strip;
+    head(
+      new Vector3(x, under, wall + arm - 0.03),
+      new Vector3(x, under - 0.0018, wall + arm - 0.03),
     );
   }
   return group;
