@@ -18,8 +18,8 @@ import { rugTextures } from './rugTextures';
 const WIDTH = 2.1;
 const DEPTH = 1.9;
 const CENTRE = new Vector3(-0.2, 0, 0.35);
-/** A flat-weave kilim is only a few millimetres of wool. */
-const THICKNESS = 0.006;
+/** A heavy flat-weave kilim: thick enough to show an edge on the floor. */
+const THICKNESS = 0.009;
 
 /** Height of the rug's top at local (x, z): lying flat, with a ruck and one curled corner. */
 function surface(x: number, z: number): number {
@@ -27,15 +27,18 @@ function surface(x: number, z: number): number {
   const angle = 0.6;
   const across = x * Math.cos(angle) + z * Math.sin(angle) - 0.35;
   const along = -x * Math.sin(angle) + z * Math.cos(angle);
-  const ruck = 0.0065 * Math.exp(-((across / 0.07) ** 2)) * Math.exp(-((along / 0.45) ** 2));
+  const ruck = 0.017 * Math.exp(-((across / 0.05) ** 2)) * Math.exp(-((along / 0.5) ** 2));
+  // It never lies quite flat: long, shallow swells from being rolled and walked on.
+  const swell =
+    0.0022 * Math.sin(x * 5.1 + 1) * Math.sin(z * 4.3 + 0.4) + 0.0012 * Math.sin(x * 11 - z * 7);
   // The front-left corner has curled up, as kilims do once they've been rolled.
   const fromCorner = (x + WIDTH / 2 + (DEPTH / 2 - z)) / Math.SQRT2;
-  const curl = fromCorner < 0.22 ? 0.024 * (1 - fromCorner / 0.22) ** 2.4 : 0;
-  return THICKNESS + ruck + curl;
+  const curl = fromCorner < 0.32 ? 0.05 * (1 - fromCorner / 0.32) ** 2.2 : 0;
+  return THICKNESS + Math.max(-THICKNESS * 0.4, swell) + ruck + curl;
 }
 
 function weave(): BufferGeometry {
-  const geometry = new PlaneGeometry(WIDTH, DEPTH, 105, 95).rotateX(-Math.PI / 2);
+  const geometry = new PlaneGeometry(WIDTH, DEPTH, 210, 190).rotateX(-Math.PI / 2);
   const position = geometry.getAttribute('position');
   for (let i = 0; i < position.count; i++) {
     position.setY(i, surface(position.getX(i), position.getZ(i)));
@@ -75,7 +78,7 @@ function fringe(): BufferGeometry {
   const positions: number[] = [];
   const normals: number[] = [];
   const indices: number[] = [];
-  const width = 0.0026;
+  const width = 0.0034;
   const segments = 5;
   for (const side of [-1, 1]) {
     const tassels = 76;
