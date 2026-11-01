@@ -25,6 +25,20 @@ import { detectQuality, type Quality } from './quality';
  */
 const SETTLE_MS = 200;
 
+/**
+ * Draws the scene into the first target every frame, the only one with MSAA
+ * and depth. Every pass after it is a full-screen quad that needs neither, so
+ * the second target can be a plain colour buffer; without the reset, buffer
+ * swaps would make every other frame draw the scene into the second target.
+ */
+class SceneFirstComposer extends EffectComposer {
+  override render(deltaTime?: number): void {
+    this.readBuffer = this.renderTarget1;
+    this.writeBuffer = this.renderTarget2;
+    super.render(deltaTime);
+  }
+}
+
 export interface FrameInfo {
   /**
    * The previous frame was drawn straight before this one, so `dt` is a real
@@ -102,7 +116,11 @@ export function createStage(container: HTMLElement): Stage {
   const camera = new PerspectiveCamera(45, 1, 0.03, 40);
 
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: quality.msaa });
-  const composer = new EffectComposer(renderer, target);
+  const composer = new SceneFirstComposer(renderer, target);
+  // Same colour format as the scene target, so the passes stay as precise.
+  composer.renderTarget2.dispose();
+  composer.renderTarget2 = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
+  composer.renderTarget2.texture.name = 'EffectComposer.rt2';
   composer.addPass(new RenderPass(scene, camera));
   if (quality.ao) {
     // Darkens creases, corners and the floor under furniture, which flat
