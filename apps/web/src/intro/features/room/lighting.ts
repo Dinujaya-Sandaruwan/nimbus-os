@@ -1,6 +1,6 @@
-import { DirectionalLight, Group, HemisphereLight, Vector3 } from 'three';
+import { DirectionalLight, Group, HemisphereLight, SpotLight, Vector3 } from 'three';
 
-import { ROOM } from '@/intro/shared/layout';
+import { ROOM, WINDOW } from '@/intro/shared/layout';
 import {
   allOf,
   type Daylight,
@@ -25,13 +25,36 @@ const ROOM_CENTRE = new Vector3((ROOM.minX + ROOM.maxX) / 2, 1, (ROOM.backZ + RO
 const SUN_DISTANCE = 9;
 
 /**
+ * Sky light pouring in through the window, as a wide soft spot hung just
+ * inside the glass. Unlike the window's area light it casts shadows, so
+ * every prop on the desk throws a soft shadow away from the window, and it
+ * fades with distance, so the far side of the room sits darker than the
+ * window side. Aimed past the rug at the desk; the wall it hangs on stays
+ * behind it, in shade.
+ */
+function buildSkylight(quality: Quality): SpotLight {
+  const light = new SpotLight('#f4f1ea', 0, 0, 0.95, 1, 2);
+  light.position.set(ROOM.minX + 0.25, WINDOW.y + 0.2, WINDOW.z);
+  light.target.position.set(1.2, 0.5, -1);
+  light.castShadow = quality.shadows;
+  light.shadow.mapSize.set(quality.keyShadowSize, quality.keyShadowSize);
+  // Soft: the window is a big source seen from the desk, not a point.
+  light.shadow.radius = 3;
+  light.shadow.bias = -0.0005;
+  light.shadow.normalBias = 0.02;
+  light.shadow.camera.near = 0.1;
+  light.shadow.camera.far = 8;
+  return light;
+}
+
+/**
  * Light from outside: the moon at night, the sun by day. It sits outside
  * the left wall and only reaches in through the window, since the walls and
  * ceiling cast shadows; that cut-out is the window-shaped patch it throws.
- * A hemisphere stands in for light bounced around the room. By day it is
- * kept low: the window's own area light does the filling, so the room
- * falls off away from the window and the window wall stays in shade, as in
- * any photo of a room lit from one side.
+ * The skylight carries the window's glow into the room with direction. A
+ * hemisphere stands in for light bounced around the room; by day it is kept
+ * low, so the room falls off away from the window and the window wall stays
+ * in shade, as in any photo of a room lit from one side.
  */
 export function buildLighting(quality: Quality): { group: Group; daylight: Daylight } {
   const group = new Group();
@@ -56,6 +79,9 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
   sky.userData.dynamic = true;
   group.add(sky, sky.target);
 
+  const skylight = buildSkylight(quality);
+  group.add(skylight, skylight.target);
+
   const bounce = new HemisphereLight('#4d5880', '#38342f', 2.2);
   group.add(bounce);
 
@@ -79,10 +105,16 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
         { color: '#fff1dc', intensity: 20 },
         { color: '#ff9e55', intensity: 16 },
       ),
+      lightBlend(
+        skylight,
+        { color: '#9fb2e8', intensity: 0 },
+        { color: '#f4f1ea', intensity: 36 },
+        { color: '#c8b8dc', intensity: 0 },
+      ),
       hemisphereBlend(
         bounce,
         { sky: '#4d5880', ground: '#38342f', intensity: 2.2 },
-        { sky: '#dfe3ea', ground: '#c9bba6', intensity: 1.05 },
+        { sky: '#dfe3ea', ground: '#c9bba6', intensity: 0.2 },
         { sky: '#a9a0c2', ground: '#7a604c', intensity: 1.9 },
       ),
     ),
