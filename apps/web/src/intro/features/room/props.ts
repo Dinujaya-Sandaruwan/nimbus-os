@@ -273,8 +273,8 @@ function buildDeskProps(): Group {
   const stand = place(headphoneStand(), 0.47, top, -1.55, [0, 0.35, 0]);
   group.add(stand, headphoneCable(stand));
 
-  group.add(place(can('#0c2a3f', '#26d1ff', 'VOLT'), 1.9, top, -2.04));
-  group.add(place(can('#1a1a1a', '#c7ff3a', 'BYTE'), 1.86, top, -1.93, [0, 1.2, 0]));
+  group.add(place(can('#0c2a3f', '#26d1ff', 'VOLT'), 1.93, top, -2.07));
+  group.add(place(can('#1a1a1a', '#c7ff3a', 'BYTE'), 1.9, top, -1.91, [0, 1.2, 0]));
   const fallen = can('#3a0d24', '#ff4f8b', 'VOLT');
   fallen.rotation.set(0, 0.7, Math.PI / 2);
   group.add(place(fallen, 1.83, top + 0.033, -1.55));
@@ -285,7 +285,9 @@ function buildDeskProps(): Group {
   // The pen lies across the closed notebook.
   group.add(place(pen(), 0.74, top + 0.0162, -1.64, [0, 0.95, 0]));
 
-  group.add(place(phone(), 1.73, top, -1.74, [0, -0.3, 0]));
+  // The phone sits plugged into the charger lead that ends on the desk (power.ts):
+  // its port lines up with the connector, so the metal plug is hidden inside it.
+  group.add(place(phone(), 1.7771, top, -2.0279, [0, -2.0213, 0]));
 
   // A printout of the boot code, pushed back between the monitor and the cans.
   group.add(place(printout(), 1.555, top, -1.98, [0, 0.16, 0]));

@@ -221,3 +221,64 @@ export function cubeFaceTexture(colors: string[]): Texture {
   });
   return canvasTexture(canvas);
 }
+
+/**
+ * Roughness for handled glass `width` by `height` metres: an even `base`
+ * with greasy fingerprints and a thumb's wipe or two of `smudge`, mapped
+ * onto a cap whose uvs are its own coordinates in metres, centred; `prints`
+ * sets how handled it looks.
+ */
+export function smudgeTexture(
+  width: number,
+  height: number,
+  base: number,
+  smudge: number,
+  seed: number,
+  prints = 7,
+): Texture {
+  const px = 4000;
+  const { canvas, ctx } = createCanvas(Math.round(width * px), Math.round(height * px));
+  const grey = (value: number, alpha: number) => {
+    const v = Math.round(value * 255);
+    return `rgba(${v}, ${v}, ${v}, ${alpha})`;
+  };
+  ctx.fillStyle = grey(base, 1);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const rng = createRng(seed);
+  // Soft wipes where a thumb dragged across.
+  for (let i = 0; i < prints - 2; i++) {
+    const x = rng() * canvas.width;
+    const y = rng() * canvas.height;
+    const r = 40 + rng() * 60;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, grey(smudge, 0.5));
+    g.addColorStop(1, grey(smudge, 0));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1.8, 0.7);
+    ctx.translate(-x, -y);
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+  }
+  // Fingerprints: little ovals of ridge lines, some only half pressed.
+  ctx.lineWidth = 1.3;
+  for (let i = 0; i < prints; i++) {
+    const x = rng() * canvas.width;
+    const y = rng() * canvas.height;
+    const angle = rng() * Math.PI;
+    const strength = 0.4 + rng() * 0.4;
+    const start = rng() * Math.PI * 2;
+    const sweep = Math.PI * (1.1 + rng() * 0.9);
+    for (let ring = 2; ring < 15; ring++) {
+      ctx.strokeStyle = grey(smudge, strength * (1 - ring / 17));
+      ctx.beginPath();
+      ctx.ellipse(x, y, ring * 2.6, ring * 3.3, angle, start, start + sweep);
+      ctx.stroke();
+    }
+  }
+  const texture = canvasTexture(canvas, { color: false });
+  texture.repeat.set(1 / width, 1 / height);
+  texture.offset.set(0.5, 0.5);
+  return texture;
+}

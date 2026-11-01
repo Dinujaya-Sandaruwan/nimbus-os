@@ -6,6 +6,7 @@ import {
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   Shape,
+  SphereGeometry,
   TorusGeometry,
   Vector2,
   Vector3,
@@ -16,7 +17,7 @@ import { box, makeMesh, place, tube } from '@/intro/shared/render/meshes';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
-import { canTexture } from './propTextures';
+import { canTexture, smudgeTexture } from './propTextures';
 
 /**
  * Radius and height of a 500 ml can's aluminium, from the domed base up
@@ -157,8 +158,9 @@ export function slab(
 }
 
 /**
- * A phone put down face-first: frosted back glass in a satin aluminium rim,
- * a raised camera plateau with three ringed lenses, a flash and a sensor.
+ * A phone put down face-first: frosted, finger-marked back glass in a satin
+ * aluminium rim with antenna breaks, a raised camera plateau with three
+ * coated lenses, a flash and a sensor, and a USB-C port between grilles.
  */
 export function phone(): Group {
   const group = new Group();
@@ -166,18 +168,29 @@ export function phone(): Group {
   const length = 0.147;
   const thickness = 0.0078;
   const rim = metal('#9a9ea4', 0.28);
+  // Frosted glass goes glossy where greasy fingers have held it.
+  const prints = smudgeTexture(width, length, 0.46, 0.16, 31, 9);
   const back = new MeshPhysicalMaterial({
     color: '#4f5b56',
-    roughness: 0.42,
+    roughness: 1,
+    roughnessMap: prints,
     clearcoat: 0.4,
-    clearcoatRoughness: 0.5,
+    clearcoatRoughness: 1,
+    clearcoatRoughnessMap: prints,
   });
   // Caps are the back glass (and the screen, underneath); the sides are the rim.
   group.add(makeMesh(slab(width, length, thickness, 0.011, 0.0012), [back, rim]));
 
   // Camera plateau in the top-left corner, in the same glass but polished.
-  const plateau = new MeshPhysicalMaterial({ color: '#56625d', roughness: 0.12, clearcoat: 1 });
   const size = 0.032;
+  // Polished, so a smeared print shows on it as a dull patch.
+  const plateau = new MeshPhysicalMaterial({
+    color: '#56625d',
+    roughness: 0.14,
+    clearcoat: 1,
+    clearcoatRoughness: 1,
+    clearcoatRoughnessMap: smudgeTexture(size, size, 0.1, 0.34, 7, 3),
+  });
   const corner = new Group();
   corner.add(makeMesh(slab(size, size, 0.0014, 0.0075, 0.0004), plateau));
   const ring = metal('#b8bcc2', 0.22);
@@ -186,6 +199,15 @@ export function phone(): Group {
     roughness: 0.04,
     clearcoat: 1,
     clearcoatRoughness: 0.02,
+  });
+  // The coated front element seen through the cover glass, catching a
+  // faint violet-green bloom as real lens coatings do.
+  const element = new MeshPhysicalMaterial({
+    color: '#0a0d18',
+    roughness: 0.05,
+    iridescence: 0.7,
+    iridescenceIOR: 1.8,
+    iridescenceThicknessRange: [250, 480],
   });
   for (const [x, z] of [
     [-0.0075, -0.0075],
@@ -206,10 +228,17 @@ export function phone(): Group {
           castShadow: false,
         }),
         x,
-        0.0031,
+        0.0027,
         z,
       ),
     );
+    const dome = makeMesh(
+      new SphereGeometry(0.0028, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+      element,
+      { castShadow: false },
+    );
+    dome.scale.y = 0.18;
+    corner.add(place(dome, x, 0.0029, z));
   }
   corner.add(
     place(
@@ -242,7 +271,7 @@ export function phone(): Group {
     group.add(
       place(
         box(0.0012, 0.0028, size, rim, { radius: 0.0005, castShadow: false }),
-        -width / 2 - 0.0002,
+        -width / 2 - 0.0013,
         thickness / 2,
         z,
       ),
@@ -251,11 +280,61 @@ export function phone(): Group {
   group.add(
     place(
       box(0.0012, 0.0028, 0.016, rim, { radius: 0.0005, castShadow: false }),
-      width / 2 + 0.0002,
+      width / 2 + 0.0013,
       thickness / 2,
       -0.022,
     ),
   );
+
+  // The rim's bevel stands out past the glass; its flat wall is `wall` out.
+  const wall = 0.0012;
+  const portY = 0.0031;
+  const end = length / 2 + wall;
+  const hole = new MeshStandardMaterial({ color: '#0b0b0d', roughness: 0.8 });
+  // USB-C port with a speaker grille drilled either side of it.
+  group.add(
+    place(
+      box(0.0092, 0.0032, 0.0008, hole, { radius: 0.0003, castShadow: false }),
+      0,
+      portY,
+      end - 0.0002,
+    ),
+  );
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      group.add(
+        place(
+          makeMesh(new CylinderGeometry(0.0006, 0.0006, 0.0008, 10).rotateX(Math.PI / 2), hole, {
+            castShadow: false,
+          }),
+          side * (0.0095 + i * 0.0027),
+          portY,
+          end - 0.0002,
+        ),
+      );
+    }
+  }
+  // Plastic antenna breaks across the aluminium rim near each corner.
+  const band = new MeshStandardMaterial({ color: '#5e6267', roughness: 0.55 });
+  const flat = thickness - wall * 2;
+  for (const side of [-1, 1]) {
+    for (const z of [-1, 1]) {
+      group.add(
+        place(
+          box(0.0004, flat, 0.0011, band, { castShadow: false }),
+          side * (width / 2 + wall - 0.0001),
+          thickness / 2,
+          z * (length / 2 - 0.013),
+        ),
+        place(
+          box(0.0011, flat, 0.0004, band, { castShadow: false }),
+          side * 0.024,
+          thickness / 2,
+          z * (end - 0.0001),
+        ),
+      );
+    }
+  }
   return group;
 }
 
