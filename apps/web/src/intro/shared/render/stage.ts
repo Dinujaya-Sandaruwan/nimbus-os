@@ -27,6 +27,13 @@ import { detectQuality, type Quality } from './quality';
 const SETTLE_MS = 200;
 
 /**
+ * The camera layer the ambient occlusion draws its normals from once
+ * `useNormalsLayer` is called: stand-ins that merge many meshes for that pass
+ * alone (see buildNormalStandIns), and every object they don't stand in for.
+ */
+export const NORMALS_LAYER = 30;
+
+/**
  * Draws the scene into the first target every frame, the only one with MSAA
  * and depth. Every pass after it is a full-screen quad that needs neither, so
  * the second target can be a plain colour buffer; without the reset, buffer
@@ -54,6 +61,7 @@ function buildChain(
   scene: Scene,
   camera: PerspectiveCamera,
   quality: Quality,
+  normalsLayer: () => number | null,
 ): Chain {
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: quality.msaa });
   const composer = new SceneFirstComposer(renderer, target);
@@ -74,6 +82,23 @@ function buildChain(
       samples: 16,
     });
     ao.blendIntensity = 0.9;
+    // The pass draws the scene with the main camera; for its normals that
+    // camera looks at the normals layer instead, then is put back.
+    const render = ao.render.bind(ao);
+    ao.render = (...args: Parameters<GTAOPass['render']>) => {
+      const layer = normalsLayer();
+      if (layer === null) {
+        render(...args);
+        return;
+      }
+      const mask = camera.layers.mask;
+      camera.layers.set(layer);
+      try {
+        render(...args);
+      } finally {
+        camera.layers.mask = mask;
+      }
+    };
     composer.addPass(ao);
   }
   const bloom = quality.bloom ? new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.5, 0.9) : null;
@@ -128,6 +153,11 @@ export interface Stage {
    * (the ambient occlusion's normals), which need programs of their own.
    */
   passMaterials: readonly Material[];
+  /**
+   * From now on the ambient occlusion draws its normals from `NORMALS_LAYER`
+   * rather than layer 0, once stand-ins and layers are set up for it.
+   */
+  useNormalsLayer(): void;
   /**
    * Called before each frame is drawn. Frames are drawn on demand: while any
    * callback returns true, or after `invalidate`. Returns an unsubscribe function.
@@ -185,11 +215,14 @@ export function createStage(container: HTMLElement): Stage {
   const scene = new Scene();
   const camera = new PerspectiveCamera(45, 1, 0.03, 40);
 
+  /** Where the ambient occlusion draws normals from: null for layer 0, like everything else. */
+  let normalsLayer: number | null = null;
+
   // The canvas and this chain stay at the tier's full ratio. Moving frames go
   // through a second chain, kept sized at the motion ratio, whose last pass
   // scales them up onto the canvas, so starting or stopping a move never
   // reallocates a target or resizes the canvas.
-  const rest = buildChain(renderer, scene, camera, quality);
+  const rest = buildChain(renderer, scene, camera, quality, () => normalsLayer);
   let motion: Chain | null = null;
 
   const frameCallbacks = new Set<FrameCallback>();
@@ -314,6 +347,10 @@ export function createStage(container: HTMLElement): Stage {
     composer: rest.composer,
     bloom: rest.bloom,
     passMaterials: rest.passMaterials,
+    useNormalsLayer() {
+      normalsLayer = NORMALS_LAYER;
+      invalidate();
+    },
     get motionComposer() {
       return motion?.composer ?? null;
     },
@@ -337,7 +374,7 @@ export function createStage(container: HTMLElement): Stage {
     setMotionPixelRatio(ratio) {
       motionRatio = ratio;
       if (ratio < restRatio) {
-        motion ??= buildChain(renderer, scene, camera, quality);
+        motion ??= buildChain(renderer, scene, camera, quality, () => normalsLayer);
         sizeChain(motion, ratio);
       } else {
         motion?.dispose();

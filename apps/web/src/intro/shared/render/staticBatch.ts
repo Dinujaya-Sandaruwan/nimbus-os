@@ -1,4 +1,13 @@
-import { BufferAttribute, BufferGeometry, Matrix3, Matrix4, Mesh, Object3D, Vector3 } from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Matrix3,
+  Matrix4,
+  Mesh,
+  MeshNormalMaterial,
+  Object3D,
+  Vector3,
+} from 'three';
 import type { Color, Material } from 'three';
 
 import { fingerprint } from './materialDedupe';
@@ -159,6 +168,93 @@ export function batchStatic(
   return { merged: replaced.size, batches, tinted, kept: meshes - replaced.size };
 }
 
+/** What buildNormalStandIns did, for the dev bench. */
+export interface StandInReport {
+  standIns: number;
+  /** Meshes a stand-in draws for in the normal pass. */
+  covered: number;
+}
+
+/** Never drawn with: the pass that draws stand-ins puts its own material on everything. */
+const standInMaterial = new MeshNormalMaterial();
+
+/**
+ * The ambient occlusion draws the whole room a second time, every mesh with
+ * one override material (its normals and depth), so what a mesh is drawn
+ * with makes no difference there: only its triangles do. This merges the
+ * triangles of all static meshes under one part of the room, whatever their
+ * materials, into one stand-in per part that only that pass sees, on
+ * `layer`. Every other object is put on `layer` too, so the pass still draws
+ * whatever has no stand-in. The main pass, the shadow maps, the mirror and
+ * the pointer look at layer 0 alone, so they never see a stand-in.
+ *
+ * Call after `batchStatic`, with the same `depth` and `keep`, and only
+ * when nothing will be added to `root` afterwards: a later object would be
+ * missing from the pass.
+ */
+export function buildNormalStandIns(
+  root: Object3D,
+  layer: number,
+  { depth = 2, keep = [] }: BatchOptions = {},
+): StandInReport {
+  root.updateWorldMatrix(true, true);
+  const kept = new Set<Object3D>();
+  for (const object of keep) object.traverse((child) => kept.add(child));
+
+  const buckets = new Map<string, { root: Object3D; frustumCulled: boolean; pieces: Piece[] }>();
+  visit(root, [], (mesh, path) => {
+    if (kept.has(mesh) || !standsInFor(mesh)) return;
+    const cluster = clusterOf(path, depth);
+    const key = `${cluster.id}|${mesh.frustumCulled}`;
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = { root: cluster, frustumCulled: mesh.frustumCulled, pieces: [] };
+      buckets.set(key, bucket);
+    }
+    // Parts drawn with an invisible material aren't drawn by the pass either.
+    bucket.pieces.push(...piecesOf(mesh).filter((piece) => piece.material.visible));
+  });
+
+  const covered = new Set<Object3D>();
+  const standIns = new Set<Object3D>();
+  for (const bucket of buckets.values()) {
+    const meshes = new Set(bucket.pieces.map((piece) => piece.mesh));
+    if (meshes.size < 2) continue;
+    const standIn = new Mesh(
+      mergePieces(bucket.root, bucket.pieces, false, ['normal', 'position']),
+      standInMaterial,
+    );
+    standIn.name = 'normals stand-in';
+    standIn.frustumCulled = bucket.frustumCulled;
+    standIn.userData.standsInFor = meshes.size;
+    bucket.root.add(standIn);
+    standIns.add(standIn);
+    for (const mesh of meshes) covered.add(mesh);
+  }
+  root.traverse((object) => {
+    if (standIns.has(object)) object.layers.set(layer);
+    else if (!covered.has(object)) object.layers.enable(layer);
+  });
+  return { standIns: standIns.size, covered: covered.size };
+}
+
+/** Whether the normal pass would draw `mesh` just as its triangles merged elsewhere. */
+function standsInFor(mesh: Mesh): boolean {
+  const own = (key: string): boolean => Object.prototype.hasOwnProperty.call(mesh, key);
+  const geometry = mesh.geometry as BufferGeometry | undefined;
+  if (!single(mesh) || !geometry?.attributes.position || !geometry.attributes.normal) {
+    return false;
+  }
+  // A callback could move or change it; layer 0 is where the pass looks now.
+  if (own('onBeforeRender') || own('onAfterRender') || (mesh.layers.mask & 1) === 0) return false;
+  if (mesh.morphTargetInfluences || Object.keys(geometry.morphAttributes).length > 0) return false;
+  if (geometry.drawRange.start !== 0 || geometry.drawRange.count !== Infinity) return false;
+  if (Array.isArray(mesh.material) && geometry.groups.length === 0) return false;
+  const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  // A material that refuses the override draws with its own shader there.
+  return materials.every((material) => material.allowOverride);
+}
+
 /** Depth-first, with each mesh's ancestors from the root down. */
 function visit(
   object: Object3D,
@@ -288,11 +384,17 @@ const vector = new Vector3();
 /**
  * One geometry from every piece, moved into the cluster's space; with
  * `tint`, each piece's material colour goes into a colour attribute.
+ * `only` keeps just those attributes, which every piece must have.
  */
-function mergePieces(cluster: Object3D, pieces: readonly Piece[], tint: boolean): BufferGeometry {
+function mergePieces(
+  cluster: Object3D,
+  pieces: readonly Piece[],
+  tint: boolean,
+  only?: readonly string[],
+): BufferGeometry {
   const first = pieces[0]?.mesh.geometry;
   if (!first) throw new Error('Nothing to merge');
-  const names = Object.keys(first.attributes).sort();
+  const names = only ? [...only] : Object.keys(first.attributes).sort();
   const sizes = names.map((name) => first.attributes[name]?.itemSize ?? 0);
 
   // Which source vertices each piece uses, in order of first use.

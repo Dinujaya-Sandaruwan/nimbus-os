@@ -9,7 +9,7 @@ import {
 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { batchStatic, markBatchSafe } from './staticBatch';
+import { batchStatic, buildNormalStandIns, markBatchSafe } from './staticBatch';
 
 const meshesOf = (root: Object3D): Mesh[] => {
   const out: Mesh[] = [];
@@ -139,5 +139,36 @@ describe('batchStatic', () => {
       const n = new Vector3().fromBufferAttribute(normal, index.getX(t));
       expect(face.dot(n)).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('buildNormalStandIns', () => {
+  it('draws a part for the normal pass as one stand-in, whatever its materials', () => {
+    const red = at(new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: '#f00' })), 0);
+    const blue = at(new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: '#00f' })), 2);
+    const moving = at(new Mesh(new BoxGeometry(), new MeshStandardMaterial()), 4);
+    moving.userData.dynamic = true;
+    const { root } = room(red, blue, moving);
+    expect(buildNormalStandIns(root, 30, { depth: 1 })).toEqual({ standIns: 1, covered: 2 });
+    const standIn = meshesOf(root).find((mesh) => mesh.name === 'normals stand-in');
+    if (!standIn) throw new Error('no stand-in');
+    // Only the pass sees the stand-in, and it alone draws the meshes it covers.
+    expect(standIn.layers.isEnabled(0)).toBe(false);
+    expect(standIn.layers.isEnabled(30)).toBe(true);
+    expect(red.layers.isEnabled(30)).toBe(false);
+    expect(blue.layers.isEnabled(0)).toBe(true);
+    expect(moving.layers.isEnabled(30)).toBe(true);
+    expect(Object.keys(standIn.geometry.attributes).sort()).toEqual(['normal', 'position']);
+    const box = worldBox(standIn);
+    expect(box.min.x).toBe(0.5);
+    expect(box.max.x).toBe(3.5);
+  });
+
+  it('leaves instanced meshes to draw themselves', () => {
+    const material = new MeshStandardMaterial();
+    const instanced = new InstancedMesh(new BoxGeometry(), material, 4);
+    const { root } = room(instanced, at(new Mesh(new BoxGeometry(), material), 2));
+    expect(buildNormalStandIns(root, 30, { depth: 1 }).standIns).toBe(0);
+    expect(instanced.layers.isEnabled(30)).toBe(true);
   });
 });

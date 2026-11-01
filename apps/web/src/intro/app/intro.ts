@@ -19,8 +19,8 @@ import { startFrameGovernor } from '@/intro/shared/render/governor';
 import { createLightSets } from '@/intro/shared/render/lightSets';
 import { dedupeMaterials } from '@/intro/shared/render/materialDedupe';
 import { freezeStatic } from '@/intro/shared/render/meshes';
-import { batchStatic } from '@/intro/shared/render/staticBatch';
-import { createStage } from '@/intro/shared/render/stage';
+import { batchStatic, buildNormalStandIns } from '@/intro/shared/render/staticBatch';
+import { createStage, NORMALS_LAYER } from '@/intro/shared/render/stage';
 import { createPicker } from '@/intro/shared/interaction/picker';
 
 import { planLights } from './lightPlan';
@@ -139,9 +139,16 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   });
   // Static parts that share a material are drawn as one mesh per part of
   // the room. The pointer's targets stay as they are to be picked.
-  const batches = batchStatic(scene, {
-    keep: [...computer.powerTargets, ...notice.linkTargets, ...notice.paperTargets],
-  });
+  const pickable = [...computer.powerTargets, ...notice.linkTargets, ...notice.paperTargets];
+  const batches = batchStatic(scene, { keep: pickable });
+  // The ambient occlusion only needs triangles, so it draws each part of the
+  // room as one stand-in, materials and all. Nothing is added to the scene
+  // after this.
+  const standIns =
+    stage.passMaterials.length > 0
+      ? buildNormalStandIns(scene, NORMALS_LAYER, { keep: pickable })
+      : null;
+  if (standIns) stage.useNormalsLayer();
   freezeStatic(scene);
   let lastFrameAt = 0;
   // Lights that are dark are hidden, so fragments don't pay for them. The
@@ -360,6 +367,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
         lights,
         materials,
         batches,
+        standIns,
       },
     });
     // The first frame, from navigation, and how long it took with the GPU waited for.
