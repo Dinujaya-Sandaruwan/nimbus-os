@@ -79,7 +79,10 @@ function plug(at: Vector3, out: Vector3, exit: Vector3, material: Material) {
   return { group, tail: new Vector3(0, 0.012, 0.0185 + 0.023).applyMatrix4(group.matrix) };
 }
 
-/** A white USB-C charger plugged straight into the strip, its port facing the wall. */
+/**
+ * A white USB-C charger plugged straight into the strip, its port facing the
+ * wall with the cable's moulded boot pushed into it.
+ */
 function charger(at: Vector3, out: Vector3, exit: Vector3) {
   const group = new Group();
   const shell = plastic('#f2f1ed', 0.38);
@@ -101,10 +104,22 @@ function charger(at: Vector3, out: Vector3, exit: Vector3) {
       0.022,
     ),
   );
+  // The cable's boot, seated in the port, and its strain relief.
+  group.add(place(box(0.0118, 0.0068, 0.012, shell, { radius: 0.0026 }), 0, 0.015, 0.028));
+  group.add(
+    place(
+      makeMesh(new CylinderGeometry(0.0021, 0.0029, 0.007, 12).rotateX(Math.PI / 2), shell, {
+        castShadow: false,
+      }),
+      0,
+      0.015,
+      0.0365,
+    ),
+  );
   group.position.copy(at);
   orient(group, out, exit);
   group.updateMatrix();
-  return { group, tail: new Vector3(0, 0.015, 0.03).applyMatrix4(group.matrix) };
+  return { group, tail: new Vector3(0, 0.015, 0.039).applyMatrix4(group.matrix) };
 }
 
 /** A round socket well in a face, with its two pin holes and earthing clips. */
@@ -216,28 +231,52 @@ export function buildPower(): Group {
 
   const plugs: Group[] = [];
   const tails: Vector3[] = [];
-  const toWall = new Vector3(Math.sin(-STRIP.yaw), 0, -Math.cos(STRIP.yaw)).normalize();
-  // Cords leave a plug towards the wall and drop straight to the floor behind the strip.
-  const intoPlug = (tail: Vector3) => [
-    tail.clone().addScaledVector(toWall, 0.05).setY(0),
-    tail.clone().addScaledVector(toWall, 0.026).setY(0.032),
-    tail,
+  /** A direction in the strip's frame (x along it, z out towards the room), in the world. */
+  const across = (x: number, z: number) =>
+    new Vector3(x, 0, z).normalize().applyAxisAngle(new Vector3(0, 1, 0), STRIP.yaw);
+  const toWall = across(0, -1);
+  // Angled plugs turned so their cords leave forwards and to the side, clear
+  // of the next plug: the monitor and lamp to the left, where their cords
+  // come from, the tower to the right.
+  const exits: (Vector3 | undefined)[] = [
+    undefined,
+    across(-0.55, 0.83),
+    across(-0.55, 0.83),
+    toWall,
+    across(0.55, 0.83),
+    undefined,
   ];
+  // A cord leaves its plug level, droops over the strip's edge and lands on the floor.
+  const fromPlug = (slot: number) => {
+    const tail = tails[slot];
+    const exit = exits[slot];
+    if (!tail || !exit) return [];
+    return [
+      tail,
+      tail
+        .clone()
+        .addScaledVector(exit, 0.014)
+        .setY(tail.y - 0.004),
+      tail.clone().addScaledVector(exit, 0.028).setY(0.026),
+      tail.clone().addScaledVector(exit, 0.042).setY(0.006),
+      tail.clone().addScaledVector(exit, 0.06).setY(0),
+    ];
+  };
+  const intoPlug = (slot: number) => fromPlug(slot).reverse();
   for (let i = 0; i < 6; i++) {
     const local = new Vector3(FIRST_SOCKET + i * SOCKET_PITCH, top, 0);
     const well = socketWell(white);
     well.position.copy(local);
     strip.add(well);
     const at = local.clone().applyMatrix4(strip.matrix);
-    if (i === 3) {
-      const { group: brick, tail } = charger(at, new Vector3(0, 1, 0), toWall);
-      plugs.push(brick);
-      tails[i] = tail;
-    } else if (i > 0 && i < 5) {
-      const { group: body, tail } = plug(at, new Vector3(0, 1, 0), toWall, black);
-      plugs.push(body);
-      tails[i] = tail;
-    }
+    const exit = exits[i];
+    if (!exit) continue;
+    const { group: body, tail } =
+      i === 3
+        ? charger(at, new Vector3(0, 1, 0), exit)
+        : plug(at, new Vector3(0, 1, 0), exit, black);
+    plugs.push(body);
+    tails[i] = tail;
   }
   group.add(strip, ...plugs);
 
@@ -268,8 +307,8 @@ export function buildPower(): Group {
         world(-STRIP.length / 2 - 0.035, 0, 0.004),
         world(-STRIP.length / 2 - 0.055, 0, -0.03),
         new Vector3(1.712, 0, ROOM.backZ + 0.032),
-        new Vector3(1.718, 0.05, ROOM.backZ + 0.019),
-        new Vector3(1.72, 0.088, ROOM.backZ + 0.018),
+        new Vector3(1.718, 0.05, ROOM.backZ + 0.025),
+        new Vector3(1.72, 0.088, ROOM.backZ + 0.022),
         new Vector3(1.72, 0.17, wallFace + 0.016),
         wallPlug.tail,
       ],
@@ -292,97 +331,115 @@ export function buildPower(): Group {
   place(wallWell, WALL_SOCKET.x, WALL_SOCKET.y, wallFace, [Math.PI / 2, 0, 0]);
   group.add(wallWell);
 
-  // Lamp: its cloth flex continues from where it drops off the back of the desk.
+  // Below the top of the skirting a cable has to clear its face, or it
+  // vanishes into the board; these are the depths it keeps off the wall.
+  const clear = (y: number) => ROOM.backZ + (y < 0.1 ? 0.028 : 0.008);
   const cloth = new MeshStandardMaterial({ color: '#141518', roughness: 0.85 });
-  const floorZ = ROOM.backZ + 0.023;
-  const lampTail = tails[1];
-  if (lampTail)
-    group.add(
-      cable(
-        [
-          new Vector3(0.42, DESK.topY - 0.3, ROOM.backZ + 0.01),
-          new Vector3(0.425, 0.2, ROOM.backZ + 0.019),
-          new Vector3(0.44, 0.03, floorZ),
-          new Vector3(0.52, 0, floorZ + 0.002),
-          new Vector3(0.9, 0, floorZ + 0.006),
-          new Vector3(1.3, 0, floorZ + 0.012),
-          new Vector3(1.6, 0, floorZ + 0.008),
-          new Vector3(1.78, 0, floorZ + 0.006),
-          ...intoPlug(lampTail),
-        ],
-        0.0022,
-        cloth,
-      ),
-    );
 
-  // Monitor and PC power cords, thicker, hanging from behind the desk top.
-  const drops: [number, number, number][] = [
-    [MONITOR_DROP_X, 2, 0.0034],
-    [TOWER.x - 0.04, 4, 0.0042],
+  // Monitor and PC power cords, thicker, hanging from behind the desk top,
+  // down the wall in front of the skirting and across the floor to the strip.
+  const drop = (x: number, toward: number) => [
+    new Vector3(x, UNDER_DESK, GAP_Z),
+    new Vector3(x + toward * 0.008, 0.45, GAP_Z + 0.003),
+    new Vector3(x + toward * 0.016, 0.16, clear(0.16) + 0.006),
+    new Vector3(x + toward * 0.022, 0.07, clear(0.07)),
+    new Vector3(x + toward * 0.032, 0.012, clear(0) + 0.008),
+    new Vector3(x + toward * 0.05, 0, clear(0) + 0.03),
   ];
-  for (const [fromX, slot, radius] of drops) {
-    const tail = tails[slot];
-    if (!tail) continue;
-    const toward = Math.sign(tail.x - fromX);
-    group.add(
-      cable(
-        [
-          new Vector3(fromX, UNDER_DESK, GAP_Z),
-          new Vector3(fromX + toward * 0.01, 0.45, GAP_Z + 0.004),
-          new Vector3(fromX + toward * 0.03, 0.14, GAP_Z + 0.012),
-          new Vector3(fromX + toward * 0.06, 0, ROOM.backZ + 0.03),
-          new Vector3((fromX + tail.x) / 2, 0, ROOM.backZ + 0.028),
-          ...intoPlug(tail),
-        ],
-        radius,
-        black,
-      ),
-    );
-  }
+  group.add(
+    cable(
+      [
+        ...drop(MONITOR_DROP_X, 1),
+        new Vector3(1.45, 0, ROOM.backZ + 0.1),
+        new Vector3(1.65, 0, ROOM.backZ + 0.165),
+        new Vector3(1.78, 0, ROOM.backZ + 0.19),
+        ...intoPlug(1),
+      ],
+      0.0034,
+      black,
+    ),
+  );
+  group.add(
+    cable(
+      [
+        ...drop(TOWER.x - 0.04, 1),
+        new Vector3(TOWER.x + 0.02, 0, ROOM.backZ + 0.13),
+        new Vector3(TOWER.x - 0.01, 0, ROOM.backZ + 0.205),
+        ...intoPlug(4),
+      ],
+      0.0042,
+      black,
+    ),
+  );
 
-  // Phone charger: a thin white cable up behind the desk, its USB-C end left on the desk.
-  const chargerTail = tails[3];
-  if (chargerTail) {
-    group.add(
-      cable(
-        [
-          ...intoPlug(chargerTail).reverse(),
-          new Vector3(1.75, 0, ROOM.backZ + 0.03),
-          new Vector3(1.66, 0.01, GAP_Z + 0.008),
-          new Vector3(1.64, 0.3, GAP_Z + 0.002),
-          new Vector3(1.632, UNDER_DESK, GAP_Z),
-        ],
-        0.0017,
-        white,
-      ),
-    );
-    const onDesk = DESK.topY + 0.0019;
-    group.add(
-      cable(
-        [
-          new Vector3(1.61, onDesk, ROOM.backZ + 0.002),
-          new Vector3(1.612, onDesk, ROOM.backZ + 0.04),
-          new Vector3(1.63, onDesk, ROOM.backZ + 0.085),
-          new Vector3(1.662, onDesk, ROOM.backZ + 0.115),
-          new Vector3(1.69, onDesk, ROOM.backZ + 0.13),
-        ],
-        0.0017,
-        white,
-      ),
-    );
-    // The connector: a moulded boot and the metal plug.
-    const end = new Group();
-    end.add(place(box(0.022, 0.0062, 0.011, white, { radius: 0.0028 }), 0.011, 0, 0));
-    end.add(
-      place(
-        box(0.0075, 0.0026, 0.0084, metal('#b9bbbf', 0.35), { radius: 0.0012, castShadow: false }),
-        0.0255,
-        0,
-        0,
-      ),
-    );
-    place(end, 1.69, DESK.topY + 0.0031, ROOM.backZ + 0.13, [0, -0.45, 0]);
-    group.add(end);
-  }
+  // Lamp: its cloth flex continues from where it drops off the back of the
+  // desk, along the wall, then out in front of the monitor's cord to the strip.
+  group.add(
+    cable(
+      [
+        new Vector3(0.42, DESK.topY - 0.3, ROOM.backZ + 0.01),
+        new Vector3(0.425, 0.2, clear(0.2) + 0.012),
+        new Vector3(0.435, 0.06, clear(0.06)),
+        new Vector3(0.46, 0.006, clear(0) + 0.004),
+        new Vector3(0.6, 0, clear(0) + 0.006),
+        new Vector3(0.95, 0, ROOM.backZ + 0.045),
+        new Vector3(1.16, 0, ROOM.backZ + 0.12),
+        new Vector3(1.35, 0, ROOM.backZ + 0.205),
+        new Vector3(1.62, 0, ROOM.backZ + 0.25),
+        new Vector3(1.84, 0, ROOM.backZ + 0.245),
+        ...intoPlug(2),
+      ],
+      0.0022,
+      cloth,
+    ),
+  );
+
+  // Phone charger: a thin white cable out of the brick's back, behind the
+  // strip, up the wall in front of the skirting and over the back of the
+  // desk, its USB-C end left lying on the desk for the phone.
+  const climbX = 1.81;
+  const onDesk = DESK.topY + 0.0019;
+  group.add(
+    cable(
+      [
+        ...fromPlug(3),
+        new Vector3(1.93, 0, ROOM.backZ + 0.045),
+        new Vector3(climbX + 0.03, 0, clear(0) + 0.006),
+        new Vector3(climbX + 0.004, 0.01, clear(0)),
+        new Vector3(climbX, 0.06, clear(0.06) - 0.003),
+        new Vector3(climbX - 0.002, 0.12, clear(0.12) + 0.004),
+        new Vector3(climbX - 0.004, 0.4, clear(0.4)),
+        new Vector3(climbX - 0.004, UNDER_DESK, GAP_Z - 0.003),
+      ],
+      0.0017,
+      white,
+    ),
+  );
+  group.add(
+    cable(
+      [
+        new Vector3(climbX - 0.004, onDesk, ROOM.backZ + 0.002),
+        new Vector3(climbX - 0.006, onDesk, ROOM.backZ + 0.035),
+        new Vector3(climbX - 0.03, onDesk, ROOM.backZ + 0.08),
+        new Vector3(1.74, onDesk, ROOM.backZ + 0.114),
+        new Vector3(1.69, onDesk, ROOM.backZ + 0.13),
+      ],
+      0.0017,
+      white,
+    ),
+  );
+  // The loose end: a moulded boot and the metal plug.
+  const end = new Group();
+  end.add(place(box(0.022, 0.0062, 0.011, white, { radius: 0.0028 }), 0.011, 0, 0));
+  end.add(
+    place(
+      box(0.0075, 0.0026, 0.0084, metal('#b9bbbf', 0.35), { radius: 0.0012, castShadow: false }),
+      0.0255,
+      0,
+      0,
+    ),
+  );
+  place(end, 1.69, DESK.topY + 0.0031, ROOM.backZ + 0.13, [0, -0.45, 0]);
+  group.add(end);
   return group;
 }
