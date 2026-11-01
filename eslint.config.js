@@ -111,6 +111,48 @@ export default tseslint.config(
     },
   },
   {
+    // Montage: shared <- features <- app, and features never import each other.
+    files: ['apps/web/src/apps/montage/**/*.{ts,tsx}'],
+    plugins: { boundaries },
+    settings: {
+      'import/resolver': { typescript: { project: 'apps/web/tsconfig.app.json' } },
+      'boundaries/elements': [
+        { type: 'shared', pattern: 'apps/web/src/apps/montage/shared' },
+        { type: 'feature', pattern: 'apps/web/src/apps/montage/features/*', capture: ['feature'] },
+        { type: 'app', pattern: 'apps/web/src/apps/montage/app' },
+      ],
+    },
+    rules: {
+      'boundaries/dependencies': [
+        'error',
+        {
+          default: 'allow',
+          policies: [
+            {
+              from: { element: { type: 'shared' } },
+              disallow: { to: { element: { types: { anyOf: ['feature', 'app'] } } } },
+            },
+            {
+              from: { element: { type: 'feature' } },
+              disallow: { to: { element: { type: 'app' } } },
+            },
+            {
+              from: { element: { type: 'feature' } },
+              disallow: {
+                to: {
+                  element: {
+                    type: 'feature',
+                    captured: { feature: '!{{ from.element.captured.feature }}' },
+                  },
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['apps/relay/**/*.ts', 'apps/*/scripts/**', 'tools/**/*.{ts,js,mjs}', '*.js'],
     languageOptions: { globals: globals.node },
   },
