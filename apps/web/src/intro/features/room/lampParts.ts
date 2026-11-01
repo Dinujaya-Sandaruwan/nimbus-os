@@ -59,9 +59,10 @@ function hinge(
 }
 
 /**
- * A close-wound steel tension spring from `from` to `to`, as on a
- * balanced-arm lamp: round wire coiled tight, its last turn bent up into a
- * hook loop at each end where it hangs on its post.
+ * A steel tension spring from `from` to `to`, as on a balanced-arm lamp:
+ * thin round wire wound in a true helix, drawn open a little by the arm it
+ * holds up, its last turn bent up into a hook loop at each end where it hangs
+ * on its post.
  */
 function spring(from: Vector3, to: Vector3, steel: Material) {
   const group = new Group();
@@ -72,13 +73,14 @@ function spring(from: Vector3, to: Vector3, steel: Material) {
   if (u.lengthSq() < 1e-4) u.set(0, 0, 1).cross(axis);
   u.normalize();
   const v = axis.clone().cross(u);
-  const radius = 0.0058;
-  const wire = 0.0008;
+  const radius = 0.0052;
+  const wire = 0.00065;
   const hook = 0.0045;
-  // Coils touching, as a spring at rest does, with the hooks clear of them.
+  // Coils stretched a wire's width apart under load, so each turn reads as
+  // a separate glint of steel rather than a solid braid; hooks clear of them.
   const coiled = length - hook * 4;
-  const turns = Math.floor(coiled / (wire * 2.08));
-  const perTurn = 18;
+  const turns = Math.floor(coiled / (wire * 4.2));
+  const perTurn = 24;
   const points: Vector3[] = [];
   for (let i = 0; i <= turns * perTurn; i++) {
     const t = i / (turns * perTurn);
@@ -128,8 +130,10 @@ export function lampDetails(frame: LampFrame, paint: Material): Group {
   const group = new Group();
   const { base, pivot, elbow, head, shade } = frame;
   const knob = new MeshStandardMaterial({ color: '#0e0f11', roughness: 0.6 });
-  // Bright spring steel and zinc-plated hardware, the only light parts on the black lamp.
+  // Zinc-plated hardware, the only light parts on the black lamp, and dark
+  // oiled spring steel for the springs.
   const steel = metal('#c3c6cb', 0.22);
+  const springSteel = metal('#4b4e54', 0.3);
 
   // Hinges turn about the normal of the plane the arms move in.
   const lower = elbow.clone().sub(pivot);
@@ -149,7 +153,7 @@ export function lampDetails(frame: LampFrame, paint: Material): Group {
           .add(offset)
           .add(new Vector3(0, 0.012, 0)),
         pivot.clone().addScaledVector(lower, 0.42).add(offset),
-        steel,
+        springSteel,
       ),
     );
     // Hook posts the springs hang between.
