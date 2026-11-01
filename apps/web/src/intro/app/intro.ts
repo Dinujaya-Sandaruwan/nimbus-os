@@ -31,7 +31,7 @@ export interface IntroHandlers {
 }
 
 /**
- * Builds the room, then runs the intro: the pencil hint points at the PC,
+ * Builds the room, then runs the intro: the chalk note on the wall points at the PC,
  * the notice can be read up close or followed out to the portfolio, and the
  * power button flies the camera into the black monitor and hands over to
  * the desktop, removing the room once the screen is black.
@@ -59,7 +59,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   loader.progress('Plugging in the PC', (room.steps.length + 1.5) / total);
   await nextPaint();
   const computer = buildComputer();
-  scene.add(room.group, notice.group, computer.group);
+  const hint = createHint(computer.powerButtonPosition(new Vector3()));
+  scene.add(room.group, notice.group, computer.group, hint.group);
 
   loader.progress('Warming up the GPU', (room.steps.length + 2.5) / total);
   await nextPaint();
@@ -101,7 +102,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   stage.refreshShadows();
 
   const tweens = createTweens();
-  const hint = createHint(document.body);
   const picker = createPicker(stage.canvas, camera);
   let state: State = 'room';
 
@@ -109,7 +109,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     if (state !== 'room') return;
     state = 'moving';
     picker.clear();
-    hint.setVisible(false);
     await rig.flyTo(tweens, rig.fitPose(notice.focus, 1.14), { duration: 1.6, arc: 0.04 });
     state = 'reading';
     controls.setBackVisible(true);
@@ -121,7 +120,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     controls.setBackVisible(false);
     await rig.flyTo(tweens, rig.homePose(), { duration: 1.4, arc: 0.04, returnToRoom: true });
     state = 'room';
-    hint.setVisible(true);
   }
 
   async function powerOn(): Promise<void> {
@@ -129,7 +127,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     state = 'booting';
     picker.clear();
     computer.setHovered(false);
-    hint.setVisible(false);
     controls.retire();
     handlers.onPower();
 
@@ -205,9 +202,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     onClick: () => void read(),
   });
 
-  const button = new Vector3();
-  const edge = new Vector3();
-  const right = new Vector3();
   stage.onFrame((dt, elapsed) => {
     tweens.tick(dt);
     daylight.update(dt);
@@ -215,22 +209,9 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     computer.update(dt, elapsed);
     rig.update(dt);
     picker.update();
-
-    // Keep the pencil note pinned to the power button.
-    computer.powerButtonPosition(button);
-    right.setFromMatrixColumn(camera.matrixWorld, 0);
-    edge.copy(button).addScaledVector(right, 0.0115).project(camera);
-    button.project(camera);
-    if (button.z > 1 || Math.abs(button.x) > 1.05 || Math.abs(button.y) > 1.05) {
-      hint.update(null, 0);
-    } else {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      const x = (button.x * 0.5 + 0.5) * width;
-      const y = (-button.y * 0.5 + 0.5) * height;
-      const radius = Math.abs((edge.x * 0.5 + 0.5) * width - x);
-      hint.update({ x, y }, radius);
-    }
+    // The chalk note shows only while the room waits for the power button,
+    // however the machine was switched on.
+    hint.update(dt, state === 'room' && !computer.isOn);
   });
 
   stage.canvas.addEventListener('webglcontextlost', (event) => {

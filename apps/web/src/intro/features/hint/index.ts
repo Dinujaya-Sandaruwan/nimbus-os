@@ -1,340 +1,289 @@
-import './hint.css';
+import { Group, type Mesh, MeshStandardMaterial, PlaneGeometry, type Vector3 } from 'three';
 
-const SVG = 'http://www.w3.org/2000/svg';
+import { DESK, MONITOR, ROOM, SCONCE, TOWER } from '@/intro/shared/layout';
+import { makeMesh } from '@/intro/shared/render/meshes';
+import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
+import { createRng } from '@/intro/shared/textures/noise';
+
+/** Texture pixels per metre of wall. */
+const PPM = 900;
+/**
+ * In front of the wall: past the wall-wear decal (1.5 mm), so the two never
+ * z-fight, and close enough that nobody can see the gap.
+ */
+const LIFT = 0.004;
 /** The note is written slightly uphill, as a hand writes on a wall. */
-const TILT = (-4 * Math.PI) / 180;
-const COS = Math.cos(TILT);
-const SIN = Math.sin(TILT);
-/** Clearance from the screen edges; the bottom keeps clear of the room controls. */
-const MARGIN = 16;
-const MARGIN_BOTTOM = 84;
+const TILT = (-3 * Math.PI) / 180;
+/** Height of line one's letters (em), in metres; line two is a touch larger. */
+const EM = 0.095;
+/** How long the words take to appear, then the arrow, in seconds. */
+const WRITE = 1.1;
+const ARROW = 0.45;
+/** Fade in and out, in seconds. */
+const FADE = 0.45;
 
 interface Point {
   x: number;
   y: number;
 }
 
-/** Where the note sits relative to the button. */
-type Side = 'up-left' | 'up-right' | 'up' | 'left' | 'right' | 'down-left' | 'down-right' | 'above';
-// Level with the button beats below it: a note hanging under the button
-// near the top of the screen leaves only a stub of an arrow.
-const SIDES: Side[] = [
-  'up-left',
-  'up-right',
-  'up',
-  'left',
-  'right',
-  'down-left',
-  'down-right',
-  'above',
-];
+/**
+ * The wall patch the note is written on, in metres: over the monitor's right
+ * half (clear of its webcam), under the shelf, left of the sconce, its bottom just over the
+ * tower's top so the arrow can reach down to the power button.
+ */
+const PATCH = {
+  left: MONITOR.x + 0.2,
+  right: SCONCE.x - 0.1,
+  bottom: DESK.topY + TOWER.height + 0.01,
+  top: DESK.topY + TOWER.height + 0.44,
+};
 
-function el<K extends keyof SVGElementTagNameMap>(
-  name: K,
-  attributes: Record<string, string> = {},
-) {
-  const node = document.createElementNS(SVG, name);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  return node;
-}
+/**
+ * "Click here to turn on the computer", chalked on the back wall above the
+ * PC with an arrow curving down to the power button. It is a decal, not a
+ * screen overlay: it foreshortens with the wall from any angle, the monitor
+ * and shelf hide it like anything else on the wall, and the room's own light
+ * falls on it, so it is never brighter than chalk would be.
+ */
+export function createHint(button: Vector3) {
+  const width = PATCH.right - PATCH.left;
+  const height = PATCH.top - PATCH.bottom;
+  const w = Math.round(width * PPM);
+  const h = Math.round(height * PPM);
+  /** Wall metres to canvas pixels (canvas y runs down). */
+  const at = (p: Point): Point => ({ x: (p.x - PATCH.left) * PPM, y: (PATCH.top - p.y) * PPM });
 
-const f1 = (n: number) => n.toFixed(1);
-const pt = (p: Point) => `${f1(p.x)} ${f1(p.y)}`;
+  const words = drawWords(w, h, at);
+  const arrow = drawArrow(w, h, at, button, words.end);
+  const shown = createCanvas(w, h);
+  const texture = canvasTexture(shown.canvas);
 
-/** Note space (origin on line two's baseline, tilted) to screen space. */
-function toScreen(anchor: Point, local: Point): Point {
+  const material = new MeshStandardMaterial({
+    map: texture,
+    color: '#ffffff',
+    roughness: 1,
+    metalness: 0,
+    envMapIntensity: 0.4,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+  const mesh: Mesh = makeMesh(new PlaneGeometry(width, height), material, {
+    castShadow: false,
+  });
+  mesh.name = 'chalk-hint';
+  mesh.position.set(PATCH.left + width / 2, PATCH.bottom + height / 2, ROOM.backZ + LIFT);
+  mesh.renderOrder = 1;
+  mesh.visible = false;
+  const group = new Group();
+  group.name = 'hint';
+  group.add(mesh);
+
+  /** Seconds since writing began; negative until `draw`. */
+  let clock = -1;
+  let painted = -1;
+  let fade = 0;
+  let emphasis = false;
+
+  /** Writes the words left to right, then the arrow, as far as `t` seconds in. */
+  function paint(t: number) {
+    const { ctx } = shown;
+    ctx.clearRect(0, 0, w, h);
+    const reach = Math.min(t / WRITE, 1);
+    if (reach > 0) {
+      // A soft edge travelling across the words, like the chalk moving.
+      const edge = words.right * reach;
+      ctx.save();
+      ctx.drawImage(words.canvas, 0, 0);
+      ctx.globalCompositeOperation = 'destination-in';
+      const mask = ctx.createLinearGradient(edge - 60, 0, edge + 1, 0);
+      mask.addColorStop(0, 'rgba(0,0,0,1)');
+      mask.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = mask;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+    const point = Math.min(Math.max((t - WRITE) / ARROW, 0), 1);
+    if (point > 0) {
+      ctx.globalAlpha = point;
+      ctx.drawImage(arrow, 0, 0);
+      ctx.globalAlpha = 1;
+    }
+    texture.needsUpdate = true;
+  }
+
   return {
-    x: anchor.x + local.x * COS - local.y * SIN,
-    y: anchor.y + local.x * SIN + local.y * COS,
+    group,
+    /** Starts writing the note on the wall. */
+    draw(): void {
+      if (clock < 0) clock = 0;
+    },
+    /** Rubs the note in or out; it shows only while the room is waiting to be used. */
+    update(dt: number, visible: boolean): void {
+      if (clock < 0) return;
+      clock += dt;
+      const done = clock >= WRITE + ARROW;
+      if (!done || painted < WRITE + ARROW) {
+        paint(Math.min(clock, WRITE + ARROW));
+        painted = clock;
+      }
+      fade = Math.min(Math.max(fade + (visible ? dt : -dt) / FADE, 0), 1);
+      material.opacity = fade * (emphasis ? 1 : 0.88);
+      mesh.visible = fade > 0;
+    },
+    /** Firmer chalk while the pointer is on the power button. */
+    setEmphasis(value: boolean): void {
+      emphasis = value;
+    },
+    dispose(): void {
+      mesh.geometry.dispose();
+      material.dispose();
+      texture.dispose();
+    },
   };
 }
 
-function toLocal(anchor: Point, screen: Point): Point {
-  const dx = screen.x - anchor.x;
-  const dy = screen.y - anchor.y;
-  return { x: dx * COS + dy * SIN, y: -dx * SIN + dy * COS };
+const INK = '#e9e5dc';
+
+/** Knocks tiny specks out of everything drawn so far: chalk skips over paint. */
+function grain(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number) {
+  const rng = createRng(seed);
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  const count = Math.round((w * h) / 9);
+  for (let i = 0; i < count; i++) {
+    ctx.globalAlpha = 0.25 + rng() * 0.75;
+    const size = 0.8 + rng() * 1.8;
+    ctx.fillRect(rng() * w, rng() * h, size, size * (0.5 + rng()));
+  }
+  ctx.restore();
 }
 
-/** A hand-drawn loop around a point: a bit more than one turn, never quite round. */
-function loopPath(center: Point, radius: number): string {
-  const steps = 44;
-  const start = -2.3;
-  const turn = Math.PI * 2 * 1.12;
-  let d = '';
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const angle = start + turn * t;
-    const r = radius * (1 + 0.1 * Math.sin(t * 5.1 + 0.6) + 0.07 * t);
-    const x = center.x + Math.cos(angle) * r * 1.12;
-    const y = center.y + Math.sin(angle) * r * 0.92;
-    d += `${i === 0 ? 'M' : 'L'}${f1(x)} ${f1(y)} `;
+/** Chalk lettering: a few slightly offset passes, so the pressure looks uneven. */
+function chalkText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  rng: () => number,
+) {
+  for (let pass = 0; pass < 4; pass++) {
+    ctx.globalAlpha = pass === 0 ? 0.8 : 0.32;
+    ctx.fillText(text, x + (rng() - 0.5) * 2.2, y + (rng() - 0.5) * 2.2);
   }
-  return d;
+  ctx.globalAlpha = 1;
+}
+
+/** A chalk line along a quadratic curve: several thin wobbly passes. */
+function chalkCurve(
+  ctx: CanvasRenderingContext2D,
+  from: Point,
+  control: Point,
+  to: Point,
+  width: number,
+  rng: () => number,
+) {
+  for (let pass = 0; pass < 4; pass++) {
+    const j = () => (rng() - 0.5) * width * 0.5;
+    ctx.globalAlpha = pass === 0 ? 0.85 : 0.35;
+    ctx.lineWidth = width * (0.7 + rng() * 0.45);
+    ctx.beginPath();
+    ctx.moveTo(from.x + j(), from.y + j());
+    ctx.quadraticCurveTo(control.x + j() * 2, control.y + j() * 2, to.x + j(), to.y + j());
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function prepare(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = INK;
+  ctx.strokeStyle = INK;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.textBaseline = 'alphabetic';
+}
+
+/** The two lines of words and their underline. Returns where the words end. */
+function drawWords(w: number, h: number, at: (p: Point) => Point) {
+  const { canvas, ctx } = createCanvas(w, h);
+  prepare(ctx);
+  const rng = createRng(17);
+  const one = 'Click here to';
+  const two = 'turn on the computer';
+  const sizeOne = EM * PPM;
+  const sizeTwo = sizeOne * 1.12;
+
+  // Line two's baseline start, in wall metres, under line one and indented.
+  const origin = at({ x: PATCH.left + 0.04, y: PATCH.bottom + 0.125 });
+  ctx.translate(origin.x, origin.y);
+  ctx.rotate(TILT);
+  ctx.font = `700 ${sizeOne}px Caveat, 'Segoe Print', cursive`;
+  chalkText(ctx, one, 0, -sizeOne * 1.12, rng);
+  const indent = sizeOne * 0.5;
+  ctx.font = `700 ${sizeTwo}px Caveat, 'Segoe Print', cursive`;
+  chalkText(ctx, two, indent, 0, rng);
+  const length = ctx.measureText(two).width;
+  // Underline right under line two, drooping a little in the middle.
+  chalkCurve(
+    ctx,
+    { x: indent - sizeOne * 0.12, y: sizeOne * 0.2 },
+    { x: indent + length * 0.5, y: sizeOne * 0.3 },
+    { x: indent + length + sizeOne * 0.1, y: sizeOne * 0.12 },
+    sizeOne * 0.055,
+    rng,
+  );
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  grain(ctx, w, h, 5);
+
+  // Where line two ends, back in canvas pixels, for the arrow to start from.
+  const tail = indent + length + sizeOne * 0.28;
+  const lift = -sizeOne * 0.3;
+  const end = {
+    x: origin.x + tail * Math.cos(TILT) - lift * Math.sin(TILT),
+    y: origin.y + tail * Math.sin(TILT) + lift * Math.cos(TILT),
+  };
+  return { canvas, end, right: Math.min(end.x + sizeOne * 0.4, w) };
 }
 
 /**
- * The pencil note pointing at the power button: "Click here to turn on the
- * computer", a curved arrow and a scribbled circle. It is an SVG overlay
- * re-laid out from the button's projected screen position every frame, so it
- * stays pinned as the camera moves and on any screen size. The words go on
- * whichever side of the button has room, the arrow leaves the words from the
- * edge facing the button and lands pointing straight at it, and when the
- * camera leaves no room for the note at all it fades out.
+ * An arrow from the end of the words, bowing out to the right and down to
+ * just above the tower, its head pointing at the power button.
  */
-export function createHint(container: HTMLElement) {
-  const root = el('svg', { class: 'hint', 'aria-hidden': 'true' });
-  const defs = el('defs');
-  defs.innerHTML = `
-    <filter id="hint-pencil" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="wobble"/>
-      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="shaky"/>
-      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9" result="grain"/>
-      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.4 1.85" result="grainMask"/>
-      <feComposite in="shaky" in2="grainMask" operator="in" result="graphite"/>
-      <feGaussianBlur in="shaky" stdDeviation="1.6" result="blur"/>
-      <feOffset in="blur" dx="0" dy="1.5" result="dropped"/>
-      <feColorMatrix in="dropped" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0" result="shadow"/>
-      <feMerge><feMergeNode in="shadow"/><feMergeNode in="graphite"/></feMerge>
-    </filter>`;
-  root.append(defs);
+function drawArrow(
+  w: number,
+  h: number,
+  at: (p: Point) => Point,
+  button: Vector3,
+  start: Point,
+): HTMLCanvasElement {
+  const { canvas, ctx } = createCanvas(w, h);
+  prepare(ctx);
+  const rng = createRng(41);
+  const size = EM * PPM;
+  // On the wall right behind the button and a little above the tower's top.
+  const tip = at({ x: button.x + 0.16, y: PATCH.bottom + 0.02 });
+  const control = { x: Math.max(start.x, tip.x) + size * 1.1, y: start.y + size * 0.15 };
+  chalkCurve(ctx, start, control, tip, size * 0.085, rng);
 
-  const group = el('g', { class: 'hint__ink', filter: 'url(#hint-pencil)' });
-  // The words and their underline share one tilted frame, so the line runs
-  // with the writing instead of drifting away from it towards the end.
-  const note = el('g', { class: 'hint__note' });
-  const lineOne = el('text', { class: 'hint__text hint__text--one' });
-  lineOne.textContent = 'Click here to';
-  const lineTwo = el('text', { class: 'hint__text hint__text--two' });
-  lineTwo.textContent = 'turn on the computer';
-  const underline = el('path', { class: 'hint__stroke hint__stroke--underline', pathLength: '1' });
-  note.append(lineOne, lineTwo, underline);
-  const arrow = el('path', { class: 'hint__stroke hint__stroke--arrow', pathLength: '1' });
-  const head = el('path', { class: 'hint__stroke hint__stroke--head', pathLength: '1' });
-  const loop = el('path', { class: 'hint__stroke hint__stroke--loop', pathLength: '1' });
-  group.append(note, arrow, head, loop);
-  root.append(group);
-  container.append(root);
-
-  let last = { x: NaN, y: NaN, r: NaN, w: 0, h: 0 };
-  let side: Side = 'up-left';
-  let drawn = false;
-  // Caveat may arrive after the first layout; measure again once it has.
-  void document.fonts.ready.then(() => (last = { ...last, w: 0 }));
-
-  /** Text widths in px, measured, with estimates until the text renders. */
-  function measure(size: number) {
-    const one = lineOne.getComputedTextLength() || size * 4.6;
-    const two = lineTwo.getComputedTextLength() || size * 8.4;
-    return { one, two };
-  }
-
-  function layout(button: Point, radius: number): void {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const size = Math.min(Math.max(width * 0.028, 26), 48);
-    root.style.setProperty('--hint-size', `${size}px`);
-    root.setAttribute('viewBox', `0 0 ${width} ${height}`);
-
-    const { one, two } = measure(size);
-    const indent = size * 0.5;
-    const textWidth = Math.max(one, indent + two);
-    // The note's footprint in its own frame: line one's ascenders to the
-    // underline and descenders below line two.
-    const box = {
-      left: -size * 0.1,
-      top: -size * 1.95,
-      right: textWidth + size * 0.1,
-      bottom: size * 0.45,
+  // The head lies along the curve's last stretch.
+  const heading = Math.atan2(tip.y - control.y, tip.x - control.x);
+  const wing = size * 0.42;
+  for (const [turn, scale] of [
+    [Math.PI - 0.5, 1],
+    [Math.PI + 0.42, 0.9],
+  ] as const) {
+    const angle = heading + turn;
+    const end = {
+      x: tip.x + Math.cos(angle) * wing * scale,
+      y: tip.y + Math.sin(angle) * wing * scale,
     };
-    const boxWidth = box.right - box.left;
-    const boxHeight = box.bottom - box.top;
-    const loopRadius = Math.max(radius * 2.1, size * 0.62);
-    const gapX = Math.max(size * 1.8, loopRadius + size * 0.9);
-    const gapY = Math.max(size * 2.1, loopRadius + size * 1.1);
-    // Beside the button the arrow runs mostly sideways, so give it more room.
-    const gapSide = Math.max(size * 4, loopRadius + size * 2.8);
-
-    /** The anchor (line two's baseline start) that puts the box at `left`, `top`. */
-    const anchorAt = (left: number, top: number): Point => ({
-      x: left - box.left,
-      y: top - box.top,
-    });
-    function anchorFor(choice: Side): Point {
-      const above = button.y - gapY - boxHeight;
-      const below = button.y + gapY;
-      // Beside the button, slid down off the top edge if need be (the tilt
-      // lifts the far corner, hence the allowance).
-      const level = Math.max(button.y - boxHeight * 1.05, MARGIN + boxWidth * Math.abs(SIN) + 2);
-      switch (choice) {
-        case 'up-left':
-          return anchorAt(button.x - gapX - boxWidth, above);
-        case 'up-right':
-          return anchorAt(button.x + gapX, above);
-        case 'up':
-          return anchorAt(button.x - boxWidth / 2, above - size * 0.6);
-        case 'left':
-          // Just above the button's line, so the arrow dips down onto it.
-          return anchorAt(button.x - gapSide - boxWidth, level);
-        case 'right':
-          return anchorAt(button.x + gapSide, level);
-        case 'down-left':
-          return anchorAt(button.x - gapX - boxWidth, below);
-        case 'down-right':
-          return anchorAt(button.x + gapX, below);
-        case 'above': {
-          // Last resort: straight above, slid sideways to stay on screen.
-          const left = Math.min(
-            Math.max(button.x - boxWidth / 2, MARGIN),
-            width - MARGIN - boxWidth,
-          );
-          return anchorAt(left, above - size * 0.6);
-        }
-      }
-    }
-    function fits(anchor: Point): boolean {
-      const corners = [
-        { x: box.left, y: box.top },
-        { x: box.right, y: box.top },
-        { x: box.left, y: box.bottom },
-        { x: box.right, y: box.bottom },
-      ].map((corner) => toScreen(anchor, corner));
-      return corners.every(
-        (c) =>
-          c.x >= MARGIN && c.x <= width - MARGIN && c.y >= MARGIN && c.y <= height - MARGIN_BOTTOM,
-      );
-    }
-
-    // Stay put while the current side still fits, so the note doesn't hop
-    // back and forth as the camera drifts across a boundary.
-    let anchor = anchorFor(side);
-    if (!fits(anchor)) {
-      const found = SIDES.find((choice) => fits(anchorFor(choice)));
-      root.classList.toggle('is-cramped', !found);
-      if (!found) return;
-      side = found;
-      anchor = anchorFor(side);
-    }
-    root.classList.remove('is-cramped');
-
-    note.setAttribute('transform', `rotate(${f1((TILT * 180) / Math.PI)} ${pt(anchor)})`);
-    lineOne.setAttribute('x', f1(anchor.x));
-    lineOne.setAttribute('y', f1(anchor.y - size * 1.1));
-    lineTwo.setAttribute('x', f1(anchor.x + indent));
-    lineTwo.setAttribute('y', f1(anchor.y));
-    // A quick stroke just under the baseline, through the descenders, from a
-    // touch before the words to a touch past them, lifting as it goes.
-    const a = { x: anchor.x + indent - size * 0.15, y: anchor.y + size * 0.19 };
-    const c = { x: anchor.x + indent + two * 0.5, y: anchor.y + size * 0.27 };
-    const b = { x: anchor.x + indent + two + size * 0.12, y: anchor.y + size * 0.1 };
-    underline.setAttribute('d', `M${pt(a)} Q${pt(c)} ${pt(b)}`);
-
-    // The arrow leaves the note where a line towards the button crosses a
-    // margin round the words, so it never cuts through them. The line starts
-    // from the end of the words nearer the button, so the arrow comes off
-    // the writing rather than out of the middle of the note.
-    const pad = size * 0.32;
-    const centre = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
-    const target = toLocal(anchor, button);
-    const reach = (box.right - box.left) * 0.3;
-    const origin = {
-      x: Math.min(Math.max(target.x, box.left + reach), box.right - reach),
-      y: centre.y,
-    };
-    const dx = target.x - origin.x;
-    const dy = target.y - origin.y;
-    const exit = Math.min(
-      dx > 0
-        ? (box.right + pad - origin.x) / dx
-        : dx < 0
-          ? (box.left - pad - origin.x) / dx
-          : Infinity,
-      dy > 0
-        ? (box.bottom + pad - origin.y) / dy
-        : dy < 0
-          ? (box.top - pad - origin.y) / dy
-          : Infinity,
-    );
-    const start = toScreen(anchor, { x: origin.x + dx * exit, y: origin.y + dy * exit });
-    const middle = toScreen(anchor, centre);
-
-    // One easy curve, bowed away from the words.
-    const stop = loopRadius + size * 0.28;
-    const chordX = button.x - start.x;
-    const chordY = button.y - start.y;
-    const chord = Math.hypot(chordX, chordY) || 1;
-    const rough = { x: button.x - (chordX / chord) * stop, y: button.y - (chordY / chord) * stop };
-    const span = Math.hypot(rough.x - start.x, rough.y - start.y);
-    let nx = -chordY / chord;
-    let ny = chordX / chord;
-    const mid = { x: (start.x + rough.x) / 2, y: (start.y + rough.y) / 2 };
-    if (nx * (mid.x - middle.x) + ny * (mid.y - middle.y) < 0) {
-      nx = -nx;
-      ny = -ny;
-    }
-    const bow = Math.min(span * 0.3, size * 2.4);
-    const control = { x: mid.x + nx * bow, y: mid.y + ny * bow };
-    // End on the line from the control point to the button, so the curve
-    // arrives heading straight at it and the head points right at the button.
-    const inX = button.x - control.x;
-    const inY = button.y - control.y;
-    const inLength = Math.hypot(inX, inY) || 1;
-    const end = { x: button.x - (inX / inLength) * stop, y: button.y - (inY / inLength) * stop };
-    arrow.setAttribute('d', `M${pt(start)} Q${pt(control)} ${pt(end)}`);
-
-    // Two quick, slightly uneven strokes for the head.
-    const heading = Math.atan2(inY, inX);
-    const wing = Math.min(size * 0.55, Math.max(span * 0.35, size * 0.3));
-    const w1 = heading + Math.PI - 0.48;
-    const w2 = heading + Math.PI + 0.42;
-    head.setAttribute(
-      'd',
-      `M${f1(end.x + Math.cos(w1) * wing)} ${f1(end.y + Math.sin(w1) * wing)} L${pt(end)} L${f1(end.x + Math.cos(w2) * wing * 0.9)} ${f1(end.y + Math.sin(w2) * wing * 0.9)}`,
-    );
-    loop.setAttribute('d', loopPath(button, loopRadius));
+    const mid = { x: (tip.x + end.x) / 2, y: (tip.y + end.y) / 2 };
+    chalkCurve(ctx, end, mid, tip, size * 0.08, rng);
   }
-
-  return {
-    /**
-     * `button` is the power button in CSS pixels, `radius` its on-screen
-     * radius, or null when it is off-screen.
-     */
-    update(button: Point | null, radius: number): void {
-      if (!button) {
-        root.classList.add('is-offscreen');
-        return;
-      }
-      root.classList.remove('is-offscreen');
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      if (
-        Math.abs(button.x - last.x) < 0.4 &&
-        Math.abs(button.y - last.y) < 0.4 &&
-        Math.abs(radius - last.r) < 0.3 &&
-        width === last.w &&
-        height === last.h
-      ) {
-        return;
-      }
-      last = { x: button.x, y: button.y, r: radius, w: width, h: height };
-      layout(button, radius);
-    },
-    /** Draws the note in, stroke by stroke (first time only). */
-    draw(): void {
-      if (drawn) return;
-      drawn = true;
-      root.classList.add('is-drawn');
-    },
-    /** Fades the note out while the camera is busy elsewhere, and back. */
-    setVisible(value: boolean): void {
-      root.classList.toggle('is-gone', !value);
-    },
-    setEmphasis(value: boolean): void {
-      root.classList.toggle('is-emphasis', value);
-    },
-    dispose(): void {
-      root.remove();
-    },
-  };
+  grain(ctx, w, h, 9);
+  return canvas;
 }
-
-export type Hint = ReturnType<typeof createHint>;

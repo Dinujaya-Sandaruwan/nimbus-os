@@ -27,7 +27,7 @@ export function showRoom(container: HTMLElement, handlers: IntroHandlers): void 
     // The room is only the way in: if it breaks, go straight to the desktop.
     console.error(error);
     document
-      .querySelectorAll('.loader, .hint, .controls, .intro-curtain')
+      .querySelectorAll('.loader, .controls, .intro-curtain')
       .forEach((node) => node.remove());
     container.remove();
     document.body.classList.remove('in-room');
