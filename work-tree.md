@@ -1,5 +1,13 @@
 # Work Tree
 
+## 2026-11-02 - Montage: proved end to end, and what that broke (branch feat/video-editor)
+
+- **Built:** real Info and Media Browser panels, clip gain drawn in the waveform, a Ripple Delete gap notice, and fixes for what the audit found: export starting before a destination was chosen, shortcuts dead after a dialog, edit tools moving clips, false scene cuts on fades, Track Matte Key going black with its matte hidden, and doubled Edit and Help menu entries.
+- **Key files:** `apps/web/src/apps/montage/FEATURES.md` (what was proven and how, what is unproven), `shared/render/layers.ts`, `shared/media/scenes.ts`, `features/timeline/gestures.ts`.
+- **Decisions:** the work area export range was ticked but never built, so it is cut; in/out and custom ranges do its job. Effects and transitions were checked for rendering without error, not each judged by eye or ear.
+- **Measured:** footage generated in the browser, edited with real mouse and keyboard, exported and read back with Mediabunny: frame colours within 1 level of expected. Playback held 59 fps with a worst gap of 37 ms; scrubbing took 28 to 68 ms a frame.
+- **Unproven:** voice-over needs a microphone, and export's download to the host computer was not exercised.
+
 ## 2026-11-02 - Studio: fast on big canvases, PSD, start page, rulers (branch feat/video-editor)
 
 - **Built:** undo that stores only changed tiles, faster brush and blur on 12 megapixels, rulers and guides, a start page with templates, Place Image, PSD open and export, spinners on long operations, apply and cancel buttons for Free Transform.
