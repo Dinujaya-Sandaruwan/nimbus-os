@@ -223,6 +223,76 @@ export interface BlendOptions {
 }
 
 /**
+ * Plain source-over, the case every layer and most strokes are: the same
+ * sum as blendInto below without the steps that need a blend function.
+ */
+function blendNormal(
+  backdrop: Pixels,
+  source: Pixels,
+  opacity: number,
+  ox: number,
+  oy: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  mask: BlendOptions['mask'],
+): void {
+  const bd = backdrop.data;
+  const sd = source.data;
+  const bw = backdrop.width;
+  const sw = source.width;
+  const inv = 1 / 255;
+  const m = mask?.mask;
+  const mw = m?.width ?? 0;
+  const mh = m?.height ?? 0;
+  const md = m?.data;
+  const mx0 = mask?.x ?? 0;
+  const my0 = mask?.y ?? 0;
+  const outside = mask?.outside ?? 255;
+  const k = opacity * inv;
+  for (let y = y0; y < y1; y++) {
+    const my = y - my0;
+    const inRow = my >= 0 && my < mh;
+    let si = ((y - oy) * sw + (x0 - ox)) * 4;
+    let bi = (y * bw + x0) * 4;
+    for (let x = x0; x < x1; x++, si += 4, bi += 4) {
+      const sa = sd[si + 3] ?? 0;
+      if (sa === 0) continue;
+      let as = sa * k;
+      if (md) {
+        const mx = x - mx0;
+        const value = inRow && mx >= 0 && mx < mw ? (md[my * mw + mx] ?? 0) : outside;
+        if (value === 0) continue;
+        as *= value * inv;
+      }
+      const ba = bd[bi + 3] ?? 0;
+      if (as >= 1 || ba === 0) {
+        bd[bi] = sd[si] ?? 0;
+        bd[bi + 1] = sd[si + 1] ?? 0;
+        bd[bi + 2] = sd[si + 2] ?? 0;
+        bd[bi + 3] = as >= 1 ? 255 : as * 255;
+        continue;
+      }
+      if (ba === 255) {
+        const rest = 1 - as;
+        bd[bi] = (sd[si] ?? 0) * as + (bd[bi] ?? 0) * rest;
+        bd[bi + 1] = (sd[si + 1] ?? 0) * as + (bd[bi + 1] ?? 0) * rest;
+        bd[bi + 2] = (sd[si + 2] ?? 0) * as + (bd[bi + 2] ?? 0) * rest;
+        continue;
+      }
+      const keep = ba * inv * (1 - as);
+      const ao = as + keep;
+      const norm = 1 / ao;
+      bd[bi] = ((sd[si] ?? 0) * as + (bd[bi] ?? 0) * keep) * norm;
+      bd[bi + 1] = ((sd[si + 1] ?? 0) * as + (bd[bi + 1] ?? 0) * keep) * norm;
+      bd[bi + 2] = ((sd[si + 2] ?? 0) * as + (bd[bi + 2] ?? 0) * keep) * norm;
+      bd[bi + 3] = ao * 255;
+    }
+  }
+}
+
+/**
  * Blends `source` over `backdrop`, in place. Both are straight (not
  * premultiplied) RGBA; the backdrop may be transparent.
  */
@@ -236,6 +306,10 @@ export function blendInto(backdrop: Pixels, source: Pixels, options: BlendOption
   const x1 = Math.min(backdrop.width, limit.x + limit.width, ox + source.width);
   const y1 = Math.min(backdrop.height, limit.y + limit.height, oy + source.height);
   if (x1 <= x0 || y1 <= y0 || opacity <= 0) return;
+  if (mode === 'normal' && !options.preserveAlpha) {
+    blendNormal(backdrop, source, opacity, ox, oy, x0, y0, x1, y1, options.mask);
+    return;
+  }
   const separable = SEPARABLE[mode];
   const mask = options.mask;
   const preserve = options.preserveAlpha === true;

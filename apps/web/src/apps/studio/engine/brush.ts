@@ -136,11 +136,41 @@ export class StrokeMask {
     const x1 = Math.min(this.width, Math.ceil(cx + reach));
     const y1 = Math.min(this.height, Math.ceil(cy + reach));
     if (x1 <= x0 || y1 <= y0) return;
-    const { selection } = this;
+    const { selection, data } = this;
+    // dabValue, unrolled: a big brush asks this for 100,000 pixels a dab.
+    const radians = (tip.angle * Math.PI) / 180;
+    const cos = Math.cos(radians);
+    const sin = Math.sin(radians);
+    const squash = 1 / Math.max(0.05, tip.roundness);
+    const hardness = Math.max(0, Math.min(1, tip.hardness));
+    const solid = hardness >= 1;
+    const span = 1 / Math.max(radius, 0.5);
+    const soft = 1 / (1 - hardness);
+    const aliasedRadius = Math.max(0.5, radius);
+    const { aliased } = dynamics;
     for (let py = y0; py < y1; py++) {
+      const dy = py + 0.5 - cy;
       for (let px = x0; px < x1; px++) {
-        let value = dabValue(px + 0.5 - cx, py + 0.5 - cy, radius, tip, dynamics.aliased) * flow;
-        if (value <= 0) continue;
+        const dx = px + 0.5 - cx;
+        const u = dx * cos + dy * sin;
+        const v = (dy * cos - dx * sin) * squash;
+        const distance = Math.sqrt(u * u + v * v);
+        let value: number;
+        if (aliased) {
+          if (distance > aliasedRadius) continue;
+          value = flow;
+        } else {
+          const edge = radius - distance + 0.5;
+          if (edge <= 0) continue;
+          value = edge < 1 ? edge : 1;
+          const t = distance * span;
+          if (!solid && t > hardness) {
+            const k = (t - hardness) * soft;
+            value *= 1 - k * k * (3 - 2 * k);
+          }
+          value *= flow;
+          if (value <= 0) continue;
+        }
         if (selection) {
           const sx = px + this.originX;
           const sy = py + this.originY;
@@ -149,8 +179,8 @@ export class StrokeMask {
           if (value <= 0) continue;
         }
         const i = py * this.width + px;
-        const before = this.data[i] ?? 0;
-        this.data[i] = before + value * (1 - before);
+        const before = data[i] ?? 0;
+        data[i] = before + value * (1 - before);
       }
     }
     const rect = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
