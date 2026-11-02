@@ -2,12 +2,14 @@ import { undoDepth } from 'prosemirror-history';
 
 import { showOpenDialog } from '@/stores/file-dialogs';
 import { useWindowsStore } from '@/stores/windows';
+import { carriesFiles, draggedPaths } from '@/system/fs/dnd';
+import { importFiles } from '@/system/fs/operations';
 import { basename, dirname } from '@/system/fs/paths';
 import { launchApp } from '@/system/launch';
 
 import { isDirty } from '../../shared/editor/store';
 
-import { documentsFolder, loadDocument, openable } from './io';
+import { documentsFolder, loadDocument, openable, opensName } from './io';
 import { alertFailure, painted, type FileContext } from './save';
 
 /**
@@ -50,6 +52,31 @@ export async function openFile(ctx: FileContext): Promise<void> {
     title: 'Open',
   });
   if (target) await openPath(ctx, target);
+}
+
+/**
+ * Opens the documents dropped on the window: the first here when it's
+ * untouched, the rest each in a window of their own. Returns whether there
+ * were any, so that pictures among a drag still go to the page.
+ */
+export function dropDocuments(ctx: FileContext, data: DataTransfer): boolean {
+  if (!carriesFiles(data)) return false;
+  const wanted = (name: string) => opensName(name, ctx.format);
+  const paths = draggedPaths(data)?.filter(wanted);
+  if (paths?.length) {
+    void (async () => {
+      for (const path of paths) await openPath(ctx, path);
+    })();
+    return true;
+  }
+  // Host files are only readable during the drop event, so take them now; they
+  // are copied into Documents, as a browser keeps downloads, and open from there.
+  const files = [...data.files].filter((file) => wanted(file.name));
+  if (!files.length) return false;
+  void (async () => {
+    for (const path of await importFiles(files, documentsFolder())) await openPath(ctx, path);
+  })();
+  return true;
 }
 
 /** File › New: a new window, as Word opens one, blank or from a template. */

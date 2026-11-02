@@ -33,11 +33,15 @@ const importer = (name: string, format: FileFormat) => {
   return Object.hasOwn(format.imports, ext) ? format.imports[ext] : undefined;
 };
 
-/** What the Open panel offers: folders to browse, Word documents and files Writer converts. */
+/** Whether Writer opens a file of this name, as a Word document or by converting it. */
+export const opensName = (name: string, format: FileFormat): boolean =>
+  isWordFile(name) || !!importer(name, format);
+
+/** What the Open panel offers: folders to browse and the files Writer opens. */
 export const openable =
   (format: FileFormat) =>
   (entry: FileEntry): boolean =>
-    entry.type === 'directory' || isWordFile(entry.name) || !!importer(entry.name, format);
+    entry.type === 'directory' || opensName(entry.name, format);
 
 /** Where a document is saved when it has never been. */
 export const documentsFolder = (): string => join(fs.home(), 'Documents');

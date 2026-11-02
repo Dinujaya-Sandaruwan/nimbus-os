@@ -3,9 +3,11 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { useCallback, useMemo, useRef } from 'react';
 
 import { KeyTips } from '@/components/office/KeyTips';
+import { carriesFiles } from '@/system/fs/dnd';
 
 import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
+import { dropDocuments } from '../features/file/open';
 import { findInDocument } from '../features/find/commands';
 import { useEquationTab } from '../features/equation/useEquationTab';
 import { usePictureFormat } from '../features/pictures/usePictureFormat';
@@ -83,6 +85,16 @@ export function Workspace() {
     <div
       ref={workspace}
       className={styles.workspace}
+      // Ahead of the page, which would take the paths for a picture drop.
+      onDropCapture={(event) => {
+        if (dropDocuments(file, event.dataTransfer)) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}
+      onDragOver={(event) => {
+        if (carriesFiles(event.dataTransfer)) event.preventDefault();
+      }}
       onKeyDown={(event) => {
         if (isSearchKey(event.nativeEvent)) {
           event.preventDefault();
