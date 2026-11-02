@@ -42,13 +42,11 @@ const ATLAS = 2048;
 
 /**
  * Prints every legend into one atlas, each in a cell shaped like its key top,
- * and returns one flat quad per key mapped to its cell, ready to merge.
+ * and returns one flat quad per key mapped to its cell, ready to merge. The
+ * atlas is only as tall as its rows of cells need (to a power of two).
  */
 export function buildLegends(caps: LegendCap[]) {
-  const { canvas, ctx } = createCanvas(ATLAS, ATLAS);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const quads: BufferGeometry[] = [];
+  const cells: { cap: LegendCap; cx: number; cy: number; cellWidth: number }[] = [];
   let cx = 0;
   let cy = 0;
   for (const cap of caps) {
@@ -58,6 +56,15 @@ export function buildLegends(caps: LegendCap[]) {
       cx = 0;
       cy += CELL;
     }
+    cells.push({ cap, cx, cy, cellWidth });
+    cx += cellWidth;
+  }
+  const tall = Math.min(ATLAS, 2 ** Math.ceil(Math.log2(cy + CELL)));
+  const { canvas, ctx } = createCanvas(ATLAS, tall);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const quads: BufferGeometry[] = [];
+  for (const { cap, cx, cy, cellWidth } of cells) {
     const single = cap.text.length === 1;
     // Letters and digits sit large in the middle; words are smaller, like a
     // real set, but bold enough to stay crisp once mipmapped.
@@ -76,12 +83,11 @@ export function buildLegends(caps: LegendCap[]) {
     const uv = quad.getAttribute('uv');
     for (let i = 0; i < uv.count; i++) {
       const u = (cx + uv.getX(i) * cellWidth) / ATLAS;
-      const v = 1 - (cy + (1 - uv.getY(i)) * CELL) / ATLAS;
+      const v = 1 - (cy + (1 - uv.getY(i)) * CELL) / tall;
       uv.setXY(i, u, v);
     }
     quad.computeVertexNormals();
     quads.push(quad.applyMatrix4(cap.matrix));
-    cx += cellWidth;
   }
   const texture = canvasTexture(canvas);
   texture.anisotropy = 16;
