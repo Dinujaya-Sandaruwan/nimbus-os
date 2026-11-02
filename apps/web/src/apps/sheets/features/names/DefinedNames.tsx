@@ -47,13 +47,8 @@ export function DefinedNames() {
           label="Define Name"
           icon={<Tag size={14} />}
           showLabel
-          split
           tip="Name cells so that you can refer to them in formulas by that name."
           onClick={() => open(NEW_NAME)}
-          menu={() => [
-            { label: 'Define Name...', onSelect: () => open(NEW_NAME) },
-            { label: 'Apply Names...', disabled: true },
-          ]}
         />
         <RibbonButton
           label="Use in Formula"

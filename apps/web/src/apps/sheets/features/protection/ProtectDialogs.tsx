@@ -267,7 +267,6 @@ export function ProtectWorkbookDialog({
     >
       <Section title="Protect workbook for">
         <Check label="Structure" checked={structure} onChange={setStructure} />
-        <Check label="Windows" checked={false} disabled onChange={() => undefined} />
       </Section>
       <PasswordField label="Password (optional):" value={password} onChange={setPassword} />
     </WorkDialog>

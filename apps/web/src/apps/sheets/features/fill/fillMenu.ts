@@ -27,9 +27,7 @@ export function fillMenu(store: SheetsStore, flashFill?: () => void): MenuEntry[
         after();
       },
     })),
-    { label: 'Across Worksheets...', disabled: true },
     { label: 'Series...', onSelect: () => store.getState().openDialog(SERIES_DIALOG) },
-    { label: 'Justify', disabled: true },
     {
       label: 'Flash Fill',
       shortcut: 'Ctrl+E',

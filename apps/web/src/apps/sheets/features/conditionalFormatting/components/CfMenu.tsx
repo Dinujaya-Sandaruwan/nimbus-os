@@ -208,16 +208,6 @@ export function CfMenu({
         {submenu('Clear Rules', [
           item('Clear Rules from Selected Cells', { kind: 'clear', scope: 'selection' }),
           item('Clear Rules from Entire Sheet', { kind: 'clear', scope: 'sheet' }),
-          <div className={styles.item} key="table">
-            <button type="button" role="menuitem" className={styles.button} disabled>
-              Clear Rules from This Table
-            </button>
-          </div>,
-          <div className={styles.item} key="pivot">
-            <button type="button" role="menuitem" className={styles.button} disabled>
-              Clear Rules from This PivotTable
-            </button>
-          </div>,
         ])}
         {item('Manage Rules...', { kind: 'manage' })}
       </div>

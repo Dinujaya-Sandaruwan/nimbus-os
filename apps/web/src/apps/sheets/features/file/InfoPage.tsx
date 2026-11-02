@@ -1,4 +1,3 @@
-import { Lock } from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 
 import { formatBytes } from '@/lib/format';
@@ -68,26 +67,7 @@ function PropertyField({
   );
 }
 
-/**
- * Protect Workbook, until protection comes with the Review tab: says
- * the workbook is open to changes.
- */
-function Unprotected() {
-  return (
-    <div className={styles.infoBlock}>
-      <button type="button" className={styles.infoButton} disabled>
-        <Lock size={26} aria-hidden="true" />
-        <span>Protect Workbook</span>
-      </button>
-      <div>
-        <h2 className={styles.infoTitle}>Protect Workbook</h2>
-        <p className={styles.infoText}>Control what types of changes people can make to this workbook.</p>
-      </div>
-    </div>
-  );
-}
-
-export function InfoPage({ protect }: { protect?: ReactNode }) {
+export function InfoPage({ protect }: { protect: ReactNode }) {
   const store = useSheetsStore();
   const name = useSheets((state) => state.name);
   const path = useSheets((state) => state.path);
@@ -128,7 +108,7 @@ export function InfoPage({ protect }: { protect?: ReactNode }) {
         {path ? displayPath(path, fs.home()) : 'This workbook hasn’t been saved yet.'}
       </p>
       <div className={styles.infoSplit}>
-        <div>{protect ?? <Unprotected />}</div>
+        <div>{protect}</div>
         <div>
           <h2 className={styles.subheading}>Properties</h2>
           <dl className={styles.properties}>

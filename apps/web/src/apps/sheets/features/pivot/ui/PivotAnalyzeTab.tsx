@@ -1,7 +1,6 @@
 import {
   Eraser,
   LayoutList,
-  ListTree,
   PanelRight,
   RefreshCw,
   Settings2,
@@ -195,12 +194,6 @@ export function PivotAnalyze() {
             pressed={table.options.showHeaders}
             tip="Show or hide the field headers for rows and columns."
             onClick={() => togglePivotOption(store, 'showHeaders')}
-          />
-          <RibbonButton
-            label="Fields, Items & Sets"
-            icon={<ListTree size={14} />}
-            showLabel
-            disabled
           />
         </Rows>
       </RibbonGroup>

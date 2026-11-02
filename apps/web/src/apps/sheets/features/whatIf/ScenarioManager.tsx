@@ -108,12 +108,6 @@ export function ScenarioManagerHost({ onClose }: { onClose: () => void }) {
             >
               Edit...
             </DialogButton>
-            <DialogButton disabled onClick={() => undefined}>
-              Merge...
-            </DialogButton>
-            <DialogButton disabled onClick={() => undefined}>
-              Summary...
-            </DialogButton>
           </div>
         </div>
         <dl className={styles.details}>
