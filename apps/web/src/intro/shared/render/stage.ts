@@ -18,6 +18,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 
 import { textureSettings } from '../textures/canvas';
 import { createFinishPass } from './finishPass';
+import { skipUnreachedLights } from './lightSkip';
 import { detectQuality, type Quality } from './quality';
 import { warmPasses } from './warmPasses';
 
@@ -196,6 +197,8 @@ export interface Stage {
 }
 
 export function createStage(container: HTMLElement): Stage {
+  // Before anything compiles: every material's lighting picks it up.
+  skipUnreachedLights();
   const renderer = new WebGLRenderer({
     antialias: false,
     powerPreference: 'high-performance',
