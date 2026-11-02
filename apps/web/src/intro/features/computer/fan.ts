@@ -272,7 +272,7 @@ export function createFan(): Fan {
   });
   glow.mesh.position.z = FAN_DEPTH / 2 + 0.0005;
   const light = createFanLight(glow.material);
-  const ring = makeMesh(parts.ring, light.ring, { castShadow: false, receiveShadow: false });
+  const ring = makeMesh(parts.ring, light.ring, { castShadow: false });
   group.add(ring, glow.mesh);
   return { group, rotor, light };
 }
