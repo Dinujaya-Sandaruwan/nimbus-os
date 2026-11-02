@@ -24,6 +24,7 @@ import { batchStatic, buildNormalStandIns } from '@/intro/shared/render/staticBa
 import { createStage, NORMALS_LAYER } from '@/intro/shared/render/stage';
 import { createPicker } from '@/intro/shared/interaction/picker';
 import { uploadTextures } from '@/intro/shared/render/textureUpload';
+import { limitTextureSize } from '@/intro/shared/render/textureLimit';
 
 import { planLights } from './lightPlan';
 
@@ -211,6 +212,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     wake: () => stage.invalidate(),
   });
 
+  // A tier short of memory sends the big canvases at a smaller size.
+  limitTextureSize(scene, stage.quality.maxTextureSize);
   rig.update(0);
   const compileFrom = performance.now();
   // Only the lights for now: the other sets compile once the room is up.
