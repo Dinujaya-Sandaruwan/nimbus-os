@@ -27,6 +27,7 @@ import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
 import { QuickSortButtons, SortButton } from '../../features/sort';
 import { PivotTableButton, RecommendedPivotsButton, RefreshAllButton } from '../../features/pivot';
 import { InsertChartButtons } from '../../features/charts';
+import { PicturesButton } from '../../features/pictures';
 import { LinkButton } from '../../features/links';
 import {
   DeleteCommentsButton,
@@ -107,6 +108,7 @@ export function ribbonTabs(): TabDef[] {
           pivotTable={<PivotTableButton />}
           recommendedPivots={<RecommendedPivotsButton />}
           table={<InsertTableButton />}
+          pictures={<PicturesButton />}
           charts={<InsertChartButtons />}
           link={<LinkButton />}
           comment={<NewCommentButton />}

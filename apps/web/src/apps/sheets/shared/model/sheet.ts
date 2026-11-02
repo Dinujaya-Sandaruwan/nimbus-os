@@ -2,6 +2,7 @@ import { MAX_COLS, MAX_ROWS, rangeContains, type CellRef, type RangeRef } from '
 import type { Cell } from './cells';
 import type { CfRule } from './conditionalFormat';
 import type { Chart } from './charts';
+import type { SheetPicture } from './pictures';
 import type { CommentThread } from './comment';
 import type { AutoFilter } from './filter';
 import type { Hyperlink } from './hyperlink';
@@ -88,6 +89,8 @@ export interface Sheet {
   dataTables?: DataTable[];
   /** Charts floating over the sheet (Insert > Charts), in drawing order. */
   charts?: Chart[];
+  /** Pictures floating over the sheet (Insert > Pictures), in drawing order, over the charts. */
+  pictures?: SheetPicture[];
   /** Insert > Link's links, later ones over earlier where they overlap. */
   hyperlinks?: Hyperlink[];
   /** Review > Notes' notes, one a cell at most. */

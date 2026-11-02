@@ -188,10 +188,10 @@ function fitScale(sheet: Sheet, area: RangeRef, setup: SheetPageSetup): number {
   return scale;
 }
 
-/** What prints without a print area: the cells in use and the charts floating over them. */
+/** What prints without a print area: the cells in use and the objects floating over them. */
 function usedArea(sheet: Sheet): RangeRef | undefined {
   let area = usedRange(sheet);
-  for (const { anchor } of sheet.charts ?? []) {
+  for (const { anchor } of [...(sheet.charts ?? []), ...(sheet.pictures ?? [])]) {
     const { from, to } = anchor;
     const box = { top: from.row, left: from.col, bottom: to.row, right: to.col };
     area = area

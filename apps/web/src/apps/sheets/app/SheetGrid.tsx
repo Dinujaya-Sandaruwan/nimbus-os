@@ -18,6 +18,7 @@ import { fillKeyDown } from '../features/fill/fill';
 import { FilterButtons, filterKeyDown } from '../features/filter';
 import { OutlineBars, OutlineFrame, outlineKeyDown } from '../features/outline';
 import { ChartLayer } from '../features/charts';
+import { PictureLayer, usePicturePaste } from '../features/pictures';
 import { PivotButtons } from '../features/pivot';
 import { FillHandle } from '../features/fill/FillHandle';
 import { fillHandleDown } from '../features/fill/handleDrag';
@@ -67,6 +68,7 @@ const OVERLAYS: readonly GridOverlay[] = [
   NoteMarks,
   CommentMarks,
   ChartLayer,
+  PictureLayer,
 ];
 
 /**
@@ -85,6 +87,7 @@ export function SheetGrid() {
   const cellsRef = useRef<HTMLDivElement>(null);
   const decorators = useMemo(() => [tableDecorator(store), cfDecorator(store)], [store]);
   useClipboardEvents(store, cellsRef);
+  usePicturePaste(store, cellsRef);
   useFormatPainter(store, cellsRef);
   const cellProps: HTMLAttributes<HTMLDivElement> = {
     ...editing.cellProps,

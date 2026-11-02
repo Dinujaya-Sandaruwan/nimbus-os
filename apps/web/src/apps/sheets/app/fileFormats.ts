@@ -5,6 +5,7 @@
  * XlsxExtension to XLSX_EXTENSIONS.
  */
 import { chartsDrawing } from '../features/charts/xlsx/chartsDrawing';
+import { picturesDrawing } from '../features/pictures';
 import { conditionalFormattingXlsx } from '../features/conditionalFormatting';
 import { readCsv, writeCsv } from '../features/csv';
 import type { WorkbookFormats } from '../features/file/formats';
@@ -32,7 +33,7 @@ export const XLSX_EXTENSIONS: readonly XlsxExtension[] = [
   protectionXlsx,
   pivotXlsx,
   pageSetupXlsx,
-  drawingsXlsx([chartsDrawing]),
+  drawingsXlsx([chartsDrawing, picturesDrawing]),
 ];
 
 export const FILE_FORMATS: WorkbookFormats = {

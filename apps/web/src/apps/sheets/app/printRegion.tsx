@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { StaticCharts } from '../features/charts';
 import { cfDecorator } from '../features/conditionalFormatting';
 import { StaticCells } from '../features/grid/StaticCells';
+import { StaticPictures } from '../features/pictures';
 import type { PrintRegion } from '../features/print';
 import { tableDecorator } from '../features/tables';
 import { useSheetsStore } from '../shared/store/store';
@@ -36,6 +37,7 @@ export function usePrintRegion(): PrintRegion {
             rows={rows}
             cols={cols}
           />
+          <StaticPictures sheet={from.sheet} axes={from.axes} rows={rows} cols={cols} />
         </>
       );
     };

@@ -148,6 +148,11 @@ function adjustSheet(sheet: Sheet, text: Text, edit: ShiftEdit | undefined): voi
     );
   if (sheet.charts) sheet.charts = sheet.charts.map((chart) => adjustChart(chart, text, edit));
   if (!edit) return;
+  if (sheet.pictures)
+    sheet.pictures = sheet.pictures.map((picture) => ({
+      ...picture,
+      anchor: shiftAnchor(picture.anchor, edit),
+    }));
   if (sheet.autoFilter) sheet.autoFilter = shiftFilter(sheet.autoFilter, edit);
   if (sheet.sortState) sheet.sortState = shiftSort(sheet.sortState, edit);
   if (sheet.pivotTables && !edit.span)
