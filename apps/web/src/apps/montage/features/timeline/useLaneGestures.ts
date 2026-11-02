@@ -15,7 +15,14 @@ import { useMontageStore, type SequenceView } from '../../shared/store/store';
 import type { ToolId } from '../../shared/store/tools';
 import { formatTimecode } from '../../shared/time';
 import { frameAtX, frameUnderX, zoomAround } from './geometry';
-import { dragEdges, dragLabel, dragResult, type ClipDrag, type TrimTool } from './gestures';
+import {
+  bodyDrag,
+  dragEdges,
+  dragLabel,
+  dragResult,
+  type ClipDrag,
+  type TrimTool,
+} from './gestures';
 import { rowAt, tracksBetween, type RowLayout } from './rows';
 import { clipsInRange, trackSelect } from './selection';
 import { SNAP_PIXELS, snapDelta, snapTargets } from './snap';
@@ -209,12 +216,7 @@ export function useLaneGestures({ sequence, view, layout, body }: Options) {
     }
     if (!wasSelected) select([clip.id], !event.altKey);
     const ids = store.getState().selectedClips;
-    let drag: ClipDrag | null = null;
-    if (!ref.track.locked) {
-      if (tool === 'slip') drag = { kind: 'slip', ids };
-      else if (tool === 'slide') drag = { kind: 'slide', ids };
-      else drag = { kind: 'move', ids, grabbed: ref.track.kind, mode: 'overwrite', copy: false };
-    }
+    const drag = ref.track.locked ? null : bodyDrag(tool, ids, ref.track.kind);
     start({ kind: 'clip', drag, clipId: clip.id, wasSelected, startRow });
   };
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { fixture, layout } from '../../shared/edit/testing';
-import { dragEdges, dragLabel, dragResult } from './gestures';
+import { bodyDrag, dragEdges, dragLabel, dragResult } from './gestures';
 
 describe('clip drags', () => {
   it('moves linked video up and its audio down', () => {
@@ -51,5 +51,16 @@ describe('clip drags', () => {
     const a = clip('a', 0, 30, { sourceIn: 2 });
     const result = dragResult(project, build([[a]]), { kind: 'slip', ids: [a.id] }, 30, 0);
     expect(result.sequence.videoTracks[0]!.clips[0]!.sourceIn).toBeCloseTo(1);
+  });
+});
+
+describe('dragging the middle of a clip', () => {
+  it('moves it only with the Selection tool', () => {
+    expect(bodyDrag('selection', ['a'], 'video')?.kind).toBe('move');
+    expect(bodyDrag('slip', ['a'], 'video')?.kind).toBe('slip');
+    expect(bodyDrag('slide', ['a'], 'video')?.kind).toBe('slide');
+    for (const tool of ['ripple', 'rolling', 'rate-stretch', 'pen', 'type'] as const) {
+      expect(bodyDrag(tool, ['a'], 'video')).toBeNull();
+    }
   });
 });

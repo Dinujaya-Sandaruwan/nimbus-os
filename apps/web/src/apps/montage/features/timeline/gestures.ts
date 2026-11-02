@@ -15,6 +15,7 @@ import {
 } from '../../shared/edit/trim';
 import { clipEnd, findClip } from '../../shared/model/lookup';
 import type { Id, Project, Sequence, TrackKind } from '../../shared/model/types';
+import type { ToolId } from '../../shared/store/tools';
 
 export type TrimTool = 'trim' | 'ripple' | 'roll' | 'stretch';
 
@@ -23,6 +24,18 @@ export type ClipDrag =
   | { kind: 'trim'; tool: TrimTool; ids: readonly Id[]; edge: Edge }
   | { kind: 'slip'; ids: readonly Id[] }
   | { kind: 'slide'; ids: readonly Id[] };
+
+/**
+ * What dragging the middle of a clip does with each tool. Only the Selection
+ * tool moves it: the edit tools work on its edges, and missing one by a few
+ * pixels mustn't drag the clip over its neighbours.
+ */
+export function bodyDrag(tool: ToolId, ids: readonly Id[], grabbed: TrackKind): ClipDrag | null {
+  if (tool === 'slip') return { kind: 'slip', ids };
+  if (tool === 'slide') return { kind: 'slide', ids };
+  if (tool === 'selection') return { kind: 'move', ids, grabbed, mode: 'overwrite', copy: false };
+  return null;
+}
 
 /** The History name each drag commits under. */
 export function dragLabel(drag: ClipDrag): string {
