@@ -30,29 +30,35 @@ has clicked through it since the audit.
 ## Selection
 
 - [x] Rectangular and elliptical marquee, lasso, polygonal lasso, magic wand
-      (replace, add, subtract, intersect; feather; anti-alias)
+      (replace, add, subtract, intersect; feather; anti-alias); marquee, lasso and
+      wand (browser)
 - [x] All, deselect, reselect, inverse, colour range, grow, similar
 - [x] Modify: border, smooth, expand, contract, feather
 - [x] Load from layer transparency or mask, edges hidden with Ctrl+H
 
 ## Painting and retouching
 
-- [x] Brush, pencil, eraser (size, hardness, opacity, flow, blend mode, smoothing)
-- [x] Clone stamp (Alt-click the source), spot healing
+- [x] Brush, pencil, eraser (size, hardness, opacity, flow, blend mode, smoothing);
+      brush and eraser (browser)
+- [x] Clone stamp (Alt-click the source), spot healing; clone stamp (browser)
 - [x] Blur, sharpen, smudge, dodge, burn, sponge brushes
 - [x] Paint bucket (tolerance, contiguous), gradient (from the colours), Fill and
-      Stroke dialogs
+      Stroke dialogs; bucket inside a selection and gradient (browser)
 - [x] Eyedropper, colour picker, Color and Swatches panels
 
 ## Type and shapes
 
-- [x] Type layers edited in place (face, size, colour, alignment, box or point)
-- [x] Shape layers (rectangle, ellipse, polygon, star, line, fill, stroke)
+- [x] Type layers edited in place (face, size, colour, alignment, box or point);
+      typing one (browser)
+- [x] Shape layers (rectangle, ellipse, polygon, star, line, fill, stroke); drawing
+      a rectangle (browser)
 
 ## Canvas
 
-- [x] Crop tool with ratios, Image > Crop to the selection, Trim, Reveal All
-- [x] Free Transform (scale, rotate, skew, distort), rotate 90/180, flip
+- [x] Crop tool with ratios, Image > Crop to the selection, Trim, Reveal All; crop
+      and its undo (browser)
+- [x] Free Transform (scale, rotate, skew, distort), rotate 90/180, flip; scale,
+      cancel and canvas rotation (browser)
 - [x] Image Size (with resampling), Canvas Size (with anchor), image rotation,
       flip canvas
 
@@ -67,9 +73,11 @@ has clicked through it since the audit.
 
 ## Workspace
 
-- [x] History panel, undo and redo for every edit, jumping to any step
+- [x] History panel, undo and redo for every edit, jumping to any step; undo and
+      redo take about 20 ms on 12 megapixels (browser)
 - [x] Rulers (pixels), guides dragged from them, Show/Clear Guides
-- [x] Zoom, hand, Fit on Screen, 100%, Navigator, Histogram
+- [x] Zoom, hand, Fit on Screen, 100%, Navigator, Histogram; pan and zoom hold
+      60 frames a second on 12 megapixels (browser)
 - [x] Start page with recent files, blank sizes and six poster and social templates
 - [x] Follows the desktop's light or dark, asks before closing unsaved work
 - [x] Long operations show a spinner on the status bar and a strip over the canvas;
@@ -81,10 +89,13 @@ has clicked through it since the audit.
       from the Files app, by dropping on the canvas
 - [x] Place Image as a new layer, by menu or drop (unit)
 - [x] Save and Save As to OpenRaster (`.ora`), which keeps layers, masks, text and guides,
-      or to flat PNG, JPEG or WebP
-- [x] Export As with a format choice, quality and an estimated size
+      or to flat PNG, JPEG or WebP; `.ora` written, reopened and its layers compared
+      (browser)
+- [x] Export As with a format choice, quality and an estimated size; PNG, JPEG and
+      WebP written and decoded, quality changing the size (browser)
 - [x] Open Photoshop `.psd` (layers, masks, blend modes, opacity, groups, in 8-bit)
-      and export a layered copy (unit)
+      and export a layered copy (unit); export and reread with this app's reader
+      (browser)
 
 ## Cut, on purpose
 
@@ -98,3 +109,5 @@ has clicked through it since the audit.
 
 - The PSD reader has only read this app's own writer and hand-built files: no file
   made by Photoshop was available to test with.
+- Saving `.ora` took about 8 s on 12 megapixels with 4 layers, under a spinner. It is
+  the slowest common operation left. Exports take 1 to 2 s.
