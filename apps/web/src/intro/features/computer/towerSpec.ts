@@ -38,6 +38,18 @@ export const SOCKET = { y: 0.364, z: -0.092 } as const;
 export const SHROUD_TOP = 0.13;
 /** Front end of the power supply shroud. */
 export const SHROUD_FRONT = D / 2 - BEZEL - 0.09;
+/**
+ * The light on the motherboard, sized to stay inside the case: it is added to
+ * whatever is behind it, so past the roof it would hang in the air.
+ */
+const BOARD_GLOW_Y = 0.3;
+const BOARD_GLOW_Z = -0.08;
+export const BOARD_GLOW = {
+  y: BOARD_GLOW_Y,
+  z: BOARD_GLOW_Z,
+  radiusY: H - SHEET - BOARD_GLOW_Y,
+  radiusZ: D / 2 - SHEET + BOARD_GLOW_Z,
+};
 
 /** Graphics card: PCB plane height, its length along z and how far it stands off the board. */
 export const GPU = {

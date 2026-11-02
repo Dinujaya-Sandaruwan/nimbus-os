@@ -14,7 +14,18 @@ import { softGlow } from './softGlow';
 import { buildTrims, type Trim } from './towerTrims';
 import { CaseLight, Led, RingLight, syncBefore } from './towerLeds';
 import { createTowerMaterials } from './towerMaterials';
-import { BOARD_X, D, FRONT_FAN, H, RADIATOR, ROOF_FAN, SHEET, SHROUD_TOP, W } from './towerSpec';
+import {
+  BOARD_GLOW,
+  BOARD_X,
+  D,
+  FRONT_FAN,
+  H,
+  RADIATOR,
+  ROOF_FAN,
+  SHEET,
+  SHROUD_TOP,
+  W,
+} from './towerSpec';
 
 function buildFans(): Fan[] {
   const fans: Fan[] = [];
@@ -102,9 +113,9 @@ export function buildTower(): Tower {
   );
 
   // Behind the parts, which stand out dark against it, and along the shroud they rise from.
-  const boardGlow = softGlow(0.2, 0.25);
+  const boardGlow = softGlow(BOARD_GLOW.radiusZ, BOARD_GLOW.radiusY);
   boardGlow.mesh.rotation.y = -Math.PI / 2;
-  boardGlow.mesh.position.set(BOARD_X - 0.0015, 0.3, -0.08);
+  boardGlow.mesh.position.set(BOARD_X - 0.0015, BOARD_GLOW.y, BOARD_GLOW.z);
   const shroudGlow = softGlow(W * 0.5, D * 0.42);
   shroudGlow.mesh.rotation.x = -Math.PI / 2;
   shroudGlow.mesh.position.set(0, SHROUD_TOP + 0.0015, -0.05);
