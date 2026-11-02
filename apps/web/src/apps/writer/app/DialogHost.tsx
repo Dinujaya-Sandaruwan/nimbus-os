@@ -19,6 +19,8 @@ import { PageSetupDialog } from '../features/layout/PageSetupDialog';
 import { BulletFormatDialog } from '../features/lists/BulletFormatDialog';
 import { BULLET_FORMAT_DIALOG, NUMBER_FORMAT_DIALOG } from '../features/lists/formats';
 import { NumberFormatDialog } from '../features/lists/NumberFormatDialog';
+import { ALT_TEXT_DIALOG, AltTextDialog } from '../features/pictures/AltTextDialog';
+import { CROP_DIALOG, CropDialog } from '../features/pictures/CropDialog';
 import { SET_VALUE_DIALOG } from '../features/lists/renumber';
 import { SetValueDialog } from '../features/lists/SetValueDialog';
 import { BORDERS_DIALOG } from '../features/paragraph/bordersShading';
@@ -57,6 +59,8 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [FONT_DIALOG]: FontDialog,
   [WATERMARK_DIALOG]: WatermarkDialog,
   [FIELD_DIALOG]: FieldDialog,
+  [ALT_TEXT_DIALOG]: AltTextDialog,
+  [CROP_DIALOG]: CropDialog,
   [BOOKMARK_DIALOG]: BookmarkDialog,
   [BORDERS_DIALOG]: BordersShadingDialog,
   [BULLET_FORMAT_DIALOG]: BulletFormatDialog,

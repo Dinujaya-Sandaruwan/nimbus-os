@@ -431,3 +431,113 @@
   counter-increment: w-end;
   content: counter(w-end, lower-roman);
 }
+
+/*
+ * Pictures: the frame the text sees, and the picture inside, which only
+ * shows what the crop leaves. With nothing in the frame's flow, an in line
+ * picture stands on the line's baseline.
+ */
+.w-picture {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  vertical-align: baseline;
+  user-select: none;
+}
+
+.w-picture[data-wrap='square'],
+.w-picture[data-wrap='tight'],
+.w-picture[data-wrap='topBottom'] {
+  display: block;
+}
+
+.w-picture:is([data-wrap='behind'], [data-wrap='front']) {
+  position: absolute;
+}
+
+.w-p:has(.w-picture:is([data-wrap='behind'], [data-wrap='front'])) {
+  position: relative;
+}
+
+.w-picture-clip {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  inset: 0;
+}
+
+.w-picture-clip > img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.w-picture:not([style*='width']) > .w-picture-clip {
+  position: static;
+}
+
+.w-picture.ProseMirror-selectednode {
+  outline: 1px solid #0078d7;
+}
+
+/* A floating picture moves when dragged by its middle; one in line goes with the text. */
+.w-picture:not([data-wrap='inline']) {
+  cursor: move;
+}
+
+.w-picture-handle {
+  position: absolute;
+  z-index: 3;
+  display: none;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border: 1px solid #5f5f5f;
+  border-radius: 50%;
+  background: #ffffff;
+  translate: -50% -50%;
+}
+
+.w-picture.ProseMirror-selectednode > .w-picture-handle {
+  display: block;
+}
+
+.w-picture-handle[data-dir*='n'] {
+  top: 0;
+}
+
+.w-picture-handle:is([data-dir='e'], [data-dir='w']) {
+  top: 50%;
+}
+
+.w-picture-handle[data-dir*='s'] {
+  top: 100%;
+}
+
+.w-picture-handle[data-dir*='w'] {
+  left: 0;
+}
+
+.w-picture-handle:is([data-dir='n'], [data-dir='s']) {
+  left: 50%;
+}
+
+.w-picture-handle[data-dir*='e'] {
+  left: 100%;
+}
+
+.w-picture-handle:is([data-dir='nw'], [data-dir='se']) {
+  cursor: nwse-resize;
+}
+
+.w-picture-handle:is([data-dir='ne'], [data-dir='sw']) {
+  cursor: nesw-resize;
+}
+
+.w-picture-handle:is([data-dir='n'], [data-dir='s']) {
+  cursor: ns-resize;
+}
+
+.w-picture-handle:is([data-dir='e'], [data-dir='w']) {
+  cursor: ew-resize;
+}

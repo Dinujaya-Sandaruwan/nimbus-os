@@ -1,4 +1,4 @@
-import { TextSelection } from 'prosemirror-state';
+import { NodeSelection, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 
 /**
@@ -9,9 +9,15 @@ export function selectAt(view: EditorView, x: number, y: number): void {
   const at = view.posAtCoords({ left: x, top: y });
   if (!at) return;
   const { from, to } = view.state.selection;
-  if (at.pos >= from && at.pos <= to) return;
+  if (at.pos >= from && at.pos <= to && !view.state.selection.empty) return;
   const { state } = view;
-  view.dispatch(state.tr.setSelection(TextSelection.near(state.doc.resolve(at.pos))));
+  // On a picture or the like, its menu acts on it, not on the text beside it.
+  const on = at.inside >= 0 ? state.doc.nodeAt(at.inside) : null;
+  const selection =
+    on?.isAtom && on.isInline && NodeSelection.isSelectable(on)
+      ? NodeSelection.create(state.doc, at.inside)
+      : TextSelection.near(state.doc.resolve(at.pos));
+  view.dispatch(state.tr.setSelection(selection));
 }
 
 /**

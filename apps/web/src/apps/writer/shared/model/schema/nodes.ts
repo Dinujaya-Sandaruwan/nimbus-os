@@ -16,6 +16,7 @@ import {
 import { EQUATION_PLACEHOLDER, mathLatex, mathMarkup } from '../math';
 import { emptyNumbering } from '../numbering';
 import { defaultPageSetup } from '../page';
+import { pictureDeclarations, type PictureAttrs, type PictureWrap } from '../picture';
 import { defaultStyles } from '../styles';
 import type { NumRef, ParaProps, RunProps, TableBorders } from '../types';
 
@@ -246,7 +247,7 @@ const hard_break: NodeSpec = {
   leafText: () => '\n',
 };
 
-export type ImageWrap = 'inline' | 'square' | 'tight' | 'topBottom' | 'behind' | 'front';
+export type ImageWrap = PictureWrap;
 
 const image: NodeSpec = {
   group: 'inline',
@@ -289,39 +290,28 @@ const image: NodeSpec = {
     },
   ],
   toDOM(node) {
-    const { src, width, height, alt, title, wrap, rotation, crop, border, x, y, name } =
-      node.attrs as {
-        src: string;
-        width: number | null;
-        height: number | null;
-        alt: string;
-        title: string;
-        wrap: ImageWrap;
-        rotation: number;
-        crop: unknown;
-        border: { width: number; color: string } | null;
-        x: number;
-        y: number;
-        name: string;
-      };
-    const style: Record<string, string> = {};
-    if (width) style.width = `${width}pt`;
-    if (height) style.height = `${height}pt`;
-    if (rotation) style.rotate = `${rotation}deg`;
-    if (border) style.outline = `${border.width}pt solid ${colorCss(border.color) ?? '#000000'}`;
-    const data = { wrap, rotation, crop, border, x, y, name };
+    const attrs = node.attrs as PictureAttrs;
+    const { src, width, height, alt, title, wrap, rotation, crop, border, x, y, name } = attrs;
+    const { frame, image: picture } = pictureDeclarations(attrs, null);
+    const data = { width, height, wrap, rotation, crop, border, x, y, name };
     return [
-      'img',
-      {
-        class: 'w-image',
-        src,
-        alt,
-        title: title || null,
-        'data-wrap': wrap,
-        'data-image': JSON.stringify(data),
-        style: inlineStyle(style),
-        draggable: 'true',
-      },
+      'span',
+      { class: 'w-picture', 'data-wrap': wrap, style: inlineStyle(frame) },
+      [
+        'span',
+        { class: 'w-picture-clip' },
+        [
+          'img',
+          {
+            src,
+            alt,
+            title: title || null,
+            'data-image': JSON.stringify(data),
+            style: inlineStyle(picture),
+            draggable: 'false',
+          },
+        ],
+      ],
     ];
   },
 };

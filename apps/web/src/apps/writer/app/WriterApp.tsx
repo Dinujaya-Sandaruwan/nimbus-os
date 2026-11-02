@@ -40,6 +40,7 @@ import { readPdf } from '../features/pdf/read/read';
 import { styleKeymap } from '../features/styles/keymap';
 import { symbolKeymap } from '../features/symbols/keymap';
 import { drawTextBoxPlugin } from '../features/textbox/draw';
+import { picturePlugin } from '../features/pictures/plugin';
 import { textBoxKeymap, textBoxPlugin } from '../features/textbox/plugin';
 import { basePlugins } from '../shared/editor/base';
 import { StoryPlugins } from '../shared/editor/story';
@@ -103,6 +104,7 @@ const writerPlugins = ({
   dropCapPlugin(),
   equationPlugin(),
   textBoxPlugin(),
+  picturePlugin(),
   drawTextBoxPlugin(),
   searchPlugin(),
 ];

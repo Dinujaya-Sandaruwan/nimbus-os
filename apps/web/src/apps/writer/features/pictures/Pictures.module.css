@@ -1,0 +1,56 @@
+.note {
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.alt {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: 4px;
+  background: var(--bg-input, var(--bg-window));
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.alt:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.crop {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.preview {
+  position: relative;
+  flex: none;
+  background: #000000;
+}
+
+.previewWhole,
+.previewKept {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+
+.previewWhole {
+  opacity: 0.35;
+}
+
+.cropFields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}

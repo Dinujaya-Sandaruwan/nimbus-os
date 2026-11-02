@@ -8,6 +8,7 @@ import { DesignTab } from '../../features/design/DesignTab';
 import { DropCapButton } from '../../features/dropcap/DropCapButton';
 import { EquationButton } from '../../features/equation/EquationButton';
 import { EquationTab } from '../../features/equation/EquationTab';
+import { PictureFormatTab } from '../../features/pictures/PictureFormatTab';
 import { FontGroup } from '../../features/font/FontGroup';
 import { WordArtStylesGroup } from '../../features/font/WordArtStylesGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
@@ -55,6 +56,7 @@ export function ribbonTabs(
   boxOpen: boolean,
   equationOpen: boolean,
   tableOpen: boolean,
+  pictureOpen: boolean,
 ): TabDef[] {
   return [
     {
@@ -165,6 +167,17 @@ export function ribbonTabs(
             label: 'Shape Format',
             keyTip: 'JD',
             content: <ShapeFormatTab wordArt={<WordArtStylesGroup />} />,
+            contextual: true,
+          },
+        ]
+      : []),
+    ...(pictureOpen
+      ? [
+          {
+            id: 'picture-format',
+            label: 'Picture Format',
+            keyTip: 'JP',
+            content: <PictureFormatTab />,
             contextual: true,
           },
         ]

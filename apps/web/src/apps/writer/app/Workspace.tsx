@@ -7,6 +7,7 @@ import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
 import { findInDocument } from '../features/find/commands';
 import { useEquationTab } from '../features/equation/useEquationTab';
+import { usePictureFormat } from '../features/pictures/usePictureFormat';
 import { PageStories } from '../features/headers/PageStories';
 import { parseStoryName } from '../features/headers/stories';
 import { noteLayout } from '../features/notes/noteDom';
@@ -50,6 +51,7 @@ export function Workspace() {
   const boxOpen = useShapeFormat();
   const equationOpen = useEquationTab();
   const tableOpen = useTableTabs();
+  const pictureOpen = usePictureFormat();
   const run = useWriter((state) => state.runBody);
   const ruler = useWriter((state) => state.ruler);
   const file = useFileContext();
@@ -60,8 +62,8 @@ export function Workspace() {
   const search = useRef<HTMLInputElement>(null);
   const leave = useCallback(() => activeView(store.getState())?.focus(), [store]);
   const tabs = useMemo(
-    () => ribbonTabs(headerOpen, boxOpen, equationOpen, tableOpen),
-    [headerOpen, boxOpen, equationOpen, tableOpen],
+    () => ribbonTabs(headerOpen, boxOpen, equationOpen, tableOpen, pictureOpen),
+    [headerOpen, boxOpen, equationOpen, tableOpen, pictureOpen],
   );
   return (
     <div

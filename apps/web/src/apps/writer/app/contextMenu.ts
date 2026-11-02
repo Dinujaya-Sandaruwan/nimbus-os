@@ -11,6 +11,7 @@ import { commentMenu } from '../features/comments/menu';
 import { FONT_DIALOG, FONT_KEYS } from '../features/font/keymap';
 import { linkMenu } from '../features/links/menu';
 import { PARAGRAPH_DIALOG } from '../features/paragraph/dialog';
+import { pictureMenu } from '../features/pictures/menu';
 import { tableMenu } from '../features/tables/menu';
 import { selectAt } from '../shared/editor/selectAt';
 import { activeView, openDialog, type WriterStore } from '../shared/editor/store';
@@ -24,10 +25,12 @@ function documentMenu(store: WriterStore, view: EditorView): MenuEntry[] {
   };
   const dialog = (name: string) => () => store.getState().run(openDialog(name), false);
   const table = tableMenu(view.state, run);
+  const picture = pictureMenu(view.state, run);
   return [
     ...clipboardMenu(view),
     SEPARATOR,
     ...(table.length ? [...table, SEPARATOR] : []),
+    ...(picture.length ? [...picture, SEPARATOR] : []),
     { label: 'Font…', shortcut: keyLabel(FONT_KEYS.dialog), onSelect: dialog(FONT_DIALOG) },
     { label: 'Paragraph…', onSelect: dialog(PARAGRAPH_DIALOG) },
     SEPARATOR,

@@ -16,6 +16,7 @@ import { canInsertPicture, insertPicture } from './insertPicture';
 export function PicturesGroup() {
   const window = useWindow();
   const run = useWriter((state) => state.run);
+  const setTab = useWriter((state) => state.set);
   const editor = useWriter(activeEditor);
 
   const fromDevice = async () => {
@@ -28,6 +29,7 @@ export function PicturesGroup() {
     if (!path) return;
     try {
       run(insertPicture(await readPicture(path)));
+      setTab({ tab: 'picture-format' });
     } catch {
       notify({
         appId: 'writer',

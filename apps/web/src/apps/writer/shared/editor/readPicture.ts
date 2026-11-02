@@ -34,6 +34,11 @@ function naturalSize(src: string): Promise<{ width: number; height: number }> {
  */
 export async function readPicture(path: string): Promise<PictureFile> {
   const bytes = await fs.read(path);
-  const src = await dataUrl(new Blob([bytes], { type: typeOfName(basename(path)).mime }));
+  return readPictureBlob(new Blob([bytes], { type: typeOfName(basename(path)).mime }));
+}
+
+/** A picture pasted or dropped in from outside, kept the same way. */
+export async function readPictureBlob(blob: Blob): Promise<PictureFile> {
+  const src = await dataUrl(blob);
   return { src, ...(await naturalSize(src)) };
 }

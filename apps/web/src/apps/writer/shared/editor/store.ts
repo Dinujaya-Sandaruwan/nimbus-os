@@ -11,6 +11,7 @@ import { createStore, useStore, type StoreApi } from 'zustand';
  */
 
 export type RibbonTab =
+  | 'picture-format'
   | 'home'
   | 'insert'
   | 'design'
