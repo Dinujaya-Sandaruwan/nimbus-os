@@ -20,7 +20,7 @@
 
 .group[data-grow] {
   flex: 1 1 auto;
-  min-height: 180px;
+  min-height: 280px;
 }
 
 .tabs {

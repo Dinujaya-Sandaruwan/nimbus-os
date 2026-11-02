@@ -12,6 +12,9 @@ import styles from './Panels.module.css';
 import { PropertiesPanel } from './PropertiesPanel';
 import { SwatchesPanel } from './SwatchesPanel';
 
+/** Below this screen height, Properties starts folded so Layers keeps its rows. */
+const ROOMY_SCREEN = 900;
+
 export function PanelDock({ api }: { api: ToolApi }) {
   return (
     <aside className={styles.dock} aria-label="Panels">
@@ -29,6 +32,7 @@ export function PanelDock({ api }: { api: ToolApi }) {
         ]}
       />
       <PanelGroup
+        folded={window.innerHeight < ROOMY_SCREEN}
         tabs={[
           { id: 'properties', label: 'Properties', render: () => <PropertiesPanel api={api} /> },
         ]}
