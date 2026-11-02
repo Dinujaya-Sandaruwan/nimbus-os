@@ -3,7 +3,7 @@ import { BoxGeometry, type Mesh, MeshBasicMaterial } from 'three';
 import { makeMesh } from '@/intro/shared/render/meshes';
 import { markLive } from '@/intro/shared/render/materials';
 
-import { BOARD, BOARD_X, D, FRONT_BAND, H, SHEET, SHROUD_FRONT, SHROUD_TOP, W } from './towerSpec';
+import { BOARD, BOARD_X, D, H, SHEET, SHROUD_FRONT, SHROUD_TOP, W } from './towerSpec';
 
 /** One strip of LEDs on the case, lit in the colour for `height` up it, 0 to 1. */
 export interface Trim {
@@ -28,17 +28,14 @@ function trim(size: [number, number, number], at: [number, number, number]): Tri
 }
 
 /**
- * The rest of the build's lighting. Inside, seen through the glass: along the
+ * The rest of the build's lighting, inside and seen through the glass: along the
  * top of the power supply shroud, under the roof and up the edge of the board.
- * Outside, closing the front strips into a frame: across the foot of the front
- * and under the band that holds the power button.
  */
 export function buildTrims(): Trim[] {
   const shroudFrom = -D / 2 + 0.03;
   const roofFrom = -D / 2 + 0.03;
   const roofTo = D / 2 - 0.05;
   const boardHeight = BOARD.top - BOARD.bottom;
-  const frontWidth = W - 0.0135;
   return [
     trim(
       [STRIP, STRIP, SHROUD_FRONT - shroudFrom],
@@ -52,7 +49,5 @@ export function buildTrims(): Trim[] {
       [0.0012, boardHeight, STRIP],
       [BOARD_X - 0.0012, BOARD.bottom + boardHeight / 2, BOARD.front + 0.006],
     ),
-    trim([frontWidth, 0.003, 0.0012], [0, 0.014, D / 2 + 0.0004]),
-    trim([frontWidth, 0.003, 0.0012], [0, H - FRONT_BAND.height - 0.002, D / 2 + 0.0004]),
   ];
 }
