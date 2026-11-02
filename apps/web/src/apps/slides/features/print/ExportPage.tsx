@@ -6,7 +6,7 @@ import { useWindow } from '@/shell/window/WindowContext';
 import { showDialog } from '@/stores/dialogs';
 import { showSaveDialog } from '@/stores/file-dialogs';
 import { fs } from '@/system/fs';
-import { basename, dirname, join } from '@/system/fs/paths';
+import { basename, dirname } from '@/system/fs/paths';
 import { openPath } from '@/system/open';
 
 import { useSlidesApi } from '../../shared/store/store';
@@ -35,7 +35,8 @@ export function ExportPage() {
     const target = await showSaveDialog({
       windowId: appWindow.id,
       title: 'Export as PDF',
-      defaultName: path ? join(dirname(path), fileName) : fileName,
+      ...(path ? { directory: dirname(path) } : {}),
+      defaultName: fileName,
       acceptLabel: 'Export',
     });
     if (!target) return;

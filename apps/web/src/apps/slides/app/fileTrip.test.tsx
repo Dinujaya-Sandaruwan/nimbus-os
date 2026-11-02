@@ -121,6 +121,21 @@ describe('a file through the app', () => {
     expect(files.has('/home/u/Mine.pptx')).toBe(true);
   });
 
+  it('suggests a PDF beside the deck, by name and folder', async () => {
+    files.set('/home/u/Talk.pptx', writePptx(deckSaying('Hello from disk'), 'pptx'));
+    dialogs.save.mockResolvedValue(null);
+    await open('/home/u/Talk.pptx');
+    fireEvent.click(screen.getByRole('button', { name: 'File' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Export' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Create PDF' }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
+    expect(dialogs.save).toHaveBeenLastCalledWith(
+      expect.objectContaining({ directory: '/home/u', defaultName: 'Talk.pdf' }),
+    );
+  });
+
   it('says so when a file isn’t a presentation', async () => {
     files.set('/home/u/Bad.pptx', new Uint8Array([1, 2, 3]));
     await open('/home/u/Bad.pptx');
