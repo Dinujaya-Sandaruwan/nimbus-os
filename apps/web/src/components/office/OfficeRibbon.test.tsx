@@ -42,6 +42,18 @@ describe('OfficeRibbon', () => {
     expect(screen.getByRole('tab', { name: 'Insert' }).getAttribute('aria-selected')).toBe('true');
   });
 
+  it('scrolls a selected tab into a narrow tab row, and the row with the wheel', () => {
+    render(<Harness />);
+    const list = screen.getByRole('tablist');
+    const insert = screen.getByRole('tab', { name: 'Insert' });
+    list.getBoundingClientRect = () => ({ left: 0, right: 100 }) as DOMRect;
+    insert.getBoundingClientRect = () => ({ left: 90, right: 160 }) as DOMRect;
+    fireEvent.click(insert);
+    expect(list.scrollLeft).toBe(60);
+    fireEvent.wheel(list, { deltaY: 15 });
+    expect(list.scrollLeft).toBe(75);
+  });
+
   it('collapses to its tabs and drops a tab down over the page until clicked', () => {
     const onPeekDone = vi.fn();
     render(<Harness onPeekDone={onPeekDone} />);

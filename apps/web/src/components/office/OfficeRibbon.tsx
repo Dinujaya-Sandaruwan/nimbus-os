@@ -54,6 +54,7 @@ export function OfficeRibbon({
 }: OfficeRibbonProps) {
   const [peek, setPeek] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const tabList = useRef<HTMLDivElement>(null);
   const drag = useDragHandle();
 
   const current = tabs.find((candidate) => candidate.id === tab) ?? tabs[0];
@@ -70,6 +71,19 @@ export function OfficeRibbon({
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
   }, [peek]);
 
+  // A narrow window scrolls the tabs: a tab that just appeared, as Chart Design, comes into view.
+  const currentId = current?.id;
+  useEffect(() => {
+    if (currentId === undefined) return;
+    const list = tabList.current;
+    const selected = list?.querySelector('[data-current]');
+    if (!list || !selected) return;
+    const tabBox = selected.getBoundingClientRect();
+    const listBox = list.getBoundingClientRect();
+    if (tabBox.right > listBox.right) list.scrollLeft += tabBox.right - listBox.right;
+    else if (tabBox.left < listBox.left) list.scrollLeft -= listBox.left - tabBox.left;
+  }, [currentId]);
+
   const select = (id: string) => {
     onSelect(id);
     if (collapsed) setPeek((open) => id !== tab || !open);
@@ -84,7 +98,16 @@ export function OfficeRibbon({
 
   return (
     <div ref={root} className={styles.ribbon} data-collapsed={collapsed || undefined}>
-      <div className={styles.tabs} role="tablist" aria-label="Ribbon" {...drag}>
+      <div
+        ref={tabList}
+        className={styles.tabs}
+        role="tablist"
+        aria-label="Ribbon"
+        onWheel={(event) => {
+          event.currentTarget.scrollLeft += event.deltaY;
+        }}
+        {...drag}
+      >
         {start}
         {tabs.map((candidate) => (
           <button

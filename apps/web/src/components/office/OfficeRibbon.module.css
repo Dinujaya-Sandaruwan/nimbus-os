@@ -23,10 +23,13 @@
   align-items: stretch;
   height: 30px;
   padding: 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .tab {
   position: relative;
+  flex: none;
   padding: 0 10px;
   border: 0;
   background: none;
