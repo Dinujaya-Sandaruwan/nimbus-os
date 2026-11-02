@@ -62,9 +62,11 @@ const WAVE_SPAN = 0.85;
 /** Turns per second the wave climbs through the colours. */
 const WAVE_SPEED = 0.07;
 /** Brightest the strips are drawn at night, like the fan rings: past the bloom's threshold. */
-const FRONT_GLOW = 1.2;
+const FRONT_GLOW = 0.85;
 /** How bright the light on the wall is drawn at its middle. */
-const WASH_LEVEL = 0.26;
+const WASH_LEVEL = 0.07;
+/** Light scattered off a wall has lost most of its purity by the time it reaches the eye. */
+const WASH_SATURATION = 0.5;
 /** How bright a fan's ring is at its hottest, and the light it throws on the blades. */
 const RING_LEVEL = 1.7;
 const FAN_GLOW_LEVEL = 0.32;
@@ -138,7 +140,7 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
   }
 
   function paintRoomPool(target: MeshBasicMaterial, height: number, level: number): void {
-    target.color.setHSL(roomHue(hueAt(height)), SATURATION, LIGHTNESS).multiplyScalar(level);
+    target.color.setHSL(roomHue(hueAt(height)), WASH_SATURATION, LIGHTNESS).multiplyScalar(level);
   }
 
   return {

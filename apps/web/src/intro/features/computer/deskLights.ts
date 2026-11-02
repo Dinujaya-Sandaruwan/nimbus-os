@@ -15,8 +15,8 @@ const POOL_LIFT = 0.0012;
 export function buildDeskLights() {
   const group = new Group();
   group.name = 'desk lights';
-  const wash = softGlow(0.72, 0.68);
-  wash.mesh.position.set(TOWER.x, DESK.topY + TOWER.height * 0.75, ROOM.backZ + POOL_LIFT);
+  const wash = softGlow(0.46, 0.44);
+  wash.mesh.position.set(TOWER.x, DESK.topY + TOWER.height * 0.55, ROOM.backZ + POOL_LIFT);
   group.add(wash.mesh);
   return {
     group,
