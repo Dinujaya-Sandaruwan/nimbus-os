@@ -94,7 +94,7 @@ export function roomSteps(quality: Quality) {
     [
       'Putting up walls',
       () => {
-        const window = buildWindow();
+        const window = buildWindow(quality);
         animateWindow = window.animate;
         group.add(take(window));
       },

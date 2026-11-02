@@ -3,6 +3,7 @@ import { Group, MeshStandardMaterial, RectAreaLight } from 'three';
 import { ROOM, WINDOW } from '@/intro/shared/layout';
 import { allOf, type Daylight, lightBlend } from '@/intro/shared/render/daylight';
 import { box, place } from '@/intro/shared/render/meshes';
+import type { Quality } from '@/intro/shared/render/quality';
 
 import { buildCurtains } from './curtains';
 import { buildSnakePlant } from './plants';
@@ -60,7 +61,7 @@ function buildSillPlant(): Group {
  * moon themselves are in the room lighting. `animate` sets how far the
  * curtains have swayed and the clouds drifted, in seconds.
  */
-export function buildWindow(): {
+export function buildWindow(quality: Quality): {
   group: Group;
   daylight: Daylight;
   animate: (seconds: number) => void;
@@ -68,7 +69,7 @@ export function buildWindow(): {
   const group = new Group();
   group.name = 'window';
   const view = buildWindowView();
-  const frame = buildWindowFrame();
+  const frame = buildWindowFrame(quality);
   const curtains = buildCurtains();
   group.add(
     view.group,

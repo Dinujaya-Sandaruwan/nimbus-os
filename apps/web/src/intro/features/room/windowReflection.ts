@@ -15,19 +15,13 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 
 import { type Daylight, lerp3 } from '@/intro/shared/render/daylight';
 import { MIRROR_LAYER } from '@/intro/shared/render/mirrorLayer';
+import type { Quality } from '@/intro/shared/render/quality';
 import { keepApart } from '@/intro/shared/render/staticBatch';
 
 /** Share of the room the glass gives back looking straight at it: four faces of double glazing. */
 const FACING = 0.16;
 /** Reflection resolution against the screen's: glass blurs it a little anyway. */
 const RESOLUTION = 0.5;
-/**
- * Coverage samples per mirror texel. Lit slivers in the mirror (the monitor's
- * screen seen edge on, case LEDs, fairy bulbs) are thinner than a texel, and
- * with two samples they were either caught or missed outright, so they blinked
- * on and off as the camera crept. Four catch a share of them every frame.
- */
-const SAMPLES = 4;
 /** Mirror texels kept round the glass's outline, for the four-tap read and bilinear filtering. */
 const PAD = 2;
 
@@ -170,6 +164,7 @@ function narrow(projection: Matrix4, rect: Vector4, size: Vector2): void {
 export function buildWindowReflection(
   width: number,
   height: number,
+  quality: Pick<Quality, 'mirror' | 'mirrorMsaa'>,
   hidden: Object3D[] = [],
 ): {
   mesh: Mesh;
@@ -178,7 +173,12 @@ export function buildWindowReflection(
   const mirror = new Reflector(new PlaneGeometry(width, height), {
     color: new Color('#e2ebe6'),
     clipBias: 0.002,
-    multisample: SAMPLES,
+    // Coverage samples per mirror texel: four on high. Lit slivers in the
+    // mirror (the monitor's screen seen edge on, case LEDs, fairy bulbs) are
+    // thinner than a texel, and with two samples they were either caught or
+    // missed outright, so they blinked as the camera crept; four catch a share
+    // of them every frame. Cheaper tiers live with the blink.
+    multisample: quality.mirrorMsaa,
     shader: SHADER,
   });
   const material = mirror.material as ShaderMaterial;
@@ -195,6 +195,15 @@ export function buildWindowReflection(
   const size = new Vector2();
   const rect = new Vector4();
   mirror.onBeforeRender = (renderer, scene, camera, geometry, mat, group) => {
+    // A cheaper tier can turn the mirror off, or its MSAA down, while the room is up.
+    if (!quality.mirror) {
+      mirror.visible = false;
+      return;
+    }
+    if (target.samples !== quality.mirrorMsaa) {
+      target.samples = quality.mirrorMsaa;
+      target.dispose();
+    }
     // Not in the ambient-occlusion pass (it draws with one override
     // material), and not when the reflection would not show.
     if (scene.overrideMaterial !== null || strength.value < 0.01) return;
@@ -240,7 +249,7 @@ export function buildWindowReflection(
       // is faint: stronger, the bed, lamp and pictures hung in the glass over
       // the sunset like a second room.
       strength.value = lerp3(t, 1, 0.3, 0);
-      mirror.visible = strength.value >= 0.01;
+      mirror.visible = quality.mirror && strength.value >= 0.01;
     },
   };
 }

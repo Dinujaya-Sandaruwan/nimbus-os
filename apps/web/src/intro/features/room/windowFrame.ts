@@ -4,6 +4,7 @@ import { ROOM, WINDOW } from '@/intro/shared/layout';
 import { type Daylight, lerp3 } from '@/intro/shared/render/daylight';
 import { fadeGrazingLight, glass } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+import type { Quality } from '@/intro/shared/render/quality';
 
 import { buildWindowReflection } from './windowReflection';
 
@@ -115,7 +116,7 @@ function hinge(z: number, y: number, hardware: Material) {
  * double glazed behind beads, sealed with a rubber gasket, hung on barrel
  * hinges and closed with a lever handle; a trickle vent sits in the head.
  */
-export function buildWindowFrame(): { group: Group; daylight: Daylight } {
+export function buildWindowFrame(quality: Quality): { group: Group; daylight: Daylight } {
   const group = new Group();
   const paint = fadeGrazingLight(new MeshStandardMaterial({ color: '#d9d4ca', roughness: 0.55 }));
   // Warm-edge spacer: matte plastic, not bare aluminium, so the low sun
@@ -232,7 +233,9 @@ export function buildWindowFrame(): { group: Group; daylight: Daylight } {
   group.add(pane);
   // The real room mirrored in the glass, a hair in front of it, without
   // the frame itself, whose edges would double up against their reflections.
-  const reflection = buildWindowReflection(inner.z1 - inner.z0, inner.y1 - inner.y0, [group]);
+  const reflection = buildWindowReflection(inner.z1 - inner.z0, inner.y1 - inner.y0, quality, [
+    group,
+  ]);
   reflection.mesh.rotation.y = Math.PI / 2;
   reflection.mesh.position.set(GLASS_X + 0.001, y, z);
   group.add(reflection.mesh);
