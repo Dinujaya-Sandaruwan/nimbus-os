@@ -8,12 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Nimbus now opens in a 3D programmer's room. The fans stir as the cursor
-  reaches the PC. Click anywhere on its case: it lights up at once, on the very
-  next frame, with each fan in its own colour, a lit interior, soft LED strips
-  on the case and board, and a glow across the desk, wall and mat, in a slow
-  rainbow wave. The camera stays two seconds to take it in while the monitor
-  wakes to the Nimbus logo, then flies into it and Nimbus boots on it. Linux starts during the
+- The light and dark themes each have their own wallpaper, Dunes and Midnight
+  Dunes by default. Nimbus follows the theme of your computer until you pick one
+  in Appearance, and Settings > Wallpaper sets the picture for each theme. Both
+  choices are saved.
+- Nimbus now opens in a 3D programmer's room. The PC stays dark until
+  it is turned on. Click anywhere on its case: the button clicks and its ring
+  blinks at once, then the build climbs from dark to full colour over about two
+  and a half seconds, each fan in its own colour as it spins up, then the lit
+  interior, the LED strips and a glow on the wall behind it, in a slow rainbow
+  wave. The monitor then wakes to the Nimbus logo, and the camera flies into it and Nimbus boots on it. Linux starts during the
   fly-in, so the desktop is ready sooner. The power button's ring is always
   lit, so it is easy to find, and a chalk note on the wall points to it.
   The notice board can be read up close: a handwritten note explains why
