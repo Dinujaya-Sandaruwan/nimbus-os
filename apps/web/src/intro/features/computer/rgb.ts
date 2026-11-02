@@ -72,6 +72,19 @@ const WASH_HEIGHT = 0.9;
 const UNDER_DESK_HEIGHT = 0.5;
 const DESK_POOL_HEIGHT = 0.2;
 
+/**
+ * The colours the pools on the wall and desk keep to, as hues: cyan round to
+ * pink. Yellow and green added to a warm lamp's light go olive on the wall.
+ */
+const ROOM_HUE_FROM = 0.52;
+const ROOM_HUE_SPAN = 0.43;
+
+/** A hue from the whole wheel, folded into the room's range so it never jumps. */
+export function roomHue(hue: number): number {
+  const fold = hue < 0.5 ? hue * 2 : (1 - hue) * 2;
+  return ROOM_HUE_FROM + ROOM_HUE_SPAN * fold;
+}
+
 const smooth = (t: number) => {
   const c = Math.min(Math.max(t, 0), 1);
   return c * c * (3 - 2 * c);
@@ -112,6 +125,10 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
   /** Unlike the parts, a pool is added to what's behind it: at 0 it must be truly black. */
   function paintPool(target: MeshBasicMaterial, height: number, level: number): void {
     target.color.setHSL(hueAt(height), SATURATION, LIGHTNESS).multiplyScalar(level);
+  }
+
+  function paintRoomPool(target: MeshBasicMaterial, height: number, level: number): void {
+    target.color.setHSL(roomHue(hueAt(height)), SATURATION, LIGHTNESS).multiplyScalar(level);
   }
 
   return {
@@ -173,10 +190,10 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
       const inside = Math.max(pool, stir);
       paintPool(tower.interior.board, BOARD_HEIGHT, BOARD_GLOW_LEVEL * inside * day);
       paintPool(tower.interior.shroud, SHROUD_HEIGHT, SHROUD_GLOW_LEVEL * inside * day);
-      paintPool(room.bias, BIAS_HEIGHT, BIAS_LEVEL * pool * roomLight);
-      paintPool(room.wash, WASH_HEIGHT, WASH_LEVEL * pool * roomLight);
-      paintPool(room.under, UNDER_DESK_HEIGHT, UNDER_DESK_LEVEL * pool * roomLight);
-      paintPool(room.deskPool, DESK_POOL_HEIGHT, DESK_POOL_LEVEL * pool * roomLight);
+      paintRoomPool(room.bias, BIAS_HEIGHT, BIAS_LEVEL * pool * roomLight);
+      paintRoomPool(room.wash, WASH_HEIGHT, WASH_LEVEL * pool * roomLight);
+      paintRoomPool(room.under, UNDER_DESK_HEIGHT, UNDER_DESK_LEVEL * pool * roomLight);
+      paintRoomPool(room.deskPool, DESK_POOL_HEIGHT, DESK_POOL_LEVEL * pool * roomLight);
 
       // The case light comes on with the parts it sits beside.
       tower.caseLight.color.setHSL(hueAt(CASE_LIGHT_HEIGHT), SATURATION, LIGHTNESS);

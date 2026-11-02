@@ -2,7 +2,7 @@ import { Color, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { DeskLights } from './deskLights';
-import { BOOT, createRgb, lit, surge } from './rgb';
+import { BOOT, createRgb, lit, roomHue, surge } from './rgb';
 import type { Tower } from './tower';
 
 describe('the boot lights', () => {
@@ -34,6 +34,22 @@ describe('the boot lights', () => {
     expect(BOOT.done).toBeGreaterThanOrEqual(1.8);
     expect(BOOT.done).toBeLessThanOrEqual(2.2);
     expect(BOOT.monitor).toBeLessThan(BOOT.done);
+  });
+});
+
+describe('the colours on the wall', () => {
+  it('stays between cyan and pink, clear of the yellows that go olive by a warm lamp', () => {
+    for (let hue = 0; hue < 1; hue += 0.01) {
+      expect(roomHue(hue)).toBeGreaterThanOrEqual(0.5);
+      expect(roomHue(hue)).toBeLessThanOrEqual(0.96);
+    }
+  });
+
+  it('never jumps as the wave goes round', () => {
+    for (let hue = 0; hue < 1; hue += 0.01) {
+      expect(Math.abs(roomHue(hue + 0.01) - roomHue(hue))).toBeLessThan(0.02);
+    }
+    expect(roomHue(0)).toBeCloseTo(roomHue(0.9999), 2);
   });
 });
 
