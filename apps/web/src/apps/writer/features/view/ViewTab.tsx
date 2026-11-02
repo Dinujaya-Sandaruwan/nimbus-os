@@ -1,4 +1,4 @@
-import { File, FileText, MoveHorizontal, Scaling, ZoomIn } from 'lucide-react';
+import { File, MoveHorizontal, Scaling, ZoomIn } from 'lucide-react';
 
 import { RibbonButton } from '@/components/office/RibbonButton';
 import { RibbonCheck } from '@/components/office/RibbonFields';
@@ -9,11 +9,10 @@ import { openDialog, togglePane, useWriter, type ZoomFit } from '../../shared/ed
 import { ZOOM_DIALOG } from './ZoomDialog';
 
 /**
- * View: how the document is shown, what's shown beside it and how near.
+ * View: what's shown beside the document and how near.
  * The Navigation Pane is the find feature's, named by the app.
  */
 export function ViewTab({ navigationPane }: { navigationPane: string }) {
-  const mode = useWriter((state) => state.mode);
   const zoom = useWriter((state) => state.zoom);
   const zoomFit = useWriter((state) => state.zoomFit);
   const ruler = useWriter((state) => state.ruler);
@@ -24,16 +23,6 @@ export function ViewTab({ navigationPane }: { navigationPane: string }) {
 
   return (
     <>
-      <RibbonGroup label="Views">
-        <RibbonButton
-          label="Print Layout"
-          icon={<FileText size={26} />}
-          size="large"
-          pressed={mode === 'print'}
-          tip="See how the document will look when it's printed."
-          onClick={() => set({ mode: 'print' })}
-        />
-      </RibbonGroup>
       <RibbonGroup label="Show">
         <Rows>
           <RibbonCheck label="Ruler" checked={ruler} onChange={() => set({ ruler: !ruler })} />

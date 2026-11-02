@@ -29,8 +29,6 @@ export type RibbonTab =
 /** The File tab's pages, shown full-window in its backstage. */
 export type BackstagePage = 'home' | 'new' | 'open' | 'info' | 'print' | 'export';
 
-export type ViewMode = 'print' | 'read' | 'web' | 'outline' | 'draft';
-
 /** A zoom kept fitted to the window as it's resized: the page's width, or the whole page. */
 export type ZoomFit = 'width' | 'page';
 
@@ -46,7 +44,6 @@ export interface WriterState {
   /** The File tab's page, covering the window while it's open. */
   backstage: BackstagePage | null;
   ribbonCollapsed: boolean;
-  mode: ViewMode;
   /** Zoom as a fraction, 1 for 100%. */
   zoom: number;
   /** What the zoom is kept fitted to, until it's zoomed by hand. */
@@ -127,7 +124,6 @@ export function createWriterStore(
     tab: 'home',
     backstage: null,
     ribbonCollapsed: false,
-    mode: 'print',
     zoom: 1,
     zoomFit: null,
     ruler: false,

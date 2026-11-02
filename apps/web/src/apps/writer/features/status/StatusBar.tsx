@@ -1,18 +1,14 @@
-import { FileText, Minus, Plus } from 'lucide-react';
-import { useDeferredValue, useMemo, type ReactNode } from 'react';
+import { Minus, Plus } from 'lucide-react';
+import { useDeferredValue, useMemo } from 'react';
 
 import { docAttrs } from '../../shared/model/document';
 import { countText } from '../../shared/editor/count';
-import { useWriter, useWriterStore, type ViewMode } from '../../shared/editor/store';
+import { useWriter, useWriterStore } from '../../shared/editor/store';
 import { sliderToZoom, stepZoom, zoomToSlider } from '../../shared/editor/zoom';
 
 import styles from './StatusBar.module.css';
 
 const SLIDER_STEPS = 1000;
-
-const VIEWS: { mode: ViewMode; label: string; icon: ReactNode }[] = [
-  { mode: 'print', label: 'Print Layout', icon: <FileText size={14} /> },
-];
 
 /** "English (United States)" for `en-US`, as Word names languages. */
 function languageName(tag: string): string {
@@ -127,8 +123,6 @@ export function StatusBar({
   const pageCount = useWriter((state) => state.pageCount);
   const currentPage = useWriter((state) => state.currentPage);
   const lang = useWriter((state) => docAttrs(state.editor.doc).settings.lang);
-  const mode = useWriter((state) => state.mode);
-  const set = useWriter((state) => state.set);
 
   return (
     <footer className={styles.bar} aria-label="Status Bar">
@@ -140,22 +134,6 @@ export function StatusBar({
         <span className={styles.item}>{languageName(lang)}</span>
       </div>
       <div className={styles.side}>
-        <div className={styles.views} role="group" aria-label="Views">
-          {VIEWS.map((view) => (
-            <button
-              key={view.mode}
-              type="button"
-              className={styles.icon}
-              aria-label={view.label}
-              aria-pressed={mode === view.mode}
-              title={view.label}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => set({ mode: view.mode })}
-            >
-              {view.icon}
-            </button>
-          ))}
-        </div>
         <Zoom onOpen={onZoom} />
       </div>
     </footer>

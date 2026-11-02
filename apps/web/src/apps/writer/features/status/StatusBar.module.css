@@ -59,17 +59,6 @@
   background: var(--hover);
 }
 
-.icon[aria-pressed='true'] {
-  background: var(--office-pressed);
-  color: var(--text-primary);
-}
-
-.views {
-  display: flex;
-  gap: 2px;
-  margin-right: 8px;
-}
-
 .zoom {
   display: flex;
   align-items: center;
