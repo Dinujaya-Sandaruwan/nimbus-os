@@ -1,4 +1,11 @@
-import { BoxGeometry, Group, MeshBasicMaterial, PointLight } from 'three';
+import {
+  AdditiveBlending,
+  BoxGeometry,
+  Float32BufferAttribute,
+  Group,
+  MeshBasicMaterial,
+  RingGeometry,
+} from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { DESK, MONITOR, ROOM, TOWER } from '@/intro/shared/layout';
@@ -13,6 +20,11 @@ const MAT_AT = { x: 1.26, z: -1.63 } as const;
 const EDGE_HEIGHT = 0.006;
 /** Columns of vertices along the desk: enough for a smooth wave and fill edge. */
 const EDGE_COLUMNS = 80;
+/** Rings and spokes of a pool of light: enough for its edge to read as a smooth falloff. */
+const POOL_RINGS = 16;
+const POOL_SPOKES = 48;
+/** Clear of the surface a pool lies on, so it doesn't fight with it. */
+const POOL_LIFT = 0.0012;
 
 /** The strip along the front of the desk, filling from the tower's end out across it. */
 function buildDeskEdge(): GradientStrip {
@@ -47,23 +59,71 @@ function buildMatEdge() {
 }
 
 /**
+ * A soft pool of light on a flat surface, brightest in the middle and fading
+ * to nothing at its rim. It is added to whatever is drawn behind it and hidden
+ * by anything in front. It starts black rather than hidden, so its program is
+ * in use from the first frame and the press costs nothing to draw.
+ */
+function buildPool(radiusX: number, radiusY: number) {
+  const geometry = new RingGeometry(0, 1, POOL_SPOKES, POOL_RINGS);
+  const position = geometry.getAttribute('position');
+  const colours = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    const r2 = position.getX(i) ** 2 + position.getY(i) ** 2;
+    const falloff = Math.max(0, 1 - r2) ** 2;
+    colours.fill(falloff, i * 3, i * 3 + 3);
+  }
+  geometry.setAttribute('color', new Float32BufferAttribute(colours, 3));
+  geometry.scale(radiusX, radiusY, 1);
+  const material = markLive(
+    new MeshBasicMaterial({
+      color: '#000000',
+      vertexColors: true,
+      transparent: true,
+      blending: AdditiveBlending,
+      depthWrite: false,
+      fog: false,
+    }),
+  );
+  const mesh = makeMesh(geometry, material, { castShadow: false, receiveShadow: false });
+  // First of the see-through things, so glass in front draws over it.
+  mesh.renderOrder = -1;
+  return { mesh, material };
+}
+
+/**
  * The lighting round the PC rather than on it, so the whole corner of the room
  * changes at the press: a strip along the desk's front, a line round the mat,
- * a bias light behind the monitor and a wash on the wall behind the tower.
- * The two lights are the only real ones; the rest are drawn glowing.
+ * and pools of light on the wall behind the monitor and tower, on the desk by
+ * the tower and under the screen. The pools are drawn, not lit: a real light
+ * coming on changes the shader every material in the room is drawn with, and
+ * on a first visit the GPU takes seconds to build those shaders.
  */
 export function buildDeskLights() {
   const group = new Group();
   group.name = 'desk lights';
   const edge = buildDeskEdge();
   const mat = buildMatEdge();
-  // Short-reaching, so they colour the wall and desk nearby and leave the room be.
-  const bias = new PointLight('#ffffff', 0, 1.5, 1.3);
-  bias.position.set(MONITOR.x, MONITOR.y + 0.03, (MONITOR.z + ROOM.backZ) / 2);
-  const wash = new PointLight('#ffffff', 0, 1.3, 1.3);
-  wash.position.set(TOWER.x - 0.02, DESK.topY + TOWER.height + 0.05, TOWER.z - 0.1);
-  group.add(edge.mesh, mat.mesh, bias, wash);
-  return { group, edge, mat: mat.material, bias, wash };
+  const bias = buildPool(0.95, 0.62);
+  bias.mesh.position.set(MONITOR.x, MONITOR.y + 0.03, ROOM.backZ + POOL_LIFT);
+  const wash = buildPool(0.72, 0.68);
+  wash.mesh.position.set(TOWER.x, DESK.topY + TOWER.height * 0.75, ROOM.backZ + POOL_LIFT);
+  const deskPool = buildPool(0.5, 0.42);
+  deskPool.mesh.rotation.x = -Math.PI / 2;
+  deskPool.mesh.position.set(TOWER.x - 0.1, DESK.topY + POOL_LIFT, TOWER.z + 0.12);
+  const spill = buildPool(0.62, 0.36);
+  spill.mesh.rotation.x = -Math.PI / 2;
+  spill.mesh.position.set(MONITOR.x, DESK.topY + MAT.thickness + POOL_LIFT, MONITOR.z + 0.32);
+  group.add(edge.mesh, mat.mesh, bias.mesh, wash.mesh, deskPool.mesh, spill.mesh);
+  return {
+    group,
+    edge,
+    mat: mat.material,
+    bias: bias.material,
+    wash: wash.material,
+    deskPool: deskPool.material,
+    spill: spill.material,
+  };
 }
 
 export type DeskLights = ReturnType<typeof buildDeskLights>;

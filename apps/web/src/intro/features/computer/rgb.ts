@@ -48,9 +48,10 @@ const WAVE_SPAN = 0.55;
 const WAVE_SPEED = 0.07;
 /** Brightest the strips are drawn at night, like the fan rings: past the bloom's threshold. */
 const FRONT_GLOW = 1.2;
-/** How strongly the wall behind the monitor and tower takes the colour. */
-const BIAS_LEVEL = 1.5;
-const WASH_LEVEL = 1.3;
+/** How bright the pools of light on the wall and desk are drawn at their middles. */
+const BIAS_LEVEL = 0.5;
+const WASH_LEVEL = 0.45;
+const DESK_POOL_LEVEL = 0.3;
 /** Where each fan sits up the case, 0 at the floor to 1 at the roof, for the wave. */
 const FAN_HEIGHT = [0.2, 0.45, 0.7, 0.95, 0.95, 0.75];
 const RAM_HEIGHT = 0.72;
@@ -61,6 +62,7 @@ const GLOW_HEIGHT = 0.4;
 const MAT_HEIGHT = 0.1;
 const BIAS_HEIGHT = 0.5;
 const WASH_HEIGHT = 0.9;
+const DESK_POOL_HEIGHT = 0.2;
 
 const smooth = (t: number) => {
   const c = Math.min(Math.max(t, 0), 1);
@@ -101,6 +103,11 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
 
   function paint(target: MeshBasicMaterial, height: number, level: number): void {
     target.color.setHSL(hueAt(height), SATURATION, LIGHTNESS).multiplyScalar(level).addScalar(0.02);
+  }
+
+  /** Unlike the parts, a pool is added to what's behind it: at 0 it must be truly black. */
+  function paintPool(target: MeshBasicMaterial, height: number, level: number): void {
+    target.color.setHSL(hueAt(height), SATURATION, LIGHTNESS).multiplyScalar(level);
   }
 
   return {
@@ -144,10 +151,10 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
         out.setHSL(hueAt(along), SATURATION, LIGHTNESS),
       );
       paint(room.mat, MAT_HEIGHT, trim);
-      room.bias.color.setHSL(hueAt(BIAS_HEIGHT), SATURATION, LIGHTNESS);
-      room.bias.intensity = BIAS_LEVEL * lit(clock, BOOT.peripherals, 0.2) * jolt;
-      room.wash.color.setHSL(hueAt(WASH_HEIGHT), SATURATION, LIGHTNESS);
-      room.wash.intensity = WASH_LEVEL * lit(clock, BOOT.peripherals, 0.2) * jolt;
+      const pool = lit(clock, BOOT.peripherals, 0.2) * jolt;
+      paintPool(room.bias, BIAS_HEIGHT, BIAS_LEVEL * pool);
+      paintPool(room.wash, WASH_HEIGHT, WASH_LEVEL * pool);
+      paintPool(room.deskPool, DESK_POOL_HEIGHT, DESK_POOL_LEVEL * pool);
 
       // The case lights come on with the parts they sit beside.
       tower.caseLight.color.setHSL(hueAt(CASE_LIGHT_HEIGHT), SATURATION, LIGHTNESS);

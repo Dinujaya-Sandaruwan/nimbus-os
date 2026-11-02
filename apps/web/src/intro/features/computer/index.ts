@@ -1,4 +1,4 @@
-import { Color, Group, type Light, type Object3D, RectAreaLight, Vector3 } from 'three';
+import { Color, Group, type Light, type Object3D, type Vector3 } from 'three';
 
 import { ease, type Tweens, wait } from '@/intro/shared/anim/tweens';
 import { lerp3 } from '@/intro/shared/render/daylight';
@@ -31,7 +31,8 @@ const SPLASH_LEVEL = 0.9;
  * it: faint and cool, as a mostly black screen gives, but enough that the
  * room shows the monitor came on.
  */
-const SPILL_LEVEL = 1.4;
+/** The lit panel's pool of light on the desk under it, at its middle. */
+const SPILL_LEVEL = 0.16;
 const SPILL = new Color('#d3defc');
 /** How far into the boot the first frame after the press lands, in seconds. */
 const PRESS_HEAD_START = 0.06;
@@ -51,13 +52,6 @@ export function buildComputer() {
   const peripherals = buildPeripherals();
   const deskLights = buildDeskLights();
   group.add(tower.group, monitor.group, peripherals.group, deskLights.group);
-
-  // The lit panel as a light, off until the splash comes up.
-  const { width: sw, height: sh } = monitor.screenSize;
-  const spill = new RectAreaLight(SPILL, 0, sw, sh);
-  spill.position.copy(monitor.screenCenter).addScaledVector(monitor.screenNormal, 0.004);
-  spill.lookAt(new Vector3().copy(monitor.screenCenter).add(monitor.screenNormal));
-  group.add(spill);
 
   const rgb = createRgb(tower, peripherals, deskLights);
   const state = {
@@ -82,7 +76,7 @@ export function buildComputer() {
     /** Meshes that count as clicking the power button. */
     powerTargets: [tower.hotspot, tower.button] as Object3D[],
     /** The lights that stay dark until the machine is switched on. */
-    powerLights: [tower.glowLight, spill, deskLights.bias, deskLights.wash] as Light[],
+    powerLights: [tower.glowLight] as Light[],
     screen: {
       center: monitor.screenCenter,
       normal: monitor.screenNormal,
@@ -182,7 +176,7 @@ export function buildComputer() {
           easing: ease.outCubic,
           update: (t) => {
             monitor.screen.emissive.setScalar(t * SPLASH_LEVEL);
-            spill.intensity = t * SPILL_LEVEL;
+            deskLights.spill.color.copy(SPILL).multiplyScalar(t * SPILL_LEVEL);
           },
         });
       });
