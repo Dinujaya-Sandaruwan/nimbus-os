@@ -3,6 +3,11 @@
  * .xlsx parts that keep it, and what Insert and Delete do to it.
  */
 export { PageSetupDialog } from './PageSetupDialog';
-export { PageSetupGroup, ScaleToFitGroup, SheetOptionsGroup } from './PageSetupGroups';
+export {
+  HeaderFooterButton,
+  PageSetupGroup,
+  ScaleToFitGroup,
+  SheetOptionsGroup,
+} from './PageSetupGroups';
 export { usePageSetupShifts } from './pageSetupShifter';
 export { pageSetupXlsx } from './xlsx/pageSetupXml';

@@ -1,6 +1,7 @@
 import {
   Columns3,
   FileText,
+  PanelTop,
   Printer,
   RectangleHorizontal,
   Rows3,
@@ -41,6 +42,20 @@ function usePageSetup() {
   useSheets((state) => state.revision);
   const sheet = useSheets(activeSheetOf);
   return { store, sheet, setup: pageSetupOf(sheet) };
+}
+
+/** Insert > Header & Footer: the Page Setup tab that writes them. */
+export function HeaderFooterButton() {
+  const store = useSheetsStore();
+  return (
+    <RibbonButton
+      label="Header & Footer"
+      icon={<PanelTop size={22} strokeWidth={1.4} aria-hidden="true" />}
+      size="large"
+      tip="Add a header or footer, as page numbers or the date, to the printed pages."
+      onClick={() => store.getState().openDialog(PAGE_SETUP, 'headerFooter')}
+    />
+  );
 }
 
 /** Page Layout > Page Setup: Margins, Orientation, Size, Print Area, Breaks and Print Titles. */

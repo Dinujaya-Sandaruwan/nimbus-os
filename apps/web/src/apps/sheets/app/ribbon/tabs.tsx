@@ -58,7 +58,12 @@ import { FormatButton } from './FormatButton';
 import { HomeTab } from './HomeTab';
 import { InsertTab } from './InsertTab';
 import { PageLayoutTab } from './PageLayoutTab';
-import { PageSetupGroup, ScaleToFitGroup, SheetOptionsGroup } from '../../features/pageSetup';
+import {
+  HeaderFooterButton,
+  PageSetupGroup,
+  ScaleToFitGroup,
+  SheetOptionsGroup,
+} from '../../features/pageSetup';
 import { ReviewTab } from './ReviewTab';
 import { ViewTab } from './ViewTab';
 
@@ -105,6 +110,7 @@ export function ribbonTabs(): TabDef[] {
           charts={<InsertChartButtons />}
           link={<LinkButton />}
           comment={<NewCommentButton />}
+          headerFooter={<HeaderFooterButton />}
         />
       ),
     },

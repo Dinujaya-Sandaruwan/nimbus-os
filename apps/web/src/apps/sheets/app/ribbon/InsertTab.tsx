@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { RibbonGroup } from '@/components/office/RibbonGroup';
 
-/** Insert, in Excel's order: tables, charts, links and comments. */
+/** Insert, in Excel's order: tables, charts, links, comments and text. */
 export function InsertTab({
   pivotTable,
   recommendedPivots,
@@ -10,6 +10,7 @@ export function InsertTab({
   charts,
   link,
   comment,
+  headerFooter,
 }: {
   /** PivotTable, which opens Create PivotTable. */
   pivotTable: ReactNode;
@@ -23,6 +24,8 @@ export function InsertTab({
   link: ReactNode;
   /** Comment, which starts a thread on the active cell. */
   comment: ReactNode;
+  /** Header & Footer, which opens Page Setup on them. */
+  headerFooter: ReactNode;
 }) {
   return (
     <>
@@ -34,6 +37,7 @@ export function InsertTab({
       <RibbonGroup label="Charts">{charts}</RibbonGroup>
       <RibbonGroup label="Links">{link}</RibbonGroup>
       <RibbonGroup label="Comments">{comment}</RibbonGroup>
+      <RibbonGroup label="Text">{headerFooter}</RibbonGroup>
     </>
   );
 }
