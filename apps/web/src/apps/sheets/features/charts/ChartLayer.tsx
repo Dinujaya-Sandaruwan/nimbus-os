@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 import type { PaneGeometry } from '../../shared/grid/contracts';
-import { columnLeft, rowTop, type AnchorPoint, type PixelRect } from '../../shared/model/anchor';
+import { inPane, paneRect, sheetRect } from '../../shared/grid/floating';
 import type { Chart } from '../../shared/model/charts';
 import type { Workbook } from '../../shared/model/workbook';
 import { useSheets, useSheetsStore } from '../../shared/store/store';
@@ -16,40 +16,6 @@ import {
   updateChart,
 } from './commands';
 import { resolveChart } from './resolve';
-
-/** Where an anchor corner falls in a pane: its cell's corner plus the offset, at the zoom. */
-function panePoint(pane: PaneGeometry, point: AnchorPoint): { x: number; y: number } {
-  const cell = pane.rect({ top: point.row, left: point.col, bottom: point.row, right: point.col });
-  return {
-    x: cell.left + Math.min(point.colOffset * pane.scale, cell.width),
-    y: cell.top + Math.min(point.rowOffset * pane.scale, cell.height),
-  };
-}
-
-/** A chart's box in the pane's pixels. */
-function paneRect(pane: PaneGeometry, chart: Chart): PixelRect {
-  const from = panePoint(pane, chart.anchor.from);
-  const to = panePoint(pane, chart.anchor.to);
-  return {
-    x: from.x,
-    y: from.y,
-    width: Math.max(0, to.x - from.x),
-    height: Math.max(0, to.y - from.y),
-  };
-}
-
-/** A box in the pane's pixels as sheet pixels, which is what anchors are made from. */
-function sheetRect(pane: PaneGeometry, rect: PixelRect): PixelRect {
-  const { sheet, scale } = pane;
-  const col = pane.cols.first;
-  const row = pane.rows.first;
-  return {
-    x: columnLeft(sheet, col) + (rect.x - pane.x(col)) / scale,
-    y: rowTop(sheet, row) + (rect.y - pane.y(row)) / scale,
-    width: rect.width / scale,
-    height: rect.height / scale,
-  };
-}
 
 /** One chart over the cells, its data read from the workbook as it stands. */
 function SheetChart({
@@ -76,9 +42,8 @@ function SheetChart({
     const frame = holder.current?.querySelector<HTMLElement>('[role="figure"]');
     if (frame && !frame.contains(document.activeElement)) frame.focus({ preventScroll: true });
   }, [active]);
-  const rect = paneRect(pane, chart);
-  if (rect.x > pane.width || rect.y > pane.height || rect.x + rect.width < 0) return null;
-  if (rect.y + rect.height < 0 || rect.width <= 0 || rect.height <= 0) return null;
+  const rect = paneRect(pane, chart.anchor);
+  if (!inPane(pane, rect)) return null;
   return (
     <div ref={holder} className={styles.chart}>
       <ChartFrame

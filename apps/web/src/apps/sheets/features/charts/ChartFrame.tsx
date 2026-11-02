@@ -11,13 +11,13 @@ import {
 import type { ColorTheme } from '@/components/office/color';
 import { OFFICE_THEME } from '@/components/office/theme';
 
+import { dragRect, HANDLES, SLOP, type Handle } from '../../shared/grid/floating';
 import type { PixelRect } from '../../shared/model/anchor';
 import type { Chart } from '../../shared/model/charts';
 import { ChartElementsMenu } from './ChartElementsMenu';
 import { ChartStylesMenu } from './ChartStylesMenu';
 import { ChartView } from './ChartView';
 import { deletePart } from './editChart';
-import { dragRect, HANDLES, SLOP, type Handle } from './dragRect';
 import { Flyout } from './Flyout';
 import type { ChartPart } from './geometry';
 import type { ResolvedChart } from './resolve';
