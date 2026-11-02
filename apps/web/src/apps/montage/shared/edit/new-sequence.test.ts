@@ -31,7 +31,7 @@ describe('sequenceFromClip', () => {
     const { project, sequence } = sequenceFromClip(withItem(clip), clip);
     expect(project.items[sequence.id]).toBe(sequence);
     expect(sequence).toMatchObject({
-      name: 'beach.mp4',
+      name: 'beach',
       width: 1280,
       height: 720,
       rate: { num: 25, den: 1 },

@@ -164,5 +164,6 @@ export function sequenceFrameAt(
 /** A file name for the sequence, safe on any disk. */
 export function exportName(name: string, format: ExportFormat): string {
   const base = name.replace(/[\\/:*?"<>|]+/g, '-').trim() || 'Sequence';
-  return `${base}.${FORMATS[format].extension}`;
+  const extension = `.${FORMATS[format].extension}`;
+  return base.toLowerCase().endsWith(extension) ? base : base + extension;
 }

@@ -95,5 +95,6 @@ describe('export settings', () => {
     expect(exportName('Sequence 01', 'mp4')).toBe('Sequence 01.mp4');
     expect(exportName('Cut: final/v2', 'webm')).toBe('Cut- final-v2.webm');
     expect(exportName('  ', 'wav')).toBe('Sequence.wav');
+    expect(exportName('beach.mp4', 'mp4')).toBe('beach.mp4');
   });
 });
