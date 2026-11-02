@@ -93,10 +93,7 @@ export function ExportPage({
               <>
                 <li>Keeps the layout, fonts and pictures just as they are on the pages</li>
                 <li>Opens the same on any computer, and can’t easily be changed</li>
-                <li>
-                  The pages are saved as pictures, so their text can’t be selected. For text that
-                  can, use Print and choose Save as PDF.
-                </li>
+                <li>Its words can be selected and searched, wherever Western fonts cover them</li>
               </>
             )}
           </ul>

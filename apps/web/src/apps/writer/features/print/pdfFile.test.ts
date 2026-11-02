@@ -25,10 +25,10 @@ describe('picturePdf', () => {
     const start = Number(/startxref\n(\d+)/.exec(text)?.[1]);
     expect(text.slice(start, start + 4)).toBe('xref');
     const entries = [...text.slice(start).matchAll(/^(\d{10}) 00000 n $/gm)];
-    expect(entries).toHaveLength(9);
+    expect(entries).toHaveLength(10);
     entries.forEach((entry, index) => {
       const offset = Number(entry[1]);
-      expect(text.slice(offset, offset + 8)).toBe(`${String(index + 1)} 0 obj\n`);
+      expect(text.startsWith(`${String(index + 1)} 0 obj\n`, offset)).toBe(true);
     });
   });
 
@@ -38,6 +38,21 @@ describe('picturePdf', () => {
     expect(text).toContain('q 612 0 0 792 0 0 cm /Page Do Q');
     expect(text).toContain('/Width 1632 /Height 2112');
     expect(text).toContain('\xff\xd8\x02\xff\xd9');
+  });
+
+  it('lays the words over the picture without painting them', () => {
+    const words = [
+      { text: 'Café', x: 72, y: 700.5, size: 11, stretch: 98.5 },
+      { text: '“quoted”—', x: 100, y: 700.5, size: 11, stretch: 100 },
+      { text: 'සිංහල', x: 150, y: 700.5, size: 11, stretch: 100 },
+    ];
+    const pdf = latin1(picturePdf([{ ...picture(1), words }]));
+    expect(pdf).toContain('/Font << /Word 4 0 R >>');
+    expect(pdf).toContain('/BaseFont /Helvetica /Encoding /WinAnsiEncoding');
+    expect(pdf).toContain('BT 3 Tr\n/Word 11 Tf 98.5 Tz 1 0 0 1 72 700.5 Tm <436166E9> Tj');
+    expect(pdf).toContain('<9371756F7465649497> Tj\nET');
+    // Words the font hasn't got stay in the picture only.
+    expect(pdf.match(/Tj/g)).toHaveLength(2);
   });
 
   it('keeps the document’s properties', () => {
