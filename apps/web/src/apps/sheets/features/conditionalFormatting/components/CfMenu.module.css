@@ -2,8 +2,6 @@
   min-width: 220px;
   padding: 4px 0;
   font-size: 12px;
-  color: #262626;
-  background: #ffffff;
 }
 
 .item {
@@ -26,39 +24,41 @@
 
 .button:hover,
 .button[aria-expanded='true'] {
-  background: #e6f2ea;
+  background: var(--hover);
 }
 
 .button:disabled {
-  color: #a6a6a6;
+  opacity: 0.45;
 }
 
 .arrow {
   margin-left: auto;
 }
 
+/* Fixed, so the popover's scrolling doesn't clip it: see CfSubmenu. */
 .submenu {
-  position: absolute;
-  top: -4px;
-  left: 100%;
+  position: fixed;
   z-index: 1;
+  overflow: auto;
   min-width: 200px;
+  max-height: calc(100vh - 12px);
   padding: 4px 0;
-  background: #ffffff;
-  border: 1px solid #c8c8c8;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  border: 0.5px solid var(--glass-edge);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
 }
 
 .separator {
   height: 1px;
   margin: 4px 0;
-  background: #e1e1e1;
+  background: var(--separator);
 }
 
 .heading {
   padding: 4px 12px;
   font-weight: 600;
-  background: #f3f3f3;
+  color: var(--text-secondary);
 }
 
 .gallery {
@@ -84,6 +84,6 @@
 }
 
 .swatch:hover {
-  border-color: #217346;
-  background: #e6f2ea;
+  border-color: var(--accent);
+  background: var(--hover);
 }

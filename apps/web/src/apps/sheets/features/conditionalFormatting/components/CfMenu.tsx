@@ -10,6 +10,7 @@ import type { QuickKind } from '../logic/quick';
 
 import { CfIconGlyph } from './CfIconGlyph';
 import styles from './CfMenu.module.css';
+import { CfSubmenu } from './CfSubmenu';
 import { ICON_SET_GROUPS } from './iconCatalog';
 
 const HIGHLIGHT: readonly [QuickKind, string][] = [
@@ -104,11 +105,7 @@ export function CfMenu({
         {label}
         <ChevronRight size={12} className={styles.arrow} />
       </button>
-      {open === label && (
-        <div className={styles.submenu} role="menu" aria-label={label}>
-          {children}
-        </div>
-      )}
+      {open === label && <CfSubmenu label={label}>{children}</CfSubmenu>}
     </div>
   );
 
@@ -204,12 +201,12 @@ export function CfMenu({
           </>,
         )}
         {separator}
-        {item('New Rule...', { kind: 'newRule' })}
+        <div onMouseEnter={() => setOpen(null)}>{item('New Rule...', { kind: 'newRule' })}</div>
         {submenu('Clear Rules', [
           item('Clear Rules from Selected Cells', { kind: 'clear', scope: 'selection' }),
           item('Clear Rules from Entire Sheet', { kind: 'clear', scope: 'sheet' }),
         ])}
-        {item('Manage Rules...', { kind: 'manage' })}
+        <div onMouseEnter={() => setOpen(null)}>{item('Manage Rules...', { kind: 'manage' })}</div>
       </div>
     </Popover>
   );

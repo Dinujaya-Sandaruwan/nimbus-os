@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { placeSubmenu } from '../logic/placeSubmenu';
+
 import { CfMenu } from './CfMenu';
 
 beforeAll(() => {
@@ -53,5 +55,33 @@ describe('CfMenu', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Clear Rules' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Clear Rules from Entire Sheet' }));
     expect(onPick).toHaveBeenCalledWith({ kind: 'clear', scope: 'sheet' });
+  });
+
+  it('opens submenus outside the scrolling popover, and closes them over a plain row', () => {
+    setup();
+    fireEvent.mouseEnter(screen.getByRole('menuitem', { name: 'Data Bars' }).parentElement!);
+    const panel = screen.getByRole('menu', { name: 'Data Bars' });
+    expect(panel.style.left).not.toBe('');
+    fireEvent.mouseEnter(
+      screen.getByRole('menuitem', { name: 'New Rule...' }).parentElement!.parentElement!,
+    );
+    expect(screen.queryByRole('menu', { name: 'Data Bars' })).toBeNull();
+  });
+
+  it('places a submenu on the side and at the height that fit the screen', () => {
+    const screenSize = { width: 1000, height: 600 };
+    const size = { width: 200, height: 300 };
+    expect(placeSubmenu({ left: 100, right: 300, top: 100 }, size, screenSize)).toEqual({
+      x: 300,
+      y: 96,
+    });
+    expect(placeSubmenu({ left: 700, right: 900, top: 100 }, size, screenSize)).toEqual({
+      x: 500,
+      y: 96,
+    });
+    expect(placeSubmenu({ left: 100, right: 300, top: 500 }, size, screenSize)).toEqual({
+      x: 300,
+      y: 294,
+    });
   });
 });
