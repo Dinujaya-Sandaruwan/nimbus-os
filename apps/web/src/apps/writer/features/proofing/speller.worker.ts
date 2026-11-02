@@ -1,5 +1,7 @@
 import nspell from 'nspell';
 
+import { rankSuggestions } from './rank';
+
 export type SpellOp =
   | { op: 'load'; aff: string; dic: string }
   | { op: 'check'; words: string[] }
@@ -33,7 +35,7 @@ async function handle(request: SpellRequest): Promise<string[]> {
   const speller = loaded;
   return request.op === 'check'
     ? request.words.filter((word) => !speller.correct(word))
-    : speller.suggest(request.word);
+    : rankSuggestions(request.word, speller.suggest(request.word));
 }
 
 self.onmessage = (event: MessageEvent<SpellRequest>) => {
