@@ -6,7 +6,7 @@ import { activeLayer, type Studio } from '../state/store';
 import { clearGuides } from '../tools/guides';
 import type { ToolApi } from '../tools/types';
 import { heavyMenu } from './busy';
-import { openFile, revertFile, saveFile, saveFileAs } from './file';
+import { exportPsd, openFile, revertFile, saveFile, saveFileAs } from './file';
 import { editMenu } from './edit';
 import { filterMenu } from './filter';
 import { imageMenu } from './image';
@@ -68,6 +68,7 @@ function fileMenu(api: ToolApi, state: Studio): StudioMenu {
         keys: ['Ctrl+Alt+Shift+W'],
         onSelect: () => state.set({ dialog: { kind: 'export' } }),
       },
+      { label: 'Export Photoshop Copy…', onSelect: () => void exportPsd(api) },
       {
         label: 'Revert',
         disabled: !state.path,

@@ -79,6 +79,7 @@ const TYPES: Record<string, TypeInfo> = {
   bmp: { category: 'image', kind: 'BMP Image', mime: 'image/bmp' },
   ico: { category: 'image', kind: 'Icon', mime: 'image/x-icon' },
   ora: { category: 'design', kind: 'OpenRaster Image', mime: 'image/openraster' },
+  psd: { category: 'design', kind: 'Photoshop Image', mime: 'image/vnd.adobe.photoshop' },
   docx: {
     category: 'document',
     kind: 'Word Document',

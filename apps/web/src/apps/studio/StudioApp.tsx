@@ -16,6 +16,7 @@ import {
   type NewDocumentSpec,
 } from './commands/file';
 import type { Doc } from './engine/document';
+import { openNotice } from './io/files';
 import { createStudioStore, isDirty, StudioContext, type StudioStore } from './state/store';
 import { Spinner } from './ui/Spinner';
 import { StartPage, type StartChoice } from './ui/StartPage';
@@ -91,11 +92,14 @@ export default function StudioApp({ args }: AppProps) {
   const [store, setStore] = useState<StudioStore | null>(null);
 
   if (loaded.kind === 'ready' && !store) {
-    setStore(createStudioStore(loaded.doc, loaded.path, loaded.name));
+    const opened = createStudioStore(loaded.doc, loaded.path, loaded.name);
+    opened.getState().setStatus(openNotice(loaded.doc));
+    setStore(opened);
   }
 
   const choose = (choice: StartChoice) => {
     const next = createStudioStore(choice.doc, choice.path, choice.name);
+    next.getState().setStatus(openNotice(choice.doc));
     if (choice.askSize) next.getState().set({ dialog: { kind: 'new-document' } });
     setStore(next);
   };

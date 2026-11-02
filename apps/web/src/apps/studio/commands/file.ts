@@ -12,12 +12,13 @@ import { typeOfEntry } from '@/system/fs/types';
 import { launchApp } from '@/system/launch';
 
 import type { RGB } from '../engine/color';
-import { createDocument, type Doc } from '../engine/document';
+import { createDocument, detachBuffers, type Doc } from '../engine/document';
 import { MAX_SIDE } from '../io/codec';
 import {
   encodeExport,
   exportPixels,
   formatFor,
+  openNotice,
   readDocument,
   SAVE_FORMATS,
   withExtension,
@@ -25,6 +26,7 @@ import {
   type ExportOptions,
   type SaveFormat,
 } from '../io/files';
+import { unwrittenInPsd, writePsd } from '../io/psd';
 import { isDirty, type StudioStore } from '../state/store';
 import { whileBusy } from './busy';
 import { rememberFile } from './recents';
@@ -38,7 +40,7 @@ export interface CommandContext {
 export const openable = (entry: FileEntry): boolean =>
   entry.type === 'directory' ||
   typeOfEntry(entry).category === 'image' ||
-  /\.ora$/i.test(entry.name);
+  /\.(ora|psd)$/i.test(entry.name);
 
 const MAX_BYTES = 256 * 1024 * 1024;
 
@@ -99,7 +101,9 @@ async function reload(
   try {
     await whileBusy(ctx.store, label, async () => {
       const doc = await loadFile(target);
-      ctx.store.getState().load(doc, target, basename(target));
+      const state = ctx.store.getState();
+      state.load(doc, target, basename(target));
+      state.setStatus(openNotice(doc));
     });
   } catch (error) {
     await alertFailure(ctx, `“${basename(target)}” couldn’t be ${verb}.`, error);
@@ -148,8 +152,47 @@ export async function saveFileAs(ctx: CommandContext): Promise<boolean> {
     title: 'Save As',
   });
   if (!target) return false;
+  if (/\.psd$/i.test(target)) return writePsdCopy(ctx, target);
   const withFormat = formatFor(target) ? target : `${target}.${format?.extension ?? 'ora'}`;
   return write(ctx, withFormat);
+}
+
+/**
+ * Writes a Photoshop copy. The document stays as it is, since type and shapes
+ * would come back as plain pixels: its own file keeps them editable.
+ */
+async function writePsdCopy(ctx: CommandContext, target: string): Promise<boolean> {
+  const { doc, setStatus } = ctx.store.getState();
+  const done = await whileBusy(ctx.store, `Exporting ${basename(target)}…`, async () => {
+    try {
+      await fs.write(target, writePsd(detachBuffers(doc)));
+      const lost = unwrittenInPsd(doc);
+      setStatus(
+        lost
+          ? `Exported ${basename(target)}. Adjustment layers only show in its merged picture.`
+          : `Exported ${basename(target)}.`,
+      );
+      return true;
+    } catch (error) {
+      setStatus(null);
+      await alertFailure(ctx, `“${basename(target)}” couldn’t be exported.`, error);
+      return false;
+    }
+  });
+  return done ?? false;
+}
+
+/** File › Export Photoshop Copy. */
+export async function exportPsd(ctx: CommandContext): Promise<boolean> {
+  const { path, name } = ctx.store.getState();
+  const chosen = await showSaveDialog({
+    windowId: ctx.windowId,
+    directory: path ? dirname(path) : picturesFolder(),
+    defaultName: `${name.replace(/\.[^./]+$/, '') || 'Untitled'}.psd`,
+    title: 'Export Photoshop Copy',
+  });
+  if (!chosen) return false;
+  return writePsdCopy(ctx, /\.psd$/i.test(chosen) ? chosen : `${chosen}.psd`);
 }
 
 export async function saveFile(ctx: CommandContext): Promise<boolean> {

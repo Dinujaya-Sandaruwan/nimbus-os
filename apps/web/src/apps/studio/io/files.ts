@@ -9,6 +9,7 @@ import { createPixels, fillPixels, type Pixels } from '../engine/pixels';
 import { resizePixels } from '../engine/transform';
 import { decodeImage, encodeImage, pngCodec } from './codec';
 import { docToOra, oraToDoc } from './ora-doc';
+import { PSD_MIME, readPsdFile } from './psd';
 
 export interface SaveFormat {
   extension: string;
@@ -69,7 +70,21 @@ export function withExtension(name: string, format: SaveFormat): string {
   return `${stem || 'Untitled'}.${format.extension}`;
 }
 
+const openNotices = new WeakMap<Doc, string>();
+
+/** Anything the user should know about a file that was just read. */
+export const openNotice = (doc: Doc): string | null => openNotices.get(doc) ?? null;
+
 export async function readDocument(bytes: Uint8Array, mime: string, name: string): Promise<Doc> {
+  if (mime === PSD_MIME || /\.psd$/i.test(name)) {
+    const { doc, dropped } = readPsdFile(bytes);
+    if (dropped) {
+      const what =
+        dropped === 1 ? '1 adjustment or fill layer' : `${dropped} adjustment or fill layers`;
+      openNotices.set(doc, `${what} in this PSD couldn’t be read, so colours may differ.`);
+    }
+    return doc;
+  }
   if (mime === 'image/openraster' || /\.ora$/i.test(name)) {
     return oraToDoc(await readOra(bytes), pngCodec);
   }
