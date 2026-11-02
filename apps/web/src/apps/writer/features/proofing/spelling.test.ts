@@ -9,6 +9,7 @@ import { addToDictionary, ignoreAll, resetPersonal } from './personal';
 import { contextOf, nextMisspelling } from './review';
 import type { Speller } from './speller';
 import {
+  caretAfterCheck,
   misspellingAt,
   replaceEveryWord,
   replaceWord,
@@ -130,6 +131,19 @@ describe('checking as you type', () => {
 
 describe('going through the document', () => {
   beforeEach(resetPersonal);
+
+  it('collapses the selection by the last word once the check is over', () => {
+    const doc = docOf('teh start');
+    let state = EditorState.create({
+      doc,
+      selection: TextSelection.create(doc, 1, 4),
+    });
+    caretAfterCheck(4)(state, (tr) => (state = state.apply(tr)));
+    expect(state.selection.empty).toBe(true);
+    expect(state.selection.from).toBe(4);
+    caretAfterCheck(9999)(state, (tr) => (state = state.apply(tr)));
+    expect(state.selection.empty).toBe(true);
+  });
 
   it('goes on from where it is, then wraps to where it began', async () => {
     const doc = docOf('teh start', 'teh end');

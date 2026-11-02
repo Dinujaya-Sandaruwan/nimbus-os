@@ -8,7 +8,7 @@ import { useWriter, useWriterStore } from '../../shared/editor/store';
 import { addToDictionary, ignoreAll } from './personal';
 import { contextOf, nextMisspelling } from './review';
 import { spellerFor } from './speller';
-import { languageOf, replaceEveryWord, replaceWord, selectWord } from './spelling';
+import { caretAfterCheck, languageOf, replaceEveryWord, replaceWord, selectWord } from './spelling';
 import styles from './SpellingPane.module.css';
 import type { WordRange } from './words';
 
@@ -58,6 +58,8 @@ export function SpellingPane({ onClose }: { onClose: () => void }) {
         const range = await nextMisspelling(now.doc, speller, from, beganRef.current);
         if (mine !== turnRef.current) return;
         if (!range) {
+          // Back to the page, or the word it last selected stays highlighted.
+          store.getState().runBody(caretAfterCheck(from), true);
           setShown({ kind: 'done', changed: changedRef.current });
           return;
         }

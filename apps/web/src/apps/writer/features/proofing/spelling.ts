@@ -1,5 +1,5 @@
 import type { EditorState } from 'prosemirror-state';
-import { Plugin, PluginKey, TextSelection, type Command } from 'prosemirror-state';
+import { Plugin, PluginKey, Selection, TextSelection, type Command } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 
 import { docAttrs } from '../../shared/model/document';
@@ -165,6 +165,20 @@ export const replaceEveryWord =
   };
 
 /** Selects a word and shows it, leaving the keyboard where it is. */
+/** Leaves the caret by the last word looked at, once the check is over. */
+export const caretAfterCheck =
+  (at: number): Command =>
+  (state, dispatch) => {
+    const pos = Math.min(at, state.doc.content.size);
+    dispatch?.(
+      state.tr
+        .setSelection(Selection.near(state.doc.resolve(pos), -1))
+        .scrollIntoView()
+        .setMeta('addToHistory', false),
+    );
+    return true;
+  };
+
 export const selectWord =
   (range: Pick<WordRange, 'from' | 'to'>): Command =>
   (state, dispatch) => {
