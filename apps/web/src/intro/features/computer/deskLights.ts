@@ -21,9 +21,8 @@ import { softGlow } from './softGlow';
 /** Where the mat lies on the desk (see peripherals.ts). */
 const MAT_AT = { x: 1.26, z: -1.63 } as const;
 const EDGE_HEIGHT = 0.009;
-/** How far the strip's light reaches back across the desk and down its front. */
+/** How far the strip's light reaches back across the desk. */
 const EDGE_GLOW_ON_TOP = 0.11;
-const EDGE_GLOW_BELOW = 0.1;
 /** How far the mat's line of light spreads out onto the desk and in onto the mat. */
 const MAT_GLOW_OUT = 0.05;
 const MAT_GLOW_IN = 0.035;
@@ -32,6 +31,8 @@ const EDGE_COLUMNS = 80;
 /** The mat's line of light: how wide it is, and how far in from the mat's edge. */
 const MAT_LINE = 0.005;
 const MAT_INSET = 0.005;
+/** How far the light under the desk spreads across the wall each way from its middle. */
+const UNDER_REACH = { x: 1.2, y: 0.42 } as const;
 /** Clear of the surface a pool lies on, so it doesn't fight with it. */
 const POOL_LIFT = 0.0012;
 
@@ -44,28 +45,18 @@ function buildDeskEdge(): GradientStrip {
   return new GradientStrip(geometry, (x) => (DESK.maxX - x) / width);
 }
 
-/** The strip's light, on the desk top behind it and on the air below it, fading away from it. */
+/** The strip's light on the desk top behind it, fading away from it. */
 function buildDeskEdgeGlow(): GradientStrip {
   const width = DESK.maxX - DESK.minX;
   const middle = (DESK.minX + DESK.maxX) / 2;
-  const top = new PlaneGeometry(width, EDGE_GLOW_ON_TOP, EDGE_COLUMNS, 1)
+  const geometry = new PlaneGeometry(width, EDGE_GLOW_ON_TOP, EDGE_COLUMNS, 1)
     .rotateX(-Math.PI / 2)
     .translate(middle, DESK.topY + POOL_LIFT, DESK.frontZ - EDGE_GLOW_ON_TOP / 2)
     .toNonIndexed();
-  const edgeY = DESK.topY - DESK.thickness / 2;
-  const below = new PlaneGeometry(width, EDGE_GLOW_BELOW, EDGE_COLUMNS, 1)
-    .translate(middle, edgeY - EDGE_GLOW_BELOW / 2, DESK.frontZ + 0.0016)
-    .toNonIndexed();
-  const geometry = mergeGeometries([top, below]);
-  top.dispose();
-  below.dispose();
   return new GradientStrip(
     geometry,
     (x) => (DESK.maxX - x) / width,
-    (_x, y, z) => {
-      if (y > DESK.topY) return 1 - (DESK.frontZ - z) / EDGE_GLOW_ON_TOP;
-      return 1 - (edgeY - y) / EDGE_GLOW_BELOW;
-    },
+    (_x, _y, z) => 1 - (DESK.frontZ - z) / EDGE_GLOW_ON_TOP,
   );
 }
 
@@ -160,6 +151,13 @@ export function buildDeskLights() {
   bias.mesh.position.set(MONITOR.x, MONITOR.y + 0.03, ROOM.backZ + POOL_LIFT);
   const wash = softGlow(0.72, 0.68);
   wash.mesh.position.set(TOWER.x, DESK.topY + TOWER.height * 0.75, ROOM.backZ + POOL_LIFT);
+  // What a strip along a desk really lights below it: the wall behind the legs.
+  const under = softGlow(UNDER_REACH.x, UNDER_REACH.y);
+  under.mesh.position.set(
+    (DESK.minX + DESK.maxX) / 2,
+    DESK.topY - UNDER_REACH.y * 0.55,
+    ROOM.backZ + POOL_LIFT,
+  );
   const deskPool = softGlow(0.5, 0.42);
   deskPool.mesh.rotation.x = -Math.PI / 2;
   deskPool.mesh.position.set(TOWER.x - 0.1, DESK.topY + POOL_LIFT, TOWER.z + 0.12);
@@ -173,6 +171,7 @@ export function buildDeskLights() {
     matGlow.mesh,
     bias.mesh,
     wash.mesh,
+    under.mesh,
     deskPool.mesh,
     spill.mesh,
   );
@@ -184,6 +183,7 @@ export function buildDeskLights() {
     matGlow: matGlow.material,
     bias: bias.material,
     wash: wash.material,
+    under: under.material,
     deskPool: deskPool.material,
     spill: spill.material,
   };

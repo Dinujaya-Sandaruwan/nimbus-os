@@ -50,6 +50,7 @@ const FRONT_GLOW = 1.2;
 const BIAS_LEVEL = 0.2;
 const WASH_LEVEL = 0.26;
 const DESK_POOL_LEVEL = 0.26;
+const UNDER_DESK_LEVEL = 0.22;
 /** How bright a fan's ring is painted, and the light it throws, so the PC outshines its wall. */
 const RING_LEVEL = 2.2;
 const FAN_GLOW_LEVEL = 0.8;
@@ -68,6 +69,7 @@ const BOARD_HEIGHT = 0.6;
 const SHROUD_HEIGHT = 0.3;
 const BIAS_HEIGHT = 0.5;
 const WASH_HEIGHT = 0.9;
+const UNDER_DESK_HEIGHT = 0.5;
 const DESK_POOL_HEIGHT = 0.2;
 
 const smooth = (t: number) => {
@@ -167,6 +169,7 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
       paintPool(tower.interior.shroud, SHROUD_HEIGHT, SHROUD_GLOW_LEVEL * inside * day);
       paintPool(room.bias, BIAS_HEIGHT, BIAS_LEVEL * pool);
       paintPool(room.wash, WASH_HEIGHT, WASH_LEVEL * pool);
+      paintPool(room.under, UNDER_DESK_HEIGHT, UNDER_DESK_LEVEL * pool);
       paintPool(room.deskPool, DESK_POOL_HEIGHT, DESK_POOL_LEVEL * pool);
 
       // The case light comes on with the parts it sits beside.

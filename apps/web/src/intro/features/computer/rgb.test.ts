@@ -63,6 +63,7 @@ describe('the PC under the cursor', () => {
       matGlow: part(),
       bias: part(),
       wash: part(),
+      under: part(),
       deskPool: part(),
     } as unknown as DeskLights;
     const peripherals = { backlight: new MeshStandardMaterial(), strips: [] };
