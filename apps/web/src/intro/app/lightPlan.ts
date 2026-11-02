@@ -134,12 +134,15 @@ export function planLights({
     /**
      * Queues, in the background, every set the visitor can reach: the one a
      * move between any two times of day uses (it holds the evening's), this
-     * time's with the PC on, and the other resting times.
+     * time's with the PC on, and, unless `all` is false, the other resting
+     * times. Left out, those compile when first wanted, the move's set
+     * standing in meanwhile: a weak device is spared a few hundred programs.
      */
-    prepareAhead(): void {
+    prepareAhead(all = true): void {
       const level = daylight.level;
       void sets.prepare(between(0, 1, false));
       void sets.prepare(between(level, level, true));
+      if (!all) return;
       for (const time of [LEVEL.night, LEVEL.evening, LEVEL.day]) {
         void sets.prepare(between(time, time, false));
       }

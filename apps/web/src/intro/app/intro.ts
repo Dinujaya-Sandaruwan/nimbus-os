@@ -467,7 +467,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   // the first frame is up.
   const afterFirst = stage.onFrame(() => {
     afterFirst();
-    setTimeout(() => lights.prepareAhead(), 0);
+    setTimeout(() => lights.prepareAhead(stage.quality.lightSetsAhead), 0);
     return undefined;
   });
   await loader.done();
