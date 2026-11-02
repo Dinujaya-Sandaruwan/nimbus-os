@@ -24,7 +24,7 @@ describe('the boot lights', () => {
   it('starts bright and eases down to steady', () => {
     expect(surge(0)).toBeGreaterThan(1.5);
     expect(surge(0.3)).toBeLessThan(surge(0));
-    expect(surge(BOOT.settleFrom)).toBe(1);
+    expect(surge(BOOT.monitor)).toBe(1);
   });
 
   it('moves on after about a second', () => {

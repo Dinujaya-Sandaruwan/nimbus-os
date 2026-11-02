@@ -19,6 +19,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeMesh, markDynamic } from '@/intro/shared/render/meshes';
 
 import { extrude, roundedRect } from './shapes';
+import { softGlow } from './softGlow';
 import { fanStickerTexture } from './textures';
 import { Led } from './towerLeds';
 
@@ -37,6 +38,29 @@ const FAN_GLOW = 0.44;
 /** The ring round the hub, just outside its cap. */
 const HUB_RING_INNER = 0.0185;
 const HUB_RING_OUTER = 0.0225;
+/** How far a fan's glow reaches from its axis, past the ring onto the frame. */
+const GLOW_REACH = 0.08;
+/** Brightness of the glow at distances from the axis, in metres: the rings, and a little between them. */
+const GLOW_STOPS: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0.016, 0],
+  [0.0205, 0.55],
+  [0.031, 0.16],
+  [0.042, 0.22],
+  [0.0535, 1],
+  [0.058, 0.8],
+  [GLOW_REACH, 0],
+];
+
+/** The glow's brightness at `metres` from the fan's axis, 0 to 1. */
+export function fanGlowAt(metres: number): number {
+  for (let i = 1; i < GLOW_STOPS.length; i++) {
+    const [fromAt = 0, from = 0] = GLOW_STOPS[i - 1] ?? [];
+    const [toAt = 0, to = 0] = GLOW_STOPS[i] ?? [];
+    if (metres <= toAt) return from + ((to - from) * (metres - fromAt)) / (toAt - fromAt);
+  }
+  return 0;
+}
 
 /** One swept blade with a twist, so it reads as a real impeller and not a pinwheel. */
 function bladeGeometry(): BufferGeometry {
@@ -155,7 +179,7 @@ function padGeometry(): BufferGeometry {
  * middle too, so it reads as an RGB fan from across the room.
  */
 function ringGeometry(): BufferGeometry {
-  const inner = DUCT - 0.0062;
+  const inner = DUCT - 0.0095;
   const outer = DUCT - 0.0006;
   const z = FAN_DEPTH / 2 - 0.0012;
   const parts = [
@@ -231,13 +255,17 @@ export interface Fan {
   rotor: Group;
   /** The fan's RGB colour, set each frame; a frosted ring on each face shows a softened copy. */
   ring: MeshBasicMaterial;
+  /** The light the ring throws on the blades and frame, drawn over them; black until painted. */
+  glow: MeshBasicMaterial;
 }
 
 /**
  * 120 mm fan with its intake side to +z: struts and the motor sticker are on
- * the -z side. Spin `rotor.rotation.z`.
+ * the -z side. Spin `rotor.rotation.z`. The glow sits `glowZ` in front of the
+ * fan: in its mouth unless something stands in the way, as the case's mesh
+ * does for the front fans.
  */
-export function createFan(): Fan {
+export function createFan(glowZ = FAN_DEPTH / 2 + 0.0005): Fan {
   const parts = sharedParts();
   const group = new Group();
   group.add(makeMesh(parts.frame, parts.frameMaterial, { castShadow: false }));
@@ -253,9 +281,16 @@ export function createFan(): Fan {
   group.add(rotor);
 
   // Frosted but not washed out: the ring is thin, so its colour must be clear to read.
-  const led = new Led(FAN_GLOW, '#2c2e33', 0.12);
+  const led = new Led(FAN_GLOW, '#2c2e33', 0.04);
   const ring = makeMesh(parts.ring, led.material, { castShadow: false, receiveShadow: false });
   ring.onBeforeRender = () => led.sync();
   group.add(ring);
-  return { group, rotor, ring: led.source };
+
+  const glow = softGlow(GLOW_REACH, GLOW_REACH, {
+    falloff: (out) => fanGlowAt(out * GLOW_REACH),
+    rings: 26,
+  });
+  glow.mesh.position.z = glowZ;
+  group.add(glow.mesh);
+  return { group, rotor, ring: led.source, glow: glow.material };
 }

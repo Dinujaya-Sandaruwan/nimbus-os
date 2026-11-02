@@ -10,16 +10,18 @@ import { buildCooler } from './towerCooler';
 import { buildGpu } from './towerGpu';
 import { type TemperedGlass } from './towerGlass';
 import { buildFrontIo } from './towerIo';
+import { softGlow } from './softGlow';
 import { buildTrims, type Trim } from './towerTrims';
 import { CaseLight, Led, RingLight, syncBefore } from './towerLeds';
 import { createTowerMaterials } from './towerMaterials';
-import { D, FRONT_FAN, H, RADIATOR, ROOF_FAN, SHEET, W } from './towerSpec';
+import { BOARD_X, D, FRONT_FAN, H, RADIATOR, ROOF_FAN, SHEET, SHROUD_TOP, W } from './towerSpec';
 
 function buildFans(): Fan[] {
   const fans: Fan[] = [];
   // Three intakes behind the front mesh.
   for (let i = 0; i < 3; i++) {
-    const fan = createFan();
+    // Their glow lies on the mesh's face: seen through the mesh it would break into dots.
+    const fan = createFan(D / 2 + 0.0016 - FRONT_FAN.z);
     fan.group.position.set(FRONT_FAN.x, FRONT_FAN.firstY + i * (FAN_SIZE + 0.005), FRONT_FAN.z);
     fans.push(fan);
   }
@@ -58,6 +60,8 @@ export interface Tower {
   front: FrontStrips;
   /** The other strips on and in the case, each lit in the colour for its height. */
   trims: Trim[];
+  /** Light behind the parts inside the case, so the build shows against it. */
+  interior: { board: MeshBasicMaterial; shroud: MeshBasicMaterial };
   /** Light washing across the board from the front pillar. */
   caseLight: PointLight;
   /** The tempered glass side, whose reflections change with the time of day. */
@@ -97,13 +101,22 @@ export function buildTower(): Tower {
     ...meshes,
   );
 
+  // Behind the parts, which stand out dark against it, and along the shroud they rise from.
+  const boardGlow = softGlow(0.2, 0.25);
+  boardGlow.mesh.rotation.y = -Math.PI / 2;
+  boardGlow.mesh.position.set(BOARD_X - 0.0015, 0.3, -0.08);
+  const shroudGlow = softGlow(W * 0.5, D * 0.42);
+  shroudGlow.mesh.rotation.x = -Math.PI / 2;
+  shroudGlow.mesh.position.set(0, SHROUD_TOP + 0.0015, -0.05);
+  group.add(boardGlow.mesh, shroudGlow.mesh);
+
   const clickArea = new Mesh(new BoxGeometry(W, H, D), new MeshBasicMaterial());
   clickArea.position.y = H / 2;
   clickArea.visible = false;
   group.add(clickArea);
 
   const ring = new RingLight(front.ring, 1);
-  const caseLight = new CaseLight(4, 0.5);
+  const caseLight = new CaseLight(7, 0.5);
   // Down the front pillar behind the glass, clear of the metal fittings, so it
   // washes across the board from the front instead of flaring on a nickel ring.
   caseLight.light.position.set(-0.088, 0.33, 0.15);
@@ -124,6 +137,7 @@ export function buildTower(): Tower {
     gpu: gpu.source,
     front: strips,
     trims,
+    interior: { board: boardGlow.material, shroud: shroudGlow.material },
     caseLight: caseLight.source,
     glass: m.glass,
   };

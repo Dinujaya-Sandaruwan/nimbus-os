@@ -6,10 +6,10 @@ import type { Tower } from './tower';
 /**
  * When each part of the build comes on, in seconds after the button is
  * pressed. The press has to answer at once, so everything is lit within a
- * third of a second: a fast ripple across the build in one cool boot colour,
- * brighter than it will stay (see `surge`), the front strips shooting up the
- * case as the fans start to turn. Then the colours spread into a slow rainbow
- * wave climbing the case and the monitor wakes.
+ * third of a second: a fast ripple across the build, already in its full range
+ * of colours and brighter than it will stay (see `surge`), the front strips
+ * shooting up the case as the fans start to turn. The colours climb the case in
+ * a slow rainbow wave and the monitor wakes.
  */
 export const BOOT = {
   /** The power ring blinks twice to show the press took. */
@@ -25,8 +25,6 @@ export const BOOT = {
   frontFrom: 0,
   frontTo: 0.3,
   peripherals: 0.08,
-  settleFrom: 0.7,
-  settleTo: 1.5,
   /** The POST beep; the panel wakes just after it. */
   monitor: 0.8,
   /** The show has made its point and the camera may move on. */
@@ -38,22 +36,26 @@ const FADE_IN = 0.08;
 /** How much brighter than steady everything is at the press, and how long that takes to ease off. */
 const SURGE = 0.9;
 const SURGE_FADE = 0.7;
-/** The one colour everything lights in during the boot, before the rainbow. */
-const BOOT_HUE = 0.55;
-const SATURATION = 0.9;
-const LIGHTNESS = 0.55;
-/** How far round the colour wheel the wave spans from the bottom of the case to the top. */
-const WAVE_SPAN = 0.55;
+/** Pure colour: lit plastic looks white long before it looks bright if the hue isn't clean. */
+const SATURATION = 1;
+const LIGHTNESS = 0.5;
+/** How far round the colour wheel the wave spans from the bottom of the case to the top: each fan its own colour. */
+const WAVE_SPAN = 0.85;
 /** Turns per second the wave climbs through the colours. */
 const WAVE_SPEED = 0.07;
 /** Brightest the strips are drawn at night, like the fan rings: past the bloom's threshold. */
 const FRONT_GLOW = 1.2;
 /** How bright the pools of light on the wall and desk are drawn at their middles. */
-const BIAS_LEVEL = 0.5;
-const WASH_LEVEL = 0.45;
-const DESK_POOL_LEVEL = 0.3;
+const BIAS_LEVEL = 0.2;
+const WASH_LEVEL = 0.26;
+const DESK_POOL_LEVEL = 0.26;
+/** How bright a fan's ring is painted, and the light it throws, so the PC outshines its wall. */
+const RING_LEVEL = 2.2;
+const FAN_GLOW_LEVEL = 0.8;
 const EDGE_GLOW_LEVEL = 0.3;
 const MAT_GLOW_LEVEL = 0.3;
+const BOARD_GLOW_LEVEL = 0.5;
+const SHROUD_GLOW_LEVEL = 0.4;
 /** Where each fan sits up the case, 0 at the floor to 1 at the roof, for the wave. */
 const FAN_HEIGHT = [0.2, 0.45, 0.7, 0.95, 0.95, 0.75];
 const RAM_HEIGHT = 0.72;
@@ -61,6 +63,8 @@ const PUMP_HEIGHT = 0.8;
 const GPU_HEIGHT = 0.45;
 const CASE_LIGHT_HEIGHT = 0.6;
 const MAT_HEIGHT = 0.1;
+const BOARD_HEIGHT = 0.6;
+const SHROUD_HEIGHT = 0.3;
 const BIAS_HEIGHT = 0.5;
 const WASH_HEIGHT = 0.9;
 const DESK_POOL_HEIGHT = 0.2;
@@ -87,19 +91,13 @@ export interface Peripherals {
 
 /** Paints the build's RGB for a moment of the boot (`clock`) and of the room (`elapsed`). */
 export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLights) {
-  let settle = 0;
   let elapsed = 0;
   /** Everything was last painted dark, as it is until the first part lights. */
   let dark = false;
 
-  /** The colour for a part `height` up the case: the boot colour, spreading into the wave. */
+  /** The colour for a part `height` up the case, in the wave. */
   function hueAt(height: number): number {
-    const wave = (((height * WAVE_SPAN - elapsed * WAVE_SPEED) % 1) + 1) % 1;
-    // Turn the short way round the wheel from the boot colour.
-    let delta = wave - BOOT_HUE;
-    if (delta > 0.5) delta -= 1;
-    if (delta < -0.5) delta += 1;
-    return (BOOT_HUE + settle * delta + 1) % 1;
+    return (((height * WAVE_SPAN - elapsed * WAVE_SPEED) % 1) + 1) % 1;
   }
 
   function paint(target: MeshBasicMaterial, height: number, level: number): void {
@@ -125,12 +123,13 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
         dark = true;
       } else dark = false;
       elapsed = time;
-      settle = smooth((clock - BOOT.settleFrom) / (BOOT.settleTo - BOOT.settleFrom));
       const jolt = surge(clock);
 
       tower.fans.forEach((fan, index) => {
         const on = lit(clock, BOOT.fan + index * BOOT.fanStep);
-        paint(fan.ring, FAN_HEIGHT[index] ?? 0.5, 3 * on * day * jolt);
+        const height = FAN_HEIGHT[index] ?? 0.5;
+        paint(fan.ring, height, RING_LEVEL * on * day * jolt);
+        paintPool(fan.glow, height, FAN_GLOW_LEVEL * on * day * jolt);
       });
       tower.ram.forEach((stick, index) => {
         const on = lit(clock, BOOT.ram + index * BOOT.ramStep);
@@ -161,6 +160,8 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
         MAT_GLOW_LEVEL * lit(clock, BOOT.peripherals, 0.12) * day * jolt,
       );
       const pool = lit(clock, BOOT.peripherals, 0.2) * jolt;
+      paintPool(tower.interior.board, BOARD_HEIGHT, BOARD_GLOW_LEVEL * pool * day);
+      paintPool(tower.interior.shroud, SHROUD_HEIGHT, SHROUD_GLOW_LEVEL * pool * day);
       paintPool(room.bias, BIAS_HEIGHT, BIAS_LEVEL * pool);
       paintPool(room.wash, WASH_HEIGHT, WASH_LEVEL * pool);
       paintPool(room.deskPool, DESK_POOL_HEIGHT, DESK_POOL_LEVEL * pool);
