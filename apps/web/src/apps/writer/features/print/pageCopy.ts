@@ -20,7 +20,11 @@ const SCREEN_CLASSES = [
   'ProseMirror-focused',
   'ProseMirror-selectednode',
 ];
-const SCREEN_ONLY = '.w-mark, .ProseMirror-gapcursor';
+/**
+ * ProseMirror's separator is an `img` with no `src` at the end of a line that
+ * ends in a field. Drawn as a picture, it asks for the page's own URL and fails.
+ */
+const SCREEN_ONLY = '.w-mark, .ProseMirror-gapcursor, .ProseMirror-separator';
 /** What can be drawn beyond its paragraph, onto a page the paragraph isn't on. */
 const LOOSE = '.w-textbox, img';
 

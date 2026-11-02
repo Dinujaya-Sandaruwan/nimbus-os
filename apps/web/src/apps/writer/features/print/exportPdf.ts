@@ -95,6 +95,9 @@ export async function pagesPdf(
         backgroundColor: '#fff',
         cacheBust: false,
         fontEmbedCSS,
+      }).catch((error: unknown) => {
+        // A picture that won't load rejects with its bare error event.
+        throw error instanceof Event ? new Error('A picture on a page couldn’t be drawn.') : error;
       });
       pictures.push({
         ...paper,
