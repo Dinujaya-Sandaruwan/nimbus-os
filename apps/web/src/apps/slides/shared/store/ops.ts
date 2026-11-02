@@ -265,16 +265,22 @@ export function deleteSelected(store: Store): void {
   const state = store.getState();
   if (!state.selection.length) return;
   const ids = new Set(state.selection);
-  state.setElements((elements) => {
-    const drop = (list: SlideElement[]): SlideElement[] =>
-      list
-        .filter((element) => !ids.has(element.id))
-        .map((element) =>
-          element.kind === 'group' ? { ...element, children: drop(element.children) } : element,
-        );
-    return drop(elements);
-  }, 'Delete');
-  store.getState().commit((deck) => withoutAnimations(deck, ids), 'Delete', undefined);
+  // One undo for the elements and the animations going with them.
+  const step = newId('delete');
+  state.setElements(
+    (elements) => {
+      const drop = (list: SlideElement[]): SlideElement[] =>
+        list
+          .filter((element) => !ids.has(element.id))
+          .map((element) =>
+            element.kind === 'group' ? { ...element, children: drop(element.children) } : element,
+          );
+      return drop(elements);
+    },
+    'Delete',
+    step,
+  );
+  store.getState().commit((deck) => withoutAnimations(deck, ids), 'Delete', step);
   store.getState().select([]);
 }
 
