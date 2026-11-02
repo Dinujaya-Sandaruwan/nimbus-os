@@ -48,7 +48,7 @@ const LOAD_PATIENCE_MS = 90_000;
  */
 const LIGHTS_FIRST_MS = 350;
 /** The sharpest the PC comes on if it is pressed before the governor has timed the room's frames. */
-const BOOT_PIXEL_RATIO = 1;
+const BOOT_PIXEL_RATIO = 1.25;
 /** How long the camera takes from the lit PC to the monitor, in seconds. */
 const MONITOR_FLIGHT_S = 1.8;
 
