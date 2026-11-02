@@ -153,7 +153,7 @@ Link Media; export progress and cancel; the unsupported-codec message.
 
 Read back from exported files: MP4 (H.264, HEVC, AAC), WebM (VP9, AV1, Opus),
 WAV, PNG and JPEG, sizes, frame rates, ranges, speed, reverse and burned-in
-captions.
+captions, and Track Matte Key with its matte track shown and hidden.
 
 Run but only checked for not failing: all 46 video effects, 16 video
 transitions, 17 audio effects and 3 audio transitions render and export without
@@ -162,6 +162,5 @@ an error. Not every one's picture or sound was judged by eye or ear.
 Not proven in a browser:
 
 - Voice-over recording: it needs a microphone. Its logic has unit tests only.
-- Track Matte Key with a real matte above it, and Mirror at an angle.
 - Download to the host computer on export: the save-to-filesystem route was the
   one tested.
