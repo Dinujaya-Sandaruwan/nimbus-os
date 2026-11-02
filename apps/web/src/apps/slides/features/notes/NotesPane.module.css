@@ -1,0 +1,24 @@
+.notes {
+  display: flex;
+  height: clamp(64px, 16%, 140px);
+  flex: none;
+  border-top: 1px solid var(--sl-chrome-border);
+  background: var(--sl-field);
+}
+
+.field {
+  flex: 1;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  resize: none;
+  user-select: text;
+}
+
+.field::placeholder {
+  color: var(--text-secondary);
+}

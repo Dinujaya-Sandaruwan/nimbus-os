@@ -1,0 +1,95 @@
+.bar {
+  display: flex;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-top: 1px solid var(--sl-chrome-border);
+  background: var(--sl-chrome);
+  color: var(--sl-tab-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.info {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.toggle {
+  display: flex;
+  height: 20px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.toggle:hover,
+.icon:hover,
+.percent:hover {
+  background: var(--sl-tab-hover);
+}
+
+.toggle[aria-pressed='true'],
+.icon[aria-pressed='true'] {
+  background: var(--office-pressed);
+  box-shadow: inset 0 0 0 1px var(--office-pressed-border);
+}
+
+.views,
+.zoom {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.views {
+  margin-right: 8px;
+}
+
+.icon {
+  display: grid;
+  width: 22px;
+  height: 20px;
+  place-items: center;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+}
+
+.slider {
+  width: 100px;
+  height: 14px;
+  margin: 0 2px;
+  accent-color: var(--sl-tab-text);
+}
+
+.percent {
+  min-width: 42px;
+  height: 20px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+
+@media (max-width: 720px) {
+  .slider {
+    display: none;
+  }
+}

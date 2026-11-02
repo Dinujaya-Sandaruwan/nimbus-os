@@ -1,0 +1,434 @@
+/* The File tab, in the brand colour like Excel's. */
+.fileTab {
+  padding: 0 14px;
+  margin: 3px 6px 3px 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--office-brand);
+  color: var(--office-brand-text);
+  font: inherit;
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+
+.fileTab:hover {
+  background: var(--office-brand-strong);
+}
+
+/* Covers the ribbon, sheet and status bar; the title bar stays. */
+.backstage {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  background: var(--surface);
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.rail {
+  display: flex;
+  width: 180px;
+  flex: none;
+  flex-direction: column;
+  padding: 8px 0;
+  background: var(--office-brand);
+  color: var(--office-brand-text);
+  overflow-y: auto;
+}
+
+.back,
+.railButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.back {
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  margin: 0 0 8px 12px;
+  border-radius: 50%;
+}
+
+.railButton {
+  height: 40px;
+  padding: 0 20px;
+  font-size: var(--text-md);
+}
+
+.back:hover,
+.railButton:hover {
+  background: var(--office-brand-hover);
+}
+
+.railButton[aria-current='page'] {
+  background: var(--office-brand-strong);
+  box-shadow: inset 3px 0 0 var(--office-brand-text);
+}
+
+.back:focus-visible,
+.railButton:focus-visible {
+  outline: 2px solid var(--office-brand-text);
+  outline-offset: -2px;
+}
+
+.railRule {
+  width: calc(100% - 40px);
+  margin: 8px 20px;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+}
+
+.page {
+  min-width: 0;
+  flex: 1;
+  padding: 28px 40px 40px;
+  overflow-y: auto;
+  user-select: text;
+}
+
+.heading {
+  margin: 0 0 20px;
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.subheading {
+  margin: 24px 0 10px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.template {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.template:hover {
+  border-color: var(--office-control-border);
+  background: var(--hover);
+}
+
+.thumbnail {
+  display: block;
+  width: 176px;
+  height: 99px;
+  overflow: hidden;
+  border: 1px solid var(--separator);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.recent {
+  max-width: 900px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.recentRow {
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+}
+
+.recentRow:hover {
+  background: var(--hover);
+}
+
+.recentOpen {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  column-gap: 12px;
+  grid-template-areas:
+    'icon name when'
+    'icon folder when';
+  grid-template-columns: auto 1fr auto;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.fileIcon {
+  grid-area: icon;
+  color: var(--office-tab-current);
+}
+
+.recentName,
+.recentFolder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recentName {
+  grid-area: name;
+}
+
+.recentFolder {
+  grid-area: folder;
+  color: var(--text-secondary);
+}
+
+.recentWhen {
+  grid-area: when;
+  color: var(--text-secondary);
+}
+
+.rowAction {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-secondary);
+  opacity: 0;
+}
+
+.recentRow:hover .rowAction,
+.rowAction:focus-visible,
+.rowAction[data-on] {
+  opacity: 1;
+}
+
+.rowAction:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.openSplit {
+  display: flex;
+  gap: 32px;
+}
+
+.places {
+  display: flex;
+  width: 200px;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.place:hover {
+  background: var(--hover);
+}
+
+.place[aria-current='true'] {
+  background: var(--office-pressed);
+}
+
+.openList {
+  min-width: 0;
+  flex: 1;
+}
+
+.infoName {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.infoPath {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.properties {
+  display: grid;
+  max-width: 520px;
+  align-items: center;
+  gap: 6px 16px;
+  grid-template-columns: 140px 1fr;
+  margin: 0;
+}
+
+.properties dt {
+  color: var(--text-secondary);
+}
+
+.properties dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.property {
+  width: 100%;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.property::placeholder {
+  color: var(--text-secondary);
+}
+
+.property:hover {
+  border-color: var(--office-control-border);
+}
+
+.property:focus {
+  border-color: var(--office-tab-current);
+  outline: none;
+  background: var(--surface);
+}
+
+.railIcon {
+  display: grid;
+  width: 16px;
+  place-items: center;
+}
+
+.railFoot {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+}
+
+.templateName {
+  max-width: 120px;
+  text-align: center;
+}
+
+.infoSplit {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  gap: 24px 48px;
+}
+
+.infoBlock {
+  display: flex;
+  max-width: 420px;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--separator);
+}
+
+.infoButton {
+  display: flex;
+  width: 96px;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border: 1px solid var(--office-control-border);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.infoButton:disabled {
+  opacity: 0.6;
+}
+
+.infoTitle {
+  margin: 0 0 6px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.infoText {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.saveAs {
+  display: flex;
+  max-width: 420px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saveAsLabel {
+  color: var(--text-secondary);
+}
+
+.saveAsType {
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid var(--office-control-border);
+  border-radius: 3px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.saveAsFolder {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .rail {
+    width: 64px;
+  }
+
+  .railButton span {
+    display: none;
+  }
+
+  .page {
+    padding: 20px;
+  }
+
+  .openSplit {
+    flex-direction: column;
+  }
+}
