@@ -7,6 +7,8 @@ import { cfDecorator } from '../features/conditionalFormatting';
 import { tableDecorator } from '../features/tables';
 import { flashFillKeyDown } from '../features/datatools';
 import { CopyAnts } from '../features/clipboard/CopyAnts';
+import { PainterAnts } from '../features/clipboard/PainterButton';
+import { useFormatPainter } from '../features/clipboard/formatPainter';
 import { PasteOptions } from '../features/clipboard/PasteOptions';
 import { CellEditor } from '../features/editing/CellEditor';
 import { RefOutlines } from '../features/editing/RefOutlines';
@@ -55,6 +57,7 @@ const OVERLAYS: readonly GridOverlay[] = [
   RefOutlines,
   PageBreakPreview,
   CopyAnts,
+  PainterAnts,
   FillHandle,
   FilterButtons,
   PivotButtons,
@@ -80,6 +83,7 @@ export function SheetGrid() {
   const cellsRef = useRef<HTMLDivElement>(null);
   const decorators = useMemo(() => [tableDecorator(store), cfDecorator(store)], [store]);
   useClipboardEvents(store, cellsRef);
+  useFormatPainter(store, cellsRef);
   const cellProps: HTMLAttributes<HTMLDivElement> = {
     ...editing.cellProps,
     onContextMenu: (event) => openCellMenu(store, event),

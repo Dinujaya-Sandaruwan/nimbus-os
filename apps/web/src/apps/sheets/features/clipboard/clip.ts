@@ -199,6 +199,24 @@ export function pasteSnapshot(
   return true;
 }
 
+/**
+ * Paints `snapshot`'s formats on the selection for the Format Painter, as
+ * one undoable step. Unlike a paste it doesn't offer Paste Options after.
+ */
+export function pasteFormats(store: SheetsStore, snapshot: Snapshot): boolean {
+  const found = pasteAreas(store, snapshot, false);
+  if (typeof found === 'string') {
+    showAlert(store, found);
+    return false;
+  }
+  const { sheetId, areas } = found;
+  store.getState().transact('Format Painter', (tx) => {
+    for (const area of areas) applyPaste(tx, sheetId, snapshot, area, { what: 'formats' }, extensions);
+    selectPasted(store, areas);
+  });
+  return true;
+}
+
 function selectPasted(store: SheetsStore, areas: readonly PasteArea[]): void {
   const [first] = areas;
   if (!first) return;
