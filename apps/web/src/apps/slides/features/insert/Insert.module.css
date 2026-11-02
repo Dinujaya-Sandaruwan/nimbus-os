@@ -1,0 +1,22 @@
+.footers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footerInput {
+  width: calc(100% - 22px);
+  height: 26px;
+  box-sizing: border-box;
+  margin-left: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--office-control-border);
+  border-radius: 3px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.footerInput:disabled {
+  opacity: 0.5;
+}
