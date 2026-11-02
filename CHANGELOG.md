@@ -422,6 +422,23 @@ All notable changes to this project are documented here. The format follows
     Open, Info, Save As and Close, and Sheets asks before closing
     unsaved changes. Files opens Excel workbooks in Sheets.
 
+- Slides, a presentation app modelled on Microsoft PowerPoint, in the
+  Office folder beside Writer and Sheets.
+  - Start from a blank deck or one of six templates. Add, duplicate, hide,
+    delete and drag slides in the thumbnail panel or the slide sorter.
+  - Move, resize and rotate things on a slide with smart guides, group,
+    align and distribute them, and undo any of it.
+  - Text with fonts, colours, bullets, line spacing, autofit and links.
+    Eight themes, colour and font sets, slide size, backgrounds, Slide Master
+    view, the date, footer and slide numbers, and Find and Replace.
+  - Shapes, lines and arrows, pictures from your files with cropping, tables
+    and charts with their own data grid.
+  - Slide shows in full screen with transitions, entrance animations in click
+    order and a presenter view with notes, a timer and the next slide.
+  - PowerPoint files (`.pptx`) are the native format, read and written with
+    their slides, layouts, masters and themes; `.potx` and `.ppsx` open too.
+    Print or export a PDF of slides, notes pages or handouts.
+
 ### Changed
 
 - Code replaces Editor, and opens the files Editor used to.
