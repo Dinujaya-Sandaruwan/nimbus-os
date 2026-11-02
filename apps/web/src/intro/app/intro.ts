@@ -276,6 +276,22 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     state = 'room';
   }
 
+  /** Nothing of the room is needed any more: frees the GPU and the page. */
+  function removeRoom(): void {
+    stopGovernor();
+    lightSets.dispose();
+    window.clearTimeout(tick);
+    for (const type of inputs) window.removeEventListener(type, stir);
+    picker.dispose();
+    controls.dispose();
+    rig.dispose();
+    hint.dispose();
+    stage.dispose();
+    container.remove();
+    document.body.classList.remove('in-room');
+    if (import.meta.env.DEV) delete (window as { __intro?: unknown }).__intro;
+  }
+
   async function powerOn(): Promise<void> {
     if (state === 'booting' || state === 'moving') return;
     state = 'booting';
@@ -298,20 +314,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     computer.silence();
     await sleep(800);
 
-    // Nothing of the room is needed any more: free the GPU and the page.
-    stopGovernor();
-    lightSets.dispose();
-    window.clearTimeout(tick);
-    for (const type of inputs) window.removeEventListener(type, stir);
-    picker.dispose();
-    controls.dispose();
-    rig.dispose();
-    hint.dispose();
-    stage.dispose();
-    container.remove();
-    document.body.classList.remove('in-room');
-    if (import.meta.env.DEV) delete (window as { __intro?: unknown }).__intro;
-
+    removeRoom();
     await handlers.onHandoff();
     curtain.classList.add('is-lifting');
     curtain.classList.remove('is-down');
