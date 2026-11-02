@@ -1,0 +1,119 @@
+.slide {
+  position: relative;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: #fff;
+  color: #000;
+  font-family: Carlito, Calibri, sans-serif;
+  font-size: 18px;
+  user-select: none;
+  text-align: left;
+  line-height: normal;
+  letter-spacing: normal;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+}
+
+.element {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.geometry {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.flat {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.flat img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(45deg, #e6e6e6, #e6e6e6 8px, #f2f2f2 8px, #f2f2f2 16px);
+  color: #6a6a6a;
+  font-size: 12px;
+}
+
+.text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.textInner {
+  width: 100%;
+  min-width: 0;
+}
+
+.para {
+  margin: 0;
+  min-height: 1em;
+}
+
+.bullet {
+  display: inline-block;
+  text-indent: 0;
+  white-space: nowrap;
+}
+
+.prompt {
+  opacity: 0.6;
+}
+
+.table {
+  position: absolute;
+  top: 0;
+  left: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-spacing: 0;
+  color: inherit;
+}
+
+.table td {
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.table td > div {
+  position: static !important;
+}
+
+.cellSelected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(60 110 220 / 0.25);
+  pointer-events: none;
+}

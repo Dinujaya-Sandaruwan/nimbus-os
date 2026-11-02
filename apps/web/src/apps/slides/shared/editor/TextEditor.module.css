@@ -1,0 +1,8 @@
+.editor {
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: pre-wrap;
+  min-height: 1em;
+  cursor: text;
+}
