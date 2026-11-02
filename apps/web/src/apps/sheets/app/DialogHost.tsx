@@ -2,7 +2,8 @@ import { useCallback, type ComponentType } from 'react';
 
 import { DELETE_CELLS, INSERT_CELLS } from '../features/cells/cells';
 import { DeleteCells, InsertCells } from '../features/cells/CellsDialogs';
-import { PAGE_SETUP, PageSetupDialog } from '../features/pageSetup';
+import { PageSetupDialog } from '../features/pageSetup';
+import { PAGE_SETUP } from '../shared/store/pageSetup';
 import { PASTE_SPECIAL } from '../features/clipboard/clipboardGrid';
 import { PasteSpecial } from '../features/clipboard/PasteSpecial';
 import {

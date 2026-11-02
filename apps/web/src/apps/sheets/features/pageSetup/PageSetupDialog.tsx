@@ -15,14 +15,10 @@ import {
   type PageMargins,
   type SheetPageSetup,
 } from '../../shared/model/pageSetup';
+import { changePageSetup } from '../../shared/store/pageSetup';
 import { activeSheetOf, useSheetsStore } from '../../shared/store/store';
 
-import {
-  changePageSetup,
-  parsePrintArea,
-  parseTitles,
-  type PageSetupTab,
-} from './commands';
+import { parsePrintArea, parseTitles, type PageSetupTab } from './commands';
 import styles from './PageSetup.module.css';
 
 const TABS: { id: PageSetupTab; label: string }[] = [

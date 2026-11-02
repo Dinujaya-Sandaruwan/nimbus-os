@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_PAGE_SETUP, pageSetupOf } from '../../shared/model/pageSetup';
+import { changePageSetup } from '../../shared/store/pageSetup';
 import { cellSelection, rangeSelection } from '../../shared/store/selection';
 import { createSheetsStore, activeSheetOf } from '../../shared/store/store';
 
 import {
-  changePageSetup,
   clearPrintArea,
   hasBreakHere,
   insertBreakHere,

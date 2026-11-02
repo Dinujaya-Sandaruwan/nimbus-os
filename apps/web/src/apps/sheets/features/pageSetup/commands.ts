@@ -1,32 +1,10 @@
 import { MAX_COLS, MAX_ROWS, parseSheetA1, type RangeRef } from '../../shared/model/address';
-import {
-  pageSetupOf,
-  type IndexSpan,
-  type SheetPageSetup,
-} from '../../shared/model/pageSetup';
+import type { IndexSpan } from '../../shared/model/pageSetup';
 import { insertBreaks, removeBreaks } from '../../shared/store/pageBreaks';
+import { changePageSetup } from '../../shared/store/pageSetup';
 import { activeSheetOf, type SheetsStore } from '../../shared/store/store';
 
-/** The name DialogHost knows Page Setup by; its target is the tab to open on. */
-export const PAGE_SETUP = 'pageSetup';
-
 export type PageSetupTab = 'page' | 'margins' | 'headerFooter' | 'sheet';
-
-/** Changes how the active sheet prints, as one undoable step. */
-export function changePageSetup(
-  store: SheetsStore,
-  label: string,
-  patch: Partial<SheetPageSetup>,
-): void {
-  const state = store.getState();
-  const sheet = activeSheetOf(state);
-  const before = pageSetupOf(sheet);
-  const changed = (Object.keys(patch) as (keyof SheetPageSetup)[]).some(
-    (key) => JSON.stringify(before[key]) !== JSON.stringify(patch[key]),
-  );
-  if (!changed) return;
-  state.transact(label, (tx) => tx.updateSheet(sheet.id, { pageSetup: { ...before, ...patch } }));
-}
 
 /** Print Area > Set Print Area: the first selected range. */
 export function setPrintArea(store: SheetsStore): void {

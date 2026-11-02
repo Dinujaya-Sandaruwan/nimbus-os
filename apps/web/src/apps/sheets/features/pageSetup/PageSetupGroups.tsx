@@ -20,15 +20,14 @@ import {
   SCALE_MIN,
 } from '../../shared/model/pageSetup';
 import { resetBreaks } from '../../shared/store/pageBreaks';
+import { changePageSetup, PAGE_SETUP } from '../../shared/store/pageSetup';
 import { activeSheetOf, useSheets, useSheetsStore } from '../../shared/store/store';
 import { changeView, showsHeadings } from '../../shared/store/view';
 
 import {
-  changePageSetup,
   clearPrintArea,
   hasBreakHere,
   insertBreakHere,
-  PAGE_SETUP,
   removeBreakHere,
   setPrintArea,
   type PageSetupTab,
