@@ -52,6 +52,7 @@ import { SortFilterButton } from '../SortFilterMenu';
 
 import { DataTab } from './DataTab';
 import { FormulasTab } from './FormulasTab';
+import { FormatButton } from './FormatButton';
 import { HomeTab } from './HomeTab';
 import { InsertTab } from './InsertTab';
 import { PageLayoutTab } from './PageLayoutTab';
@@ -78,6 +79,7 @@ export function ribbonTabs(): TabDef[] {
           formatPainter={<FormatPainterButton />}
           cellsInsert={<InsertButton />}
           cellsDelete={<DeleteButton />}
+          cellsFormat={<FormatButton />}
           autoSum={<AutoSumButton />}
           fill={<HomeFillButton />}
           clear={<ClearButton />}

@@ -1,3 +1,5 @@
+import { createStore } from 'zustand';
+
 import { colorLabel, resolveColor, STANDARD_COLORS, THEME_SLOTS } from '@/components/office/color';
 import { OFFICE_THEME } from '@/components/office/theme';
 import type { MenuEntry } from '@/shell/menu/types';
@@ -22,12 +24,22 @@ export const MOVE_OR_COPY = 'moveOrCopySheet';
 export const UNHIDE_SHEET = 'unhideSheet';
 export const SHEET_NAME_PROBLEM = 'sheetNameProblem';
 
+/** A rename asked for away from the tabs, which the tab strip takes up. */
+export const renameRequest = createStore<{ store: SheetsStore; sheetId: number } | null>(
+  () => null,
+);
+
+/** Has the tab strip start renaming a sheet, as Home > Format > Rename Sheet does. */
+export function requestRename(store: SheetsStore, sheetId: number): void {
+  renameRequest.setState({ store, sheetId }, true);
+}
+
 function swatch(hex: string) {
   return <span className={styles.swatch} style={{ background: hex }} aria-hidden />;
 }
 
 /** Tab Color's submenu: No Color, the theme's colours, then the standard ones. */
-function colorEntries(store: SheetsStore, sheetId: number): MenuEntry[] {
+export function colorEntries(store: SheetsStore, sheetId: number): MenuEntry[] {
   const sheet = sheetById(store.getState().engine.workbook, sheetId);
   const current = toOfficeColor(sheet?.tabColor);
   const pick = (color: string) => () => setTabColor(store, sheetId, fromOfficeColor(color));

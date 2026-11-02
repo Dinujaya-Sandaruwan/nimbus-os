@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { WindowContext, type WindowHandle } from '@/shell/window/WindowContext';
 
-import { paintSelection, painterState, startPainter, stopPainter } from '../features/clipboard/formatPainter';
+import {
+  paintSelection,
+  painterState,
+  startPainter,
+  stopPainter,
+} from '../features/clipboard/formatPainter';
 import { getStyle } from '../shared/model/styles';
 import { styleIdAt } from '../shared/model/styleAt';
 import { rangeSelection } from '../shared/store/selection';
@@ -36,16 +41,20 @@ const select = (store: SheetsStore, top: number, left: number, bottom = top, rig
 function fontAt(store: SheetsStore, row: number, col: number) {
   const state = store.getState();
   const book = state.engine.workbook;
-  return getStyle(book.styles, styleIdAt(activeSheetOf(state), row, col)).font;
+  return getStyle(book.styles, styleIdAt(activeSheetOf(state), row, col));
 }
 
 function boldA1(store: SheetsStore) {
   select(store, 0, 0);
   act(() => {
     store.getState().transact('Bold', (tx) => {
-      tx.patchStyle(activeSheetOf(store.getState()).id, [{ top: 0, left: 0, bottom: 0, right: 0 }], {
-        font: { bold: true },
-      });
+      tx.patchStyle(
+        activeSheetOf(store.getState()).id,
+        [{ top: 0, left: 0, bottom: 0, right: 0 }],
+        {
+          bold: true,
+        },
+      );
     });
   });
 }
@@ -61,13 +70,13 @@ describe('Format Painter', () => {
     act(() => {
       paintSelection(store);
     });
-    expect(fontAt(store, 2, 1)?.bold).toBe(true);
-    expect(fontAt(store, 3, 1)?.bold).toBe(true);
+    expect(fontAt(store, 2, 1).bold).toBe(true);
+    expect(fontAt(store, 3, 1).bold).toBe(true);
     expect(painterState.getState().painter).toBeNull();
     act(() => {
       store.getState().undo();
     });
-    expect(fontAt(store, 2, 1)?.bold).toBeFalsy();
+    expect(fontAt(store, 2, 1).bold).toBeFalsy();
   });
 
   it('keeps painting when locked until Esc', () => {

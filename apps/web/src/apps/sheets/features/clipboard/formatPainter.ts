@@ -72,10 +72,7 @@ const BRUSH_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
  * paints when the button comes up, and Esc turns it off from wherever
  * focus has got to (the button that turned it on keeps it).
  */
-export function useFormatPainter(
-  store: SheetsStore,
-  cells: RefObject<HTMLElement | null>,
-): void {
+export function useFormatPainter(store: SheetsStore, cells: RefObject<HTMLElement | null>): void {
   const on = usePainter(store) !== null;
   useEffect(() => {
     const element = cells.current;

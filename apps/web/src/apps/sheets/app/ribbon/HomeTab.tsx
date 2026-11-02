@@ -68,12 +68,20 @@ function StylesGroup({
 }
 
 /** Insert, Delete and Format for cells, rows, columns and sheets. */
-function CellsGroup({ insert, remove }: { insert?: ReactNode; remove?: ReactNode }) {
+function CellsGroup({
+  insert,
+  remove,
+  format,
+}: {
+  insert?: ReactNode;
+  remove?: ReactNode;
+  format?: ReactNode;
+}) {
   return (
     <RibbonGroup label="Cells">
       {insert ?? <Stub label="Insert" icon={<BetweenHorizontalStart size={22} />} size="large" />}
       {remove ?? <Stub label="Delete" icon={<ListMinus size={22} />} size="large" />}
-      <Stub label="Format" icon={<Rows3 size={22} />} size="large" />
+      {format ?? <Stub label="Format" icon={<Rows3 size={22} />} size="large" />}
     </RibbonGroup>
   );
 }
@@ -144,6 +152,7 @@ export function HomeTab({
   formatPainter,
   cellsInsert,
   cellsDelete,
+  cellsFormat,
   sortFilter,
   findSelect,
   conditionalFormatting,
@@ -161,6 +170,7 @@ export function HomeTab({
   /** Insert and Delete in the Cells group. */
   cellsInsert?: ReactNode;
   cellsDelete?: ReactNode;
+  cellsFormat?: ReactNode;
   /** Editing's Sort & Filter menu. */
   sortFilter?: ReactNode;
   findSelect?: ReactNode;
@@ -173,7 +183,7 @@ export function HomeTab({
       <ClipboardGroup paste={paste} cutCopy={cutCopy} formatPainter={formatPainter} />
       {format ?? <FormatStubs />}
       <StylesGroup conditionalFormatting={conditionalFormatting} formatAsTable={formatAsTable} />
-      <CellsGroup insert={cellsInsert} remove={cellsDelete} />
+      <CellsGroup insert={cellsInsert} remove={cellsDelete} format={cellsFormat} />
       <EditingGroup
         autoSum={autoSum}
         fill={fill}

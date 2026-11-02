@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 
 import { contrastText } from '@/components/office/color';
 import { openContextMenu } from '@/shell/menu/context-menu';
@@ -18,7 +18,7 @@ import {
 import { useSheets, useSheetsStore, type SheetsStore } from '../../shared/store/store';
 
 import styles from './SheetTabs.module.css';
-import { SHEET_NAME_PROBLEM, tabMenu } from './tabMenu';
+import { renameRequest, SHEET_NAME_PROBLEM, tabMenu } from './tabMenu';
 
 /** How far a tab must be dragged before it moves rather than clicks. */
 const DRAG_SLOP = 5;
@@ -119,6 +119,17 @@ export function SheetTabs() {
     if (fixed) return;
     setRenaming(sheetId);
   };
+
+  // Rename Sheet on Home's Format menu asks from outside the strip.
+  useEffect(
+    () =>
+      renameRequest.subscribe((request) => {
+        if (request?.store !== store) return;
+        renameRequest.setState(null, true);
+        setRenaming(request.sheetId);
+      }),
+    [store],
+  );
 
   const finishRename = (sheetId: number, name: string | null) => {
     setRenaming(null);

@@ -211,7 +211,8 @@ export function pasteFormats(store: SheetsStore, snapshot: Snapshot): boolean {
   }
   const { sheetId, areas } = found;
   store.getState().transact('Format Painter', (tx) => {
-    for (const area of areas) applyPaste(tx, sheetId, snapshot, area, { what: 'formats' }, extensions);
+    for (const area of areas)
+      applyPaste(tx, sheetId, snapshot, area, { what: 'formats' }, extensions);
     selectPasted(store, areas);
   });
   return true;
