@@ -228,7 +228,7 @@ function HeaderFooterTab({
     <Section title={title}>
       <div className={styles.grid3}>
         {(['left', 'center', 'right'] as const).map((key) => (
-          <Field key={key} label={key[0]!.toUpperCase() + key.slice(1)}>
+          <Field key={key} label={key.charAt(0).toUpperCase() + key.slice(1)}>
             <input
               aria-label={`${title} ${key}`}
               className={dialog.input}
@@ -373,7 +373,7 @@ export function PageSetupDialog({ onClose }: { onClose: () => void }) {
       setProblem(`Enter a scale from ${String(SCALE_MIN)} to ${String(SCALE_MAX)}.`);
       return;
     }
-    if (draft.fitTo && draft.fitTo.wide === 0 && draft.fitTo.tall === 0) {
+    if (draft.fitTo?.wide === 0 && draft.fitTo.tall === 0) {
       setTab('page');
       setProblem('Enter how many pages wide or tall to fit to.');
       return;

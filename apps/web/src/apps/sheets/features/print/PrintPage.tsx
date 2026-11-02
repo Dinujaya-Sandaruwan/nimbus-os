@@ -194,7 +194,7 @@ export function PrintPage({
             <select
               value={setup.paper}
               onChange={(event) => {
-                changePageSetup(store, 'Paper Size', { paper: event.target.value as typeof setup.paper });
+                changePageSetup(store, 'Paper Size', { paper: event.target.value });
                 setShown(0);
               }}
             >

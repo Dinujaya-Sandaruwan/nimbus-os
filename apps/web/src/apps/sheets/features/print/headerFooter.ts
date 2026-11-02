@@ -55,7 +55,7 @@ export function headerRuns(source: string, facts: PageFacts): HeaderRun[] {
   };
   let at = 0;
   while (at < source.length) {
-    const char = source[at]!;
+    const char = source.charAt(at);
     if (char !== '&') {
       text += char;
       at++;

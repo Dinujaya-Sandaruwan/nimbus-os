@@ -3,9 +3,9 @@ import type { CSSProperties } from 'react';
 
 import { RibbonButton } from '@/components/office/RibbonButton';
 
+import type { CellStyle } from '../../shared/model/styles';
 import { cssColor } from '../../shared/render/colors';
 import { useSheetsStore } from '../../shared/store/store';
-import type { CellStyle } from '../../shared/model/styles';
 
 import { formatCells } from './cellFormat';
 import { CELL_STYLE_GROUPS } from './cellStyles';

@@ -77,7 +77,7 @@ export function useFormatPainter(store: SheetsStore, cells: RefObject<HTMLElemen
   useEffect(() => {
     const element = cells.current;
     if (!on || !element) return undefined;
-    element.style.cursor = BRUSH_CURSOR;
+    element.style.setProperty('cursor', BRUSH_CURSOR);
     let pressed = false;
     const press = (event: PointerEvent) => {
       if (event.button === 0) pressed = true;
@@ -97,7 +97,7 @@ export function useFormatPainter(store: SheetsStore, cells: RefObject<HTMLElemen
     window.addEventListener('pointerup', release);
     window.addEventListener('keydown', key, true);
     return () => {
-      element.style.cursor = '';
+      element.style.removeProperty('cursor');
       element.removeEventListener('pointerdown', press, true);
       window.removeEventListener('pointerup', release);
       window.removeEventListener('keydown', key, true);

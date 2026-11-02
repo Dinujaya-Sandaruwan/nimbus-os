@@ -22,7 +22,7 @@ const encoder = new TextEncoder();
 
 /** A PDF literal string: only ASCII kept, with its specials escaped. */
 function pdfString(text: string): string {
-  const ascii = [...text].map((char) => (char.charCodeAt(0) < 127 ? char : '?')).join('');
+  const ascii = text.replace(/[^ -~]/g, '?');
   return `(${ascii.replace(/[\\()]/g, (char) => `\\${char}`)})`;
 }
 
@@ -58,7 +58,7 @@ export function picturePdf(pages: readonly PdfPagePicture[], info: PdfFileInfo =
   object(3, `<< ${parts.join(' ')} >>`);
 
   pages.forEach((page, index) => {
-    const id = pageIds[index]!;
+    const id = pageIds[index] ?? 0;
     const width = String(page.width);
     const height = String(page.height);
     object(

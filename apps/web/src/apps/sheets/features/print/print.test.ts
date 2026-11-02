@@ -129,7 +129,7 @@ describe('the PDF file', () => {
     expect(text.trimEnd().endsWith('%%EOF')).toBe(true);
     // Every entry in the cross-reference table points at the object it says.
     const xrefAt = Number(/startxref\n(\d+)/.exec(text)![1]);
-    const entries = text.slice(xrefAt).split('\n').slice(2).filter((line) => / 00000 n /.test(line));
+    const entries = text.slice(xrefAt).split('\n').slice(2).filter((line) => line.includes(' 00000 n '));
     entries.forEach((line, index) => {
       const offset = Number(line.slice(0, 10));
       expect(text.slice(offset).startsWith(`${String(index + 1)} 0 obj`)).toBe(true);

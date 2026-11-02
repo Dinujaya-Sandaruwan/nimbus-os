@@ -23,8 +23,8 @@ function breaksHere(store: SheetsStore): { row: number | null; col: number | nul
   const { selection } = store.getState();
   const { row, col } = selection.active;
   const range = selection.ranges[0];
-  const wholeRow = range && range.left === 0 && range.right === MAX_COLS - 1;
-  const wholeCol = range && range.top === 0 && range.bottom === MAX_ROWS - 1;
+  const wholeRow = range?.left === 0 && range.right === MAX_COLS - 1;
+  const wholeCol = range?.top === 0 && range.bottom === MAX_ROWS - 1;
   return {
     row: row > 0 && !wholeCol ? row : null,
     col: col > 0 && !wholeRow ? col : null,
