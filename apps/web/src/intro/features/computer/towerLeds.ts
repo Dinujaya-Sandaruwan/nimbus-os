@@ -6,6 +6,8 @@ const grey = new Color();
 const WARM = new Color('#ffe6cc');
 /** How far the case's light reaches, in metres: across the parts inside and just onto the desk beside it. */
 const CASE_LIGHT_REACH = 0.38;
+/** Most of the RGB's colour the case's light takes on: many LEDs in many hues mix toward white, so no part looks painted one colour. */
+const MOST_COLOUR = 0.45;
 
 /**
  * rgb.ts paints the RGB in bright, saturated colour. The PC shows it through
@@ -83,7 +85,7 @@ export class CaseLight {
   sync(): void {
     const on = this.source.intensity;
     this.light.intensity = this.standby + on * this.strength;
-    this.light.color.copy(WARM).lerp(this.source.color, Math.min(on * 1.5, 0.85));
+    this.light.color.copy(WARM).lerp(this.source.color, Math.min(on * 1.5, MOST_COLOUR));
   }
 }
 

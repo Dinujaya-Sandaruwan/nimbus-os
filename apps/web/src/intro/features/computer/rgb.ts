@@ -63,6 +63,8 @@ const WAVE_SPAN = 0.85;
 const WAVE_SPEED = 0.07;
 /** Brightest the strips are drawn at night, like the fan rings: past the bloom's threshold. */
 const FRONT_GLOW = 0.85;
+/** The strips inside the case stay under the bloom's threshold: they light the parts round them with no neon edge. */
+const INSIDE_STRIP = 0.45;
 /** How bright the light on the wall is drawn at its middle. */
 const WASH_LEVEL = 0.07;
 /** Light scattered off a wall has lost most of its purity by the time it reaches the eye. */
@@ -70,8 +72,10 @@ const WASH_SATURATION = 0.5;
 /** How bright a fan's ring is at its hottest, and the light it throws on the blades. */
 const RING_LEVEL = 1.7;
 const FAN_GLOW_LEVEL = 0.32;
-const BOARD_GLOW_LEVEL = 0.5;
-const SHROUD_GLOW_LEVEL = 0.4;
+const BOARD_GLOW_LEVEL = 0.3;
+const SHROUD_GLOW_LEVEL = 0.16;
+/** How bright the case's own light is: the parts should look lit by the LEDs, not glow themselves. */
+const CASE_LIGHT_LEVEL = 0.32;
 /** Where each fan sits up the case, 0 at the floor to 1 at the roof, for the wave. */
 const FAN_HEIGHT = [0.2, 0.45, 0.7, 0.95, 0.95, 0.75];
 const RAM_HEIGHT = 0.72;
@@ -186,7 +190,7 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
       );
 
       // The other strips on and in the case.
-      const trim = FRONT_GLOW * lit(clock, BOOT.trims, BOOT.trimFade) * day * peak;
+      const trim = INSIDE_STRIP * lit(clock, BOOT.trims, BOOT.trimFade) * day * peak;
       for (const part of tower.trims) paint(part.material, part.height, trim);
       const inside = lit(clock, BOOT.inside, BOOT.insideFade) * peak;
       const pool = lit(clock, BOOT.pools, BOOT.poolFade) * peak;
@@ -196,7 +200,7 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
 
       // The case light comes on with the parts it sits beside.
       tower.caseLight.color.setHSL(hueAt(CASE_LIGHT_HEIGHT), SATURATION, LIGHTNESS);
-      tower.caseLight.intensity = 0.55 * inside;
+      tower.caseLight.intensity = CASE_LIGHT_LEVEL * inside;
 
       const desk = lit(clock, BOOT.peripherals, BOOT.trimFade);
       peripherals.backlight.emissiveIntensity = 1.4 * desk;
