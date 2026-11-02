@@ -104,6 +104,44 @@ describe('paginate', () => {
     ]);
   });
 
+  describe('with a table', () => {
+    /** A table of 40px rows from `top`. */
+    const table = (rows: number, top: number, repeat?: FlowBlock['repeat']): FlowBlock => ({
+      top,
+      bottom: top + rows * 40,
+      lines: () =>
+        Array.from({ length: rows }, (_, row) => ({
+          top: top + row * 40,
+          bottom: top + (row + 1) * 40,
+        })),
+      ...(repeat ? { repeat } : {}),
+    });
+
+    it('cuts between rows', () => {
+      expect(cuts([table(6, 0)])).toEqual([
+        [0, 2],
+        [0, 4],
+      ]);
+    });
+
+    it('leaves room on the next page for the repeated header', () => {
+      // Each later page holds the header and one row.
+      const breaks = paginate([table(5, 0, { rows: 1, height: 40 })], geometry);
+      expect(breaks.map(({ line }) => line)).toEqual([2, 3, 4]);
+      expect(breaks[0]?.top).toBe(40);
+    });
+
+    it('never leaves a header row alone at the foot of a page', () => {
+      const room = geometry.contentHeight;
+      const before: FlowBlock = { top: 0, bottom: room - 50 };
+      const breaks = paginate(
+        [before, table(3, room - 50, { rows: 1, height: 40 })],
+        geometry,
+      );
+      expect(breaks[0]).toMatchObject({ block: 1, line: 0 });
+    });
+  });
+
   describe('with footnotes', () => {
     // A 10px separator above the notes at the foot of each page.
     const noted = { ...geometry, noteSeparator: 10 };

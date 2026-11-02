@@ -1,4 +1,5 @@
 import type { Node as PMNode } from 'prosemirror-model';
+import { TableMap } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
 
 import { docAttrs } from '../../shared/model/document';
@@ -19,6 +20,8 @@ import type { FlowBlock, FlowLine } from './paginate';
 /** Hides the gaps inside paragraphs while the view is measured. */
 export const MEASURING_CLASS = 'w-measuring';
 export const GAP_CLASS = 'w-page-gap';
+/** The row standing in for a page's foot and head inside a table. */
+export const ROW_GAP_CLASS = 'w-page-gap-row';
 
 export interface MeasuredBlock extends FlowBlock {
   /** Document position before the block. */
@@ -26,6 +29,10 @@ export interface MeasuredBlock extends FlowBlock {
   node: PMNode;
   /** The document position where line `index` begins. */
   lineStart: (index: number) => number;
+  /** What its `lines` are: a table's are rows. */
+  kind?: 'row';
+  /** A table's column widths at 100%, for its repeated header rows. */
+  columns?: number[];
 }
 
 interface Line extends FlowLine {
@@ -134,6 +141,39 @@ function firstPosAtOrBelow(view: EditorView, from: number, to: number, clientTop
   return low;
 }
 
+/** A table's rows, as the lines it may break between, and its header rows to repeat. */
+function measureRows(
+  el: HTMLElement,
+  node: PMNode,
+  block: MeasuredBlock,
+  toLocal: (clientY: number) => number,
+  scale: number,
+) {
+  const rows = [...el.querySelectorAll<HTMLElement>(':scope > table > tbody > tr, :scope > tbody > tr')];
+  const drawn = rows.filter((row) => !row.classList.contains(ROW_GAP_CLASS));
+  if (drawn.length !== node.childCount || drawn.length < 2) return;
+  const lines = drawn.map((row) => {
+    const rect = row.getBoundingClientRect();
+    return { top: toLocal(rect.top), bottom: toLocal(rect.bottom) };
+  });
+  block.lines = () => lines;
+  block.kind = 'row';
+  block.lineStart = (index) => {
+    let at = block.pos + 1;
+    for (let row = 0; row < index; row += 1) at += node.child(row).nodeSize;
+    return at;
+  };
+  let headers = 0;
+  while (headers < node.childCount - 1 && node.child(headers).attrs.header) headers += 1;
+  const last = lines[headers - 1];
+  if (!last || !lines[0] || last.bottom - lines[0].top <= 0) return;
+  block.repeat = { rows: headers, height: last.bottom - lines[0].top };
+  const widest = drawn.find((row) => row.children.length === TableMap.get(node).width);
+  block.columns = widest
+    ? [...widest.children].map((cell) => cell.getBoundingClientRect().width / scale)
+    : [];
+}
+
 /** Runs `measure` with the gaps inside paragraphs taken out of the layout. */
 export function whileMeasuring<T>(view: EditorView, measure: () => T): T {
   view.dom.classList.add(MEASURING_CLASS);
@@ -200,6 +240,7 @@ export function measureBlocks(
         return firstPosAtOrBelow(view, pos + 1, pos + 1 + node.content.size, line.clientTop);
       };
     }
+    if (node.type.name === 'table') measureRows(el, node, block, toLocal, scale);
     blocks.push(block);
   };
   doc.forEach((node, pos) => {

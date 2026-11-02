@@ -89,6 +89,24 @@
   display: none;
 }
 
+/* A page break between table rows: no cell of its own, whatever the table's rules say. */
+.w-body .w-page-gap-row {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.w-body .w-page-gap-row > td {
+  padding: 0 !important;
+  border-block: none !important;
+  border-inline: none !important;
+  background: none !important;
+}
+
+.w-measuring .w-page-gap-row {
+  display: none;
+}
+
 .w-page-break {
   position: relative;
   height: 1lh;
@@ -111,11 +129,19 @@
   table-layout: auto;
 }
 
+.w-body table[data-align='center'] {
+  margin-inline: auto;
+}
+
+.w-body table[data-align='right'] {
+  margin-inline-start: auto;
+}
+
 .w-body td,
 .w-body th {
   position: relative;
   box-sizing: border-box;
-  padding: 0 5.4pt;
+  padding: var(--w-cm-top, 0) var(--w-cm-right, 5.4pt) var(--w-cm-bottom, 0) var(--w-cm-left, 5.4pt);
   vertical-align: top;
 }
 

@@ -11,6 +11,7 @@ import {
   paraDeclarations,
   runDeclarations,
   tableBorderAttrs,
+  tableBoxStyle,
 } from '../css';
 import { EQUATION_PLACEHOLDER, mathLatex, mathMarkup } from '../math';
 import { emptyNumbering } from '../numbering';
@@ -493,10 +494,12 @@ function cellAttr(name: string, dataName: string, json = false): CellAttributes 
         attrs.style = `${style}background-color: ${colorCss(text) ?? 'transparent'};`;
       if (name === 'valign')
         attrs.style = `${style}vertical-align: ${text === 'center' ? 'middle' : text};`;
-      if (name === 'borders') attrs.style = `${style}${cellBorderStyle(value as TableBorders)}`;
+      if (name === 'borders') attrs.style = `${style}${cellBorderStyle(value)}`;
     },
   };
 }
+
+type CellMargins = Partial<Record<'top' | 'bottom' | 'left' | 'right', number>>;
 
 const tables = tableNodes({
   tableGroup: 'block',
@@ -573,6 +576,8 @@ const table: NodeSpec = {
       Object.assign(dom, tableBorderAttrs(attrs.borders as TableBorders));
     }
     if (attrs.cellMargins) dom['data-cell-margins'] = JSON.stringify(attrs.cellMargins);
+    const box = tableBoxStyle(attrs.cellMargins, attrs.indent);
+    if (box) dom.style = dom.style ? `${dom.style};${box}` : box;
     if (attrs.layout !== 'fixed') dom['data-layout'] = attrs.layout;
     return ['table', dom, ['tbody', 0]];
   },

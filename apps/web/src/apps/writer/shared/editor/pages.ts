@@ -2,9 +2,9 @@ import { PluginKey, type EditorState } from 'prosemirror-state';
 
 /** Where a page after the first starts, as Print Layout last drew it. */
 export interface PageStart {
-  /** Before the block for `block`, or where the line starts for `line`. */
+  /** Before the block for `block` or the table row for `row`, or where the line starts for `line`. */
   pos: number;
-  kind: 'block' | 'line';
+  kind: 'block' | 'line' | 'row';
 }
 
 /**

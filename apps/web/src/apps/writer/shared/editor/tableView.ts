@@ -1,7 +1,7 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import { TableView } from 'prosemirror-tables';
 
-import { tableBorderAttrs } from '../model/css';
+import { tableBorderAttrs, tableBoxStyle } from '../model/css';
 import type { TableBorders } from '../model/types';
 
 const SIDES = ['top', 'bottom', 'left', 'right', 'insideh', 'insidev'];
@@ -24,19 +24,21 @@ export class WriterTableView extends TableView {
   }
 
   private mark(node: PMNode): void {
-    const { style, align, indent, layout, look, borders } = node.attrs as {
+    const { style, align, indent, layout, look, borders, cellMargins } = node.attrs as {
       style: string;
       align: string;
       indent: number;
       layout: string;
       look: object;
       borders: TableBorders | null;
+      cellMargins: Parameters<typeof tableBoxStyle>[0];
     };
     this.table.className = 'w-table';
     this.table.dataset.style = style;
     this.table.dataset.align = align;
     this.table.dataset.look = JSON.stringify(look);
     this.markBorders(borders);
+    this.markBox(tableBoxStyle(cellMargins, indent));
     if (indent) this.table.dataset.indent = String(indent);
     else delete this.table.dataset.indent;
     if (layout === 'fixed') delete this.table.dataset.layout;
@@ -45,6 +47,14 @@ export class WriterTableView extends TableView {
       // The resizer's minimum width per column would widen columns fitted to their contents.
       this.table.style.minWidth = '';
     }
+  }
+
+  /** Cell padding and indent set on the table. */
+  private markBox(style: string): void {
+    this.table.style.removeProperty('margin-left');
+    for (const side of ['top', 'bottom', 'left', 'right'])
+      this.table.style.removeProperty(`--w-cm-${side}`);
+    this.setStyles(style);
   }
 
   /** Borders set on the whole table, as the schema's own rendering gives them. */
@@ -57,7 +67,11 @@ export class WriterTableView extends TableView {
     for (const [name, value] of Object.entries(flags)) {
       if (name !== 'style') this.table.setAttribute(name, value);
     }
-    for (const line of (flags.style ?? '').split(';').filter(Boolean)) {
+    this.setStyles(flags.style ?? '');
+  }
+
+  private setStyles(text: string): void {
+    for (const line of text.split(';').filter(Boolean)) {
       const at = line.indexOf(':');
       this.table.style.setProperty(line.slice(0, at), line.slice(at + 1).trim());
     }

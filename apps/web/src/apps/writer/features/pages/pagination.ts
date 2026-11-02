@@ -1,5 +1,6 @@
-import type { Node as PMNode } from 'prosemirror-model';
+import { DOMSerializer, Fragment, type Node as PMNode } from 'prosemirror-model';
 import { Plugin, type EditorState, type PluginKey } from 'prosemirror-state';
+import { TableMap } from 'prosemirror-tables';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 
 import { RELAYOUT } from '../../shared/editor/layout';
@@ -8,7 +9,7 @@ import { docAttrs } from '../../shared/model/document';
 import { schema } from '../../shared/model/schema';
 import type { PageSetup } from '../../shared/model/types';
 
-import { GAP_CLASS, measureBlocks, whileMeasuring } from './measure';
+import { GAP_CLASS, measureBlocks, ROW_GAP_CLASS, whileMeasuring } from './measure';
 import { paginate, type FlowBlock, type PageGeometry } from './paginate';
 
 /**
@@ -47,6 +48,15 @@ export interface PlacedBreak extends PageStart {
   shift: number;
   /** For `block`: the top margin that puts it at the top of its page. */
   margin: number;
+  /** For `row`: the header rows drawn again above it. */
+  repeat?: RepeatedRows;
+}
+
+/** A table's header rows as they stand again at the top of a later page. */
+interface RepeatedRows {
+  rows: number;
+  height: number;
+  columns: number[];
 }
 
 /** Where the pages break, and how far down the last one the text ends. */
@@ -75,6 +85,37 @@ function gapElement(height: number): HTMLElement {
   return el;
 }
 
+/**
+ * The table row that carries a page break through a table: as tall as the
+ * way to the next page, then the table's header rows again. Those are a
+ * table of their own, as a row can only hold cells; it never takes a click.
+ */
+function rowGapElement(doc: PMNode, cut: PlacedBreak): HTMLElement {
+  const row = document.createElement('tr');
+  row.className = ROW_GAP_CLASS;
+  row.contentEditable = 'false';
+  const $row = doc.resolve(cut.pos);
+  const table = $row.parent;
+  const cell = row.appendChild(document.createElement('td'));
+  cell.colSpan = TableMap.get(table).width;
+  const gap = cell.appendChild(document.createElement('div'));
+  gap.style.height = `${cut.shift - (cut.repeat?.height ?? 0)}px`;
+  if (cut.repeat) {
+    const clone = DOMSerializer.fromSchema(schema).serializeNode(
+      table.copy(Fragment.fromArray(range(cut.repeat.rows).map((at) => table.child(at)))),
+    ) as HTMLElement;
+    const columns = document.createElement('colgroup');
+    for (const width of cut.repeat.columns) {
+      columns.appendChild(document.createElement('col')).style.width = `${width}px`;
+    }
+    clone.prepend(columns);
+    cell.appendChild(clone);
+  }
+  return row;
+}
+
+const range = (length: number) => Array.from({ length }, (_, at) => at);
+
 function decorate(doc: PMNode, breaks: PlacedBreak[]): DecorationSet {
   return DecorationSet.create(
     doc,
@@ -86,6 +127,12 @@ function decorate(doc: PMNode, breaks: PlacedBreak[]): DecorationSet {
           ignoreSelection: true,
           key: `gap:${cut.shift}`,
         });
+      if (cut.kind === 'row')
+        return Decoration.widget(cut.pos, () => rowGapElement(doc, cut), {
+          side: -1,
+          ignoreSelection: true,
+          key: `row:${cut.shift}:${repeatKey(doc, cut)}`,
+        });
       const node = doc.nodeAt(cut.pos);
       if (!node) return [];
       return Decoration.node(cut.pos, cut.pos + node.nodeSize, {
@@ -96,9 +143,18 @@ function decorate(doc: PMNode, breaks: PlacedBreak[]): DecorationSet {
   );
 }
 
+/** What a repeated header shows, so editing the real one draws it again. */
+function repeatKey(doc: PMNode, cut: PlacedBreak): string {
+  if (!cut.repeat) return '';
+  const table = doc.resolve(cut.pos).parent;
+  const rows = range(cut.repeat.rows).map((at) => table.child(at).toJSON() as unknown);
+  return JSON.stringify([rows, cut.repeat.columns, table.attrs.style, table.attrs.look]);
+}
+
 const sameBreak = (a: PlacedBreak, b: PlacedBreak) =>
   a.pos === b.pos &&
   a.kind === b.kind &&
+  a.repeat?.height === b.repeat?.height &&
   Math.abs(a.shift - b.shift) < 0.5 &&
   Math.abs(a.margin - b.margin) < 0.5;
 
@@ -145,6 +201,18 @@ export function layoutBreaks(view: EditorView, notes?: NoteLayout): PageLayout {
         return [{ pos: doc.content.size, kind: 'block', shift: round(cut.shift), margin: 0 }];
       const block = blocks[cut.block];
       if (!block) return [];
+      if (cut.line > 0 && block.kind === 'row')
+        return [
+          {
+            pos: block.lineStart(cut.line),
+            kind: 'row',
+            shift: round(cut.shift),
+            margin: 0,
+            ...(block.repeat
+              ? { repeat: { ...block.repeat, columns: block.columns ?? [] } }
+              : {}),
+          },
+        ];
       if (cut.line > 0)
         return [
           { pos: block.lineStart(cut.line), kind: 'line', shift: round(cut.shift), margin: 0 },

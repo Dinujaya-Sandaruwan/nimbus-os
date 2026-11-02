@@ -19,9 +19,11 @@ export interface FlowBlock {
   bottom: number;
   /**
    * The block's line boxes, asked for only when it crosses the foot of a
-   * page. Absent for blocks that never split (tables, for now).
+   * page; a table's "lines" are its rows. Absent for blocks that never split.
    */
   lines?: () => FlowLine[];
+  /** A table's header rows, drawn again at the top of each page it runs on to. */
+  repeat?: { rows: number; height: number };
   keepNext?: boolean;
   keepLines?: boolean;
   pageBreakBefore?: boolean;
@@ -101,7 +103,8 @@ export function paginate(
   };
 
   /** Cuts a block that runs past the foot between lines. */
-  const split = (i: number, lines: FlowLine[], widowControl: boolean): number => {
+  const split = (i: number, block: FlowBlock, lines: FlowLine[]): number => {
+    const { repeat, widowControl } = block;
     let first = 0;
     for (;;) {
       // The first line that doesn't fit with its notes and those above it.
@@ -130,6 +133,11 @@ export function paginate(
         k = first + 1;
         if (k >= lines.length) return i + 1;
       }
+      // Header rows alone at the foot of a page say nothing: they go with the rows they head.
+      if (repeat && first === 0 && k <= repeat.rows) {
+        const resume = breakBefore(i);
+        if (resume !== -1) return resume;
+      }
       if (widowControl) {
         // Never leave the last line alone at the top of a page...
         if (lines.length - k === 1 && k - first > 1) k -= 1;
@@ -141,7 +149,8 @@ export function paginate(
       }
       const line = lines[k];
       if (!line) return i + 1;
-      breakAt(i, k, line.top);
+      // The page starts as far above the row as the repeated headers stand.
+      breakAt(i, k, line.top - (repeat?.height ?? 0));
       first = k;
     }
   };
@@ -166,7 +175,7 @@ export function paginate(
       i = resume === -1 ? i + 1 : resume;
       continue;
     }
-    i = split(i, lines, block.widowControl === true);
+    i = split(i, block, lines);
   }
   return breaks;
 }

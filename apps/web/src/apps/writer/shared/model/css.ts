@@ -134,6 +134,19 @@ export function tableBorderAttrs(borders: TableBorders): Record<string, string> 
   return out;
 }
 
+/** Table-wide cell padding and the table's indent, for the document rules and the table itself. */
+export function tableBoxStyle(
+  margins: Partial<Record<'top' | 'bottom' | 'left' | 'right', number>> | null,
+  indent: number,
+): string {
+  const parts = (['top', 'bottom', 'left', 'right'] as const).flatMap((side) => {
+    const value = margins?.[side];
+    return value === undefined ? [] : [`--w-cm-${side}: ${value}pt`];
+  });
+  if (indent) parts.push(`margin-left: ${indent}pt`);
+  return parts.join(';');
+}
+
 /**
  * Paragraph formatting as declarations. `font` is the paragraph's font,
  * whose single line height `auto` spacing multiplies.
@@ -388,6 +401,9 @@ const look = (name: string, on = true): string => `[data-look*='"${name}":${Stri
  * Bands count from the row after the header, and from the column after the first.
  */
 const BANDED_ROWS = look('bandedRows');
+// Rows standing in for page breaks don't count towards the bands.
+const EVEN_ROW = ':nth-child(even of :not(.w-page-gap-row))';
+const ODD_ROW = ':nth-child(odd of :not(.w-page-gap-row))';
 const BANDED_COLUMNS = look('bandedColumns');
 const REGION_CELLS: readonly (readonly [
   Exclude<TableRegion, 'wholeTable'>,
@@ -399,10 +415,10 @@ const REGION_CELLS: readonly (readonly [
   ['band1Vert', `${BANDED_COLUMNS}${look('firstColumn', false)}`, '*', ':nth-child(odd)'],
   ['band2Vert', `${BANDED_COLUMNS}${look('firstColumn')}`, '*', ':nth-child(odd):not(:first-child)'],
   ['band2Vert', `${BANDED_COLUMNS}${look('firstColumn', false)}`, '*', ':nth-child(even)'],
-  ['band1Horz', `${BANDED_ROWS}${look('firstRow')}`, ':nth-child(even)', '*'],
-  ['band1Horz', `${BANDED_ROWS}${look('firstRow', false)}`, ':nth-child(odd)', '*'],
-  ['band2Horz', `${BANDED_ROWS}${look('firstRow')}`, ':nth-child(odd):not(:first-child)', '*'],
-  ['band2Horz', `${BANDED_ROWS}${look('firstRow', false)}`, ':nth-child(even)', '*'],
+  ['band1Horz', `${BANDED_ROWS}${look('firstRow')}`, EVEN_ROW, '*'],
+  ['band1Horz', `${BANDED_ROWS}${look('firstRow', false)}`, ODD_ROW, '*'],
+  ['band2Horz', `${BANDED_ROWS}${look('firstRow')}`, `${ODD_ROW}:not(:first-child)`, '*'],
+  ['band2Horz', `${BANDED_ROWS}${look('firstRow', false)}`, EVEN_ROW, '*'],
   ['firstCol', look('firstColumn'), '*', ':first-child'],
   ['lastCol', look('lastColumn'), '*', ':last-child'],
   ['lastRow', look('lastRow'), ':last-child', '*'],
