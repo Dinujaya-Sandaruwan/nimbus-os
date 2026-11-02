@@ -75,7 +75,12 @@ function describeItem(project: Project, item: ProjectItem): InfoSection {
   };
 }
 
-function describeClip(project: Project, sequence: Sequence, clipId: Id): InfoSection | null {
+function describeClip(
+  project: Project,
+  sequence: Sequence,
+  clipId: Id,
+  linked = false,
+): InfoSection | null {
   const found = findClip(sequence, clipId);
   if (!found) return null;
   const { clip, track } = found;
@@ -83,7 +88,14 @@ function describeClip(project: Project, sequence: Sequence, clipId: Id): InfoSec
   return {
     title: clip.name,
     rows: [
-      { label: 'Type', value: track.kind === 'video' ? 'Video clip' : 'Audio clip' },
+      {
+        label: 'Type',
+        value: linked
+          ? 'Video and audio clip'
+          : track.kind === 'video'
+            ? 'Video clip'
+            : 'Audio clip',
+      },
       { label: 'Start', value: formatTimecode(clip.start, sequence.rate) },
       { label: 'End', value: formatTimecode(clip.start + clip.duration, sequence.rate) },
       { label: 'Duration', value: formatTimecode(clip.duration, sequence.rate) },
@@ -98,6 +110,15 @@ function describeClip(project: Project, sequence: Sequence, clipId: Id): InfoSec
   };
 }
 
+/** The picture of a clip and the sound linked to it, which a click selects together. */
+function linkedPicture(sequence: Sequence, clipIds: readonly Id[]): Id | null {
+  const found = clipIds.map((id) => findClip(sequence, id));
+  const linkId = found[0]?.clip.linkId;
+  if (found.length !== 2 || !linkId) return null;
+  if (!found.every((f) => f?.clip.linkId === linkId)) return null;
+  return found.find((f) => f?.track.kind === 'video')?.clip.id ?? null;
+}
+
 /** The clips selected on the Timeline win over items selected in the Project panel. */
 export function describeSelection(
   project: Project,
@@ -105,6 +126,11 @@ export function describeSelection(
   selectedClips: readonly Id[],
   selectedItems: readonly Id[],
 ): InfoSection | null {
+  const picture = sequence && linkedPicture(sequence, selectedClips);
+  if (sequence && picture) {
+    const clip = describeClip(project, sequence, picture, true);
+    if (clip) return clip;
+  }
   if (sequence && selectedClips.length > 1)
     return { title: `${String(selectedClips.length)} clips selected`, rows: [] };
   const clipId = selectedClips[0];

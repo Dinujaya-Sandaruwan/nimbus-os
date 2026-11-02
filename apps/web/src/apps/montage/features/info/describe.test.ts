@@ -52,6 +52,26 @@ describe('describeSelection', () => {
     expect(value(section?.rows, 'Location')).toBe('/home/user/Videos/a.mp4');
   });
 
+  it('treats a clip and its linked sound, as a click selects them, as one clip', () => {
+    const { project, sequence, media } = setup();
+    const place = { start: 30, duration: 60, sourceIn: 0 };
+    const picture = { ...createClip('video', media, sequence, place), id: 'v', linkId: 'l' };
+    const sound = { ...createClip('audio', media, sequence, place), id: 'a', linkId: 'l' };
+    const other = { ...createClip('audio', media, sequence, place), id: 'x', linkId: 'm' };
+    const tracks = {
+      ...sequence,
+      videoTracks: [{ ...sequence.videoTracks[0]!, clips: [picture] }],
+      audioTracks: [
+        { ...sequence.audioTracks[0]!, clips: [sound] },
+        { ...sequence.audioTracks[1]!, clips: [other] },
+      ],
+    };
+    const pair = describeSelection(project, tracks, ['a', 'v'], []);
+    expect(pair?.title).toBe(picture.name);
+    expect(value(pair?.rows, 'Type')).toBe('Video and audio clip');
+    expect(describeSelection(project, tracks, ['v', 'x'], [])?.title).toBe('2 clips selected');
+  });
+
   it('prefers a selected clip over a selected item and gives its timecodes', () => {
     const { project, sequence, media } = setup();
     const clip = {
