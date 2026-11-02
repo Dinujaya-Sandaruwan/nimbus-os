@@ -91,6 +91,7 @@ export function buildTower(): Tower {
     shell.group,
     front.group,
     strips.mesh,
+    strips.glow.mesh,
     ...trims.map((trim) => trim.mesh),
     ...fans.map((fan) => fan.group),
     ...meshes,

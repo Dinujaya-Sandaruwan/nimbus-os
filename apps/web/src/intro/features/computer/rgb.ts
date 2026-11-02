@@ -52,6 +52,8 @@ const FRONT_GLOW = 1.2;
 const BIAS_LEVEL = 0.5;
 const WASH_LEVEL = 0.45;
 const DESK_POOL_LEVEL = 0.3;
+const EDGE_GLOW_LEVEL = 0.3;
+const MAT_GLOW_LEVEL = 0.3;
 /** Where each fan sits up the case, 0 at the floor to 1 at the roof, for the wave. */
 const FAN_HEIGHT = [0.2, 0.45, 0.7, 0.95, 0.95, 0.75];
 const RAM_HEIGHT = 0.72;
@@ -149,7 +151,15 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
       room.edge.paint(fill, FRONT_GLOW * day * jolt, (along, out) =>
         out.setHSL(hueAt(along), SATURATION, LIGHTNESS),
       );
+      room.edgeGlow.paint(fill, EDGE_GLOW_LEVEL * day * jolt, (along, out) =>
+        out.setHSL(hueAt(along), SATURATION, LIGHTNESS),
+      );
       paint(room.mat, MAT_HEIGHT, trim);
+      paintPool(
+        room.matGlow,
+        MAT_HEIGHT,
+        MAT_GLOW_LEVEL * lit(clock, BOOT.peripherals, 0.12) * day * jolt,
+      );
       const pool = lit(clock, BOOT.peripherals, 0.2) * jolt;
       paintPool(room.bias, BIAS_HEIGHT, BIAS_LEVEL * pool);
       paintPool(room.wash, WASH_HEIGHT, WASH_LEVEL * pool);

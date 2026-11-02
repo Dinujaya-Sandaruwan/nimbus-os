@@ -1,4 +1,11 @@
-import { BufferAttribute, type BufferGeometry, Color, type Mesh, MeshBasicMaterial } from 'three';
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  type BufferGeometry,
+  Color,
+  type Mesh,
+  MeshBasicMaterial,
+} from 'three';
 
 import { makeMesh } from '@/intro/shared/render/meshes';
 import { markLive } from '@/intro/shared/render/materials';
@@ -10,6 +17,8 @@ const DARK = 0.012;
 
 const lit = new Color();
 
+type At<T> = (x: number, y: number, z: number) => T;
+
 /**
  * An addressable LED strip: lights up from one end, each point in its own
  * colour, drawn from vertex colours so it costs one draw and one small upload.
@@ -19,22 +28,40 @@ export class GradientStrip {
   /** Each vertex's place along the strip, 0 to 1. */
   private readonly along: Float32Array;
   private readonly colours: BufferAttribute;
+  /** What each vertex shows while dark. */
+  private readonly base: number;
+  /** How much of the strip's light each vertex shows, for a glow fading away from it. */
+  private readonly share: Float32Array | null = null;
   /** The strip was last painted with nothing filled, all dark. */
   private dark = true;
 
-  /** Takes over `geometry`; `alongAt` says how far along the strip a vertex is, 0 to 1. */
-  constructor(geometry: BufferGeometry, alongAt: (x: number, y: number, z: number) => number) {
+  /**
+   * Takes over `geometry`; `alongAt` says how far along the strip a vertex is,
+   * 0 to 1. With `glowAt` it is the light round a strip rather than the strip:
+   * added to what's behind it, each vertex showing that share of the colour, and
+   * truly black until lit.
+   */
+  constructor(geometry: BufferGeometry, alongAt: At<number>, glowAt?: At<number>) {
     const position = geometry.getAttribute('position');
     this.along = new Float32Array(position.count);
+    if (glowAt) this.share = new Float32Array(position.count);
     for (let i = 0; i < position.count; i++) {
-      this.along[i] = alongAt(position.getX(i), position.getY(i), position.getZ(i));
+      const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+      this.along[i] = alongAt(x, y, z);
+      if (this.share && glowAt) this.share[i] = glowAt(x, y, z);
     }
-    this.colours = new BufferAttribute(new Float32Array(position.count * 3).fill(DARK), 3);
+    this.base = glowAt ? 0 : DARK;
+    this.colours = new BufferAttribute(new Float32Array(position.count * 3).fill(this.base), 3);
     geometry.setAttribute('color', this.colours);
-    this.mesh = makeMesh(geometry, markLive(new MeshBasicMaterial({ vertexColors: true })), {
-      castShadow: false,
-      receiveShadow: false,
-    });
+    const material = new MeshBasicMaterial({ vertexColors: true });
+    if (glowAt) {
+      material.transparent = true;
+      material.blending = AdditiveBlending;
+      material.depthWrite = false;
+      material.fog = false;
+    }
+    this.mesh = makeMesh(geometry, markLive(material), { castShadow: false, receiveShadow: false });
+    if (glowAt) this.mesh.renderOrder = -1;
   }
 
   /**
@@ -47,11 +74,12 @@ export class GradientStrip {
     this.dark = fill <= 0;
     const array = this.colours.array as Float32Array;
     this.along.forEach((along, i) => {
-      const on = Math.min(Math.max((fill * (1 + EDGE) - along) / EDGE, 0), 1) * level;
+      const share = this.share?.[i] ?? 1;
+      const on = Math.min(Math.max((fill * (1 + EDGE) - along) / EDGE, 0), 1) * level * share;
       colourAt(along, lit).multiplyScalar(on);
-      array[i * 3] = DARK + lit.r;
-      array[i * 3 + 1] = DARK + lit.g;
-      array[i * 3 + 2] = DARK + lit.b;
+      array[i * 3] = this.base + lit.r;
+      array[i * 3 + 1] = this.base + lit.g;
+      array[i * 3 + 2] = this.base + lit.b;
     });
     this.colours.needsUpdate = true;
   }
