@@ -5,7 +5,11 @@ import type { Animation, Slide } from '../../shared/model/types';
 import { entrance, transitionMoves } from './keyframes';
 import { lengthOf, playOrder, sequenceOf, stepOfTargets } from './sequence';
 
-const anim = (target: string, trigger: Animation['trigger'], extra: Partial<Animation> = {}) => ({
+const anim = (
+  target: string,
+  trigger: Animation['trigger'],
+  extra: Partial<Animation> = {},
+): Animation => ({
   id: target,
   target,
   effect: 'fade',
