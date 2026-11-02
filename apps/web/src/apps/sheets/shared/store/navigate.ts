@@ -12,6 +12,7 @@ import { mergeAt, SHEET_RANGE, type Sheet } from '../model/sheet';
 
 import {
   activeRangeOf,
+  cellSelection,
   extendSelection,
   isSingleCell,
   rangeSelection,
@@ -328,10 +329,53 @@ export function applyNavigation(store: SheetsStore, result: NavResult): void {
 
 /** Moves the selection for a navigation key; returns whether it was one. */
 export function navigateByKey(store: SheetsStore, keys: NavKeys): boolean {
-  const result = navigation(contextOf(store), keys);
+  const ctx = contextOf(store);
+  const result = navigation(returnFromTabs(store, ctx, keys), keys);
   if (!result) return false;
   applyNavigation(store, result);
+  rememberTabs(store, ctx, keys);
   return true;
+}
+
+/** Where a run of Tabs began and ended, for the Enter that finishes the row. */
+interface TabRun {
+  sheetId: number;
+  startCol: number;
+  row: number;
+  col: number;
+}
+
+const tabRuns = new WeakMap<SheetsStore, TabRun>();
+
+const isPlain = (keys: NavKeys) => !keys.ctrlKey && !keys.metaKey && !keys.altKey;
+
+function liveRun(store: SheetsStore, ctx: NavContext): TabRun | undefined {
+  const run = tabRuns.get(store);
+  const { row, col } = ctx.selection.active;
+  return run?.sheetId === ctx.sheet.id && run.row === row && run.col === col ? run : undefined;
+}
+
+/**
+ * Enter after a run of Tabs goes down from the column the run began in, so a
+ * row typed across brings the next row back to its first column. Enter
+ * still moves as it always does, just from that column.
+ */
+function returnFromTabs(store: SheetsStore, ctx: NavContext, keys: NavKeys): NavContext {
+  if (keys.key !== 'Enter' || keys.shiftKey || !isPlain(keys)) return ctx;
+  if (!isSingleCell(ctx.selection)) return ctx;
+  const run = liveRun(store, ctx);
+  if (!run) return ctx;
+  return { ...ctx, selection: cellSelection(run.row, run.startCol) };
+}
+
+function rememberTabs(store: SheetsStore, ctx: NavContext, keys: NavKeys): void {
+  if (keys.key !== 'Tab' || !isPlain(keys) || !isSingleCell(ctx.selection)) {
+    tabRuns.delete(store);
+    return;
+  }
+  const startCol = liveRun(store, ctx)?.startCol ?? ctx.selection.active.col;
+  const { row, col } = store.getState().selection.active;
+  tabRuns.set(store, { sheetId: ctx.sheet.id, startCol, row, col });
 }
 
 /** Selects the cell (or merged area) at `cell`, or extends to it with `extend`. */

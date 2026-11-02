@@ -136,6 +136,33 @@ describe('navigateByKey', () => {
     expect(selected(store)).toBe('A1:B2');
   });
 
+  it('brings Enter back to the column a run of Tabs began in', () => {
+    const store = setup();
+    store.getState().select(cellSelection(4, 1));
+    press(store, 'Tab');
+    press(store, 'Tab');
+    expect(active(store)).toBe('D5');
+    press(store, 'Enter');
+    expect(active(store)).toBe('B6');
+    press(store, 'Enter');
+    expect(active(store)).toBe('B7');
+  });
+
+  it('forgets the run of Tabs once the selection moves another way', () => {
+    const store = setup();
+    store.getState().select(cellSelection(4, 1));
+    press(store, 'Tab');
+    press(store, 'ArrowDown');
+    press(store, 'Enter');
+    expect(active(store)).toBe('C7');
+
+    store.getState().select(cellSelection(0, 0));
+    press(store, 'Tab');
+    store.getState().select(cellSelection(9, 5));
+    press(store, 'Enter');
+    expect(active(store)).toBe('F11');
+  });
+
   it('selects whole rows, columns, the data around the cell and then everything', () => {
     const store = setup({ B2: '1', C3: '2', E5: 'apart' });
     store.getState().select(cellSelection(1, 1));
