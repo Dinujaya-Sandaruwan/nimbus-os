@@ -5,6 +5,23 @@ const SAMPLE_FRAMES = 90;
 const QUICK_FRAMES = 20;
 const TARGET_MS = 1000 / 45;
 const STEP = 0.25;
+/** Moving frames slower than this at the lowest ratio, about 20 fps, are too slow for the tier. */
+export const SLOW_MS = 50;
+/** Seconds of moving frames each look of the watch takes, once settled. */
+const WATCH_SECONDS = 2.5;
+const WATCH_FRAMES = 10;
+
+export interface GovernorOptions {
+  /** The room has nothing new to show (a move waiting for its shaders): frames do not count. */
+  paused?: () => boolean;
+  /**
+   * Moving frames take a median of `median` ms, over SLOW_MS, with the ratio
+   * already at the tier's lowest: the tier itself is too much. Called once
+   * as the governor settles, then for each later stretch of moving frames
+   * (WATCH_SECONDS of them) that is as slow.
+   */
+  onSlow?: (median: number) => void;
+}
 
 /**
  * Watches frame times after the room appears and lowers the pixel ratio
@@ -17,19 +34,53 @@ const STEP = 0.25;
  * otherwise give it no frame times; only frames drawn back to back count.
  * While `paused` says the room has nothing new to show (a move waiting for
  * its shaders), it neither keeps the loop drawing nor counts frames, so the
- * GPU is left to the compile.
+ * GPU is left to the compile. With `onSlow` it then keeps watching the
+ * frames the visitor's moves draw, without drawing any itself, and still
+ * lowers the ratio, or reports, when they turn out too slow.
  */
 export function startFrameGovernor(
   stage: Stage,
-  { paused = () => false }: { paused?: () => boolean } = {},
+  { paused = () => false, onSlow }: GovernorOptions = {},
 ): () => void {
   const samples: number[] = [];
   let ratio = stage.motionPixelRatio;
   let settled = false;
   let skip = 20; // shader warm-up frames
+  /** Seconds of frames the watch has gathered. */
+  let watched = 0;
+
+  const median = (): number => {
+    samples.sort((a, b) => a - b);
+    return samples[Math.floor(samples.length / 2)] ?? 0;
+  };
+
+  /** Lowers the ratio towards what `slow` ms frames suggest; false when it is at the floor. */
+  const stepDown = (slow: number): boolean => {
+    const min = stage.quality.minPixelRatio;
+    if (ratio - STEP < min - 0.001) return false;
+    const suggested = Math.round((ratio * Math.sqrt(TARGET_MS / slow)) / STEP) * STEP;
+    ratio = Math.max(min, Math.min(ratio - STEP, suggested));
+    stage.setMotionPixelRatio(ratio);
+    return true;
+  };
+
+  /** After settling: the visitor's own moves, judged a few seconds of them at a time. */
+  const watch = (dt: number): void => {
+    samples.push(dt * 1000);
+    watched += dt;
+    if (watched < WATCH_SECONDS || samples.length < WATCH_FRAMES) return;
+    const slow = median();
+    samples.length = 0;
+    watched = 0;
+    if (slow > SLOW_MS && !stepDown(slow)) onSlow?.(slow);
+  };
 
   const unsubscribe = stage.onFrame((dt, _elapsed, { continuous }) => {
-    if (settled || paused()) return undefined;
+    if (paused()) return undefined;
+    if (settled) {
+      if (continuous) watch(dt);
+      return undefined;
+    }
     if (!continuous) return true;
     if (skip > 0) {
       skip -= 1;
@@ -37,22 +88,18 @@ export function startFrameGovernor(
     }
     samples.push(dt * 1000);
     if (samples.length < QUICK_FRAMES) return true;
-    samples.sort((a, b) => a - b);
-    const median = samples[Math.floor(samples.length / 2)] ?? 0;
+    const slow = median();
     // Far too slow is clear in a few frames; anything close takes a longer look.
-    if (samples.length < SAMPLE_FRAMES && median < TARGET_MS * 2) return true;
+    if (samples.length < SAMPLE_FRAMES && slow < TARGET_MS * 2) return true;
     samples.length = 0;
 
-    const min = stage.quality.minPixelRatio;
-    if (median > TARGET_MS && ratio - STEP >= min - 0.001) {
-      const suggested = Math.round((ratio * Math.sqrt(TARGET_MS / median)) / STEP) * STEP;
-      ratio = Math.max(min, Math.min(ratio - STEP, suggested));
-      stage.setMotionPixelRatio(ratio);
+    if (slow > TARGET_MS && stepDown(slow)) {
       skip = 10;
       return true;
     }
     settled = true;
-    unsubscribe();
+    if (!onSlow) unsubscribe();
+    else if (slow > SLOW_MS) onSlow(slow);
     return undefined;
   });
 
