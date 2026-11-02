@@ -1,5 +1,6 @@
 import { type MeshBasicMaterial, type MeshStandardMaterial } from 'three';
 
+import type { DeskLights } from './deskLights';
 import type { Tower } from './tower';
 
 /**
@@ -47,6 +48,9 @@ const WAVE_SPAN = 0.55;
 const WAVE_SPEED = 0.07;
 /** Brightest the strips are drawn at night, like the fan rings: past the bloom's threshold. */
 const FRONT_GLOW = 1.2;
+/** How strongly the wall behind the monitor and tower takes the colour. */
+const BIAS_LEVEL = 1.5;
+const WASH_LEVEL = 1.3;
 /** Where each fan sits up the case, 0 at the floor to 1 at the roof, for the wave. */
 const FAN_HEIGHT = [0.2, 0.45, 0.7, 0.95, 0.95, 0.75];
 const RAM_HEIGHT = 0.72;
@@ -54,6 +58,9 @@ const PUMP_HEIGHT = 0.8;
 const GPU_HEIGHT = 0.45;
 const CASE_LIGHT_HEIGHT = 0.6;
 const GLOW_HEIGHT = 0.4;
+const MAT_HEIGHT = 0.1;
+const BIAS_HEIGHT = 0.5;
+const WASH_HEIGHT = 0.9;
 
 const smooth = (t: number) => {
   const c = Math.min(Math.max(t, 0), 1);
@@ -76,7 +83,7 @@ export interface Peripherals {
 }
 
 /** Paints the build's RGB for a moment of the boot (`clock`) and of the room (`elapsed`). */
-export function createRgb(tower: Tower, peripherals: Peripherals) {
+export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLights) {
   let settle = 0;
   let elapsed = 0;
   /** Everything was last painted dark, as it is until the first part lights. */
@@ -130,9 +137,17 @@ export function createRgb(tower: Tower, peripherals: Peripherals) {
         out.setHSL(hueAt(0.05 + along * 0.95), SATURATION, LIGHTNESS),
       );
 
-      // The other strips on and in the case.
+      // The other strips on and in the case, and the desk's, shooting out from the tower.
       const trim = FRONT_GLOW * lit(clock, BOOT.peripherals, 0.12) * day * jolt;
       for (const part of tower.trims) paint(part.material, part.height, trim);
+      room.edge.paint(fill, FRONT_GLOW * day * jolt, (along, out) =>
+        out.setHSL(hueAt(along), SATURATION, LIGHTNESS),
+      );
+      paint(room.mat, MAT_HEIGHT, trim);
+      room.bias.color.setHSL(hueAt(BIAS_HEIGHT), SATURATION, LIGHTNESS);
+      room.bias.intensity = BIAS_LEVEL * lit(clock, BOOT.peripherals, 0.2) * jolt;
+      room.wash.color.setHSL(hueAt(WASH_HEIGHT), SATURATION, LIGHTNESS);
+      room.wash.intensity = WASH_LEVEL * lit(clock, BOOT.peripherals, 0.2) * jolt;
 
       // The case lights come on with the parts they sit beside.
       tower.caseLight.color.setHSL(hueAt(CASE_LIGHT_HEIGHT), SATURATION, LIGHTNESS);

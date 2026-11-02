@@ -4,6 +4,7 @@ import { ease, type Tweens, wait } from '@/intro/shared/anim/tweens';
 import { lerp3 } from '@/intro/shared/render/daylight';
 import { DESK, TOWER } from '@/intro/shared/layout';
 
+import { buildDeskLights } from './deskLights';
 import { buildMonitor } from './monitor';
 import { buildPeripherals } from './peripherals';
 import { BOOT, createRgb } from './rgb';
@@ -48,7 +49,8 @@ export function buildComputer() {
   tower.group.position.set(TOWER.x, DESK.topY + 0.015, TOWER.z);
   const monitor = buildMonitor();
   const peripherals = buildPeripherals();
-  group.add(tower.group, monitor.group, peripherals.group);
+  const deskLights = buildDeskLights();
+  group.add(tower.group, monitor.group, peripherals.group, deskLights.group);
 
   // The lit panel as a light, off until the splash comes up.
   const { width: sw, height: sh } = monitor.screenSize;
@@ -57,7 +59,7 @@ export function buildComputer() {
   spill.lookAt(new Vector3().copy(monitor.screenCenter).add(monitor.screenNormal));
   group.add(spill);
 
-  const rgb = createRgb(tower, peripherals);
+  const rgb = createRgb(tower, peripherals, deskLights);
   const state = {
     on: false,
     hovered: false,
@@ -80,7 +82,7 @@ export function buildComputer() {
     /** Meshes that count as clicking the power button. */
     powerTargets: [tower.hotspot, tower.button] as Object3D[],
     /** The lights that stay dark until the machine is switched on. */
-    powerLights: [tower.glowLight, spill] as Light[],
+    powerLights: [tower.glowLight, spill, deskLights.bias, deskLights.wash] as Light[],
     screen: {
       center: monitor.screenCenter,
       normal: monitor.screenNormal,
