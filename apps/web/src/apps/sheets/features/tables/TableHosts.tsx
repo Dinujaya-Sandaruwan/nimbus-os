@@ -55,16 +55,9 @@ export function InsertTableButton() {
   );
 }
 
-/** What New Table Style… and New PivotTable Style… say until custom styles come. */
-export const CUSTOM_STYLES_MESSAGE = "Custom table styles aren't available yet.";
-
 /** Home > Format as Table: the styles gallery, styling the table at the cell or making one. */
 export function FormatAsTableButton() {
   const store = useSheetsStore();
-  const notYet = (close: () => void) => () => {
-    close();
-    showAlert(store, CUSTOM_STYLES_MESSAGE);
-  };
   return (
     <RibbonButton
       label="Format as Table"
@@ -77,8 +70,6 @@ export function FormatAsTableButton() {
             close();
             if (name !== null) formatAsTable(store, name);
           }}
-          onNewTableStyle={notYet(close)}
-          onNewPivotTableStyle={notYet(close)}
         />
       )}
     />
@@ -90,7 +81,6 @@ export function TableDesign() {
   const store = useSheetsStore();
   const table = useActiveTable();
   if (!table) return null;
-  const notYet = () => showAlert(store, CUSTOM_STYLES_MESSAGE);
   return (
     <TableDesignTab
       table={table}
@@ -102,8 +92,6 @@ export function TableDesign() {
         if (problem) showAlert(store, problem);
       }}
       onStyle={(name) => setTableStyle(store, table, name)}
-      onNewTableStyle={notYet}
-      onNewPivotTableStyle={notYet}
     />
   );
 }

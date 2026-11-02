@@ -23,8 +23,6 @@ function setup() {
     onConvertToRange: vi.fn(),
     onToggle: vi.fn(),
     onStyle: vi.fn(),
-    onNewTableStyle: vi.fn(),
-    onNewPivotTableStyle: vi.fn(),
   };
   render(<TableDesignTab {...props} />);
   return props;

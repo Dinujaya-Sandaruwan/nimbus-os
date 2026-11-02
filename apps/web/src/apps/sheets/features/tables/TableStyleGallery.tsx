@@ -10,8 +10,8 @@ import styles from './TableStyleGallery.module.css';
 import { usePending } from './usePending';
 
 /**
- * The table styles gallery: Light, Medium and Dark thumbnails, then New
- * Table Style… and New PivotTable Style…. Home > Format as Table shows it
+ * The table styles gallery: Light, Medium and Dark thumbnails. Home >
+ * Format as Table shows it
  * plain; Table Design's Table Styles passes the table's `selected` style
  * and `options`, which adds None and Clear and draws each thumbnail as
  * the table's options would show it.
@@ -21,8 +21,6 @@ export function TableStyleGallery({
   options = GALLERY_OPTIONS,
   theme = OFFICE_THEME,
   onPick,
-  onNewTableStyle,
-  onNewPivotTableStyle,
 }: {
   /** The table's style (null for None), for Table Design; undefined for Format as Table. */
   selected?: string | null;
@@ -30,8 +28,6 @@ export function TableStyleGallery({
   theme?: OfficeTheme;
   /** Applies a style, or none for null; the gallery closes once it's done. */
   onPick: (name: string | null) => void | Promise<void>;
-  onNewTableStyle: () => void;
-  onNewPivotTableStyle: () => void;
 }) {
   const forTable = selected !== undefined;
   const [picked, setPicked] = useState<string | null>();
@@ -77,12 +73,6 @@ export function TableStyleGallery({
         ))}
       </div>
       <div className={styles.commands}>
-        <button type="button" className={styles.command} onClick={onNewTableStyle}>
-          New Table Style…
-        </button>
-        <button type="button" className={styles.command} onClick={onNewPivotTableStyle}>
-          New PivotTable Style…
-        </button>
         {forTable && (
           <button
             type="button"

@@ -62,8 +62,6 @@ export function TableDesignTab({
   onConvertToRange,
   onToggle,
   onStyle,
-  onNewTableStyle,
-  onNewPivotTableStyle,
 }: {
   table: Table;
   theme?: OfficeTheme;
@@ -72,8 +70,6 @@ export function TableDesignTab({
   onConvertToRange: () => void | Promise<void>;
   onToggle: (toggle: TableToggle, on: boolean) => void | Promise<void>;
   onStyle: (name: string | null) => void | Promise<void>;
-  onNewTableStyle: () => void;
-  onNewPivotTableStyle: () => void;
 }) {
   const [dialog, setDialog] = useState<'resize' | 'convert' | null>(null);
   const close = () => setDialog(null);
@@ -143,14 +139,6 @@ export function TableDesignTab({
               onPick={async (name) => {
                 await onStyle(name);
                 closePanel();
-              }}
-              onNewTableStyle={() => {
-                closePanel();
-                onNewTableStyle();
-              }}
-              onNewPivotTableStyle={() => {
-                closePanel();
-                onNewPivotTableStyle();
               }}
             />
           )}
