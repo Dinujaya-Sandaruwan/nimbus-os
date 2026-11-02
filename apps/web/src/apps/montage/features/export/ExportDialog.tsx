@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { formatBytes } from '@/lib/format';
+import { basename } from '@/system/fs/paths';
 
 import { shownCaptionTrack } from '../../shared/edit/captions';
 import { exportSequence, pickCodecs, type Codecs } from '../../shared/export/encode';
@@ -152,7 +153,9 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
     if ((destination === 'files' && !path) || !alive()) return;
     const controller = new AbortController();
     job.current = controller;
+    const fileName = path ? basename(path) : name;
     setRunning({ progress: 0, started: performance.now(), controller });
+    store.getState().set({ status: `Exporting ${fileName}…` });
     try {
       // The project as it is now; edits made while exporting don't change the file.
       const { project } = store.getState();
@@ -164,8 +167,10 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
       });
       if (path) await writeExport(path, result.data);
       else downloadExport(name, result.data, result.mimeType);
+      store.getState().set({ status: `Exported ${fileName}.` });
       onClose();
     } catch (error) {
+      store.getState().set({ status: null });
       if (controller.signal.aborted) {
         if (alive()) setRunning(null);
         return;

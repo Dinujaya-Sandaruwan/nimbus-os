@@ -5,6 +5,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 
+import { basename } from '@/system/fs/paths';
+
 import { exportStill, type StillFormat } from '../../shared/export/still';
 import { getSequence } from '../../shared/model/lookup';
 import { useMontageStore } from '../../shared/store/store';
@@ -74,14 +76,18 @@ export function ExportFrameDialog({
         ? await chooseExportPath(windowId, name, extension, 'Export Frame')
         : null;
     if (destination === 'files' && !path) return;
+    const fileName = path ? basename(path) : name;
     setBusy(true);
+    store.getState().set({ status: `Exporting ${fileName}…` });
     try {
       const blob = await exportStill(project, sequence, frame, format);
       const data = new Uint8Array(await blob.arrayBuffer());
       if (path) await writeExport(path, data);
       else downloadExport(name, data, blob.type);
+      store.getState().set({ status: `Exported ${fileName}.` });
       onClose();
     } catch (error) {
+      store.getState().set({ status: null });
       if (mounted.current) setBusy(false);
       await reportExportError(windowId, path ?? name, error);
     }
