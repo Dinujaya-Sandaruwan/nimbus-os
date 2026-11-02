@@ -697,3 +697,10 @@
   - A live step down can't shrink textures that are already uploaded.
   - A hopeless device isn't remembered, so it spends about 10–20 s in the room on each visit.
   - Low draws still frames at the governed ratio, which can be soft.
+
+## 2026-11-02 - Slides: a PowerPoint-like app, built from scratch
+
+- **Built:** a new Office app with a start page and templates, slide panel and sorter, a canvas with handles, guides, grouping, align, z-order and undo, rich text with autofit, masters, layouts, themes and backgrounds, shapes, pictures with crop, tables and charts, a full-screen show with transitions, click-order entrance animations and a presenter view with notes and a timer, and a `.pptx` round trip that also opens `.potx` and `.ppsx`, plus PDF export and print.
+- **Key files:** `apps/web/src/apps/slides/` (`shared/model`, `features/pptx`, `features/canvas`, `features/show`, `app/ribbon`), `FEATURES.md` there lists what was cut, and `apps/web/src/components/office/popoverClass.ts` lets an app colour its ribbon panels.
+- **Decisions:** its own chart module rather than importing from Sheets, since features and apps may not cross. Things it cannot edit, such as video and SmartArt, are dropped with a warning on open. Presenter view runs in the same window, not on a second screen.
+- **Not settled:** the `.pptx` output is checked only by parsing and re-importing it; PowerPoint itself was never tried.
