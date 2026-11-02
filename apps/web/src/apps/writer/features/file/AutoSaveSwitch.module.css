@@ -1,0 +1,55 @@
+.switch {
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.switch:hover {
+  background: var(--office-brand-hover);
+}
+
+/* The switch alone still says what it's for where the window has no room. */
+@media (width < 700px) {
+  .label {
+    display: none;
+  }
+}
+
+.track {
+  position: relative;
+  width: 26px;
+  height: 14px;
+  flex: none;
+  border: 1px solid currentcolor;
+  border-radius: 7px;
+  transition: background-color 120ms ease;
+}
+
+.track[data-on='true'] {
+  background: currentcolor;
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentcolor;
+  transition: transform 120ms ease;
+}
+
+.track[data-on='true'] .thumb {
+  background: var(--office-brand, #185abd);
+  transform: translateX(12px);
+}

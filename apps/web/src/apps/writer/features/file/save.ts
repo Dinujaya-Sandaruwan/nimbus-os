@@ -69,7 +69,8 @@ async function write(ctx: FileContext, target: string): Promise<boolean> {
   }
 }
 
-async function writeNow(ctx: FileContext, target: string): Promise<boolean> {
+/** Writes the document straight away, for AutoSave, which shows nothing while it does. */
+export async function writeNow(ctx: FileContext, target: string): Promise<boolean> {
   const { store, format } = ctx;
   const before = store.getState().editor.doc;
   const author = useSessionStore.getState().displayName;

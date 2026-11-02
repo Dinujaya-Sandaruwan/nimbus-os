@@ -23,6 +23,7 @@ import type { FieldContext } from '../features/fields/fields';
 import { fieldKeymap } from '../features/fields/keymap';
 import { FileContextValue } from '../features/file/context';
 import { loadDocument, type FileFormat } from '../features/file/io';
+import { useAutoSave } from '../features/file/autoSave';
 import { confirmClose, type FileContext } from '../features/file/save';
 import { formatPainter, painterKeymap } from '../features/formatPainter/painter';
 import { helpKeymap } from '../features/help/keymap';
@@ -154,6 +155,7 @@ function Editor({ store }: { store: WriterStore }) {
     [store, window.id],
   );
   useCloseGuard(() => confirmClose(file));
+  useAutoSave(file);
 
   return (
     <WriterContext.Provider value={store}>
