@@ -30,38 +30,44 @@ export class GradientStrip {
   private readonly colours: BufferAttribute;
   /** What each vertex shows while dark. */
   private readonly base: number;
-  /** How much of the strip's light each vertex shows, for a glow fading away from it. */
+  /** How much of the strip's light each vertex shows, for an end fading out or a glow fading away. */
   private readonly share: Float32Array | null = null;
   /** The strip was last painted with nothing filled, all dark. */
   private dark = true;
 
   /**
    * Takes over `geometry`; `alongAt` says how far along the strip a vertex is,
-   * 0 to 1. With `glowAt` it is the light round a strip rather than the strip:
-   * added to what's behind it, each vertex showing that share of the colour, and
+   * 0 to 1, and `shareAt` how much of the colour it shows. With `glow` it is the
+   * light round a strip rather than the strip: added to what's behind it and
    * truly black until lit.
    */
-  constructor(geometry: BufferGeometry, alongAt: At<number>, glowAt?: At<number>) {
+  constructor(
+    geometry: BufferGeometry,
+    alongAt: At<number>,
+    shareAt?: At<number>,
+    glow = false,
+  ) {
     const position = geometry.getAttribute('position');
     this.along = new Float32Array(position.count);
-    if (glowAt) this.share = new Float32Array(position.count);
+    if (shareAt) this.share = new Float32Array(position.count);
     for (let i = 0; i < position.count; i++) {
       const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
       this.along[i] = alongAt(x, y, z);
-      if (this.share && glowAt) this.share[i] = glowAt(x, y, z);
+      if (this.share && shareAt) this.share[i] = shareAt(x, y, z);
     }
-    this.base = glowAt ? 0 : DARK;
+    this.base = glow ? 0 : DARK;
     this.colours = new BufferAttribute(new Float32Array(position.count * 3).fill(this.base), 3);
     geometry.setAttribute('color', this.colours);
     const material = new MeshBasicMaterial({ vertexColors: true });
-    if (glowAt) {
+    if (glow) {
       material.transparent = true;
       material.blending = AdditiveBlending;
       material.depthWrite = false;
       material.fog = false;
     }
     this.mesh = makeMesh(geometry, markLive(material), { castShadow: false, receiveShadow: false });
-    if (glowAt) this.mesh.renderOrder = -1;
+    // After the front's mesh: drawn before it, the glow would stop dead in a line where the mesh begins.
+    if (glow) this.mesh.renderOrder = 1;
   }
 
   /**

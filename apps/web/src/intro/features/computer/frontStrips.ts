@@ -11,6 +11,8 @@ const WIDTH = 0.0055;
 const GLOW_REACH = 0.03;
 /** How far the light fades out towards each end of a strip, in metres. */
 const GLOW_TAPER = 0.05;
+/** How far a strip's own LEDs dim towards each end, in metres, so it doesn't stop dead. */
+const END_FADE = 0.03;
 /** How bright that light is beside a strip, as a share of the strip. */
 const GLOW_LEVEL = 0.32;
 const BOTTOM = 0.014;
@@ -43,6 +45,7 @@ function buildGlow(length: number): GradientStrip {
       const fromEnd = Math.min(y - BOTTOM, BOTTOM + length - y);
       return across * across * Math.min(fromEnd / GLOW_TAPER, 1);
     },
+    true,
   );
 }
 
@@ -60,7 +63,11 @@ export class FrontStrips extends GradientStrip {
     }
     const geometry = mergeGeometries(parts);
     parts.forEach((part) => part.dispose());
-    super(geometry, (_x, y) => (y - BOTTOM) / length);
+    super(
+      geometry,
+      (_x, y) => (y - BOTTOM) / length,
+      (_x, y) => Math.min(Math.min(y - BOTTOM, TOP - y) / END_FADE, 1),
+    );
     this.glow = buildGlow(length);
   }
 
