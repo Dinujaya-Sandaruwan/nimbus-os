@@ -81,6 +81,7 @@ export function buildMenus(
     },
     {
       label: 'Edit',
+      replace: true,
       entries: [
         ...historyEntries(state),
         { type: 'separator' },
