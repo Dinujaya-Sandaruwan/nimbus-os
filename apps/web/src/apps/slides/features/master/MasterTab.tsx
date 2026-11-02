@@ -1,5 +1,5 @@
 /** The Slide Master tab, shown while in Slide Master view. */
-import { FilePlus2, LetterText, Pencil, Trash2, X } from 'lucide-react';
+import { FilePlus2, LetterText, PaintRoller, Pencil, Trash2, X } from 'lucide-react';
 
 import { RibbonButton } from '@/components/office/RibbonButton';
 import { RibbonGroup } from '@/components/office/RibbonGroup';
@@ -13,6 +13,7 @@ export function MasterTab() {
   const store = useSlidesApi();
   const deck = useSlides((state) => state.deck);
   const surface = useSlides(currentSurface);
+  const pane = useSlides((state) => state.pane);
   const layout = isLayout(surface) ? surface : null;
   return (
     <>
@@ -73,6 +74,17 @@ export function MasterTab() {
             );
             store.getState().select([element.id]);
           }}
+        />
+      </RibbonGroup>
+      <RibbonGroup label="Background">
+        <RibbonButton
+          label="Format Background"
+          size="large"
+          icon={<PaintRoller size={24} />}
+          pressed={pane === 'background'}
+          onClick={() =>
+            store.getState().set({ pane: pane === 'background' ? null : 'background' })
+          }
         />
       </RibbonGroup>
       <RibbonGroup label="Close">

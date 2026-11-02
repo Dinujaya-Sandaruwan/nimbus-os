@@ -43,10 +43,15 @@ export function useRibbonTabs(): TabDef[] {
       : []),
     { id: 'home', label: 'Home', content: <HomeTab />, keyTip: 'H' },
     { id: 'insert', label: 'Insert', content: <InsertTab />, keyTip: 'N' },
-    { id: 'design', label: 'Design', content: <DesignTab />, keyTip: 'G' },
-    { id: 'transitions', label: 'Transitions', content: <TransitionsTab />, keyTip: 'K' },
-    { id: 'animations', label: 'Animations', content: <AnimationsTab />, keyTip: 'A' },
-    { id: 'show', label: 'Slide Show', content: <ShowTab />, keyTip: 'S' },
+    // What's about particular slides has no place in Slide Master view.
+    ...(master
+      ? []
+      : [
+          { id: 'design', label: 'Design', content: <DesignTab />, keyTip: 'G' },
+          { id: 'transitions', label: 'Transitions', content: <TransitionsTab />, keyTip: 'K' },
+          { id: 'animations', label: 'Animations', content: <AnimationsTab />, keyTip: 'A' },
+          { id: 'show', label: 'Slide Show', content: <ShowTab />, keyTip: 'S' },
+        ]),
     { id: 'view', label: 'View', content: <ViewTab />, keyTip: 'W' },
   ];
   if (first?.kind === 'table') {
