@@ -14,10 +14,10 @@ All notable changes to this project are documented here. The format follows
   choices are saved.
 - Nimbus now opens in a 3D programmer's room. The PC stays dark until
   it is turned on. Click anywhere on its case: the button clicks and its ring
-  blinks at once, then the build climbs from dark to full colour over about two
-  and a half seconds, each fan in its own colour as it spins up, then the lit
-  interior, the LED strips and a glow on the wall behind it, in a slow rainbow
-  wave. The monitor then wakes to the Nimbus logo, and the camera flies into it and Nimbus boots on it. Linux starts during the
+  blinks at once, then the build climbs from dark to full colour over about three
+  and a half seconds, each fan's ring a colour wheel chasing round it as it spins
+  up, then the parts inside lit by their own LEDs, the LED strips and a soft glow
+  on the wall behind it, in a slow rainbow wave. The monitor then wakes to the Nimbus logo, and the camera flies into it and Nimbus boots on it. Linux starts during the
   fly-in, so the desktop is ready sooner. The power button's ring is always
   lit, so it is easy to find, and a chalk note on the wall points to it.
   The notice board can be read up close: a handwritten note explains why
