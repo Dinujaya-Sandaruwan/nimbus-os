@@ -26,6 +26,18 @@ function sequenceFocused(store: MontageStore): boolean {
   return focused && getSequence(project, activeSequenceId) !== null;
 }
 
+/**
+ * Whether Clip's entries reach the selected clips. Effects, Effect Controls and the like work
+ * on those same clips, so using one mustn't grey the menu out; only panels with a selection of
+ * their own keep Clip's keys to themselves.
+ */
+function clipsInReach(store: MontageStore): boolean {
+  const { focusedPanel, project, activeSequenceId } = store.getState();
+  const own =
+    focusedPanel === 'project' || focusedPanel === 'media-browser' || focusedPanel === 'source';
+  return !own && getSequence(project, activeSequenceId) !== null;
+}
+
 function selectedCount(store: MontageStore): number {
   const { project, activeSequenceId, selectedClips } = store.getState();
   const sequence = getSequence(project, activeSequenceId);
@@ -44,8 +56,12 @@ type Entry = Omit<MontageAction, 'onSelect' | 'type'> & {
 };
 
 /** A menu entry that is off unless the sequence has the focus (and clips when asked). */
-function entry(store: MontageStore, { run, needsClips, disabled, ...rest }: Entry): MontageEntry {
-  const off = !sequenceFocused(store) || (needsClips === true && selectedCount(store) === 0);
+function entry(
+  store: MontageStore,
+  { run, needsClips, disabled, ...rest }: Entry,
+  active = sequenceFocused(store),
+): MontageEntry {
+  const off = !active || (needsClips === true && selectedCount(store) === 0);
   return { ...rest, disabled: off || disabled === true, onSelect: run };
 }
 
@@ -182,7 +198,8 @@ export function timelineEditEntries(store: MontageStore): MontageEntry[] {
 }
 
 export function clipMenu(store: MontageStore): MontageMenu {
-  const e = (item: Entry) => entry(store, item);
+  const inReach = clipsInReach(store);
+  const e = (item: Entry) => entry(store, item, inReach);
   const linked = act.selectionLinked(store);
   return {
     label: 'Clip',
@@ -267,12 +284,12 @@ export function clipMenu(store: MontageStore): MontageMenu {
       }),
       {
         label: 'Multi-Camera',
-        disabled: !sequenceFocused(store) || act.selectedCameras(store).count === 0,
+        disabled: !inReach || act.selectedCameras(store).count === 0,
         submenu: cameraEntries(store),
       },
       {
         label: 'Replace With Clip',
-        disabled: !sequenceFocused(store) || selectedCount(store) === 0,
+        disabled: !inReach || selectedCount(store) === 0,
         submenu: replaceEntries(store),
       },
       { type: 'separator' },
