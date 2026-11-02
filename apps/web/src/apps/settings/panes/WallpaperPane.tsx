@@ -1,5 +1,5 @@
-import { ImagePlus, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { ImagePlus, Loader2, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 import { DEFAULT_WALLPAPERS, findWallpaper, WALLPAPERS } from '@/assets/wallpapers';
 import { openContextMenu } from '@/shell/menu/context-menu';
@@ -16,13 +16,27 @@ import { useIsDark } from '@/system/theme';
 import { Group } from '../controls';
 import styles from '../Settings.module.css';
 
+type Theme = 'light' | 'dark';
+
+const THEMES: { theme: Theme; label: string }[] = [
+  { theme: 'light', label: 'Light' },
+  { theme: 'dark', label: 'Dark' },
+];
+
 export function WallpaperPane() {
   const window = useWindow();
   const update = useSettingsStore((s) => s.update);
   const dark = useIsDark();
-  const current = useSettingsStore((s) => (dark ? s.wallpaperDark : s.wallpaperLight));
+  const wallpaperLight = useSettingsStore((s) => s.wallpaperLight);
+  const wallpaperDark = useSettingsStore((s) => s.wallpaperDark);
+  const inUse: Theme = dark ? 'dark' : 'light';
+  /** The theme the pictures below apply to: the one showing, until the user picks the other. */
+  const [picked, setPicked] = useState<Theme | null>(null);
+  const editing = picked ?? inUse;
+  const current = editing === 'dark' ? wallpaperDark : wallpaperLight;
   const choose = (wallpaper: string) =>
-    update(dark ? { wallpaperDark: wallpaper } : { wallpaperLight: wallpaper });
+    update(editing === 'dark' ? { wallpaperDark: wallpaper } : { wallpaperLight: wallpaper });
+  const [adding, setAdding] = useState(false);
   const custom = useCustomWallpapers((s) => s.items);
   const uploadRef = useRef<HTMLInputElement>(null);
 
@@ -30,11 +44,13 @@ export function WallpaperPane() {
     void useCustomWallpapers.getState().load();
   }, []);
 
-  const currentCustom = custom.find((item) => `${CUSTOM_PREFIX}${item.id}` === current);
-  const preview = currentCustom?.url ?? findWallpaper(current).url;
-  const name = currentCustom?.name ?? findWallpaper(current).name;
+  const pictureOf = (id: string) => {
+    const item = custom.find((entry) => `${CUSTOM_PREFIX}${entry.id}` === id);
+    return item ?? findWallpaper(id);
+  };
 
   const add = async (image: Blob, title: string) => {
+    setAdding(true);
     try {
       choose(await useCustomWallpapers.getState().add(image, title));
     } catch (error) {
@@ -44,6 +60,8 @@ export function WallpaperPane() {
         windowId: window.id,
         buttons: [{ label: 'OK', value: null, role: 'default' }],
       });
+    } finally {
+      setAdding(false);
     }
   };
 
@@ -61,12 +79,26 @@ export function WallpaperPane() {
 
   return (
     <>
-      <div className={styles.wallpaperHero}>
-        <div className={styles.wallpaperPreview} style={{ backgroundImage: `url(${preview})` }} />
-        <div>
-          <strong>{name}</strong>
-          <small>Desktop and lock screen</small>
-        </div>
+      <div className={styles.wallpaperThemes} role="group" aria-label="Choose a picture for">
+        {THEMES.map(({ theme, label }) => {
+          const picture = pictureOf(theme === 'dark' ? wallpaperDark : wallpaperLight);
+          return (
+            <button
+              key={theme}
+              type="button"
+              className={styles.wallpaperTheme}
+              aria-pressed={editing === theme}
+              onClick={() => setPicked(theme)}
+            >
+              <span
+                className={styles.wallpaperPreview}
+                style={{ backgroundImage: `url(${picture.url})` }}
+              />
+              <strong>{label}</strong>
+              <small>{theme === inUse ? `${picture.name} · Showing now` : picture.name}</small>
+            </button>
+          );
+        })}
       </div>
       <Group title="Nimbus">
         <div className={styles.wallpaperGrid}>
@@ -116,6 +148,7 @@ export function WallpaperPane() {
           <button
             type="button"
             className={styles.wallpaperAdd}
+            disabled={adding}
             onClick={(event) =>
               openContextMenu(event, [
                 { label: 'From Files…', onSelect: () => void fromFiles() },
@@ -123,8 +156,12 @@ export function WallpaperPane() {
               ])
             }
           >
-            <ImagePlus size={20} />
-            Add Picture
+            {adding ? (
+              <Loader2 size={20} className={styles.wallpaperSpin} />
+            ) : (
+              <ImagePlus size={20} />
+            )}
+            {adding ? 'Adding…' : 'Add Picture'}
           </button>
         </div>
         <input

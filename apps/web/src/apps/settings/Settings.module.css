@@ -502,29 +502,48 @@
 
 /* ------------------------------------------------------------ wallpaper */
 
-.wallpaperHero {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+.wallpaperThemes {
+  display: grid;
+  gap: 12px;
   margin-bottom: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.wallpaperHero strong,
-.wallpaperHero small {
-  display: block;
+.wallpaperTheme {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  text-align: left;
 }
 
-.wallpaperHero small {
-  margin-top: 3px;
+.wallpaperTheme:hover {
+  background: var(--hover);
+}
+
+.wallpaperTheme[aria-pressed='true'] .wallpaperPreview {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.wallpaperTheme small {
+  overflow: hidden;
   color: var(--text-tertiary);
   font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wallpaperPreview {
-  width: 176px;
-  height: 110px;
-  flex: none;
-  border-radius: 10px;
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
   background-position: center;
   background-size: cover;
   box-shadow:
@@ -592,9 +611,19 @@
   font-size: var(--text-xs);
 }
 
-.wallpaperAdd:hover {
+.wallpaperAdd:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.wallpaperSpin {
+  animation: wallpaperSpin 0.8s linear infinite;
+}
+
+@keyframes wallpaperSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ---------------------------------------------------------- users, about */
