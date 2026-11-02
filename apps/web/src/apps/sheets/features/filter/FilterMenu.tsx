@@ -16,7 +16,7 @@ import {
   type FilterMenuActions,
   type FilterMenuState,
 } from './filterMenuEntries';
-import { fitTop } from './fitTop';
+import { fixedBox, menuRoom, placeMenu } from './placeMenu';
 import { MenuList, type MenuEntry } from './MenuList';
 import { PendingButton } from './PendingButton';
 import { usePending } from './usePending';
@@ -108,21 +108,25 @@ export function FilterMenu(props: FilterMenuProps) {
   };
   const entries = filterMenuEntries({ ...props, kind: checklist.kind }, props).map(wrap);
 
-  // Opened low on the screen it moves up, so OK and Cancel stay in reach.
-  const { y } = position;
+  // Stays whole inside the window, which fixed positions also measure from.
+  const { x, y } = position;
   useLayoutEffect(() => {
     const element = root.current;
     if (!element) return;
     const place = () => {
-      element.style.top = `${String(fitTop(y, element.offsetHeight, window.innerHeight))}px`;
+      const box = fixedBox(element);
+      element.style.maxHeight = `${String(menuRoom(box))}px`;
+      const size = { width: MENU_WIDTH, height: element.offsetHeight };
+      const { left, top, flip } = placeMenu({ x, y }, size, box, SUBMENU_WIDTH);
+      element.style.left = `${String(left)}px`;
+      element.style.top = `${String(top)}px`;
+      element.toggleAttribute('data-flip', flip);
     };
     place();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
     observer?.observe(element);
     return () => observer?.disconnect();
-  }, [y]);
-
-  const flip = position.x + MENU_WIDTH + SUBMENU_WIDTH > window.innerWidth;
+  }, [x, y]);
 
   return (
     <div
@@ -131,7 +135,6 @@ export function FilterMenu(props: FilterMenuProps) {
       role="menu"
       aria-label={`Filter ${props.column}`}
       aria-busy={pending || undefined}
-      data-flip={flip || undefined}
       style={{ left: position.x, top: position.y }}
     >
       <MenuList entries={entries} busy={busy} spinning={spinning} open={open} onOpen={setOpen} />
