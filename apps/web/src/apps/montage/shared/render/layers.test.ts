@@ -220,4 +220,25 @@ describe('trackMatteOf', () => {
     const own = setup({}, true).layers;
     expect(matteTracks(own).size).toBe(0);
   });
+
+  it('still reads a matte whose track has its output off', () => {
+    const { project, sequence: empty, clip, build } = fixture();
+    const [v1, v2] = empty.videoTracks.map((t) => t.id);
+    const key = createEffect('track-matte-key', {
+      composite: 'alpha',
+      reverse: false,
+      matte: v2 ?? '',
+    });
+    const fill = clip('Fill', 0, 30);
+    const built = build([[{ ...fill, effects: [...fill.effects, key] }], [clip('Text', 0, 30)]]);
+    const hide = (hidden: (string | undefined)[]) => ({
+      ...built,
+      videoTracks: built.videoTracks.map((t) =>
+        hidden.includes(t.id) ? { ...t, output: false } : t,
+      ),
+    });
+    expect(videoLayersAt(project, hide([v2]), 5).map((l) => l.trackId)).toEqual([v1, v2]);
+    // With nothing using it, a hidden track stays out.
+    expect(videoLayersAt(project, hide([v1]), 5).map((l) => l.trackId)).toEqual([v2]);
+  });
 });

@@ -15,6 +15,7 @@ import type {
   Mask,
   Project,
   Sequence,
+  Track,
   Transition,
 } from '../model/types';
 import { secondsToFrames } from '../time';
@@ -190,52 +191,67 @@ function layerFor(
   };
 }
 
-/** The layers showing at `frame`, bottom (V1) first; tracks with output off are left out. */
+/** What `track` shows at `frame`, if anything. */
+function layerOnTrack(
+  project: Project,
+  sequence: Sequence,
+  track: Track,
+  frame: number,
+  depth: number,
+): VideoLayer | null {
+  const span = transitionAt(track, frame);
+  if (span) {
+    const side = (clip: Clip | null) =>
+      clip?.enabled ? layerFor(project, sequence, clip, track.id, frame, depth) : null;
+    const from = side(span.from);
+    const to = side(span.to);
+    const clip = span.to ?? span.from;
+    if ((from || to) && clip) {
+      return {
+        clip,
+        trackId: track.id,
+        picture: {
+          kind: 'transition',
+          transition: span.transition,
+          progress: transitionProgress(span, frame),
+          from,
+          to,
+        },
+        width: sequence.width,
+        height: sequence.height,
+        matrix: IDENTITY,
+        opacity: 1,
+        blendMode: 'normal',
+        time: 0,
+        effects: [],
+        masks: [],
+      };
+    }
+    return null;
+  }
+  const clip = clipAt(track, frame);
+  if (!clip?.enabled) return null;
+  const layer = layerFor(project, sequence, clip, track.id, frame, depth);
+  return layer && layer.opacity > 0 ? layer : null;
+}
+
+/**
+ * The layers showing at `frame`, bottom (V1) first. Tracks with output off are
+ * left out, unless a showing layer's Track Matte Key uses one: hiding the matte
+ * is how people keep it from being seen, and it must still do its cutting.
+ */
 export function videoLayersAt(
   project: Project,
   sequence: Sequence,
   frame: number,
   depth = 0,
 ): VideoLayer[] {
-  const layers: VideoLayer[] = [];
-  for (const track of sequence.videoTracks) {
-    if (!track.output) continue;
-    const span = transitionAt(track, frame);
-    if (span) {
-      const side = (clip: Clip | null) =>
-        clip?.enabled ? layerFor(project, sequence, clip, track.id, frame, depth) : null;
-      const from = side(span.from);
-      const to = side(span.to);
-      const clip = span.to ?? span.from;
-      if ((from || to) && clip) {
-        layers.push({
-          clip,
-          trackId: track.id,
-          picture: {
-            kind: 'transition',
-            transition: span.transition,
-            progress: transitionProgress(span, frame),
-            from,
-            to,
-          },
-          width: sequence.width,
-          height: sequence.height,
-          matrix: IDENTITY,
-          opacity: 1,
-          blendMode: 'normal',
-          time: 0,
-          effects: [],
-          masks: [],
-        });
-      }
-      continue;
-    }
-    const clip = clipAt(track, frame);
-    if (!clip?.enabled) continue;
-    const layer = layerFor(project, sequence, clip, track.id, frame, depth);
-    if (layer && layer.opacity > 0) layers.push(layer);
-  }
-  return layers;
+  const on = (tracks: readonly Track[]) =>
+    tracks.flatMap((track) => layerOnTrack(project, sequence, track, frame, depth) ?? []);
+  const showing = on(sequence.videoTracks.filter((track) => track.output));
+  const mattes = matteTracks(showing);
+  if (!sequence.videoTracks.some((track) => !track.output && mattes.has(track.id))) return showing;
+  return on(sequence.videoTracks.filter((track) => track.output || mattes.has(track.id)));
 }
 
 /** How a layer's Track Matte Key cuts it: by `track`'s alpha or luma, reversed or not. */
