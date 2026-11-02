@@ -4,8 +4,8 @@ import { OfficeTitleBar, QuickButton } from '@/components/office/OfficeTitleBar'
 
 import { useFileContext } from '../features/file/context';
 import { saveFile } from '../features/file/save';
-import { Spinner } from '../features/file/Spinner';
-import { usePending } from '../features/file/usePending';
+import { Spinner } from '../shared/ui/Spinner';
+import { usePending } from '../shared/ui/usePending';
 import { isDirty, useSlides, useSlidesApi } from '../shared/store/store';
 
 /** Save, Undo and Redo, as the Quick Access Toolbar has them. */
