@@ -104,7 +104,7 @@ const report: Template = {
       return [
         para('Report Title', { style: 'Title' }),
         para('A one-line description of what this report covers', { style: 'Subtitle' }),
-        para([{ text: 'Prepared by ', bold: true }, 'Your Name, Your Organisation'], {
+        para([{ text: 'Prepared by ', bold: true }, 'Your Name, Your Organization'], {
           props: tight,
         }),
         para([{ text: 'Date ', bold: true }, 'Month Year'], { props: { spaceAfter: 18 } }),
@@ -148,7 +148,7 @@ const letter: Template = {
       para('Month Day, Year', { props: { spaceAfter: 24 } }),
       para('Recipient Name', { props: tight }),
       para('Recipient Title', { props: tight }),
-      para('Organisation', { props: tight }),
+      para('Organization', { props: tight }),
       para('Street Address', { props: tight }),
       para('City, Postcode', { props: { spaceAfter: 24 } }),
       para('Dear Recipient Name,', { props: { spaceAfter: 12 } }),
