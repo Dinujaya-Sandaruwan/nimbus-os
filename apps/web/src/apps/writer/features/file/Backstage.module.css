@@ -139,7 +139,7 @@
 }
 
 /* A template's page in miniature: its text too small to read, as a thumbnail's is. */
-.page {
+.miniPage {
   display: block;
   overflow: hidden;
   box-sizing: border-box;
@@ -149,7 +149,7 @@
   text-align: left;
 }
 
-.page > * {
+.miniPage > * {
   display: block;
   overflow: hidden;
   margin-bottom: 2px;
@@ -157,28 +157,28 @@
   line-height: 4px;
 }
 
-.page > .pageTitle {
+.miniPage > .pageTitle {
   margin-bottom: 3px;
   color: #000000;
   font-size: 10px;
   line-height: 12px;
 }
 
-.page > .pageSubtitle {
+.miniPage > .pageSubtitle {
   margin-bottom: 4px;
   color: #595959;
   font-size: 4px;
   line-height: 5px;
 }
 
-.page > .pageHeading {
+.miniPage > .pageHeading {
   margin-top: 4px;
   color: #0f4761;
   font-size: 5.5px;
   line-height: 7px;
 }
 
-.page > .pageItem {
+.miniPage > .pageItem {
   padding-left: 6px;
 }
 

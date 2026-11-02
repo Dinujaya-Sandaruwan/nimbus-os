@@ -60,7 +60,7 @@ export function TemplateThumbnail({ template }: { template: Template }) {
     return blocks;
   }, [template]);
   return (
-    <span className={`${styles.thumbnail ?? ''} ${styles.page ?? ''}`} aria-hidden="true">
+    <span className={`${styles.thumbnail ?? ''} ${styles.miniPage ?? ''}`} aria-hidden="true">
       {content}
     </span>
   );
