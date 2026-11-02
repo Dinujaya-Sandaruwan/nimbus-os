@@ -501,7 +501,7 @@
 
 ### 2026-11-01: The 48 Laws of Power, face-out
 
-- **Book:** *The 48 Laws of Power* stands face-out at the left end of the shelf, leaning back about 6°.
+- **Book:** _The 48 Laws of Power_ stands face-out at the left end of the shelf, leaning back about 6°.
   - `displayBookCover.ts` paints a parchment cover with a red "48", a red and black frame, and a laurel and crown.
   - `displayBook.ts` builds a 15.2×22.9×3.5 cm paperback with a printed spine.
 - **Shelf props:** the succulent, Rubik's cube and robot moved right to make room, and the books' contact shadow is wider (d0c0bc47, af4420aa). Changelog in 77ae9cf4.
@@ -532,3 +532,161 @@
 - **Weak spots:**
   - The pile is about 76k triangles in 3 draw calls; worth trimming for low-end devices.
   - The paper behind the mesh is a little bright at night.
+
+### 2026-11-02: 3D room performance (in progress)
+
+- **Housekeeping:** committed the pending work: language servers, the LAN dev server, Montage lint boundaries, `.playwright-mcp/` ignored, and work-tree.md.
+- **Profile, M2 at pr 1:**
+  - 71–90 ms per frame at night, 85–99 ms by day.
+  - 1730 draws per frame: GTAO re-renders the scene.
+  - 17 lights per fragment. By day 14 of them are at intensity 0.
+  - MSAA 4 on both composer targets.
+  - The window reflector adds 35 ms when in view.
+  - Continuous render with no idle gate.
+  - About 400 MB of textures.
+  - About 13 s to the first frame on dev.
+  - The room renders about 14.6 s after power-on because dt is clamped.
+- **Plan, sequential:**
+  1. Bench and render on demand.
+  2. Light sets per time of day, plus spots instead of points.
+  3. Material cache and static batching, plus a reflection layer.
+  4. Tessellation, time-sliced build, texture sizes and cache.
+  5. AO without a second scene pass.
+  6. Low-end tier, watchdog and fallback.
+- Each step is pixel-diffed against a baseline bench.
+- **Step 1 done** (9172d6bd..2a3c1553). The bench diff against the baseline is 0.
+  - A dev-only `?bench` lives in app/bench.ts and app/benchDiff.ts.
+  - Render on demand: idle drops from 11.8 renders/s to 1, and to 0 when the clock is off screen.
+  - Moving frames draw at the governed resolution, still frames at full, with two pre-allocated composer chains so switching is free.
+  - rt2 has no MSAA or depth: render-target memory at pr 2 drops from 835 to 563 MB, rising to 704 MB once the motion chain exists.
+  - The PC skips RGB painting in standby.
+  - Tweens run on the wall clock with a 0.25 s clamp.
+  - Curtains and clouds freeze at rest instead of stepping.
+  - Moving frames still cost about 60 ms at pr 1 on the M2.
+- **Step 2 done** (2c670950..28156970). Diffs meanAbs 0, maxAbs ≤ 4.
+  - Each time of day compiles only the lights it uses: day 5 of 17, evening 15, night 14. The other sets compile in the background in slices (shared/render/lightSets.ts, app/lightPlan.ts).
+  - pr 1 home pose: night 55 → 37 ms, day 57 → 26 ms, evening about 20% faster.
+  - Programs after the first frame: 140 → 83, about 428 once every set is compiled (a memory concern on mobile).
+  - Only the sun's shadow map redraws on each fade frame.
+  - A time toggle right after load waits about 8 s for its set, down from 22 s.
+  - Spots instead of points gained nothing in r186, so they were left as they are.
+- **Step 3 done** (66b95a7c..382df246). meanAbs ≤ 0.002, with only isolated edge pixels changed (world-space rounding).
+  - Materials 486 → 424. Meshes 1224 → 410: static parts merged per part of the room in shared/render/staticBatch.ts.
+  - AO normals drawn from 18 stand-ins on layer 30. The window mirror draws only layer 29 (shared/render/mirrorLayer.ts).
+  - Draws: home 1730 → 484, corner night 3918 → 1027. Main-thread ms 30–55% lower.
+  - Total frame ms barely moved at night: it is GPU pixel bound (lights per pixel, AO, mirror resolution).
+  - Anything added to the scene after the build must join layers 29 and 30 by hand.
+  - Canvas-textured meshes (about 159) still draw one by one; atlasing them is the next draw-call win.
+- **Step 4 done** (b6ab383f..6c0fa772). Diffs ≈0; close-up crops show only isolated edge pixels.
+  - Triangles at home 1.97 M → 1.52 M: duck, lamp springs, rug (analytic normals), mouse, mat binding, bin paper.
+  - The build yields between pieces. Textures upload in 40 ms slices and post shaders compile with compileAsync while loading (shared/render/textureUpload.ts, warmPasses.ts).
+  - First-frame cost 1.24 → 0.59 s, longest task 2.27 → 1.65 s. Navigation → first frame unchanged within noise.
+  - Texture memory 406 → 394 MB. Canvas caching was skipped (invalidation not clean).
+  - Left: moving boxes, desk props and window view are still 0.8–1.9 s single builders.
+- **Step 5 done** (d215f31e, 7aa5e90b). meanAbs 0, maxAbs 1.
+  - The window mirror draws only the scissored patch where the glass is on screen.
+  - shared/render/lightSkip.ts patches three's light loop to skip lights that add exactly zero (outside the cone, past the range, behind the surface), with their shadow lookups.
+  - pr 1: night home 37 → 25 ms, corner 47 → 32. Evening home 48 → 28, window 49 → 23. Day unchanged (15–24 ms).
+  - Rejected because visible: half-res AO (outlines in thin gaps), fewer AO samples, mirror without MSAA (flicker), MSAA off in motion (crawling edges).
+- **Step 6 done** (1beeac55..64c381d1): medium and low tiers, a live watchdog and a skip to the desktop. High is unchanged (diff 0).
+
+## 2026-11-02 - 3D room: render on demand and governed resolution
+
+- **Built:** the room now renders only when something changes. Idle drops from 11.8 to 1 render/s, and to 0 when the clock is off screen. Moving frames draw at the governed resolution and still frames at full, with the bench diff at 0.
+- **Files:** `apps/web/src/intro/app/intro.ts`, `apps/web/src/intro/features/room/clock.ts`, `apps/web/src/intro/features/room/index.ts`, plus the dev-only `app/bench.ts` and `app/benchDiff.ts`.
+- **Decisions:** two pre-allocated composer chains so switching resolution doesn't reallocate. The second chain has no MSAA or depth. Render-target memory at pr 2 drops from 835 to 563 MB (704 MB once the motion chain exists). Tweens run on the wall clock with a 0.25 s clamp.
+
+## 2026-11-02 - 3D room: light sets per time of day
+
+- **Built:** each time of day compiles only the lights it uses (day 5 of 17, evening 15, night 14). The other sets compile in the background in slices, so a time switch never freezes the tab. Pr 1 home pose: night 55 → 37 ms, day 57 → 26 ms, evening about 20% faster. Pixel diff max ≤ 4/255, mean 0.
+- **Files:** `apps/web/src/intro/shared/render/lightSets.ts`, `apps/web/src/intro/app/lightPlan.ts`. Fade frames redraw only the sun's shadow map.
+- **Decisions:** spots instead of points gained nothing on r186, so they stay as they are. A time switch in the first seconds after load waits about 8 s (was 22 s) for its set. Compiled programs rise from 83 to about 428 once every set is built, a memory concern on mobile.
+
+## 2026-11-02 - 3D room: static batching and AO stand-ins
+
+- **Built:** static room parts are merged into one mesh per part of the room, and parts built alike share one material. Draw calls fall from 1730 to 484 at the home view and from 3918 to 1027 in the night corner. Main-thread time per frame is 30–55% lower, but total frame time barely moves at night because the GPU is pixel-bound. Pixel diff is meanAbs ≤ 0.002.
+- **Files:** `apps/web/src/intro/shared/render/staticBatch.ts`, `apps/web/src/intro/shared/render/materialDedupe.ts`, `apps/web/src/intro/shared/render/mirrorLayer.ts`. Clickable and animated meshes stay separate; instanced meshes are never folded in.
+- **Decisions:** ambient occlusion normals draw from 18 simplified stand-ins on layer 30, and the window mirror draws only layer 29, so it skips tiny dull props. Anything added to the scene after the build must join layers 29 and 30 by hand. Canvas-textured meshes (about 159) still draw one by one; atlasing them is the next draw-call win.
+
+## 2026-11-02 - 3D room: incremental build, warm passes and lighter assets
+
+- **Built:** the room is built in pauses so the loader keeps animating. Textures are uploaded and post-processing passes compiled during the loading screen, so the first frame drops from 1.24 s to 0.59 s. Longest freeze fell from 2.3 s to 1.65 s. Starting view triangles fell from 1.97 M to 1.52 M (about 22%), and texture memory from 406 to 394 MB, with no visible pixel change.
+- **Files:** `apps/web/src/intro/shared/render/warmPasses.ts`, `apps/web/src/intro/shared/render/textureUpload.ts`, `apps/web/src/intro/shared/render/stage.ts`, `apps/web/src/intro/features/room/index.ts`, plus triangle reductions in `duck.ts`, `lampParts.ts`, `rug.ts`, `binPaper.ts`, `clutter.ts`, `decor.ts`, and `apps/web/src/intro/features/computer/mouse.ts`, `peripheralsMat.ts`, `keyLegends.ts`. Commits b1682fdc, a5d2bede, 6c0fa772.
+- **Decisions:** only parts that showed no difference on close-up crops were reduced. Curtains, box edges and the paper balls that miss the bin keep full detail. Generated-image caching between visits was skipped because keeping it correct was not clean enough. Moving boxes, desk props and the window view still take 0.8–1.9 s each as single builds. Step 5 (per-pixel GPU cost) is next.
+
+## 2026-11-02 - 3D room: per-pixel GPU cost (light skipping, mirror scissor)
+
+- **What changed:**
+  - The room's shaders skip any light that adds nothing to a pixel: outside a spot's cone, past the light's range, or behind the surface. Those lights' shadow lookups are skipped too.
+  - The window mirror draws only the patch where the glass is on screen.
+  - Results at pr 1:
+
+    | View | Before | After |
+    |---|---|---|
+    | Night, home | 37 ms | 25 ms |
+    | Night, corner | 47 ms | 32 ms |
+    | Evening, home | 48 ms | 28 ms |
+    | Evening, window | 49 ms | 23 ms |
+    | Day | 15–24 ms | unchanged |
+
+  - The pixel diff is at most 1/255.
+  - Commits: d215f31e, 7aa5e90b.
+- **Files:**
+  - `apps/web/src/intro/shared/render/lightSkip.ts` and its test. It is called first thing in `createStage` in `stage.ts`.
+  - The scissored mirror patch is in `apps/web/src/intro/features/room/windowReflection.ts`.
+- **Rejected, because they changed the picture:**
+  - Half-res AO left outlines in gaps under 2 px.
+  - Fewer AO samples.
+  - A mirror without MSAA brought back the flicker.
+  - Dropping MSAA during motion made edges crawl.
+  - Bloom mip and finish-pass merges gained about 0 ms.
+
+## 2026-11-02 - 3D room: quality tiers for weaker GPUs
+
+- **Built:**
+  - Medium and low tiers that drop the least visible costs first. High is unchanged.
+  - Medium: moving frames and the mirror lose MSAA, and the pixel ratio can go as low as 0.75.
+  - Low:
+    - one composer chain
+    - no window mirror (the baked environment sheen stands in)
+    - only the current time of day's lights compiled up front
+    - textures capped at 1024 texels (about 400 → 290 MB)
+    - pixel ratio down to 0.5
+  - Commits 1beeac55..42b4d454.
+- **Files:**
+  - `apps/web/src/intro/shared/render/quality.ts`: tierSettings, classifyGpu, sizeShadow/resizeShadows, and a remembered tier per GPU.
+  - `apps/web/src/intro/shared/render/textureLimit.ts`.
+  - `setQuality()` in `stage.ts`.
+  - The window builders take the tier.
+- **Decisions:**
+  - `setQuality()` steps down in place without recompiling any material. This is for the watchdog; shadow sizes are uniforms.
+  - A stepped-down tier is remembered per GPU in localStorage, read safely.
+  - The GPU name comes from RENDERER before the debug extension, which Firefox warns about.
+
+## 2026-11-02 - 3D room: watchdog and skip to the desktop
+
+- **Built:**
+  - A watchdog (`app/watchdog.ts`) steps the room down one tier live, without recompiling, and remembers that tier per GPU. It acts only once the governor is at its floor and moving frames still run over 50 ms, and only after the room comes to rest. It never steps up.
+  - The room is skipped for the desktop, with a short notice and a spinner, in these cases:
+    - WebGL2 is missing
+    - stage creation fails
+    - the context is lost
+    - even low runs over 150 ms per frame
+  - The governor now settles in about 7.8 s instead of about 20 s.
+  - Commits c4136cb5..64c381d1.
+- **Timings, ms per frame at pr 1 on the M2, night:**
+
+  | Tier | ms | Render targets |
+  |---|---|---|
+  | high | 19–33 | 704 MB |
+  | low | 9–14 | 39 MB |
+
+- **Dev hooks:**
+  - `?webgl=none` and `?webgl=fail` simulate a missing or failing GPU.
+  - `__intro.slowFrames(ms)` fakes slow frames.
+  - `?quality=low|medium` forces a tier and is never remembered.
+- **Bugfix along the way:** a resized shadow map was never redrawn, leaving the room black after a live step down. Fixed in a2dfc187.
+- **Weak spots:**
+  - A live step down can't shrink textures that are already uploaded.
+  - A hopeless device isn't remembered, so it spends about 10–20 s in the room on each visit.
+  - Low draws still frames at the governed ratio, which can be soft.
