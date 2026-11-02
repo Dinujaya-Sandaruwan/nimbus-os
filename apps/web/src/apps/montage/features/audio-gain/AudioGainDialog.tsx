@@ -11,6 +11,7 @@ import { getSequence } from '../../shared/model/lookup';
 import type { Id } from '../../shared/model/types';
 import { useMontageStore } from '../../shared/store/store';
 import { Dialog } from '../../shared/ui/Dialog';
+import { NumberInput } from '../../shared/ui/NumberInput';
 import styles from './AudioGain.module.css';
 
 type Mode = GainChange['mode'];
@@ -90,9 +91,8 @@ export function AudioGainDialog({ onClose }: { onClose: () => void }) {
               }}
             />
             <span className={styles.label}>{label}</span>
-            <input
+            <NumberInput
               className={styles.input}
-              type="number"
               aria-label={label}
               step={0.1}
               min={GAIN_MIN}
@@ -101,9 +101,8 @@ export function AudioGainDialog({ onClose }: { onClose: () => void }) {
               onFocus={() => {
                 setMode(option);
               }}
-              onChange={(event) => {
-                const next = event.target.valueAsNumber;
-                if (Number.isFinite(next)) setValues((v) => ({ ...v, [option]: next }));
+              onChange={(next) => {
+                setValues((v) => ({ ...v, [option]: next }));
               }}
             />
             <span className={styles.unit}>dB</span>

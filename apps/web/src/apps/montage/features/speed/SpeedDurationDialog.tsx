@@ -11,6 +11,7 @@ import { clipSourceSpan, findClip } from '../../shared/model/lookup';
 import { useMontageStore } from '../../shared/store/store';
 import { formatTimecode, framesToSeconds, parseTimecode } from '../../shared/time';
 import { Dialog } from '../../shared/ui/Dialog';
+import { NumberInput } from '../../shared/ui/NumberInput';
 import styles from './SpeedDuration.module.css';
 
 /** Premiere allows 0.01% to 10,000%. */
@@ -86,18 +87,16 @@ export function SpeedDurationDialog({ onClose }: { onClose: () => void }) {
         <label htmlFor={`${ids}-speed`} className={styles.label}>
           Speed
         </label>
-        <input
+        <NumberInput
           id={`${ids}-speed`}
           className={styles.input}
-          type="number"
           step={1}
           min={MIN_PERCENT}
           max={MAX_PERCENT}
           disabled={frozen}
           value={Math.round(percent * 100) / 100}
-          onChange={(event) => {
-            const next = event.target.valueAsNumber;
-            if (Number.isFinite(next) && next > 0) setPercent(next);
+          onChange={(next) => {
+            if (next > 0) setPercent(next);
           }}
         />
         <span className={styles.unit}>%</span>

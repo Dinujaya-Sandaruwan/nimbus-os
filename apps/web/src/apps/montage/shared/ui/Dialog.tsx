@@ -6,6 +6,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 import styles from './Dialog.module.css';
+import { NumberInput } from './NumberInput';
 
 interface DialogProps {
   title: string;
@@ -118,18 +119,14 @@ export function NumberField({ label, value, onChange, min, max, step, unit }: Nu
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>
-      <input
+      <NumberInput
         id={id}
         className={styles.input}
-        type="number"
         value={value}
         min={min}
         max={max}
         step={step}
-        onChange={(event) => {
-          const next = event.target.valueAsNumber;
-          if (Number.isFinite(next)) onChange(next);
-        }}
+        onChange={onChange}
       />
       {unit && <span className={styles.unit}>{unit}</span>}
     </div>
