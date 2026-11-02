@@ -13,7 +13,8 @@
   display: contents;
 }
 
-/* A chart on a printed page. */
+/* A chart on a printed page: opaque over the cells, as it is on screen. */
 .printed {
   position: absolute;
+  background: #fff;
 }

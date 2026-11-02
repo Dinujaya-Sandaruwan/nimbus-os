@@ -41,7 +41,11 @@ export function StaticCharts({
     if (left >= width || top >= height || left + chartWidth <= 0 || top + chartHeight <= 0)
       return null;
     return (
-      <div key={chart.id} className={styles.printed} style={{ left, top }}>
+      <div
+        key={chart.id}
+        className={styles.printed}
+        style={{ left, top, width: chartWidth, height: chartHeight }}
+      >
         <ChartView
           chart={chart}
           data={resolveChart(workbook, chart)}
