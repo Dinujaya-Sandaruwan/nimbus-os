@@ -55,10 +55,10 @@ export function createTowerMaterials() {
     /** Smoked tempered glass for the side panel. */
     glass: createTemperedGlass(),
     /**
-     * The ground edge of the glass: pale green-grey like real tempered glass
-     * seen edge on, so the pane's front and top edges catch a thin line of light.
+     * The ground edge of the glass: dark and matte, because a bright polished
+     * sliver this thin breaks into dashes on moving frames.
      */
-    glassEdge: new MeshStandardMaterial({ color: '#4a5c56', roughness: 0.22, metalness: 0 }),
+    glassEdge: new MeshStandardMaterial({ color: '#141a18', roughness: 0.6, metalness: 0 }),
   };
 }
 
