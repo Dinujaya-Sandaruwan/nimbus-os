@@ -450,7 +450,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     const shown = wallClockTime(daylight.timeOfDay, new Date());
     room.update(shown, swaySeconds);
     drawnMinute = shown.getMinutes();
-    computer.update(dt, elapsed);
+    const stirring = computer.update(dt, elapsed);
     const looking = rig.update(dt);
     picker.update();
     // The chalk note shows only while the room waits for the power button,
@@ -459,7 +459,9 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     // Draw again next frame while anything is on the move; the fans spin
     // for as long as the machine is on. A move held for its lights draws
     // nothing new, so it leaves the GPU to compile them until it is woken.
-    return tweens.busy || (daylight.moving && canMove) || computer.isOn || looking || writing;
+    return (
+      tweens.busy || (daylight.moving && canMove) || computer.isOn || stirring || looking || writing
+    );
   });
 
   const benching = import.meta.env.DEV && new URLSearchParams(window.location.search).has('bench');

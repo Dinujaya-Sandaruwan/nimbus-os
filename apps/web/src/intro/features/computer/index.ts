@@ -34,6 +34,9 @@ const SPLASH_LEVEL = 0.9;
 /** The lit panel's pool of light on the desk under it, at its middle. */
 const SPILL_LEVEL = 0.16;
 const SPILL = new Color('#d3defc');
+/** How much of its full light the case wakes to under the cursor, and how fast, in seconds. */
+const HOVER_STIR = 0.22;
+const HOVER_EASE = 0.1;
 /** How far into the boot the first frame after the press lands, in seconds. */
 const PRESS_HEAD_START = 0.06;
 
@@ -57,6 +60,8 @@ export function buildComputer() {
   const state = {
     on: false,
     hovered: false,
+    /** How far the case has woken under the cursor, 0 to 1. */
+    stir: 0,
     /** When the button was pressed, in ms; the boot's clock runs from here. */
     pressedAt: 0,
     ringDay: 1,
@@ -106,14 +111,19 @@ export function buildComputer() {
       monitor.screen.envMapIntensity = lerp3(t, 1.4, 1.7, 2.6);
     },
 
-    update(dt: number, elapsed: number): void {
+    /** Returns whether it must be drawn again next frame to finish a change. */
+    update(dt: number, elapsed: number): boolean {
       const clock = bootClock();
       if (!state.on) {
-        // Standby: a steady glow, brighter under the cursor.
+        // Standby: a steady glow, brighter under the cursor, where the fans
+        // and the inside of the case stir too: the PC answers before the click.
         const level = state.hovered ? RING_HOVER_LEVEL : RING_STANDBY_LEVEL;
         tower.buttonRing.color.copy(RING_STANDBY).multiplyScalar(level * state.ringDay);
-        rgb.paint(0, elapsed, state.rgbDay);
-        return;
+        const target = state.hovered ? 1 : 0;
+        state.stir += (target - state.stir) * (1 - Math.exp(-dt / HOVER_EASE));
+        if (Math.abs(target - state.stir) < 0.01) state.stir = target;
+        rgb.paint(0, elapsed, state.rgbDay, state.stir * HOVER_STIR);
+        return state.stir !== target;
       }
       // Two blinks as the button is pressed, then steady white.
       const level = RING_ON_LEVEL * rgb.ringBlink(clock);
@@ -123,6 +133,7 @@ export function buildComputer() {
         fan.rotor.rotation.z += dt * speed * FAN_SPEED * (0.92 + (index % 3) * 0.05);
       });
       rgb.paint(clock, elapsed, state.rgbDay);
+      return false;
     },
 
     /**

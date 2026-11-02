@@ -114,20 +114,21 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
     /**
      * `clock` is seconds since the press (0 while off), `time` the room's
      * running time, `day` how much brighter the diffusers must be drawn so
-     * they still read in daylight.
+     * they still read in daylight. `stir` is how far the fans and the inside
+     * of the case are lit before the press, 0 to 1, as the cursor reaches the PC.
      */
-    paint(clock: number, time: number, day: number): void {
+    paint(clock: number, time: number, day: number, stir = 0): void {
       // Until the press every level is 0 and the colours come out the same
       // whatever the time: paint them once.
-      if (clock <= 0) {
+      if (clock <= 0 && stir <= 0) {
         if (dark) return;
         dark = true;
       } else dark = false;
       elapsed = time;
-      const jolt = surge(clock);
+      const jolt = clock > 0 ? surge(clock) : 1;
 
       tower.fans.forEach((fan, index) => {
-        const on = lit(clock, BOOT.fan + index * BOOT.fanStep);
+        const on = Math.max(lit(clock, BOOT.fan + index * BOOT.fanStep), stir);
         const height = FAN_HEIGHT[index] ?? 0.5;
         paint(fan.ring, height, RING_LEVEL * on * day * jolt);
         paintPool(fan.glow, height, FAN_GLOW_LEVEL * on * day * jolt);
@@ -161,15 +162,16 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
         MAT_GLOW_LEVEL * lit(clock, BOOT.peripherals, 0.12) * day * jolt,
       );
       const pool = lit(clock, BOOT.peripherals, 0.2) * jolt;
-      paintPool(tower.interior.board, BOARD_HEIGHT, BOARD_GLOW_LEVEL * pool * day);
-      paintPool(tower.interior.shroud, SHROUD_HEIGHT, SHROUD_GLOW_LEVEL * pool * day);
+      const inside = Math.max(pool, stir);
+      paintPool(tower.interior.board, BOARD_HEIGHT, BOARD_GLOW_LEVEL * inside * day);
+      paintPool(tower.interior.shroud, SHROUD_HEIGHT, SHROUD_GLOW_LEVEL * inside * day);
       paintPool(room.bias, BIAS_HEIGHT, BIAS_LEVEL * pool);
       paintPool(room.wash, WASH_HEIGHT, WASH_LEVEL * pool);
       paintPool(room.deskPool, DESK_POOL_HEIGHT, DESK_POOL_LEVEL * pool);
 
       // The case light comes on with the parts it sits beside.
       tower.caseLight.color.setHSL(hueAt(CASE_LIGHT_HEIGHT), SATURATION, LIGHTNESS);
-      tower.caseLight.intensity = 0.55 * lit(clock, BOOT.pump, 0.15) * jolt;
+      tower.caseLight.intensity = 0.55 * Math.max(lit(clock, BOOT.pump, 0.15) * jolt, stir);
 
       const desk = lit(clock, BOOT.peripherals, 0.15);
       peripherals.backlight.emissiveIntensity = 1.4 * desk;

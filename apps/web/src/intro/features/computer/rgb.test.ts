@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { Color, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { describe, expect, it, vi } from 'vitest';
 
-import { BOOT, lit, surge } from './rgb';
+import type { DeskLights } from './deskLights';
+import { BOOT, createRgb, lit, surge } from './rgb';
+import type { Tower } from './tower';
 
 describe('the boot lights', () => {
   it('has every part on within a third of a second of the press', () => {
@@ -31,5 +34,63 @@ describe('the boot lights', () => {
     expect(BOOT.done).toBeGreaterThanOrEqual(1.8);
     expect(BOOT.done).toBeLessThanOrEqual(2.2);
     expect(BOOT.monitor).toBeLessThan(BOOT.done);
+  });
+});
+
+describe('the PC under the cursor', () => {
+  const part = () => new MeshBasicMaterial({ color: '#000000' });
+  const brightness = (material: MeshBasicMaterial) =>
+    material.color.r + material.color.g + material.color.b;
+  const strip = () => ({ paint: vi.fn() });
+
+  function build() {
+    const fan = { ring: part(), glow: part() };
+    const mat = part();
+    const tower = {
+      fans: [fan],
+      ram: [],
+      pump: part(),
+      gpu: part(),
+      front: strip(),
+      trims: [],
+      interior: { board: part(), shroud: part() },
+      caseLight: { color: new Color(), intensity: 0 },
+    } as unknown as Tower;
+    const room = {
+      edge: strip(),
+      edgeGlow: strip(),
+      mat,
+      matGlow: part(),
+      bias: part(),
+      wash: part(),
+      deskPool: part(),
+    } as unknown as DeskLights;
+    const peripherals = { backlight: new MeshStandardMaterial(), strips: [] };
+    return { rgb: createRgb(tower, peripherals, room), fan, mat, tower };
+  }
+
+  it('stirs the fans and the inside of the case and nothing else', () => {
+    const { rgb, fan, mat, tower } = build();
+    rgb.paint(0, 0, 1, 0.5);
+    expect(brightness(fan.glow)).toBeGreaterThan(0);
+    expect(brightness(tower.interior.board)).toBeGreaterThan(0);
+    expect(tower.caseLight.intensity).toBeGreaterThan(0);
+    expect(brightness(mat)).toBeLessThan(0.1);
+  });
+
+  it('goes fully dark again when the cursor leaves', () => {
+    const { rgb, fan, tower } = build();
+    rgb.paint(0, 0, 1, 0.5);
+    rgb.paint(0, 0, 1, 0);
+    expect(brightness(fan.glow)).toBe(0);
+    expect(tower.caseLight.intensity).toBe(0);
+  });
+
+  it('is as bright as the stir at most, well under the press', () => {
+    const { rgb, fan } = build();
+    rgb.paint(0, 0, 1, 0.25);
+    const stirred = brightness(fan.glow);
+    rgb.paint(0.3, 0, 1);
+    expect(brightness(fan.glow)).toBeGreaterThan(stirred * 3);
   });
 });
