@@ -18,6 +18,7 @@ import {
   ReapplyFilterButton,
 } from '../../features/filter';
 import { FindSelectButton } from '../../features/find/FindSelectButton';
+import { CellStylesButton } from '../../features/format/CellStylesButton';
 import { FormatGroups } from '../../features/format/FormatGroups';
 import { FunctionMenus, InsertFunctionButton } from '../../features/functions/FunctionLibrary';
 import { DefinedNames } from '../../features/names/DefinedNames';
@@ -87,6 +88,7 @@ export function ribbonTabs(): TabDef[] {
           findSelect={<FindSelectButton />}
           conditionalFormatting={<ConditionalFormattingButton />}
           formatAsTable={<FormatAsTableButton />}
+          cellStyles={<CellStylesButton />}
         />
       ),
     },
