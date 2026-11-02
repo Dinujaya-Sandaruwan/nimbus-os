@@ -1,11 +1,15 @@
 import {
   AdditiveBlending,
+  type Camera,
   Color,
+  type Matrix4,
   type Mesh,
   type Object3D,
   PlaneGeometry,
   type ShaderMaterial,
   Vector2,
+  Vector3,
+  Vector4,
 } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
@@ -24,6 +28,8 @@ const RESOLUTION = 0.5;
  * on and off as the camera crept. Four catch a share of them every frame.
  */
 const SAMPLES = 4;
+/** Mirror texels kept round the glass's outline, for the four-tap read and bilinear filtering. */
+const PAD = 2;
 
 const SHADER = {
   name: 'WindowReflection',
@@ -80,6 +86,76 @@ const SHADER = {
     }`,
 };
 
+const corner = new Vector3();
+
+/**
+ * The mirror texels the glass covers on screen, as x0, y0, x1, y1 in `out`.
+ * The mirror's image lines up with the screen flipped left to right (it is
+ * sampled at the glass's own projected position), so the glass's screen
+ * rectangle, flipped, is all of it that is ever read. False when a corner is
+ * behind the camera, where the projection breaks down.
+ */
+function glassTexels(
+  glass: Object3D,
+  width: number,
+  height: number,
+  camera: Camera,
+  size: Vector2,
+  out: Vector4,
+): boolean {
+  let u0 = Infinity;
+  let u1 = -Infinity;
+  let v0 = Infinity;
+  let v1 = -Infinity;
+  for (const [x, y] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ] as const) {
+    corner.set((x * width) / 2, (y * height) / 2, 0).applyMatrix4(glass.matrixWorld);
+    corner.applyMatrix4(camera.matrixWorldInverse);
+    if (corner.z > -(camera as Camera & { near: number }).near) return false;
+    corner.applyMatrix4(camera.projectionMatrix);
+    const u = 0.5 - corner.x * 0.5;
+    const v = 0.5 + corner.y * 0.5;
+    u0 = Math.min(u0, u);
+    u1 = Math.max(u1, u);
+    v0 = Math.min(v0, v);
+    v1 = Math.max(v1, v);
+  }
+  out.set(
+    Math.max(0, Math.floor(u0 * size.x) - PAD),
+    Math.max(0, Math.floor(v0 * size.y) - PAD),
+    Math.min(size.x, Math.ceil(u1 * size.x) + PAD),
+    Math.min(size.y, Math.ceil(v1 * size.y) + PAD),
+  );
+  return true;
+}
+
+/**
+ * Narrows a projection to the part of its view that lands in texels
+ * x0..x1, y0..y1 of a `size` target, so that part fills the viewport: the
+ * x and y rows are rescaled about w. Depth (with the mirror's oblique near
+ * plane) is untouched, and frustum culling then skips what lands elsewhere.
+ */
+function narrow(projection: Matrix4, rect: Vector4, size: Vector2): void {
+  const x0 = (2 * rect.x) / size.x - 1;
+  const x1 = (2 * rect.z) / size.x - 1;
+  const y0 = (2 * rect.y) / size.y - 1;
+  const y1 = (2 * rect.w) / size.y - 1;
+  const ax = 2 / (x1 - x0);
+  const bx = -(x1 + x0) / (x1 - x0);
+  const ay = 2 / (y1 - y0);
+  const by = -(y1 + y0) / (y1 - y0);
+  const e = projection.elements;
+  for (let column = 0; column < 16; column += 4) {
+    const w = e[column + 3] ?? 0;
+    e[column] = ax * (e[column] ?? 0) + bx * w;
+    e[column + 1] = ay * (e[column + 1] ?? 0) + by * w;
+  }
+}
+
 /**
  * The room seen in the window glass: a planar mirror of the real scene,
  * added on top of the view outside. At night the street is dark and the
@@ -117,6 +193,7 @@ export function buildWindowReflection(
   const render = mirror.onBeforeRender.bind(mirror);
   const target = mirror.getRenderTarget();
   const size = new Vector2();
+  const rect = new Vector4();
   mirror.onBeforeRender = (renderer, scene, camera, geometry, mat, group) => {
     // Not in the ambient-occlusion pass (it draws with one override
     // material), and not when the reflection would not show.
@@ -124,11 +201,35 @@ export function buildWindowReflection(
     renderer.getDrawingBufferSize(size).multiplyScalar(RESOLUTION).round();
     if (size.x !== target.width || size.y !== target.height) target.setSize(size.x, size.y);
     texel.value.set(1 / size.x, 1 / size.y);
+    // Only the texels under the glass are drawn: on screen the window is
+    // often a small corner of the view, and the rest of the mirror is never
+    // read. The scissor saves the shading, the narrowed frustum the draws.
+    const part = glassTexels(mirror, width, height, camera, size, rect);
+    if (part && (rect.z <= rect.x || rect.w <= rect.y)) return;
+    if (part) target.viewport.set(rect.x, rect.y, rect.z - rect.x, rect.w - rect.y);
+    else target.viewport.set(0, 0, size.x, size.y);
+    target.scissor.copy(target.viewport);
+    target.scissorTest = part;
+    const reflectionCamera = mirror.getReflectionCamera(camera);
+    // Put back as it was (an own property) once the mirror is drawn.
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const draw = renderer.render;
+    // Reflector sets up the camera (and the texture matrix, from the whole
+    // view) and renders; the projection is narrowed just before that render.
+    // It is rebuilt from the main camera's every frame, so needs no undoing.
+    renderer.render = (drawn, view) => {
+      if (part && view === reflectionCamera) narrow(reflectionCamera.projectionMatrix, rect, size);
+      draw.call(renderer, drawn, view);
+    };
     const shown = hidden.map((object) => object.visible);
     // Only what is big or bright enough to show in the glass (see chooseMirrored).
-    mirror.getReflectionCamera(camera).layers.set(MIRROR_LAYER);
+    reflectionCamera.layers.set(MIRROR_LAYER);
     for (const object of hidden) object.visible = false;
-    render(renderer, scene, camera, geometry, mat, group);
+    try {
+      render(renderer, scene, camera, geometry, mat, group);
+    } finally {
+      renderer.render = draw;
+    }
     hidden.forEach((object, index) => (object.visible = shown[index] ?? true));
   };
 
