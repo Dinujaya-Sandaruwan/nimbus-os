@@ -30,8 +30,15 @@ function sheetPr(sheet: Sheet): Markup {
       summaryBelow: outline.summaryBelow ? undefined : 0,
       summaryRight: outline.summaryRight ? undefined : 0,
     });
-  if (!sheet.tabColor && !outlinePr) return null;
-  return el('sheetPr', {}, sheet.tabColor && el('tabColor', colorAttrs(sheet.tabColor)), outlinePr);
+  const fit = sheet.pageSetup?.fitTo && el('pageSetUpPr', { fitToPage: 1 });
+  if (!sheet.tabColor && !outlinePr && !fit) return null;
+  return el(
+    'sheetPr',
+    {},
+    sheet.tabColor && el('tabColor', colorAttrs(sheet.tabColor)),
+    outlinePr,
+    fit,
+  );
 }
 
 function sheetViews(sheet: Sheet, active: boolean): Markup {

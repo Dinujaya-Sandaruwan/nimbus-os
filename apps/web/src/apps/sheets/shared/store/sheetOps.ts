@@ -159,6 +159,8 @@ export function copySheet(store: SheetsStore, sheetId: number, index: number): n
         freeze: source.freeze && { ...source.freeze },
         zoom: source.zoom,
         showGridlines: source.showGridlines,
+        pageSetup: source.pageSetup,
+        pageBreaks: source.pageBreaks,
       } satisfies Partial<Sheet>);
       for (const [row, cols] of source.cells)
         for (const [col, cell] of cols) {

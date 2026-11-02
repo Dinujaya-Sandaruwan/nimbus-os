@@ -1,3 +1,4 @@
+import { columnName, rangeToA1, sheetPrefix } from '../../../shared/model/address';
 import type { DefinedName, Workbook } from '../../../shared/model/workbook';
 import { inSchemaOrder, WORKBOOK_ORDER } from '../../../shared/ooxml/extension';
 import { el, NS, part, text, type Markup } from '../../../shared/ooxml/xml';
@@ -35,9 +36,39 @@ export interface WorkbookWriteState {
   fullCalcOnLoad: boolean;
 }
 
+/**
+ * Print areas and titles, which a sheet keeps in its page setup and Excel
+ * keeps as names local to the sheet. A name the file came with stands.
+ */
+function printNames(workbook: Workbook): DefinedName[] {
+  const names: DefinedName[] = [];
+  for (const sheet of workbook.sheets) {
+    const setup = sheet.pageSetup;
+    if (!setup) continue;
+    const prefix = sheetPrefix(sheet.name);
+    const taken = (name: string) =>
+      workbook.names.some((each) => each.scope === sheet.id && each.name === name);
+    if (setup.printArea && !taken('Print_Area'))
+      names.push({
+        name: 'Print_Area',
+        scope: sheet.id,
+        formula: prefix + rangeToA1(setup.printArea, true),
+      });
+    const titles = [
+      setup.titleCols &&
+        `${prefix}$${columnName(setup.titleCols.first)}:$${columnName(setup.titleCols.last)}`,
+      setup.titleRows &&
+        `${prefix}$${String(setup.titleRows.first + 1)}:$${String(setup.titleRows.last + 1)}`,
+    ].filter(Boolean);
+    if (titles.length && !taken('Print_Titles'))
+      names.push({ name: 'Print_Titles', scope: sheet.id, formula: titles.join(',') });
+  }
+  return names;
+}
+
 function definedNames(workbook: Workbook, state: WorkbookWriteState): Markup {
   const local = new Map(workbook.sheets.map((sheet, index) => [sheet.id, index]));
-  const names = workbook.names.filter(
+  const names = [...workbook.names, ...printNames(workbook)].filter(
     (name: DefinedName) => name.scope === undefined || local.has(name.scope),
   );
   return (

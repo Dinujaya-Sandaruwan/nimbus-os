@@ -9,6 +9,7 @@ import { conditionalFormattingXlsx } from '../features/conditionalFormatting';
 import { readCsv, writeCsv } from '../features/csv';
 import type { WorkbookFormats } from '../features/file/formats';
 import { filterXlsx } from '../features/filter';
+import { pageSetupXlsx } from '../features/pageSetup/xlsx/pageSetupXml';
 import { pivotXlsx } from '../features/pivot';
 import { protectionXlsx } from '../features/protection/xlsx/protectionXml';
 import { linksXlsx } from '../features/links';
@@ -30,6 +31,7 @@ export const XLSX_EXTENSIONS: readonly XlsxExtension[] = [
   tablesXlsx,
   protectionXlsx,
   pivotXlsx,
+  pageSetupXlsx,
   drawingsXlsx([chartsDrawing]),
 ];
 
