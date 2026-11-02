@@ -44,6 +44,15 @@ function setup() {
 }
 
 describe('the Type tool', () => {
+  it('sizes new text to fit the sequence', () => {
+    const { store, now } = setup();
+    const ref = newTextLayer(store, [200, 100], 'H');
+    if (!ref) throw new Error('no layer');
+    const { width, height } = now();
+    const effect = findClip(now(), ref.clipId)?.clip.effects.find((e) => e.id === ref.effectId);
+    expect(effect?.params.size?.value).toBe(Math.round(100 * Math.min(width / 1920, height / 1080)));
+  });
+
   it('types a new graphic at the playhead as one step, named as it’s typed', () => {
     const { store, now, history, text } = setup();
     const ref = newTextLayer(store, [200, 100], 'H');

@@ -16,7 +16,7 @@ import {
   type Alignment,
   type LayerRef,
 } from '../graphics/scene';
-import { templateLayers, type GraphicTemplate } from '../graphics/templates';
+import { TEMPLATE_SIZE, templateLayers, type GraphicTemplate } from '../graphics/templates';
 import { findClip, getSequence, getSource } from '../model/lookup';
 import type { Id, ParamValue } from '../model/types';
 import type { MontageStore } from '../store/store';
@@ -85,9 +85,15 @@ export function newTextLayer(
   at: [number, number],
   text: string,
 ): LayerRef | null {
+  // As big on screen in any sequence as the default 100 px is on an HD one.
+  const sequence = active(store)?.sequence;
+  const scale = sequence
+    ? Math.min(sequence.width / TEMPLATE_SIZE.width, sequence.height / TEMPLATE_SIZE.height)
+    : 1;
+  const size = Math.round(100 * scale);
   return newLayer(store, NEW_TEXT, [at], ([position = at]) => ({
     type: 'graphic-text',
-    values: { text, position },
+    values: { text, position, size },
   }));
 }
 
