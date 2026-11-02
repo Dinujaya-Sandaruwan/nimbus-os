@@ -18,6 +18,7 @@ import { spotHeal } from '../engine/heal';
 import { createMask } from '../engine/mask';
 import {
   applyStroke,
+  lazyFilter,
   smudgeDab,
   spongeCopy,
   toneCopy,
@@ -53,7 +54,8 @@ function stroke(
   finish?: (result: Pixels, mask: StrokeMask) => Pixels,
 ): ToolSession {
   const { store } = api;
-  const original = target.pixels;
+  // Its own handle on the buffer: undo can hollow the layer's Pixels object.
+  const original = { ...target.pixels };
   const result = clonePixels(original);
   const mask = new StrokeMask(
     original.width,
@@ -266,28 +268,33 @@ function filteredTool(tool: FilteredTool): Tool {
       if (!target) return null;
       const { settings } = api.store.getState();
       const original = target.pixels;
-      let copy: Pixels;
+      let copy: ReturnType<typeof lazyFilter>;
       let size: number;
       let hardness: number;
       let opacity = 1;
       if (tool === 'blur' || tool === 'sharpen') {
         ({ size, hardness } = settings.retouch);
         opacity = settings.retouch.strength;
+        const sigma = 1.5 + opacity * 4;
+        const strong = opacity > 0.6;
         copy =
           tool === 'blur'
-            ? gaussianBlur(original, 1.5 + opacity * 4)
-            : sharpen(original, opacity > 0.6);
+            ? lazyFilter(original, Math.ceil(sigma * 3) + 1, (part) => gaussianBlur(part, sigma))
+            : lazyFilter(original, 6, (part) => sharpen(part, strong));
       } else if (tool === 'sponge') {
         ({ size, hardness } = settings.sponge);
-        copy = spongeCopy(original, settings.sponge.saturate, settings.sponge.flow);
+        const { saturate, flow } = settings.sponge;
+        copy = lazyFilter(original, 0, (part) => spongeCopy(part, saturate, flow));
       } else {
         ({ size, hardness } = settings.tone);
-        copy = toneCopy(original, tool === 'dodge', settings.tone.range, settings.tone.exposure);
+        const { range, exposure } = settings.tone;
+        const lighten = tool === 'dodge';
+        copy = lazyFilter(original, 0, (part) => toneCopy(part, lighten, range, exposure));
       }
       const setup: StrokeSetup = {
         tip: tipOf(size, hardness),
         dynamics: { ...DEFAULT_DYNAMICS, flow: 0.35 },
-        painter: { kind: 'filtered', pixels: copy },
+        painter: { kind: 'filtered', ...copy },
         options: { opacity, preserveAlpha: target.preserveAlpha },
         smoothing: 0.1,
         label: FILTERED_LABELS[tool],

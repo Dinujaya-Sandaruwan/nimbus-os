@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_DYNAMICS, DEFAULT_TIP, StrokeMask } from './brush';
-import { applyStroke, smudgeDab, spongeCopy, toneCopy } from './paint';
+import { gaussianBlur } from './filters/blur';
+import { applyStroke, lazyFilter, smudgeDab, spongeCopy, toneCopy } from './paint';
 import { createPixels, fillPixels, type Pixels } from './pixels';
 
 const hardTip = { ...DEFAULT_TIP, size: 10, hardness: 1 };
@@ -118,5 +119,36 @@ describe('painting', () => {
     smudgeDab(pixels, { x: 15, y: 20 }, { x: 22, y: 20 }, 5, 1, 1);
     expect(at(pixels, 22, 20)[0]).toBe(0);
     expect(at(pixels, 35, 20)[0]).toBe(255);
+  });
+});
+
+describe('lazyFilter', () => {
+  it('matches filtering the whole buffer, only where a stroke went', () => {
+    const original = createPixels(600, 400);
+    for (let i = 0; i < original.data.length; i += 4) {
+      original.data[i] = (i / 4) % 256;
+      original.data[i + 1] = (i / 7) % 256;
+      original.data[i + 3] = 255;
+    }
+    const filter = (part: Pixels): Pixels => gaussianBlur(part, 2);
+    const whole = filter(original);
+    let calls = 0;
+    const lazy = lazyFilter(original, 8, (part) => {
+      calls++;
+      return filter(part);
+    });
+    lazy.prepare({ x: 250, y: 100, width: 20, height: 20 });
+    expect(calls).toBe(2);
+    for (const [x, y] of [
+      [260, 110],
+      [255, 105],
+      [256, 110],
+    ] as const) {
+      const i = (y * 600 + x) * 4;
+      // Within a level: the tile's blur only ever sees a cut-off tail.
+      expect(Math.abs((lazy.pixels.data[i] ?? 0) - (whole.data[i] ?? 0))).toBeLessThanOrEqual(1);
+    }
+    // The far corner is in a tile the stroke never reached.
+    expect(lazy.pixels.data[(399 * 600 + 599) * 4 + 3]).toBe(0);
   });
 });

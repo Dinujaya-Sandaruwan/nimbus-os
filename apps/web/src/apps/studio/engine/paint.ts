@@ -9,7 +9,7 @@ import { blendInto, type BlendMode } from './blend';
 import type { StrokeMask } from './brush';
 import { hslToRgbInto, rgbToHslInto, type RGB } from './color';
 import { createMask } from './mask';
-import { createPixels, fillPixels, type Pixels, type Rect } from './pixels';
+import { createPixels, cropPixels, fillPixels, type Pixels, type Rect } from './pixels';
 
 export type Painter =
   /** Paint a colour with a blend mode (brush, pencil). */
@@ -18,8 +18,11 @@ export type Painter =
   | { kind: 'erase' }
   /** Reveal other pixels, positioned in buffer coordinates (clone stamp, history brush). */
   | { kind: 'source'; pixels: Pixels; x: number; y: number; mode: BlendMode }
-  /** Reveal a same-size copy made from the original (blur, sharpen, dodge, burn, sponge). */
-  | { kind: 'filtered'; pixels: Pixels };
+  /**
+   * Reveal a same-size copy made from the original (blur, sharpen, dodge,
+   * burn, sponge). `prepare` makes the part of it a stroke is about to show.
+   */
+  | { kind: 'filtered'; pixels: Pixels; prepare?: (rect: Rect) => void };
 
 export interface PaintOptions {
   /** 0–1: the most a stroke can cover. */
@@ -91,6 +94,7 @@ export function applyStroke(
       });
       return;
     case 'filtered': {
+      painter.prepare?.(rect);
       // A filtered copy replaces pixels outright, alpha included.
       const f = painter.pixels.data;
       for (let y = rect.y; y < rect.y + rect.height; y++) {
@@ -109,6 +113,53 @@ export function applyStroke(
       return;
     }
   }
+}
+
+const TILE = 256;
+
+/**
+ * A filtered copy made a tile at a time as a stroke reaches it, so a
+ * retouching stroke on a big photo doesn't filter the whole of it first.
+ * `margin` is how far the filter looks around each pixel.
+ */
+export function lazyFilter(
+  original: Pixels,
+  margin: number,
+  filter: (part: Pixels) => Pixels,
+): { pixels: Pixels; prepare: (rect: Rect) => void } {
+  const { width, height } = original;
+  const pixels = createPixels(width, height);
+  const across = Math.ceil(width / TILE);
+  const done = new Uint8Array(across * Math.ceil(height / TILE));
+  const prepare = (rect: Rect): void => {
+    const lastY = Math.min(height - 1, rect.y + rect.height - 1);
+    const lastX = Math.min(width - 1, rect.x + rect.width - 1);
+    for (let ty = Math.floor(rect.y / TILE); ty <= Math.floor(lastY / TILE); ty++) {
+      for (let tx = Math.floor(rect.x / TILE); tx <= Math.floor(lastX / TILE); tx++) {
+        const id = ty * across + tx;
+        if (done[id]) continue;
+        done[id] = 1;
+        const x0 = tx * TILE;
+        const y0 = ty * TILE;
+        const tw = Math.min(TILE, width - x0);
+        const th = Math.min(TILE, height - y0);
+        const area = {
+          x: Math.max(0, x0 - margin),
+          y: Math.max(0, y0 - margin),
+          width: 0,
+          height: 0,
+        };
+        area.width = Math.min(width, x0 + tw + margin) - area.x;
+        area.height = Math.min(height, y0 + th + margin) - area.y;
+        const part = filter(cropPixels(original, area));
+        for (let y = 0; y < th; y++) {
+          const from = ((y + y0 - area.y) * part.width + x0 - area.x) * 4;
+          pixels.data.set(part.data.subarray(from, from + tw * 4), ((y + y0) * width + x0) * 4);
+        }
+      }
+    }
+  };
+  return { pixels, prepare };
 }
 
 export type ToneRange = 'shadows' | 'midtones' | 'highlights';
