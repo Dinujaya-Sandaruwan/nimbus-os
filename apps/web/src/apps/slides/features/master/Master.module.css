@@ -1,0 +1,53 @@
+.panel {
+  overflow-y: auto;
+  width: 178px;
+  flex: none;
+  padding: 8px;
+  border-right: 1px solid var(--sl-chrome-border);
+  background: var(--sl-chrome);
+}
+
+.master {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.thumb {
+  display: block;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+}
+
+.thumb[data-layout='true'] {
+  margin-left: 22px;
+}
+
+.thumb:hover {
+  border-color: var(--office-pressed-border);
+}
+
+.thumb[aria-selected='true'] {
+  border-color: var(--office-brand, #c43e1c);
+}
+
+.rename {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.rename input {
+  padding: 4px 6px;
+  border: 1px solid var(--office-control-border);
+  border-radius: 3px;
+  background: var(--sl-field);
+  color: inherit;
+  font: inherit;
+}
