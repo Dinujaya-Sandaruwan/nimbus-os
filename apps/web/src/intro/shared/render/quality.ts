@@ -200,6 +200,20 @@ export function forcedTier(): QualityTier | null {
   return TIERS.find((tier) => tier === forced) ?? null;
 }
 
+/** The next tier down, or null below low. */
+export function tierBelow(tier: QualityTier): QualityTier | null {
+  return TIERS[TIERS.indexOf(tier) - 1] ?? null;
+}
+
+/**
+ * `tier`'s settings on this device, for a step down found at runtime.
+ * Later visits on this GPU start there, unless `?quality=` forced the tier.
+ */
+export function stepDownTo(renderer: WebGLRenderer, tier: QualityTier): Quality {
+  if (!forcedTier()) rememberTier(tier, gpuName(renderer));
+  return tierSettings(tier, window.devicePixelRatio || 1, renderer.capabilities.getMaxAnisotropy());
+}
+
 function pickTier(gpu: string): QualityTier {
   const forced = forcedTier();
   if (forced) return forced;

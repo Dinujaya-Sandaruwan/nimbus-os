@@ -9,6 +9,7 @@ import {
   resizeShadows,
   sizeShadow,
   type DeviceHints,
+  tierBelow,
   tierSettings,
 } from './quality';
 
@@ -97,6 +98,12 @@ describe('remembered tier', () => {
   it('picks the lower of two tiers', () => {
     expect(lowerTier('high', 'medium')).toBe('medium');
     expect(lowerTier('low', 'high')).toBe('low');
+  });
+
+  it('steps down one tier at a time, to nothing below low', () => {
+    expect(tierBelow('high')).toBe('medium');
+    expect(tierBelow('medium')).toBe('low');
+    expect(tierBelow('low')).toBeNull();
   });
 });
 

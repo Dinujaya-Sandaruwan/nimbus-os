@@ -27,6 +27,7 @@ import { uploadTextures } from '@/intro/shared/render/textureUpload';
 import { limitTextureSize } from '@/intro/shared/render/textureLimit';
 
 import { planLights } from './lightPlan';
+import { watchFrames } from './watchdog';
 
 type State = 'room' | 'reading' | 'moving' | 'booting';
 
@@ -396,6 +397,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     return tweens.busy || (daylight.moving && canMove) || computer.isOn || looking || writing;
   });
 
+  const benching = import.meta.env.DEV && new URLSearchParams(window.location.search).has('bench');
+
   stage.canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
     stage.stop();
@@ -418,6 +421,16 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
         batches,
         standIns,
         mirrored,
+        /** Fakes a slow GPU for the watchdog: each frame holds the main thread for `ms`. */
+        slowFrames(ms: number): () => void {
+          return stage.onFrame(() => {
+            const end = performance.now() + ms;
+            while (performance.now() < end) {
+              // Busy, like a GPU behind on its work.
+            }
+            return undefined;
+          });
+        },
       },
     });
     // The first frame, from navigation, and how long it took with the GPU waited for.
@@ -432,7 +445,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
       });
       return undefined;
     });
-    if (new URLSearchParams(window.location.search).has('bench')) {
+    if (benching) {
       // Pinned for the bench so every screenshot matches: 10:10:30 on the clock.
       const benchClock = new Date(2026, 0, 1, 10, 10, 30);
       // The curtains and clouds as they were when the bench pinned performance.now.
@@ -465,7 +478,16 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
   stage.start();
   everySecond();
-  const stopGovernor = startFrameGovernor(stage, { paused: () => held });
+  // The bench measures each tier as it is, so under it the tier never steps down.
+  const stopGovernor = benching
+    ? startFrameGovernor(stage, { paused: () => held })
+    : watchFrames(stage, {
+        paused: () => held,
+        resting: () =>
+          (state === 'room' || state === 'reading') &&
+          !daylight.moving &&
+          performance.now() - lastFrameAt > QUIET_MS,
+      });
   // Everything else the visitor can reach, compiled a little at a time once
   // the first frame is up.
   const afterFirst = stage.onFrame(() => {
