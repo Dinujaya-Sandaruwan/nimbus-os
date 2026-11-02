@@ -256,8 +256,17 @@ All notable changes to this project are documented here. The format follows
   - **Panels:** Navigator, Histogram, Color, Swatches, Properties,
     Layers and History, with unlimited undo and jumping back to any
     step.
-  - **Files:** opens and saves PNG, JPEG and WebP, and keeps layers in
-    OpenRaster (`.ora`) files.
+  - **Files:** opens and saves PNG, JPEG and WebP, and keeps layers,
+    masks, type and guides in OpenRaster (`.ora`) files. Opens Photoshop
+    (`.psd`) files with their layers and exports a layered copy. Places
+    pictures as new layers from the File menu or by dropping them on the
+    canvas. Export As has a quality choice and an estimated size.
+  - **Workspace:** a start page with recent files, blank sizes and six
+    poster and social templates, rulers with guides dragged from them,
+    and apply and cancel buttons during Free Transform. Long operations
+    show a spinner, and filter previews stay responsive on big canvases.
+  - **Speed:** a 12-megapixel canvas paints and pans at 60 frames a second,
+    undo takes about 20 ms, and big blurs run three times faster.
 - Display, an app that shows the Linux graphical desktop (X11 with the JWM
   window manager) so X programs run in Nimbus. Open a terminal there with
   Ctrl+Alt+T or the right-click menu. The desktop follows the window's
