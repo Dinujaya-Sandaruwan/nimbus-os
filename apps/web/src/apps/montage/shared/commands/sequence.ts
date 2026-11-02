@@ -154,11 +154,15 @@ export function clearMarks(store: MontageStore, which: 'in' | 'out' | 'both'): v
   }));
 }
 
+/** Go to In or Out; with no mark set, the ends of the sequence are where they would be. */
 export function goToMark(store: MontageStore, which: 'in' | 'out'): void {
   const c = active(store);
   if (!c) return;
-  const frame = which === 'in' ? c.sequence.inPoint : c.sequence.outPoint;
-  if (frame !== null) setPlayhead(store, which === 'out' ? Math.max(0, frame - 1) : frame);
+  const { inPoint, outPoint } = c.sequence;
+  setPlayhead(
+    store,
+    which === 'in' ? (inPoint ?? 0) : Math.max(0, (outPoint ?? sequenceDuration(c.sequence)) - 1),
+  );
 }
 
 /** Add Marker (M): on the selected clip if one is under the playhead, else on the sequence. */

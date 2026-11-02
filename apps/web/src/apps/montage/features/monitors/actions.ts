@@ -56,9 +56,12 @@ export function goToMark(store: MontageStore, monitor: MonitorId, which: 'in' | 
     return;
   }
   const deck = deckFor(store.getState(), monitor);
-  const frame = which === 'in' ? deck?.inPoint : deck?.outPoint;
-  if (frame === null || frame === undefined) return;
-  seek(store, monitor, which === 'out' ? frame - 1 : frame);
+  if (!deck) return;
+  seek(
+    store,
+    monitor,
+    which === 'in' ? (deck.inPoint ?? 0) : (deck.outPoint ?? deckLength(deck)) - 1,
+  );
 }
 
 /** Commits new marks on the Source monitor's item: frames of its deck, null to clear. */
