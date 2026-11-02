@@ -37,6 +37,10 @@ import { borderGroups } from '../features/paragraph/borderGroups';
 import { formattingMarks } from '../features/paragraph/formattingMarks';
 import { paragraphKeymap } from '../features/paragraph/keymap';
 import { tabLayout } from '../features/paragraph/tabLayout';
+import { readHtml } from '../features/convert/readHtml';
+import { readMarkdown } from '../features/convert/readMarkdown';
+import { readRtf } from '../features/convert/readRtf';
+import { readText } from '../features/convert/readText';
 import { readPdf } from '../features/pdf/read/read';
 import { styleKeymap } from '../features/styles/keymap';
 import { symbolKeymap } from '../features/symbols/keymap';
@@ -58,7 +62,22 @@ import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
 
 /** Writer's own format, Word's, and PDFs, converted as they're opened. */
-const DOCX: FileFormat = { read: readDocx, write: writeDocx, imports: { pdf: readPdf } };
+const DOCX: FileFormat = {
+  read: readDocx,
+  write: writeDocx,
+  imports: {
+    pdf: readPdf,
+    // A template opens as a new document to save, as it does in Word.
+    dotx: (bytes) => Promise.resolve(readDocx(bytes)),
+    txt: readText,
+    text: readText,
+    md: readMarkdown,
+    markdown: readMarkdown,
+    html: readHtml,
+    htm: readHtml,
+    rtf: readRtf,
+  },
+};
 
 /** What fields read from outside the document: the time and the file's name. */
 const fieldContext = (store: WriterStore): FieldContext => ({

@@ -1,3 +1,5 @@
+import type { Node as PMNode } from 'prosemirror-model';
+
 import { showSaveDialog } from '@/stores/file-dialogs';
 import { fs } from '@/system/fs';
 import { dirname, join } from '@/system/fs/paths';
@@ -10,6 +12,24 @@ import { pageCopy, pageCountOf } from './pageCopy';
 import { printPages } from './printPages';
 
 /** File › Print and File › Export's commands, on the window's document. */
+
+/** A file of another kind written from the document, where the person chooses. */
+export async function exportAs(
+  store: WriterStore,
+  windowId: string,
+  kind: { label: string; extension: string; write: (doc: PMNode) => Uint8Array },
+): Promise<string | null> {
+  const { path, name, editor } = store.getState();
+  const target = await showSaveDialog({
+    windowId,
+    directory: path ? dirname(path) : join(fs.home(), 'Documents'),
+    defaultName: `${name.replace(/\.[^./]+$/, '')}.${kind.extension}`,
+    title: `Export as ${kind.label}`,
+  });
+  if (!target) return null;
+  await fs.write(target, kind.write(editor.doc));
+  return target;
+}
 
 /** Prints the pages `pages` names, from 0. */
 export async function printDocument(store: WriterStore, pages: readonly number[]): Promise<void> {

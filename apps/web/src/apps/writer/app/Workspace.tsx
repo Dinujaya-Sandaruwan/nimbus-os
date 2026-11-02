@@ -1,3 +1,4 @@
+import { FileText, Globe, Hash } from 'lucide-react';
 import type { Node as PMNode } from 'prosemirror-model';
 import { useCallback, useMemo, useRef } from 'react';
 
@@ -15,7 +16,8 @@ import { PageNotes } from '../features/notes/PageNotes';
 import { HELP_PANE } from '../features/help/help';
 import { PAGE_SETUP_DIALOG } from '../features/layout/pageSetup';
 import { PrintLayout } from '../features/pages/PrintLayout';
-import { ExportPage } from '../features/print/ExportPage';
+import { EXPORTS } from '../features/convert/write';
+import { ExportPage, type ExportKind } from '../features/print/ExportPage';
 import { PrintPage } from '../features/print/PrintPage';
 import { TABS_DIALOG } from '../features/paragraph/tabsModel';
 import { WORD_COUNT_DIALOG, wordCount } from '../features/proofing/wordCount';
@@ -45,6 +47,17 @@ import { TitleBar } from './TitleBar';
 import styles from './Workspace.module.css';
 
 /** File › Info's word count: the whole document, text boxes included, as the status bar counts. */
+const EXPORT_ICONS = {
+  html: <Globe size={20} aria-hidden="true" />,
+  text: <FileText size={20} aria-hidden="true" />,
+  markdown: <Hash size={20} aria-hidden="true" />,
+};
+
+const EXPORT_KINDS: readonly ExportKind[] = EXPORTS.map((kind) => ({
+  ...kind,
+  icon: EXPORT_ICONS[kind.id],
+}));
+
 const documentWords = (doc: PMNode): number => wordCount(doc, 0, doc.content.size, true).words;
 
 export function Workspace() {
@@ -122,7 +135,7 @@ export function Workspace() {
           <Backstage
             words={documentWords}
             print={<PrintPage />}
-            exportPage={<ExportPage windowId={file.windowId} />}
+            exportPage={<ExportPage windowId={file.windowId} kinds={EXPORT_KINDS} />}
           />
         )}
       </div>
