@@ -5,7 +5,7 @@ const pale = new Color();
 const grey = new Color();
 const WARM = new Color('#ffe6cc');
 /** How far the case's light reaches, in metres: across the parts inside and just onto the desk beside it. */
-const CASE_LIGHT_REACH = 0.6;
+const CASE_LIGHT_REACH = 0.38;
 
 /**
  * rgb.ts paints the RGB in bright, saturated colour. The PC shows it through
