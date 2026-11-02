@@ -61,12 +61,6 @@
   line-height: 1.5;
 }
 
-.check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .note {
   min-height: 1.3em;
   margin: 0;

@@ -3,6 +3,7 @@ import { FileOutput } from 'lucide-react';
 import { useState } from 'react';
 
 import { useWindow } from '@/shell/window/WindowContext';
+import { Check } from '@/components/office/DialogFields';
 import { showDialog } from '@/stores/dialogs';
 import { showSaveDialog } from '@/stores/file-dialogs';
 import { fs } from '@/system/fs';
@@ -83,14 +84,7 @@ export function ExportPage() {
           <li>Its words can be selected and searched</li>
         </ul>
         <Options value={options} onChange={setOptions} />
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={openAfter}
-            onChange={(event) => setOpenAfter(event.target.checked)}
-          />
-          Open the file after publishing
-        </label>
+        <Check label="Open the file after publishing" checked={openAfter} onChange={setOpenAfter} />
         <button
           type="button"
           className={styles.bigButton}
