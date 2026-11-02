@@ -40,6 +40,8 @@ export type CropState = { id: string } | null;
 export interface ShowState {
   from: number;
   presenter: boolean;
+  /** Plays one slide's transition and animations in place, for checking them. */
+  preview?: boolean;
 }
 
 export type BackstagePage = 'home' | 'new' | 'open' | 'info' | 'saveAs' | 'export' | 'print';

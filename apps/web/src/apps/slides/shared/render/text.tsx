@@ -81,7 +81,7 @@ export function fieldText(run: Run, number: number): string {
 function RunView({ run, master, number }: { run: Run; master: Master; number: number }) {
   const parts = fieldText(run, number).split('\n');
   return (
-    <span style={runCss(run, master)}>
+    <span style={runCss(run, master)} {...(run.link ? { 'data-link': run.link } : {})}>
       {parts.map((part, index) => (
         <span key={index}>
           {index > 0 && <br />}
