@@ -8,20 +8,17 @@ import { EffectsPanel } from '../features/effects/EffectsPanel';
 import { EssentialGraphicsPanel } from '../features/essential-graphics/EssentialGraphicsPanel';
 import { EssentialSoundPanel } from '../features/essential-sound/EssentialSoundPanel';
 import { HistoryPanel } from '../features/history/HistoryPanel';
+import { InfoPanel } from '../features/info/InfoPanel';
 import { LumetriColorPanel } from '../features/lumetri/LumetriColorPanel';
 import { LumetriScopesPanel } from '../features/lumetri-scopes/LumetriScopesPanel';
 import { MarkersPanel } from '../features/markers/MarkersPanel';
 import { ProgramMonitor } from '../features/monitors/ProgramMonitor';
 import { SourceMonitor } from '../features/monitors/SourceMonitor';
+import { MediaBrowserPanel } from '../features/project/MediaBrowserPanel';
 import { ProjectPanel } from '../features/project/ProjectPanel';
 import { TimelinePanel } from '../features/timeline/TimelinePanel';
 import { ToolsPanel } from '../features/tools/ToolsPanel';
-import { PANEL_NAMES, type PanelId } from '../shared/panels';
-import styles from './Workspace.module.css';
-
-function Placeholder({ panel }: { panel: PanelId }) {
-  return <div className={styles.placeholder}>{PANEL_NAMES[panel]}</div>;
-}
+import type { PanelId } from '../shared/panels';
 
 export function PanelContent({ panel }: { panel: PanelId }) {
   switch (panel) {
@@ -59,7 +56,9 @@ export function PanelContent({ panel }: { panel: PanelId }) {
       return <TextPanel />;
     case 'markers':
       return <MarkersPanel />;
-    default:
-      return <Placeholder panel={panel} />;
+    case 'info':
+      return <InfoPanel />;
+    case 'media-browser':
+      return <MediaBrowserPanel />;
   }
 }

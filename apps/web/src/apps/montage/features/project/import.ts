@@ -38,7 +38,7 @@ export interface ImportOptions {
   deps?: ImportDeps;
 }
 
-const isFolder = (entry: Pick<FileEntry, 'type' | 'targetType'>) =>
+export const isFolder = (entry: Pick<FileEntry, 'type' | 'targetType'>) =>
   entry.type === 'directory' || (entry.type === 'symlink' && entry.targetType === 'directory');
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));

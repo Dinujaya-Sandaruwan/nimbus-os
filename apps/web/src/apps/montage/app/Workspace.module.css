@@ -68,12 +68,3 @@
   opacity: 0.35;
 }
 
-.placeholder {
-  display: grid;
-  flex: 1;
-  padding: 16px;
-  place-items: center;
-  color: var(--text-tertiary);
-  font-size: var(--text-xs);
-  text-align: center;
-}
