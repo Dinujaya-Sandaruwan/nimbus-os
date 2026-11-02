@@ -69,7 +69,7 @@ function CurveGroup({
               role="radio"
               aria-checked={c.key === choice.key}
               className={styles.chip}
-              style={c.mode === 'tone' ? { color: c.stroke } : undefined}
+              style={c.mode === 'tone' && c.key !== 'curveMaster' ? { color: c.stroke } : undefined}
               onClick={() => {
                 setShown(c.key);
               }}
