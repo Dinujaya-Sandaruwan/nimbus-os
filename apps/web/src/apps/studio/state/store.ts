@@ -8,7 +8,7 @@ import { createStore, useStore, type StoreApi } from 'zustand';
 
 import type { RGB } from '../engine/color';
 import type { RenderOptions } from '../engine/composite';
-import { findLayer, type Doc, type Layer } from '../engine/document';
+import { findLayer, type Doc, type Guide, type Layer } from '../engine/document';
 import {
   amend,
   canRedo,
@@ -60,6 +60,9 @@ export interface StudioState {
   editMask: boolean;
   cloneSource: Point | null;
   showGuides: boolean;
+  showRulers: boolean;
+  /** A guide being dragged, not yet part of the document. */
+  draftGuide: Guide | null;
   showSelection: boolean;
   status: string | null;
   /** Where the pointer is over the document, for the status bar. */
@@ -132,6 +135,8 @@ export function createStudioStore(doc: Doc, path: string | null, name: string): 
       editMask: false,
       cloneSource: null,
       showGuides: true,
+      showRulers: true,
+      draftGuide: null,
       showSelection: true,
       status: null,
       pointer: null,

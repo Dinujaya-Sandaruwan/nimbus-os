@@ -110,4 +110,19 @@ describe('OpenRaster documents', () => {
       'normal',
     );
   });
+
+  it('keeps guides through a save and reopen', async () => {
+    const doc: Doc = {
+      ...sample(),
+      guides: [
+        { id: 'a', orientation: 'vertical', position: 7 },
+        { id: 'b', orientation: 'horizontal', position: 3 },
+      ],
+    };
+    const back = await oraToDoc(await readOra(await writeOra(await docToOra(doc, codec))), codec);
+    expect(back.guides.map((g) => [g.orientation, g.position])).toEqual([
+      ['vertical', 7],
+      ['horizontal', 3],
+    ]);
+  });
 });

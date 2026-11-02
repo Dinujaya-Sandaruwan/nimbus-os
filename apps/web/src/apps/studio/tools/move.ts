@@ -7,6 +7,7 @@ import { isRaster, opaqueBounds, updateLayer, type Doc, type Layer } from '../en
 import type { Point } from '../engine/pixels';
 import { rectToQuad, translateQuad } from '../engine/quad';
 import { activeLayer, type Studio } from '../state/store';
+import { dragGuide, guideAt } from './guides';
 import { beginTransform, commitTransform, constrain, setQuad, transformTool } from './transform';
 import { notify, type Tool, type ToolApi, type ToolPointer } from './types';
 
@@ -178,11 +179,22 @@ function nudge(api: ToolApi, event: KeyboardEvent): boolean {
 
 export const moveTool: Tool = {
   cursor: (state, p) => {
+    const guide = p && guideAt(state, p.screen);
+    if (guide) return guide.orientation === 'vertical' ? 'col-resize' : 'row-resize';
     if (p && state.settings.move.showTransform && nearHandle(state, p)) return 'nwse-resize';
     return 'move';
   },
   down: (api, start) => {
     const state = api.store.getState();
+    const guide = guideAt(state, start.screen);
+    if (guide) {
+      const drag = dragGuide(api.store, guide.orientation, guide);
+      return {
+        move: (p) => drag.move(p.point),
+        up: (p) => drag.up(p.point),
+        cancel: drag.cancel,
+      };
+    }
     if (state.settings.move.autoSelect !== start.mod) {
       const picked = layerAt(state.doc.layers, start.point);
       if (picked) activate(api, picked.id);

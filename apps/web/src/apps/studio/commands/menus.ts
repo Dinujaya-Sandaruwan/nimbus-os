@@ -3,6 +3,7 @@
  * own module; this puts them together.
  */
 import { activeLayer, type Studio } from '../state/store';
+import { clearGuides } from '../tools/guides';
 import type { ToolApi } from '../tools/types';
 import { openFile, revertFile, saveFile, saveFileAs } from './file';
 import { editMenu } from './edit';
@@ -32,6 +33,8 @@ export function menuKey(state: Studio): string {
     state.doc.layers.length,
     state.path,
     state.showGuides,
+    state.showRulers,
+    state.doc.guides.length,
     state.showSelection,
     state.editMask,
     state.interaction?.kind,
@@ -92,6 +95,17 @@ function viewMenu(api: ToolApi, state: Studio): StudioMenu {
         keys: ['Ctrl+;'],
         checked: state.showGuides,
         onSelect: () => state.set({ showGuides: !state.showGuides }),
+      },
+      {
+        label: 'Clear Guides',
+        disabled: state.doc.guides.length === 0,
+        onSelect: () => clearGuides(api.store),
+      },
+      {
+        label: 'Show Rulers',
+        keys: ['Ctrl+R'],
+        checked: state.showRulers,
+        onSelect: () => state.set({ showRulers: !state.showRulers }),
       },
     ],
   };

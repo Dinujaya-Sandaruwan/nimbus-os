@@ -223,11 +223,14 @@ function drawGuides(
   width: number,
   height: number,
 ): void {
-  const { view, doc } = state;
+  const { view, doc, draftGuide } = state;
   ctx.strokeStyle = 'rgba(0, 210, 255, 0.9)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  for (const guide of doc.guides) {
+  const moved = draftGuide?.id;
+  const guides = doc.guides.filter((guide) => guide.id !== moved);
+  if (draftGuide) guides.push(draftGuide);
+  for (const guide of guides) {
     if (guide.orientation === 'vertical') {
       const x = Math.round(guide.position * view.zoom + view.x) + 0.5;
       ctx.moveTo(x, 0);
@@ -308,7 +311,8 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, input: OverlayInput):
   ctx.setTransform(input.scale, 0, 0, input.scale, 0, 0);
   ctx.clearRect(0, 0, width, height);
   drawPixelGrid(ctx, state, width, height);
-  if (state.showGuides && doc.guides.length) drawGuides(ctx, state, width, height);
+  if (state.showGuides && (doc.guides.length || state.draftGuide))
+    drawGuides(ctx, state, width, height);
 
   const selection = state.preview.doc?.selection ?? doc.selection;
   const transforming = interaction?.kind === 'transform';

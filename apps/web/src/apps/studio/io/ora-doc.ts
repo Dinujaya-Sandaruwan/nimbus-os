@@ -14,6 +14,7 @@ import {
   createPixelLayer,
   newId,
   type Doc,
+  type Guide,
   type Layer,
   type LayerBase,
   type LayerMask,
@@ -27,6 +28,9 @@ export interface PngCodec {
   encode: (pixels: Pixels) => Promise<Uint8Array>;
   decode: (bytes: Uint8Array) => Promise<Pixels>;
 }
+
+/** Guides aren't part of OpenRaster, so they ride along in their own file. */
+const GUIDES_FILE = 'data/guides.json';
 
 /** Blend modes OpenRaster names; the rest fall back to normal elsewhere. */
 const ORA_OPS: Partial<Record<BlendMode, string>> = {
@@ -163,6 +167,9 @@ export async function docToOra(doc: Doc, codec: PngCodec): Promise<OraDocument> 
   for (const layer of [...doc.layers].reverse()) children.push(await writeLayer(layer, writer));
   const merged = renderDocument(doc);
   writer.files.set('mergedimage.png', await codec.encode(merged));
+  if (doc.guides.length) {
+    writer.files.set(GUIDES_FILE, new TextEncoder().encode(JSON.stringify(doc.guides)));
+  }
   const scale = Math.min(1, THUMBNAIL / Math.max(doc.width, doc.height));
   const thumbnail = resizePixels(
     merged,
@@ -262,6 +269,19 @@ async function readNode(node: OraNode, ora: OraDocument, codec: PngCodec): Promi
   return raster;
 }
 
+function readGuides(ora: OraDocument): Guide[] {
+  const bytes = ora.files.get(GUIDES_FILE);
+  if (!bytes) return [];
+  const list = parse(new TextDecoder().decode(bytes));
+  if (!Array.isArray(list)) return [];
+  return (list as Partial<Guide>[]).flatMap((guide) =>
+    (guide.orientation === 'horizontal' || guide.orientation === 'vertical') &&
+    typeof guide.position === 'number'
+      ? [{ id: newId(), orientation: guide.orientation, position: guide.position }]
+      : [],
+  );
+}
+
 export async function oraToDoc(ora: OraDocument, codec: PngCodec): Promise<Doc> {
   const layers: Layer[] = [];
   for (const node of [...ora.children].reverse()) layers.push(await readNode(node, ora, codec));
@@ -272,6 +292,6 @@ export async function oraToDoc(ora: OraDocument, codec: PngCodec): Promise<Doc> 
     layers,
     activeId: layers.at(-1)?.id ?? null,
     selection: null,
-    guides: [],
+    guides: readGuides(ora),
   };
 }

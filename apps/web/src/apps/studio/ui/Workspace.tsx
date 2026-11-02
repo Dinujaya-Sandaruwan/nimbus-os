@@ -17,6 +17,7 @@ import { useStudioCommands } from './commands';
 import { DialogHost } from './dialogs/DialogHost';
 import { OptionsBar } from './options/OptionsBar';
 import { PanelDock } from './panels/PanelDock';
+import { RulerFrame } from './Rulers';
 import { StatusBar } from './StatusBar';
 import { Toolbox } from './Toolbox';
 import { Viewport } from './Viewport';
@@ -130,7 +131,9 @@ export function Workspace() {
         <Toolbox
           onEditColor={(target) => store.getState().set({ dialog: { kind: 'color', target } })}
         />
-        <Viewport api={api} onResize={onResize} />
+        <RulerFrame>
+          <Viewport api={api} onResize={onResize} />
+        </RulerFrame>
         <PanelDock api={api} />
       </div>
       <StatusBar onZoom={(zoom) => zoomTo(api, zoom)} />
