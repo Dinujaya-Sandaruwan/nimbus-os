@@ -1,6 +1,3 @@
-/** A file's name without its extension, for what's named after it. */
-const stem = (name: string) => name.replace(/\.[^./\s]{1,5}$/, '') || name;
-
 /**
  * File › New › Sequence From Clip, also used when media is dropped on an
  * empty timeline: a sequence set up to match a clip, with the clip on it.
