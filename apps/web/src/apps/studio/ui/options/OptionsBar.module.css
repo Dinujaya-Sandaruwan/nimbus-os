@@ -171,6 +171,14 @@
   background: var(--hover);
 }
 
+.hint {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .trailing {
   display: flex;
   flex: none;

@@ -6,6 +6,7 @@ import type { StudioStore } from '../state/store';
 import { sizeKey, TOOLS, type ToolId } from '../state/tools';
 import { activeTool } from '../tools';
 import type { ToolApi } from '../tools/types';
+import { runHeavy } from './busy';
 
 const ALL_TOOLS = Object.values(TOOLS);
 
@@ -68,7 +69,10 @@ export function handleToolKey(api: ToolApi, event: KeyboardEvent): boolean {
   const tool = activeTool(state);
   if (tool.key?.(api, event)) return true;
   if (event.key === 'Enter' && tool.commit) {
-    tool.commit(api);
+    const { commit } = tool;
+    if (state.interaction?.kind === 'transform') {
+      runHeavy(api.store, 'Applying transform', () => commit(api));
+    } else commit(api);
     return true;
   }
   if (event.key === 'Escape') {

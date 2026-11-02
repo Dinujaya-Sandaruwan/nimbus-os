@@ -5,6 +5,7 @@ import { createDocument } from '../../engine/document';
 import { GRADIENT_PRESETS } from '../../engine/gradient';
 import { createStudioStore, StudioContext } from '../../state/store';
 import { defaultSettings } from '../../state/tools';
+import { beginTransform } from '../../tools/transform';
 import type { ToolApi } from '../../tools/types';
 import { cropRatioValue, settingsKeyOf } from './option-keys';
 import { OptionsBar } from './OptionsBar';
@@ -143,6 +144,16 @@ describe('OptionsBar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel crop' }));
     expect(store.getState().interaction).toBeNull();
     expect(store.getState().doc.width).toBe(40);
+  });
+
+  it('offers apply and cancel during Free Transform, whatever the tool', () => {
+    const { store, api } = setup();
+    expect(screen.queryByRole('button', { name: 'Apply transform' })).toBeNull();
+    act(() => void beginTransform(api));
+    expect(screen.getByRole('button', { name: 'Apply transform' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel transform' }));
+    expect(store.getState().interaction).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Apply transform' })).toBeNull();
   });
 
   it('crops from the commit button', () => {
