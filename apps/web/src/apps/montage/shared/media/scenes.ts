@@ -22,19 +22,30 @@ const WINDOW = 8;
 /** Scenes shorter than this, in seconds, are taken as flashes and merged. */
 const MIN_SCENE = 0.5;
 
-/** A frame's red, green and blue histograms, each summing to 1. */
+/**
+ * A frame's red, green and blue histograms, each summing to 1. Each value is
+ * shared between the two bins nearest it, so a picture fading a level or two
+ * moves a level or two's worth of the histogram. With hard bins, one flat
+ * colour crossing a bin's edge would read as the whole picture changing.
+ */
 export function signature(pixels: Uint8ClampedArray): Float32Array {
   const bins = new Float32Array(BINS * 3);
   const count = Math.floor(pixels.length / 4);
   if (!count) return bins;
-  const shift = 8 - Math.log2(BINS);
-  const add = (bin: number) => {
-    bins[bin] = (bins[bin] ?? 0) + 1;
+  const put = (bin: number, mass: number) => {
+    bins[bin] = (bins[bin] ?? 0) + mass;
+  };
+  const add = (base: number, value: number) => {
+    const at = (value / 256) * BINS - 0.5;
+    const low = Math.floor(at);
+    const share = at - low;
+    put(base + Math.max(0, low), 1 - share);
+    put(base + Math.min(BINS - 1, low + 1), share);
   };
   for (let i = 0; i < count * 4; i += 4) {
-    add((pixels[i] ?? 0) >> shift);
-    add(BINS + ((pixels[i + 1] ?? 0) >> shift));
-    add(BINS * 2 + ((pixels[i + 2] ?? 0) >> shift));
+    add(0, pixels[i] ?? 0);
+    add(BINS, pixels[i + 1] ?? 0);
+    add(BINS * 2, pixels[i + 2] ?? 0);
   }
   for (let i = 0; i < bins.length; i++) bins[i] = (bins[i] ?? 0) / count;
   return bins;

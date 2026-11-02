@@ -13,7 +13,22 @@ describe('scene detection', () => {
     expect(bins.reduce((a, b) => a + b, 0)).toBeCloseTo(3);
     expect(bins[15]).toBe(1);
     expect(bins[16]).toBe(1);
-    expect(bins[32 + 8]).toBe(1);
+    // 128 sits between two bins, so it shares itself between them.
+    expect(bins[32 + 7]).toBeCloseTo(0.5);
+    expect(bins[32 + 8]).toBeCloseTo(0.5);
+  });
+
+  it('does not take a flat colour fading across a bin edge for a change of picture', () => {
+    // 15 and 16 fall in different hard bins, 13 and 18 too.
+    const near = difference(signature(flat([15, 40, 20])), signature(flat([16, 40, 20])));
+    expect(near).toBeLessThan(0.03);
+    const fade = difference(signature(flat([13, 40, 30])), signature(flat([18, 40, 38])));
+    expect(fade).toBeLessThan(0.3);
+  });
+
+  it('still sees a hard cut between two flat colours', () => {
+    const cut = difference(signature(flat([79, 40, 21])), signature(flat([20, 39, 3])));
+    expect(cut).toBeGreaterThan(0.3);
   });
 
   it('tells how much colour changed between frames', () => {
