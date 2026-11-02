@@ -249,7 +249,8 @@ export interface Fan {
 /**
  * 120 mm fan with its intake side to +z: struts and the motor sticker are on
  * the -z side. Spin `rotor.rotation.z`. The glow lies in the fan's mouth, level
- * with the ring: any further out and it slides off the ring at an angle.
+ * with the ring and inside the frame: any further out it slides off the ring at
+ * an angle, and seen edge on, as the roof fans are, it shows as a bright line.
  */
 export function createFan(): Fan {
   const parts = sharedParts();
@@ -270,7 +271,7 @@ export function createFan(): Fan {
     falloff: (out) => fanGlowAt(out * GLOW_REACH),
     rings: 26,
   });
-  glow.mesh.position.z = FAN_DEPTH / 2 + 0.0005;
+  glow.mesh.position.z = FAN_DEPTH / 2 - 0.0009;
   const light = createFanLight(glow.material);
   const ring = makeMesh(parts.ring, light.ring, { castShadow: false });
   group.add(ring, glow.mesh);
