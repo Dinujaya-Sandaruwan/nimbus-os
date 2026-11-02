@@ -74,14 +74,13 @@ export function withBox<T extends SlideElement>(
   if (next.kind === 'group') {
     const sx = element.w ? box.w / element.w : 1;
     const sy = element.h ? box.h / element.h : 1;
-    next.children = next.children.map(
-      (child) =>
-        withBox(child, {
-          x: box.x + (child.x - element.x) * sx,
-          y: box.y + (child.y - element.y) * sy,
-          w: child.w * sx,
-          h: child.h * sy,
-        }),
+    next.children = next.children.map((child) =>
+      withBox(child, {
+        x: box.x + (child.x - element.x) * sx,
+        y: box.y + (child.y - element.y) * sy,
+        w: child.w * sx,
+        h: child.h * sy,
+      }),
     );
   }
   return next as T;

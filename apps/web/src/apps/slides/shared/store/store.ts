@@ -77,6 +77,8 @@ export interface SlidesState {
   fitScale: number;
   showNotes: boolean;
   pane: string | null;
+  /** The dialog on show, by the name the app's dialog host knows it by. */
+  dialog: string | null;
   show: ShowState | null;
   backstage: BackstagePage | null;
   /** Which part of the window the keys go to. */
@@ -228,6 +230,7 @@ export function createSlidesStore(init: StoreInit = {}): StoreApi<SlidesState> {
     fitScale: 1,
     showNotes: false,
     pane: null,
+    dialog: null,
     show: null,
     backstage: init.backstage ?? null,
     region: 'canvas',

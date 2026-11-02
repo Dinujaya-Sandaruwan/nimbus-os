@@ -25,6 +25,7 @@ import {
   duplicateSlide,
   insertSlide,
   selectedElements,
+  withSurface,
   type SlidesState,
 } from './store';
 
@@ -212,8 +213,16 @@ export function addPicture(
     h,
     media: id,
   };
-  state.commit((deck) => ({ ...deck, media: { ...deck.media, [id]: media } }), 'Insert Picture');
-  store.getState().setElements((elements) => [...elements, element], 'Insert Picture', 'picture');
+  const surface = currentSurface(state);
+  state.editor?.finish();
+  state.commit(
+    (deck) =>
+      withSurface({ ...deck, media: { ...deck.media, [id]: media } }, surface, [
+        ...surface.elements,
+        element,
+      ]),
+    'Insert Picture',
+  );
   store.getState().select([element.id]);
 }
 
