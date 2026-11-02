@@ -19,6 +19,6 @@ export const config = {
    * it takes to lift off the desktop.
    */
   curtainDownMs: 200,
-  curtainSettledMs: 550,
+  curtainSettledMs: 650,
   curtainFadeMs: 350,
 } as const;
