@@ -19,6 +19,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { textureSettings } from '../textures/canvas';
 import { createFinishPass } from './finishPass';
 import { detectQuality, type Quality } from './quality';
+import { warmPasses } from './warmPasses';
 
 /**
  * How long the room has to be still before it is drawn again at full
@@ -183,6 +184,11 @@ export interface Stage {
   setMotionPixelRatio(ratio: number): void;
   /** Re-render the shadow maps on the next frame (they are static otherwise). */
   refreshShadows(): void;
+  /**
+   * Allocates the post-processing targets and compiles the passes' shaders
+   * ahead of the first frame, which otherwise pays for them all at once.
+   */
+  prepare(): Promise<void>;
   start(): void;
   stop(): void;
   renderOnce(): void;
@@ -386,6 +392,7 @@ export function createStage(container: HTMLElement): Stage {
       renderer.shadowMap.needsUpdate = true;
       invalidate();
     },
+    prepare: () => warmPasses(renderer, rest.composer),
     start() {
       running = true;
       request();

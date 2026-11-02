@@ -214,9 +214,9 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   rig.update(0);
   const compileFrom = performance.now();
   // Only the lights for now: the other sets compile once the room is up.
-  // The driver links them while the textures go up a slice at a time, so
-  // the first frame pays for neither.
-  const compiled = lightSets.warmUp(lights.wanted()).then(() => {
+  // The driver links them, and the post-processing passes, while the
+  // textures go up a slice at a time, so the first frame pays for none.
+  const compiled = Promise.all([lightSets.warmUp(lights.wanted()), stage.prepare()]).then(() => {
     timings.compileMs = performance.now() - compileFrom;
   });
   await uploadTextures(renderer, scene, { rest: yieldToPage });
