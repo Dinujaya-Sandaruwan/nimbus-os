@@ -9,10 +9,10 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - Nimbus now opens in a 3D programmer's room. Press the power
-  button on the front of the PC: its ring blinks, the fans spin up and the
-  RGB comes on part by part (cooler, each memory stick, graphics card,
-  each fan, then the strips down the case front) before settling into a
-  slow rainbow wave. Then the monitor wakes, the camera flies into it and
+  button on the front of the PC: it lights up at once, on the very next
+  frame, with vivid RGB fans, LED strips on the case and board, and a glow
+  across the desk, wall and mat, then settles into a slow rainbow wave.
+  Then the monitor wakes, the camera flies into it and
   Nimbus boots on it. Linux starts during the
   fly-in, so the desktop is ready sooner. The power button's ring is always
   lit, so it is easy to find, and a chalk note on the wall points to it.
@@ -487,6 +487,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Nimbus could sit on a black page while it loaded or after a failure. A
+  splash now shows straight away, a file that won't load or a desktop that
+  crashes ends in a message with a way back, and the room's curtain can no
+  longer stay down over nothing.
+- The first visit froze for about 7 s when the PC's button was pressed, and
+  for about 4.7 s soon after the room appeared, while the graphics driver
+  prepared its shaders. That now happens a little at a time while the room
+  is idle.
+- A file saved just before closing the tab could be lost, because files were
+  only written to browser storage every 2 minutes. They are now written soon
+  after any change, and the browser asks before closing while one is unsaved.
 - An app that crashed or failed to load blanked the whole desktop. Its
   window now says the app quit unexpectedly, with Close and Reopen, and
   everything else keeps running. Windows also show a spinner while a slow
