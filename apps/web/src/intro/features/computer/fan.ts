@@ -30,10 +30,13 @@ const DUCT = 0.0572;
 /** Mounting holes sit 105 mm apart. */
 const HOLE = 0.0525;
 /**
- * Glow of the lit ring at full RGB: index.ts paints up to about 3, so this
- * lands near 0.6, a clear colour in the dark room yet under the night bloom.
+ * Glow of the lit rings at full RGB: rgb.ts paints up to about 3, so this
+ * lands near 1.3, over the night bloom's threshold, and the rings halo.
  */
-const FAN_GLOW = 0.2;
+const FAN_GLOW = 0.44;
+/** The ring round the hub, just outside its cap. */
+const HUB_RING_INNER = 0.0185;
+const HUB_RING_OUTER = 0.0225;
 
 /** One swept blade with a twist, so it reads as a real impeller and not a pinwheel. */
 function bladeGeometry(): BufferGeometry {
@@ -148,17 +151,21 @@ function padGeometry(): BufferGeometry {
  * inside the lip, where the case's fan bracket leaves it in view. It lies
  * flat across the mouth, so it shows as a whole ring from any angle in front
  * of the fan (a band down inside the duct only ever showed its far side, as
- * a crescent).
+ * a crescent). A second, smaller ring round the hub lights the fan from the
+ * middle too, so it reads as an RGB fan from across the room.
  */
 function ringGeometry(): BufferGeometry {
-  const inner = DUCT - 0.0036;
+  const inner = DUCT - 0.0062;
   const outer = DUCT - 0.0006;
   const z = FAN_DEPTH / 2 - 0.0012;
-  const intake = new RingGeometry(inner, outer, 72).translate(0, 0, z);
-  const exhaust = new RingGeometry(inner, outer, 72).rotateY(Math.PI).translate(0, 0, -z);
-  const merged = mergeGeometries([intake, exhaust]);
-  intake.dispose();
-  exhaust.dispose();
+  const parts = [
+    new RingGeometry(inner, outer, 72).translate(0, 0, z),
+    new RingGeometry(inner, outer, 72).rotateY(Math.PI).translate(0, 0, -z),
+    new RingGeometry(HUB_RING_INNER, HUB_RING_OUTER, 40).translate(0, 0, z),
+    new RingGeometry(HUB_RING_INNER, HUB_RING_OUTER, 40).rotateY(Math.PI).translate(0, 0, -z),
+  ];
+  const merged = mergeGeometries(parts);
+  parts.forEach((part) => part.dispose());
   return merged;
 }
 

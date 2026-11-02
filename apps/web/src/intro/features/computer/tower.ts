@@ -73,9 +73,9 @@ export function buildTower(): Tower {
 
   // Smoked RAM diffusers, one per stick so they can light in turn: a soft
   // coloured line, a little dimmer than the pump and GPU.
-  const ram = Array.from({ length: 4 }, () => new Led(0.17, '#62646a'));
-  const pump = new Led(0.24);
-  const gpu = new Led(0.24);
+  const ram = Array.from({ length: 4 }, () => new Led(0.4, '#62646a'));
+  const pump = new Led(0.5);
+  const gpu = new Led(0.5);
   const shell = buildCase(batch, m);
   const front = buildFrontIo(batch, m);
   const board = buildBoard(batch, m, ram);
@@ -85,7 +85,13 @@ export function buildTower(): Tower {
 
   const strips = new FrontStrips();
   const meshes = batch.build();
-  group.add(shell.group, front.group, strips.mesh, ...fans.map((fan) => fan.group), ...meshes);
+  group.add(
+    shell.group,
+    front.group,
+    strips.mesh,
+    ...fans.map((fan) => fan.group),
+    ...meshes,
+  );
 
   const ring = new RingLight(front.ring, 1);
   const caseLight = new CaseLight(2.8, 0.5);
@@ -96,7 +102,7 @@ export function buildTower(): Tower {
   // The build's colour, between the shroud and the card by the glass: it lights the
   // GPU's underside and the shroud, shows in the glass and spills a little
   // onto the desk beside the tower.
-  const glow = new RgbLight(1.1, 0.45);
+  const glow = new RgbLight(2.6, 0.9);
   glow.light.position.set(-0.08, 0.182, -0.04);
   group.add(glow.light);
   // The case's paint wraps everything, so it is drawn whenever any of the lights are.

@@ -6,10 +6,10 @@ const grey = new Color();
 const WARM = new Color('#ffe6cc');
 
 /**
- * index.ts paints the RGB in bright, saturated colour. The PC shows it the
- * way a good build does: through frosted diffusers, pale and dim, never neon.
- * Each LED keeps the material index.ts writes to (`source`) apart from the one
- * that is drawn, and copies a quiet version across just before drawing.
+ * rgb.ts paints the RGB in bright, saturated colour. The PC shows it through
+ * frosted diffusers: the colour stays clear and strong, softened only a
+ * little. Each LED keeps the material rgb.ts writes to (`source`) apart from
+ * the one that is drawn, and copies the diffused version across before drawing.
  */
 export class Led {
   readonly source = new MeshBasicMaterial({ color: new Color('#050507') });
@@ -20,7 +20,7 @@ export class Led {
     private readonly strength: number,
     color = '#9a9ea6',
     /** How far the colour is washed toward white by the diffuser. */
-    private readonly wash = 0.3,
+    private readonly wash = 0.12,
   ) {
     this.material = markLive(
       new MeshStandardMaterial({
@@ -35,7 +35,7 @@ export class Led {
   sync(): void {
     const c = this.source.color;
     const level = Math.max(c.r, c.g, c.b);
-    // The diffuser softens the hue a little; the strength keeps it under bloom.
+    // The diffuser softens the hue a little.
     pale.copy(c).lerp(grey.setScalar(level), this.wash);
     this.material.emissive.copy(pale).multiplyScalar(this.strength);
   }

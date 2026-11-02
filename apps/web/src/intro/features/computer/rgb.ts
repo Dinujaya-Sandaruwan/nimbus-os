@@ -45,8 +45,8 @@ const LIGHTNESS = 0.55;
 const WAVE_SPAN = 0.55;
 /** Turns per second the wave climbs through the colours. */
 const WAVE_SPEED = 0.07;
-/** Brightest the front strips are drawn at night, like the fan rings: clear, short of blooming. */
-const FRONT_GLOW = 0.6;
+/** Brightest the strips are drawn at night, like the fan rings: past the bloom's threshold. */
+const FRONT_GLOW = 1.2;
 /** Where each fan sits up the case, 0 at the floor to 1 at the roof, for the wave. */
 const FAN_HEIGHT = [0.2, 0.45, 0.7, 0.95, 0.95, 0.75];
 const RAM_HEIGHT = 0.72;
