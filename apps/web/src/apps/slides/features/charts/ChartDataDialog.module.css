@@ -1,0 +1,83 @@
+.scroller {
+  max-height: 320px;
+  overflow: auto;
+}
+
+.sheet {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.sheet th,
+.sheet td {
+  padding: 0;
+  border: 1px solid var(--office-control-border);
+  font-weight: 400;
+}
+
+.sheet thead th,
+.sheet tbody th {
+  background: var(--sl-chrome);
+  font-weight: 600;
+}
+
+.sheet input {
+  width: 100%;
+  min-width: 72px;
+  padding: 3px 5px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+
+.sheet td input {
+  text-align: right;
+}
+
+.sheet input:focus {
+  outline: 2px solid var(--office-tab-current);
+  outline-offset: -2px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+}
+
+.head button {
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  place-items: center;
+}
+
+.head button:disabled {
+  opacity: 0.3;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.title input {
+  flex: 1;
+  padding: 3px 5px;
+  border: 1px solid var(--office-control-border);
+  border-radius: 3px;
+  background: var(--sl-field);
+  color: inherit;
+  font: inherit;
+}

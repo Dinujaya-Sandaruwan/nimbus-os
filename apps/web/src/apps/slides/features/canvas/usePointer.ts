@@ -716,7 +716,7 @@ export function usePointer(
       const target =
         hit.kind === 'group' ? hitElement([...leaves(hit.children)], point, tolerance) : hit;
       if (!target) return;
-      if (target.kind === 'chart') state.set({ pane: 'chart' });
+      if (target.kind === 'chart') state.set({ dialog: 'chartData' });
       else if (target.kind === 'picture') state.set({ crop: { id: target.id } });
       else
         startEditing(target, {
