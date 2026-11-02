@@ -393,6 +393,8 @@ export class FrameRenderer {
         this.onShown?.(target, request);
         this.compositor.release(target);
       } catch (error) {
+        // The monitor closed mid-frame, so the failure is only its context going away.
+        if (this.compositor.gl.isContextLost()) break;
         console.error('Montage could not render a frame.', error);
       }
     }
