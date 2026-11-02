@@ -155,7 +155,7 @@ export function GoToSpecialDialog({ onClose }: { onClose: () => void }) {
       label={label}
       name={name}
       checked={value === kind}
-      onChange={() => value && setKind(value)}
+      onChange={() => setKind(value)}
     />
   );
 
