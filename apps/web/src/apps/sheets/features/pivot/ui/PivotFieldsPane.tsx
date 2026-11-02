@@ -157,116 +157,118 @@ export function PivotFieldsPane({
 
   return (
     <TaskPane title="PivotTable Fields" onClose={onClose} footer={footer}>
-      <p className={styles.caption}>Choose fields to add to report:</p>
-      <input
-        className={`${dialog.input} ${styles.search}`}
-        type="search"
-        placeholder="Search"
-        aria-label="Search"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
-      <div
-        className={styles.fields}
-        role="group"
-        aria-label="Fields"
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={(event) => {
-          event.preventDefault();
-          dropOnList();
-        }}
-      >
-        {fields.map((field) => (
-          <div
-            key={field.index}
-            className={styles.field}
-            draggable
-            onDragStart={(event) => startDrag(event, { field: field.index })}
-          >
-            <Check
-              label={field.name}
-              checked={fieldUsed(current, field.index)}
-              onChange={(checked) => apply(toggleField(cache, current, field.index, checked))}
-            />
-          </div>
-        ))}
-      </div>
-      <p className={styles.caption}>Drag fields between areas below:</p>
-      <div className={styles.areas}>
-        {AREAS.map(({ area, title }) => (
-          <div
-            key={area}
-            className={styles.area}
-            data-over={over === area || undefined}
-            onDragOver={(event) => {
-              event.preventDefault();
-              setOver(area);
-            }}
-            onDragLeave={() => setOver(undefined)}
-            onDrop={(event) => {
-              event.preventDefault();
-              drop(area);
-            }}
-          >
-            <div className={styles.areaTitle}>{title}</div>
-            <ul className={styles.chips} aria-label={title}>
-              {Array.from({ length: areaLength(current, area) }, (_, index) => {
-                const slot = { area, index };
-                return (
-                  <li
-                    key={`${area}-${String(index)}`}
-                    draggable
-                    onDragStart={(event) => startDrag(event, { slot })}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      drop(area, index);
+      <div className={styles.content}>
+        <p className={styles.caption}>Choose fields to add to report:</p>
+        <input
+          className={`${dialog.input} ${styles.search}`}
+          type="search"
+          placeholder="Search"
+          aria-label="Search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        <div
+          className={styles.fields}
+          role="group"
+          aria-label="Fields"
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            dropOnList();
+          }}
+        >
+          {fields.map((field) => (
+            <div
+              key={field.index}
+              className={styles.field}
+              draggable
+              onDragStart={(event) => startDrag(event, { field: field.index })}
+            >
+              <Check
+                label={field.name}
+                checked={fieldUsed(current, field.index)}
+                onChange={(checked) => apply(toggleField(cache, current, field.index, checked))}
+              />
+            </div>
+          ))}
+        </div>
+        <p className={styles.caption}>Drag fields between areas below:</p>
+        <div className={styles.areas}>
+          {AREAS.map(({ area, title }) => (
+            <div
+              key={area}
+              className={styles.area}
+              data-over={over === area || undefined}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setOver(area);
+              }}
+              onDragLeave={() => setOver(undefined)}
+              onDrop={(event) => {
+                event.preventDefault();
+                drop(area);
+              }}
+            >
+              <div className={styles.areaTitle}>{title}</div>
+              <ul className={styles.chips} aria-label={title}>
+                {Array.from({ length: areaLength(current, area) }, (_, index) => {
+                  const slot = { area, index };
+                  return (
+                    <li
+                      key={`${area}-${String(index)}`}
+                      draggable
+                      onDragStart={(event) => startDrag(event, { slot })}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        drop(area, index);
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className={styles.chip}
+                        aria-haspopup="menu"
+                        onClick={(event) => setMenu({ slot, anchor: event.currentTarget })}
+                      >
+                        {slotName(slot)}
+                        <ChevronDown size={12} aria-hidden />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+        {menu && (
+          <Popover anchor={menu.anchor} onClose={() => setMenu(undefined)} label="Field menu">
+            <div className={styles.menu} role="menu">
+              {areaMenu(cache, current, menu.slot).map((command, index) =>
+                command ? (
+                  <button
+                    key={command.label}
+                    type="button"
+                    role="menuitem"
+                    disabled={command.disabled}
+                    onClick={() => {
+                      const result = command.run();
+                      setMenu(undefined);
+                      if (result === 'settings') settings(menu.slot);
+                      else apply(result);
                     }}
                   >
-                    <button
-                      type="button"
-                      className={styles.chip}
-                      aria-haspopup="menu"
-                      onClick={(event) => setMenu({ slot, anchor: event.currentTarget })}
-                    >
-                      {slotName(slot)}
-                      <ChevronDown size={12} aria-hidden />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+                    {command.label}
+                  </button>
+                ) : (
+                  <Fragment key={`rule-${String(index)}`}>
+                    <hr />
+                  </Fragment>
+                ),
+              )}
+            </div>
+          </Popover>
+        )}
       </div>
-      {menu && (
-        <Popover anchor={menu.anchor} onClose={() => setMenu(undefined)} label="Field menu">
-          <div className={styles.menu} role="menu">
-            {areaMenu(cache, current, menu.slot).map((command, index) =>
-              command ? (
-                <button
-                  key={command.label}
-                  type="button"
-                  role="menuitem"
-                  disabled={command.disabled}
-                  onClick={() => {
-                    const result = command.run();
-                    setMenu(undefined);
-                    if (result === 'settings') settings(menu.slot);
-                    else apply(result);
-                  }}
-                >
-                  {command.label}
-                </button>
-              ) : (
-                <Fragment key={`rule-${String(index)}`}>
-                  <hr />
-                </Fragment>
-              ),
-            )}
-          </div>
-        </Popover>
-      )}
     </TaskPane>
   );
 }
