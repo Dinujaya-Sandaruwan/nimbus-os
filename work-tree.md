@@ -704,3 +704,11 @@
 - **Key files:** `apps/web/src/apps/slides/` (`shared/model`, `features/pptx`, `features/canvas`, `features/show`, `app/ribbon`), `FEATURES.md` there lists what was cut, and `apps/web/src/components/office/popoverClass.ts` lets an app colour its ribbon panels.
 - **Decisions:** its own chart module rather than importing from Sheets, since features and apps may not cross. Things it cannot edit, such as video and SmartArt, are dropped with a warning on open. Presenter view runs in the same window, not on a second screen.
 - **Not settled:** the `.pptx` output is checked only by parsing and re-importing it; PowerPoint itself was never tried.
+
+## 2026-11-02 - Sheets: finished for a real budget or sales sheet
+
+- **Built:** an audit of `FEATURES.md` (75 ticked, none open, the rest listed under Cut). Added File > Print and Export to PDF, pictures, Format Painter, the Format menu, Trace Precedents and Evaluate Formula. Fixed the filter menu's position, Conditional Formatting submenus, ribbon tabs and groups in a narrow window, charts plotting a column of words, opaque charts in print, Tab, Tab, Enter, and PivotTable columns that never fitted.
+- **Key files:** `apps/web/src/apps/sheets/FEATURES.md`, `features/print/`, `features/filter/placeMenu.ts`, `features/pivot/fit.ts`, `features/charts/detectSeries.ts`, `apps/web/src/components/office/OfficeRibbon.tsx`, `RibbonGroups.tsx`. Commits from `c0ec6097` on.
+- **Decisions:** commands not worth building came off the ribbon rather than staying dead. A PivotTable fits to its own cells, so a long title above it doesn't widen its columns. Merge and Center Cells with Labels and Preserve Formatting left the dialog but stay in the model, so Excel files keep them.
+- **Measured:** a 10,000-row file with formulas opens in about 0.8 s and recalculates in 98 ms; scrolling runs at p50 16.7 ms, p95 22 ms, max 34 ms.
+- **Not settled:** PDF pages are pictures, so their text can't be selected. Cell Styles format cells directly. The ribbon scrolls rather than collapsing groups. Files were checked by parsing and re-importing; Excel itself was never tried. Format Painter's cursor, inserting a picture and the dark Conditional Formatting menu weren't checked in the browser.
