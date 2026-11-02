@@ -54,6 +54,7 @@ import { FormulasTab } from './FormulasTab';
 import { HomeTab } from './HomeTab';
 import { InsertTab } from './InsertTab';
 import { PageLayoutTab } from './PageLayoutTab';
+import { PageSetupGroup, ScaleToFitGroup, SheetOptionsGroup } from '../../features/pageSetup';
 import { ReviewTab } from './ReviewTab';
 import { ViewTab } from './ViewTab';
 
@@ -100,7 +101,18 @@ export function ribbonTabs(): TabDef[] {
         />
       ),
     },
-    { id: 'page-layout', label: 'Page Layout', keyTip: 'P', content: <PageLayoutTab /> },
+    {
+      id: 'page-layout',
+      label: 'Page Layout',
+      keyTip: 'P',
+      content: (
+        <PageLayoutTab
+          pageSetup={<PageSetupGroup />}
+          scaleToFit={<ScaleToFitGroup />}
+          sheetOptions={<SheetOptionsGroup />}
+        />
+      ),
+    },
     {
       id: 'formulas',
       label: 'Formulas',

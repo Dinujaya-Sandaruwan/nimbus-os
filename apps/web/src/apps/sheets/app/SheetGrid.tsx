@@ -45,6 +45,7 @@ import { useDataTables } from '../features/whatIf/dataTableCommands';
 import type { GridOverlay } from '../shared/grid/contracts';
 import { useSheetsStore } from '../shared/store/store';
 
+import { usePageSetupShifts } from '../features/pageSetup';
 import { tableKeyDown, TotalRowLayer, useTableEntries, useTableShifts } from '../features/tables';
 import { formulasKeyDown } from './formulaKeys';
 import { openCellMenu, openHeaderMenu } from './gridMenus';
@@ -74,6 +75,7 @@ export function SheetGrid() {
   useEntryCheck();
   useDataTables();
   useTableShifts();
+  usePageSetupShifts();
   useTableEntries();
   const cellsRef = useRef<HTMLDivElement>(null);
   const decorators = useMemo(() => [tableDecorator(store), cfDecorator(store)], [store]);

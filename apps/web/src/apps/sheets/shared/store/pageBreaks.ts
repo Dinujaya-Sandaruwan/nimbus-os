@@ -47,3 +47,26 @@ export function moveBreak(store: SheetsStore, axis: BreakAxis, from: number, to:
 
 const same = (a: readonly number[], b: readonly number[]) =>
   a.length === b.length && a.every((each, index) => each === b[index]);
+
+/** Page Layout > Breaks > Insert Page Break: new pages from the given row and column. */
+export function insertBreaks(store: SheetsStore, row: number | null, col: number | null) {
+  const breaks = breaksOf(store);
+  saveBreaks(store, 'Insert Page Break', {
+    rows: row === null ? breaks.rows : [...breaks.rows, row],
+    cols: col === null ? breaks.cols : [...breaks.cols, col],
+  });
+}
+
+/** Breaks > Remove Page Break: those starting at the given row and column. */
+export function removeBreaks(store: SheetsStore, row: number | null, col: number | null) {
+  const breaks = breaksOf(store);
+  saveBreaks(store, 'Remove Page Break', {
+    rows: breaks.rows.filter((each) => each !== row),
+    cols: breaks.cols.filter((each) => each !== col),
+  });
+}
+
+/** Breaks > Reset All Page Breaks. */
+export function resetBreaks(store: SheetsStore) {
+  saveBreaks(store, 'Reset All Page Breaks', { rows: [], cols: [] });
+}

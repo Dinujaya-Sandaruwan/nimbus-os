@@ -1,0 +1,64 @@
+/* Page Layout's Scale to Fit and Sheet Options, and the Page Setup dialog. */
+.fit {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 22px;
+}
+
+.fit > span {
+  width: 42px;
+  color: var(--text-secondary);
+}
+
+.fit[data-off] > span,
+.fit[data-off] > .scale {
+  opacity: 0.5;
+}
+
+.scale {
+  min-width: 36px;
+  text-align: center;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 4px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 300px;
+}
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.small {
+  width: 64px;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.problem {
+  margin: 0;
+  color: var(--danger, #c42b1c);
+}

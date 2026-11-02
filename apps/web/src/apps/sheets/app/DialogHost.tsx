@@ -2,6 +2,7 @@ import { useCallback, type ComponentType } from 'react';
 
 import { DELETE_CELLS, INSERT_CELLS } from '../features/cells/cells';
 import { DeleteCells, InsertCells } from '../features/cells/CellsDialogs';
+import { PAGE_SETUP, PageSetupDialog } from '../features/pageSetup';
 import { PASTE_SPECIAL } from '../features/clipboard/clipboardGrid';
 import { PasteSpecial } from '../features/clipboard/PasteSpecial';
 import {
@@ -143,6 +144,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [UNHIDE_SHEET]: UnhideSheet,
   [SHEET_NAME_PROBLEM]: SheetNameProblem,
   [ZOOM_DIALOG]: ZoomDialog,
+  [PAGE_SETUP]: PageSetupDialog,
   [COLUMN_WIDTH]: ColumnWidth,
   [ROW_HEIGHT]: RowHeight,
   [STANDARD_WIDTH]: StandardWidth,
