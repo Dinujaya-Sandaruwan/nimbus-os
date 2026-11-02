@@ -55,7 +55,7 @@ export function screenSplashTexture(): Texture {
   const height = Math.round((width * MONITOR.screenHeight) / MONITOR.screenWidth);
   const { canvas, ctx } = createCanvas(width, height);
 
-  ctx.fillStyle = 'rgb(9,10,13)';
+  ctx.fillStyle = 'rgb(15,17,22)';
   ctx.fillRect(0, 0, width, height);
   // Backlight bleed: soft blooms in from the corners.
   for (const [cx, cy] of [
