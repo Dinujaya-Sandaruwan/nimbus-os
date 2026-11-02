@@ -164,6 +164,29 @@ describe('buildNormalStandIns', () => {
     expect(box.max.x).toBe(3.5);
   });
 
+  it('keeps what writes no depth out of the pass, so nothing shades around it', () => {
+    const solid = at(new Mesh(new BoxGeometry(), new MeshStandardMaterial()), 0);
+    const other = at(new Mesh(new BoxGeometry(), new MeshStandardMaterial()), 2);
+    const glow = at(
+      new Mesh(new BoxGeometry(), new MeshStandardMaterial({ depthWrite: false })),
+      4,
+    );
+    const target = at(
+      new Mesh(new BoxGeometry(), new MeshStandardMaterial({ depthWrite: false })),
+      6,
+    );
+    const { root } = room(solid, other, glow, target);
+    expect(buildNormalStandIns(root, 30, { depth: 1, keep: [target] })).toEqual({
+      standIns: 1,
+      covered: 2,
+    });
+    expect(glow.layers.isEnabled(30)).toBe(false);
+    expect(target.layers.isEnabled(30)).toBe(false);
+    // They still draw, and can still be clicked.
+    expect(glow.layers.isEnabled(0)).toBe(true);
+    expect(target.layers.isEnabled(0)).toBe(true);
+  });
+
   it('leaves instanced meshes to draw themselves', () => {
     const material = new MeshStandardMaterial();
     const instanced = new InstancedMesh(new BoxGeometry(), material, 4);

@@ -185,7 +185,9 @@ const standInMaterial = new MeshNormalMaterial();
  * triangles of all static meshes under one part of the room, whatever their
  * materials, into one stand-in per part that only that pass sees, on
  * `layer`. Every other object is put on `layer` too, so the pass still draws
- * whatever has no stand-in. The main pass, the shadow maps and the pointer
+ * whatever has no stand-in, except what writes no depth: an invisible click
+ * target or an additive glow has no surface, and shading the wall around one
+ * would draw its outline. The main pass, the shadow maps and the pointer
  * look at layer 0 alone, and the mirror only at what is on layer 0 too (see
  * chooseMirrored), so they never see a stand-in.
  *
@@ -234,13 +236,21 @@ export function buildNormalStandIns(
   }
   root.traverse((object) => {
     if (standIns.has(object)) object.layers.set(layer);
-    else if (!covered.has(object)) object.layers.enable(layer);
+    else if (!covered.has(object) && !writesNoDepth(object)) object.layers.enable(layer);
   });
   return { standIns: standIns.size, covered: covered.size };
 }
 
+/** A mesh with no surface to shade: it adds to what's behind it, or draws nothing at all. */
+function writesNoDepth(object: Object3D): boolean {
+  const { material } = object as Partial<Mesh>;
+  if (!material) return false;
+  return [material].flat().every((one) => !one.depthWrite);
+}
+
 /** Whether the normal pass would draw `mesh` just as its triangles merged elsewhere. */
 function standsInFor(mesh: Mesh): boolean {
+  if (writesNoDepth(mesh)) return false;
   const own = (key: string): boolean => Object.prototype.hasOwnProperty.call(mesh, key);
   const geometry = mesh.geometry as BufferGeometry | undefined;
   if (!single(mesh) || !geometry?.attributes.position || !geometry.attributes.normal) {
