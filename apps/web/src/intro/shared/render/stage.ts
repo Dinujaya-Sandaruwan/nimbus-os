@@ -21,6 +21,7 @@ import { createFinishPass } from './finishPass';
 import { skipUnreachedLights } from './lightSkip';
 import { detectQuality, type Quality, resizeShadows } from './quality';
 import { warmPasses } from './warmPasses';
+import { warmSamples, type WarmSamplesOptions } from './warmSamples';
 
 /**
  * How long the room has to be still before it is drawn again at full
@@ -220,6 +221,11 @@ export interface Stage {
    * ahead of the first frame, which otherwise pays for them all at once.
    */
   prepare(): Promise<void>;
+  /**
+   * Readies the GPU for moving frames' samples, a little at a time, when they
+   * differ from the full-resolution chain's (see warmSamples).
+   */
+  warmMotion(options: WarmSamplesOptions): Promise<void>;
   start(): void;
   stop(): void;
   renderOnce(): void;
@@ -461,6 +467,10 @@ export function createStage(container: HTMLElement): Stage {
       invalidate();
     },
     prepare: () => warmPasses(renderer, rest.composer),
+    async warmMotion(options) {
+      if (quality.singleChain || quality.motionMsaa === quality.msaa) return;
+      await warmSamples(renderer, scene, camera, quality.motionMsaa, options);
+    },
     start() {
       running = true;
       request();

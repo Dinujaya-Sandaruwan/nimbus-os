@@ -540,21 +540,37 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   stage.start();
   everySecond();
   // The bench measures each tier as it is, so under it the tier never steps down.
+  // The governor sends frames through the motion chain as soon as it lowers the
+  // ratio, and those would stall on the samples warmMotion is still readying.
+  let warming = !benching;
   const stopGovernor = benching
     ? startFrameGovernor(stage, { paused: () => held })
     : watchFrames(stage, {
-        paused: () => held,
+        paused: () => held || warming,
         resting: () =>
           (state === 'room' || state === 'reading') &&
           !daylight.moving &&
           performance.now() - lastFrameAt > QUIET_MS,
         onHopeless: () => abandon(SKIP_REASONS.slow),
       });
-  // Everything else the visitor can reach, compiled a little at a time once
-  // the first frame is up.
+  // Once the first frame is up: moving frames' samples, then everything else the
+  // visitor can reach, compiled a little at a time.
   const afterFirst = stage.onFrame(() => {
     afterFirst();
-    setTimeout(() => lights.prepareAhead(stage.quality.lightSetsAhead), 0);
+    setTimeout(() => {
+      void stage
+        .warmMotion({
+          busy: () => performance.now() - lastFrameAt < QUIET_MS,
+          stopped: isLeaving,
+        })
+        .catch(console.error)
+        .then(() => {
+          warming = false;
+          if (isLeaving()) return;
+          lights.prepareAhead(stage.quality.lightSetsAhead);
+          stage.invalidate();
+        });
+    }, 0);
     return undefined;
   });
   await loader.done();
