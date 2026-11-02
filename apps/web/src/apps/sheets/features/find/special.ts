@@ -22,7 +22,10 @@ export type SpecialKind =
   | 'rowDiffs'
   | 'colDiffs'
   | 'lastCell'
-  | 'visible';
+  | 'visible'
+  | 'notes'
+  | 'conditionalFormats'
+  | 'validation';
 
 /** The kinds of value Constants and Formulas pick, Excel's four boxes under Formulas. */
 export interface ValueKinds {
@@ -132,6 +135,19 @@ function* cellsOf(sheet: Sheet, area: readonly RangeRef[]): Generator<CellRef> {
       for (let col = range.left; col <= range.right; col++) yield { row, col };
 }
 
+/** The parts of `ranges` inside `area`, each once. */
+function within(area: readonly RangeRef[], ranges: readonly RangeRef[]): RangeRef[] {
+  const seen = new Set<string>();
+  return area
+    .flatMap((part) => ranges.flatMap((range) => intersect(part, range) ?? []))
+    .filter((range) => {
+      const key = `${String(range.top)},${String(range.left)},${String(range.bottom)},${String(range.right)}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
 /**
  * The ranges Go To Special selects, searching `area` (the selection, or
  * the whole sheet when one cell is selected), or an empty list when no
@@ -193,6 +209,26 @@ export function specialCells(
     }
     case 'visible':
       return visibleParts(sheet, area);
+    case 'notes':
+      return within(
+        area,
+        (sheet.notes ?? []).map(({ row, col }) => ({
+          top: row,
+          left: col,
+          bottom: row,
+          right: col,
+        })),
+      );
+    case 'conditionalFormats':
+      return within(
+        area,
+        (sheet.conditionalFormats ?? []).flatMap((rule) => rule.ranges),
+      );
+    case 'validation':
+      return within(
+        area,
+        (sheet.validations ?? []).flatMap((rule) => rule.ranges),
+      );
   }
 }
 

@@ -106,24 +106,21 @@ export function GoToDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-const LEFT: readonly [SpecialKind | null, string][] = [
-  [null, 'Notes'],
+const LEFT: readonly [SpecialKind, string][] = [
+  ['notes', 'Notes'],
   ['constants', 'Constants'],
   ['formulas', 'Formulas'],
   ['blanks', 'Blanks'],
   ['region', 'Current region'],
   ['array', 'Current array'],
-  [null, 'Objects'],
 ];
-const RIGHT: readonly [SpecialKind | null, string][] = [
+const RIGHT: readonly [SpecialKind, string][] = [
   ['rowDiffs', 'Row differences'],
   ['colDiffs', 'Column differences'],
-  [null, 'Precedents'],
-  [null, 'Dependents'],
   ['lastCell', 'Last cell'],
   ['visible', 'Visible cells only'],
-  [null, 'Conditional formats'],
-  [null, 'Data validation'],
+  ['conditionalFormats', 'Conditional formats'],
+  ['validation', 'Data validation'],
 ];
 const VALUE_BOXES: readonly [keyof ValueKinds, string][] = [
   ['numbers', 'Numbers'],
@@ -152,13 +149,12 @@ export function GoToSpecialDialog({ onClose }: { onClose: () => void }) {
     }),
   );
 
-  const choice = ([value, label]: readonly [SpecialKind | null, string]) => (
+  const choice = ([value, label]: readonly [SpecialKind, string]) => (
     <Radio
       key={label}
       label={label}
       name={name}
       checked={value === kind}
-      disabled={!value}
       onChange={() => value && setKind(value)}
     />
   );

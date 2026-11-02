@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MAX_COLS, MAX_ROWS } from '../../shared/model/address';
+import { createSheet } from '../../shared/model/sheet';
 import { activeSheetOf, createSheetsStore } from '../../shared/store/store';
 
 import { goToSpecial, goToText, recentReferences } from './goTo';
@@ -106,5 +107,26 @@ describe('Go To', () => {
     expect(store.getState().selection.active).toEqual({ row: 3, col: 2 });
     expect(recentReferences(store)).toEqual(['Sheet1!$A$1']);
     expect(goToText(store, 'nowhere')).toBe(false);
+  });
+
+  it('finds the cells with notes, conditional formats and validation', () => {
+    const sheet = createSheet(1, 'Sheet1');
+    const whole = [{ top: 0, left: 0, bottom: 99, right: 99 }];
+    const at = { row: 0, col: 0 };
+    sheet.notes = [{ row: 2, col: 3, author: 'A', text: 'B' }];
+    const range = { top: 1, left: 1, bottom: 4, right: 1 };
+    sheet.conditionalFormats = [
+      { type: 'expression', formula: 'TRUE', ranges: [range], stopIfTrue: false },
+      { type: 'expression', formula: 'FALSE', ranges: [range], stopIfTrue: false },
+    ];
+    sheet.validations = [{ ranges: [range] } as never];
+    expect(specialCells(sheet, 'notes', whole, at)).toEqual([
+      { top: 2, left: 3, bottom: 2, right: 3 },
+    ]);
+    expect(specialCells(sheet, 'conditionalFormats', whole, at)).toEqual([range]);
+    expect(
+      specialCells(sheet, 'validation', [{ top: 3, left: 0, bottom: 9, right: 9 }], at),
+    ).toEqual([{ top: 3, left: 1, bottom: 4, right: 1 }]);
+    expect(specialCells(createSheet(2, 'Empty'), 'notes', whole, at)).toEqual([]);
   });
 });
