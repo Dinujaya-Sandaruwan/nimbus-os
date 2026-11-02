@@ -17,7 +17,7 @@ interface Range {
 }
 
 const isTracked = (node: PMNode) =>
-  !!(insertion?.isInSet(node.marks) ?? deletion?.isInSet(node.marks));
+  !!(insertion.isInSet(node.marks) ?? deletion.isInSet(node.marks));
 
 /** The runs of changed text in document order, adjacent ones of a kind as one. */
 export function changesIn(doc: PMNode): Range[] {
