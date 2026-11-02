@@ -1,5 +1,5 @@
 .empty {
-  margin: 8px 0;
+  margin: 12px 14px 0;
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.4;
@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: 2px;
   margin: 0;
-  padding: 0;
+  padding: 8px 10px;
   list-style: none;
 }
 
