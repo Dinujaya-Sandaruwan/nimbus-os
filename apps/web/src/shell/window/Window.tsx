@@ -38,7 +38,6 @@ const EDGES: ResizeEdge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 interface WindowProps {
   entry: WindowEntry;
   focused: boolean;
-  zIndex: number;
 }
 
 interface Geometry {
@@ -57,7 +56,7 @@ function setDragging(active: boolean) {
   document.body.toggleAttribute('data-window-drag', active);
 }
 
-export function Window({ entry, focused, zIndex }: WindowProps) {
+export function Window({ entry, focused }: WindowProps) {
   const viewport = useLayoutStore((s) => s.viewport);
   const target: Bounds = useMemo(
     () =>
@@ -321,7 +320,7 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
       className={styles.frame}
       data-window-id={id}
       data-app={entry.appId}
-      style={{ x, y, width, height, zIndex, ...origin }}
+      style={{ x, y, width, height, ...origin }}
       initial={{ opacity: 0, scale: 0.9 }}
       animate={
         hidden

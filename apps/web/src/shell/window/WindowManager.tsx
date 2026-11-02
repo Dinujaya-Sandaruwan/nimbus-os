@@ -15,8 +15,10 @@ import styles from './WindowManager.module.css';
 /**
  * Renders every window. Windows are kept in a stable DOM order (by id) and
  * stacked with z-index, because moving DOM nodes would reload iframes and
- * reset app state. In the overview, each window's layer is transformed
- * into its grid slot while the window keeps running.
+ * reset app state. The z-index goes on each window's layer: the layer is
+ * transformed, so anything set further in only counts inside it. In the
+ * overview, that layer is transformed into its grid slot while the window
+ * keeps running.
  */
 export function WindowManager() {
   const windows = useWindowsStore((s) => s.windows);
@@ -45,6 +47,7 @@ export function WindowManager() {
           const dragging = drag?.id === id;
           const style: CSSProperties & Record<string, unknown> = {
             '--space-offset': entry.space - activeSpace,
+            zIndex: order.indexOf(id) + 1,
           };
           if (target) {
             style.transform = overviewTransform(
@@ -62,7 +65,7 @@ export function WindowManager() {
               data-in-overview={target ? true : undefined}
               style={style}
             >
-              <Window entry={entry} focused={focusedId === id} zIndex={order.indexOf(id) + 1} />
+              <Window entry={entry} focused={focusedId === id} />
             </div>
           );
         })}
