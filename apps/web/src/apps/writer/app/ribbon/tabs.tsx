@@ -40,6 +40,7 @@ import { ShapeFormatTab } from '../../features/textbox/ShapeFormatTab';
 import { TextBoxButton } from '../../features/textbox/TextBoxButton';
 import { WordArtButton } from '../../features/textbox/WordArtButton';
 import { TocGroup } from '../../features/toc/TocGroup';
+import { ChangesGroup } from '../../features/review/ChangesGroup';
 import { ViewTab } from '../../features/view/ViewTab';
 import { WatermarkButton } from '../../features/watermark/WatermarkButton';
 import { FootnotesGroup } from '../../features/notes/FootnotesGroup';
@@ -139,6 +140,7 @@ export function ribbonTabs(
         <>
           <ProofingGroup />
           <CommentsGroup />
+          <ChangesGroup />
         </>
       ),
     },

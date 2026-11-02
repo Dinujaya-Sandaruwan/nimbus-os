@@ -1,0 +1,10 @@
+/* Tracked changes, in the red Word gives the first author. */
+.ProseMirror .w-ins {
+  color: #c00000;
+  text-decoration: underline;
+}
+
+.ProseMirror .w-del {
+  color: #c00000;
+  text-decoration: line-through;
+}
