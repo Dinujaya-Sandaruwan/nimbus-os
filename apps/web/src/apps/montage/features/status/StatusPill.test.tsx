@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createProject } from '../../shared/model/create';
 import { createMontageStore, MontageContext } from '../../shared/store/store';
 import { StatusPill } from './StatusPill';
 
@@ -17,7 +18,7 @@ describe('StatusPill', () => {
   });
 
   const mount = () => {
-    const store = createMontageStore();
+    const store = createMontageStore(createProject(), null, 'Untitled');
     const host = document.body.appendChild(document.createElement('div'));
     const root = createRoot(host);
     act(() => {

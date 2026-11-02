@@ -6,11 +6,13 @@ import { NumberInput } from './NumberInput';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const setNative = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+const setNative = (input: HTMLInputElement, text: string) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, text);
+};
 
 function type(input: HTMLInputElement, text: string) {
   act(() => {
-    setNative.call(input, text);
+    setNative(input, text);
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }

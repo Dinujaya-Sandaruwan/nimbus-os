@@ -14,7 +14,7 @@ const SHOW_DELAY_MS = 120;
 const RESULT_MS = 2000;
 
 /** Status text ending in an ellipsis means the job is still running. */
-export const isBusyStatus = (status: string | null) => status?.endsWith('…') ?? false;
+const isBusyStatus = (status: string | null) => status?.endsWith('…') ?? false;
 
 export function StatusPill() {
   const status = useMontage((s) => s.status);
