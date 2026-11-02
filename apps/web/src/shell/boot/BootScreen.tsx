@@ -29,7 +29,7 @@ export function BootScreen({ onFinished, carried = false }: BootScreenProps) {
   const [showConsole, setShowConsole] = useState(false);
   const [showMessage, setShowMessage] = useState(false);
 
-  // Fast boots stay clean; the status line appears only if boot takes a while.
+  // Fast boots stay clean; the status line and hint appear only if boot takes a while.
   useEffect(() => {
     const timer = setTimeout(() => setShowMessage(true), 1800);
     return () => clearTimeout(timer);
@@ -93,7 +93,7 @@ export function BootScreen({ onFinished, carried = false }: BootScreenProps) {
       {showConsole ? (
         <BootConsole />
       ) : (
-        !error && <span className={styles.hint}>Press Esc for details</span>
+        !error && showMessage && <span className={styles.hint}>Press Esc for details</span>
       )}
     </motion.div>
   );
