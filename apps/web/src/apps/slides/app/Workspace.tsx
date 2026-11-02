@@ -9,8 +9,11 @@ import { Canvas } from '../features/canvas/Canvas';
 import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
 import { canDrop, dropFiles } from '../features/file/open';
+import { MasterPanel } from '../features/master/MasterPanel';
 import { NotesPane } from '../features/notes/NotesPane';
 import { SlidePanel } from '../features/panel/SlidePanel';
+import { ExportPage } from '../features/print/ExportPage';
+import { PrintPage } from '../features/print/PrintPage';
 import { SlideShow } from '../features/show/SlideShow';
 import { SlideSorter } from '../features/panel/SlideSorter';
 import { StatusBar } from '../features/status/StatusBar';
@@ -61,6 +64,7 @@ function windowKeyDown(store: Store, event: KeyboardEvent): void {
   if (key === 'z' && !event.shiftKey) state.undo();
   else if (key === 'y' || (key === 'z' && event.shiftKey)) state.redo();
   else if (key === 'm' && state.view !== 'master') newSlide(store);
+  else if (key === 'p') state.set({ backstage: 'print' });
   else return;
   event.preventDefault();
 }
@@ -74,6 +78,13 @@ export function Workspace() {
   const showNotes = useSlides((state) => state.showNotes);
   const notice = useSlides((state) => state.notice);
   const [tab, setTab] = useState('home');
+  // Going into Slide Master view opens its tab, and leaving it goes back to View.
+  const [lastView, setLastView] = useState(view);
+  if (view !== lastView) {
+    setLastView(view);
+    if (view === 'master') setTab('master');
+    else if (tab === 'master') setTab('view');
+  }
   const workspace = useRef<HTMLDivElement>(null);
   const tabs = useRibbonTabs();
 
@@ -130,7 +141,7 @@ export function Workspace() {
             <SlideSorter />
           ) : (
             <>
-              <SlidePanel />
+              {view === 'master' ? <MasterPanel /> : <SlidePanel />}
               <div className={styles.editor}>
                 <SlideShow place="preview" />
                 <Canvas
@@ -148,7 +159,7 @@ export function Workspace() {
         </div>
         <StatusBar />
         <DialogHost />
-        {backstage && <Backstage />}
+        {backstage && <Backstage print={<PrintPage />} exportPage={<ExportPage />} />}
       </div>
       <SlideShow place="full" />
       <KeyTips root={workspace} />

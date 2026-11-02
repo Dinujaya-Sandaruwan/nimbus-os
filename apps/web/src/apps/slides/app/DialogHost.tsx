@@ -2,10 +2,14 @@
 import type { ComponentType } from 'react';
 
 import { ChartDataDialog } from '../features/charts/ChartDataDialog';
+import { SlideSizeDialog } from '../features/design/SlideSizeDialog';
+import { RenameLayoutDialog } from '../features/master/RenameLayoutDialog';
 import { useSlides, useSlidesApi } from '../shared/store/store';
 
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   chartData: ChartDataDialog,
+  slideSize: SlideSizeDialog,
+  renameLayout: RenameLayoutDialog,
 };
 
 export function DialogHost() {

@@ -5,12 +5,16 @@ import { useWindow } from '@/shell/window/WindowContext';
 import { AnimationsTab } from '../../features/animations/AnimationsTab';
 import { ArrangeButtons } from '../../features/arrange/ArrangeButtons';
 import { ChartDesignTab } from '../../features/charts/ChartTabs';
+import { DesignTab } from '../../features/design/DesignTab';
 import { PictureFormatTab, ShapeFormatTab } from '../../features/format/ContextTabs';
 import { ShapesButton } from '../../features/insert/InsertButtons';
+import { MasterTab } from '../../features/master/MasterTab';
 import { ShowTab } from '../../features/show/ShowTab';
 import { TableDesignTab, TableLayoutTab } from '../../features/tables/TableTabs';
 import { TransitionsTab } from '../../features/transitions/TransitionsTab';
+import { ViewTab } from '../../features/view/ViewTab';
 import { useSelected } from '../../shared/store/hooks';
+import { useSlides } from '../../shared/store/store';
 
 import { HomeTab } from './HomeTab';
 import { InsertTab } from './InsertTab';
@@ -32,12 +36,18 @@ export function useRibbonTabs(): TabDef[] {
   const appWindow = useWindow();
   const selected = useSelected();
   const [first] = selected;
+  const master = useSlides((state) => state.view === 'master');
   const tabs: TabDef[] = [
+    ...(master
+      ? [{ id: 'master', label: 'Slide Master', content: <MasterTab />, keyTip: 'M' }]
+      : []),
     { id: 'home', label: 'Home', content: <HomeTab />, keyTip: 'H' },
     { id: 'insert', label: 'Insert', content: <InsertTab />, keyTip: 'N' },
+    { id: 'design', label: 'Design', content: <DesignTab />, keyTip: 'G' },
     { id: 'transitions', label: 'Transitions', content: <TransitionsTab />, keyTip: 'K' },
     { id: 'animations', label: 'Animations', content: <AnimationsTab />, keyTip: 'A' },
     { id: 'show', label: 'Slide Show', content: <ShowTab />, keyTip: 'S' },
+    { id: 'view', label: 'View', content: <ViewTab />, keyTip: 'W' },
   ];
   if (first?.kind === 'table') {
     tabs.push(
