@@ -1,0 +1,131 @@
+/* New Name, Name Manager, Create from Selection and Paste Name. */
+.form {
+  display: grid;
+  align-items: center;
+  gap: 8px 10px;
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.form > label {
+  align-self: start;
+  padding-top: 4px;
+}
+
+.input,
+.comment {
+  min-width: 0;
+  padding: 3px 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.comment {
+  resize: vertical;
+}
+
+.problem {
+  margin: 8px 0 0;
+  color: var(--danger, #c42b1c);
+  white-space: pre-line;
+}
+
+.toolbar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.toolbar > :last-child {
+  margin-left: auto;
+}
+
+.table {
+  height: 220px;
+  overflow: auto;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  outline: none;
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  padding: 3px 6px;
+  border-bottom: 0.5px solid var(--separator);
+  background: var(--surface-raised);
+  font-weight: 400;
+  text-align: left;
+}
+
+.table td {
+  overflow: hidden;
+  padding: 2px 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table tr[aria-selected='true'] td {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.refers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.refers .input {
+  flex: 1;
+}
+
+.iconButton {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.iconButton:disabled {
+  opacity: 0.4;
+}
+
+.list {
+  height: 160px;
+  overflow: auto;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  outline: none;
+}
+
+.option {
+  padding: 1px 6px;
+  cursor: default;
+}
+
+.option[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.checks {
+  display: grid;
+  gap: 4px;
+}

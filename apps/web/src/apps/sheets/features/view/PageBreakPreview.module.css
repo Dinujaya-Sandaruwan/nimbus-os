@@ -1,0 +1,77 @@
+/* Page Break Preview, drawn over the cells as Excel draws it. */
+.outside {
+  position: absolute;
+  background: #a5a5a5;
+  pointer-events: none;
+}
+
+.page {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: Calibri, Carlito, 'Segoe UI', sans-serif;
+  font-weight: 700;
+  color: rgb(0 0 0 / 14%);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.border {
+  position: absolute;
+  box-sizing: border-box;
+  border: 3px solid #3a6fd4;
+  pointer-events: none;
+}
+
+/* A break between pages: dashed while Excel placed it, solid once moved or inserted. */
+.break {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+}
+
+.break::after {
+  position: absolute;
+  content: '';
+}
+
+.row {
+  height: 7px;
+  margin-top: -3px;
+  cursor: row-resize;
+}
+
+.row::after {
+  top: 2px;
+  right: 0;
+  left: 0;
+  border-top: 3px dashed #3a6fd4;
+}
+
+.col {
+  width: 7px;
+  margin-left: -3px;
+  cursor: col-resize;
+}
+
+.col::after {
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  border-left: 3px dashed #3a6fd4;
+}
+
+.manual::after {
+  border-style: solid;
+}
+
+.ghost {
+  position: absolute;
+  z-index: 2;
+  background: #3a6fd4;
+  opacity: 0.6;
+  pointer-events: none;
+}

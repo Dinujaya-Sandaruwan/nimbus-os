@@ -9,6 +9,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { idbStorage } from '@/lib/idb-storage';
 import { useSessionStore } from '@/stores/session';
 
+import { usePilot } from './pilot';
+
 export interface ScoreEntry {
   name: string;
   score: number;
@@ -119,4 +121,15 @@ export function usePref<T>(game: string, key: string, fallback: T): [T, (value: 
   const value = useGamesStore((s) => s.prefs[game]?.[key]) as T | undefined;
   const setPref = useGamesStore((s) => s.setPref);
   return [value ?? fallback, (next: T) => setPref(game, key, next)];
+}
+
+const NOT_RECORDED = () => -1;
+
+/**
+ * Adds a finished game's score to its table; see `record`. Games a pilot
+ * played don't count.
+ */
+export function useRecordScore(): GamesState['record'] {
+  const record = useGamesStore((s) => s.record);
+  return usePilot() ? NOT_RECORDED : record;
 }

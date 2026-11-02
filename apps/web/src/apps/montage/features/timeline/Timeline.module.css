@@ -1,0 +1,724 @@
+.panel {
+  --header-width: 184px;
+  --playhead: #3b8cff;
+  --clip-video: #7c7cd8;
+  --clip-audio: #4f9e63;
+  --clip-caption: #b0852f;
+  --lane: color-mix(in srgb, var(--text-primary) 3%, transparent);
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  font-size: var(--text-xs);
+}
+
+/* Sequence tabs */
+
+.tabs {
+  display: flex;
+  flex: none;
+  height: 26px;
+  overflow: auto hidden;
+  border-bottom: 0.5px solid var(--separator);
+  scrollbar-width: none;
+}
+
+.tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  max-width: 200px;
+  padding: 0 4px 0 10px;
+  border-right: 0.5px solid var(--separator);
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--hover);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.tabName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.close {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.close:hover {
+  background: var(--hover);
+  opacity: 1;
+}
+
+/* Toolbar and ruler */
+
+.top {
+  display: grid;
+  flex: none;
+  grid-template-columns: var(--header-width) 1fr;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px 6px;
+  border-right: 0.5px solid var(--separator);
+}
+
+.timecode {
+  width: 100%;
+  height: 22px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: none;
+  color: var(--playhead);
+  font:
+    600 15px/1 ui-monospace,
+    'SF Mono',
+    Menlo,
+    monospace;
+}
+
+.timecode:focus {
+  background: var(--surface-sunken);
+}
+
+.toggles {
+  display: flex;
+  gap: 1px;
+}
+
+.toggle {
+  display: grid;
+  width: 24px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.toggle:hover {
+  background: var(--hover);
+}
+
+.toggle[aria-pressed='true'] {
+  color: var(--playhead);
+}
+
+.ruler {
+  position: relative;
+  height: 44px;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  cursor: text;
+}
+
+.rulerCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.range {
+  position: absolute;
+  bottom: 0;
+  height: 8px;
+  background: color-mix(in srgb, var(--text-primary) 22%, transparent);
+  pointer-events: none;
+}
+
+.marker {
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 12px;
+  margin-left: -5px;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+}
+
+.marker[data-long] {
+  margin-left: 0;
+  clip-path: none;
+  border-radius: 2px;
+  opacity: 0.8;
+}
+
+.head {
+  position: absolute;
+  bottom: 0;
+  width: 13px;
+  height: 14px;
+  margin-left: -6px;
+  background: var(--playhead);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+  pointer-events: none;
+}
+
+/* Tracks */
+
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--header-width) 1fr;
+  min-height: 100%;
+}
+
+.headers {
+  position: relative;
+  border-right: 0.5px solid var(--separator);
+}
+
+.lanes {
+  position: relative;
+  overflow: hidden;
+  outline: none;
+}
+
+.lanes[data-drop] {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.lane {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-bottom: 0.5px solid var(--separator);
+  background: var(--lane);
+}
+
+.lane[data-targeted] {
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.divider {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: var(--surface-sunken);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.header {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 3px 4px 0;
+  border-bottom: 0.5px solid var(--separator);
+  overflow: hidden;
+}
+
+.header[data-locked] {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--text-primary) 6%, transparent) 6px 12px
+  );
+}
+
+.chip {
+  display: grid;
+  flex: none;
+  min-width: 22px;
+  height: 18px;
+  place-items: center;
+  padding: 0 3px;
+  border: 0.5px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font: 600 10px/1 inherit;
+}
+
+.chip:hover {
+  background: var(--hover);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--playhead) 60%, transparent);
+  background: color-mix(in srgb, var(--playhead) 25%, transparent);
+  color: var(--text-primary);
+}
+
+.chip[data-solo][aria-pressed='true'] {
+  border-color: #c9a400;
+  background: color-mix(in srgb, #e4c400 45%, transparent);
+}
+
+.chip[data-mute][aria-pressed='true'] {
+  border-color: #3a9b3a;
+  background: color-mix(in srgb, #3a9b3a 45%, transparent);
+}
+
+.chip[data-off] {
+  color: var(--text-tertiary);
+}
+
+.trackName {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 2px;
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameInput {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  outline: 1px solid var(--accent);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.resize {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  z-index: 1;
+  height: 6px;
+  cursor: row-resize;
+}
+
+/* Clips */
+
+.clip {
+  --clip: var(--clip-video);
+
+  position: absolute;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--clip) 70%, black);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--clip) 55%, var(--surface));
+  color: white;
+  contain: strict;
+}
+
+.clip[data-selected] {
+  border-color: white;
+  box-shadow: inset 0 0 0 1px white;
+}
+
+.clip[data-disabled] {
+  filter: saturate(0.2) brightness(0.7);
+}
+
+.clip[data-offline] {
+  background: repeating-linear-gradient(-45deg, #8a2c2c 0 6px, #6f2222 6px 12px);
+}
+
+.clipCanvas {
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  opacity: 0.85;
+}
+
+.clip[data-kind='audio'] .clipCanvas {
+  top: 12px;
+  color: color-mix(in srgb, var(--clip) 30%, white);
+  opacity: 1;
+}
+
+.clipTitle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 14px;
+  padding: 0 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--clip) 80%, black);
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.fx {
+  flex: none;
+  padding: 0 2px;
+  border-radius: 2px;
+  background: #d9b600;
+  color: black;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 11px;
+}
+
+.clipMarker {
+  position: absolute;
+  bottom: 1px;
+  width: 7px;
+  height: 7px;
+  margin-left: -3px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* The volume rubber band on audio clips */
+
+.band {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bandLine {
+  fill: none;
+  stroke: #f2d15c;
+  stroke-width: 1;
+}
+
+.bandHit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 7;
+}
+
+.bandKey {
+  fill: #f2d15c;
+  stroke: rgb(0 0 0 / 60%);
+  stroke-width: 0.5;
+}
+
+/* The line takes the pointer along its wide stroke only, not the area under it. */
+.band[data-editable] .bandHit {
+  pointer-events: stroke;
+  cursor: ns-resize;
+}
+
+.band[data-editable] .bandKey {
+  pointer-events: all;
+  cursor: move;
+}
+
+.band[data-editable][data-tool='pen'] .bandHit {
+  cursor: copy;
+}
+
+.bandReadout {
+  position: absolute;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 70%);
+  color: white;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Overlays */
+
+.captionHeader {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 4px;
+  border-top: 0.5px solid var(--separator);
+  border-right: 0.5px solid var(--separator);
+}
+
+.captionHeader[data-locked],
+.captionLane[data-locked] {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--text-primary) 6%, transparent) 6px 12px
+  );
+}
+
+.captionLane {
+  position: relative;
+  height: 26px;
+  overflow: hidden;
+  border-top: 0.5px solid var(--separator);
+  background: var(--lane);
+}
+
+.caption {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  padding: 0 5px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--clip-caption) 70%, black);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--clip-caption) 55%, var(--surface));
+  color: white;
+  font-size: 11px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: grab;
+}
+
+.caption[data-empty] {
+  color: color-mix(in srgb, white 55%, transparent);
+  font-style: italic;
+}
+
+.caption[data-selected] {
+  border-color: white;
+  box-shadow: inset 0 0 0 1px white;
+}
+
+.playhead,
+.snapLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+}
+
+.playhead {
+  z-index: 3;
+  background: var(--playhead);
+}
+
+.snapLine {
+  z-index: 4;
+  background: #ffd400;
+  box-shadow: 0 0 3px #ffd400;
+}
+
+.marquee {
+  position: absolute;
+  z-index: 5;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  pointer-events: none;
+}
+
+.readout {
+  position: absolute;
+  z-index: 6;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+  font:
+    11px ui-monospace,
+    Menlo,
+    monospace;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Horizontal scrollbar */
+
+.scrollbar {
+  position: relative;
+  flex: none;
+  height: 12px;
+  margin-left: var(--header-width);
+  border-top: 0.5px solid var(--separator);
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  min-width: 20px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-primary) 25%, transparent);
+}
+
+.thumb:hover {
+  background: color-mix(in srgb, var(--text-primary) 40%, transparent);
+}
+
+/* Empty */
+
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.empty[data-drop] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--text-secondary);
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* Transitions */
+
+.transition {
+  --transition: #9a86d8;
+
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--transition) 60%, black);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--transition) 70%, transparent);
+  color: white;
+  cursor: default;
+}
+
+/* The diagonal Premiere draws: rising into a cut or fade in, falling for a fade out. */
+.transition::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.5px),
+    color-mix(in srgb, white 55%, transparent) 50%,
+    transparent calc(50% + 0.5px)
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.transition[data-shape='out']::before {
+  background: linear-gradient(
+    to bottom right,
+    transparent calc(50% - 0.5px),
+    color-mix(in srgb, white 55%, transparent) 50%,
+    transparent calc(50% + 0.5px)
+  );
+}
+
+.transition[data-selected] {
+  border-color: white;
+  box-shadow: inset 0 0 0 1px white;
+}
+
+.transitionName {
+  position: relative;
+  overflow: hidden;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.transitionEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: ew-resize;
+}
+
+.transitionEdge[data-end='start'] {
+  left: 0;
+}
+
+.transitionEdge[data-end='end'] {
+  right: 0;
+}
+
+.dropEdge {
+  position: absolute;
+  z-index: 4;
+  border: 2px solid #9a86d8;
+  border-radius: 3px;
+  background: color-mix(in srgb, #9a86d8 25%, transparent);
+  pointer-events: none;
+}
+
+.voiceOver {
+  position: relative;
+  overflow: hidden;
+}
+
+.voiceOver[aria-pressed='true'] {
+  color: #e5484d;
+}
+
+.voiceOver[data-recording] {
+  animation: recording-blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes recording-blink {
+  50% {
+    color: color-mix(in srgb, #e5484d 45%, transparent);
+  }
+}
+
+.countdown {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.micLevel {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  left: 2px;
+  height: 2px;
+  background: #3a9b3a;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.voiceOver:disabled {
+  opacity: 0.4;
+}

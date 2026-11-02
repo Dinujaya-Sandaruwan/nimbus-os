@@ -51,4 +51,10 @@ export interface AppManifest {
   launch?: (args?: AppLaunchArgs) => void;
   /** File categories this app can open, most preferred app first. */
   opens?: FileCategory[];
+  /**
+   * Categories this app opens by default even when an app listed before it
+   * also opens them, as Sheets takes .csv files from Code. Each must also
+   * be in `opens`.
+   */
+  prefers?: FileCategory[];
 }

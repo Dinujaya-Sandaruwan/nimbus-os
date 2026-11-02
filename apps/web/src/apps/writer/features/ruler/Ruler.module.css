@@ -1,0 +1,187 @@
+/*
+ * Word's rulers: a grey band for the margins with the text's white in it,
+ * marks and numbers in grey, and the markers to drag in a darker grey.
+ * The band sits 4px in from the ruler's outer edge.
+ */
+.horizontal,
+.vertical,
+.corner {
+  --ru-margin: #c6c6c6;
+  --ru-text: #fff;
+  --ru-mark: #5f5f5f;
+  --ru-marker: #e8e8e8;
+  --ru-marker-edge: #6b6b6b;
+  --ru-guide: #444;
+}
+
+:global(:root[data-theme='dark']) :is(.horizontal, .vertical, .corner) {
+  --ru-margin: #2c2c2e;
+  --ru-text: #4a4a4d;
+  --ru-mark: #c8c8c8;
+  --ru-marker: #6a6a6e;
+  --ru-marker-edge: #d0d0d0;
+  --ru-guide: #ddd;
+}
+
+.horizontal {
+  grid-area: top;
+  position: relative;
+  height: 24px;
+  overflow: hidden;
+}
+
+.vertical {
+  grid-area: left;
+  position: relative;
+  width: 24px;
+  overflow: hidden;
+}
+
+.corner {
+  grid-area: corner;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ru-mark);
+  cursor: pointer;
+}
+
+.corner:hover {
+  background: var(--office-pressed);
+}
+
+.band,
+.text {
+  position: absolute;
+  top: 4px;
+  height: 16px;
+}
+
+.bandY,
+.textY {
+  position: absolute;
+  left: 4px;
+  width: 16px;
+}
+
+.band,
+.bandY {
+  background: var(--ru-margin);
+}
+
+.text,
+.textY {
+  background: var(--ru-text);
+}
+
+.ticks {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 9px;
+}
+
+.vertical .ticks {
+  top: 0;
+  left: 4px;
+}
+
+.ticks line {
+  stroke: var(--ru-mark);
+  stroke-width: 1;
+}
+
+.ticks text {
+  fill: var(--ru-mark);
+}
+
+/* Where the grey meets the white, to drag a margin by. */
+.marginX {
+  position: absolute;
+  top: 4px;
+  width: 8px;
+  height: 16px;
+  margin-left: -4px;
+  cursor: ew-resize;
+}
+
+.marginY {
+  position: absolute;
+  left: 4px;
+  width: 16px;
+  height: 8px;
+  margin-top: -4px;
+  cursor: ns-resize;
+}
+
+.defaultStop {
+  position: absolute;
+  top: 20px;
+  width: 1px;
+  height: 3px;
+  background: var(--ru-mark);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.stop {
+  position: absolute;
+  top: 9px;
+  display: flex;
+  color: var(--ru-mark);
+  cursor: default;
+}
+
+.indent {
+  position: absolute;
+  display: flex;
+  cursor: default;
+}
+
+.indent[data-marker='first'] {
+  top: 0;
+}
+
+.indent[data-marker='hanging'],
+.indent[data-marker='right'] {
+  top: 10.5px;
+}
+
+.indent[data-marker='left'] {
+  top: 19px;
+}
+
+.shape {
+  fill: var(--ru-marker);
+  stroke: var(--ru-marker-edge);
+  stroke-width: 1;
+}
+
+.indent:hover .shape {
+  fill: var(--office-pressed-border);
+}
+
+/* The dotted line across the page as a marker or margin is dragged. */
+.guideX,
+.guideY {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.guideX {
+  width: 0;
+  border-left: 1px dotted var(--ru-guide);
+}
+
+.guideY {
+  height: 0;
+  border-top: 1px dotted var(--ru-guide);
+}

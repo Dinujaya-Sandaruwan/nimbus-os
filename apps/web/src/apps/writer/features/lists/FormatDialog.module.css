@@ -1,0 +1,154 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Number format: the typed text either side of Word's shaded number. */
+.format {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.format:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.format input {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+/* The text before sizes to what is typed, so the number follows it. */
+.format input:first-child {
+  min-width: 1ch;
+  field-sizing: content;
+}
+
+.format input:last-child {
+  flex: 1;
+}
+
+.number {
+  padding: 0 1px;
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  white-space: pre;
+}
+
+/* Define New Bullet's symbols, drawn as the Symbol dialog's grid. */
+.symbols {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  border-top: 0.5px solid var(--separator);
+  border-left: 0.5px solid var(--separator);
+  background: #fff;
+}
+
+.symbol {
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-right: 0.5px solid var(--separator);
+  border-bottom: 0.5px solid var(--separator);
+  background: none;
+  color: #000;
+  font-family: Calibri, Carlito, sans-serif;
+  font-size: 14px;
+}
+
+.symbol:hover {
+  background: #e5f1fb;
+}
+
+.symbol[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.code {
+  width: 100%;
+  height: 24px;
+  padding: 0 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.code:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 24px;
+  border: 0.5px solid var(--separator);
+  background: #fff;
+  color: #000;
+  font-family: Calibri, Carlito, sans-serif;
+  font-size: 13px;
+}
+
+.ghost {
+  height: 5px;
+  background: #d9d9d9;
+}
+
+/* The items' text lines up after the widest marker, as at a tab stop. */
+.items {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 6px;
+  padding-left: 12px;
+}
+
+.item {
+  display: contents;
+}
+
+.marker {
+  min-width: 36px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.marker[data-align='center'] {
+  text-align: center;
+}
+
+.marker[data-align='right'] {
+  text-align: right;
+}
+
+.lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 5px;
+}
+
+.line {
+  height: 5px;
+  background: #7f7f7f;
+}
+
+.line[data-short] {
+  width: 60%;
+}

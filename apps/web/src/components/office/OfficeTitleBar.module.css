@@ -1,0 +1,72 @@
+.bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 12px 0 84px;
+  background: var(--office-brand);
+  color: var(--office-brand-text);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  z-index: 1;
+}
+
+.quick {
+  display: grid;
+  width: 30px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+}
+
+.quick:hover:not(:disabled) {
+  background: var(--office-brand-hover);
+}
+
+.quick:active:not(:disabled) {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.quick:disabled {
+  opacity: 0.45;
+}
+
+/* Centred on the window, not on the space between the toolbars. */
+.title {
+  position: absolute;
+  left: 50%;
+  max-width: 36%;
+  overflow: hidden;
+  font-size: var(--text-md);
+  pointer-events: none;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.status {
+  opacity: 0.75;
+}
+
+.end {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  z-index: 1;
+}

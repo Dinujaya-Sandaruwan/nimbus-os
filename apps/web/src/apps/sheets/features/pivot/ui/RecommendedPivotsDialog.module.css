@@ -1,0 +1,59 @@
+.body {
+  display: flex;
+  gap: 12px;
+  height: 340px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 220px;
+  overflow-y: auto;
+}
+
+.list > button {
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.list > button[aria-selected='true'] {
+  border-color: #217346;
+  background: color-mix(in srgb, #217346 12%, transparent);
+}
+
+.preview {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  padding: 8px;
+}
+
+.preview table {
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.preview td {
+  padding: 1px 8px 1px 2px;
+  white-space: nowrap;
+}
+
+.preview td.header {
+  background: color-mix(in srgb, #217346 14%, transparent);
+  font-weight: 600;
+}
+
+.preview td.grand {
+  border-top: 1px solid color-mix(in srgb, #217346 60%, transparent);
+  font-weight: 600;
+}
+
+.preview td.number {
+  text-align: right;
+}

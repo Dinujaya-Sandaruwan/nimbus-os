@@ -1,0 +1,70 @@
+.picker {
+  width: 222px;
+  padding: 2px;
+}
+
+.title {
+  padding: 4px 4px 6px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+/* Word draws the grid as white cells on the menu, whatever the theme. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, 18px);
+  gap: 3px;
+  padding: 0 4px 4px;
+}
+
+.cell {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0.5px solid rgb(0 0 0 / 35%);
+  border-radius: 0;
+  background: #fff;
+  cursor: default;
+}
+
+.cell:focus-visible {
+  outline: none;
+}
+
+.cell[data-on] {
+  border-color: #c55a11;
+  background: #fbe5d6;
+  box-shadow: 0 0 0 0.5px #c55a11;
+}
+
+.separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--separator);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.row:hover:not(:disabled),
+.row:focus-visible {
+  outline: none;
+  background: var(--hover);
+}
+
+.row:disabled {
+  opacity: 0.45;
+}

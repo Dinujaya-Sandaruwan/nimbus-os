@@ -1,0 +1,47 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.table {
+  height: 220px;
+  overflow: auto;
+  border: 1px solid var(--office-border, #c8c8c8);
+  background: var(--office-field, #ffffff);
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--office-border, #c8c8c8);
+  background: var(--office-surface, #f3f3f3);
+  font-weight: normal;
+  text-align: left;
+}
+
+.table td {
+  padding: 3px 6px;
+  vertical-align: middle;
+}
+
+.table tr[aria-selected='true'] td {
+  background: #cfe3d7;
+}
+
+.applies {
+  width: 100%;
+  min-width: 110px;
+}
+
+.problem {
+  margin: 6px 0 0;
+  color: #c00000;
+}

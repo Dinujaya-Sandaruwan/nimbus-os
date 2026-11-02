@@ -1,0 +1,94 @@
+/* Design ▸ Watermark's gallery: each watermark on a little page, as Word draws them. */
+
+.gallery {
+  width: calc(4 * 88px + 20px);
+  max-height: 520px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.heading {
+  padding: 4px 6px;
+  background: var(--hover);
+  font-weight: 600;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(4, 88px);
+  gap: 4px;
+  padding: 6px 2px;
+}
+
+.preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+}
+
+.preset:hover,
+.preset:focus-visible,
+.preset[aria-pressed='true'] {
+  outline: none;
+  border-color: #c55a11;
+  background: #fbe5d6;
+  color: #000;
+}
+
+.page {
+  display: grid;
+  width: 60px;
+  height: 78px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 0.2);
+  background: #fff;
+}
+
+.mark {
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.mark[data-diagonal] {
+  rotate: -45deg;
+}
+
+.separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--separator);
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.command:hover:not(:disabled),
+.command:focus-visible {
+  outline: none;
+  background: var(--hover);
+}
+
+.command:disabled {
+  opacity: 0.45;
+}

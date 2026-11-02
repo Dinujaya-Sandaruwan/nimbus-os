@@ -1,0 +1,10 @@
+.checks {
+  display: flex;
+  gap: 8px;
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}

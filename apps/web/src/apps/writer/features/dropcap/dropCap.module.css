@@ -1,0 +1,43 @@
+/*
+ * A drop cap is the paragraph's first letter drawn large. Browsers sink a
+ * letter into the lines below only as ::first-letter, so that is what is
+ * styled: the paragraph's own when dropped, a copy's in the margin.
+ */
+.drop::first-letter,
+.marginLetter::first-letter {
+  initial-letter: var(--w-drop-lines);
+  font-family: var(--w-drop-font);
+}
+
+.drop::first-letter {
+  margin-right: var(--w-drop-gap);
+}
+
+.margin {
+  position: relative;
+}
+
+/* In the margin: the letter's right edge the gap from the text, whatever its width. */
+.marginLetter {
+  position: absolute;
+  top: 0;
+  right: calc(100% + var(--w-drop-gap));
+  width: max-content;
+  user-select: none;
+}
+
+@supports not (initial-letter: 2) {
+  .drop::first-letter,
+  .marginLetter::first-letter {
+    font-size: calc(var(--w-drop-lines) * 1.2em);
+    line-height: 1;
+  }
+
+  .drop::first-letter {
+    float: left;
+  }
+}
+
+.hidden {
+  font-size: 0;
+}

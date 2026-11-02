@@ -17,7 +17,7 @@ import {
   useBestScore,
   useGameActive,
   useGameMenu,
-  useGamesStore,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import { BrickBreakerGame } from './model';
@@ -36,7 +36,7 @@ export default function BrickBreakerApp(_props: AppProps) {
   const bonus = useSignal(game.bonus);
   const best = useBestScore(GAME);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
 

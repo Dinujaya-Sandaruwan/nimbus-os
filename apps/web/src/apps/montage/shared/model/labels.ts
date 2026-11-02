@@ -1,4 +1,6 @@
 /** Label colours for project items and clips, as Premiere names them. */
+import type { MarkerColor } from './types';
+
 export const LABELS = {
   violet: { name: 'Violet', color: '#a990dd' },
   iris: { name: 'Iris', color: '#9b9bff' },
@@ -33,4 +35,20 @@ export const DEFAULT_LABELS = {
 
 export function labelColor(label: LabelColor): string {
   return LABELS[label].color;
+}
+
+/** Marker colours, as Premiere shows them. */
+const MARKER_COLORS = {
+  green: '#3cb043',
+  red: '#e03c31',
+  purple: '#9a52d6',
+  orange: '#f28c28',
+  yellow: '#e4d84c',
+  white: '#f0f0f0',
+  blue: '#3a6fe0',
+  cyan: '#1db6c6',
+} as const satisfies Record<MarkerColor, string>;
+
+export function markerColor(color: MarkerColor): string {
+  return MARKER_COLORS[color];
 }

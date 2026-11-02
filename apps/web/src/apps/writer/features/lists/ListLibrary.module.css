@@ -1,0 +1,138 @@
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 244px;
+  font-size: var(--text-sm);
+}
+
+.title {
+  padding: 6px 4px 3px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.grid[data-kind='number'] {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Word draws its library on white paper, whatever the theme. */
+.tile {
+  display: grid;
+  height: 42px;
+  padding: 0;
+  place-items: center;
+  border: 0.5px solid rgb(0 0 0 / 18%);
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font-family: Calibri, Carlito, sans-serif;
+  font-size: 20px;
+  cursor: default;
+}
+
+.tile[data-kind='number'] {
+  display: flex;
+  height: 72px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.tile[aria-pressed='true'] {
+  outline: 1.5px solid var(--text-primary);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--accent) 16%, #fff);
+}
+
+.none {
+  font-size: 11px;
+}
+
+.line,
+.levelLine {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.marker {
+  flex: none;
+  min-width: 1.4em;
+  white-space: pre;
+}
+
+.marker[data-align='right'] {
+  text-align: right;
+}
+
+.marker[data-align='center'] {
+  text-align: center;
+}
+
+.rule {
+  flex: 1;
+  height: 1.5px;
+  background: rgb(0 0 0 / 30%);
+}
+
+.levelLine .rule {
+  background: var(--text-tertiary);
+  opacity: 0.5;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.row:hover:not(:disabled),
+.row:focus-visible {
+  outline: none;
+  background: var(--hover);
+}
+
+.row:disabled {
+  opacity: 0.45;
+}
+
+.row[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.grow {
+  flex: 1;
+}
+
+.separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--separator);
+}

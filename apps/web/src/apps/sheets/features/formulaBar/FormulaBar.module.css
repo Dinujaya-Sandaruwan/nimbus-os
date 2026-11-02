@@ -1,0 +1,97 @@
+/* Excel's formula bar: Name Box, the three buttons, then the formula, one line or four. */
+.bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  flex: none;
+  padding: 4px 6px;
+  background: var(--sh-chrome);
+  border-bottom: 1px solid var(--sh-chrome-border);
+}
+
+.name {
+  display: flex;
+  flex: none;
+}
+
+.grip {
+  display: grid;
+  width: 8px;
+  height: 22px;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.buttons {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  height: 22px;
+  padding-right: 4px;
+  border-right: 1px solid var(--sh-chrome-border);
+}
+
+.button,
+.expand {
+  display: grid;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled),
+.expand:hover {
+  background: var(--office-pressed);
+}
+
+.button:disabled {
+  color: var(--text-secondary);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.fx {
+  font-family: 'Times New Roman', serif;
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.formula {
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1;
+  height: 22px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--sh-chrome-border);
+  background: var(--sh-field);
+  color: var(--text-primary);
+  font:
+    13px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  line-height: 16px;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+  outline: none;
+  user-select: text;
+}
+
+.bar[data-expanded] .formula {
+  height: 72px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+.formula:focus {
+  border-color: var(--office-brand);
+}

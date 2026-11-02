@@ -12,11 +12,14 @@ import { MusicIcon } from '@/icons/apps/MusicIcon';
 import { PodcastsIcon } from '@/icons/apps/PodcastsIcon';
 import { WebIcon } from '@/icons/apps/WebIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
+import { SheetsIcon } from '@/icons/apps/SheetsIcon';
 import { StudioIcon } from '@/icons/apps/StudioIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
+import { WriterIcon } from '@/icons/apps/WriterIcon';
 
 import { GAMES } from './games/manifests';
+import { SaanoIcon } from './saano/shared/SaanoIcon';
 import type { AppManifest, AppProps } from './types';
 
 /** Every app that ships with Nimbus. */
@@ -87,6 +90,42 @@ export const APPS: AppManifest[] = [
     keywords: ['premiere', 'video', 'movie', 'film', 'edit', 'timeline', 'clip', 'nle'],
     load: () => import('./montage/app/MontageApp'),
     window: { width: 1280, height: 800, minWidth: 820, minHeight: 520, titlebar: 'overlay' },
+    opens: ['video-project', 'video'],
+  },
+  {
+    id: 'writer',
+    name: 'Writer',
+    icon: WriterIcon,
+    description: 'Write documents with styles, tables, pictures and pages',
+    keywords: ['word', 'docx', 'document', 'office', 'write', 'letter', 'report', 'rtf', 'odt'],
+    group: 'Office',
+    load: () => import('./writer/WriterApp'),
+    window: { width: 1200, height: 800, minWidth: 720, minHeight: 460, titlebar: 'overlay' },
+    opens: ['document', 'pdf'],
+  },
+  {
+    id: 'sheets',
+    name: 'Sheets',
+    icon: SheetsIcon,
+    description: 'Crunch numbers with formulas, charts and tables in workbooks',
+    keywords: [
+      'excel',
+      'spreadsheet',
+      'xlsx',
+      'csv',
+      'workbook',
+      'formula',
+      'office',
+      'table',
+      'calc',
+      'numbers',
+      'budget',
+    ],
+    group: 'Office',
+    load: () => import('./sheets/SheetsApp'),
+    window: { width: 1200, height: 800, minWidth: 720, minHeight: 460, titlebar: 'overlay' },
+    opens: ['spreadsheet', 'data'],
+    prefers: ['data'],
   },
   {
     id: 'notes',
@@ -138,6 +177,16 @@ export const APPS: AppManifest[] = [
     load: () => import('./web/WebApp'),
     window: { width: 1040, height: 700, minWidth: 360, minHeight: 320, titlebar: 'overlay' },
     opens: ['web'],
+    single: true,
+  },
+  {
+    id: 'saano',
+    name: 'Saano',
+    icon: SaanoIcon,
+    description: 'A friendly gamer who plays your games for you, and talks the whole time',
+    keywords: ['game', 'games', 'bot', 'buddy', 'character', 'fun', 'play', 'watch', 'autoplay'],
+    load: () => import('./saano/app/SaanoApp'),
+    window: { width: 540, height: 420, minWidth: 320, minHeight: 300, titlebar: 'overlay' },
     single: true,
   },
   {
@@ -229,9 +278,25 @@ export function getApp(id: string): AppManifest | undefined {
 type AppComponent = LazyExoticComponent<ComponentType<AppProps>>;
 
 /** Lazily loaded app components, created once so React keeps their state. */
-const components = new Map<string, AppComponent>(APPS.map((app) => [app.id, lazy(app.load)]));
+const components = new Map<string, AppComponent>(APPS.map((app) => [app.id, lazyApp(app)]));
 /** Dynamic apps usually share one component (and so one loader). */
 const byLoader = new WeakMap<AppManifest['load'], AppComponent>();
+
+/**
+ * Loads `app` when first shown. React keeps a lazy component that failed to
+ * load failed for good, so a failed one is forgotten and the next window of
+ * the app loads it afresh.
+ */
+function lazyApp(app: AppManifest): AppComponent {
+  const component: AppComponent = lazy(() =>
+    app.load().catch((error: unknown) => {
+      if (components.get(app.id) === component) components.delete(app.id);
+      if (byLoader.get(app.load) === component) byLoader.delete(app.load);
+      throw error;
+    }),
+  );
+  return component;
+}
 
 export function getAppComponent(id: string): AppComponent | undefined {
   const builtIn = components.get(id);
@@ -240,7 +305,7 @@ export function getAppComponent(id: string): AppComponent | undefined {
   if (!app) return undefined;
   let component = byLoader.get(app.load);
   if (!component) {
-    component = lazy(app.load);
+    component = lazyApp(app);
     byLoader.set(app.load, component);
   }
   return component;

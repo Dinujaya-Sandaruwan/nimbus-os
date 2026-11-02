@@ -31,12 +31,13 @@ const DEATH_TIME = 1;
 
 export type Status = 'ready' | 'playing' | 'paused' | 'over';
 
-interface Cell {
+export interface Cell {
   x: number;
   y: number;
 }
 
-type Dir = 0 | 1 | 2 | 3;
+/** Right, down, left, up. */
+export type Dir = 0 | 1 | 2 | 3;
 const DX = [1, 0, -1, 0] as const;
 const DY = [0, 1, 0, -1] as const;
 
@@ -81,6 +82,29 @@ export class SnakeGame implements CanvasGame {
 
   constructor(private readonly options: SnakeOptions) {
     this.reset();
+  }
+
+  /** The snake, head first, for a computer player to read. */
+  get snake(): readonly Readonly<Cell>[] {
+    return this.body;
+  }
+
+  /** The way the snake last moved. */
+  get heading(): Dir {
+    return this.dir;
+  }
+
+  get food(): Readonly<Cell> {
+    return this.apple;
+  }
+
+  /** The golden apple and its seconds left, while one is out. */
+  get golden(): Readonly<{ cell: Readonly<Cell>; left: number }> | null {
+    return this.bonus;
+  }
+
+  get wraps(): boolean {
+    return this.options.wrap;
   }
 
   /** Starts a new game. */

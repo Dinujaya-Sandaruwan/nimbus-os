@@ -1,0 +1,44 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.clearing {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cleared {
+  min-height: 1lh;
+  color: var(--text-secondary);
+}
+
+/* Down the columns, as Word lays the choices out. */
+.radios {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+}
+
+.aligns {
+  grid-template-rows: repeat(3, auto);
+}
+
+.leaders {
+  grid-template-rows: repeat(2, auto);
+}

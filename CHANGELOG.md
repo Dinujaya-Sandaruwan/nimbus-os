@@ -40,6 +40,196 @@ All notable changes to this project are documented here. The format follows
   Where the room can't be drawn at all, Nimbus goes straight to the
   desktop with a short notice. `?quality=low` or `?quality=medium`
   forces a lighter room.
+- Saano, a friendly gamer who plays your games for you:
+  - **Visits:** opening Saano brings him to the right edge of the
+    desktop, where he asks what to play in a picker window. Clicking
+    him gets a remark, and a small button sends him home.
+  - **Playing:** the picked game opens in its own window beside him and
+    he plays it with its keys and mouse, like a good human player:
+    quick, but with a late turn or a fumbled jump now and then, more
+    often as he tires. He plays until the game is over, then asks for
+    another. Snake, Minesweeper, Block Drop, Space Rocks, Solitaire,
+    Brick Breaker, Invaders, Maze Muncher, Cloud Hopper and Space
+    Pinball are all his.
+  - **Talking:** comic speech bubbles about his lives, levels, scores,
+    close calls and slips, with friendly small talk in between. With
+    reduced motion he holds still and his lines appear at once.
+  - Games he plays don't go into the high scores or unlock levels.
+- Montage, a video editor in the spirit of Premiere Pro:
+  - **Project:** import video, audio and stills into bins, make
+    sequences, subclips and holds, and undo any edit.
+  - **Monitors:** Source and Program monitors play at any shuttle
+    speed (J, K, L), set in and out points and loop, with safe margins
+    and playback resolution in a View menu. Either monitor can play full
+    screen. Drag the Source monitor's picture onto the Timeline, or only
+    its video or audio with the Drag Video Only and Drag Audio Only
+    handles. In the Program monitor, click a clip's picture to select it,
+    drag it to move it, drag its corners to scale it and just outside
+    them to rotate it. Playback decodes a few frames ahead of the
+    playhead, and frames just shown stay ready to step or scrub back to.
+  - **Proxies:** Proxy › Create Proxies in the Project panel makes a
+    small copy of each selected video file in ~/Videos/Proxies, and
+    Toggle Proxies in either monitor plays from them, so heavy footage
+    scrubs and plays smoothly. Export always reads the original files.
+    Detach Proxies goes back to the files alone.
+  - **Multi-camera editing:** Create Multi-Camera Source Sequence in the
+    Project panel lines up video files of the same moment by their In
+    Points, Out Points or first clip marker, one angle per track, with
+    the sound of the camera you pick. Cut the sequence into an edit and
+    turn on Multi-Camera in the Program monitor's wrench menu to see
+    every angle beside the program: click one or press 1 to 9 to cut to
+    it while playing, or to change the clip's angle while stopped.
+    Clip › Multi-Camera switches the selected clips too.
+  - **Timeline:** video and audio tracks with insert and overwrite
+    edits, ripple, roll, slip, slide, razor and rate stretch tools,
+    snapping, linked clips, and track mute, solo and lock. Drag a video
+    clip's Opacity band on the Timeline, or click it with the pen to add
+    a keyframe. Sequence
+    audio plays through clip, track and master levels. Replace With Clip
+    swaps a clip's media for the Source monitor's clip, its match frame
+    or the item picked in the bin.
+  - **Sequences:** File › New › Sequence (Ctrl+N) makes a sequence from
+    a preset, among them 1080p, 720p, 4K, vertical and square, or from a
+    custom frame size, frame rate, sample rate and track count.
+    Sequence › Sequence Settings renames one and changes its size and
+    sample rate, and its frame rate while it is empty.
+  - **Markers:** the Markers panel lists the sequence's markers with
+    their colour, name, in and out, duration and comments, all editable
+    in place. Search them, show only some colours, click one to jump to
+    it, and recolour, retype or clear them from the right-click menu.
+  - **Effects:** 43 video effects in an Effects panel, among them
+    colour corrections, blurs, Ultra, colour, luma and track matte keys, crops,
+    flips, distortions, gradients, shapes, drop shadows and timecode
+    burn-ins. Drag one onto a clip or double-click it to apply it.
+    Right-click to keep effects and transitions in a Favourites folder,
+    and save a clip's effects as a preset whose keyframes scale to the
+    clip or stay anchored to its in or out point.
+  - **Effect Controls:** set Motion, Opacity and every applied effect
+    at the playhead, animate any setting with keyframes and their
+    interpolation, shape the animation in value and velocity graphs
+    (drag keyframes and Bezier handles), add ellipse and polygon masks,
+    draw free masks point by point on the Program monitor, and reorder
+    or reset effects. Pick a mask to reshape it in the Program monitor:
+    drag its points or the whole mask, and add or remove points on a
+    free mask. Adjustment layers apply their effects to everything
+    below.
+  - **Transitions:** video transitions such as dissolves, dips, wipes,
+    irises, pushes and slides, and audio crossfades. Drag one onto a
+    clip's end, apply the defaults with Ctrl+D, Ctrl+Shift+D and
+    Shift+D, resize it on the Timeline, and set its duration, alignment
+    and settings in Effect Controls.
+  - **Audio:** Audio Meters with peak hold and clip lamps, an Audio
+    Track Mixer with a fader, pan knob, mute and solo per track and a
+    master fader, and 17 audio effects, among them Amplify, channel
+    swaps, bass, treble and pass filters, a Parametric Equalizer,
+    Dynamics with gate, compressor and limiter, Delay, Reverb and a
+    Pitch Shifter. They play live and follow keyframes. Audio Gain (G)
+    sets, adjusts or normalizes the peaks of selected clips. Volume
+    rubber bands on audio clips can be dragged and keyframed, and an
+    Audio Clip Mixer mixes the clip under the playhead on each track.
+  - **Essential Sound:** tag audio as Dialogue, Music, SFX or Ambience,
+    Auto-Match its loudness in LUFS, and generate keyframes that duck
+    music under dialogue.
+  - **Speed/Duration:** Ctrl+R sets clip speed or length, reverses clips
+    and ripples the clips after them. Time Remapping in Effect Controls
+    keyframes a video clip's Speed to ramp it up, slow it down or freeze
+    it within the clip.
+  - **Scene Edit Detection:** Clip › Scene Edit Detection looks through
+    the selected clips for changes of shot, then cuts them there (with
+    their linked audio), marks each change or makes a subclip of each
+    scene in the bin.
+  - **Export:** Ctrl+M exports the sequence, its In to Out or a custom
+    range to MP4 or WebM in H.264, HEVC, VP9 or AV1 where the browser
+    can encode them, or to WAV, at a chosen size, frame rate and quality
+    or target bitrate, with a progress bar and Cancel. Ctrl+Shift+E or
+    the Program monitor's camera button saves the frame at the playhead
+    as a PNG or JPEG. Exports go into Files or download to the host
+    computer.
+  - **Projects:** Save, Save As, Open and Revert `.montage` files, which
+    reopen with the Timelines that were open and where each was left.
+    Opening a video from Files starts a project with it in a sequence.
+    File › Open Recent lists the last ten projects, and closing a window
+    with unsaved changes asks first. Double-click a `.montage` file in
+    Files to open it.
+  - **Preferences and Auto Save:** Edit › Preferences sets new projects'
+    default still and transition durations, and how often unsaved
+    projects are copied to ~/Videos/Montage Auto-Save and how many copies
+    are kept.
+  - **Keyboard Shortcuts:** Help › Keyboard Shortcuts (Ctrl+Alt+K) lists
+    every shortcut by menu, with a search.
+  - **New items:** File › New makes colour mattes, black video, bars and
+    tone, counting leaders, transparent video and adjustment layers.
+  - **Lumetri Color:** grade the selected clip from Basic Correction,
+    Creative, Curves, Color Wheels, HSL Secondary and Vignette sections.
+    Creative applies a built-in look or a `.cube` LUT at any intensity,
+    and Curves draws RGB, Hue vs Saturation, Hue vs Hue, Hue vs Luma and
+    Luma vs Saturation curves.
+  - **Lumetri Scopes:** a waveform (luma or RGB), RGB parade, vectorscope
+    and histogram of the Program picture.
+  - **Voice-over:** a mic button on each audio track counts down in the
+    Program monitor, records while the sequence plays and lays the take
+    over the track, saved as a WAV in ~/Videos/Voice-overs.
+  - **Graphics:** the Type tool (T) types titles straight onto the
+    Program monitor, the Rectangle and Ellipse tools draw shapes, and the
+    Pen tool draws a shape point by point (click the first point, double-
+    click or press Enter to close it).
+    Click a layer to pick it, drag it to move it, drag a corner to scale
+    it, double-click text to edit it and press Delete to remove it. The
+    Essential Graphics panel lists a graphic's layers to add, reorder,
+    hide and delete, and edits the picked one's text, font, shape,
+    alignment, fill, stroke, background, shadow and roll or crawl. Its
+    Browse tab holds lower thirds, titles, a chapter card, a quote,
+    rolling credits and a news crawl, fitted to the sequence, to click
+    in at the playhead or drag onto a track.
+  - **Captions:** caption tracks above the video tracks hold timed
+    captions that show over the Program monitor. Add them at the
+    playhead, drag them to move them or their edges to retime them, and
+    type their words in the Text panel, which also sets the track's
+    font, size, colour, background and position. File › Import Captions
+    reads SubRip (`.srt`) and WebVTT (`.vtt`) files, File › Export ›
+    Captions writes them, and exports can burn captions into the video.
+- Writer, a word processor modelled on Microsoft Word, in a new Office
+  folder in the Launcher:
+  - **Workspace:** Word's title bar with Undo, Redo and a Search box that
+    finds and runs any ribbon command, or looks for the words in the
+    document or in Help. The ribbon has Home, Insert, Design,
+    Layout, References, Review, View and Help tabs, plus Header & Footer,
+    Shape Format and Equation tabs when they apply. It collapses and
+    peeks like Word's, and Alt or F10 letters every command with key
+    tips. The status bar shows pages, words, language and zoom, and a
+    right-click on the text offers Cut, Copy, the Paste Options, Font,
+    Paragraph, and link, comment and table commands.
+  - **Pages:** Print Layout flows the text across pages line by line,
+    with rulers for indents, tabs and margins, zoom by Ctrl+scroll,
+    pinching or the Zoom dialog, and One Page and Page Width views.
+  - **Text and paragraphs:** fonts, sizes, bold, italic, underlines,
+    case, colour, highlight, text effects and WordArt, all with Word's
+    shortcuts and a Font dialog (Ctrl+D). Alignment, indents, spacing,
+    shading, borders, tab stops and sorting, with a Paragraph dialog.
+    Bulleted, numbered and multilevel lists, including heading
+    numbering, custom bullets and number formats, and lists that start
+    as you type "* " or "1. ".
+  - **Styles:** Word's built-in styles in a gallery, the Styles and
+    Apply Styles panes, and dialogs to create and change styles. The
+    Design tab changes the theme, colours, fonts, spacing, page colour,
+    watermark and page borders.
+  - **Insert:** tables with Word's table styles and AutoFit, pictures,
+    text boxes, WordArt, drop caps, symbols, equations typed in LaTeX,
+    links, bookmarks, cross-references, comments, headers and footers
+    with page numbers, the date and time, fields and blank pages or
+    breaks.
+  - **References and Review:** a table of contents, footnotes and
+    endnotes, and word counts.
+  - **Editing:** the Clipboard group with Word's paste options and the
+    Format Painter, Find and Replace with Go To, the Navigation pane's
+    headings and search, selecting text with similar formatting, Show/
+    Hide ¶, and a Help pane of shortcuts and tips.
+  - **Files:** opens and saves Word documents (`.docx`), opens PDFs as
+    editable documents, prints with a preview of each page and exports
+    PDFs. The File tab's backstage has Home, New, Open, Info, Save,
+    Save As, Print, Export and Close, with recent files and document
+    properties, and Writer asks before closing unsaved changes. Files
+    and the Dock open Word documents in Writer.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
@@ -139,6 +329,89 @@ All notable changes to this project are documented here. The format follows
     without a connection, and can be removed once played.
   - Saved episodes and listening history, with keyboard shortcuts and the
     menu bar for playback.
+- Sheets, a spreadsheet modelled on Microsoft Excel, in the Office
+  folder in the Launcher:
+  - **Workspace:** Excel's title bar and ribbon, a formula bar with the
+    Name Box, sheet tabs to add, rename, move, copy, colour and hide
+    sheets, and a status bar that sums, counts and averages the
+    selection, with zoom. Right-click cells, headers and sheet tabs for
+    Excel's menus, and press Alt for key tips that reach every ribbon
+    command from the keyboard. Every change can be undone and redone.
+  - **Cells:** select with the mouse and keyboard, type or edit in place,
+    point at cells while writing formulas, resize, AutoFit and hide
+    columns and rows, insert and delete cells, rows and columns, cut,
+    copy and paste (with Paste Special and Paste Options), fill with
+    Ctrl+D, Ctrl+R, Home > Fill and the fill handle, Flash Fill, AutoSum,
+    Clear, and Find, Replace, Go To and Go To Special.
+  - **Links:** Insert > Link (Ctrl+K) links cells to web pages, files,
+    e-mail addresses and places in the workbook, with ScreenTips; click
+    a link to follow it, and edit, open or remove it from the
+    right-click menu or Home > Clear.
+  - **Notes:** Review > Notes, Shift+F2 and the right-click menu add a
+    note signed with your name to a cell, marked by a red triangle and
+    shown on hover; step through notes, show one or all of them, and
+    delete or clear them. Notes move with their cells and are kept in
+    Excel files.
+  - **Comments:** Review > New Comment, Ctrl+Shift+F2 and the
+    right-click menu start a conversation on a cell, marked by a purple
+    corner; reply, edit, resolve, reopen and delete posts, step through
+    threads with Previous and Next Comment, and see every thread in the
+    Comments pane. Threads move with their cells and are kept in Excel
+    files.
+  - **Formulas:** Excel's operators and over 400 functions, among them
+    XLOOKUP, FILTER, SORT, LET, LAMBDA, the statistical, financial,
+    engineering, database and text functions, spilled arrays,
+    structured references to tables and iterative calculation. The
+    Formulas tab has the Function Library, Insert Function, the Name
+    Manager and Evaluate Formula.
+  - **Formatting:** the Home tab's Font, Alignment and Number groups and a
+    Format Cells dialog (Ctrl+1), with Excel's number format codes, fill
+    patterns, gradients and borders, and Conditional Formatting with
+    highlight rules, data bars, colour scales, icon sets and a Rules
+    Manager.
+  - **Data:** sort by many levels, colours and icons, AutoFilter with
+    value checklists, Custom and Top 10 filters, Advanced Filter, Text to
+    Columns, Remove Duplicates, and Data Validation with input messages,
+    list drop-downs, error alerts and Circle Invalid Data.
+  - **What-If Analysis:** Goal Seek, which finds the input that gives a
+    formula the value wanted and can be paused and stepped; Data Tables
+    with one or two input cells, worked out again as the sheet changes;
+    and Scenario Manager, to save sets of input values and show them in
+    turn.
+  - **Outline:** group and ungroup rows and columns up to eight levels,
+    Auto Outline, Subtotal with sum, count, average and other functions
+    at each change in a column, and an outline bar beside the headers
+    whose level and + / − buttons hide and show detail.
+  - **PivotTables:** Insert > PivotTable and Recommended PivotTables,
+    a PivotTable Fields pane to drag fields into rows, columns, filters
+    and values, filter and sort drop-downs on the sheet, GETPIVOTDATA,
+    and the PivotTable Analyze and Design tabs for Options, Refresh,
+    Clear, subtotals, grand totals, report layouts and 84 styles.
+  - **Charts:** Insert > Recommended Charts and drop-downs of column,
+    bar, line, area, pie and scatter charts made from the selection,
+    drawn on the sheet to pick, move, resize and delete, with Chart
+    Design and Format tabs for layouts, styles, colours, elements, Switch
+    Row/Column, Select Data, Change Chart Type and size, and a Format
+    pane for each part of the chart.
+  - **Protection:** Review > Protect Sheet with an optional password and
+    Excel's list of what everyone may still do, keeping locked cells,
+    formats, rows, columns and charts as they are; Allow Edit Ranges with
+    their own passwords; Hidden formulas kept out of the formula bar;
+    Protect Workbook to stop sheets being added, moved, renamed, hidden
+    or deleted; and the same from File › Info.
+  - **Tables:** Insert > Table (Ctrl+T) and Format as Table in Excel's 60
+    styles, a Table Design tab to rename, resize, style and convert them
+    to ranges, filter buttons on their header rows, a total row whose
+    functions are picked from a drop-down, and calculated columns and
+    tables that grow as data is typed beside them.
+  - **View:** freeze and split panes, gridlines, headings and the formula
+    bar shown or hidden, zoom to selection and Page Break Preview.
+  - **Files:** opens and saves Excel workbooks (`.xlsx`) with their
+    formats, tables, filters, validation and links, opens templates and CSV
+    files, and starts new workbooks from budget, invoice, to-do, loan
+    and calendar templates. The File tab's backstage has Home, New,
+    Open, Info, Save As and Close, and Sheets asks before closing
+    unsaved changes. Files opens Excel workbooks in Sheets.
 
 ### Changed
 
@@ -157,6 +430,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- An app that crashed or failed to load blanked the whole desktop. Its
+  window now says the app quit unexpectedly, with Close and Reopen, and
+  everything else keeps running. Windows also show a spinner while a slow
+  app loads.
+- Montage's audio mixer and Writer's Tabs dialog failed to load on macOS
+  and Windows, whose disks don't tell capital letters apart.
 - Linux programs that draw with OpenGL, such as GNOME 2048, crashed
   because Mesa's software renderer was missing. The image now includes
   it, App Center adds it to older systems, and X restarts to load it.

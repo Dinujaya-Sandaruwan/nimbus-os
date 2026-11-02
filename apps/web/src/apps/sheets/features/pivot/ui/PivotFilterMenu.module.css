@@ -1,0 +1,86 @@
+.menu {
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  padding: 6px 0;
+  font-size: 12px;
+}
+
+.menu > button,
+.menu > div > button,
+.submenu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.menu button[role='menuitem']:hover:not(:disabled) {
+  background: color-mix(in srgb, #217346 12%, transparent);
+}
+
+.menu button:disabled {
+  opacity: 0.45;
+}
+
+.menu hr {
+  width: 100%;
+  margin: 3px 0;
+  border: 0;
+  border-top: 1px solid var(--office-border, #c8c8c8);
+}
+
+.parent[aria-expanded='true'] {
+  background: color-mix(in srgb, #217346 8%, transparent);
+}
+
+.submenu {
+  max-height: 180px;
+  overflow: auto;
+  padding-left: 12px;
+}
+
+.search {
+  margin: 6px 10px;
+  width: auto;
+}
+
+.items {
+  max-height: 200px;
+  margin: 0 10px 6px;
+  padding: 4px 6px;
+  overflow: auto;
+  border: 1px solid var(--office-border, #c8c8c8);
+}
+
+.items .item {
+  display: block;
+  width: 100%;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.items .item[aria-checked='true'] {
+  background: color-mix(in srgb, #217346 16%, transparent);
+}
+
+.menu > label {
+  margin: 0 10px 6px;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 10px;
+}

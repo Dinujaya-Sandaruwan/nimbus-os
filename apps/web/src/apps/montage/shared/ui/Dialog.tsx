@@ -14,6 +14,8 @@ interface DialogProps {
   onCancel: () => void;
   okLabel?: string;
   okDisabled?: boolean;
+  /** For a dialog that only shows something, with one button to close it. */
+  noCancel?: boolean;
   width?: number;
 }
 
@@ -24,6 +26,7 @@ export function Dialog({
   onCancel,
   okLabel = 'OK',
   okDisabled = false,
+  noCancel = false,
   width = 400,
 }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -66,9 +69,11 @@ export function Dialog({
         <div className={styles.title}>{title}</div>
         <div className={styles.body}>{children}</div>
         <div className={styles.footer}>
-          <button type="button" className={styles.button} onClick={onCancel}>
-            Cancel
-          </button>
+          {!noCancel && (
+            <button type="button" className={styles.button} onClick={onCancel}>
+              Cancel
+            </button>
+          )}
           <button
             type="button"
             className={styles.button}
@@ -127,6 +132,35 @@ export function NumberField({ label, value, onChange, min, max, step, unit }: Nu
         }}
       />
       {unit && <span className={styles.unit}>{unit}</span>}
+    </div>
+  );
+}
+
+/** A labelled line of text, such as a name. */
+export function TextField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  return (
+    <div className={styles.row}>
+      <label htmlFor={id} className={styles.label}>
+        {label}
+      </label>
+      <input
+        id={id}
+        className={styles.select}
+        value={value}
+        spellCheck={false}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+      />
     </div>
   );
 }

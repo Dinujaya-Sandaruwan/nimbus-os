@@ -1,0 +1,45 @@
+/* Layout ▸ Page Setup's dialog. Every tab keeps the preview in the same place. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 316px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+
+.row {
+  display: flex;
+  gap: 24px;
+}
+
+.checks {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.preview {
+  display: flex;
+  height: 86px;
+  align-items: center;
+  justify-content: center;
+}
+
+.sheet {
+  position: relative;
+  border: 1px solid rgb(0 0 0 / 0.4);
+  background: #fff;
+  box-shadow: 1px 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.text {
+  position: absolute;
+  border: 1px dashed #7f7f7f;
+  background: repeating-linear-gradient(transparent 0 3px, #d0d0d0 3px 4px);
+}

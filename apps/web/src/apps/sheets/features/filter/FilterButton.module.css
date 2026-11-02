@@ -1,0 +1,22 @@
+/* The drop-down button in a filtered range's header cell. */
+.button {
+  display: inline-grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  padding: 0;
+  border: 0.5px solid var(--separator);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.button:hover,
+.button[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.button[data-active] {
+  color: var(--accent);
+}

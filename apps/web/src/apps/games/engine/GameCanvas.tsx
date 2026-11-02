@@ -6,6 +6,7 @@ import { useWindow } from '@/shell/window/WindowContext';
 import styles from './Game.module.css';
 import { Input } from './input';
 import { startLoop } from './loop';
+import { usePilot } from './pilot';
 
 /**
  * A game drawn on a canvas. It works in its own coordinates (`width` ×
@@ -66,6 +67,9 @@ export function GameCanvas({
   /** Canvas pixels per game unit. */
   const scaleRef = useRef(1);
   const latestGame = useLatest(game);
+  // A pilot plays instead of the player, whose keys and clicks are ignored.
+  const pilot = usePilot();
+  const latestPilot = useLatest(pilot);
 
   const draw = (alpha = 0) => {
     const canvas = canvasRef.current;
@@ -105,6 +109,10 @@ export function GameCanvas({
     return () => observer.disconnect();
   }, [game, pixelated, latestGame, latestDraw]);
 
+  useEffect(() => {
+    pilot?.attach(game, input);
+  }, [pilot, game, input]);
+
   // The loop runs only while the game does.
   useEffect(() => {
     if (!running) {
@@ -115,12 +123,13 @@ export function GameCanvas({
     input.endStep();
     return startLoop(game.step ?? 1 / 60, {
       update: (dt) => {
+        latestPilot.current?.step(dt);
         game.update(dt, input);
         input.endStep();
       },
       render: (alpha) => latestDraw.current(alpha),
     });
-  }, [game, running, input, latestDraw]);
+  }, [game, running, input, latestDraw, latestPilot]);
 
   useEffect(() => {
     if (!running) latestDraw.current();
@@ -128,6 +137,7 @@ export function GameCanvas({
 
   // Keys reach the game while its window is focused.
   useEffect(() => {
+    if (pilot) return;
     if (!window.focused) {
       input.releaseAll();
       return;
@@ -153,7 +163,7 @@ export function GameCanvas({
       globalThis.removeEventListener('keydown', onDown);
       globalThis.removeEventListener('keyup', onUp);
     };
-  }, [window.focused, input]);
+  }, [window.focused, input, pilot]);
 
   const toGame = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -171,12 +181,19 @@ export function GameCanvas({
         data-pixelated={pixelated || undefined}
         style={{ cursor }}
         onPointerDown={(event) => {
+          if (pilot) return;
           event.currentTarget.setPointerCapture(event.pointerId);
           input.pointerDown(...toGame(event), event.button);
         }}
-        onPointerMove={(event) => input.pointerMove(...toGame(event))}
-        onPointerUp={(event) => input.pointerUp(...toGame(event))}
-        onPointerLeave={(event) => input.pointerMove(...toGame(event), false)}
+        onPointerMove={(event) => {
+          if (!pilot) input.pointerMove(...toGame(event));
+        }}
+        onPointerUp={(event) => {
+          if (!pilot) input.pointerUp(...toGame(event));
+        }}
+        onPointerLeave={(event) => {
+          if (!pilot) input.pointerMove(...toGame(event), false);
+        }}
         onContextMenu={(event) => event.preventDefault()}
       />
     </div>

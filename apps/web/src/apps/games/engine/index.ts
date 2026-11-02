@@ -15,6 +15,15 @@ export {
   randInt,
   type BurstOptions,
 } from './fx';
+export {
+  Keys,
+  Stamina,
+  botPilot,
+  defineBot,
+  type Bot,
+  type BotContext,
+  type BotFactory,
+} from './bot';
 export { GameCanvas, type CanvasGame } from './GameCanvas';
 export {
   Signal,
@@ -26,12 +35,14 @@ export {
 } from './hooks';
 export { Input } from './input';
 export { startLoop } from './loop';
+export { pilotWindow, usePilot, type Pilot } from './pilot';
 export { gameSound, note, type GameSound, type SustainedSound, type Tone } from './sound';
 export {
   tableKey,
   useBestScore,
   useGamesStore,
   usePref,
+  useRecordScore,
   useScores,
   type ScoreEntry,
   type ScoreOptions,

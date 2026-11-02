@@ -1,0 +1,110 @@
+/* Select Data Source and its Edit Series, Axis Labels and Hidden Cells dialogs. */
+
+.error {
+  color: #c42b1c;
+  font-size: var(--text-xs);
+}
+
+.note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.switchRow {
+  display: flex;
+  justify-content: center;
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pane[data-disabled] {
+  opacity: 0.55;
+}
+
+.paneTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-xs);
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.tool:disabled {
+  opacity: 0.45;
+}
+
+/* Move Up and Move Down show as arrows alone, as in Excel. */
+.tool[aria-label^='Move'] span {
+  display: none;
+}
+
+.list {
+  height: 168px;
+  border: 1px solid var(--separator);
+  border-radius: 3px;
+  background: var(--surface-raised);
+  overflow-y: auto;
+}
+
+.item {
+  padding: 3px 8px;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.item[aria-selected='true'] {
+  background: var(--active);
+}
+
+.footer {
+  display: flex;
+}
+
+.radios {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caption {
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+}

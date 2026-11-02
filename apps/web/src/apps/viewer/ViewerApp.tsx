@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { AppProps } from '@/apps/types';
 import { formatBytes } from '@/lib/format';
+import type { PDFDocumentProxy } from '@/lib/pdf';
 import { useAppMenus, type MenuBarMenu } from '@/shell/menubar/app-menus';
 import { useWindow } from '@/shell/window/WindowContext';
 import { showOpenDialog } from '@/stores/file-dialogs';
@@ -20,7 +21,6 @@ import { basename, dirname } from '@/system/fs/paths';
 import { typeOfEntry } from '@/system/fs/types';
 
 import { ImageView, type Zoom } from './ImageView';
-import type { PDFDocumentProxy } from './pdf';
 import { PdfView } from './PdfView';
 import styles from './Viewer.module.css';
 import { formatScale, stepScale, type Size } from './zoom';
@@ -57,7 +57,7 @@ function useDocument(path: string | null): Loaded {
         const type = typeOfEntry(entry);
         const data = await fs.read(path);
         if (type.category === 'pdf') {
-          const { pdfjs } = await import('./pdf');
+          const { pdfjs } = await import('@/lib/pdf');
           const loading = pdfjs.getDocument({ data });
           task = loading;
           const doc = await loading.promise;

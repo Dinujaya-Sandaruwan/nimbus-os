@@ -17,7 +17,7 @@ import {
   useBestScore,
   useGameActive,
   useGameMenu,
-  useGamesStore,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import { BALLS_PER_GAME, PinballGame } from './model';
@@ -43,7 +43,7 @@ export default function PinballApp(_props: AppProps) {
   const rank = useSignal(game.rankName);
   const best = useBestScore(GAME);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
 

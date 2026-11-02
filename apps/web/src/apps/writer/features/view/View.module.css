@@ -1,0 +1,27 @@
+.choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, auto);
+  gap: 6px 24px;
+  padding-left: 12px;
+}
+
+.percent {
+  width: 160px;
+  margin: 4px 0 12px;
+}
+
+/* Word's sample text, drawn at the zoom chosen. */
+.preview {
+  display: flex;
+  height: 72px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: #000;
+  font-family: Calibri, Carlito, sans-serif;
+  white-space: nowrap;
+}

@@ -1,0 +1,50 @@
+.tiles {
+  display: flex;
+  gap: 8px;
+}
+
+.tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.tile:hover {
+  background: var(--hover);
+}
+
+.tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.text {
+  stroke: var(--text-tertiary, var(--text-secondary));
+  stroke-width: 2;
+}
+
+.margin {
+  stroke: var(--accent);
+  stroke-dasharray: 2 2;
+  stroke-width: 1;
+}
+
+.letter {
+  fill: var(--text-primary);
+  font-family: Georgia, serif;
+  font-weight: 700;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}

@@ -1,0 +1,128 @@
+/* Excel's status bar: the mode, the selection's figures, the views and the zoom. */
+.bar {
+  display: flex;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-top: 1px solid var(--sh-chrome-border);
+  background: var(--sh-chrome);
+  color: var(--sh-tab-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.mode {
+  min-width: 48px;
+}
+
+.figures {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 18px;
+  padding-right: 12px;
+  overflow: hidden;
+}
+
+.figure {
+  font-variant-numeric: tabular-nums;
+}
+
+.views,
+.zoom {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.views {
+  margin-right: 8px;
+}
+
+.icon {
+  display: grid;
+  width: 22px;
+  height: 20px;
+  place-items: center;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+}
+
+.icon:hover:not(:disabled) {
+  background: var(--sh-tab-hover);
+}
+
+.icon[aria-pressed='true'] {
+  background: var(--office-pressed);
+  box-shadow: inset 0 0 0 1px var(--office-pressed-border);
+}
+
+.icon:disabled {
+  opacity: 0.45;
+}
+
+.slider {
+  width: 100px;
+  height: 14px;
+  margin: 0 2px;
+  accent-color: var(--sh-tab-text);
+}
+
+.percent {
+  min-width: 42px;
+  height: 20px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+
+.percent:hover {
+  background: var(--sh-tab-hover);
+}
+
+@media (width <= 520px) {
+  .views,
+  .slider {
+    display: none;
+  }
+}
+
+/* The Zoom dialog. */
+.zoomChoices {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle, #ccc);
+  border-radius: 3px;
+}
+
+.custom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.customInput {
+  width: 52px;
+  padding: 2px 4px;
+  font: inherit;
+}
+
+.customInput[data-invalid] {
+  outline: 1px solid #c42b1c;
+}
+
+.problem {
+  margin: 8px 0 0;
+  color: #c42b1c;
+}

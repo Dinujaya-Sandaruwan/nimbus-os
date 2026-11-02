@@ -26,6 +26,7 @@ import {
   type ResizeEdge,
   type SnapZone,
 } from './geometry';
+import { AppErrorBoundary } from './AppErrorBoundary';
 import { useSnapPreview } from './snap-preview';
 import styles from './Window.module.css';
 import { WindowChrome } from './WindowChrome';
@@ -300,6 +301,8 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
 
   const App = getAppComponent(entry.appId);
   const app = getApp(entry.appId);
+  // Bumped to reopen an app that crashed: it remounts the error boundary.
+  const [attempt, setAttempt] = useState(0);
 
   // Without the genie effect, minimising shrinks the window into its icon.
   const dock = hidden ? dockTargetFor(entry.appId) : null;
@@ -356,11 +359,18 @@ export function Window({ entry, focused, zIndex }: WindowProps) {
           }}
         >
           {App && (
-            <Suspense fallback={<div className={styles.loading} />}>
-              {/* App components are created once per app at module load
-                  (see getAppComponent), so this does not remount. */}
-              {createElement(App, { windowId: id, args: entry.args })}
-            </Suspense>
+            <AppErrorBoundary
+              key={attempt}
+              name={app?.name ?? entry.title}
+              onRetry={() => setAttempt((n) => n + 1)}
+              onClose={() => void store.getState().requestClose(id)}
+            >
+              <Suspense fallback={<div className={styles.loading} />}>
+                {/* App components are created once per app at module load
+                    (see getAppComponent), so this does not remount. */}
+                {createElement(App, { windowId: id, args: entry.args })}
+              </Suspense>
+            </AppErrorBoundary>
           )}
         </WindowChrome>
       </WindowContext.Provider>

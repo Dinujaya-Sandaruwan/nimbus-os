@@ -1,0 +1,67 @@
+/*
+ * Writer's chrome, in Word's colours: a blue title bar over a light
+ * ribbon and a grey desk, or their dark counterparts. The --office-*
+ * tokens colour the shared Office kit (components/office) as Word.
+ */
+.workspace {
+  --office-brand: #2b579a;
+  --office-brand-strong: #1e4e8c;
+  --office-brand-hover: rgb(255 255 255 / 0.14);
+  --office-brand-text: #fff;
+  --office-ribbon: var(--surface);
+  --office-tab-current: #2b579a;
+  --office-contextual: #a4373a;
+  --office-pressed: rgb(43 87 154 / 0.16);
+  --office-pressed-border: rgb(43 87 154 / 0.35);
+  --office-control-border: rgb(0 0 0 / 0.08);
+  --wr-desk: #e6e6e6;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--wr-desk);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  user-select: none;
+}
+
+:global(:root[data-theme='dark']) .workspace {
+  --office-brand: #1f3d6b;
+  --office-brand-strong: #183157;
+  --office-tab-current: #8ab4f8;
+  --office-contextual: #f1a7a9;
+  --office-pressed: rgb(138 180 248 / 0.2);
+  --office-pressed-border: rgb(138 180 248 / 0.4);
+  --office-control-border: rgb(255 255 255 / 0.1);
+  --wr-desk: #1b1b1d;
+}
+
+.placeholder {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 24px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Everything under the title bar, which File's backstage covers. */
+.stage {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The pages, with any task pane docked beside them. */
+.main {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.main > :first-child {
+  min-width: 0;
+}

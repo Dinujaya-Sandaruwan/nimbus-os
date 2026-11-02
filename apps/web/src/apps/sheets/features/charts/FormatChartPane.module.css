@@ -1,0 +1,116 @@
+/* Excel's Format pane: an element box, icon tabs, then collapsible sections. */
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 14px 6px;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.picker {
+  width: 100%;
+  height: 24px;
+  padding: 0 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface, transparent);
+  color: inherit;
+  font: inherit;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tab {
+  display: grid;
+  width: 32px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+}
+
+.tab:hover {
+  background: var(--hover);
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+}
+
+.section {
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.sectionHead {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.sectionHead:hover {
+  background: var(--hover);
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 14px 12px 32px;
+}
+
+.autoRow {
+  display: grid;
+  align-items: center;
+  gap: 6px;
+  grid-template-columns: 64px 1fr auto;
+}
+
+.autoLabel {
+  color: var(--text-primary);
+}
+
+.autoInput {
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface, transparent);
+  color: inherit;
+  font: inherit;
+}
+
+.autoButton {
+  min-width: 48px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.autoButton:disabled {
+  color: var(--text-secondary);
+}

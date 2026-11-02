@@ -1,0 +1,26 @@
+.field {
+  display: grid;
+  gap: 2px;
+  padding: 0 4px;
+}
+
+.input {
+  display: block;
+  width: 120px;
+  height: 22px;
+  padding: 0 4px;
+  overflow: hidden;
+  border: 1px solid var(--office-field-border, var(--separator));
+  border-radius: 2px;
+  outline: none;
+  background: var(--office-field, var(--surface));
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.input:focus {
+  border-color: var(--office-tab-current, #217346);
+}

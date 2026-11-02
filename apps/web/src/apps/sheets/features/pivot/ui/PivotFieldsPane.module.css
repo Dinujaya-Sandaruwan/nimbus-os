@@ -1,0 +1,144 @@
+.caption {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--office-text-muted, #555);
+}
+
+.search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+}
+
+.fields {
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--office-border, #c8c8c8);
+  padding: 4px 6px;
+  margin-bottom: 10px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 12px;
+  cursor: grab;
+}
+
+.areas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.area {
+  display: flex;
+  flex-direction: column;
+  min-height: 90px;
+  border: 1px solid var(--office-border, #c8c8c8);
+  font-size: 12px;
+}
+
+.area[data-over] {
+  border-color: #217346;
+  background: color-mix(in srgb, #217346 8%, transparent);
+}
+
+.areaTitle {
+  padding: 3px 6px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--office-border, #c8c8c8);
+}
+
+.chips {
+  flex: 1;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 2px 6px;
+  border: 1px solid var(--office-border, #c8c8c8);
+  background: var(--office-surface, #fff);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+}
+
+.chip:hover {
+  border-color: #217346;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 4px 0;
+}
+
+.menu button {
+  padding: 4px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+
+.menu button:hover:not(:disabled) {
+  background: color-mix(in srgb, #217346 12%, transparent);
+}
+
+.menu button:disabled {
+  opacity: 0.45;
+}
+
+.menu hr {
+  width: 100%;
+  margin: 3px 0;
+  border: 0;
+  border-top: 1px solid var(--office-border, #c8c8c8);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.updating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  opacity: 0;
+  animation: show 0s 150ms forwards;
+}
+
+.updating svg {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

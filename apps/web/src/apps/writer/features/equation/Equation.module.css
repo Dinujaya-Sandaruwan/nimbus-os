@@ -1,0 +1,80 @@
+.gallery {
+  width: 380px;
+  padding: 4px;
+}
+
+.heading {
+  padding: 4px 6px;
+  background: var(--hover);
+  font-weight: 600;
+}
+
+/* Word draws the gallery's equations black on white, whatever the theme. */
+.list {
+  max-height: 360px;
+  overflow-y: auto;
+  background: #fff;
+  color: #000;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.item:hover,
+.item:focus-visible {
+  outline: none;
+  border-color: #c55a11;
+  background: #fbe5d6;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.math {
+  padding: 4px 0;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+.math math {
+  font-family: 'Cambria Math', 'Writer Math', math;
+}
+
+.separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--separator);
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.command:hover,
+.command:focus-visible {
+  outline: none;
+  background: var(--hover);
+}

@@ -227,6 +227,17 @@ export class SolitaireGame implements CanvasGame {
     this.wake();
   }
 
+  /** The cards as they lie, to read (e.g. for a computer player). */
+  get table(): Readonly<Deal> {
+    return this.deal;
+  }
+
+  /** Where a card is drawn now: its top left corner. */
+  cardAt(card: number): { x: number; y: number } | null {
+    const sprite = this.sprites[card];
+    return sprite ? { x: sprite.x, y: sprite.y } : null;
+  }
+
   /** One second of play; the clock costs points every ten. */
   tick(): void {
     if (this.status.value !== 'playing') return;

@@ -6,15 +6,22 @@ import { LABELS, type LabelColor } from '../../shared/model/labels';
 import type { Id } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
 import {
+  canCreateMultiCamera,
+  canCreateProxies,
+  canDetachProxies,
   canMakeSubclip,
   canSequenceFromClip,
   chooseImport,
+  createProxies,
   deleteSelected,
+  detachSelectedProxies,
   linkMedia,
   makeBin,
   makeSubclipOf,
   newSequenceFromClip,
+  openMultiCamera,
 } from './actions';
+import { GENERATORS } from './generated';
 import { setLabel } from './items';
 import styles from './Project.module.css';
 
@@ -32,6 +39,16 @@ function labelEntries(store: MontageStore, ids: readonly Id[]): MenuEntry[] {
   }));
 }
 
+/** One entry per kind of item Montage makes, each opening New Item for it. */
+function generatedEntries(store: MontageStore): MenuEntry[] {
+  return GENERATORS.map(({ kind, name }) => ({
+    label: `${name}…`,
+    onSelect: () => {
+      store.getState().set({ dialog: { kind: 'new-item', generator: kind } });
+    },
+  }));
+}
+
 /** Entries for right-clicking the panel's empty space. */
 export function backgroundMenu(store: MontageStore, windowId: string): MenuEntry[] {
   return [
@@ -41,6 +58,7 @@ export function backgroundMenu(store: MontageStore, windowId: string): MenuEntry
         makeBin(store);
       },
     },
+    { label: 'New Item', submenu: generatedEntries(store) },
     { type: 'separator' },
     { label: 'Import…', onSelect: () => void chooseImport(store, windowId) },
   ];
@@ -86,6 +104,30 @@ export function itemMenu(
         newSequenceFromClip(store);
       },
     },
+    {
+      label: 'Create Multi-Camera Source Sequence…',
+      disabled: !canCreateMultiCamera(store),
+      onSelect: () => {
+        openMultiCamera(store);
+      },
+    },
+    {
+      label: 'Proxy',
+      submenu: [
+        {
+          label: 'Create Proxies',
+          disabled: !canCreateProxies(store),
+          onSelect: () => void createProxies(store, windowId),
+        },
+        {
+          label: 'Detach Proxies',
+          disabled: !canDetachProxies(store),
+          onSelect: () => {
+            detachSelectedProxies(store);
+          },
+        },
+      ],
+    },
     { type: 'separator' },
     ...backgroundMenu(store, windowId),
     { type: 'separator' },
@@ -97,12 +139,20 @@ export function itemMenu(
   ];
 }
 
-/** File menu entries for importing and making bins and sequences. */
-export function projectFileEntries(store: MontageStore, windowId: string): MontageEntry[] {
+/**
+ * File menu entries for importing and making bins and sequences; `more`
+ * goes first in the New submenu.
+ */
+export function projectFileEntries(
+  store: MontageStore,
+  windowId: string,
+  more: MontageEntry[] = [],
+): MontageEntry[] {
   return [
     {
       label: 'New',
       submenu: [
+        ...more,
         {
           label: 'Bin',
           keys: ['Ctrl+/'],
@@ -117,6 +167,8 @@ export function projectFileEntries(store: MontageStore, windowId: string): Monta
             newSequenceFromClip(store);
           },
         },
+        { type: 'separator' },
+        ...generatedEntries(store),
       ],
     },
     { type: 'separator' },

@@ -1,0 +1,17 @@
+.statistics {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 24px;
+  margin: 4px 0 14px;
+  padding: 0 0 0 12px;
+}
+
+.statistics dt,
+.statistics dd {
+  margin: 0;
+}
+
+.statistics dd {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

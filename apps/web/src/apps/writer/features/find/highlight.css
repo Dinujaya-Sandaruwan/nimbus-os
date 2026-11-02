@@ -1,0 +1,10 @@
+/* Search results, painted in the yellow Word highlights them with. */
+
+.w-found {
+  background: #fff200;
+}
+
+/* The result the pane is on, which shows though the focus is in the pane. */
+.w-found-current {
+  background: #f7b267;
+}

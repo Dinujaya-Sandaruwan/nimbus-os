@@ -12,7 +12,7 @@ import { frameOf } from '../features/workspace/layout';
 import { layoutOf, useWorkspaceStore } from '../features/workspace/store';
 import { WorkspaceBar } from '../features/workspace/WorkspaceBar';
 import { canRedo, canUndo } from '../shared/history';
-import { findShortcut, toMenuBar, typing } from '../shared/commands/shortcuts';
+import { findShortcut, ownsShortcut, toMenuBar, typing } from '../shared/commands/shortcuts';
 import { isDirty, useMontage, useMontageStore } from '../shared/store/store';
 import { DialogHost } from './DialogHost';
 import { buildMenus, menuKey } from './menus';
@@ -104,7 +104,11 @@ export function Workspace() {
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (typing(event.target) || event.defaultPrevented) return;
     const action = findShortcut(menus, event.nativeEvent);
-    if (!action?.onSelect) return;
+    if (!action?.onSelect) {
+      // Keys of an entry that's off still mustn't reach the browser, e.g. Ctrl+R.
+      if (ownsShortcut(menus, event.nativeEvent)) event.preventDefault();
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     action.onSelect();
@@ -125,7 +129,7 @@ export function Workspace() {
         maximized={maximized}
         onMaximize={setMaximized}
       />
-      <DialogHost />
+      <DialogHost windowId={window.id} menus={menus} />
     </div>
   );
 }

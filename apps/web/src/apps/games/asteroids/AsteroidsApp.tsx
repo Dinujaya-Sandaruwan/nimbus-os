@@ -17,7 +17,7 @@ import {
   useBestScore,
   useGameActive,
   useGameMenu,
-  useGamesStore,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import { RocksGame } from './model';
@@ -34,7 +34,7 @@ export default function AsteroidsApp(_props: AppProps) {
   const wave = useSignal(game.wave);
   const best = useBestScore(GAME);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
 

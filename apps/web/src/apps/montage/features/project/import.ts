@@ -10,7 +10,7 @@ import { basename } from '@/system/fs/paths';
 import { createBin, createMediaItem } from '../../shared/model/create';
 import type { Id, MediaInfo, Project, ProjectItem } from '../../shared/model/types';
 import { isImportable, probeMedia } from '../../shared/media/probe';
-import { addItems, uniqueName } from './items';
+import { addItems, uniqueName } from '../../shared/model/items';
 
 /** The filesystem and prober, swapped out in tests. */
 export interface ImportDeps {

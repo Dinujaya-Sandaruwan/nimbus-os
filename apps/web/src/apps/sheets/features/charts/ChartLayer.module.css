@@ -1,0 +1,14 @@
+/* The sheet's charts over a pane's cells; only the charts themselves take the pointer. */
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.layer > * {
+  pointer-events: auto;
+}
+
+.chart {
+  display: contents;
+}

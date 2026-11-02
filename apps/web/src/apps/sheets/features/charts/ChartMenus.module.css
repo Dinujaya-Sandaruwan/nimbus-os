@@ -1,0 +1,222 @@
+/* The fly-outs beside a selected chart: Chart Elements, Chart Styles and Chart Filters. */
+
+.flyoutLayer {
+  position: fixed;
+  z-index: var(--z-popover);
+  border: 0.5px solid var(--glass-edge);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  user-select: none;
+}
+
+.flyout {
+  min-width: 200px;
+  padding: 4px 0 6px;
+}
+
+.flyoutTitle {
+  padding: 8px 14px 6px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 300;
+}
+
+.elementRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 4px 0 12px;
+}
+
+.elementRow:hover,
+.elementRow[data-open] {
+  background: var(--hover);
+}
+
+.elementCheck {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  cursor: default;
+}
+
+.elementCheck input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.elementArrow {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-secondary);
+  opacity: 0;
+  place-items: center;
+}
+
+.elementRow:hover .elementArrow,
+.elementRow[data-open] .elementArrow {
+  opacity: 1;
+}
+
+.elementArrow:hover {
+  background: var(--active);
+}
+
+.submenu {
+  position: absolute;
+  top: -4px;
+  left: 100%;
+  min-width: 190px;
+  padding: 4px 0;
+  border: 0.5px solid var(--glass-edge);
+  border-radius: 6px;
+  margin-left: 2px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+.submenuItem {
+  display: flex;
+  width: 100%;
+  height: 26px;
+  align-items: center;
+  padding: 0 14px 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.submenuItem:hover {
+  background: var(--hover);
+}
+
+.submenuItem[data-more] {
+  border-top: 1px solid var(--separator);
+  margin-top: 4px;
+}
+
+.tick {
+  display: inline-block;
+  width: 22px;
+  color: var(--accent);
+  text-align: center;
+}
+
+/* Chart Styles fly-out and gallery */
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid var(--separator);
+}
+
+.tab {
+  padding: 4px 12px 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.styleList {
+  display: flex;
+  max-height: 360px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  overflow-y: auto;
+}
+
+.styleGrid {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(var(--columns, 4), auto);
+  padding: 4px;
+}
+
+.thumb {
+  padding: 2px;
+  border: 1px solid var(--separator);
+  border-radius: 2px;
+  background: none;
+  line-height: 0;
+}
+
+.thumb:hover {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.thumb[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.colorList {
+  min-width: 230px;
+  max-height: 360px;
+  padding: 4px 0 8px;
+  overflow-y: auto;
+}
+
+.colorHeading {
+  padding: 6px 12px 2px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.scheme {
+  display: flex;
+  width: 100%;
+  gap: 2px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  background: none;
+}
+
+.scheme:hover {
+  background: var(--hover);
+}
+
+.scheme[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.swatch {
+  width: 18px;
+  height: 14px;
+}
+
+/* Format > Current Selection's element box. */
+.selectionBox {
+  width: 150px;
+  height: 22px;
+  padding: 0 4px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface, transparent);
+  color: inherit;
+  font: inherit;
+}

@@ -17,8 +17,8 @@ import {
   useBestScore,
   useGameActive,
   useGameMenu,
-  useGamesStore,
   usePref,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import { BlockDropGame } from './model';
@@ -37,7 +37,7 @@ export default function BlockDropApp(_props: AppProps) {
   const lines = useSignal(game.lines);
   const best = useBestScore(GAME);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
 

@@ -18,7 +18,9 @@ import {
   useGameActive,
   useGameMenu,
   useGamesStore,
+  usePilot,
   usePref,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import { LEVELS } from './levels';
@@ -71,16 +73,18 @@ export default function PlatformerApp(_props: AppProps) {
   const best = useBestScore(GAME);
   const [reached] = usePref(GAME, 'reached', 0);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const piloted = usePilot() !== undefined;
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
 
-  // Clearing a level unlocks the next; a finished game goes into the high scores.
+  // Clearing a level unlocks the next, unless a computer is playing; a
+  // finished game goes into the high scores.
   useEffect(
     () =>
       game.status.subscribe(() => {
         const now = game.status.value;
-        if (now === 'clear') {
+        if (now === 'clear' && !piloted) {
           const next = Math.min(game.level.value + 1, LEVELS.length - 1);
           useGamesStore.getState().setPref(GAME, 'reached', Math.max(savedReach(), next));
         }
@@ -89,7 +93,7 @@ export default function PlatformerApp(_props: AppProps) {
         const detail = now === 'won' ? 'All worlds' : `World ${game.level.value + 1}`;
         setPlace(final > 0 ? record(GAME, final, { detail }) : -1);
       }),
-    [game, record],
+    [game, record, piloted],
   );
 
   const start = (from = 0) => {

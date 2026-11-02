@@ -1,0 +1,65 @@
+.library {
+  width: 336px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 0 4px;
+}
+
+/* Word draws its library on white paper, whatever the theme. */
+.tile {
+  display: flex;
+  height: 78px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 0.5px solid rgb(0 0 0 / 18%);
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font-family: Calibri, Carlito, sans-serif;
+  font-size: 9px;
+  cursor: default;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.tile[aria-pressed='true'] {
+  outline: 1.5px solid var(--text-primary);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--accent) 16%, #fff);
+}
+
+.none {
+  align-self: center;
+  font-size: 11px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+}
+
+.marker {
+  flex: none;
+  white-space: pre;
+}
+
+.heading {
+  overflow: hidden;
+  color: #1f3864;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

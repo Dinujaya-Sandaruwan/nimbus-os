@@ -17,7 +17,7 @@ import {
   useBestScore,
   useGameActive,
   useGameMenu,
-  useGamesStore,
+  useRecordScore,
   useSignal,
 } from '../engine';
 import {
@@ -54,7 +54,7 @@ export default function InvadersApp(_props: AppProps) {
   const banner = useSignal(game.banner);
   const best = useBestScore(GAME);
   const active = useGameActive();
-  const record = useGamesStore((s) => s.record);
+  const record = useRecordScore();
   const [place, setPlace] = useState(-1);
   const [showScores, setShowScores] = useState(false);
 
