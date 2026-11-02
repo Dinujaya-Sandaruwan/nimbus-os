@@ -23,6 +23,7 @@ import { freezeStatic } from '@/intro/shared/render/meshes';
 import { batchStatic, buildNormalStandIns } from '@/intro/shared/render/staticBatch';
 import { createStage, NORMALS_LAYER } from '@/intro/shared/render/stage';
 import { createPicker } from '@/intro/shared/interaction/picker';
+import { uploadTextures } from '@/intro/shared/render/textureUpload';
 
 import { planLights } from './lightPlan';
 
@@ -51,6 +52,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   /** Start-up costs, in ms, read by the bench in development. */
   const timings = {
     compileMs: 0,
+    /** Sending the textures to the GPU ahead of the first frame. */
+    uploadMs: 0,
     firstFrameAt: 0,
     firstFrameMs: 0,
     /** The build steps under each loader label, added up. */
@@ -211,8 +214,14 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   rig.update(0);
   const compileFrom = performance.now();
   // Only the lights for now: the other sets compile once the room is up.
-  await lightSets.warmUp(lights.wanted());
-  timings.compileMs = performance.now() - compileFrom;
+  // The driver links them while the textures go up a slice at a time, so
+  // the first frame pays for neither.
+  const compiled = lightSets.warmUp(lights.wanted()).then(() => {
+    timings.compileMs = performance.now() - compileFrom;
+  });
+  await uploadTextures(renderer, scene, { rest: yieldToPage });
+  timings.uploadMs = performance.now() - compileFrom;
+  await compiled;
   refreshShadows();
 
   // The room is drawn only when something changes; everything that can
