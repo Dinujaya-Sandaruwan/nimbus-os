@@ -1,0 +1,65 @@
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createMontageStore, MontageContext } from '../../shared/store/store';
+import { StatusPill } from './StatusPill';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+describe('StatusPill', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = '';
+  });
+
+  const mount = () => {
+    const store = createMontageStore();
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(host);
+    act(() => {
+      root.render(
+        <MontageContext.Provider value={store}>
+          <StatusPill />
+        </MontageContext.Provider>,
+      );
+    });
+    const set = (status: string | null) => {
+      act(() => {
+        store.getState().set({ status });
+      });
+    };
+    const tick = (ms: number) => {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    };
+    return { host, set, tick };
+  };
+
+  it('shows a running job after a delay, then says how it ended and goes', () => {
+    const { host, set, tick } = mount();
+    set('Saving a.montage…');
+    expect(host.textContent).toBe('');
+    tick(150);
+    expect(host.textContent).toBe('Saving a.montage…');
+    set('Saved a.montage.');
+    expect(host.textContent).toBe('Saved a.montage.');
+    tick(2100);
+    expect(host.textContent).toBe('');
+  });
+
+  it('never flashes for a job that ends at once, and ignores quiet notes', () => {
+    const { host, set, tick } = mount();
+    set('Auto-saved Cut.');
+    tick(200);
+    expect(host.textContent).toBe('');
+    set('Importing…');
+    set(null);
+    tick(500);
+    expect(host.textContent).toBe('');
+  });
+});

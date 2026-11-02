@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { useAppMenus } from '@/shell/menubar/app-menus';
 import { useWindow } from '@/shell/window/WindowContext';
 
+import { StatusPill } from '../features/status/StatusPill';
 import { Dock } from '../features/workspace/Dock';
 import { frameOf } from '../features/workspace/layout';
 import { layoutOf, useWorkspaceStore } from '../features/workspace/store';
@@ -129,6 +130,7 @@ export function Workspace() {
         maximized={maximized}
         onMaximize={setMaximized}
       />
+      <StatusPill />
       <DialogHost windowId={window.id} menus={menus} />
     </div>
   );

@@ -55,12 +55,15 @@ export async function loadProject(
   path: string,
 ): Promise<boolean> {
   try {
+    store.getState().set({ status: `Opening ${basename(path)}…` });
     const file = await readProjectFile(path);
     playerFor(store).stop();
     store.getState().load(file, path, projectName(path));
+    store.getState().set({ status: null });
     useRecentProjects.getState().add(path);
     return true;
   } catch (error) {
+    store.getState().set({ status: null });
     // A project that's gone stops being offered in Open Recent.
     if (!(await fs.stat(path).catch(() => null))) useRecentProjects.getState().remove(path);
     await alert(windowId, `“${basename(path)}” couldn’t be opened.`, error);
