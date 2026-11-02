@@ -43,6 +43,7 @@ import './functions/index';
 import { getFunction } from './functions/registry';
 import { DependencyGraph } from './graph';
 import { parseFormula } from './parser';
+import { adjustSheetParts } from './sheetParts';
 import { printFormula } from './printer';
 import { clearSpills, moveCells, shiftSheet, wouldPushOff } from './structure';
 import { renameInFormula, type TableRename } from './tableRename';
@@ -600,6 +601,7 @@ export class Engine {
         }
     for (const entry of this.workbook.names)
       entry.formula = adjustFormulaText(entry.formula, { sheetId: entry.scope, sheetIdOf }, edit);
+    adjustSheetParts(this.workbook, edit, sheetIdOf);
     change();
     return this.reload();
   }
