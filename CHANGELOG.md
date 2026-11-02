@@ -345,7 +345,9 @@ All notable changes to this project are documented here. The format follows
     sheets, and a status bar that sums, counts and averages the
     selection, with zoom. Right-click cells, headers and sheet tabs for
     Excel's menus, and press Alt for key tips that reach every ribbon
-    command from the keyboard. Every change can be undone and redone.
+    command from the keyboard. In a narrow window the ribbon scrolls
+    sideways with arrows and the wheel. Tab along a row and Enter returns
+    to the column it began in. Every change can be undone and redone.
   - **Cells:** select with the mouse and keyboard, type or edit in place,
     point at cells while writing formulas, resize, AutoFit and hide
     columns and rows, insert and delete cells, rows and columns, cut,
@@ -415,6 +417,16 @@ All notable changes to this project are documented here. The format follows
     tables that grow as data is typed beside them.
   - **View:** freeze and split panes, gridlines, headings and the formula
     bar shown or hidden, zoom to selection and Page Break Preview.
+  - **Print and PDF:** File > Print with a live preview, Page Setup
+    (margins, orientation, scaling, print titles and areas, headers and
+    footers), and File > Export to save a PDF.
+  - **Formatting tools:** Format Painter, Cell Styles and the Format menu
+    for row heights, column widths and hiding.
+  - **Pictures:** insert pictures on a sheet, move and resize them, kept
+    in the `.xlsx` file and on printed pages.
+  - **Checking formulas:** Trace Precedents and Dependents, Evaluate
+    Formula, and Find & Select's Go To Special, including notes,
+    conditional formats and validation.
   - **Files:** opens and saves Excel workbooks (`.xlsx`) with their
     formats, tables, filters, validation and links, opens templates and CSV
     files, and starts new workbooks from budget, invoice, to-do, loan
