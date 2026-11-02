@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDragHandle } from './dragHandle';
 import styles from './OfficeRibbon.module.css';
 import { keyTip } from './ribbonControls';
+import { RibbonGroups } from './RibbonGroups';
 
 export interface TabDef {
   id: string;
@@ -117,7 +118,7 @@ export function OfficeRibbon({
             }
           }}
         >
-          <div className={styles.groups}>{current.content}</div>
+          <RibbonGroups key={current.id}>{current.content}</RibbonGroups>
           <button
             type="button"
             className={styles.collapse}

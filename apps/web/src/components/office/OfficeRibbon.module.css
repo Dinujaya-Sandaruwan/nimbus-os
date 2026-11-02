@@ -86,6 +86,13 @@
   box-shadow: var(--shadow-md);
 }
 
+.scroller {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
 .groups {
   display: flex;
   flex: 1;
@@ -93,6 +100,34 @@
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
+}
+
+/* The arrows over the ends of a row of groups that doesn't fit. */
+.more {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  width: 18px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--office-ribbon);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+}
+
+.more:hover {
+  background: var(--hover);
+}
+
+.more[data-side='start'] {
+  left: 0;
+}
+
+.more[data-side='end'] {
+  right: 0;
 }
 
 .collapse {
