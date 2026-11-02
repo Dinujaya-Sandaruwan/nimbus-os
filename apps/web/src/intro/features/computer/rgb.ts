@@ -15,39 +15,39 @@ export const BOOT = {
   /** The power ring blinks twice to show the press took. */
   blinks: 0.5,
   fansSpin: 0.15,
-  fansFull: 2.6,
-  fan: 0.3,
-  fanStep: 0.26,
-  fanFade: 0.8,
+  fansFull: 3.4,
+  fan: 0.35,
+  fanStep: 0.42,
+  fanFade: 1.2,
   /** The glow inside the case, and the light on the glass, under the fans. */
-  inside: 0.4,
-  insideFade: 1.6,
-  pump: 0.8,
-  ram: 1,
-  ramStep: 0.12,
-  gpu: 1.2,
+  inside: 0.5,
+  insideFade: 2.6,
+  pump: 1.3,
+  ram: 1.6,
+  ramStep: 0.15,
+  gpu: 1.9,
   /** How long the pump, RAM and GPU each take to come on. */
-  partFade: 0.7,
-  frontFrom: 0.6,
-  frontTo: 2.3,
+  partFade: 1,
+  frontFrom: 0.8,
+  frontTo: 3.3,
   /** The light on the wall behind the PC. */
-  pools: 1,
-  poolFade: 1.6,
+  pools: 1.2,
+  poolFade: 2.4,
   /** The other strips on the case. */
-  trims: 1.5,
+  trims: 2.2,
   /** The keyboard and mouse. */
-  peripherals: 1.7,
+  peripherals: 2.5,
   /** How long the strips, keyboard and mouse each take to come on. */
-  trimFade: 0.8,
+  trimFade: 1.1,
   /** Every part is on and the whole build is at its brightest. */
-  full: 2.6,
+  full: 3.7,
   /** The POST beep. */
-  monitor: 2.9,
+  monitor: 3.9,
   /** The panel's backlight comes up a beat after the beep. */
   panelDelay: 0.25,
   panelFade: 0.7,
   /** The show has made its point and the camera may move on. */
-  done: 4.3,
+  done: 5,
 } as const;
 
 /** How much brighter than steady the build is at the top of its climb, and how long that takes to come and go. */
