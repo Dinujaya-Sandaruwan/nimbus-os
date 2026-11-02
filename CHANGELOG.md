@@ -33,7 +33,13 @@ All notable changes to this project are documented here. The format follows
   the lamps on from 17:00, and night from 19:00. It changes on its own
   as the clock moves on. The button in the corner switches between day,
   evening and night, and `?time=day`, `?time=evening` or `?time=night`
-  holds one of them.
+  holds one of them. The room only draws when something changes, and a
+  frame now costs about a third of what it did. On weaker graphics
+  cards it drops the least visible effects first, steps down further on
+  its own when frames stay slow, and remembers that for the next visit.
+  Where the room can't be drawn at all, Nimbus goes straight to the
+  desktop with a short notice. `?quality=low` or `?quality=medium`
+  forces a lighter room.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
