@@ -70,7 +70,7 @@ export function createFanLight(glow: MeshBasicMaterial) {
   const hue = { value: 0 };
   const level = { value: 0 };
   const ring = markLive(
-    new MeshStandardMaterial({ color: '#2c2e33', roughness: 0.6, metalness: 0 }),
+    new MeshStandardMaterial({ color: '#17181b', roughness: 0.85, metalness: 0 }),
   );
   ring.onBeforeCompile = (shader) => {
     shader.uniforms.uLedHue = hue;

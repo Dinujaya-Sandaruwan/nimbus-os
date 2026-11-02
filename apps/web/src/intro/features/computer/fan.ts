@@ -226,7 +226,7 @@ function sharedParts() {
     ring: ringGeometry(),
     frameMaterial: new MeshStandardMaterial({ color: '#1a1b1f', roughness: 0.52, metalness: 0.05 }),
     padMaterial: new MeshStandardMaterial({ color: '#2b2c30', roughness: 0.9 }),
-    lipMaterial: new MeshStandardMaterial({ color: '#34363c', roughness: 0.36, metalness: 0.1 }),
+    lipMaterial: new MeshStandardMaterial({ color: '#202126', roughness: 0.72, metalness: 0 }),
     // Satin black blades with a slight sheen along their camber.
     bladeMaterial: new MeshStandardMaterial({
       color: '#1c1d21',
