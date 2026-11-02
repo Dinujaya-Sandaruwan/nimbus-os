@@ -192,6 +192,11 @@ export interface Stage {
    * using the mouse or keys) draws it at the motion ratio, as more will follow.
    */
   invalidate(moving?: boolean): void;
+  /**
+   * Draws moving frames as still ones meanwhile, at full resolution: for when
+   * only small parts move, the camera is still, and the picture is what matters.
+   */
+  setSharp(sharp: boolean): void;
   onResize(callback: (width: number, height: number) => void): () => void;
   /**
    * Resize to this pixel ratio now. The running loop puts back the full ratio
@@ -279,6 +284,7 @@ export function createStage(container: HTMLElement): Stage {
   let size = { width: 1, height: 1 };
   /** When a frame callback last asked for another frame. */
   let lastBusy = -Infinity;
+  let sharp = false;
   let settleTimer = 0;
   let elapsed = 0;
   let running = false;
@@ -397,7 +403,7 @@ export function createStage(container: HTMLElement): Stage {
     // for SETTLE_MS, one frame at full resolution replaces the last of them.
     const time = performance.now();
     if (busy) lastBusy = time;
-    const still = time - lastBusy >= SETTLE_MS;
+    const still = sharp || time - lastBusy >= SETTLE_MS;
     restoreRatio();
     ((!still && motionChain()) || rest).composer.render(dt);
     const more = busy || again;
@@ -442,6 +448,9 @@ export function createStage(container: HTMLElement): Stage {
       return () => resizeCallbacks.delete(callback);
     },
     invalidate,
+    setSharp(value: boolean) {
+      sharp = value;
+    },
     setPixelRatio(ratio) {
       renderer.setPixelRatio(ratio);
       resize();

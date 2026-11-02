@@ -361,9 +361,12 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     window.setTimeout(() => handlers.onPower(), LIGHTS_FIRST_MS);
 
     // Draw straight away rather than wait for the next thing to wake the loop.
+    // The camera stays put for now: draw the lit PC at its sharpest.
+    stage.setSharp(true);
     const booted = computer.powerOn(tweens);
     stage.invalidate(true);
     await booted;
+    stage.setSharp(false);
     await wait(tweens, 0.05);
     const atMonitor = rig.fillPose(computer.screen, 0.9);
     const flight = rig.flyTo(tweens, atMonitor, {
