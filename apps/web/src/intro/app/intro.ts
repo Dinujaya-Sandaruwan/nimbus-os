@@ -37,6 +37,9 @@ const SECOND_HAND_PIXELS = 4;
 /** How long after a frame the room counts as resting, for background shader compiles, in ms. */
 const QUIET_MS = 300;
 
+/** How long the room may take to load before the desktop goes on without it, in ms. */
+const LOAD_PATIENCE_MS = 90_000;
+
 /** How the room hands the screen over to the desktop. */
 export interface IntroHandlers {
   /** The power button was pressed: start the machine during the fly-in. */
@@ -111,6 +114,16 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   });
   // Raced against loading below, and not awaited once the room is up.
   contextLost.catch(() => undefined);
+  // A driver that never finishes compiling shouldn't hold the visitor up for good.
+  let loadTimer = 0;
+  const outOfPatience = new Promise<never>((_resolve, reject) => {
+    loadTimer = window.setTimeout(() => {
+      leaving = true;
+      stage.stop();
+      reject(new Error('The room took too long to load'));
+    }, LOAD_PATIENCE_MS);
+  });
+  outOfPatience.catch(() => undefined);
   const { scene, camera, renderer, quality } = stage;
   RectAreaLightUniformsLib.init();
   scene.background = new Color('#020203');
@@ -245,9 +258,14 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   const compiled = Promise.all([lightSets.warmUp(lights.wanted()), stage.prepare()]).then(() => {
     timings.compileMs = performance.now() - compileFrom;
   });
-  await Promise.race([uploadTextures(renderer, scene, { rest: yieldToPage }), contextLost]);
+  await Promise.race([
+    uploadTextures(renderer, scene, { rest: yieldToPage }),
+    contextLost,
+    outOfPatience,
+  ]);
   timings.uploadMs = performance.now() - compileFrom;
-  await Promise.race([compiled, contextLost]);
+  await Promise.race([compiled, contextLost, outOfPatience]);
+  window.clearTimeout(loadTimer);
   refreshShadows();
 
   // The room is drawn only when something changes; everything that can
@@ -346,11 +364,16 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     await sleep(800);
 
     removeRoom();
-    await handlers.onHandoff();
-    curtain.classList.add('is-lifting');
-    curtain.classList.remove('is-down');
-    await sleep(config.curtainFadeMs);
-    curtain.remove();
+    // Whatever comes of the handoff, the curtain must not stay down: a black
+    // page with nothing on it is the one thing the visitor can't get out of.
+    try {
+      await handlers.onHandoff();
+    } finally {
+      curtain.classList.add('is-lifting');
+      curtain.classList.remove('is-down');
+      await sleep(config.curtainFadeMs);
+      curtain.remove();
+    }
   }
 
   const controls = createControls(document.body, {
