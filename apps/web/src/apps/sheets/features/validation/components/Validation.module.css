@@ -51,7 +51,7 @@
 
 .list {
   max-height: calc(8 * 18px + 4px);
-  margin: -6px;
+  margin: -4px;
   padding: 2px 0;
   overflow-y: auto;
   list-style: none;
