@@ -4,12 +4,19 @@ import { tableNodes, type CellAttributes } from 'prosemirror-tables';
 import { OFFICE_THEME } from '@/components/office/theme';
 
 import { boxDeclarations, DEFAULT_BOX, type BoxAttrs } from '../box';
-import { colorCss, inlineStyle, paraDeclarations, runDeclarations } from '../css';
+import {
+  cellBorderStyle,
+  colorCss,
+  inlineStyle,
+  paraDeclarations,
+  runDeclarations,
+  tableBorderAttrs,
+} from '../css';
 import { EQUATION_PLACEHOLDER, mathLatex, mathMarkup } from '../math';
 import { emptyNumbering } from '../numbering';
 import { defaultPageSetup } from '../page';
 import { defaultStyles } from '../styles';
-import type { NumRef, ParaProps, RunProps } from '../types';
+import type { NumRef, ParaProps, RunProps, TableBorders } from '../types';
 
 /**
  * Block and inline nodes. Paragraphs carry their style, direct formatting
@@ -486,6 +493,7 @@ function cellAttr(name: string, dataName: string, json = false): CellAttributes 
         attrs.style = `${style}background-color: ${colorCss(text) ?? 'transparent'};`;
       if (name === 'valign')
         attrs.style = `${style}vertical-align: ${text === 'center' ? 'middle' : text};`;
+      if (name === 'borders') attrs.style = `${style}${cellBorderStyle(value as TableBorders)}`;
     },
   };
 }
@@ -560,7 +568,10 @@ const table: NodeSpec = {
     };
     if (attrs.width) dom['data-width'] = String(attrs.width);
     if (attrs.indent) dom['data-indent'] = String(attrs.indent);
-    if (attrs.borders) dom['data-borders'] = JSON.stringify(attrs.borders);
+    if (attrs.borders) {
+      dom['data-borders'] = JSON.stringify(attrs.borders);
+      Object.assign(dom, tableBorderAttrs(attrs.borders as TableBorders));
+    }
     if (attrs.cellMargins) dom['data-cell-margins'] = JSON.stringify(attrs.cellMargins);
     if (attrs.layout !== 'fixed') dom['data-layout'] = attrs.layout;
     return ['table', dom, ['tbody', 0]];

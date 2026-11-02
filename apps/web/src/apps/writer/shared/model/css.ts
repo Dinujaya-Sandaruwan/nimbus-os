@@ -8,12 +8,19 @@ import {
 import { OFFICE_THEME } from '@/components/office/theme';
 
 import { fontStack, singleLine } from './fonts';
-import { resolveCharacterStyle, resolveParagraphStyle, resolveTableStyle } from './resolve';
+import {
+  resolveCharacterStyle,
+  resolveParagraphStyle,
+  resolveTableRegion,
+  resolveTableStyle,
+} from './resolve';
 import type {
   Border,
   ParaProps,
   RunProps,
   Styles,
+  TableBorders,
+  TableRegion,
   TextGlow,
   TextOutline,
   TextShadow,
@@ -99,6 +106,33 @@ export function borderCss(border: Border | undefined): string | null {
 }
 
 export type Declarations = Record<string, string>;
+
+/**
+ * Borders set on one cell, which beat anything a table or its style says.
+ * Important, because the table-wide rule for directly set borders is too.
+ */
+export function cellBorderStyle(borders: TableBorders): string {
+  return (['top', 'bottom', 'left', 'right'] as const)
+    .filter((side) => borders[side])
+    .map((side) => `border-${side}: ${borderCss(borders[side]) ?? 'none'} !important;`)
+    .join('');
+}
+
+/**
+ * Borders set on a table as a whole: a flag per side for the document rules to
+ * look for, with the line itself in a variable the cells pick up.
+ */
+export function tableBorderAttrs(borders: TableBorders): Record<string, string> {
+  const out: Record<string, string> = {};
+  const vars: string[] = [];
+  for (const side of ['top', 'bottom', 'left', 'right', 'insideH', 'insideV'] as const) {
+    if (!borders[side]) continue;
+    out[`data-tb-${side.toLowerCase()}`] = '';
+    vars.push(`--w-tb-${side.toLowerCase()}: ${borderCss(borders[side]) ?? 'none'}`);
+  }
+  if (vars.length) out.style = vars.join(';');
+  return out;
+}
 
 /**
  * Paragraph formatting as declarations. `font` is the paragraph's font,
@@ -308,8 +342,8 @@ export function styleSheet(styles: Styles, scope: string): string {
 
 /** The border a side of a cell takes: the table's edge on the outside, the inside line between. */
 const CELL_SIDES = [
-  ['top', 'insideH', 'tr:first-child >'],
-  ['bottom', 'insideH', 'tr:last-child >'],
+  ['top', 'insideH', ':first-child'],
+  ['bottom', 'insideH', ':last-child'],
   ['left', 'insideV', ''],
   ['right', 'insideV', ''],
 ] as const;
@@ -334,13 +368,70 @@ function tableRules(styles: Styles, id: string, scope: string): string[] {
     const edge = borderCss(borders[side]) ?? 'none';
     const at =
       side === 'top' || side === 'bottom'
-        ? `${table} > tbody > ${row} :is(td, th)`
-        : `${cell}:${side === 'left' ? 'first' : 'last'}-child`;
+        ? `${table} > tbody > tr:where(${row}) > :is(td, th)`
+        : `${cell}:where(:${side === 'left' ? 'first' : 'last'}-child)`;
     rules.push(rule(at, { [`border-${side}`]: edge }));
   }
   const font = run.font ?? resolveParagraphStyle(styles, 'Normal').run.font;
   const text = { ...paraDeclarations(para, font), ...runDeclarations(run) };
   rules.push(rule(`${table} .w-p[data-style="Normal"]`, text));
+  rules.push(...tableRegionRules(styles, id, table));
+  return rules;
+}
+
+const look = (name: string, on = true): string => `[data-look*='"${name}":${String(on)}']`;
+
+/**
+ * Where each region of a table style lands, weakest first as Word layers
+ * them. The conditions sit in `:where()` so they add no weight and the order
+ * alone decides: a header row wins over its first column, which wins over a band.
+ * Bands count from the row after the header, and from the column after the first.
+ */
+const BANDED_ROWS = look('bandedRows');
+const BANDED_COLUMNS = look('bandedColumns');
+const REGION_CELLS: readonly (readonly [
+  Exclude<TableRegion, 'wholeTable'>,
+  condition: string,
+  row: string,
+  cell: string,
+])[] = [
+  ['band1Vert', `${BANDED_COLUMNS}${look('firstColumn')}`, '*', ':nth-child(even)'],
+  ['band1Vert', `${BANDED_COLUMNS}${look('firstColumn', false)}`, '*', ':nth-child(odd)'],
+  ['band2Vert', `${BANDED_COLUMNS}${look('firstColumn')}`, '*', ':nth-child(odd):not(:first-child)'],
+  ['band2Vert', `${BANDED_COLUMNS}${look('firstColumn', false)}`, '*', ':nth-child(even)'],
+  ['band1Horz', `${BANDED_ROWS}${look('firstRow')}`, ':nth-child(even)', '*'],
+  ['band1Horz', `${BANDED_ROWS}${look('firstRow', false)}`, ':nth-child(odd)', '*'],
+  ['band2Horz', `${BANDED_ROWS}${look('firstRow')}`, ':nth-child(odd):not(:first-child)', '*'],
+  ['band2Horz', `${BANDED_ROWS}${look('firstRow', false)}`, ':nth-child(even)', '*'],
+  ['firstCol', look('firstColumn'), '*', ':first-child'],
+  ['lastCol', look('lastColumn'), '*', ':last-child'],
+  ['lastRow', look('lastRow'), ':last-child', '*'],
+  ['firstRow', look('firstRow'), ':first-child', '*'],
+];
+
+/** The parts of a table style its Table Design options switch on and off. */
+function tableRegionRules(styles: Styles, id: string, table: string): string[] {
+  const rules: string[] = [];
+  for (const [region, condition, row, cell] of REGION_CELLS) {
+    const props = resolveTableRegion(styles, id, region);
+    if (!props) continue;
+    const at = `${table}:where(${condition}) > tbody > tr:where(${row}) > :is(td, th):where(${cell})`;
+    const box: Declarations = {};
+    const background = colorCss(props.shading);
+    if (background) box['background-color'] = background;
+    for (const side of ['top', 'bottom', 'left', 'right'] as const) {
+      const border = props.borders?.[side];
+      if (border) box[`border-${side}`] = borderCss(border) ?? 'none';
+    }
+    rules.push(rule(at, box));
+    const font = props.run?.font ?? resolveParagraphStyle(styles, 'Normal').run.font;
+    rules.push(
+      rule(`${at} .w-p[data-style="Normal"]`, {
+        ...paraDeclarations(props.para ?? {}, font),
+        ...runDeclarations(props.run ?? {}),
+      }),
+    );
+  }
   return rules;
 }
 

@@ -180,11 +180,33 @@ describe('css', () => {
     const css = styleSheet(defaultStyles(), '.doc');
     const grid = '.doc table[data-style="TableGrid"]';
     expect(css).toContain(`${grid} > tbody > tr > :is(td, th) { border-top: 0.5pt solid`);
-    expect(css).toContain(`${grid} > tbody > tr:first-child > :is(td, th) { border-top: 0.5pt`);
+    expect(css).toContain(
+      `${grid} > tbody > tr:where(:first-child) > :is(td, th) { border-top: 0.5pt`,
+    );
     expect(css).toContain(`${grid} .w-p[data-style="Normal"] { margin-bottom: 0pt;`);
     expect(css).toContain(
       '.doc table[data-style="TableNormal"] > tbody > tr > :is(td, th) { border-top: none;',
     );
+  });
+
+  it('draws the regions of a table style only when the table asks for them', () => {
+    const styles = defaultStyles();
+    styles.byId.Fancy = {
+      id: 'Fancy',
+      name: 'Fancy',
+      type: 'table',
+      basedOn: 'TableNormal',
+      table: {
+        firstRow: { shading: '#112233', run: { bold: true, color: '#ffffff' } },
+        band1Horz: { shading: '#eeeeee' },
+      },
+    };
+    const css = styleSheet(styles, '.doc');
+    const fancy = '.doc table[data-style="Fancy"]';
+    const first = `${fancy}:where([data-look*='"firstRow":true']) > tbody > tr:where(:first-child)`;
+    expect(css).toContain(`${first} > :is(td, th):where(*) { background-color: #112233;`);
+    expect(css).toContain(`${first} > :is(td, th):where(*) .w-p[data-style="Normal"] {`);
+    expect(css.indexOf(first)).toBeGreaterThan(css.indexOf('#eeeeee'));
   });
 
   it('resolves a table style through the styles it is based on', () => {

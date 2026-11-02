@@ -119,6 +119,33 @@
   vertical-align: top;
 }
 
+/* Borders set on a table itself, which beat its style's. */
+.w-body table[data-tb-insideh] > tbody > tr > :is(td, th) {
+  border-top: var(--w-tb-insideh) !important;
+  border-bottom: var(--w-tb-insideh) !important;
+}
+
+.w-body table[data-tb-insidev] > tbody > tr > :is(td, th) {
+  border-left: var(--w-tb-insidev) !important;
+  border-right: var(--w-tb-insidev) !important;
+}
+
+.w-body table[data-tb-top] > tbody > tr:first-child > :is(td, th) {
+  border-top: var(--w-tb-top) !important;
+}
+
+.w-body table[data-tb-bottom] > tbody > tr:last-child > :is(td, th) {
+  border-bottom: var(--w-tb-bottom) !important;
+}
+
+.w-body table[data-tb-left] > tbody > tr > :is(td, th):first-child {
+  border-left: var(--w-tb-left) !important;
+}
+
+.w-body table[data-tb-right] > tbody > tr > :is(td, th):last-child {
+  border-right: var(--w-tb-right) !important;
+}
+
 .w-body .tableWrapper {
   overflow: visible;
 }

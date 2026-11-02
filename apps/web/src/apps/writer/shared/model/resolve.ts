@@ -1,4 +1,13 @@
-import type { ParaProps, RunProps, StyleDef, Styles, TableBorders, TabStop } from './types';
+import type {
+  ParaProps,
+  RunProps,
+  StyleDef,
+  Styles,
+  TableBorders,
+  TableRegion,
+  TableRegionProps,
+  TabStop,
+} from './types';
 
 /**
  * Works out the formatting a style gives, following `basedOn` back to the
@@ -100,6 +109,29 @@ export function resolveTableStyle(styles: Styles, id: string): ResolvedTable {
     if (whole?.shading) resolved.shading = whole.shading;
   }
   return resolved;
+}
+
+/** A table style's formatting of one region, such as its header row, from the styles it's based on up. */
+export function resolveTableRegion(
+  styles: Styles,
+  id: string,
+  region: Exclude<TableRegion, 'wholeTable'>,
+): TableRegionProps | null {
+  const parts = styleChain(styles, id)
+    .filter((style) => style.type === 'table')
+    .reverse()
+    .flatMap((style) => style.table?.[region] ?? []);
+  return parts.length
+    ? parts.reduce<TableRegionProps>(
+        (out, part) => ({
+          para: mergePara(out.para ?? {}, part.para),
+          run: mergeRun(out.run ?? {}, part.run),
+          borders: { ...out.borders, ...defined(part.borders ?? {}) },
+          shading: part.shading ?? out.shading,
+        }),
+        {},
+      )
+    : null;
 }
 
 /** Run formatting a character style adds on top of its paragraph. */
