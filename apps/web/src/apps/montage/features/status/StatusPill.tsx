@@ -12,6 +12,7 @@ import styles from './StatusPill.module.css';
 
 const SHOW_DELAY_MS = 120;
 const RESULT_MS = 2000;
+const NOTICE_MS = 6000;
 
 /** Status text ending in an ellipsis means the job is still running. */
 const isBusyStatus = (status: string | null) => status?.endsWith('…') ?? false;
@@ -20,6 +21,18 @@ export function StatusPill() {
   const status = useMontage((s) => s.status);
   const [shown, setShown] = useState<{ text: string; busy: boolean } | null>(null);
   const wasBusy = useRef(false);
+  const notice = useMontage((s) => s.notice);
+  const [expired, setExpired] = useState<typeof notice>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => {
+      setExpired(notice);
+    }, NOTICE_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [notice]);
 
   useEffect(() => {
     const busy = isBusyStatus(status);
@@ -51,11 +64,12 @@ export function StatusPill() {
     return undefined;
   }, [status]);
 
-  if (!shown) return null;
+  const text = shown?.text ?? (notice !== expired ? notice?.text : null);
+  if (!text) return null;
   return (
     <div className={styles.pill} role="status">
-      {shown.busy && <span className={styles.spinner} aria-hidden="true" />}
-      {shown.text}
+      {shown?.busy && <span className={styles.spinner} aria-hidden="true" />}
+      {text}
     </div>
   );
 }

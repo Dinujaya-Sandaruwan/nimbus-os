@@ -140,6 +140,8 @@ export interface MontageState {
   /** Timeline clips last copied or cut. */
   clipboard: ClipBoard | null;
   status: string | null;
+  /** Something the user should know about an edit they just made; a new object shows it again. */
+  notice: { text: string } | null;
   playback: Playback | null;
   recording: Recording | null;
   monitors: Record<MonitorId, MonitorSettings>;
@@ -224,6 +226,7 @@ function initialState(project: Project, path: string | null, name: string): Mont
     linkedSelection: true,
     clipboard: null,
     status: null,
+    notice: null,
     playback: null,
     recording: null,
     monitors: { source: DEFAULT_MONITOR, program: DEFAULT_MONITOR },

@@ -38,7 +38,7 @@ describe('StatusPill', () => {
         vi.advanceTimersByTime(ms);
       });
     };
-    return { host, set, tick };
+    return { host, set, tick, store };
   };
 
   it('shows a running job after a delay, then says how it ended and goes', () => {
@@ -51,6 +51,20 @@ describe('StatusPill', () => {
     expect(host.textContent).toBe('Saved a.montage.');
     tick(2100);
     expect(host.textContent).toBe('');
+  });
+
+  it('shows a notice at once for a few seconds, and a new one even with the same words', () => {
+    const { host, tick, store } = mount();
+    act(() => {
+      store.getState().set({ notice: { text: 'Heads up' } });
+    });
+    expect(host.textContent).toBe('Heads up');
+    tick(6100);
+    expect(host.textContent).toBe('');
+    act(() => {
+      store.getState().set({ notice: { text: 'Heads up' } });
+    });
+    expect(host.textContent).toBe('Heads up');
   });
 
   it('never flashes for a job that ends at once, and ignores quiet notes', () => {

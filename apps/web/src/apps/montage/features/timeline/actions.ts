@@ -68,9 +68,17 @@ export function clearSelected(store: MontageStore): void {
   store.getState().set({ selectedClips: [] });
 }
 
+const GAP_HELD =
+  'Ripple Delete left a gap: a clip on a sync-locked track is in the way. Turn off Sync Lock on that track to close it.';
+
 export function rippleDeleteSelected(store: MontageStore): void {
-  edit(store, 'Ripple Delete', (c) => rippleDelete(c.sequence, selection(c)).sequence);
-  store.getState().set({ selectedClips: [] });
+  const report = { held: false };
+  edit(store, 'Ripple Delete', (c) => {
+    const result = rippleDelete(c.sequence, selection(c));
+    report.held = result.held;
+    return result.sequence;
+  });
+  store.getState().set({ selectedClips: [], ...(report.held ? { notice: { text: GAP_HELD } } : {}) });
 }
 
 // Edits at the playhead
@@ -412,7 +420,13 @@ export function labelSelected(store: MontageStore, label: LabelColor): void {
 
 /** Ripple Delete on an empty stretch: closes the gap at `frame` on the track. */
 export function closeGapAt(store: MontageStore, trackId: Id, frame: number): void {
-  edit(store, 'Ripple Delete', (c) => closeGap(c.sequence, trackId, frame).sequence);
+  const report = { held: false };
+  edit(store, 'Ripple Delete', (c) => {
+    const result = closeGap(c.sequence, trackId, frame);
+    report.held = result.held;
+    return result.sequence;
+  });
+  if (report.held) store.getState().set({ notice: { text: GAP_HELD } });
 }
 
 /** Whether `frame` on the track falls in a gap that Ripple Delete could close. */

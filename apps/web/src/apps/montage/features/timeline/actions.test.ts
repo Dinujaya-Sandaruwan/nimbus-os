@@ -9,6 +9,7 @@ import { createMontageStore, sequenceView } from '../../shared/store/store';
 import { liftOrExtract, markIn, markOut, setPlayhead } from '../../shared/commands/sequence';
 import {
   addEdit,
+  closeGapAt,
   copy,
   paste,
   replacementFor,
@@ -63,6 +64,29 @@ describe('timeline commands', () => {
     rippleDeleteSelected(store);
     expect(layout(current())[0]).toEqual(['b 0+30']);
     expect(layout(current())[2]).toEqual([]);
+  });
+
+  it('says why Ripple Delete left a gap when a sync-locked track holds it', () => {
+    const { store, current } = open(({ clip, build }) =>
+      build([[clip('a', 0, 30), clip('b', 30, 30), clip('c', 60, 30)], [clip('title', 10, 70)]]),
+    );
+    selectClips(store, [current().videoTracks[0]!.clips[1]!.id]);
+    rippleDeleteSelected(store);
+    expect(layout(current())[0]).toEqual(['a 0+30', 'c 60+30']);
+    expect(store.getState().notice?.text).toContain('Sync Lock');
+    expect(store.getState().selectedClips).toEqual([]);
+    closeGapAt(store, current().videoTracks[0]!.id, 40);
+    expect(store.getState().notice?.text).toContain('Sync Lock');
+  });
+
+  it('stays quiet when Ripple Delete closes the gap', () => {
+    const { store, current } = open(({ clip, build }) =>
+      build([[clip('a', 0, 30), clip('b', 30, 30)]]),
+    );
+    selectClips(store, [current().videoTracks[0]!.clips[0]!.id]);
+    rippleDeleteSelected(store);
+    expect(layout(current())[0]).toEqual(['b 0+30']);
+    expect(store.getState().notice).toBeNull();
   });
 
   it('pastes copies at the playhead and moves past them', () => {
