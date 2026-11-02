@@ -1,4 +1,6 @@
 /** The Info panel: what is selected, and where the playhead is. */
+import { useMemo } from 'react';
+
 import { getSequence } from '../../shared/model/lookup';
 import { sequenceView, useMontage } from '../../shared/store/store';
 import { formatTimecode } from '../../shared/time';
@@ -6,14 +8,14 @@ import { describeSelection } from './describe';
 import styles from './Info.module.css';
 
 export function InfoPanel() {
+  const project = useMontage((s) => s.project);
   const sequence = useMontage((s) => getSequence(s.project, s.activeSequenceId));
-  const section = useMontage((s) =>
-    describeSelection(
-      s.project,
-      getSequence(s.project, s.activeSequenceId),
-      s.selectedClips,
-      s.selectedItems,
-    ),
+  const selectedClips = useMontage((s) => s.selectedClips);
+  const selectedItems = useMontage((s) => s.selectedItems);
+  // Worked out here, not in a selector: a new object on every read would re-render for ever.
+  const section = useMemo(
+    () => describeSelection(project, sequence, selectedClips, selectedItems),
+    [project, sequence, selectedClips, selectedItems],
   );
   const playhead = useMontage((s) => sequenceView(s, s.activeSequenceId).playhead);
 
@@ -37,12 +39,12 @@ export function InfoPanel() {
         <div className={styles.empty}>Select a clip or an item to see its details.</div>
       )}
       {sequence && (
-        <div className={styles.footer}>
+        <dl className={styles.footer}>
           <div className={styles.row}>
             <dt>{sequence.name}</dt>
             <dd>{formatTimecode(playhead, sequence.rate)}</dd>
           </div>
-        </div>
+        </dl>
       )}
     </div>
   );
