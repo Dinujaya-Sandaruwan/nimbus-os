@@ -53,7 +53,7 @@ describe('the colours on the wall', () => {
   });
 });
 
-describe('the PC under the cursor', () => {
+describe('the lights on the PC', () => {
   const part = () => new MeshBasicMaterial({ color: '#000000' });
   const brightness = (material: MeshBasicMaterial) =>
     material.color.r + material.color.g + material.color.b;
@@ -92,19 +92,9 @@ describe('the PC under the cursor', () => {
     };
   }
 
-  it('stirs the fans and the inside of the case and nothing else', () => {
-    const { rgb, fan, mat, tower } = build();
-    rgb.paint(0, 0, 1, 0.5);
-    expect(brightness(fan.glow)).toBeGreaterThan(0);
-    expect(brightness(tower.interior.board)).toBeGreaterThan(0);
-    expect(tower.caseLight.intensity).toBeGreaterThan(0);
-    expect(brightness(mat)).toBeLessThan(0.1);
-  });
-
-  it('goes fully dark again when the cursor leaves', () => {
+  it('stays fully dark until the press', () => {
     const { rgb, fan, tower } = build();
-    rgb.paint(0, 0, 1, 0.5);
-    rgb.paint(0, 0, 1, 0);
+    rgb.paint(0, 0, 1);
     expect(brightness(fan.glow)).toBe(0);
     expect(tower.caseLight.intensity).toBe(0);
   });
@@ -118,13 +108,5 @@ describe('the PC under the cursor', () => {
     rgb.paint(0.3, 0, 1);
     expect(brightness(room.wash)).toBeCloseTo(wash * 0.25);
     expect(brightness(fan.ring)).toBeCloseTo(ring);
-  });
-
-  it('is as bright as the stir at most, well under the press', () => {
-    const { rgb, fan } = build();
-    rgb.paint(0, 0, 1, 0.25);
-    const stirred = brightness(fan.glow);
-    rgb.paint(0.3, 0, 1);
-    expect(brightness(fan.glow)).toBeGreaterThan(stirred * 3);
   });
 });

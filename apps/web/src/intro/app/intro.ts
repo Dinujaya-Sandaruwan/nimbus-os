@@ -356,7 +356,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     if (state === 'booting' || state === 'moving') return;
     state = 'booting';
     picker.clear();
-    computer.setHovered(false);
     controls.retire();
     window.setTimeout(() => handlers.onPower(), LIGHTS_FIRST_MS);
 
@@ -416,14 +415,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     targets: computer.powerTargets,
     cursor: 'pointer',
     enabled: () => state === 'room',
-    onEnter: () => {
-      computer.setHovered(true);
-      hint.setEmphasis(true);
-    },
-    onLeave: () => {
-      computer.setHovered(false);
-      hint.setEmphasis(false);
-    },
+    onEnter: () => hint.setEmphasis(true),
+    onLeave: () => hint.setEmphasis(false),
     onClick: () => void powerOn(),
   });
   picker.add({
@@ -463,7 +456,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     const shown = wallClockTime(daylight.timeOfDay, new Date());
     room.update(shown, swaySeconds);
     drawnMinute = shown.getMinutes();
-    const stirring = computer.update(dt, elapsed);
+    computer.update(dt, elapsed);
     const looking = rig.update(dt);
     picker.update();
     // The chalk note shows only while the room waits for the power button,
@@ -472,9 +465,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     // Draw again next frame while anything is on the move; the fans spin
     // for as long as the machine is on. A move held for its lights draws
     // nothing new, so it leaves the GPU to compile them until it is woken.
-    return (
-      tweens.busy || (daylight.moving && canMove) || computer.isOn || stirring || looking || writing
-    );
+    return tweens.busy || (daylight.moving && canMove) || computer.isOn || looking || writing;
   });
 
   const benching = import.meta.env.DEV && new URLSearchParams(window.location.search).has('bench');
@@ -536,7 +527,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
             applyDaylight(level);
             await lights.rest(level);
             room.update(benchClock, benchSway);
-            computer.setHovered(false);
             computer.update(0, 0);
             hint.setEmphasis(false);
             hint.draw();
