@@ -20,6 +20,8 @@ const TINT = 0.2;
  */
 export function createTemperedGlass() {
   const sheen = { value: 0 };
+  /** How much more of the room the glass reflects toward grazing angles. By day that reflection is bright enough to hide the parts. */
+  const glance = { value: 3 };
   const material = new MeshPhysicalMaterial({
     color: '#000000',
     roughness: 0.05,
@@ -35,12 +37,13 @@ export function createTemperedGlass() {
   });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.glassSheen = sheen;
-    shader.fragmentShader = `uniform float glassSheen;\n${shader.fragmentShader.replace(
+    shader.uniforms.glassGlance = glance;
+    shader.fragmentShader = `uniform float glassSheen;\nuniform float glassGlance;\n${shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `float glassFacing = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
       float glassGrazing = pow(1.0 - glassFacing, 4.0);
       outgoingLight = reflectedLight.directSpecular
-        + reflectedLight.indirectSpecular * (0.2 + 3.0 * glassGrazing)
+        + reflectedLight.indirectSpecular * (0.2 + glassGlance * glassGrazing)
         + vec3(0.55, 0.62, 0.7) * glassSheen * glassGrazing;
       diffuseColor.a = clamp(${TINT.toFixed(2)} + glassGrazing * 0.5, 0.0, 1.0);
       #include <opaque_fragment>`,
@@ -52,7 +55,8 @@ export function createTemperedGlass() {
     material,
     /** 0 (night) to 1 (day): the dark room needs the sheen; by day the room's reflection is enough. */
     daylight(t: number): void {
-      material.envMapIntensity = lerp3(t, 2.4, 1.6, 0.6);
+      material.envMapIntensity = lerp3(t, 2.4, 1.6, 0.35);
+      glance.value = lerp3(t, 3, 2.4, 1);
       sheen.value = lerp3(t, 0.09, 0.05, 0);
     },
   };
