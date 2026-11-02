@@ -75,6 +75,7 @@
 }
 
 .body {
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
@@ -123,6 +124,43 @@
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.busyStrip {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  height: 2px;
+  pointer-events: none;
+  animation: strip-appear 0.1s linear 0.12s backwards;
+}
+
+.busyStrip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: var(--accent, rgb(20 115 230));
+  animation: strip-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes strip-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@keyframes strip-appear {
+  from {
+    opacity: 0;
+  }
 }
 
 .placeholder {

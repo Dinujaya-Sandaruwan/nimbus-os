@@ -3,14 +3,18 @@
  * title, the settings, an optional Preview switch and OK/Cancel. Enter
  * confirms and Escape cancels; keys don't reach the canvas behind it.
  */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { afterPaint, isLarge } from '../../commands/busy';
+import { StudioContext } from '../../state/store';
+import { Spinner } from '../Spinner';
 import styles from './Dialog.module.css';
 
 interface DialogProps {
   title: string;
   children: ReactNode;
-  onOk: () => void;
+  /** May be async, or heavy on a big canvas: OK shows it's working meanwhile. */
+  onOk: () => unknown;
   onCancel: () => void;
   okLabel?: string;
   okDisabled?: boolean;
@@ -33,6 +37,27 @@ export function Dialog({
   width = 380,
 }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const store = useContext(StudioContext);
+  const [pending, setPending] = useState(false);
+  const running = useRef(false);
+
+  const confirm = async (): Promise<void> => {
+    if (running.current || okDisabled) return;
+    running.current = true;
+    const large = store ? isLarge(store.getState().doc) : false;
+    if (large) setPending(true);
+    try {
+      if (large) await afterPaint();
+      const result = onOk();
+      if (result instanceof Promise) {
+        setPending(true);
+        await result;
+      }
+    } finally {
+      running.current = false;
+      setPending(false);
+    }
+  };
 
   useEffect(() => {
     // Focus the first control, so keys go to the dialog and not the canvas.
@@ -44,15 +69,14 @@ export function Dialog({
     event.stopPropagation();
     if (event.key === 'Escape') {
       event.preventDefault();
-      onCancel();
+      if (!pending) onCancel();
     } else if (
       event.key === 'Enter' &&
       !(event.target instanceof HTMLTextAreaElement) &&
-      !(event.target instanceof HTMLButtonElement) &&
-      !okDisabled
+      !(event.target instanceof HTMLButtonElement)
     ) {
       event.preventDefault();
-      onOk();
+      void confirm();
     }
   };
 
@@ -84,7 +108,7 @@ export function Dialog({
             )}
             {extra}
           </div>
-          <button type="button" className={styles.button} onClick={onCancel}>
+          <button type="button" className={styles.button} disabled={pending} onClick={onCancel}>
             Cancel
           </button>
           <button
@@ -92,9 +116,17 @@ export function Dialog({
             className={styles.button}
             data-primary
             disabled={okDisabled}
-            onClick={onOk}
+            aria-busy={pending}
+            onClick={() => void confirm()}
           >
-            {okLabel}
+            <span className={styles.okLabel} data-pending={pending || undefined}>
+              {okLabel}
+            </span>
+            {pending && (
+              <span className={styles.okSpinner}>
+                <Spinner />
+              </span>
+            )}
           </button>
         </div>
       </div>

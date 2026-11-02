@@ -61,6 +61,8 @@ export interface StudioState {
   cloneSource: Point | null;
   showGuides: boolean;
   showRulers: boolean;
+  /** What the window is waiting for, with the spinner up. */
+  busy: string | null;
   /** A guide being dragged, not yet part of the document. */
   draftGuide: Guide | null;
   showSelection: boolean;
@@ -136,6 +138,7 @@ export function createStudioStore(doc: Doc, path: string | null, name: string): 
       cloneSource: null,
       showGuides: true,
       showRulers: true,
+      busy: null,
       draftGuide: null,
       showSelection: true,
       status: null,

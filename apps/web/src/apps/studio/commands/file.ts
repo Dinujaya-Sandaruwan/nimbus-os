@@ -26,6 +26,7 @@ import {
   type SaveFormat,
 } from '../io/files';
 import { isDirty, type StudioStore } from '../state/store';
+import { whileBusy } from './busy';
 
 export interface CommandContext {
   store: StudioStore;
@@ -75,22 +76,41 @@ export async function openFile(ctx: CommandContext): Promise<void> {
   const state = ctx.store.getState();
   // An untouched untitled window takes the file; otherwise open another window.
   if (!state.path && !isDirty(state) && state.history.index === 0) {
-    try {
-      state.load(await loadFile(target), target, basename(target));
-    } catch (error) {
-      await alert(ctx, `“${basename(target)}” couldn’t be opened.`, error);
-    }
+    await reload(ctx, target, 'opened', `Opening ${basename(target)}…`);
   } else {
     launchApp('studio', { path: target });
   }
 }
 
+/** Loads `target` into this window, under the spinner. */
+async function reload(
+  ctx: CommandContext,
+  target: string,
+  verb: string,
+  label: string,
+): Promise<void> {
+  try {
+    await whileBusy(ctx.store, label, async () => {
+      const doc = await loadFile(target);
+      ctx.store.getState().load(doc, target, basename(target));
+    });
+  } catch (error) {
+    await alert(ctx, `“${basename(target)}” couldn’t be ${verb}.`, error);
+  }
+}
+
 async function write(ctx: CommandContext, target: string): Promise<boolean> {
+  const saved = await whileBusy(ctx.store, `Saving ${basename(target)}…`, () =>
+    writeNow(ctx, target),
+  );
+  return saved ?? false;
+}
+
+async function writeNow(ctx: CommandContext, target: string): Promise<boolean> {
   const format = formatFor(target) ?? SAVE_FORMATS[0];
   if (!format) return false;
   const { doc, setStatus } = ctx.store.getState();
   try {
-    setStatus(`Saving ${basename(target)}…`);
     const bytes = await writeDocument(doc, format);
     await fs.write(target, bytes);
     // Whatever changed while writing still counts as unsaved.
@@ -154,27 +174,26 @@ export async function exportFile(
       : typed
         ? chosen.replace(/\.[^./]+$/, `.${format.extension}`)
         : `${chosen}.${format.extension}`;
-  try {
-    setStatus(`Exporting ${basename(target)}…`);
-    const bytes = await encodeExport(exportPixels(doc, format, options), format, options.quality);
-    await fs.write(target, bytes);
-    setStatus(`Exported ${basename(target)}.`);
-    return true;
-  } catch (error) {
-    setStatus(null);
-    await alert(ctx, `“${basename(target)}” couldn’t be exported.`, error);
-    return false;
-  }
+  const label = `Exporting ${basename(target)}…`;
+  const done = await whileBusy(ctx.store, label, async () => {
+    try {
+      const bytes = await encodeExport(exportPixels(doc, format, options), format, options.quality);
+      await fs.write(target, bytes);
+      setStatus(`Exported ${basename(target)}.`);
+      return true;
+    } catch (error) {
+      setStatus(null);
+      await alert(ctx, `“${basename(target)}” couldn’t be exported.`, error);
+      return false;
+    }
+  });
+  return done ?? false;
 }
 
 export async function revertFile(ctx: CommandContext): Promise<void> {
   const { path } = ctx.store.getState();
   if (!path) return;
-  try {
-    ctx.store.getState().load(await loadFile(path), path, basename(path));
-  } catch (error) {
-    await alert(ctx, `“${basename(path)}” couldn’t be reopened.`, error);
-  }
+  await reload(ctx, path, 'reopened', `Reopening ${basename(path)}…`);
 }
 
 /** What File › New makes. */

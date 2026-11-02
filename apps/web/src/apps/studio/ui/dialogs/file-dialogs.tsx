@@ -10,6 +10,7 @@ import type { RGB } from '../../engine/color';
 import { MAX_SIDE } from '../../io/codec';
 import { encodeExport, exportPixels, SAVE_FORMATS, type SaveFormat } from '../../io/files';
 import type { ToolApi } from '../../tools/types';
+import { Spinner } from '../Spinner';
 import { Dialog } from './Dialog';
 import styles from './dialogs.module.css';
 import { ChoiceField, ColorField, Columns, NumberField, Section, TextField } from './fields';
@@ -182,10 +183,13 @@ export function ExportDialog({ api, onClose }: DialogProps) {
   const [scale, setScale] = useState(100);
   const [matteColor, setMatteColor] = useState<RGB>({ r: 255, g: 255, b: 255 });
   const [encoded, setEncoded] = useState<Encoded | 'failed' | null>(null);
+  const [estimated, setEstimated] = useState('');
 
   const width = Math.max(1, Math.round((doc.width * scale) / 100));
   const height = Math.max(1, Math.round((doc.height * scale) / 100));
   const options = { quality: quality / 100, scale: scale / 100, matte: matteColor };
+
+  const settings = JSON.stringify([format?.extension, quality, scale, matteColor]);
 
   // Encodes the real output after a pause, for its size and a preview.
   useEffect(() => {
@@ -203,15 +207,20 @@ export function ExportDialog({ api, onClose }: DialogProps) {
           if (cancelled) return;
           url = URL.createObjectURL(new Blob([bytes], { type: format.mime }));
           setEncoded({ bytes: bytes.length, url });
+          setEstimated(settings);
         })
-        .catch(() => !cancelled && setEncoded('failed'));
+        .catch(() => {
+          if (cancelled) return;
+          setEncoded('failed');
+          setEstimated(settings);
+        });
     }, 250);
     return () => {
       cancelled = true;
       window.clearTimeout(handle);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [api, format, quality, scale, matteColor]);
+  }, [api, format, quality, scale, matteColor, settings]);
 
   if (!format) return null;
   const fit = Math.min(1, PREVIEW_SIDE / Math.max(width, height));
@@ -221,9 +230,8 @@ export function ExportDialog({ api, onClose }: DialogProps) {
       title="Export As"
       okLabel="Export…"
       width={420}
-      onOk={() => {
-        onClose();
-        void exportFile(api, format, options);
+      onOk={async () => {
+        if (await exportFile(api, format, options)) onClose();
       }}
       onCancel={onClose}
     >
@@ -239,6 +247,12 @@ export function ExportDialog({ api, onClose }: DialogProps) {
       <div className={styles.info}>
         {width} × {height} px ·{' '}
         {encoded === null ? 'Estimating…' : encoded === 'failed' ? '—' : kilobytes(encoded.bytes)}
+        {estimated !== settings && (
+          <>
+            {' '}
+            <Spinner size={10} />
+          </>
+        )}
       </div>
       <Section title="File Settings">
         <ChoiceField

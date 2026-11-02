@@ -17,6 +17,7 @@ import {
 } from './commands/file';
 import { createDocument, type Doc } from './engine/document';
 import { createStudioStore, isDirty, StudioContext, type StudioStore } from './state/store';
+import { Spinner } from './ui/Spinner';
 import { Workspace } from './ui/Workspace';
 import styles from './ui/Workspace.module.css';
 
@@ -70,6 +71,12 @@ function Editor({ store }: { store: StudioStore }) {
 
   useCloseGuard(() => confirmDiscard(ctx));
 
+  useEffect(() => {
+    // For checking pixels from the console or a test script.
+    if (import.meta.env.DEV)
+      Object.assign(globalThis, { __studio: { store, windowId: window.id } });
+  }, [store, window.id]);
+
   return (
     <StudioContext.Provider value={store}>
       <Workspace />
@@ -96,9 +103,13 @@ export default function StudioApp({ args }: AppProps) {
       onDoubleClick={() => window.toggleMaximize()}
     >
       <div className={styles.placeholder} role={loaded.kind === 'error' ? 'alert' : undefined}>
-        {loaded.kind === 'error'
-          ? `“${path ? basename(path) : ''}” couldn’t be opened. ${loaded.message}`
-          : `Opening ${path ? basename(path) : ''}…`}
+        {loaded.kind === 'error' ? (
+          `“${path ? basename(path) : ''}” couldn’t be opened. ${loaded.message}`
+        ) : (
+          <span>
+            <Spinner /> Opening {path ? basename(path) : ''}…
+          </span>
+        )}
       </div>
     </div>
   );

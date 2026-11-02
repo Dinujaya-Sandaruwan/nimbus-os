@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { useStudio } from '../state/store';
 import { clampZoom, formatZoom } from '../state/view';
+import { Spinner } from './Spinner';
 import styles from './Workspace.module.css';
 
 const MESSAGE_TIME = 4000;
@@ -66,7 +67,7 @@ export function StatusBar({ onZoom }: { onZoom: (zoom: number) => void }) {
         </span>
       )}
       <span className={styles.message} role="status">
-        {status}
+        {status?.endsWith('…') && <Spinner />} {status}
       </span>
     </div>
   );

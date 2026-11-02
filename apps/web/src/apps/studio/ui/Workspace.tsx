@@ -27,6 +27,12 @@ const typing = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
+/** A strip across the top of the canvas while the window is waiting on something. */
+function BusyStrip() {
+  const busy = useStudio((s) => s.busy !== null);
+  return busy ? <div className={styles.busyStrip} /> : null;
+}
+
 function TitleBar({ api }: { api: ToolApi }) {
   const window = useWindow();
   const name = useStudio((s) => s.name);
@@ -128,6 +134,7 @@ export function Workspace() {
       <TitleBar api={api} />
       <OptionsBar api={api} />
       <div className={styles.body}>
+        <BusyStrip />
         <Toolbox
           onEditColor={(target) => store.getState().set({ dialog: { kind: 'color', target } })}
         />

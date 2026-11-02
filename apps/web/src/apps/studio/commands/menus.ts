@@ -5,6 +5,7 @@
 import { activeLayer, type Studio } from '../state/store';
 import { clearGuides } from '../tools/guides';
 import type { ToolApi } from '../tools/types';
+import { heavyMenu } from './busy';
 import { openFile, revertFile, saveFile, saveFileAs } from './file';
 import { editMenu } from './edit';
 import { filterMenu } from './filter';
@@ -116,10 +117,10 @@ export function buildMenus(api: ToolApi): StudioMenu[] {
   return [
     fileMenu(api, state),
     editMenu(api, state),
-    imageMenu(api, state),
-    layerMenu(api, state),
-    selectMenu(api, state),
-    filterMenu(api, state),
+    heavyMenu(api.store, imageMenu(api, state)),
+    heavyMenu(api.store, layerMenu(api, state)),
+    heavyMenu(api.store, selectMenu(api, state)),
+    heavyMenu(api.store, filterMenu(api, state)),
     viewMenu(api, state),
   ];
 }
