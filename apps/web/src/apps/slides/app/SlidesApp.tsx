@@ -14,6 +14,7 @@ import { describeProblem, loadDeck, openedAs } from '../features/file/load';
 import { SaveGuard } from '../features/file/SaveGuard';
 import { templateById } from '../features/file/templates';
 import { createSlidesStore, isDirty, SlidesContext, type SlidesState } from '../shared/store/store';
+import { Spinner } from '../shared/ui/Spinner';
 
 import { FORMATS } from './formats';
 import { Workspace } from './Workspace';
@@ -110,7 +111,10 @@ export default function SlidesApp({ args }: AppProps) {
             <p>{opening.message}</p>
           </div>
         ) : (
-          `Opening “${name}”…`
+          <span className={styles.opening}>
+            <Spinner size={16} />
+            Opening “{name}”…
+          </span>
         )}
       </div>
     </div>

@@ -54,6 +54,12 @@
   text-align: center;
 }
 
+.opening {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Everything the backstage covers: the title bar stays above it. */
 .stage {
   position: relative;
