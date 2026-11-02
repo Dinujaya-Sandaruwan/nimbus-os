@@ -186,11 +186,16 @@ export function isEmptyText(text: TextBody | undefined): boolean {
   return !text || text.paras.every((para) => para.runs.every((run) => run.text === ''));
 }
 
-/** The text a placeholder shows until typed in, from its layout. */
+/** What every layout says in its own placeholders: instructions for editing the layout. */
+const STOCK_LAYOUT_TEXT = /^click to edit master\b/i;
+
+/** The text a placeholder shows until typed in: its layout's own prompt, if it wrote one. */
 export function promptOf(deck: Deck, surface: Surface, ph: Placeholder): string {
   const [ancestor] = placeholderChain(deck, surface, ph);
-  if (ancestor?.kind === 'shape' && !isEmptyText(ancestor.text))
-    return ancestor.text?.paras[0]?.runs.map((run) => run.text).join('') ?? '';
+  if (ancestor?.kind === 'shape' && !isEmptyText(ancestor.text)) {
+    const own = ancestor.text?.paras[0]?.runs.map((run) => run.text).join('') ?? '';
+    if (!STOCK_LAYOUT_TEXT.test(own)) return own;
+  }
   if (ph.type === 'title' || ph.type === 'ctrTitle') return 'Click to add title';
   if (ph.type === 'subTitle') return 'Click to add subtitle';
   return 'Click to add text';
