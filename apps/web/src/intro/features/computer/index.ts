@@ -29,8 +29,6 @@ const SPLASH_LEVEL = 0.9;
 /** How much of its light the PC still throws on the wall at those hours. */
 const ROOM_LIGHT_EVENING = 0.6;
 const ROOM_LIGHT_DAY = 0.16;
-/** How far into the boot the first frame after the press lands, in seconds. */
-const PRESS_HEAD_START = 0.06;
 
 /**
  * The gaming PC: tower, monitor, keyboard and mouse. It idles in standby
@@ -59,11 +57,9 @@ export function buildComputer() {
   let silence: () => void = () => undefined;
   /**
    * Seconds since the press, on the wall clock: a heavy frame must not hold
-   * the lights back, the first frame after the press least of all. It starts
-   * a little in, so that frame is already lit, not the first step of a fade.
+   * the lights back.
    */
-  const bootClock = (): number =>
-    state.on ? (performance.now() - state.pressedAt) / 1000 + PRESS_HEAD_START : 0;
+  const bootClock = (): number => (state.on ? (performance.now() - state.pressedAt) / 1000 : 0);
 
   return {
     group,
@@ -129,7 +125,7 @@ export function buildComputer() {
 
     /**
      * Presses the button and boots the machine. Resolves once the RGB has
-     * come on, the monitor has woken and the visitor has seen it, two seconds on.
+     * come on, the monitor has woken and the visitor has seen it.
      */
     async powerOn(tweens: Tweens): Promise<void> {
       if (state.on) return;
@@ -171,9 +167,9 @@ export function buildComputer() {
         monitor.standby.color.copy(ACTIVE_LED);
         // The panel wakes a beat after the beep, its backlight ramping up.
         void tweens.run({
-          duration: 0.5,
-          delay: 0.25,
-          easing: ease.outCubic,
+          duration: BOOT.panelFade,
+          delay: BOOT.panelDelay,
+          easing: ease.inOutSine,
           update: (t) => monitor.screen.emissive.setScalar(t * SPLASH_LEVEL),
         });
       });

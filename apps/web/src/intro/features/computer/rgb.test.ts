@@ -2,38 +2,60 @@ import { Color, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { DeskLights } from './deskLights';
-import { BOOT, createRgb, lit, roomHue, surge } from './rgb';
+import { BOOT, createRgb, crest, lit, roomHue } from './rgb';
 import type { Tower } from './tower';
 
 describe('the boot lights', () => {
-  it('has every part on within a third of a second of the press', () => {
-    const lastOn = Math.max(
-      BOOT.pump,
-      BOOT.gpu,
-      BOOT.ram + 3 * BOOT.ramStep,
-      BOOT.fan + 5 * BOOT.fanStep,
-      BOOT.peripherals,
-    );
-    expect(lit(lastOn + 0.1, lastOn)).toBe(1);
-    expect(lastOn + 0.1).toBeLessThan(0.35);
-    expect(BOOT.frontTo).toBeLessThan(0.35);
+  const lastFan = BOOT.fan + 5 * BOOT.fanStep;
+
+  it('answers the press with the power ring alone', () => {
+    expect(BOOT.fan).toBeGreaterThan(BOOT.blinks / 2);
+    expect(lit(0.1, BOOT.fan, BOOT.fanFade)).toBe(0);
+    expect(lit(0.1, BOOT.inside, BOOT.insideFade)).toBe(0);
   });
 
-  it('lights the first part on the first frame after the press', () => {
-    // The clock starts 60 ms in, and a frame is at most about another 17 ms away.
-    expect(lit(0.06, BOOT.pump)).toBeGreaterThan(0.8);
+  it('starts climbing soon after, so the press is never left hanging', () => {
+    expect(lit(0.5, BOOT.fan, BOOT.fanFade)).toBeGreaterThan(0);
   });
 
-  it('starts bright and eases down to steady', () => {
-    expect(surge(0)).toBeGreaterThan(1.5);
-    expect(surge(0.3)).toBeLessThan(surge(0));
-    expect(surge(BOOT.monitor)).toBe(1);
+  it('comes on slowly, part by part, with the fans leading', () => {
+    expect(lastFan + BOOT.fanFade).toBeGreaterThan(2);
+    expect(BOOT.fan).toBeLessThan(BOOT.pump);
+    expect(BOOT.pump).toBeLessThan(BOOT.trims);
+    expect(lit(1, lastFan, BOOT.fanFade)).toBe(0);
+    expect(lit(1, BOOT.fan, BOOT.fanFade)).toBeGreaterThan(0.5);
   });
 
-  it('stays on the lit PC about two seconds, long enough to see it', () => {
-    expect(BOOT.done).toBeGreaterThanOrEqual(1.8);
-    expect(BOOT.done).toBeLessThanOrEqual(2.2);
-    expect(BOOT.monitor).toBeLessThan(BOOT.done);
+  it('has every part fully on by the top of the climb', () => {
+    const ends = [
+      lastFan + BOOT.fanFade,
+      BOOT.inside + BOOT.insideFade,
+      BOOT.pump + BOOT.partFade,
+      BOOT.ram + 3 * BOOT.ramStep + BOOT.partFade,
+      BOOT.gpu + BOOT.partFade,
+      BOOT.frontTo,
+      BOOT.pools + BOOT.poolFade,
+      BOOT.trims + BOOT.trimFade,
+      BOOT.peripherals + BOOT.trimFade,
+    ];
+    expect(Math.max(...ends)).toBeLessThanOrEqual(BOOT.full);
+    expect(BOOT.fansFull).toBeLessThanOrEqual(BOOT.full);
+  });
+
+  it('crests at the top of the climb and settles before the camera leaves', () => {
+    expect(crest(0)).toBe(1);
+    expect(crest(BOOT.full)).toBeGreaterThan(1.2);
+    expect(crest(BOOT.full - 0.2)).toBeLessThan(crest(BOOT.full));
+    expect(crest(BOOT.done)).toBe(1);
+  });
+
+  it('wakes the monitor once the PC is on and lets it be seen before moving on', () => {
+    expect(BOOT.monitor).toBeGreaterThan(BOOT.full);
+    expect(BOOT.monitor + BOOT.panelDelay + BOOT.panelFade).toBeLessThan(BOOT.done);
+  });
+
+  it('gets on with it: the camera leaves within five seconds', () => {
+    expect(BOOT.done).toBeLessThanOrEqual(5);
   });
 });
 
@@ -93,11 +115,11 @@ describe('the lights on the PC', () => {
 
   it('dims the glow on the room in a bright room, not the fans', () => {
     const { rgb, fan, room } = build();
-    rgb.paint(0.3, 0, 1);
+    rgb.paint(BOOT.done, 0, 1);
     const ring = brightness(fan.ring);
     const wash = brightness(room.wash);
     rgb.setRoomLight(0.25);
-    rgb.paint(0.3, 0, 1);
+    rgb.paint(BOOT.done, 0, 1);
     expect(brightness(room.wash)).toBeCloseTo(wash * 0.25);
     expect(brightness(fan.ring)).toBeCloseTo(ring);
   });
