@@ -2,6 +2,7 @@ import {
   CylinderGeometry,
   Group,
   MeshStandardMaterial,
+  type Object3D,
   PlaneGeometry,
   SphereGeometry,
 } from 'three';
@@ -76,18 +77,9 @@ function buildPrint(): Group {
 }
 
 /** The rest of the room: rug, plants, ceiling light, a print and a guitar. */
-export function buildDecor(): Group {
-  const group = new Group();
-  group.name = 'decor';
-  group.add(
-    buildRug(),
-    buildFloorPlant(),
-    buildDeskPlant(),
-    buildCeilingLight(),
-    buildPrint(),
-    placeGuitar(),
-  );
-  return group;
+/** The room's decor, piece by piece, so the loader can paint between them. */
+export function decorParts(): (() => Object3D)[] {
+  return [buildRug, buildFloorPlant, buildDeskPlant, buildCeilingLight, buildPrint, placeGuitar];
 }
 
 /** The guitar on its stand between the door and the bedside table, turned a little to the room. */

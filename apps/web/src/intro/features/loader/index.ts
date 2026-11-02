@@ -38,6 +38,22 @@ export function createLoader(container: HTMLElement) {
   };
 }
 
+/**
+ * Hands the main thread back to the browser for a moment, without waiting for
+ * a frame: input and the loader's own animation get a turn between slices of
+ * work. `scheduler.yield` where there is one, else a message, which (unlike
+ * setTimeout) isn't clamped to 4 ms once calls nest.
+ */
+export function yieldToPage(): Promise<void> {
+  const { scheduler } = globalThis as { scheduler?: { yield?: () => Promise<void> } };
+  if (scheduler?.yield) return scheduler.yield();
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => resolve();
+    channel.port2.postMessage(null);
+  });
+}
+
 /** Lets the browser paint the loader between heavy synchronous build steps. */
 export function nextPaint(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));

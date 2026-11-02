@@ -6,7 +6,7 @@ import { buildComputer } from '@/intro/features/computer';
 import { createControls } from '@/intro/features/controls';
 import { createDaylightCycle, nextTimeOfDay, wallClockTime } from '@/intro/features/daylight';
 import { createHint } from '@/intro/features/hint';
-import { createLoader, nextPaint } from '@/intro/features/loader';
+import { createLoader, nextPaint, yieldToPage } from '@/intro/features/loader';
 import { buildNotice } from '@/intro/features/notice';
 import { roomSteps } from '@/intro/features/room';
 import { createTweens, wait } from '@/intro/shared/anim/tweens';
@@ -53,8 +53,10 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     compileMs: 0,
     firstFrameAt: 0,
     firstFrameMs: 0,
-    /** Each build step, by its loader label. */
+    /** The build steps under each loader label, added up. */
     steps: {} as Record<string, number>,
+    /** Every build step on its own, in the order they ran: [label, ms]. */
+    runs: [] as [string, number][],
     /** Main-thread tasks over 50 ms since navigation: [start, duration]. */
     longTasks: [] as [number, number][],
   };
@@ -72,7 +74,9 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     try {
       return run();
     } finally {
-      timings.steps[label] = Math.round(performance.now() - from);
+      const ms = performance.now() - from;
+      timings.steps[label] = Math.round((timings.steps[label] ?? 0) + ms);
+      timings.runs.push([label, Math.round(ms)]);
     }
   };
   const loader = createLoader(document.body);
@@ -156,6 +160,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     refreshShadows(fading ? [] : fixedShadows);
   };
   const daylight = createDaylightCycle(applyDaylight);
+  await yieldToPage();
   // Parts built alike share one material. Any the daylight changes keep
   // their own: the sweep shows which, and the room is put back after it.
   const materials = timed('materials', () =>
@@ -167,6 +172,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
       applyDaylight(daylight.level);
     }),
   );
+  await yieldToPage();
   // Static parts that share a material are drawn as one mesh per part of
   // the room. The pointer's targets stay as they are to be picked.
   const pickable = [...computer.powerTargets, ...notice.linkTargets, ...notice.paperTargets];
@@ -179,6 +185,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
       ? buildNormalStandIns(scene, NORMALS_LAYER, { keep: pickable })
       : null;
   if (standIns) stage.useNormalsLayer();
+  await yieldToPage();
   // The window's mirror draws only what would show in it.
   const mirrored = chooseMirrored(scene);
   freezeStatic(scene);

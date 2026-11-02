@@ -6,6 +6,7 @@ import {
   InstancedMesh,
   Matrix4,
   MeshStandardMaterial,
+  type Object3D,
   PlaneGeometry,
   Quaternion,
   SphereGeometry,
@@ -274,9 +275,7 @@ function buildDeskProps(): Group {
   return group;
 }
 
-export function buildProps(): Group {
-  const group = new Group();
-  group.name = 'props';
-  group.add(buildShelfProps(), buildDeskProps());
-  return group;
+/** The shelf's and the desk's props, a set at a time, so the loader can paint between them. */
+export function propsParts(): (() => Object3D)[] {
+  return [buildShelfProps, buildDeskProps];
 }

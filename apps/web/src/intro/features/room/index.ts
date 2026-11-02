@@ -1,4 +1,4 @@
-import { Group, type PerspectiveCamera } from 'three';
+import { Group, type Object3D, type PerspectiveCamera } from 'three';
 
 import { ROOM, SCONCE, WINDOW } from '@/intro/shared/layout';
 import { allOf, type Daylight } from '@/intro/shared/render/daylight';
@@ -7,13 +7,13 @@ import type { Quality } from '@/intro/shared/render/quality';
 
 import { BEDSIDE_LAMP, buildBed } from './bed';
 import { buildClock } from './clock';
-import { buildClutter } from './clutter';
-import { buildDecor } from './decor';
+import { clutterParts } from './clutter';
+import { decorParts } from './decor';
 import { buildDoor } from './door';
 import { buildFurniture } from './furniture';
 import { buildLighting } from './lighting';
 import { buildPoster } from './poster';
-import { buildProps } from './props';
+import { propsParts } from './props';
 import { buildSconce } from './sconce';
 import { buildShell } from './shell';
 import { buildWardrobe } from './wardrobe';
@@ -53,7 +53,10 @@ const DAY_PANELS: GlowPanel[] = [
   },
 ];
 
-/** Room build steps, so the loader can report progress between them. */
+/**
+ * Room build steps, so the loader can report progress between them. Each is
+ * kept short: a step blocks the page while it runs.
+ */
 export function roomSteps(quality: Quality) {
   const group = new Group();
   group.name = 'room';
@@ -65,16 +68,35 @@ export function roomSteps(quality: Quality) {
     daylights.push(daylight);
     return part;
   };
+  /**
+   * One step per piece of a named part of the room. The part joins the room
+   * with its first piece, so the room's children keep their order.
+   */
+  const pieces = (name: string, label: string, builds: (() => Object3D)[]) => {
+    const part = new Group();
+    part.name = name;
+    return builds.map((build, index): [string, () => void] => [
+      label,
+      () => {
+        if (index === 0) group.add(part);
+        part.add(build());
+      },
+    ]);
+  };
 
   const steps: [label: string, run: () => void][] = [
     [
       'Putting up walls',
       () => {
-        const shell = buildShell();
-        const poster = buildPoster();
+        group.add(buildShell(), buildPoster());
+      },
+    ],
+    [
+      'Putting up walls',
+      () => {
         const window = buildWindow();
         animateWindow = window.animate;
-        group.add(shell, poster, take(window));
+        group.add(take(window));
       },
     ],
     ['Wiring the lights', () => group.add(take(buildLighting(quality)), take(buildSconce()))],
@@ -85,8 +107,10 @@ export function roomSteps(quality: Quality) {
       },
     ],
     ['Making the bed', () => group.add(take(buildBed(quality)))],
-    ['Furnishing the room', () => group.add(buildDoor(), buildWardrobe(), buildDecor())],
-    ['Making a mess', () => group.add(buildProps(), buildClutter())],
+    ['Furnishing the room', () => group.add(buildDoor(), buildWardrobe())],
+    ...pieces('decor', 'Furnishing the room', decorParts()),
+    ...pieces('props', 'Making a mess', propsParts()),
+    ...pieces('clutter', 'Making a mess', clutterParts()),
   ];
 
   return {
