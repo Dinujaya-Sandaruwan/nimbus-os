@@ -7,7 +7,7 @@ import type { Sheet } from '../../shared/model/sheet';
 import { getStyle, type StyleTable } from '../../shared/model/styles';
 import type { DateSystem } from '../../shared/format/dates';
 import { fillColor } from '../../shared/render/cellCss';
-import { cellText, textPad } from '../../shared/render/cellText';
+import { cellText, formulaShown, textPad } from '../../shared/render/cellText';
 import { fillBackground } from '../../shared/render/fillCss';
 
 import { Items } from './Items';
@@ -53,7 +53,8 @@ export const MergeLayer = memo(function MergeLayer(props: MergeLayerProps) {
         ? lookOf(props.decorators, sheet, merge.top, merge.left, cell, style)
         : null;
       const fill = look?.fill ?? fillColor(style.fill);
-      const text = cellText(cell, style, look, width, scale, props.dateSystem, fill);
+      const [shown, shownStyle] = formulaShown(props.sheet, cell, style);
+      const text = cellText(shown, shownStyle, look, width, scale, props.dateSystem, fill);
       const items: RowItem[] = [];
       if (fill)
         items.push({

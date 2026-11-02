@@ -53,6 +53,7 @@ import { SortFilterButton } from '../SortFilterMenu';
 
 import { DataTab } from './DataTab';
 import { FormulasTab } from './FormulasTab';
+import { AuditingGroup, CalculationGroup } from '../../features/auditing';
 import { FormatButton } from './FormatButton';
 import { HomeTab } from './HomeTab';
 import { InsertTab } from './InsertTab';
@@ -129,6 +130,8 @@ export function ribbonTabs(): TabDef[] {
           autoSum={<AutoSumButton large />}
           functionMenus={<FunctionMenus />}
           definedNames={<DefinedNames />}
+          auditing={<AuditingGroup />}
+          calculation={<CalculationGroup />}
         />
       ),
     },

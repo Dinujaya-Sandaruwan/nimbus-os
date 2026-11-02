@@ -1,0 +1,31 @@
+.reference {
+  margin-bottom: 8px;
+}
+
+.label {
+  margin-bottom: 4px;
+}
+
+.evaluation {
+  overflow: auto;
+  min-height: 84px;
+  max-height: 200px;
+  padding: 6px 8px;
+  border: 1px solid var(--border, #8a8a8a);
+  background: var(--surface, #fff);
+  font-family: Consolas, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.evaluation u {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+.none {
+  font-family: inherit;
+  opacity: 0.7;
+}

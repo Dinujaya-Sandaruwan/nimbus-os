@@ -111,6 +111,7 @@ export function readSheetView(sheetViews: Element | undefined, sheet: Sheet) {
   const view = kid(sheetViews, 'sheetView');
   if (!view) return;
   sheet.showGridlines = boolAttr(view, 'showGridLines', true);
+  if (boolAttr(view, 'showFormulas', false)) sheet.showFormulas = true;
   const zoom = numAttr(view, 'zoomScale');
   if (zoom !== undefined && zoom > 0) sheet.zoom = Math.max(10, Math.min(400, Math.round(zoom)));
 

@@ -1,6 +1,6 @@
 import type { CellLook } from '../grid/contracts';
 import type { Cell } from '../model/cells';
-import { pxToChars } from '../model/sheet';
+import { pxToChars, type Sheet } from '../model/sheet';
 import type { CellStyle } from '../model/styles';
 import type { DateSystem } from '../format/dates';
 import { formatValue } from '../format/numberFormat';
@@ -71,6 +71,25 @@ function alignOf(
 /** Repeats a run of `unit` to fill `room` pixels, at least once. */
 const repeatTo = (unit: string, room: number, font: string) =>
   unit.repeat(Math.max(1, Math.floor(room / Math.max(1, measureText(unit, font)))));
+
+/**
+ * What a cell shows under Show Formulas: its formula as text, left-aligned
+ * and without its number format. A cell whose formula Hidden keeps out of
+ * sight on a protected sheet stays showing its result. Other cells are as
+ * they are.
+ */
+export function formulaShown(
+  sheet: Sheet,
+  cell: Cell | undefined,
+  style: Readonly<CellStyle>,
+): [Cell | undefined, Readonly<CellStyle>] {
+  if (!sheet.showFormulas || cell?.formula === undefined) return [cell, style];
+  if (sheet.protection && style.hidden) return [cell, style];
+  return [
+    { ...cell, value: `=${cell.formula}` },
+    { ...style, numFmt: 'General', hAlign: 'left', wrap: false },
+  ];
+}
 
 /**
  * What a cell draws, in a cell `width` pixels wide at `scale`; null when it

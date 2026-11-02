@@ -11,7 +11,7 @@ import {
 } from '../../shared/model/styles';
 import type { DateSystem } from '../../shared/format/dates';
 import { borderLine, fillColor, type BorderLine } from '../../shared/render/cellCss';
-import { cellText, textPad, type CellText } from '../../shared/render/cellText';
+import { cellText, formulaShown, textPad, type CellText } from '../../shared/render/cellText';
 import { fillBackground } from '../../shared/render/fillCss';
 
 /**
@@ -265,7 +265,8 @@ export function layoutRow(input: RowInput): RowItem[] {
         span += axes.cols.size(c);
         last = c;
       }
-    const text = cellText(cell, style, look, span, scale, dateSystem, filled(col));
+    const [shown, shownStyle] = formulaShown(sheet, cell, style);
+    const text = cellText(shown, shownStyle, look, span, scale, dateSystem, filled(col));
     if (!text) continue;
     const left = x(col);
     let clipLeft = left;

@@ -1,5 +1,6 @@
 import { useCallback, type ComponentType } from 'react';
 
+import { EVALUATE_FORMULA, EvaluateFormula } from '../features/auditing';
 import { DELETE_CELLS, INSERT_CELLS } from '../features/cells/cells';
 import { DeleteCells, InsertCells } from '../features/cells/CellsDialogs';
 import { PageSetupDialog } from '../features/pageSetup';
@@ -149,6 +150,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [COLUMN_WIDTH]: ColumnWidth,
   [ROW_HEIGHT]: RowHeight,
   [STANDARD_WIDTH]: StandardWidth,
+  [EVALUATE_FORMULA]: EvaluateFormula,
   [MERGE_WARNING]: MergeWarning,
   [ALERT]: Alert,
   [GOAL_SEEK]: GoalSeekHost,

@@ -56,6 +56,7 @@ function sheetViews(sheet: Sheet, active: boolean): Markup {
         topLeftCell:
           freeze?.top || freeze?.left ? cellName(freeze.top ?? 0, freeze.left ?? 0) : undefined,
         showGridLines: sheet.showGridlines ? undefined : 0,
+        showFormulas: sheet.showFormulas ? 1 : undefined,
         zoomScale: sheet.zoom === 100 ? undefined : sheet.zoom,
         zoomScaleNormal: sheet.zoom === 100 ? undefined : sheet.zoom,
         workbookViewId: 0,

@@ -98,6 +98,8 @@ export interface Sheet {
   sparklineGroups?: SparklineGroup[];
   /** View > Headings: false hides the row numbers and column letters. */
   showHeadings?: boolean;
+  /** Show Formulas: cells show their formulas rather than their results. */
+  showFormulas?: boolean;
   /** View > Workbook Views: how the sheet is drawn; Normal when absent. */
   view?: SheetViewMode;
   /** View > Split: the window split into panes that scroll apart; never with `freeze`. */

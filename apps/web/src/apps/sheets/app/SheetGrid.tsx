@@ -6,6 +6,7 @@ import { clipboardKeyDown, useClipboardEvents } from '../features/clipboard/clip
 import { cfDecorator } from '../features/conditionalFormatting';
 import { tableDecorator } from '../features/tables';
 import { flashFillKeyDown } from '../features/datatools';
+import { TraceArrows } from '../features/auditing';
 import { CopyAnts } from '../features/clipboard/CopyAnts';
 import { PainterAnts } from '../features/clipboard/PainterButton';
 import { useFormatPainter } from '../features/clipboard/formatPainter';
@@ -58,6 +59,7 @@ const OVERLAYS: readonly GridOverlay[] = [
   PageBreakPreview,
   CopyAnts,
   PainterAnts,
+  TraceArrows,
   FillHandle,
   FilterButtons,
   PivotButtons,
