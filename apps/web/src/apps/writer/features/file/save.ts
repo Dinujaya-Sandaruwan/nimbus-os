@@ -52,7 +52,24 @@ export function savedProperties(
   };
 }
 
+/** Lets the page paint what's just been shown, before work that holds it up. */
+export const painted = () =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, 32);
+  });
+
 async function write(ctx: FileContext, target: string): Promise<boolean> {
+  const { store } = ctx;
+  store.getState().set({ busy: `Saving “${basename(target)}”…` });
+  try {
+    await painted();
+    return await writeNow(ctx, target);
+  } finally {
+    store.getState().set({ busy: null });
+  }
+}
+
+async function writeNow(ctx: FileContext, target: string): Promise<boolean> {
   const { store, format } = ctx;
   const before = store.getState().editor.doc;
   const author = useSessionStore.getState().displayName;
@@ -78,6 +95,8 @@ async function write(ctx: FileContext, target: string): Promise<boolean> {
 }
 
 export async function saveFileAs(ctx: FileContext): Promise<boolean> {
+  // A second click while the first is at work does nothing.
+  if (ctx.store.getState().busy) return false;
   const { path, name } = ctx.store.getState();
   const target = await showSaveDialog({
     windowId: ctx.windowId,
@@ -90,6 +109,7 @@ export async function saveFileAs(ctx: FileContext): Promise<boolean> {
 }
 
 export async function saveFile(ctx: FileContext): Promise<boolean> {
+  if (ctx.store.getState().busy) return false;
   const { path } = ctx.store.getState();
   if (!path || !isWordFile(path)) return saveFileAs(ctx);
   const entry = await fs.stat(path).catch(() => null);

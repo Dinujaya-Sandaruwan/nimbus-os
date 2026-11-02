@@ -1,0 +1,46 @@
+/* What shows while Writer works. Only opacity and transform, which go on even while a save holds up the page. */
+
+.spinner {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  border: 2px solid var(--separator);
+  border-top-color: var(--accent, #2b579a);
+  border-radius: 50%;
+  animation:
+    arrive 1ms 120ms both,
+    turn 800ms linear infinite;
+}
+
+.swap {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+}
+
+.leaving {
+  display: inline-flex;
+  animation: leave 1ms 120ms both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

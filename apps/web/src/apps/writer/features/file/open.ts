@@ -8,7 +8,7 @@ import { launchApp } from '@/system/launch';
 import { isDirty } from '../../shared/editor/store';
 
 import { documentsFolder, loadDocument, openable } from './io';
-import { alertFailure, type FileContext } from './save';
+import { alertFailure, painted, type FileContext } from './save';
 
 /**
  * New, Open and Close. A document opens in the window it's asked from
@@ -27,11 +27,17 @@ export async function openPath(ctx: FileContext, path: string): Promise<void> {
     launchApp('writer', { path });
     return;
   }
+  const { busy, set } = ctx.store.getState();
+  if (busy) return;
+  set({ busy: `Opening “${basename(path)}”…` });
   try {
+    await painted();
     const doc = await loadDocument(path, ctx.format);
     ctx.store.getState().load(doc, path, basename(path));
   } catch (error) {
     await alertFailure(ctx, `“${basename(path)}” couldn’t be opened.`, error);
+  } finally {
+    set({ busy: null });
   }
 }
 

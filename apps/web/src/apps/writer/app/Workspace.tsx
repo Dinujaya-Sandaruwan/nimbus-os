@@ -35,6 +35,7 @@ import {
   useWriterStore,
 } from '../shared/editor/store';
 
+import { BusyBar } from './BusyBar';
 import { openDocumentMenu } from './contextMenu';
 import { DialogHost } from './DialogHost';
 import { PaneHost } from './PaneHost';
@@ -89,6 +90,7 @@ export function Workspace() {
       <div ref={stage} className={styles.stage}>
         <Ribbon tabs={tabs} start={<FileTab />} />
         <div className={styles.main} onContextMenu={(event) => openDocumentMenu(store, event)}>
+          <BusyBar />
           <PrintLayout
             notes={noteLayout}
             rulers={

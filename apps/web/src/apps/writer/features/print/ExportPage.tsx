@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { showDialog } from '@/stores/dialogs';
 import { openPath } from '@/system/open';
 
+import { BusyIcon } from '../../shared/editor/Spinner';
 import { useWriterStore } from '../../shared/editor/store';
 
 import { exportPdf } from './print';
@@ -68,7 +69,9 @@ export function ExportPage({ windowId }: { windowId: string }) {
             disabled={status !== null}
             onClick={() => void publish()}
           >
-            <FileOutput size={32} aria-hidden="true" />
+            <BusyIcon busy={status !== null} size={32}>
+              <FileOutput size={32} aria-hidden="true" />
+            </BusyIcon>
             <span>Create PDF</span>
           </button>
           {status && (

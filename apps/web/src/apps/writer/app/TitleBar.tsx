@@ -6,6 +6,7 @@ import { OfficeTitleBar, QuickButton } from '@/components/office/OfficeTitleBar'
 
 import { useFileContext } from '../features/file/context';
 import { saveFile } from '../features/file/save';
+import { BusyIcon } from '../shared/editor/Spinner';
 import { isDirty, useWriter } from '../shared/editor/store';
 
 /** Save, Undo and Redo, as the Quick Access Toolbar has them. */
@@ -14,10 +15,13 @@ function QuickAccess() {
   const canRedo = useWriter((state) => (redoDepth(state.editor) as number) > 0);
   const run = useWriter((state) => state.run);
   const file = useFileContext();
+  const busy = useWriter((state) => state.busy !== null);
   return (
     <>
       <QuickButton label="Save" keys="Mod-s" tip="1" onClick={() => void saveFile(file)}>
-        <Save size={15} />
+        <BusyIcon busy={busy} size={15}>
+          <Save size={15} />
+        </BusyIcon>
       </QuickButton>
       <QuickButton label="Undo" keys="Mod-z" tip="2" disabled={!canUndo} onClick={() => run(undo)}>
         <Undo2 size={16} />

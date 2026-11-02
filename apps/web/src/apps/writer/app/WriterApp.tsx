@@ -51,6 +51,7 @@ import {
   WriterContext,
   type WriterStore,
 } from '../shared/editor/store';
+import { Spinner } from '../shared/editor/Spinner';
 import { documentFromTemplate } from '../shared/model/templates';
 
 import { Workspace } from './Workspace';
@@ -197,7 +198,14 @@ export default function WriterApp({ args }: AppProps) {
       onDoubleClick={() => window.toggleMaximize()}
     >
       <div className={styles.placeholder} role={opening ? 'alert' : 'status'}>
-        {opening ? `“${name}” couldn’t be opened. ${opening.error}` : `Opening “${name}”…`}
+        {opening ? (
+          `“${name}” couldn’t be opened. ${opening.error}`
+        ) : (
+          <span className={styles.opening}>
+            <Spinner />
+            Opening “{name}”…
+          </span>
+        )}
       </div>
     </div>
   );

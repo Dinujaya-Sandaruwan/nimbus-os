@@ -46,6 +46,12 @@
   text-align: center;
 }
 
+.opening {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Everything under the title bar, which File's backstage covers. */
 .stage {
   position: relative;
@@ -57,11 +63,48 @@
 
 /* The pages, with any task pane docked beside them. */
 .main {
+  position: relative;
   display: flex;
   min-height: 0;
   flex: 1;
 }
 
-.main > :first-child {
+.main > :not(aside) {
   min-width: 0;
+}
+
+/* Over the top of the pages, taking no room of its own. */
+.busyBar {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  height: 2px;
+  animation: busy-arrive 1ms 120ms both;
+  pointer-events: none;
+}
+
+.busyBar > span {
+  display: block;
+  width: 30%;
+  height: 100%;
+  background: var(--accent, #2b579a);
+  animation: busy-run 1.1s ease-in-out infinite;
+}
+
+@keyframes busy-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes busy-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
 }

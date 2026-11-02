@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Printer } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 
+import { BusyIcon } from '../../shared/editor/Spinner';
 import { useWriter, useWriterStore } from '../../shared/editor/store';
 
 import { pageCopy } from './pageCopy';
@@ -62,6 +63,7 @@ export function PrintPage() {
   const [which, setWhich] = useState<Which>('all');
   const [custom, setCustom] = useState('');
   const [shown, setShown] = useState<number | null>(null);
+  const [printing, setPrinting] = useState(false);
   const pages = chosen(which, custom, count, current);
   const list = pages ?? [];
   // The page with the cursor on it, until another is turned to.
@@ -76,12 +78,16 @@ export function PrintPage() {
           <button
             type="button"
             className={styles.bigButton}
-            disabled={!pages}
+            disabled={!pages || printing}
             onClick={() => {
-              if (pages) void printDocument(store, pages);
+              if (!pages) return;
+              setPrinting(true);
+              void printDocument(store, pages).finally(() => setPrinting(false));
             }}
           >
-            <Printer size={32} aria-hidden="true" />
+            <BusyIcon busy={printing} size={32}>
+              <Printer size={32} aria-hidden="true" />
+            </BusyIcon>
             <span>Print</span>
           </button>
           <h2 className={styles.subheading}>Settings</h2>

@@ -14,12 +14,13 @@ import {
   X,
 } from 'lucide-react';
 import type { Node as PMNode } from 'prosemirror-model';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { keyTip } from '@/components/office/ribbonControls';
 import { fs } from '@/system/fs';
 import { basename, dirname, displayPath } from '@/system/fs/paths';
 
+import { BusyIcon } from '../../shared/editor/Spinner';
 import { useWriter, type BackstagePage } from '../../shared/editor/store';
 import { TEMPLATES } from '../../shared/model/templates';
 
@@ -136,11 +137,14 @@ function RailButton({
   icon,
   label,
   current,
+  busy = false,
   onClick,
 }: {
   icon: ReactNode;
   label: string;
   current?: boolean;
+  /** Whether what it started is still going on. */
+  busy?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -150,7 +154,9 @@ function RailButton({
       aria-current={current ? 'page' : undefined}
       onClick={onClick}
     >
-      {icon}
+      <BusyIcon busy={busy} size={16}>
+        {icon}
+      </BusyIcon>
       <span>{label}</span>
     </button>
   );
@@ -166,7 +172,13 @@ export function Backstage({ words, print, exportPage }: Props) {
 
   useEffect(() => back.current?.focus(), []);
 
-  const act = (command: () => Promise<boolean>) => {
+  // Which of Save and Save As was clicked, for the spinner while the file is written.
+  const [clicked, setClicked] = useState<string | null>(null);
+  const writing = useWriter((state) => state.busy !== null);
+  const acting = writing ? clicked : null;
+
+  const act = (name: string, command: () => Promise<boolean>) => {
+    setClicked(name);
     void command().then((done) => {
       if (done) leave();
     });
@@ -270,12 +282,14 @@ export function Backstage({ words, print, exportPage }: Props) {
         <RailButton
           icon={<Save size={16} />}
           label="Save"
-          onClick={() => act(() => saveFile(ctx))}
+          busy={acting === 'save'}
+          onClick={() => act('save', () => saveFile(ctx))}
         />
         <RailButton
           icon={<FilePen size={16} />}
           label="Save As"
-          onClick={() => act(() => saveFileAs(ctx))}
+          busy={acting === 'saveAs'}
+          onClick={() => act('saveAs', () => saveFileAs(ctx))}
         />
         <RailButton
           icon={<Printer size={16} />}

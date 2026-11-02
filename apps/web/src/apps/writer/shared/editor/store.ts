@@ -82,6 +82,8 @@ export interface WriterState {
   storyName: string | null;
   /** The story's state, kept here so the ribbon redraws as it changes. */
   storyState: EditorState | null;
+  /** What's being done to the window's file, as "Saving…", while it is. */
+  busy: string | null;
 }
 
 export interface WriterActions {
@@ -142,6 +144,7 @@ export function createWriterStore(
     story: null,
     storyName: null,
     storyState: null,
+    busy: null,
 
     attach: (view) => set({ view }),
     apply: (tr) => {

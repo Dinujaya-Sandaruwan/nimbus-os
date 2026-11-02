@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TaskPane } from '@/components/office/TaskPane';
 
+import { Spinner } from '../../shared/editor/Spinner';
 import { useWriter, useWriterStore } from '../../shared/editor/store';
 
 import { addToDictionary, ignoreAll } from './personal';
@@ -18,11 +19,11 @@ type Shown =
   | { kind: 'failed' }
   | { kind: 'word'; range: WordRange; suggestions: string[] | null };
 
-/** A spinner, which its stylesheet holds back a moment so a quick answer doesn't flash it. */
+/** The pane's wait, saying what for. */
 function Checking({ label }: { label: string }) {
   return (
     <div className={styles.waiting} role="status">
-      <span className={styles.spinner} aria-hidden="true" />
+      <Spinner />
       <span>{label}</span>
     </div>
   );
