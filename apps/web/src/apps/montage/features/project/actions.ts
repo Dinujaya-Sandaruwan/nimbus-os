@@ -20,7 +20,7 @@ import type { Id, MediaInfo } from '../../shared/model/types';
 import type { MontageStore } from '../../shared/store/store';
 import { sequenceFromClip } from '../../shared/edit/new-sequence';
 import { canSubclip, makeSubclip, sequenceSources } from './derive';
-import { importPaths, type ImportFailure } from './import';
+import { importPaths, partlyImported, type ImportFailure } from './import';
 import { countUses, deleteItems, moveItems, newBin, withContents } from './items';
 import { cameraSources } from './multicam';
 import { attachProxy, detachProxies, hasProxies, proxyFiles } from './proxies';
@@ -74,6 +74,16 @@ export async function importInto(
     );
     state.commit('Import', addItems(state.project, items));
     state.set({ selectedItems: result.added });
+    const notes = partlyImported(items);
+    if (notes.length) {
+      await showDialog({
+        title:
+          notes.length === 1 ? 'A file is only partly usable' : 'Some files are only partly usable',
+        message: notes.slice(0, 6).join('\n'),
+        windowId,
+        buttons: [{ label: 'OK', value: undefined, role: 'default' }],
+      });
+    }
   }
   await reportFailures(result.failures, windowId);
 }

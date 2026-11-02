@@ -38,6 +38,24 @@ export interface ImportOptions {
   deps?: ImportDeps;
 }
 
+/** Files that came in without a stream this browser can't decode, which would otherwise just be missing. */
+export function partlyImported(items: readonly ProjectItem[]): string[] {
+  const notes: string[] = [];
+  for (const item of items) {
+    if (item.kind !== 'media') continue;
+    const { videoCodec, audioCodec, hasVideo, hasAudio } = item.info;
+    if (videoCodec && !hasVideo)
+      notes.push(
+        `${item.name}: this browser can’t decode its ${videoCodec.toUpperCase()} video, so only the sound came in.`,
+      );
+    if (audioCodec && !hasAudio)
+      notes.push(
+        `${item.name}: this browser can’t decode its ${audioCodec.toUpperCase()} audio, so only the picture came in.`,
+      );
+  }
+  return notes;
+}
+
 export const isFolder = (entry: Pick<FileEntry, 'type' | 'targetType'>) =>
   entry.type === 'directory' || (entry.type === 'symlink' && entry.targetType === 'directory');
 

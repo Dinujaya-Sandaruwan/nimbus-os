@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { createProject } from '../../shared/model/create';
+import { createMediaItem, createProject } from '../../shared/model/create';
 import type { MediaInfo, ProjectItem } from '../../shared/model/types';
-import { importPaths, type ImportDeps } from './import';
+import { importPaths, partlyImported, type ImportDeps } from './import';
 
 const INFO: MediaInfo = {
   duration: 4,
@@ -101,5 +101,47 @@ describe('importing', () => {
       (item) => item.kind === 'bin' && item.binId === null,
     );
     expect(names(bins)).toEqual(['shoot', 'shoot 2']);
+  });
+});
+
+describe('partlyImported', () => {
+  it('says which stream of a file the browser could not decode', () => {
+    const video = createMediaItem('/a.mov', {
+      ...INFO,
+      hasVideo: false,
+      hasAudio: true,
+      videoCodec: 'hevc',
+      audioCodec: 'aac',
+    });
+    const audio = createMediaItem('/b.mp4', {
+      ...INFO,
+      hasVideo: true,
+      hasAudio: false,
+      videoCodec: 'avc',
+      audioCodec: 'ac3',
+    });
+    const [first, second] = partlyImported([video, audio]);
+    expect(first).toContain('HEVC video');
+    expect(first).toContain('only the sound');
+    expect(second).toContain('AC3 audio');
+    expect(second).toContain('only the picture');
+  });
+
+  it('says nothing about a file that simply has no such stream', () => {
+    const music = createMediaItem('/c.wav', {
+      ...INFO,
+      hasVideo: false,
+      hasAudio: true,
+      videoCodec: null,
+      audioCodec: 'pcm-s16',
+    });
+    const silent = createMediaItem('/d.mp4', {
+      ...INFO,
+      hasVideo: true,
+      hasAudio: false,
+      videoCodec: 'avc',
+      audioCodec: null,
+    });
+    expect(partlyImported([music, silent])).toEqual([]);
   });
 });
