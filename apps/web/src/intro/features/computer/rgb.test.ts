@@ -67,7 +67,13 @@ describe('the PC under the cursor', () => {
       deskPool: part(),
     } as unknown as DeskLights;
     const peripherals = { backlight: new MeshStandardMaterial(), strips: [] };
-    return { rgb: createRgb(tower, peripherals, room), fan, mat, tower };
+    return {
+      rgb: createRgb(tower, peripherals, room),
+      fan,
+      mat,
+      tower,
+      room: room as unknown as { wash: MeshBasicMaterial },
+    };
   }
 
   it('stirs the fans and the inside of the case and nothing else', () => {
@@ -85,6 +91,17 @@ describe('the PC under the cursor', () => {
     rgb.paint(0, 0, 1, 0);
     expect(brightness(fan.glow)).toBe(0);
     expect(tower.caseLight.intensity).toBe(0);
+  });
+
+  it('dims the glow on the room in a bright room, not the fans', () => {
+    const { rgb, fan, room } = build();
+    rgb.paint(0.3, 0, 1);
+    const ring = brightness(fan.ring);
+    const wash = brightness(room.wash);
+    rgb.setRoomLight(0.25);
+    rgb.paint(0.3, 0, 1);
+    expect(brightness(room.wash)).toBeCloseTo(wash * 0.25);
+    expect(brightness(fan.ring)).toBeCloseTo(ring);
   });
 
   it('is as bright as the stir at most, well under the press', () => {

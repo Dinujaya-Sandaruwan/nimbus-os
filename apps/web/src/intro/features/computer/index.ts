@@ -15,13 +15,13 @@ import { buildTower } from './tower';
 /**
  * The power ring is always lit: a soft, steady blue in standby so it is easy
  * to find, a brighter cool white once the machine is on. Levels are what is
- * drawn at night, kept under the bloom threshold so it never haloes.
+ * drawn at night: under the bloom threshold in standby, over it once on.
  */
 const RING_STANDBY = new Color('#8fd3ff');
 const RING_ON = new Color('#d8f0ff');
 const RING_STANDBY_LEVEL = 0.5;
 const RING_HOVER_LEVEL = 0.8;
-const RING_ON_LEVEL = 0.85;
+const RING_ON_LEVEL = 1.6;
 const BLACK = new Color('#000000');
 const ACTIVE_LED = new Color('#cfe6ff').multiplyScalar(3);
 const FAN_SPEED = 26;
@@ -35,6 +35,9 @@ const SPLASH_LEVEL = 0.9;
 /** The lit panel's pool of light on the desk under it, at its middle. */
 const SPILL_LEVEL = 0.16;
 const SPILL = new Color('#d3defc');
+/** How much of its light the PC still throws on the wall and desk at those hours. */
+const ROOM_LIGHT_EVENING = 0.6;
+const ROOM_LIGHT_DAY = 0.16;
 /** How much of its full light the case wakes to under the cursor, and how fast, in seconds. */
 const HOVER_STIR = 0.22;
 const HOVER_EASE = 0.1;
@@ -116,6 +119,8 @@ export function buildComputer() {
       state.ringDay = lerp3(t, 1, 1.4, 2.4);
       // The RGB too, so the lit fans still show against a bright room.
       state.rgbDay = lerp3(t, 1, 1.2, 1.8);
+      // The light they throw on the room doesn't: a sunlit wall drowns it.
+      rgb.setRoomLight(lerp3(t, 1, ROOM_LIGHT_EVENING, ROOM_LIGHT_DAY));
       tower.glass.daylight(t);
       monitor.screen.envMapIntensity = lerp3(t, 1.4, 1.7, 2.6);
     },
