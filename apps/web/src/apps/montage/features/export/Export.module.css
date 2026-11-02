@@ -37,6 +37,25 @@
   background: var(--accent);
 }
 
+/* An indeterminate bar until the first frames are done. */
+.fillStarting {
+  width: 30%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  animation: export-starting 1.2s ease-in-out infinite;
+}
+
+@keyframes export-starting {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(340%);
+  }
+}
+
 .status {
   display: flex;
   justify-content: space-between;

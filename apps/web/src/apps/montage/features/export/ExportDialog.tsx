@@ -182,6 +182,8 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
 
   if (running) {
     const percent = Math.round(running.progress * 100);
+    // Opening sources and the encoder can take seconds before the first frame.
+    const starting = running.progress < 0.02;
     return (
       <Dialog
         title={`Exporting ${sequence.name}`}
@@ -190,21 +192,25 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
           running.controller.abort();
         }}
         okLabel="Export"
-        okDisabled
+        pending
         width={380}
       >
         <div className={styles.progress} role="status">
           <div
             className={styles.bar}
             role="progressbar"
-            aria-valuenow={percent}
+            aria-valuenow={starting ? undefined : percent}
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div className={styles.fill} style={{ width: `${String(percent)}%` }} />
+            {starting ? (
+              <div className={styles.fillStarting} />
+            ) : (
+              <div className={styles.fill} style={{ width: `${String(percent)}%` }} />
+            )}
           </div>
           <div className={styles.status}>
-            <span>{percent}%</span>
+            <span>{starting ? 'Preparing…' : `${String(percent)}%`}</span>
             <span>{remaining(running)}</span>
           </div>
         </div>
