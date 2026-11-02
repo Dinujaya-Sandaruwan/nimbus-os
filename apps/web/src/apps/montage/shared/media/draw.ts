@@ -21,6 +21,8 @@ export function drawWaveform(
   peaks: Peaks,
   from = 0,
   to = (peaks.channels[0]?.length ?? 0) / peaks.rate,
+  /** Linear gain to draw at, so a clip turned down looks turned down. */
+  level = 1,
 ): void {
   const context = canvas.getContext('2d');
   if (!context) return;
@@ -38,7 +40,7 @@ export function drawWaveform(
       const end = Math.min(channel.length, Math.ceil(first + (x + 1) * perPixel));
       for (let i = Math.max(0, Math.floor(first + x * perPixel)); i < end; i++)
         peak = Math.max(peak, channel[i] ?? 0);
-      const h = Math.max(1, peak * lane * 0.9);
+      const h = Math.max(1, Math.min(1, peak * level) * lane * 0.9);
       context.fillRect(x, middle - h / 2, 1, h);
     }
   }

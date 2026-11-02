@@ -12,6 +12,7 @@ import { getPeaks } from '../../shared/media/waveform';
 import { labelColor, markerColor } from '../../shared/model/labels';
 import { sourceTime } from '../../shared/model/lookup';
 import type { Clip, Sequence, SourceItem, TrackKind } from '../../shared/model/types';
+import { dbToGain } from '../../shared/playback/gain';
 import { effectOf } from '../../shared/render/params';
 import { pictureTime } from '../../shared/render/remap';
 import { framesToSeconds } from '../../shared/time';
@@ -114,7 +115,7 @@ export const ClipView = memo(function ClipView({
         const b =
           sourceTime(clip, sequence, frameAt(to - 1)) +
           framesToSeconds(1, sequence.rate) * clip.speed;
-        drawWaveform(target, peaks, Math.min(a, b), Math.max(a, b));
+        drawWaveform(target, peaks, Math.min(a, b), Math.max(a, b), dbToGain(clip.gain));
       });
     } else if (item.info.hasVideo || item.info.still) {
       const aspect = item.info.width / Math.max(1, item.info.height) || 16 / 9;
