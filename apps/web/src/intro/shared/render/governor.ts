@@ -21,6 +21,8 @@ export interface GovernorOptions {
    * (WATCH_SECONDS of them) that is as slow.
    */
   onSlow?: (median: number) => void;
+  /** It has decided on a ratio, the lowest it may use if frames are still slow there. */
+  onSettled?: () => void;
 }
 
 /**
@@ -40,10 +42,9 @@ export interface GovernorOptions {
  */
 export function startFrameGovernor(
   stage: Stage,
-  { paused = () => false, onSlow }: GovernorOptions = {},
+  { paused = () => false, onSlow, onSettled }: GovernorOptions = {},
 ): () => void {
   const samples: number[] = [];
-  let ratio = stage.motionPixelRatio;
   let settled = false;
   let skip = 20; // shader warm-up frames
   /** Seconds of frames the watch has gathered. */
@@ -57,10 +58,11 @@ export function startFrameGovernor(
   /** Lowers the ratio towards what `slow` ms frames suggest; false when it is at the floor. */
   const stepDown = (slow: number): boolean => {
     const min = stage.quality.minPixelRatio;
+    // Not remembered between steps: the room may have lowered it since.
+    const ratio = stage.motionPixelRatio;
     if (ratio - STEP < min - 0.001) return false;
     const suggested = Math.round((ratio * Math.sqrt(TARGET_MS / slow)) / STEP) * STEP;
-    ratio = Math.max(min, Math.min(ratio - STEP, suggested));
-    stage.setMotionPixelRatio(ratio);
+    stage.setMotionPixelRatio(Math.max(min, Math.min(ratio - STEP, suggested)));
     return true;
   };
 
@@ -98,6 +100,7 @@ export function startFrameGovernor(
       return true;
     }
     settled = true;
+    onSettled?.();
     if (!onSlow) unsubscribe();
     else if (slow > SLOW_MS) onSlow(slow);
     return undefined;

@@ -47,6 +47,8 @@ const LOAD_PATIENCE_MS = 90_000;
  * nothing may get between the click and the first lit frames.
  */
 const LIGHTS_FIRST_MS = 350;
+/** The sharpest the PC comes on if it is pressed before the governor has timed the room's frames. */
+const BOOT_PIXEL_RATIO = 1;
 /** How long the camera takes from the lit PC to the monitor, in seconds. */
 const MONITOR_FLIGHT_S = 1.8;
 
@@ -359,13 +361,13 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     controls.retire();
     window.setTimeout(() => handlers.onPower(), LIGHTS_FIRST_MS);
 
+    // Frames at a ratio nobody has timed yet could be far too slow for the
+    // fans to turn: on a retina screen the room's full ratio is 5 fps on an M2.
+    if (!framesTimed) stage.setMotionPixelRatio(Math.min(stage.motionPixelRatio, BOOT_PIXEL_RATIO));
     // Draw straight away rather than wait for the next thing to wake the loop.
-    // The camera stays put for now: draw the lit PC at its sharpest.
-    stage.setSharp(true);
     const booted = computer.powerOn(tweens);
     stage.invalidate(true);
     await booted;
-    stage.setSharp(false);
     await wait(tweens, 0.05);
     const atMonitor = rig.fillPose(computer.screen, 0.9);
     const flight = rig.flyTo(tweens, atMonitor, {
@@ -548,6 +550,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   // The governor sends frames through the motion chain as soon as it lowers the
   // ratio, and those would stall on the samples warmMotion is still readying.
   let warming = !benching;
+  /** The governor has settled on a ratio moving frames can be drawn at. */
+  let framesTimed = false;
   const stopGovernor = benching
     ? startFrameGovernor(stage, { paused: () => held })
     : watchFrames(stage, {
@@ -556,6 +560,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
           (state === 'room' || state === 'reading') &&
           !daylight.moving &&
           performance.now() - lastFrameAt > QUIET_MS,
+        onSettled: () => (framesTimed = true),
         onHopeless: () => abandon(SKIP_REASONS.slow),
       });
   // Once the first frame is up: moving frames' samples, then everything else the

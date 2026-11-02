@@ -12,6 +12,8 @@ interface WatchOptions {
   paused: () => boolean;
   /** Nothing is moving or about to: the tier can change without a hitch being seen. */
   resting: () => boolean;
+  /** The governor has settled on a pixel ratio. */
+  onSettled?: () => void;
   /** Even the lowest tier is far too slow. */
   onHopeless?: (median: number) => void;
 }
@@ -24,12 +26,15 @@ interface WatchOptions {
  * steps back up. Below low there is nothing left to drop, and frames still
  * slower than HOPELESS_MS are reported instead. Returns a stop function.
  */
-export function watchFrames(stage: Stage, { paused, resting, onHopeless }: WatchOptions) {
+export function watchFrames(
+  stage: Stage,
+  { paused, resting, onSettled, onHopeless }: WatchOptions,
+) {
   let timer = 0;
   let stopGovernor = start();
 
   function start(): () => void {
-    return startFrameGovernor(stage, { paused, onSlow });
+    return startFrameGovernor(stage, { paused, onSettled, onSlow });
   }
 
   function onSlow(median: number): void {

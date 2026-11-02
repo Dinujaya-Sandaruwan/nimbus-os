@@ -5,7 +5,11 @@ import { tierSettings } from './quality';
 import type { FrameCallback, Stage } from './stage';
 
 /** A stage that only runs frame callbacks, at whatever frame time the test says. */
-function fakeStage(tier: 'high' | 'low' = 'high', onSlow?: (median: number) => void) {
+function fakeStage(
+  tier: 'high' | 'low' = 'high',
+  onSlow?: (median: number) => void,
+  onSettled?: () => void,
+) {
   const callbacks = new Set<FrameCallback>();
   const quality = tierSettings(tier, 2, 16);
   let motion = quality.pixelRatio;
@@ -33,8 +37,8 @@ function fakeStage(tier: 'high' | 'low' = 'high', onSlow?: (median: number) => v
     }
     return busy;
   };
-  startFrameGovernor(stage as unknown as Stage, { onSlow });
-  return { setRatio, frames, callbacks, ratio: () => motion };
+  startFrameGovernor(stage as unknown as Stage, { onSlow, onSettled });
+  return { setRatio, frames, callbacks, stage, ratio: () => motion };
 }
 
 describe('startFrameGovernor', () => {
@@ -54,6 +58,26 @@ describe('startFrameGovernor', () => {
     expect(ratio()).toBe(1.75);
     expect(setRatio).toHaveBeenCalledTimes(1);
     expect(callbacks.size).toBe(0);
+  });
+
+  it('says when it has settled, and not before', () => {
+    const settled = vi.fn();
+    const { frames } = fakeStage('high', undefined, settled);
+    frames(20 + 89, 16);
+    expect(settled).not.toHaveBeenCalled();
+    frames(1, 16);
+    expect(settled).toHaveBeenCalledTimes(1);
+  });
+
+  it('never raises a ratio the room lowered while it was looking', () => {
+    const { setRatio, frames, ratio, stage } = fakeStage();
+    frames(20, 45);
+    stage.setMotionPixelRatio(1.25);
+    setRatio.mockClear();
+    // From 2 these frames would suggest 1.5.
+    frames(20, 45);
+    expect(ratio()).toBe(1);
+    expect(setRatio).toHaveBeenCalledWith(1);
   });
 
   it('never goes below the tier floor', () => {
