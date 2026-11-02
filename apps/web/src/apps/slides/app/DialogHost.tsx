@@ -3,12 +3,18 @@ import type { ComponentType } from 'react';
 
 import { ChartDataDialog } from '../features/charts/ChartDataDialog';
 import { SlideSizeDialog } from '../features/design/SlideSizeDialog';
+import { FindDialog } from '../features/find/FindDialog';
+import { FootersDialog } from '../features/insert/FootersDialog';
 import { RenameLayoutDialog } from '../features/master/RenameLayoutDialog';
+import { LinkDialog } from '../features/text/LinkDialog';
 import { useSlides, useSlidesApi } from '../shared/store/store';
 
 const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   chartData: ChartDataDialog,
   slideSize: SlideSizeDialog,
+  find: FindDialog,
+  footers: FootersDialog,
+  link: LinkDialog,
   renameLayout: RenameLayoutDialog,
 };
 

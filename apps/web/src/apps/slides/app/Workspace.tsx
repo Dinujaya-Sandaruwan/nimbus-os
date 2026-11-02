@@ -18,7 +18,7 @@ import { SlideShow } from '../features/show/SlideShow';
 import { SlideSorter } from '../features/panel/SlideSorter';
 import { StatusBar } from '../features/status/StatusBar';
 import { textKeyDown } from '../features/text/keys';
-import { newSlide, type Store } from '../shared/store/ops';
+import { currentFormat, newSlide, type Store } from '../shared/store/ops';
 import { insertPictureFile, insertPicturePath, isPictureName } from '../shared/store/pictures';
 import { useSlides, useSlidesApi } from '../shared/store/store';
 
@@ -51,6 +51,16 @@ function dropPictures(store: Store, data: DataTransfer): boolean {
 function windowKeyDown(store: Store, event: KeyboardEvent): void {
   const state = store.getState();
   const mod = event.ctrlKey || event.metaKey;
+  // These work while typing on a slide too, though not in the window's fields.
+  const lower = event.key.toLowerCase();
+  const inField = (event.target as HTMLElement).closest('input, textarea, select');
+  if (mod && !event.altKey && !inField && ['k', 'f', 'h', 'p'].includes(lower)) {
+    if (lower === 'p') state.set({ backstage: 'print' });
+    else if (lower !== 'k') state.set({ dialog: 'find' });
+    else if (currentFormat(state)) state.set({ dialog: 'link' });
+    event.preventDefault();
+    return;
+  }
   if (event.key === 'F5' && !mod && !event.altKey) {
     const at = state.deck.slides.findIndex((slide) => slide.id === state.currentId);
     state.set({ show: { from: event.shiftKey ? Math.max(0, at) : 0, presenter: false } });
@@ -64,7 +74,6 @@ function windowKeyDown(store: Store, event: KeyboardEvent): void {
   if (key === 'z' && !event.shiftKey) state.undo();
   else if (key === 'y' || (key === 'z' && event.shiftKey)) state.redo();
   else if (key === 'm' && state.view !== 'master') newSlide(store);
-  else if (key === 'p') state.set({ backstage: 'print' });
   else return;
   event.preventDefault();
 }
