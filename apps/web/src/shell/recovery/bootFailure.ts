@@ -96,12 +96,15 @@ export function showBootFailure({ title, message, detail }: BootFailure): () => 
 
   const buttons = document.createElement('div');
   buttons.className = 'boot-buttons';
-  buttons.append(
-    button('Skip the 3D room', false, () => {
-      window.location.assign(withoutRoomUrl(window.location));
-    }),
-    button('Reload', true, () => window.location.reload()),
-  );
+  // Already without the room, that way on leads straight back here.
+  if (!new URLSearchParams(window.location.search).has('skip-intro')) {
+    buttons.append(
+      button('Skip the 3D room', false, () => {
+        window.location.assign(withoutRoomUrl(window.location));
+      }),
+    );
+  }
+  buttons.append(button('Reload', true, () => window.location.reload()));
   panel.append(buttons);
 
   if (detail) {

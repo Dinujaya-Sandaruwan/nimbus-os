@@ -65,6 +65,14 @@ describe('showBootFailure', () => {
     ]);
   });
 
+  it("doesn't offer to skip the room when it is already skipped", () => {
+    window.history.replaceState(null, '', '/?skip-intro');
+    showBootFailure({ title: 'Stuck', message: 'It broke' });
+    window.history.replaceState(null, '', '/');
+    const buttons = document.querySelectorAll('#boot-failure button');
+    expect([...buttons].map((b) => b.textContent)).toEqual(['Reload']);
+  });
+
   it('shows one panel at a time and can be taken down', () => {
     showBootFailure({ title: 'One', message: 'first' });
     const hide = showBootFailure({ title: 'Two', message: 'second' });
