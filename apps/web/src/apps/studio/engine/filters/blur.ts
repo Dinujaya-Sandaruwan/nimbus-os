@@ -18,31 +18,44 @@ export function boxPass(
   horizontal: boolean,
 ): void {
   const r = Math.max(0, Math.round(radius));
-  const length = horizontal ? width : height;
-  const lines = horizontal ? height : width;
-  const step = (horizontal ? 1 : width) * channels;
-  const lineStep = (horizontal ? width : 1) * channels;
   const scale = 1 / (2 * r + 1);
-  const acc = new Float64Array(channels);
-  const last = length - 1;
-  for (let line = 0; line < lines; line++) {
-    const base = line * lineStep;
+  if (horizontal) {
+    const last = width - 1;
+    const lineStep = width * channels;
     for (let c = 0; c < channels; c++) {
-      let sum = 0;
-      for (let k = -r; k <= r; k++) {
-        const i = k < 0 ? 0 : k > last ? last : k;
-        sum += src[base + i * step + c] ?? 0;
+      for (let y = 0; y < height; y++) {
+        const base = y * lineStep + c;
+        let sum = 0;
+        for (let k = -r; k <= r; k++) {
+          sum += src[base + (k < 0 ? 0 : k > last ? last : k) * channels] ?? 0;
+        }
+        for (let x = 0; x < width; x++) {
+          const add = x + r + 1 > last ? last : x + r + 1;
+          const remove = x - r < 0 ? 0 : x - r;
+          dst[base + x * channels] = sum * scale;
+          sum += (src[base + add * channels] ?? 0) - (src[base + remove * channels] ?? 0);
+        }
       }
-      acc[c] = sum;
     }
-    for (let x = 0; x < length; x++) {
-      const add = x + r + 1 > last ? last : x + r + 1;
-      const remove = x - r < 0 ? 0 : x - r;
-      for (let c = 0; c < channels; c++) {
-        const a = acc[c] ?? 0;
-        dst[base + x * step + c] = a * scale;
-        acc[c] = a + (src[base + add * step + c] ?? 0) - (src[base + remove * step + c] ?? 0);
-      }
+    return;
+  }
+  // Columns sweep down a whole row at a time: walking one column to the end
+  // before starting the next misses the cache on every pixel of a big image.
+  const last = height - 1;
+  const row = width * channels;
+  const acc = new Float64Array(row);
+  for (let k = -r; k <= r; k++) {
+    const offset = (k < 0 ? 0 : k > last ? last : k) * row;
+    for (let i = 0; i < row; i++) acc[i] = (acc[i] ?? 0) + (src[offset + i] ?? 0);
+  }
+  for (let y = 0; y < height; y++) {
+    const here = y * row;
+    const add = (y + r + 1 > last ? last : y + r + 1) * row;
+    const remove = (y - r < 0 ? 0 : y - r) * row;
+    for (let i = 0; i < row; i++) {
+      const sum = acc[i] ?? 0;
+      dst[here + i] = sum * scale;
+      acc[i] = sum + (src[add + i] ?? 0) - (src[remove + i] ?? 0);
     }
   }
 }
