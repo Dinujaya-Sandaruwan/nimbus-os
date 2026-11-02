@@ -502,6 +502,23 @@ export function trimLayer<T extends RasterLayer>(layer: T): T {
   };
 }
 
+/**
+ * The same document with its own wrappers around every buffer. History can
+ * hollow the wrappers of a state it has moved past, so something that reads
+ * a document across an await has to hold on to the arrays through these.
+ */
+export function detachBuffers(doc: Doc): Doc {
+  const detach = (layer: Layer): Layer => {
+    const mask = layer.mask ? { ...layer.mask, mask: { ...layer.mask.mask } } : layer.mask;
+    if (isRaster(layer)) return { ...layer, mask, pixels: { ...layer.pixels } };
+    if (layer.kind === 'group') {
+      return { ...layer, mask, children: layer.children.map(detach) };
+    }
+    return { ...layer, mask };
+  };
+  return { ...doc, layers: doc.layers.map(detach) };
+}
+
 /** Distinct pixel and mask buffers in the document, to budget history by. */
 export function docBuffers(doc: Doc): Set<ArrayBuffer> {
   const buffers = new Set<ArrayBuffer>();

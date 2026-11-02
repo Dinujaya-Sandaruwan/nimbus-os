@@ -3,7 +3,7 @@
  */
 import type { RGB } from '../engine/color';
 import { renderDocument } from '../engine/composite';
-import { createPixelLayer, type Doc } from '../engine/document';
+import { createPixelLayer, detachBuffers, type Doc } from '../engine/document';
 import { readOra, writeOra } from '../engine/ora';
 import { createPixels, fillPixels, type Pixels } from '../engine/pixels';
 import { resizePixels } from '../engine/transform';
@@ -110,7 +110,7 @@ export async function writeDocument(
   format: SaveFormat,
   options: WriteOptions = {},
 ): Promise<Uint8Array> {
-  if (format.layered) return writeOra(await docToOra(doc, pngCodec));
+  if (format.layered) return writeOra(await docToOra(detachBuffers(doc), pngCodec));
   return encodeExport(exportPixels(doc, format, options), format, options.quality);
 }
 

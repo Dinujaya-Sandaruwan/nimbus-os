@@ -5,6 +5,7 @@
  */
 import type { Doc, Layer } from './document';
 import { effectsMargin, hasEffects } from './effects';
+import { knownChange } from './pixel-patch';
 import { intersectRect, unionRect, type Rect } from './pixels';
 
 const EVERYTHING = Symbol('everything');
@@ -75,6 +76,13 @@ function diffLayer(a: Layer, b: Layer): Change {
   if (a.kind !== b.kind) return merge(footprint(a), footprint(b));
   // Only bookkeeping that doesn't show (name, locks, a folded group).
   if (shallowEqual({ ...a, name: b.name, locks: b.locks }, b)) return null;
+  // Only part of its pixels changed, as history already worked out.
+  if (a.kind === 'pixel' && b.kind === 'pixel' && a.pixels !== b.pixels && b.visible) {
+    const rect = knownChange(a.pixels, b.pixels);
+    if (rect && shallowEqual({ ...a, pixels: b.pixels, name: b.name, locks: b.locks }, b)) {
+      return grow({ ...rect, x: rect.x + b.x, y: rect.y + b.y }, styleReach(b));
+    }
+  }
   return merge(a.visible ? footprint(a) : null, b.visible ? footprint(b) : null);
 }
 
