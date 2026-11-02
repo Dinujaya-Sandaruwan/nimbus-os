@@ -1,5 +1,5 @@
 /** The strip of thumbnails beside the canvas. */
-import { EyeOff } from 'lucide-react';
+import { EyeOff, Star } from 'lucide-react';
 import {
   useEffect,
   useRef,
@@ -88,6 +88,13 @@ export function SlidePanel() {
             )}
             <div className={`${styles.number} ${slide.hidden ? styles.hiddenNumber : ''}`}>
               {index + 1}
+              {(!!slide.transition || !!slide.animations?.length) && (
+                <Star
+                  size={10}
+                  className={styles.moves}
+                  aria-label="Has a transition or animations"
+                />
+              )}
             </div>
             <div
               className={`${styles.thumbWrap} ${slide.hidden ? styles.hiddenThumb : ''}`}
