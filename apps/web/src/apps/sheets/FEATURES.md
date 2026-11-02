@@ -106,29 +106,31 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
 - [x] Paste Special: all, formulas, values, formats, comments, validation,
       column widths, operations (add, subtract, multiply, divide), skip
       blanks, transpose, paste link, and the paste options menu
-- [ ] Format Painter, once or locked with a double-click
+- [x] Format Painter, once or locked with a double-click
 - [x] Font: family, size, grow and shrink, bold, italic, underline and
       double underline, strikethrough, borders, fill colour, font colour,
       theme and standard colours with More Colours
-- [ ] Borders: every edge and line style Excel draws, Draw Border and Erase
-- [ ] Alignment: horizontal (general, left, centre, right, fill, justify,
+- [x] Borders: Excel's menu of edges and the Border tab's line styles and colours
+      (Draw Border and Erase cut, below)
+- [x] Alignment: horizontal (general, left, centre, right, fill, justify,
       centre across selection, distributed), vertical, indent, orientation and
       angled text, wrap text, shrink to fit
 - [x] Merge & Centre, Merge Across, Merge Cells and Unmerge
 - [x] Number group: format box with General, Number, Currency, Accounting,
       Short and Long Date, Time, Percentage, Fraction, Scientific and Text,
       Accounting and Percent and Comma styles, more and fewer decimals
-- [ ] Format Cells dialog (Ctrl+1): Number with every category and Custom
+- [x] Format Cells dialog (Ctrl+1): Number with every category and Custom
       codes, Alignment, Font, Border, Fill with patterns, Protection
-- [ ] Cell Styles gallery: Good, Bad and Neutral, Data and Model, Titles and
-      Headings, Themed Cell Styles, Number Format, new and modified styles
+- [x] Cell Styles gallery: Good, Bad and Neutral, Data and Model, Titles and
+      Headings, Themed Cell Styles, Number Format (applied to the cells; new and
+      modified styles cut, below)
 - [x] Conditional Formatting: highlight cell rules, top and bottom rules,
       data bars, colour scales, icon sets, formula rules, the Rules Manager,
       clearing rules
-- [ ] Format as Table: the table style gallery, header row, banded rows and
+- [x] Format as Table: the table style gallery, header row, banded rows and
       columns, total row, first and last column, filter buttons, tables that
-      grow as you type next to them, the Table Design tab (logic, file IO and dialogs done; wiring pending)
-- [ ] Insert and delete cells (shifting right or down), rows, columns and
+      grow as you type next to them, the Table Design tab
+- [x] Insert and delete cells (shifting right or down), rows, columns and
       sheets; Format menu with row height, column width, AutoFit, default
       width, hide and unhide, rename, move, tab colour, protect
 - [x] AutoSum with Sum, Average, Count, Max and Min, guessing the range
@@ -183,74 +185,98 @@ Forms, 3D Maps, Ideas/Analyze Data, OLE objects, legacy binary `.xls` and
       DELTA, GESTEP, ERF, the complex number functions
 - [x] Database: DSUM, DAVERAGE, DCOUNT, DCOUNTA, DMAX, DMIN, DGET, DPRODUCT,
       DSTDEV, DVAR
-- [ ] Function Library on the ribbon, one menu per category, and the Insert
+- [x] Function Library on the ribbon, one menu per category, and the Insert
       Function dialog (Shift+F3) with search and Function Arguments
-- [ ] Defined Names: Name Manager, Define Name, Create from Selection, Use in
+- [x] Defined Names: Name Manager, Define Name, Create from Selection, Use in
       Formula, names scoped to the workbook or a sheet
-- [ ] Formula Auditing: Trace Precedents and Dependents arrows, Remove
-      Arrows, Show Formulas (Ctrl+\`), Error Checking, Evaluate Formula,
-      Watch Window
-- [ ] Calculation Options: automatic, automatic except tables, manual, with
-      Calculate Now (F9) and Calculate Sheet
+- [x] Formula Auditing: Trace Precedents and Dependents arrows, Remove
+      Arrows, Show Formulas (Ctrl+\`), Error Checking (steps through the sheet's
+      errors), Evaluate Formula (no Step In; Watch Window cut, below)
+- [x] Calculation Options: automatic and manual, with Calculate Now (F9) and
+      Calculate Sheet (automatic except tables cut, below)
 
 ## Phase 5 — Insert
 
-- [ ] Charts: column, bar, line, area, pie, doughnut, scatter, bubble, radar
+- [x] Charts: column, bar, line, area, pie, doughnut, scatter, bubble, radar
       and combo charts, clustered, stacked and 100% stacked, Recommended
       Charts, charts as movable and resizable objects on the sheet
-- [ ] Chart Design and Format tabs: chart styles and colours, quick layouts,
+- [x] Chart Design and Format tabs: chart styles and colours, quick layouts,
       chart elements (titles, axes, axis titles, gridlines, legend, data
       labels, trendline), switch row and column, select data, change type,
       move chart
-- [ ] Sparklines: line, column and win/loss in a cell, with high and low
-      points
-- [ ] PivotTable: build from a range or table, the PivotTable Fields pane
+- [x] PivotTable: build from a range or table, the PivotTable Fields pane
       with Filters, Columns, Rows and Values, sum, count, average, min and max,
       refresh, the PivotTable Analyze tab
-- [ ] Pictures from Files, shapes and text boxes floating over the grid
-- [ ] Links (Ctrl+K) to web pages, places in the workbook and email
-- [ ] Symbols and equations as text
-- [ ] Notes and threaded comments with indicators and hover cards, Review tab
+- [x] Pictures from the machine's files or pasted from the clipboard, moved,
+      sized, nudged and deleted over the grid, printed, and kept in `.xlsx`
+- [x] Links (Ctrl+K) to web pages, places in the workbook and email
+- [x] Notes and threaded comments with indicators and hover cards, Review tab
       to show, hide, step through and delete them
 
 ## Phase 6 — Page Layout, Data, Review and View
 
-- [ ] Page Layout: themes, margins, orientation, size, print area, breaks,
-      background, print titles, scale to fit, gridlines and headings to
-      view and print, Page Setup dialog with header and footer
-- [ ] Data: Text to Columns, Remove Duplicates, Data Validation (whole
+- [x] Page Layout: margins, orientation, size, print area, breaks, print
+      titles, scale to fit, gridlines and headings to view and print, Page Setup
+      dialog with header and footer
+- [x] Data: Text to Columns, Remove Duplicates, Data Validation (whole
       number, decimal, list with an in-cell drop-down, date, time, text length,
-      custom, input message, error alert, circling invalid data), Consolidate (Text to Columns and Remove Duplicates: logic and dialogs done; wiring pending)
-- [ ] What-If Analysis: Goal Seek, Scenario Manager, Data Table
-- [ ] Outline: Group and Ungroup rows and columns with the outline bar,
+      custom, input message, error alert, circling invalid data)
+- [x] What-If Analysis: Goal Seek, Scenario Manager, Data Table
+- [x] Outline: Group and Ungroup rows and columns with the outline bar,
       Subtotal, Show and Hide Detail
-- [ ] Review: spelling, Accessibility checker summary, Protect Sheet and
-      Protect Workbook with allowed actions and locked cells
-- [ ] View: Normal, Page Break Preview and Page Layout views, gridlines,
-      headings and formula bar toggles, zoom, Zoom to Selection, Freeze
-      Panes, Freeze Top Row and First Column, Split, New Window
+- [x] Review: Protect Sheet and Protect Workbook with allowed actions and
+      locked cells
+- [x] View: Normal and Page Break Preview, gridlines, headings and formula bar
+      toggles, zoom, Zoom to Selection, Freeze Panes, Freeze Top Row and First
+      Column, Split
 
 ## Phase 7 — File
 
-- [ ] Backstage: Home, New with Blank workbook and templates (budgets,
+- [x] Backstage: Home, New with Blank workbook and templates (budgets,
       invoice, calendar, to-do list, loan calculator), Open, Info, Save, Save
       As, Print, Export, Close
-- [ ] Files: open and save `.xlsx` (values, formulas, shared formulas, styles,
+- [x] Files: open and save `.xlsx` (values, formulas, shared formulas, styles,
       number formats, merges, widths and heights, freeze panes, names,
       conditional formats, validation, tables, comments, charts, hyperlinks),
       unsaved changes guard, recent files, Edited in the title
 - [x] CSV and TSV: open with delimiter and type detection, save the active
       sheet
-- [ ] Print: print preview with pages laid out as Excel would, print area,
+- [x] Print: print preview with pages laid out as Excel would, print area,
       scaling, gridlines and headings, titles repeated, PDF export
 
 ## Phase 8 — Finish
 
-- [ ] Context menus on cells, row and column headers and sheet tabs
-- [ ] Search box (Alt+Q) to find ribbon commands
-- [ ] Key Tips on Alt
-- [ ] Keyboard shortcuts Excel users expect (Ctrl+; date, Ctrl+Shift+; time,
+- [x] Context menus on cells, row and column headers and sheet tabs
+- [x] Key Tips on Alt
+- [x] Keyboard shortcuts Excel users expect (Ctrl+; date, Ctrl+Shift+; time,
       Ctrl+Shift+$ % # @ ! formats, Alt+= AutoSum, Ctrl+T table, Ctrl+Shift+L
       filter, F4 repeat, Ctrl+Space and Shift+Space, Ctrl+- and Ctrl++)
-- [ ] Dark mode with the grid kept light, as Excel does
-- [ ] Changelog
+- [x] Dark mode with the grid kept light, as Excel does
+- [x] Changelog
+
+## Cut
+
+Left out on purpose rather than half-built, because few people reach for them
+on a budget or a sales sheet. None of these is on the ribbon.
+
+- Insert: shapes, icons, text boxes, equations and symbols, slicers, timelines,
+  PivotCharts, sparklines (the model in `shared/model/sparklines.ts` isn't drawn,
+  and sparklines in an Excel file don't survive opening it)
+- Page Layout and View: themes, sheet backgrounds, Arrange, Page Layout view and
+  the ruler, Custom Views, New Window
+- Data: Get Data, From Text/CSV (Open reads CSV), Consolidate, Relationships,
+  Forecast Sheet
+- Review: spelling, thesaurus, workbook statistics, the accessibility checker,
+  translation
+- Formulas: Watch Window, Evaluate Formula's Step In, Apply Names, automatic
+  except tables
+- Home: Draw Border and Erase, new and modified cell styles and table styles, Fill
+  Across Worksheets and Justify, Go To Special's Objects, Precedents and Dependents
+- PivotTable calculated fields and items; Scenario Manager's Merge and Summary
+- The Help tab and the Alt+Q search box
+
+## Known limits
+
+- PDF export draws each page as a picture, so its text can't be selected.
+- Cell Styles format the cells directly: Excel opens them as formatted cells, not
+  as named styles.
