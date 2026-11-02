@@ -81,7 +81,7 @@ export function tierSettings(tier: QualityTier, dpr: number, maxAnisotropy: numb
         lampShadowSize: 1024,
         shadows: true,
         msaa: 4,
-        motionMsaa: 0,
+        motionMsaa: 2,
         bloom: true,
         ao: true,
         anisotropy: Math.min(anisotropy, 4),
