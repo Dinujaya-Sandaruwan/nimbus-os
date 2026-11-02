@@ -41,6 +41,27 @@ describe('Montage store', () => {
     expect(store.getState().activeSequenceId).toBe('a');
   });
 
+  it('reopens a sequence that redo brings back when no Timeline is showing', () => {
+    const store = createMontageStore(createProject(), null, 'Untitled');
+    store.getState().commit('New Sequence', withSequences(['a']));
+    store.getState().openSequence('a');
+    store.getState().undo();
+    expect(store.getState().activeSequenceId).toBeNull();
+    store.getState().redo();
+    expect(store.getState().activeSequenceId).toBe('a');
+    expect(store.getState().openSequences).toEqual(['a']);
+  });
+
+  it('leaves the open Timeline alone when redo brings back another sequence', () => {
+    const store = createMontageStore(withSequences(['a']), null, 'Untitled');
+    store.getState().openSequence('a');
+    store.getState().commit('New Sequence', withSequences(['a', 'b']));
+    store.getState().undo();
+    store.getState().redo();
+    expect(store.getState().activeSequenceId).toBe('a');
+    expect(store.getState().openSequences).toEqual(['a']);
+  });
+
   it('forgets sequences that an undo removes', () => {
     const store = createMontageStore(withSequences(['a']), null, 'Untitled');
     store.getState().commit('New Sequence', withSequences(['a', 'b']));

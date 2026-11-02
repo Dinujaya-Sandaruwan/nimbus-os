@@ -242,6 +242,17 @@ export function createMontageStore(
       if (history === state.history) return;
       set({ history, ...reconcile(state, currentProject(history)) });
     };
+    /** Moves through history, reopening a sequence if that leaves no Timeline showing. */
+    const travel = (history: History) => {
+      const before = get().project;
+      show(history);
+      const { project, activeSequenceId, openSequence } = get();
+      if (activeSequenceId) return;
+      const returned = Object.values(project.items).find(
+        (item) => item.kind === 'sequence' && !(item.id in before.items),
+      );
+      if (returned) openSequence(returned.id);
+    };
     return {
       ...initialState(project, path, name),
 
@@ -251,14 +262,14 @@ export function createMontageStore(
       },
       undo: () => {
         const { history } = get();
-        if (canUndo(history)) show(jumpTo(history, history.index - 1));
+        if (canUndo(history)) travel(jumpTo(history, history.index - 1));
       },
       redo: () => {
         const { history } = get();
-        if (canRedo(history)) show(jumpTo(history, history.index + 1));
+        if (canRedo(history)) travel(jumpTo(history, history.index + 1));
       },
       jumpToHistory: (index) => {
-        show(jumpTo(get().history, index));
+        travel(jumpTo(get().history, index));
       },
       markSaved: (savedPath, savedName) => {
         set((state) => ({ saved: state.project, path: savedPath, name: savedName }));
