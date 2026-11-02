@@ -1,0 +1,145 @@
+.viewport {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  background: var(--sl-desk);
+  outline: 0;
+}
+
+.viewport[data-drawing='true'] {
+  cursor: crosshair;
+}
+
+.inner {
+  display: flex;
+  min-width: 100%;
+  min-height: 100%;
+  flex: none;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.page {
+  position: relative;
+  flex: none;
+  box-shadow:
+    0 0 0 1px var(--sl-page-edge),
+    0 2px 12px rgb(0 0 0 / 0.16);
+}
+
+.scaled {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid #4a7fe0;
+}
+
+.editFrame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed #4a7fe0;
+}
+
+.moveEdge {
+  position: absolute;
+  pointer-events: auto;
+  cursor: move;
+}
+
+.outline {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed rgb(120 120 120 / 0.55);
+}
+
+.handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  box-sizing: border-box;
+  border: 1px solid #4a7fe0;
+  border-radius: 50%;
+  background: #fff;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.rotate {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px #4a7fe0;
+  color: #2d62c7;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.cropHandle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 0;
+  background: #1a1a1a;
+  box-shadow: 0 0 0 1px #fff;
+  pointer-events: auto;
+}
+
+.cropGhost {
+  position: absolute;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.cropFrame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid #1a1a1a;
+  outline: 1px solid #fff;
+  cursor: move;
+}
+
+.guide {
+  position: absolute;
+  background: #e8456b;
+}
+
+.marquee {
+  position: absolute;
+  border: 1px solid #4a7fe0;
+  background: rgb(74 127 224 / 0.12);
+}
+
+.ghost {
+  position: absolute;
+  overflow: visible;
+}
+
+.split {
+  position: absolute;
+  pointer-events: auto;
+}
