@@ -1,4 +1,4 @@
-import type { WebGLRenderer } from 'three';
+import type { LightShadow, Object3D, WebGLRenderer } from 'three';
 
 export type QualityTier = 'low' | 'medium' | 'high';
 
@@ -219,4 +219,42 @@ export function detectQuality(renderer: WebGLRenderer): Quality {
     window.devicePixelRatio || 1,
     renderer.capabilities.getMaxAnisotropy(),
   );
+}
+
+/** Which tier setting a shadow map is sized by. */
+export type ShadowRole = 'key' | 'lamp';
+
+interface ShadowCaster extends Object3D {
+  shadow: LightShadow;
+}
+
+/**
+ * Sizes `light`'s shadow map for `role` on this tier and tags it, so a
+ * later step down to a cheaper tier can find and resize it.
+ */
+export function sizeShadow(light: ShadowCaster, role: ShadowRole, quality: Quality): void {
+  const size = role === 'key' ? quality.keyShadowSize : quality.lampShadowSize;
+  light.userData.shadowRole = role;
+  light.shadow.mapSize.set(size, size);
+}
+
+/**
+ * Resizes every tagged shadow map under `root` to `quality`'s sizes; true
+ * when any changed, so the maps need drawing again. The size is a uniform,
+ * so no material recompiles.
+ */
+export function resizeShadows(root: Object3D, quality: Quality): boolean {
+  let changed = false;
+  root.traverse((object) => {
+    const role = object.userData.shadowRole as ShadowRole | undefined;
+    const { shadow } = object as Partial<ShadowCaster>;
+    if (!role || !shadow) return;
+    const size = role === 'key' ? quality.keyShadowSize : quality.lampShadowSize;
+    if (shadow.mapSize.x === size && shadow.mapSize.y === size) return;
+    shadow.mapSize.set(size, size);
+    shadow.map?.dispose();
+    shadow.map = null;
+    changed = true;
+  });
+  return changed;
 }

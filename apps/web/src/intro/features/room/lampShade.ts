@@ -12,6 +12,7 @@ import {
 
 import { glow } from '@/intro/shared/render/materials';
 import { makeMesh } from '@/intro/shared/render/meshes';
+import type { ShadowRole } from '@/intro/shared/render/quality';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 import { createRng } from '@/intro/shared/textures/noise';
 
@@ -161,6 +162,8 @@ export function drumShade(options: DrumShadeOptions) {
   if (options.shadowSize) {
     downBeam.castShadow = true;
     downBeam.shadow.mapSize.set(options.shadowSize, options.shadowSize);
+    // Sized by the lamp shadow setting, so a cheaper tier can resize it.
+    downBeam.userData.shadowRole = 'lamp' satisfies ShadowRole;
     downBeam.shadow.bias = -0.0005;
     downBeam.shadow.normalBias = 0.01;
     downBeam.shadow.radius = 4;

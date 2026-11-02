@@ -1,3 +1,4 @@
+import { Group, SpotLight } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
@@ -5,6 +6,8 @@ import {
   lowerTier,
   rememberedTier,
   rememberTier,
+  resizeShadows,
+  sizeShadow,
   type DeviceHints,
   tierSettings,
 } from './quality';
@@ -94,5 +97,23 @@ describe('remembered tier', () => {
   it('picks the lower of two tiers', () => {
     expect(lowerTier('high', 'medium')).toBe('medium');
     expect(lowerTier('low', 'high')).toBe('low');
+  });
+});
+
+describe('shadow sizes', () => {
+  it('resizes tagged shadow maps to a cheaper tier', () => {
+    const high = tierSettings('high', 2, 16);
+    const low = tierSettings('low', 2, 16);
+    const key = new SpotLight();
+    const lamp = new SpotLight();
+    const untagged = new SpotLight();
+    sizeShadow(key, 'key', high);
+    sizeShadow(lamp, 'lamp', high);
+    const root = new Group().add(key, lamp, untagged);
+    expect(resizeShadows(root, high)).toBe(false);
+    expect(resizeShadows(root, low)).toBe(true);
+    expect(key.shadow.mapSize.x).toBe(low.keyShadowSize);
+    expect(lamp.shadow.mapSize.x).toBe(low.lampShadowSize);
+    expect(untagged.shadow.mapSize.x).toBe(512);
   });
 });

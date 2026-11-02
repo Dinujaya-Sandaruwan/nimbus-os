@@ -16,7 +16,7 @@ import { DESK, ROOM, SHELF } from '@/intro/shared/layout';
 import { type Daylight, nightLamp } from '@/intro/shared/render/daylight';
 import { glow, metal } from '@/intro/shared/render/materials';
 import { box, makeMesh, place, rod } from '@/intro/shared/render/meshes';
-import type { Quality } from '@/intro/shared/render/quality';
+import { type Quality, sizeShadow } from '@/intro/shared/render/quality';
 
 import { buildChair } from './chair';
 import { lampDetails } from './lampParts';
@@ -184,7 +184,7 @@ function buildLamp(quality: Quality): { group: Group; daylight: Daylight } {
   light.position.copy(head).addScaledVector(pointing, 0.07);
   light.target.position.copy(aim);
   light.castShadow = quality.shadows;
-  light.shadow.mapSize.set(quality.lampShadowSize, quality.lampShadowSize);
+  sizeShadow(light, 'lamp', quality);
   light.shadow.bias = -0.0006;
   light.shadow.normalBias = 0.01;
   light.shadow.radius = 3;

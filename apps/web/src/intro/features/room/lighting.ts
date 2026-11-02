@@ -8,7 +8,7 @@ import {
   lerp3,
   lightBlend,
 } from '@/intro/shared/render/daylight';
-import type { Quality } from '@/intro/shared/render/quality';
+import { type Quality, sizeShadow } from '@/intro/shared/render/quality';
 
 /**
  * Which way the light from outside shines in through the window, per time
@@ -37,7 +37,7 @@ function buildSkylight(quality: Quality): SpotLight {
   light.position.set(ROOM.minX + 0.25, WINDOW.y + 0.2, WINDOW.z);
   light.target.position.set(1.2, 0.5, -1);
   light.castShadow = quality.shadows;
-  light.shadow.mapSize.set(quality.keyShadowSize, quality.keyShadowSize);
+  sizeShadow(light, 'key', quality);
   // Soft: the window is a big source seen from the desk, not a point.
   light.shadow.radius = 3;
   light.shadow.bias = -0.0005;
@@ -64,7 +64,7 @@ export function buildLighting(quality: Quality): { group: Group; daylight: Dayli
   sky.position.copy(ROOM_CENTRE).addScaledVector(MOON, -SUN_DISTANCE);
   sky.target.position.copy(ROOM_CENTRE);
   sky.castShadow = quality.shadows;
-  sky.shadow.mapSize.set(quality.keyShadowSize, quality.keyShadowSize);
+  sizeShadow(sky, 'key', quality);
   Object.assign(sky.shadow.camera, {
     left: -4.2,
     right: 4.2,

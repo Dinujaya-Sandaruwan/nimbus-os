@@ -330,7 +330,7 @@ function buildNightstand(quality: Quality): { group: Group; daylight: Daylight }
     fill: 0.9,
     // Out over the bed, clear of the wall behind the lamp.
     bounceAt: [0, 0.6, -0.9],
-    shadowSize: quality.lampShadowSize,
+    shadowSize: quality.shadows ? quality.lampShadowSize : undefined,
   });
   shade.group.position.set(lampX, shadeY, lampZ);
   group.add(shade.group);
