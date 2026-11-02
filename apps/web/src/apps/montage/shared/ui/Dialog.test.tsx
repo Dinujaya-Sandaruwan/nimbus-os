@@ -33,6 +33,44 @@ describe('Dialog', () => {
     });
   };
 
+  const mountIn = (host: HTMLElement) => {
+    const root = createRoot(host);
+    const show = (open: boolean) => {
+      act(() => {
+        root.render(
+          open ? (
+            <Dialog title="Test" onOk={vi.fn()} onCancel={vi.fn()}>
+              <input />
+            </Dialog>
+          ) : null,
+        );
+      });
+    };
+    return show;
+  };
+
+  it('gives the focus back to what had it when it closes', () => {
+    const workspace = document.body.appendChild(document.createElement('div'));
+    workspace.tabIndex = -1;
+    const button = workspace.appendChild(document.createElement('button'));
+    const show = mountIn(workspace.appendChild(document.createElement('div')));
+    button.focus();
+    show(true);
+    expect(document.activeElement?.tagName).toBe('INPUT');
+    show(false);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('falls back to the workspace when nothing there had the focus, so shortcuts still work', () => {
+    const workspace = document.body.appendChild(document.createElement('div'));
+    workspace.tabIndex = -1;
+    const show = mountIn(workspace.appendChild(document.createElement('div')));
+    expect(document.activeElement).toBe(document.body);
+    show(true);
+    show(false);
+    expect(document.activeElement).toBe(workspace);
+  });
+
   it('runs OK from the button and from Enter', () => {
     const { ok, input, onOk } = mount(false);
     expect(ok.getAttribute('aria-busy')).toBeNull();

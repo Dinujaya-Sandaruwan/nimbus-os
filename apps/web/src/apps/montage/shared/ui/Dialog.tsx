@@ -36,10 +36,20 @@ export function Dialog({
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const previous = document.activeElement;
+    // Looked up now: once the dialog is gone it has no parents to search.
+    const home = ref.current?.parentElement?.closest<HTMLElement>('[tabindex]');
     // Focus the first control, so keys go to the dialog and not the panels.
     const first = ref.current?.querySelector<HTMLElement>('input, select, button');
     (first ?? ref.current)?.focus({ preventScroll: true });
     if (first instanceof HTMLInputElement) first.select();
+    return () => {
+      // Give the focus back, or shortcuts stop working until the next click.
+      const stillThere =
+        previous instanceof HTMLElement && previous.isConnected && previous !== document.body;
+      const back = stillThere && (!home || home.contains(previous)) ? previous : home;
+      back?.focus({ preventScroll: true });
+    };
   }, []);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
