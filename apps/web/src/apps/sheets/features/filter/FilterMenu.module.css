@@ -5,6 +5,8 @@
   z-index: var(--z-popover);
   display: flex;
   width: 280px;
+  max-height: calc(100vh - 12px);
+  box-sizing: border-box;
   flex-direction: column;
   gap: 2px;
   padding: 4px;
@@ -119,8 +121,10 @@
   font: inherit;
 }
 
+/* The checklist gives up height first on a short screen. */
 .list {
-  height: 180px;
+  flex: 0 1 180px;
+  min-height: 48px;
   margin: 2px 4px;
   overflow: auto;
   padding: 2px;

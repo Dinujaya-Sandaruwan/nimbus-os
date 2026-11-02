@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FilterCriteria } from '../../shared/model/filter';
 
 import type { Checklist } from './checklist';
+import { fitTop } from './fitTop';
 import { FilterMenu, type FilterMenuProps } from './FilterMenu';
 
 afterEach(cleanup);
@@ -129,5 +130,11 @@ describe('FilterMenu', () => {
     expect(props.onClose).not.toHaveBeenCalled();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(props.onClose).toHaveBeenCalled();
+  });
+
+  it('stays on the screen when opened low on it', () => {
+    expect(fitTop(100, 400, 800)).toBe(100);
+    expect(fitTop(700, 400, 800)).toBe(394);
+    expect(fitTop(700, 900, 800)).toBe(6);
   });
 });

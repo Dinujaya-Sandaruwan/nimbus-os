@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import {
   criteriaFrom,
@@ -16,6 +16,7 @@ import {
   type FilterMenuActions,
   type FilterMenuState,
 } from './filterMenuEntries';
+import { fitTop } from './fitTop';
 import { MenuList, type MenuEntry } from './MenuList';
 import { PendingButton } from './PendingButton';
 import { usePending } from './usePending';
@@ -106,6 +107,20 @@ export function FilterMenu(props: FilterMenuProps) {
     };
   };
   const entries = filterMenuEntries({ ...props, kind: checklist.kind }, props).map(wrap);
+
+  // Opened low on the screen it moves up, so OK and Cancel stay in reach.
+  const { y } = position;
+  useLayoutEffect(() => {
+    const element = root.current;
+    if (!element) return;
+    const place = () => {
+      element.style.top = `${String(fitTop(y, element.offsetHeight, window.innerHeight))}px`;
+    };
+    place();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    observer?.observe(element);
+    return () => observer?.disconnect();
+  }, [y]);
 
   const flip = position.x + MENU_WIDTH + SUBMENU_WIDTH > window.innerWidth;
 
