@@ -6,11 +6,14 @@ import { createRng } from '@/intro/shared/textures/noise';
 /**
  * Hex-punched steel for the front panel, as an alpha map: white is metal,
  * black the holes. One tile holds a centre hole and four quarter holes, so
- * it repeats seamlessly. Mipmapping averages it to a dark veil at a distance.
+ * it repeats seamlessly. Mipmapping averages it to a dark veil at a distance,
+ * which takes a tile that halves evenly at every level: a 56-pixel side rounds
+ * off on the way down, and the error shows as bands across the mesh. The tile is
+ * stretched to the panel's hex pitch, so the holes are drawn squashed to come out round.
  */
 export function perforationAlpha(repeat: [number, number]): Texture {
   const width = 32;
-  const height = 56;
+  const height = 64;
   const { canvas, ctx } = createCanvas(width, height);
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, width, height);
@@ -24,10 +27,13 @@ export function perforationAlpha(repeat: [number, number]): Texture {
   ];
   for (const [x, y] of holes) {
     ctx.beginPath();
-    ctx.arc(x, y, 11.2, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 11.2, (11.2 * height) / 56, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  return canvasTexture(canvas, { color: false, repeat });
+  const texture = canvasTexture(canvas, { color: false, repeat });
+  // Anisotropy keeps the sharper level along one axis, which brings the bands back.
+  texture.anisotropy = 1;
+  return texture;
 }
 
 /** Square-woven nylon mesh of a magnetic dust filter, as an alpha map: fine and dense, so what is under it shows only dimly. */
