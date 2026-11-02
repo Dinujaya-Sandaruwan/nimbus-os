@@ -143,3 +143,24 @@
   position: absolute;
   pointer-events: auto;
 }
+
+.badges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.badge {
+  position: absolute;
+  z-index: 3;
+  min-width: 16px;
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: var(--office-brand, #c43e1c);
+  color: #fff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  text-align: center;
+  transform: translate(-100%, 0);
+}

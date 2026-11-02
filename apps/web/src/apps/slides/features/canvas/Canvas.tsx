@@ -7,6 +7,7 @@ import { findElement } from '../../shared/model/tree';
 import type {
   Para,
   ShapeElement,
+  Slide,
   SlideElement,
   TableCell,
   TableElement,
@@ -24,6 +25,20 @@ import { useFit } from './useFit';
 import { usePointer, type CaretTarget } from './usePointer';
 
 let sessions = 0;
+
+/** The click number of each animated element, as the Animations tab marks them. */
+function orderBadges(animations: Slide['animations']): { target: string; label: string }[] {
+  const seen = new Map<string, string>();
+  let click = 0;
+  for (const animation of animations ?? []) {
+    if (animation.trigger === 'click') click += 1;
+    const label = String(click);
+    const had = seen.get(animation.target);
+    if (had === undefined) seen.set(animation.target, label);
+    else if (!had.split(',').includes(label)) seen.set(animation.target, `${had},${label}`);
+  }
+  return [...seen].map(([target, label]) => ({ target, label }));
+}
 
 function withParas(
   text: TextBody | undefined,
@@ -100,7 +115,14 @@ function moveCell(
   store.getState().setEditing({ id: table.id, cell: [r, c] });
 }
 
-export function Canvas({ onContextMenu }: { onContextMenu: (event: ReactMouseEvent) => void }) {
+export function Canvas({
+  onContextMenu,
+  badges = false,
+}: {
+  onContextMenu: (event: ReactMouseEvent) => void;
+  /** Whether to show each animated element's click number. */
+  badges?: boolean;
+}) {
   const store = useSlidesApi();
   const viewport = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -266,6 +288,23 @@ export function Canvas({ onContextMenu }: { onContextMenu: (event: ReactMouseEve
             extras={extras}
             active={!crop}
           />
+          {badges && 'animations' in surface && (
+            <div className={styles.badges} aria-hidden="true">
+              {orderBadges(surface.animations).map(({ target, label }) => {
+                const element = findElement(surface.elements, target);
+                if (!element) return null;
+                return (
+                  <span
+                    key={target}
+                    className={styles.badge}
+                    style={{ left: element.x * scale, top: element.y * scale }}
+                  >
+                    {label}
+                  </span>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>

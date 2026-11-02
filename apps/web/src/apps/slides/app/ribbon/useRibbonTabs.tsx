@@ -2,11 +2,14 @@
 import type { TabDef } from '@/components/office/OfficeRibbon';
 import { useWindow } from '@/shell/window/WindowContext';
 
+import { AnimationsTab } from '../../features/animations/AnimationsTab';
 import { ArrangeButtons } from '../../features/arrange/ArrangeButtons';
 import { ChartDesignTab } from '../../features/charts/ChartTabs';
 import { PictureFormatTab, ShapeFormatTab } from '../../features/format/ContextTabs';
 import { ShapesButton } from '../../features/insert/InsertButtons';
+import { ShowTab } from '../../features/show/ShowTab';
 import { TableDesignTab, TableLayoutTab } from '../../features/tables/TableTabs';
+import { TransitionsTab } from '../../features/transitions/TransitionsTab';
 import { useSelected } from '../../shared/store/hooks';
 
 import { HomeTab } from './HomeTab';
@@ -32,6 +35,9 @@ export function useRibbonTabs(): TabDef[] {
   const tabs: TabDef[] = [
     { id: 'home', label: 'Home', content: <HomeTab />, keyTip: 'H' },
     { id: 'insert', label: 'Insert', content: <InsertTab />, keyTip: 'N' },
+    { id: 'transitions', label: 'Transitions', content: <TransitionsTab />, keyTip: 'K' },
+    { id: 'animations', label: 'Animations', content: <AnimationsTab />, keyTip: 'A' },
+    { id: 'show', label: 'Slide Show', content: <ShowTab />, keyTip: 'S' },
   ];
   if (first?.kind === 'table') {
     tabs.push(

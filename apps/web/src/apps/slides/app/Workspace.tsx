@@ -11,6 +11,7 @@ import { fileKeyDown, useFileContext } from '../features/file/context';
 import { canDrop, dropFiles } from '../features/file/open';
 import { NotesPane } from '../features/notes/NotesPane';
 import { SlidePanel } from '../features/panel/SlidePanel';
+import { SlideShow } from '../features/show/SlideShow';
 import { SlideSorter } from '../features/panel/SlideSorter';
 import { StatusBar } from '../features/status/StatusBar';
 import { textKeyDown } from '../features/text/keys';
@@ -131,7 +132,9 @@ export function Workspace() {
             <>
               <SlidePanel />
               <div className={styles.editor}>
+                <SlideShow place="preview" />
                 <Canvas
+                  badges={tab === 'animations'}
                   onContextMenu={(event) => {
                     event.preventDefault();
                     openContextMenu(event, canvasMenu(store));
@@ -147,6 +150,7 @@ export function Workspace() {
         <DialogHost />
         {backstage && <Backstage />}
       </div>
+      <SlideShow place="full" />
       <KeyTips root={workspace} />
     </div>
   );

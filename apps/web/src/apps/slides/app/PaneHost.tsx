@@ -1,11 +1,13 @@
 /** Shows the task pane the store names, down the window's right side. */
 import type { ComponentType } from 'react';
 
+import { AnimationPane } from '../features/animations/AnimationPane';
 import { FormatPane } from '../features/format/FormatPane';
 import { useSlides, useSlidesApi } from '../shared/store/store';
 
 const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {
   format: FormatPane,
+  animations: AnimationPane,
 };
 
 export function PaneHost() {
