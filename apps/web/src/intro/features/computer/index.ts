@@ -1,4 +1,4 @@
-import { Color, Group, type Light, type Object3D, type Vector3 } from 'three';
+import { Color, Group, type Object3D, type Vector3 } from 'three';
 
 import { ease, type Tweens, wait } from '@/intro/shared/anim/tweens';
 import { lerp3 } from '@/intro/shared/render/daylight';
@@ -75,8 +75,6 @@ export function buildComputer() {
     group,
     /** Meshes that count as clicking the power button. */
     powerTargets: [tower.hotspot, tower.button] as Object3D[],
-    /** The lights that stay dark until the machine is switched on. */
-    powerLights: [tower.glowLight] as Light[],
     screen: {
       center: monitor.screenCenter,
       normal: monitor.screenNormal,

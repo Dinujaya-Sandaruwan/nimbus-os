@@ -58,7 +58,6 @@ const RAM_HEIGHT = 0.72;
 const PUMP_HEIGHT = 0.8;
 const GPU_HEIGHT = 0.45;
 const CASE_LIGHT_HEIGHT = 0.6;
-const GLOW_HEIGHT = 0.4;
 const MAT_HEIGHT = 0.1;
 const BIAS_HEIGHT = 0.5;
 const WASH_HEIGHT = 0.9;
@@ -156,11 +155,9 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
       paintPool(room.wash, WASH_HEIGHT, WASH_LEVEL * pool);
       paintPool(room.deskPool, DESK_POOL_HEIGHT, DESK_POOL_LEVEL * pool);
 
-      // The case lights come on with the parts they sit beside.
+      // The case light comes on with the parts it sits beside.
       tower.caseLight.color.setHSL(hueAt(CASE_LIGHT_HEIGHT), SATURATION, LIGHTNESS);
       tower.caseLight.intensity = 0.55 * lit(clock, BOOT.pump, 0.15) * jolt;
-      tower.glow.color.setHSL(hueAt(GLOW_HEIGHT), SATURATION, LIGHTNESS);
-      tower.glow.intensity = 0.55 * lit(clock, BOOT.gpu, 0.15) * jolt;
 
       const desk = lit(clock, BOOT.peripherals, 0.15);
       peripherals.backlight.emissiveIntensity = 1.4 * desk;

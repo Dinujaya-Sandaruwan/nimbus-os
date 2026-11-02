@@ -250,8 +250,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     sets: lightSets,
     daylight,
     applyDaylight,
-    powerLights: computer.powerLights,
-    isPoweredOn: () => computer.isOn,
     wake: () => stage.invalidate(),
   });
 

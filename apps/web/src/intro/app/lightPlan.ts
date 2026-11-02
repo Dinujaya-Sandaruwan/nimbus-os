@@ -15,9 +15,6 @@ interface PlanOptions {
   daylight: DaylightCycle;
   /** Sets every light for a level of daylight, 0 (night) to 1 (day). */
   applyDaylight: (t: number) => void;
-  /** Lights that are dark until the PC is switched on, whatever the time of day. */
-  powerLights: readonly Light[];
-  isPoweredOn: () => boolean;
   /** Asks for a frame: a move held for its lights can go on. */
   wake: () => void;
 }
@@ -26,35 +23,28 @@ interface PlanOptions {
  * Which lights the room draws with. At rest that is the lights the time of
  * day leaves on (by day, 5 of the 17); while the light moves, every light
  * that is on anywhere between where it started and where it is going, so
- * nothing comes on mid-fade; the PC's own lights join once it is switched
- * on. Which lights are on at a level is read once, by setting the daylight
- * at every sample level and seeing which lights are above zero.
+ * nothing comes on mid-fade. Which lights are on at a level is read once, by
+ * setting the daylight at every sample level and seeing which lights are
+ * above zero. Switching the PC on never changes the set: a change means new
+ * shaders, which on a first visit freeze the room for seconds, so its glow is
+ * drawn (see the computer's desk lights) and its one real light is always on.
  */
-export function planLights({
-  sets,
-  daylight,
-  applyDaylight,
-  powerLights,
-  isPoweredOn,
-  wake,
-}: PlanOptions) {
-  const power = new Set(powerLights);
+export function planLights({ sets, daylight, applyDaylight, wake }: PlanOptions) {
   const lit: Light[][] = [];
   for (let k = 0; k <= SAMPLES; k++) {
     applyDaylight(k / SAMPLES);
-    lit.push(sets.lights.filter((light) => !power.has(light) && light.intensity > DARK));
+    lit.push(sets.lights.filter((light) => light.intensity > DARK));
   }
   applyDaylight(daylight.level);
 
   // The same lights give back the same set, so the sets can tell what is already shown.
   const made = new Map<string, LightSet>();
-  /** Lights on anywhere between two levels, with the PC's if it is on. */
-  const between = (low: number, high: number, poweredOn: boolean): LightSet => {
+  /** Lights on anywhere between two levels. */
+  const between = (low: number, high: number): LightSet => {
     const set = new Set<Light>();
     const from = Math.max(0, Math.floor(low * SAMPLES));
     const to = Math.min(SAMPLES, Math.ceil(high * SAMPLES));
     for (let k = from; k <= to; k++) lit[k]?.forEach((light) => set.add(light));
-    if (poweredOn) powerLights.forEach((light) => set.add(light));
     const key = sets.lights.map((light) => (set.has(light) ? 1 : 0)).join('');
     const known = made.get(key);
     if (known) return known;
@@ -74,15 +64,10 @@ export function planLights({
   /** The lights to draw now, with the range of a move widened to cover where it is. */
   const wanted = (): LightSet => {
     const level = daylight.level;
-    const poweredOn = isPoweredOn();
     if (!daylight.moving) {
-      if (moving || level !== rested) {
-        // A new resting place: get its powered-on set ready, for the button.
-        void sets.prepare(between(level, level, true));
-      }
       moving = false;
       rested = low = high = level;
-      return between(level, level, poweredOn);
+      return between(level, level);
     }
     if (!moving) {
       moving = true;
@@ -91,7 +76,7 @@ export function planLights({
     const target = LEVEL[daylight.timeOfDay];
     low = Math.min(low, level, target);
     high = Math.max(high, level, target);
-    return between(low, high, poweredOn);
+    return between(low, high);
   };
 
   return {
@@ -110,11 +95,7 @@ export function planLights({
       const level = daylight.level;
       const start = moving ? low : rested;
       const end = moving ? high : rested;
-      const set = between(
-        Math.min(start, level, target),
-        Math.max(end, level, target),
-        isPoweredOn(),
-      );
+      const set = between(Math.min(start, level, target), Math.max(end, level, target));
       if (sets.canShow(set)) return true;
       if (awaited !== set) {
         awaited = set;
@@ -133,24 +114,22 @@ export function planLights({
 
     /**
      * Queues, in the background, every set the visitor can reach: the one a
-     * move between any two times of day uses (it holds the evening's), this
-     * time's with the PC on, and, unless `all` is false, the other resting
-     * times. Left out, those compile when first wanted, the move's set
-     * standing in meanwhile: a weak device is spared a few hundred programs.
+     * move between any two times of day uses (it holds the evening's) and,
+     * unless `all` is false, the other resting times. Left out, those compile
+     * when first wanted, the move's set standing in meanwhile: a weak device
+     * is spared a few hundred programs.
      */
     prepareAhead(all = true): void {
-      const level = daylight.level;
-      void sets.prepare(between(0, 1, false));
-      void sets.prepare(between(level, level, true));
+      void sets.prepare(between(0, 1));
       if (!all) return;
       for (const time of [LEVEL.night, LEVEL.evening, LEVEL.day]) {
-        void sets.prepare(between(time, time, false));
+        void sets.prepare(between(time, time));
       }
     },
 
     /** Shows the resting lights for `level`, once they are compiled; for the bench. */
     async rest(level: number): Promise<void> {
-      const set = between(level, level, false);
+      const set = between(level, level);
       await sets.prepare(set, true);
       sets.show(set);
     },

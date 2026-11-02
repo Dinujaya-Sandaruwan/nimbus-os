@@ -11,7 +11,7 @@ import { buildGpu } from './towerGpu';
 import { type TemperedGlass } from './towerGlass';
 import { buildFrontIo } from './towerIo';
 import { buildTrims, type Trim } from './towerTrims';
-import { CaseLight, Led, RgbLight, RingLight, syncBefore } from './towerLeds';
+import { CaseLight, Led, RingLight, syncBefore } from './towerLeds';
 import { createTowerMaterials } from './towerMaterials';
 import { D, FRONT_FAN, RADIATOR, ROOF_FAN, SHEET } from './towerSpec';
 
@@ -58,10 +58,6 @@ export interface Tower {
   trims: Trim[];
   /** Light washing across the board from the front pillar. */
   caseLight: PointLight;
-  /** The build's colour thrown from beside the graphics card. */
-  glow: PointLight;
-  /** The light `glow` drives, in the scene: dark until the machine boots. */
-  glowLight: PointLight;
   /** The tempered glass side, whose reflections change with the time of day. */
   glass: TemperedGlass;
 }
@@ -99,20 +95,14 @@ export function buildTower(): Tower {
   );
 
   const ring = new RingLight(front.ring, 1);
-  const caseLight = new CaseLight(2.8, 0.5);
+  const caseLight = new CaseLight(4, 0.5);
   // Down the front pillar behind the glass, clear of the metal fittings, so it
   // washes across the board from the front instead of flaring on a nickel ring.
   caseLight.light.position.set(-0.088, 0.33, 0.15);
   group.add(caseLight.light);
-  // The build's colour, between the shroud and the card by the glass: it lights the
-  // GPU's underside and the shroud, shows in the glass and spills a little
-  // onto the desk beside the tower.
-  const glow = new RgbLight(2.6, 0.9);
-  glow.light.position.set(-0.08, 0.182, -0.04);
-  group.add(glow.light);
   // The case's paint wraps everything, so it is drawn whenever any of the lights are.
   const body = meshes.find((mesh) => mesh.material === m.paint);
-  if (body) syncBefore(body, [...ram, pump, gpu, ring, caseLight, glow]);
+  if (body) syncBefore(body, [...ram, pump, gpu, ring, caseLight]);
 
   return {
     group,
@@ -126,8 +116,6 @@ export function buildTower(): Tower {
     front: strips,
     trims,
     caseLight: caseLight.source,
-    glow: glow.source,
-    glowLight: glow.light,
     glass: m.glass,
   };
 }
