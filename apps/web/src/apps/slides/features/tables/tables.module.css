@@ -1,0 +1,41 @@
+.gridPanel {
+  padding: 8px;
+}
+
+.gridTitle {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, 18px);
+  gap: 2px;
+}
+
+.gridCell {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--office-control-border);
+  background: var(--sl-field);
+  cursor: pointer;
+}
+
+.gridCell[data-on] {
+  border-color: var(--office-tab-current);
+  background: var(--office-pressed);
+}
+
+.styleTile {
+  display: grid;
+  width: 56px;
+  height: 36px;
+  border: 1px solid var(--office-control-border);
+  grid-auto-rows: 1fr;
+}
+
+.styleRow {
+  display: block;
+}
