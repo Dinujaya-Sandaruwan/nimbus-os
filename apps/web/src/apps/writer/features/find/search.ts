@@ -241,6 +241,22 @@ const REPLACE_CODES: Record<string, string> = {
 
 /** What Replace puts in for a match: ^& is what was found, and \1 a wildcard group. */
 export function replacementText(template: string, match: Match, options: FindOptions): string {
+  const text = literalReplacement(template, match, options);
+  return options.matchCase || options.wildcards || template.includes('^&')
+    ? text
+    : inCaseOf(match.text, text);
+}
+
+/** As Word does when the case doesn't matter: REPORT becomes STUDY and Report becomes Study. */
+function inCaseOf(found: string, text: string): string {
+  const letters = found.replace(/\P{L}/gu, '');
+  const first = letters.slice(0, 1);
+  if (!first || first === first.toLowerCase()) return text;
+  if (letters.length > 1 && letters === letters.toUpperCase()) return text.toUpperCase();
+  return text.slice(0, 1).toUpperCase() + text.slice(1);
+}
+
+function literalReplacement(template: string, match: Match, options: FindOptions): string {
   let out = '';
   for (let i = 0; i < template.length; i++) {
     const char = template.charAt(i);

@@ -105,6 +105,21 @@ describe('nextMatch', () => {
 });
 
 describe('replacementText', () => {
+  it('takes the case of what it replaces when Match Case is off', () => {
+    const found = (text: string) => ({ from: 0, to: text.length, text, groups: [] });
+    expect(replacementText('study', found('report'), FIND_DEFAULTS)).toBe('study');
+    expect(replacementText('study', found('Report'), FIND_DEFAULTS)).toBe('Study');
+    expect(replacementText('study', found('REPORT'), FIND_DEFAULTS)).toBe('STUDY');
+    expect(replacementText('NASA', found('agency'), FIND_DEFAULTS)).toBe('NASA');
+    expect(replacementText('an', found('A'), FIND_DEFAULTS)).toBe('An');
+  });
+
+  it('keeps the case typed under Match Case and Wildcards', () => {
+    const found = { from: 0, to: 6, text: 'REPORT', groups: [] };
+    expect(replacementText('study', found, { ...FIND_DEFAULTS, matchCase: true })).toBe('study');
+    expect(replacementText('study', found, { ...FIND_DEFAULTS, wildcards: true })).toBe('study');
+  });
+
   const match = { from: 0, to: 0, text: 'John Smith', groups: ['John', 'Smith'] };
 
   it('puts in what was found, Word’s ^ codes and wildcard groups', () => {
