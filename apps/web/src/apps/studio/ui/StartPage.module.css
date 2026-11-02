@@ -1,0 +1,262 @@
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  user-select: none;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 52px;
+  padding: 0 12px 0 84px;
+  border-bottom: 0.5px solid var(--separator);
+  background: var(--glass-bg-strong);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.columns {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  width: 200px;
+  padding: 16px;
+  overflow: auto;
+  border-right: 0.5px solid var(--separator);
+  background: var(--surface);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 24px 24px;
+  overflow: auto;
+}
+
+.heading {
+  margin: 0;
+  padding: 16px 0 10px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.main > .heading:first-child {
+  padding-top: 0;
+}
+
+.primary,
+.secondary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 600;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--accent-contrast, #fff);
+}
+
+.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.secondary {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--active, var(--hover));
+}
+
+.primary:disabled,
+.secondary:disabled,
+.recent:disabled,
+.blank:disabled,
+.template:disabled {
+  cursor: default;
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.error {
+  margin: 8px 0 0;
+  color: var(--danger, #d93025);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  user-select: text;
+}
+
+.recents {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: -4px -6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+}
+
+.recent:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.recent svg {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.recentName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blanks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 14px;
+}
+
+.blank,
+.template {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.blank:hover:not(:disabled),
+.template:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.blank:focus-visible,
+.template:focus-visible,
+.recent:focus-visible,
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.blankArea,
+.templateArea {
+  position: relative;
+  display: grid;
+  margin-bottom: 6px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.blankArea {
+  height: 64px;
+}
+
+.templateArea {
+  height: 150px;
+}
+
+.blankPage {
+  display: block;
+  border: 0.5px solid var(--separator);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+}
+
+.templateImage {
+  max-width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--hover);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+}
+
+.templateCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tileSpinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  border-radius: inherit;
+  background: rgb(0 0 0 / 35%);
+  color: #fff;
+  place-items: center;
+}
+
+.tileName {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tileSize {
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+  .side {
+    width: 150px;
+  }
+}

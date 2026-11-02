@@ -27,6 +27,7 @@ import {
 } from '../io/files';
 import { isDirty, type StudioStore } from '../state/store';
 import { whileBusy } from './busy';
+import { rememberFile } from './recents';
 
 export interface CommandContext {
   store: StudioStore;
@@ -61,7 +62,9 @@ export async function loadFile(path: string) {
   if (!entry) throw new Error('The file no longer exists.');
   if (entry.size > MAX_BYTES) throw new Error('This file is too large to open.');
   const bytes = await fs.read(path);
-  return readDocument(bytes, typeOfEntry(entry).mime, entry.name);
+  const doc = await readDocument(bytes, typeOfEntry(entry).mime, entry.name);
+  rememberFile(path);
+  return doc;
 }
 
 export async function openFile(ctx: CommandContext): Promise<void> {
@@ -113,6 +116,7 @@ async function writeNow(ctx: CommandContext, target: string): Promise<boolean> {
   try {
     const bytes = await writeDocument(doc, format);
     await fs.write(target, bytes);
+    rememberFile(target);
     // Whatever changed while writing still counts as unsaved.
     const state = ctx.store.getState();
     if (state.doc === doc) state.markSaved(target, basename(target));

@@ -1,6 +1,6 @@
 /**
- * Studio: a layered picture editor. Opens the file it was launched with,
- * a new document it was asked for, or a blank canvas.
+ * Studio: a layered picture editor. Opens the file it was launched with or
+ * a new document it was asked for, or else shows the start page.
  */
 import { useEffect, useMemo, useState } from 'react';
 
@@ -15,15 +15,15 @@ import {
   readNewDocumentSpec,
   type NewDocumentSpec,
 } from './commands/file';
-import { createDocument, type Doc } from './engine/document';
+import type { Doc } from './engine/document';
 import { createStudioStore, isDirty, StudioContext, type StudioStore } from './state/store';
 import { Spinner } from './ui/Spinner';
+import { StartPage, type StartChoice } from './ui/StartPage';
 import { Workspace } from './ui/Workspace';
 import styles from './ui/Workspace.module.css';
 
-const BLANK = { width: 1280, height: 800 };
-
 type Loaded =
+  | { kind: 'start' }
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
   | { kind: 'ready'; doc: Doc; path: string | null; name: string };
@@ -32,8 +32,7 @@ function useInitialDocument(path: string | null, spec: NewDocumentSpec | null): 
   const [loaded, setLoaded] = useState<Loaded>(() => {
     if (path) return { kind: 'loading' };
     if (spec) return { kind: 'ready', doc: createFromSpec(spec), path: null, name: spec.name };
-    const doc = createDocument(BLANK.width, BLANK.height);
-    return { kind: 'ready', doc, path: null, name: 'Untitled' };
+    return { kind: 'start' };
   });
   useEffect(() => {
     if (!path) return;
@@ -95,7 +94,14 @@ export default function StudioApp({ args }: AppProps) {
     setStore(createStudioStore(loaded.doc, loaded.path, loaded.name));
   }
 
+  const choose = (choice: StartChoice) => {
+    const next = createStudioStore(choice.doc, choice.path, choice.name);
+    if (choice.askSize) next.getState().set({ dialog: { kind: 'new-document' } });
+    setStore(next);
+  };
+
   if (store) return <Editor store={store} />;
+  if (loaded.kind === 'start') return <StartPage onChoose={choose} />;
   return (
     <div
       className={styles.workspace}
