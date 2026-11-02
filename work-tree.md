@@ -1,5 +1,12 @@
 # Work Tree
 
+## 2026-11-02 - Studio: fast on big canvases, PSD, start page, rulers (branch feat/video-editor)
+
+- **Built:** undo that stores only changed tiles, faster brush and blur on 12 megapixels, rulers and guides, a start page with templates, Place Image, PSD open and export, spinners on long operations, apply and cancel buttons for Free Transform.
+- **Key files:** `apps/web/src/apps/studio/io/psd.ts`, `engine/filters/blur.ts`, `commands/busy.ts`, `FEATURES.md` (what works, what was cut, what is unverified).
+- **Decisions:** `.ora` stays the native format, since it keeps type, shapes and masks editable. PSD export bakes type, shapes and styles into pixels. Channels, paths, smart objects, actions and brush presets are cut.
+- **Measured:** a 200 px brush on 4000x3000 takes about 9 ms a move and holds 60 frames a second, undo about 20 ms. Saving `.ora` with 4 layers took about 8 s, under a spinner.
+
 ## 2026-10-02 - Sheets: number formats module complete (branch feat/sheets)
 
 - **Module:** Complete number-formatting engine for Sheets, handling Excel's complex format codes, date/time serialization (including 1900 leap-year bug), typed input parsing, and the General format's column-width narrowing.
