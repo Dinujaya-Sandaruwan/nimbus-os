@@ -19,6 +19,7 @@ import {
   type TableResolver,
 } from './cache';
 import { newPivot, refreshPivot } from './definition';
+import { fitPivotColumns } from './fit';
 import { pivotAt, renderOf, type PivotHit } from './query';
 import type { PivotRender } from './render';
 import type { PivotPlace } from './sourceText';
@@ -183,6 +184,18 @@ export function writePivotCells(
   tx.touch(sheetId, rows);
 }
 
+/** Writes a changed table's cells, then sizes its columns if the table asks for that. */
+function drawPivot(
+  tx: Tx,
+  sheetId: number,
+  table: PivotTable,
+  before: PivotRender | undefined,
+  after: PivotRender,
+): void {
+  writePivotCells(tx, sheetId, before, after);
+  fitPivotColumns(tx, sheetId, table, after);
+}
+
 /** What a change to a table answers: nothing when done, or why not in Excel's words. */
 export type PivotResult = string | undefined;
 
@@ -218,7 +231,7 @@ export function updatePivot(
     const tables = [...(sheetOf(tx.workbook, sheetId).pivotTables ?? [])];
     tables[index] = table;
     setTables(tx, sheetId, tables);
-    writePivotCells(tx, sheetId, before, render);
+    drawPivot(tx, sheetId, table, before, render);
   });
   return undefined;
 }
@@ -263,7 +276,7 @@ export function createPivot(
     }
     setCaches(tx, [...(tx.workbook.pivotCaches ?? []), made.cache]);
     setTables(tx, targetId, [...(sheetOf(tx.workbook, targetId).pivotTables ?? []), table]);
-    writePivotCells(tx, targetId, undefined, render);
+    drawPivot(tx, targetId, table, undefined, render);
     store.getState().setActiveSheet(targetId);
     store.getState().select(cellSelection(render.location.row, render.location.col));
   });
@@ -307,9 +320,10 @@ export function refreshCache(store: SheetsStore, cacheId: number): PivotResult {
       const tables = [...(sheetOf(tx.workbook, sheetId).pivotTables ?? [])];
       tables[index] = next;
       setTables(tx, sheetId, tables);
-      writePivotCells(
+      drawPivot(
         tx,
         sheetId,
+        next,
         renderOf(cache, table, system),
         renderOf(fresh.cache, next, system),
       );
@@ -383,7 +397,7 @@ export function movePivot(store: SheetsStore, hit: PivotHit, place: PivotPlace):
     setTables(tx, hit.sheetId, from);
     writePivotCells(tx, hit.sheetId, hit.render, undefined);
     setTables(tx, target.id, [...(sheetOf(tx.workbook, target.id).pivotTables ?? []), moved]);
-    writePivotCells(tx, target.id, undefined, render);
+    drawPivot(tx, target.id, moved, undefined, render);
     store.getState().setActiveSheet(target.id);
     store.getState().select(cellSelection(render.location.row, render.location.col));
   });

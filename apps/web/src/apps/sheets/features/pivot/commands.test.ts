@@ -181,4 +181,33 @@ describe('PivotTable commands', () => {
     store.getState().select(cellSelection(1, 1));
     expect(proposedSource(store.getState())).toBe('Sheet1!$A$1:$C$4');
   });
+
+  it('fits a table’s columns to its cells on update, leaving a long title above alone', () => {
+    const { store, source } = setup();
+    expect(createPivot(store, source, undefined)).toBeUndefined();
+    const sheetId = store.getState().activeSheet;
+    store.getState().transact('Typing', (tx) => {
+      tx.enter(sheetId, 0, 0, 'A title far longer than anything in the table below it');
+    });
+    const sheet = () => activeSheetOf(store.getState());
+    byRegion(store, sheetId);
+    const fitted = sheet().colWidths.get(0) ?? 0;
+    expect(fitted).toBeGreaterThan(70);
+    expect(fitted).toBeLessThan(140);
+    store.getState().undo();
+    expect(sheet().colWidths.get(0)).not.toBe(fitted);
+  });
+
+  it('keeps column widths when a table has autofit turned off', () => {
+    const { store, source } = setup();
+    expect(
+      createPivot(store, source, undefined, (_cache, table) => ({
+        ...table,
+        options: { ...table.options, autoFit: false },
+      })),
+    ).toBeUndefined();
+    const sheetId = store.getState().activeSheet;
+    byRegion(store, sheetId);
+    expect(activeSheetOf(store.getState()).colWidths.size).toBe(0);
+  });
 });
