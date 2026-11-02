@@ -30,6 +30,7 @@ import { helpKeymap } from '../features/help/keymap';
 import { linkClicks, linkKeymap } from '../features/links/keymap';
 import { proofingKeymap } from '../features/proofing/keymap';
 import { spellingPlugin } from '../features/proofing/spelling';
+import { autoCorrect } from '../features/autocorrect/autoCorrect';
 import { listAutoFormat } from '../features/lists/autoFormat';
 import { listKeymap } from '../features/lists/keymap';
 import { listMarkersPlugin } from '../features/lists/listMarkers';
@@ -115,6 +116,7 @@ const writerPlugins = ({
   ...(comments ? [commentKeymap(), commentsPlugin(), noteKeymap()] : []),
   // Ahead of the list keys, so Backspace takes back an AutoFormat first.
   ...listAutoFormat(),
+  ...autoCorrect(),
   listKeymap(),
   ...basePlugins(),
   pastePlugin(),
