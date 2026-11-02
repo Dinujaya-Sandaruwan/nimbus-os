@@ -11,8 +11,8 @@ import { useFileContext } from './context';
 import { SAVE_KINDS, saveKindOf, type SaveKind } from './formats';
 import { documentsFolder } from './load';
 import { saveFileAs } from './save';
-import { Spinner } from './Spinner';
-import { usePending } from './usePending';
+import { Spinner } from '../../shared/ui/Spinner';
+import { usePending } from '../../shared/ui/usePending';
 
 /**
  * File › Save As: the file type to save in, then Browse for where. The

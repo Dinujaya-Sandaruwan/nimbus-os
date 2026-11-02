@@ -10,9 +10,9 @@ import styles from './Backstage.module.css';
 import { useFileContext } from './context';
 import { newFromTemplate, openPath } from './open';
 import { sortedRecent, useRecentFiles, type RecentFile } from './recent';
-import { Spinner } from './Spinner';
+import { Spinner } from '../../shared/ui/Spinner';
 import { TEMPLATES, type Template } from './templates';
-import { usePending } from './usePending';
+import { usePending } from '../../shared/ui/usePending';
 
 /** The pieces File's pages are built from: the rail's buttons, new-deck tiles and recent files. */
 

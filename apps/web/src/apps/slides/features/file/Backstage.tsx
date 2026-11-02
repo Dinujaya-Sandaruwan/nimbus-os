@@ -23,8 +23,8 @@ import { InfoPage } from './InfoPage';
 import { closeDeck, openFile } from './open';
 import { saveFile } from './save';
 import { SaveAsPage } from './SaveAsPage';
-import { Spinner } from './Spinner';
-import { usePending } from './usePending';
+import { Spinner } from '../../shared/ui/Spinner';
+import { usePending } from '../../shared/ui/usePending';
 
 /**
  * The File tab's backstage: PowerPoint's full-window pages for what's done
