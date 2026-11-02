@@ -141,11 +141,6 @@ export function PivotOptionsDialog({
       {tab === 'layout' && (
         <>
           <Section title="Layout">
-            <Check
-              label="Merge and center cells with labels"
-              checked={options.mergeLabels}
-              onChange={(mergeLabels) => set({ mergeLabels })}
-            />
             <NumberField
               label="When in compact form indent row labels (characters):"
               value={options.indent}
@@ -185,11 +180,6 @@ export function PivotOptionsDialog({
               label="Autofit column widths on update"
               checked={options.autoFit}
               onChange={(autoFit) => set({ autoFit })}
-            />
-            <Check
-              label="Preserve cell formatting on update"
-              checked={options.preserveFormatting}
-              onChange={(preserveFormatting) => set({ preserveFormatting })}
             />
           </Section>
         </>

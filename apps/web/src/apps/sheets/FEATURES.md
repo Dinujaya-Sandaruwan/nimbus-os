@@ -272,7 +272,9 @@ on a budget or a sales sheet. None of these is on the ribbon.
   except tables
 - Home: Draw Border and Erase, new and modified cell styles and table styles, Fill
   Across Worksheets and Justify, Go To Special's Objects, Precedents and Dependents
-- PivotTable calculated fields and items; Scenario Manager's Merge and Summary
+- PivotTable calculated fields and items, Merge and Center Cells with Labels,
+  turning off Preserve Formatting (formats always stay; an Excel file keeps both
+  settings); Scenario Manager's Merge and Summary
 - The Help tab and the Alt+Q search box
 
 ## Known limits
