@@ -4,36 +4,39 @@ import type { Tower } from './tower';
 
 /**
  * When each part of the build comes on, in seconds after the button is
- * pressed. The boot is staged so it can be watched: the ring blinks, the fans
- * spin up, then the lights come on part by part (pump, RAM stick by stick,
- * graphics card, the fans one by one, the front strips filling upward, the
- * keyboard and mouse), all in one cool boot colour. Then the colours spread
- * into a slow rainbow wave climbing the case and the monitor wakes.
+ * pressed. The press has to answer at once, so everything is lit within a
+ * third of a second: a fast ripple across the build in one cool boot colour,
+ * brighter than it will stay (see `surge`), the front strips shooting up the
+ * case as the fans start to turn. Then the colours spread into a slow rainbow
+ * wave climbing the case and the monitor wakes.
  */
 export const BOOT = {
   /** The power ring blinks twice to show the press took. */
-  blinks: 0.7,
-  fansSpin: 0.3,
-  fansFull: 2.3,
-  pump: 0.75,
-  ram: 1.1,
-  ramStep: 0.17,
-  gpu: 1.9,
-  fan: 2.3,
-  fanStep: 0.14,
-  frontFrom: 3.0,
-  frontTo: 3.6,
-  peripherals: 3.45,
-  settleFrom: 3.7,
-  settleTo: 4.7,
+  blinks: 0.35,
+  fansSpin: 0,
+  fansFull: 1.1,
+  pump: 0,
+  ram: 0.02,
+  ramStep: 0.025,
+  gpu: 0.04,
+  fan: 0.02,
+  fanStep: 0.03,
+  frontFrom: 0,
+  frontTo: 0.3,
+  peripherals: 0.08,
+  settleFrom: 0.7,
+  settleTo: 1.5,
   /** The POST beep; the panel wakes just after it. */
-  monitor: 4.0,
-  /** The show is over and the camera may move on. */
-  done: 4.9,
+  monitor: 0.8,
+  /** The show has made its point and the camera may move on. */
+  done: 1.2,
 } as const;
 
 /** How long a part takes to come on: quick, like a controller switching it on, but not a hard pop. */
-const FADE_IN = 0.2;
+const FADE_IN = 0.08;
+/** How much brighter than steady everything is at the press, and how long that takes to ease off. */
+const SURGE = 0.9;
+const SURGE_FADE = 0.7;
 /** The one colour everything lights in during the boot, before the rainbow. */
 const BOOT_HUE = 0.55;
 const SATURATION = 0.9;
@@ -60,6 +63,11 @@ const smooth = (t: number) => {
 /** 0 before `at` seconds, easing up to 1 over `fade`. */
 export function lit(clock: number, at: number, fade = FADE_IN): number {
   return smooth((clock - at) / fade);
+}
+
+/** The jolt of the press: a share of steady brightness, easing down to 1. */
+export function surge(clock: number): number {
+  return 1 + SURGE * (1 - smooth(clock / SURGE_FADE));
 }
 
 export interface Peripherals {
@@ -95,39 +103,40 @@ export function createRgb(tower: Tower, peripherals: Peripherals) {
      * they still read in daylight.
      */
     paint(clock: number, time: number, day: number): void {
-      // Until the pump, the first part to light, comes on, every level is 0
-      // and the colours come out the same whatever the time: paint them once.
-      if (clock <= BOOT.pump) {
+      // Until the press every level is 0 and the colours come out the same
+      // whatever the time: paint them once.
+      if (clock <= 0) {
         if (dark) return;
         dark = true;
       } else dark = false;
       elapsed = time;
       settle = smooth((clock - BOOT.settleFrom) / (BOOT.settleTo - BOOT.settleFrom));
+      const jolt = surge(clock);
 
       tower.fans.forEach((fan, index) => {
         const on = lit(clock, BOOT.fan + index * BOOT.fanStep);
-        paint(fan.ring, FAN_HEIGHT[index] ?? 0.5, 3 * on * day);
+        paint(fan.ring, FAN_HEIGHT[index] ?? 0.5, 3 * on * day * jolt);
       });
       tower.ram.forEach((stick, index) => {
         const on = lit(clock, BOOT.ram + index * BOOT.ramStep);
-        paint(stick, RAM_HEIGHT + index * 0.02, 2.6 * on * day);
+        paint(stick, RAM_HEIGHT + index * 0.02, 2.6 * on * day * jolt);
       });
-      paint(tower.pump, PUMP_HEIGHT, 2.6 * lit(clock, BOOT.pump) * day);
-      paint(tower.gpu, GPU_HEIGHT, 2.6 * lit(clock, BOOT.gpu) * day);
+      paint(tower.pump, PUMP_HEIGHT, 2.6 * lit(clock, BOOT.pump) * day * jolt);
+      paint(tower.gpu, GPU_HEIGHT, 2.6 * lit(clock, BOOT.gpu) * day * jolt);
 
       // The front strips fill from the bottom up.
       const fill = smooth((clock - BOOT.frontFrom) / (BOOT.frontTo - BOOT.frontFrom));
-      tower.front.paint(fill, FRONT_GLOW * day, (along, out) =>
+      tower.front.paint(fill, FRONT_GLOW * day * jolt, (along, out) =>
         out.setHSL(hueAt(0.05 + along * 0.95), SATURATION, LIGHTNESS),
       );
 
       // The case lights come on with the parts they sit beside.
       tower.caseLight.color.setHSL(hueAt(CASE_LIGHT_HEIGHT), SATURATION, LIGHTNESS);
-      tower.caseLight.intensity = 0.55 * lit(clock, BOOT.pump, 0.4);
+      tower.caseLight.intensity = 0.55 * lit(clock, BOOT.pump, 0.15) * jolt;
       tower.glow.color.setHSL(hueAt(GLOW_HEIGHT), SATURATION, LIGHTNESS);
-      tower.glow.intensity = 0.55 * lit(clock, BOOT.gpu, 0.4);
+      tower.glow.intensity = 0.55 * lit(clock, BOOT.gpu, 0.15) * jolt;
 
-      const desk = lit(clock, BOOT.peripherals, 0.35);
+      const desk = lit(clock, BOOT.peripherals, 0.15);
       peripherals.backlight.emissiveIntensity = 1.4 * desk;
       // The mouse's own strip is not behind a diffuser, so it does not brighten by day.
       peripherals.strips.forEach((strip) => paint(strip, 0.1, 2.6 * desk));

@@ -40,6 +40,13 @@ const QUIET_MS = 300;
 /** How long the room may take to load before the desktop goes on without it, in ms. */
 const LOAD_PATIENCE_MS = 90_000;
 
+/**
+ * How long the lights have the machine to themselves after the press, in ms.
+ * Starting Linux and loading the desktop are heavy on the main thread, and
+ * nothing may get between the click and the first lit frames.
+ */
+const LIGHTS_FIRST_MS = 350;
+
 /** How the room hands the screen over to the desktop. */
 export interface IntroHandlers {
   /** The power button was pressed: start the machine during the fly-in. */
@@ -347,11 +354,14 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     picker.clear();
     computer.setHovered(false);
     controls.retire();
-    handlers.onPower();
+    window.setTimeout(() => handlers.onPower(), LIGHTS_FIRST_MS);
 
-    await computer.powerOn(tweens);
-    await wait(tweens, 0.5);
-    await rig.flyTo(tweens, rig.fillPose(computer.screen, 0.9), { duration: 3, arc: 0.08 });
+    // Draw straight away rather than wait for the next thing to wake the loop.
+    const booted = computer.powerOn(tweens);
+    stage.invalidate(true);
+    await booted;
+    await wait(tweens, 0.05);
+    await rig.flyTo(tweens, rig.fillPose(computer.screen, 0.9), { duration: 1.8, arc: 0.08 });
 
     // The splash fills the view, then the page fades to black like the panel
     // dropping its picture as the OS takes over.

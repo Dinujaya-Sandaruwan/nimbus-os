@@ -32,6 +32,8 @@ const SPLASH_LEVEL = 0.9;
  */
 const SPILL_LEVEL = 1.4;
 const SPILL = new Color('#d3defc');
+/** How far into the boot the first frame after the press lands, in seconds. */
+const PRESS_HEAD_START = 0.06;
 
 /**
  * The gaming PC: tower, monitor, keyboard and mouse. It idles in standby
@@ -59,12 +61,19 @@ export function buildComputer() {
   const state = {
     on: false,
     hovered: false,
-    /** Seconds since the button was pressed, while the boot plays; 0 while off. */
-    clock: 0,
+    /** When the button was pressed, in ms; the boot's clock runs from here. */
+    pressedAt: 0,
     ringDay: 1,
     rgbDay: 1,
   };
   let silence: () => void = () => undefined;
+  /**
+   * Seconds since the press, on the wall clock: a heavy frame must not hold
+   * the lights back, the first frame after the press least of all. It starts
+   * a little in, so that frame is already lit, not the first step of a fade.
+   */
+  const bootClock = (): number =>
+    state.on ? (performance.now() - state.pressedAt) / 1000 + PRESS_HEAD_START : 0;
 
   return {
     group,
@@ -104,6 +113,7 @@ export function buildComputer() {
     },
 
     update(dt: number, elapsed: number): void {
+      const clock = bootClock();
       if (!state.on) {
         // Standby: a steady glow, brighter under the cursor.
         const level = state.hovered ? RING_HOVER_LEVEL : RING_STANDBY_LEVEL;
@@ -112,22 +122,23 @@ export function buildComputer() {
         return;
       }
       // Two blinks as the button is pressed, then steady white.
-      const level = RING_ON_LEVEL * rgb.ringBlink(state.clock);
+      const level = RING_ON_LEVEL * rgb.ringBlink(clock);
       tower.buttonRing.color.copy(RING_ON).multiplyScalar(level * state.ringDay);
-      const speed = rgb.fanSpeed(state.clock);
+      const speed = rgb.fanSpeed(clock);
       tower.fans.forEach((fan, index) => {
         fan.rotor.rotation.z += dt * speed * FAN_SPEED * (0.92 + (index % 3) * 0.05);
       });
-      rgb.paint(state.clock, elapsed, state.rgbDay);
+      rgb.paint(clock, elapsed, state.rgbDay);
     },
 
     /**
      * Presses the button and boots the machine. Resolves once the RGB has
-     * come on and settled and the monitor is waking, about five seconds on.
+     * come on and the monitor is waking, a little over a second on.
      */
     async powerOn(tweens: Tweens): Promise<void> {
       if (state.on) return;
       state.on = true;
+      state.pressedAt = performance.now();
       playClick();
       silence = startFanNoise(BOOT.fansFull);
       const restZ = tower.button.position.z;
@@ -150,8 +161,8 @@ export function buildComputer() {
       const { clearcoat, specularIntensity } = monitor.screen;
       const grey = monitor.screen.color.clone();
       void tweens.run({
-        duration: 2.4,
-        delay: BOOT.monitor - 0.6,
+        duration: 1.4,
+        delay: BOOT.monitor - 0.4,
         easing: ease.inOutSine,
         update: (t) => {
           monitor.screen.clearcoat = Math.max(clearcoat * (1 - t), 0.001);
@@ -174,12 +185,7 @@ export function buildComputer() {
         });
       });
 
-      // One clock drives the whole light show (see rgb.ts).
-      await tweens.run({
-        duration: BOOT.done,
-        easing: ease.linear,
-        update: (t) => (state.clock = t * BOOT.done),
-      });
+      await wait(tweens, BOOT.done);
     },
 
     /** Fades the fan noise out (the page is about to go black). */
