@@ -24,7 +24,7 @@ import { importPaths, type ImportFailure } from './import';
 import { countUses, deleteItems, moveItems, newBin, withContents } from './items';
 import { cameraSources } from './multicam';
 import { attachProxy, detachProxies, hasProxies, proxyFiles } from './proxies';
-import { relinkPath, siblingGuesses } from './relink';
+import { lastMediaFolder, relinkPath, siblingGuesses } from './relink';
 
 /** Where files dropped in from the host computer are copied, since Montage links to files. */
 export function hostImportFolder(): string {
@@ -80,9 +80,11 @@ export async function importInto(
 
 /** File › Import: picks a file to import into the open bin. */
 export async function chooseImport(store: MontageStore, windowId: string): Promise<void> {
+  const folder = lastMediaFolder(store.getState().project);
   const path = await showOpenDialog({
     windowId,
     title: 'Import',
+    directory: folder && (await fs.stat(folder).catch(() => null)) ? folder : undefined,
     accept: (entry) => isImportable(entry.name),
     acceptLabel: 'Import',
   });

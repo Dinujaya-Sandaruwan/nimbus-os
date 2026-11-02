@@ -8,6 +8,13 @@ import { basename, dirname, join } from '@/system/fs/paths';
 
 import type { Id, MediaInfo, Project } from '../../shared/model/types';
 
+/** The folder of the file imported last, where the next one most likely is. */
+export function lastMediaFolder(project: Project): string | undefined {
+  const media = Object.values(project.items).filter((item) => item.kind === 'media');
+  const last = media.at(-1);
+  return last && dirname(last.path);
+}
+
 /** Points every item that used `from` at `to`, with what probing `to` found. */
 export function relinkPath(project: Project, from: string, to: string, info: MediaInfo): Project {
   let items: Project['items'] | null = null;

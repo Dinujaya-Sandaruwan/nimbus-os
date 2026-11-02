@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createMediaItem, createProject } from '../../shared/model/create';
 import type { MediaInfo } from '../../shared/model/types';
 import { addItems } from '../../shared/model/items';
-import { relinkPath, siblingGuesses } from './relink';
+import { lastMediaFolder, relinkPath, siblingGuesses } from './relink';
 
 const INFO: MediaInfo = {
   duration: 10,
@@ -20,6 +20,17 @@ const INFO: MediaInfo = {
   sampleRate: 48000,
   size: 1000,
 };
+
+describe('lastMediaFolder', () => {
+  it('is the folder of the newest media, or nothing in an empty project', () => {
+    expect(lastMediaFolder(createProject())).toBeUndefined();
+    const project = addItems(createProject(), [
+      createMediaItem('/old/a.mp4', INFO),
+      createMediaItem('/new/b.mp4', INFO),
+    ]);
+    expect(lastMediaFolder(project)).toBe('/new');
+  });
+});
 
 describe('relinking', () => {
   it('points every item using a file, subclips too, at its new place', () => {
