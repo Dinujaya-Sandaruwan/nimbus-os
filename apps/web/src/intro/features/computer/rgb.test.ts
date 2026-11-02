@@ -61,7 +61,6 @@ describe('the lights on the PC', () => {
 
   function build() {
     const fan = { ring: part(), glow: part() };
-    const mat = part();
     const tower = {
       fans: [fan],
       ram: [],
@@ -73,20 +72,13 @@ describe('the lights on the PC', () => {
       caseLight: { color: new Color(), intensity: 0 },
     } as unknown as Tower;
     const room = {
-      edge: strip(),
-      edgeGlow: strip(),
-      mat,
-      matGlow: part(),
       bias: part(),
       wash: part(),
-      under: part(),
-      deskPool: part(),
     } as unknown as DeskLights;
     const peripherals = { backlight: new MeshStandardMaterial(), strips: [] };
     return {
       rgb: createRgb(tower, peripherals, room),
       fan,
-      mat,
       tower,
       room: room as unknown as { wash: MeshBasicMaterial },
     };

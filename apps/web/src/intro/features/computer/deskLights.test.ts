@@ -1,33 +1,13 @@
 import { AdditiveBlending, type BufferAttribute, type Light, type Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { DESK } from '@/intro/shared/layout';
-
 import { buildDeskLights } from './deskLights';
 
-/** Brightness of the desk strip's vertices at its two ends. */
-function ends(mesh: Mesh): { tower: number; far: number } {
-  const position = mesh.geometry.getAttribute('position');
-  const colour = mesh.geometry.getAttribute('color') as BufferAttribute;
-  const result = { tower: 0, far: 0 };
-  for (let i = 0; i < position.count; i++) {
-    if (Math.abs(position.getX(i) - DESK.maxX) < 1e-4)
-      result.tower = Math.max(result.tower, colour.getX(i));
-    if (Math.abs(position.getX(i) - DESK.minX) < 1e-4)
-      result.far = Math.max(result.far, colour.getX(i));
-  }
-  return result;
-}
-
 describe('the desk lights', () => {
-  it('fills the desk strip from the tower outwards', () => {
-    const { edge } = buildDeskLights();
-    edge.paint(0.3, 1, (_along, out) => out.setRGB(1, 1, 1));
-    const part = ends(edge.mesh);
-    expect(part.tower).toBeGreaterThan(0.9);
-    expect(part.far).toBeLessThan(0.1);
-    edge.paint(1, 1, (_along, out) => out.setRGB(1, 1, 1));
-    expect(ends(edge.mesh).far).toBeGreaterThan(0.9);
+  it("puts no lights on the desk itself, only pools on the wall and the panel's spill", () => {
+    const lights = buildDeskLights();
+    expect(lights.group.children).toHaveLength(3);
+    expect(Object.keys(lights).sort()).toEqual(['bias', 'group', 'spill', 'wash']);
   });
 
   it('adds no real lights, so the press never changes what the room is shaded with', () => {
@@ -39,8 +19,8 @@ describe('the desk lights', () => {
   });
 
   it('starts its pools of light black but drawn, ready for the press', () => {
-    const { group, bias, wash, deskPool, spill } = buildDeskLights();
-    for (const pool of [bias, wash, deskPool, spill]) {
+    const { group, bias, wash, spill } = buildDeskLights();
+    for (const pool of [bias, wash, spill]) {
       expect(pool.color.getHex()).toBe(0);
       expect(pool.blending).toBe(AdditiveBlending);
       expect(pool.depthWrite).toBe(false);

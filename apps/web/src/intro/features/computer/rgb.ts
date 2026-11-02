@@ -46,16 +46,12 @@ const WAVE_SPAN = 0.85;
 const WAVE_SPEED = 0.07;
 /** Brightest the strips are drawn at night, like the fan rings: past the bloom's threshold. */
 const FRONT_GLOW = 1.2;
-/** How bright the pools of light on the wall and desk are drawn at their middles. */
+/** How bright the pools of light on the wall are drawn at their middles. */
 const BIAS_LEVEL = 0.2;
 const WASH_LEVEL = 0.26;
-const DESK_POOL_LEVEL = 0.26;
-const UNDER_DESK_LEVEL = 0.22;
 /** How bright a fan's ring is painted, and the light it throws, so the PC outshines its wall. */
 const RING_LEVEL = 2.2;
 const FAN_GLOW_LEVEL = 0.8;
-const EDGE_GLOW_LEVEL = 0.3;
-const MAT_GLOW_LEVEL = 0.3;
 const BOARD_GLOW_LEVEL = 0.5;
 const SHROUD_GLOW_LEVEL = 0.4;
 /** Where each fan sits up the case, 0 at the floor to 1 at the roof, for the wave. */
@@ -64,16 +60,13 @@ const RAM_HEIGHT = 0.72;
 const PUMP_HEIGHT = 0.8;
 const GPU_HEIGHT = 0.45;
 const CASE_LIGHT_HEIGHT = 0.6;
-const MAT_HEIGHT = 0.1;
 const BOARD_HEIGHT = 0.6;
 const SHROUD_HEIGHT = 0.3;
 const BIAS_HEIGHT = 0.5;
 const WASH_HEIGHT = 0.9;
-const UNDER_DESK_HEIGHT = 0.5;
-const DESK_POOL_HEIGHT = 0.2;
 
 /**
- * The colours the pools on the wall and desk keep to, as hues: cyan round to
+ * The colours the pools on the wall keep to, as hues: cyan round to
  * pink. Yellow and green added to a warm lamp's light go olive on the wall.
  */
 const ROOM_HUE_FROM = 0.52;
@@ -170,28 +163,14 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
         out.setHSL(hueAt(0.05 + along * 0.95), SATURATION, LIGHTNESS),
       );
 
-      // The other strips on and in the case, and the desk's, shooting out from the tower.
+      // The other strips on and in the case.
       const trim = FRONT_GLOW * lit(clock, BOOT.peripherals, 0.12) * day * jolt;
       for (const part of tower.trims) paint(part.material, part.height, trim);
-      room.edge.paint(fill, FRONT_GLOW * day * jolt, (along, out) =>
-        out.setHSL(hueAt(along), SATURATION, LIGHTNESS),
-      );
-      room.edgeGlow.paint(fill, EDGE_GLOW_LEVEL * roomLight * jolt, (along, out) =>
-        out.setHSL(hueAt(along), SATURATION, LIGHTNESS),
-      );
-      paint(room.mat, MAT_HEIGHT, trim);
-      paintPool(
-        room.matGlow,
-        MAT_HEIGHT,
-        MAT_GLOW_LEVEL * lit(clock, BOOT.peripherals, 0.12) * roomLight * jolt,
-      );
       const pool = lit(clock, BOOT.peripherals, 0.2) * jolt;
       paintPool(tower.interior.board, BOARD_HEIGHT, BOARD_GLOW_LEVEL * pool * day);
       paintPool(tower.interior.shroud, SHROUD_HEIGHT, SHROUD_GLOW_LEVEL * pool * day);
       paintRoomPool(room.bias, BIAS_HEIGHT, BIAS_LEVEL * pool * roomLight);
       paintRoomPool(room.wash, WASH_HEIGHT, WASH_LEVEL * pool * roomLight);
-      paintRoomPool(room.under, UNDER_DESK_HEIGHT, UNDER_DESK_LEVEL * pool * roomLight);
-      paintRoomPool(room.deskPool, DESK_POOL_HEIGHT, DESK_POOL_LEVEL * pool * roomLight);
 
       // The case light comes on with the parts it sits beside.
       tower.caseLight.color.setHSL(hueAt(CASE_LIGHT_HEIGHT), SATURATION, LIGHTNESS);
