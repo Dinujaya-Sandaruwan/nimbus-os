@@ -3,6 +3,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { useCallback, useMemo, useRef } from 'react';
 
 import { KeyTips } from '@/components/office/KeyTips';
+import { useKeyboardOnFront } from '@/shell/window/WindowContext';
 import { carriesFiles } from '@/system/fs/dnd';
 
 import { Backstage, FileTab } from '../features/file/Backstage';
@@ -77,6 +78,10 @@ export function Workspace() {
   const stage = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const leave = useCallback(() => activeView(store.getState())?.focus(), [store]);
+  useKeyboardOnFront(workspace, () => {
+    const state = store.getState();
+    if (state.backstage === null && state.dialog === null) activeView(state)?.focus();
+  });
   const tabs = useMemo(
     () => ribbonTabs(headerOpen, boxOpen, equationOpen, tableOpen, pictureOpen),
     [headerOpen, boxOpen, equationOpen, tableOpen, pictureOpen],

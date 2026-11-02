@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { KeyTips } from '@/components/office/KeyTips';
 import { PopoverClass } from '@/components/office/popoverClass';
 import { openContextMenu } from '@/shell/menu/context-menu';
+import { useKeyboardOnFront } from '@/shell/window/WindowContext';
 import { draggedPaths } from '@/system/fs/dnd';
 
 import { onCopy, onCut, onPaste } from '../features/arrange/clipboard';
@@ -98,13 +99,20 @@ export function Workspace() {
   const workspace = useRef<HTMLDivElement>(null);
   const tabs = useRibbonTabs();
 
-  // Out of the backstage, the keys go to the slide again.
-  useEffect(() => {
-    if (backstage) return;
+  const focusSlide = () =>
     workspace.current
       ?.querySelector<HTMLElement>('[data-canvas], [data-panel]')
       ?.focus({ preventScroll: true });
+
+  // Out of the backstage, the keys go to the slide again.
+  useEffect(() => {
+    if (!backstage) focusSlide();
   }, [backstage, view]);
+
+  useKeyboardOnFront(workspace, () => {
+    const state = store.getState();
+    if (state.backstage === null && state.dialog === null && state.show === null) focusSlide();
+  });
 
   return (
     <PopoverClass.Provider value={styles.tokens}>

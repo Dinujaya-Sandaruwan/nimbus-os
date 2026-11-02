@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 
 import { KeyTips } from '@/components/office/KeyTips';
+import { useKeyboardOnFront } from '@/shell/window/WindowContext';
 
 import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
@@ -53,6 +54,10 @@ export function Workspace() {
   const tabs = useRibbonTabs();
   const [tabShare, setTabShare] = useState(TAB_SHARE);
   const workspace = useRef<HTMLDivElement>(null);
+  useKeyboardOnFront(workspace, () => {
+    const state = store.getState();
+    if (state.backstage === null && state.dialog === null) state.focus();
+  });
   return (
     <div
       ref={workspace}
