@@ -49,7 +49,7 @@ function failedToLoad(error: unknown): void {
 
 let mounted = false;
 /** Never rejects: whatever goes wrong ends in a message on the screen. */
-async function showDesktop(): Promise<void> {
+async function showDesktop(carried = false): Promise<void> {
   let hideSlowNotice = (): void => undefined;
   const slow = setTimeout(() => {
     hideSlowNotice = showBootFailure({
@@ -64,7 +64,7 @@ async function showDesktop(): Promise<void> {
     createRoot(container).render(
       <StrictMode>
         <RootBoundary>
-          <App />
+          <App continuesBoot={carried} />
         </RootBoundary>
       </StrictMode>,
     );

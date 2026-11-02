@@ -28,6 +28,6 @@ export async function skipToDesktop(
   container.remove();
   document.body.classList.remove('in-room');
   handlers.onPower();
-  await Promise.all([handlers.onHandoff(), new Promise((resolve) => setTimeout(resolve, READ_MS))]);
+  await Promise.all([handlers.onHandoff(false), new Promise((resolve) => setTimeout(resolve, READ_MS))]);
   await notice.hide();
 }

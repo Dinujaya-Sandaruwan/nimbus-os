@@ -13,6 +13,7 @@ function readUrl(value: unknown, fallback: string): string {
 export const config = {
   /** The lightweight portfolio the notice links to. */
   developerUrl: readUrl(env.VITE_DEVELOPER_URL, 'https://github.com/'),
-  /** How long the black screen takes to lift once the desktop is underneath. */
-  curtainFadeMs: 750,
+  /** How long the curtain takes to fade in over the end of the camera's flight, and to lift off the desktop. */
+  curtainDownMs: 450,
+  curtainFadeMs: 350,
 } as const;

@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'framer-motion';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { BootScreen } from './shell/boot/BootScreen';
 import { BrightnessLayer } from './shell/desktop/BrightnessLayer';
@@ -11,7 +11,14 @@ import { powerOn, restart, shutDown } from './system/power';
 import { startSystem } from './system/startup';
 import { useThemeController } from './system/theme';
 
-export function App() {
+interface AppProps {
+  /** The 3D room is already showing the boot screen's mark and bar, for the first boot to carry on from. */
+  continuesBoot?: boolean;
+}
+
+export function App({ continuesBoot = false }: AppProps) {
+  // Only this boot: a restart from the desktop draws its boot screen from nothing.
+  const [carried, setCarried] = useState(continuesBoot);
   const phase = useSessionStore((s) => s.phase);
   const setPhase = useSessionStore((s) => s.setPhase);
   useThemeController();
@@ -27,7 +34,16 @@ export function App() {
     <>
       {showDesktop && <Desktop />}
       <AnimatePresence>
-        {phase === 'boot' && <BootScreen key="boot" onFinished={() => setPhase('login')} />}
+        {phase === 'boot' && (
+          <BootScreen
+            key="boot"
+            carried={carried}
+            onFinished={() => {
+              setCarried(false);
+              setPhase('login');
+            }}
+          />
+        )}
         {showLock && (
           <LockScreen
             key="lock"

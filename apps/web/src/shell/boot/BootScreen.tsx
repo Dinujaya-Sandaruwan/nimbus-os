@@ -9,11 +9,20 @@ import { machine } from '@/system/vm/machine';
 import styles from './BootScreen.module.css';
 import { ProgressBar } from './ProgressBar';
 
+/**
+ * Where the bar stands when the 3D room hands over: the `intro-curtain-fill`
+ * animation in the room's styles ends here. It's about how far the page has got,
+ * not the machine, which is usually ready by then.
+ */
+const CARRIED_PROGRESS = 0.3;
+
 interface BootScreenProps {
   onFinished: () => void;
+  /** The room's curtain is showing this mark and bar: appear as it is, and go on from its bar. */
+  carried?: boolean;
 }
 
-export function BootScreen({ onFinished }: BootScreenProps) {
+export function BootScreen({ onFinished, carried = false }: BootScreenProps) {
   const progress = useSessionStore((s) => s.bootProgress);
   const message = useSessionStore((s) => s.bootMessage);
   const error = useSessionStore((s) => s.bootError);
@@ -43,7 +52,7 @@ export function BootScreen({ onFinished }: BootScreenProps) {
       <div className={styles.center}>
         <motion.div
           className={styles.logo}
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={carried ? false : { opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
         >
@@ -55,11 +64,15 @@ export function BootScreen({ onFinished }: BootScreenProps) {
         ) : (
           <motion.div
             className={styles.bar}
-            initial={{ opacity: 0 }}
+            initial={carried ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.35, duration: 0.6 }}
           >
-            <ProgressBar value={progress} onComplete={onFinished} />
+            <ProgressBar
+              value={progress}
+              from={carried ? CARRIED_PROGRESS : 0}
+              onComplete={onFinished}
+            />
             <AnimatePresence>
               {showMessage && progress < 1 && (
                 <motion.p

@@ -26,6 +26,7 @@ import { createPicker } from '@/intro/shared/interaction/picker';
 import { uploadTextures } from '@/intro/shared/render/textureUpload';
 import { limitTextureSize } from '@/intro/shared/render/textureLimit';
 
+import { dropCurtain } from './curtain';
 import { planLights } from './lightPlan';
 import { SKIP_REASONS, skipToDesktop } from './skip';
 import { watchFrames } from './watchdog';
@@ -46,13 +47,18 @@ const LOAD_PATIENCE_MS = 90_000;
  * nothing may get between the click and the first lit frames.
  */
 const LIGHTS_FIRST_MS = 350;
+/** How long the camera takes from the lit PC to the monitor, in seconds. */
+const MONITOR_FLIGHT_S = 1.8;
 
 /** How the room hands the screen over to the desktop. */
 export interface IntroHandlers {
   /** The power button was pressed: start the machine during the fly-in. */
   onPower(): void;
-  /** The monitor fills the black screen: put the desktop underneath it. */
-  onHandoff(): Promise<void>;
+  /**
+   * Put the desktop on the page. `carried` says the room's curtain is showing
+   * the boot screen's mark and bar, so the desktop's own should carry on from them.
+   */
+  onHandoff(carried: boolean): Promise<void>;
 }
 
 /**
@@ -359,28 +365,25 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     stage.invalidate(true);
     await booted;
     await wait(tweens, 0.05);
-    await rig.flyTo(tweens, rig.fillPose(computer.screen, 0.9), { duration: 1.8, arc: 0.08 });
+    const flight = rig.flyTo(tweens, rig.fillPose(computer.screen, 0.9), {
+      duration: MONITOR_FLIGHT_S,
+      arc: 0.08,
+    });
 
-    // The splash fills the view, then the page fades to black like the panel
-    // dropping its picture as the OS takes over.
-    const curtain = document.createElement('div');
-    curtain.className = 'intro-curtain';
-    document.body.append(curtain);
-    curtain.getBoundingClientRect();
-    curtain.classList.add('is-down');
+    // The boot screen fades in over the end of the flight, so the camera never
+    // sits waiting at the panel and the mark and bar never leave the screen.
+    await wait(tweens, MONITOR_FLIGHT_S - config.curtainDownMs / 1000);
+    const curtain = dropCurtain();
     computer.silence();
-    await sleep(800);
+    await Promise.all([flight, sleep(config.curtainDownMs)]);
 
     removeRoom();
-    // Whatever comes of the handoff, the curtain must not stay down: a black
-    // page with nothing on it is the one thing the visitor can't get out of.
+    // Whatever comes of the handoff, the curtain must not stay down: it holds no
+    // way out if the desktop never comes.
     try {
-      await handlers.onHandoff();
+      await handlers.onHandoff(true);
     } finally {
-      curtain.classList.add('is-lifting');
-      curtain.classList.remove('is-down');
-      await sleep(config.curtainFadeMs);
-      curtain.remove();
+      await curtain.lift();
     }
   }
 
