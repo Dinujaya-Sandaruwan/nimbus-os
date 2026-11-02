@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 
 import { useWindow } from '@/shell/window/WindowContext';
 
+import { dragHasFiles, dropOnCanvas } from '../commands/place';
 import type { Point } from '../engine/pixels';
 import { useStudio, useStudioStore, type Studio } from '../state/store';
 import { clampZoom, fitView, toImage, zoomAt, type Size } from '../state/view';
@@ -308,6 +309,18 @@ export function Viewport({ api, onResize }: { api: ToolApi; onResize: (size: Siz
       onLostPointerCapture={(event) => end(event, false)}
       onPointerLeave={onPointerLeave}
       onContextMenu={(event) => event.preventDefault()}
+      onDragOver={(event) => {
+        if (!dragHasFiles(event.dataTransfer)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.dataTransfer.dropEffect = 'copy';
+      }}
+      onDrop={(event) => {
+        if (!dragHasFiles(event.dataTransfer)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        void dropOnCanvas(api, event.dataTransfer);
+      }}
     >
       <div
         className={styles.checker}

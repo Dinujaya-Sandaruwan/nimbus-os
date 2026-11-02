@@ -11,6 +11,7 @@ import { editMenu } from './edit';
 import { filterMenu } from './filter';
 import { imageMenu } from './image';
 import { layerMenu } from './layer';
+import { placeImage } from './place';
 import { selectMenu } from './select';
 import type { StudioMenu } from './shortcuts';
 import { actualPixels, fitOnScreen, zoomStep } from './view';
@@ -54,6 +55,7 @@ function fileMenu(api: ToolApi, state: Studio): StudioMenu {
         onSelect: () => state.set({ dialog: { kind: 'new-document' } }),
       },
       { label: 'Open…', keys: ['Alt+O', 'Ctrl+O'], onSelect: () => void openFile(api) },
+      { label: 'Place Image…', onSelect: () => void placeImage(api) },
       { type: 'separator' },
       { label: 'Save', keys: ['Alt+S', 'Ctrl+S'], onSelect: () => void saveFile(api) },
       {

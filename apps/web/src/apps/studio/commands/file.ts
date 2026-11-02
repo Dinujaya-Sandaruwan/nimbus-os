@@ -47,7 +47,11 @@ export function picturesFolder(): string {
   return join(user === 'root' ? '/root' : `/home/${user}`, 'Pictures');
 }
 
-async function alert(ctx: CommandContext, title: string, error: unknown): Promise<void> {
+export async function alertFailure(
+  ctx: CommandContext,
+  title: string,
+  error: unknown,
+): Promise<void> {
   await showDialog({
     title,
     message: error instanceof Error ? error.message : String(error),
@@ -98,7 +102,7 @@ async function reload(
       ctx.store.getState().load(doc, target, basename(target));
     });
   } catch (error) {
-    await alert(ctx, `“${basename(target)}” couldn’t be ${verb}.`, error);
+    await alertFailure(ctx, `“${basename(target)}” couldn’t be ${verb}.`, error);
   }
 }
 
@@ -126,7 +130,7 @@ async function writeNow(ctx: CommandContext, target: string): Promise<boolean> {
     return true;
   } catch (error) {
     setStatus(null);
-    await alert(ctx, `“${basename(target)}” couldn’t be saved.`, error);
+    await alertFailure(ctx, `“${basename(target)}” couldn’t be saved.`, error);
     return false;
   }
 }
@@ -187,7 +191,7 @@ export async function exportFile(
       return true;
     } catch (error) {
       setStatus(null);
-      await alert(ctx, `“${basename(target)}” couldn’t be exported.`, error);
+      await alertFailure(ctx, `“${basename(target)}” couldn’t be exported.`, error);
       return false;
     }
   });
