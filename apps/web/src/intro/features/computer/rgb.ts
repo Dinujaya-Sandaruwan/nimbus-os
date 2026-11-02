@@ -66,14 +66,14 @@ const FRONT_GLOW = 0.85;
 /** The strips inside the case stay under the bloom's threshold: they light the parts round them with no neon edge. */
 const INSIDE_STRIP = 0.45;
 /** How bright the light on the wall is drawn at its middle. */
-const WASH_LEVEL = 0.14;
+const WASH_LEVEL = 0.12;
 /** Light scattered off a wall has lost most of its purity by the time it reaches the eye. */
 const WASH_SATURATION = 0.5;
 /** How bright a fan's ring is at its hottest, and the light it throws on the blades. */
 const RING_LEVEL = 1.7;
 const FAN_GLOW_LEVEL = 0.32;
 const BOARD_GLOW_LEVEL = 0.3;
-const SHROUD_GLOW_LEVEL = 0.16;
+const SHROUD_GLOW_LEVEL = 0.1;
 /** How bright the case's own light is: the parts should look lit by the LEDs, not glow themselves. */
 const CASE_LIGHT_LEVEL = 0.32;
 /** Where each fan sits up the case, 0 at the floor to 1 at the roof, for the wave. */
