@@ -17,9 +17,11 @@ has clicked through it since the audit.
 ## Layers
 
 - [x] Pixel, type, shape, fill (solid, gradient) and adjustment layers, and groups
-- [x] 27 blend modes, opacity and fill opacity, group pass-through (unit)
+- [x] 27 blend modes, opacity and fill opacity, group pass-through (unit); Multiply
+      from the panel, new layer and new group buttons (browser)
 - [x] Layer masks: reveal, hide, from selection, paint, enable, link, density,
-      feather, apply, delete, load as selection
+      feather, apply, delete, load as selection; adding one, painting on it and
+      keeping it through `.ora` (browser)
 - [x] Clipping masks, locks, show and hide, drag to reorder, arrange shortcuts
 - [x] Layer styles: drop and inner shadow, outer and inner glow, stroke, colour and
       gradient overlay, bevel and emboss
@@ -67,9 +69,11 @@ has clicked through it since the audit.
 - [x] Levels, Curves, Brightness/Contrast, Exposure, Vibrance, Hue/Saturation, Color
       Balance, Black & White, Photo Filter, Channel Mixer, Selective Color, Gradient
       Map, Posterize, Threshold, Invert, Desaturate, Equalize, Auto Tone, Auto Contrast,
-      Auto Color, either applied or kept as an adjustment layer
+      Auto Color, either applied or kept as an adjustment layer; Levels, Curves,
+      Hue/Saturation and Brightness/Contrast dialogs with undo (browser)
 - [x] 34 filters with live previews, including Gaussian, Motion and Radial Blur,
-      Unsharp Mask, High Pass, Reduce Noise and Shadows/Highlights; Last Filter
+      Unsharp Mask, High Pass, Reduce Noise and Shadows/Highlights; Last Filter;
+      Gaussian Blur and Unsharp Mask dialogs with undo (browser)
 
 ## Workspace
 
@@ -79,15 +83,16 @@ has clicked through it since the audit.
 - [x] Zoom, hand, Fit on Screen, 100%, Navigator, Histogram; pan and zoom hold
       60 frames a second on 12 megapixels (browser)
 - [x] Start page with recent files, blank sizes and six poster and social templates
-- [x] Follows the desktop's light or dark, asks before closing unsaved work
+- [x] Follows the desktop's light or dark, asks before closing unsaved work (browser)
 - [x] Long operations show a spinner on the status bar and a strip over the canvas;
       filter previews on a big canvas show one in their dialog
 
 ## Files
 
 - [x] Open PNG, JPEG, WebP and other browser-decodable pictures from the file system,
-      from the Files app, by dropping on the canvas
-- [x] Place Image as a new layer, by menu or drop (unit)
+      from the Files app, by dropping on the canvas; double-clicking `.ora` in Files
+      (browser). Pictures open in Viewer by default, and in Studio through Open With.
+- [x] Place Image as a new layer, by menu or drop (unit); drop (browser)
 - [x] Save and Save As to OpenRaster (`.ora`), which keeps layers, masks, text and guides,
       or to flat PNG, JPEG or WebP; `.ora` written, reopened and its layers compared
       (browser)
@@ -111,3 +116,9 @@ has clicked through it since the audit.
   made by Photoshop was available to test with.
 - Saving `.ora` took about 8 s on 12 megapixels with 4 layers, under a spinner. It is
   the slowest common operation left. Exports take 1 to 2 s.
+- Double-clicking a PNG in Files once only selected it and opened no window, though
+  the same gesture opened an `.ora` straight after. Not reproduced or explained. Open
+  With > Studio has not been clicked through.
+- The other filters and adjustments, styles, clipping, spot healing and the smudge,
+  dodge, burn and sponge brushes have engine tests only. Small windows were last
+  looked at before the panel change.
