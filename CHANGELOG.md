@@ -230,6 +230,21 @@ All notable changes to this project are documented here. The format follows
     Save As, Print, Export and Close, with recent files and document
     properties, and Writer asks before closing unsaved changes. Files
     and the Dock open Word documents in Writer.
+- Writer is ready for reports, letters and CVs:
+  - **Start and save:** File New offers Report, Letter, Résumé, Cover Letter
+    and Meeting Minutes templates, an AutoSave switch saves a Word document as
+    you go, and Markdown, HTML, RTF and plain text files open and export.
+    Documents dropped on a window open in it.
+  - **Tables and pictures:** Table Design and Table Layout tabs with a style
+    gallery, borders, shading, header rows and rows that break across pages;
+    a Picture Format tab with text wrapping, crop, rotation and alt text.
+    Captions and cover pages join the Insert and References tabs.
+  - **Proofing:** spelling as you type in US or UK English, with right-click
+    suggestions and the Spelling pane (F7), and AutoCorrect for quotes,
+    dashes, common typos, capitals and web addresses.
+  - **Review:** tracked changes in a Word file show, step and accept or reject.
+  - **Exports:** PDFs carry selectable text, and what Writer saves as `.docx`
+    keeps to the rules Word holds a package to.
 - Studio, a layered image editor in the spirit of Photoshop:
   - **Layers:** pixel, type, shape, fill and adjustment layers, groups
     with pass-through blending, 27 blend modes, opacity and fill,
