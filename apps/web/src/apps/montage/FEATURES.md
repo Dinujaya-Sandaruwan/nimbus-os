@@ -2,7 +2,8 @@
 
 Montage is Nimbus's video editor, modelled on Adobe Premiere Pro. This list
 maps Premiere's features onto Montage and tracks what is built. Ticked items
-are done; the phases are the build order.
+are done; the phases are the build order. "How the ticks were proven", at the
+end, says which ones were driven in a real browser and which were not.
 
 Media runs on WebCodecs through Mediabunny: decoding for playback and
 scrubbing, and encoding for export, all in the browser. Media files live in
@@ -21,7 +22,8 @@ Projects, Frame.io, VR/360 and HDR workflows.
 - [x] Project model: media, bins, sequences, tracks, clips, markers
 - [x] Undo and redo for every edit, with a History panel
 - [x] Workspace layout: Project, Source, Program, Timeline, Effect Controls,
-      Effects, Audio Meters, Tools, resizable panels, maximize a panel with `` ` ``
+      Effects, Audio Meters, Tools, Info, Media Browser, resizable panels,
+      maximize a panel with `` ` ``
 - [x] Workspaces: Editing, Assembly, Color, Effects, Audio, Captions and Graphics
 
 ## Phase 2 — Project panel and import
@@ -125,7 +127,8 @@ Projects, Frame.io, VR/360 and HDR workflows.
 - [x] Export: MP4 (H.264, HEVC where supported, AAC), WebM (VP9, AV1, Opus)
 - [x] Presets (Match Source, 4K, 1080p, 720p, vertical 1080×1920), frame rate,
       bitrate and quality
-- [x] Range: entire sequence, in to out, work area
+- [x] Range: entire sequence, in to out, custom. Premiere's work area is cut:
+      in and out points and a custom range do its job
 - [x] Export Frame (`Ctrl+Shift+E`) as PNG or JPEG, audio-only export as WAV
 - [x] Progress, cancel, save to the Linux filesystem or download
 
@@ -136,3 +139,29 @@ Projects, Frame.io, VR/360 and HDR workflows.
 - [x] Keyboard shortcuts reference
 - [x] Proxies for large media
 - [x] Multi-camera editing
+
+## How the ticks were proven
+
+The list above was audited on 2026-11-02 by driving Montage in Chrome with
+footage generated in the browser, whose frames can be identified by colour, and
+reading exported files back with Mediabunny.
+
+Driven end to end with the real mouse and keyboard: import, cut, trim, move,
+transition, title, audio levels, playback and export; every tool in Phase 5;
+snapping, zoom, ripple delete, undo across all edits; project save, reopen and
+Link Media; export progress and cancel; the unsupported-codec message.
+
+Read back from exported files: MP4 (H.264, HEVC, AAC), WebM (VP9, AV1, Opus),
+WAV, PNG and JPEG, sizes, frame rates, ranges, speed, reverse and burned-in
+captions.
+
+Run but only checked for not failing: all 46 video effects, 16 video
+transitions, 17 audio effects and 3 audio transitions render and export without
+an error. Not every one's picture or sound was judged by eye or ear.
+
+Not proven in a browser:
+
+- Voice-over recording: it needs a microphone. Its logic has unit tests only.
+- Track Matte Key with a real matte above it, and Mirror at an angle.
+- Download to the host computer on export: the save-to-filesystem route was the
+  one tested.
