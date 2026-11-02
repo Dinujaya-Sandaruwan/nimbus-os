@@ -170,6 +170,7 @@ export function AnimationsTab() {
             step={0.25}
             min={0}
             max={60}
+            disabled={!first}
             onChange={(duration) =>
               first &&
               onlyChange(
@@ -188,6 +189,7 @@ export function AnimationsTab() {
             step={0.25}
             min={0}
             max={60}
+            disabled={!first}
             onChange={(delay) =>
               first &&
               onlyChange(

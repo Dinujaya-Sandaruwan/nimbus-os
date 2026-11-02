@@ -50,6 +50,7 @@ export function RibbonSpin({
   step,
   min,
   max,
+  disabled,
   onChange,
 }: {
   label: string;
@@ -60,6 +61,7 @@ export function RibbonSpin({
   step: number;
   min: number;
   max: number;
+  disabled?: boolean;
   onChange: (value: number) => void;
 }) {
   const id = useId();
@@ -70,7 +72,7 @@ export function RibbonSpin({
   };
 
   return (
-    <div className={styles.spinRow} title={label}>
+    <div className={styles.spinRow} title={label} style={disabled ? { opacity: 0.5 } : undefined}>
       {icon && <span className={styles.spinIcon}>{icon}</span>}
       <label htmlFor={id} className={styles.spinLabel}>
         {label}
@@ -79,6 +81,7 @@ export function RibbonSpin({
         <input
           id={id}
           className={styles.comboInput}
+          disabled={disabled}
           value={text ?? format(value)}
           spellCheck={false}
           onChange={(event) => {
@@ -101,6 +104,7 @@ export function RibbonSpin({
               key={direction}
               type="button"
               tabIndex={-1}
+              disabled={disabled}
               aria-label={`${direction > 0 ? 'Increase' : 'Decrease'} ${label}`}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => spin(direction)}
