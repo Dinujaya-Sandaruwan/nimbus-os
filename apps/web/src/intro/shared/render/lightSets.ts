@@ -21,6 +21,13 @@ const SLICE_MS = 6;
 const URGENT_SLICE_MS = 40;
 /** How often a background compile looks again whether the frames have stopped, in ms. */
 const BUSY_RETRY_MS = 120;
+/**
+ * How many programs a background compile leaves with the driver at once. Handing
+ * over a whole set queues seconds of work on a cold GPU cache, and the next frame
+ * drawn waits behind all of it, holding up any click with it. A few at a time and
+ * a frame waits for those few.
+ */
+const MAX_IN_FLIGHT = 2;
 
 /** What the renderer keeps per material that the sets read to track compiles. */
 interface MaterialState {
@@ -342,26 +349,11 @@ export function createLightSets(
     const list = [...objects, ...standIns(set, objects)];
     const pending = new Set<Program>();
     const sliceMs = (): number => (job.urgent ? URGENT_SLICE_MS : SLICE_MS);
-    let index = 0;
-    while (index < list.length) {
-      await nextQuietSlice();
-      if (interrupted()) return false;
-      const start = performance.now();
-      // One object per compile() call: a single new program can take a while.
-      while (index < list.length && performance.now() - start < sliceMs()) {
-        const chunk = list.slice(index, index + 1);
-        index += chunk.length;
-        compileChunk(set, chunk).forEach((program) => pending.add(program));
-      }
-      timed(start);
-    }
-    record.programs = pending.size;
-    // Let the driver finish linking, then look up each program's uniforms and
-    // attributes now rather than in the first frame that draws with it.
-    while (pending.size) {
-      await nextQuietSlice();
-      if (interrupted()) return false;
-      const start = performance.now();
+    /**
+     * Once the driver has linked a program, looks up its uniforms and attributes
+     * now rather than in the first frame that draws with it.
+     */
+    const collectLinked = (start: number): void => {
       for (const program of pending) {
         if (performance.now() - start > sliceMs()) break;
         if (!program.isReady()) continue;
@@ -369,6 +361,37 @@ export function createLightSets(
         program.getAttributes();
         pending.delete(program);
       }
+    };
+    // Materials share programs: one already collected mustn't count as in flight again.
+    const seen = new Set<Program>();
+    let index = 0;
+    while (index < list.length) {
+      await nextQuietSlice();
+      if (interrupted()) return false;
+      const start = performance.now();
+      collectLinked(start);
+      // One object per compile() call: a single new program can take a while.
+      while (
+        index < list.length &&
+        performance.now() - start < sliceMs() &&
+        (job.urgent || pending.size < MAX_IN_FLIGHT)
+      ) {
+        const chunk = list.slice(index, index + 1);
+        index += chunk.length;
+        compileChunk(set, chunk).forEach((program) => {
+          if (seen.has(program)) return;
+          seen.add(program);
+          pending.add(program);
+        });
+      }
+      timed(start);
+    }
+    record.programs = seen.size;
+    while (pending.size) {
+      await nextQuietSlice();
+      if (interrupted()) return false;
+      const start = performance.now();
+      collectLinked(start);
       timed(start);
     }
     record.ready = performance.now();
