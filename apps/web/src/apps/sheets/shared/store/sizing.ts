@@ -151,9 +151,28 @@ export function wrappedLines(text: string, font: string, room: number): number {
 }
 
 /**
- * The width a column needs to show everything in it on one line, or null
- * when it's empty. Merged cells don't count, as in Excel.
+ * The width one cell needs to show its contents on one line, or 0 when it
+ * shows nothing. Merged cells don't count, as in Excel.
  */
+export function cellFitWidth(
+  sheet: Sheet,
+  styles: StyleTable,
+  dateSystem: 1900 | 1904,
+  row: number,
+  col: number,
+): number {
+  const cell = sheet.cells.get(row)?.get(col);
+  if (!hasContent(cell) || sheet.hiddenRows.has(row) || mergeAt(sheet, row, col)) return 0;
+  const style = getStyle(styles, cell?.style);
+  const drawn = cellText(cell, style, null, MAX_COL_WIDTH, 1, dateSystem, undefined);
+  if (!drawn) return 0;
+  const longest = drawn.text
+    .split('\n')
+    .reduce((most, line) => Math.max(most, measureText(line, drawn.font)), 0);
+  return Math.ceil(longest) + 2 * textPad(1) + drawn.indent + 1;
+}
+
+/** The width a column needs to show everything in it on one line, or null when it's empty. */
 export function fitWidth(
   sheet: Sheet,
   styles: StyleTable,
@@ -161,17 +180,8 @@ export function fitWidth(
   col: number,
 ): number | null {
   let widest = 0;
-  for (const [row, cols] of sheet.cells) {
-    const cell = cols.get(col);
-    if (!hasContent(cell) || sheet.hiddenRows.has(row) || mergeAt(sheet, row, col)) continue;
-    const style = getStyle(styles, cell?.style);
-    const drawn = cellText(cell, style, null, MAX_COL_WIDTH, 1, dateSystem, undefined);
-    if (!drawn) continue;
-    const longest = drawn.text
-      .split('\n')
-      .reduce((most, line) => Math.max(most, measureText(line, drawn.font)), 0);
-    widest = Math.max(widest, Math.ceil(longest) + 2 * textPad(1) + drawn.indent + 1);
-  }
+  for (const row of sheet.cells.keys())
+    widest = Math.max(widest, cellFitWidth(sheet, styles, dateSystem, row, col));
   return widest ? Math.min(MAX_COL_WIDTH, widest) : null;
 }
 
