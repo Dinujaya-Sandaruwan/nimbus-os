@@ -98,14 +98,15 @@ export function ExportDialog({ onClose, windowId }: { onClose: () => void; windo
   const mounted = useRef(true);
   const job = useRef<AbortController | null>(null);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // Set here as well as in useRef: Strict Mode runs the cleanup once on mount.
+    mounted.current = true;
+    return () => {
       // Closing the window stops an export that's running.
       mounted.current = false;
       job.current?.abort();
-    },
-    [],
-  );
+    };
+  }, []);
 
   useEffect(() => {
     if (!settings || !sequence) return;

@@ -48,12 +48,13 @@ export function ExportFrameDialog({
   const [destination, setDestination] = useState<ExportDestination>('files');
   const [busy, setBusy] = useState(false);
   const mounted = useRef(true);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // Set here as well as in useRef: Strict Mode runs the cleanup once on mount.
+    mounted.current = true;
+    return () => {
       mounted.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
 
   if (!sequence) {
     return (
