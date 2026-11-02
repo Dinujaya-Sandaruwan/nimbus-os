@@ -19,6 +19,8 @@ import { insertPictureFile, insertPicturePath, isPictureName } from '../shared/s
 import { useSlides, useSlidesApi } from '../shared/store/store';
 
 import { canvasMenu } from './canvasMenu';
+import { DialogHost } from './DialogHost';
+import { PaneHost } from './PaneHost';
 import { Ribbon } from './ribbon/Ribbon';
 import { useRibbonTabs } from './ribbon/useRibbonTabs';
 import { TitleBar } from './TitleBar';
@@ -108,7 +110,12 @@ export function Workspace() {
     >
       <TitleBar />
       <div className={styles.stage}>
-        <Ribbon tabs={tabs} start={<FileTab />} tab={tab} onTab={setTab} />
+        <Ribbon
+          tabs={tabs}
+          start={<FileTab />}
+          tab={tabs.some((each) => each.id === tab) ? tab : 'home'}
+          onTab={setTab}
+        />
         {notice && (
           <div className={styles.notice} role="status">
             <span>{notice}</span>
@@ -134,8 +141,10 @@ export function Workspace() {
               </div>
             </>
           )}
+          <PaneHost />
         </div>
         <StatusBar />
+        <DialogHost />
         {backstage && <Backstage />}
       </div>
       <KeyTips root={workspace} />
