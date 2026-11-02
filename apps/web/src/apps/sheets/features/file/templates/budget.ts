@@ -72,7 +72,7 @@ export function monthlyBudget(): Workbook {
     );
 
   const balance = String(expenseTotal + 2);
-  book.set(`B${balance}`, 'Balance (income less expenses)', BOLD);
+  book.set(`B${balance}`, 'Income less expenses', BOLD);
   book.set(`C${balance}`, `=C${String(incomeTotal)}-C${String(expenseTotal)}`, BOLD, MONEY);
   book.set(`D${balance}`, `=D${String(incomeTotal)}-D${String(expenseTotal)}`, BOLD, MONEY);
   return book.done();
