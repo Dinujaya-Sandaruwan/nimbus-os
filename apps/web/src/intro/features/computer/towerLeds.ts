@@ -4,6 +4,8 @@ import { markLive } from '@/intro/shared/render/materials';
 const pale = new Color();
 const grey = new Color();
 const WARM = new Color('#ffe6cc');
+/** How far the case's light reaches, in metres: across the parts inside and just onto the desk beside it. */
+const CASE_LIGHT_REACH = 0.6;
 
 /**
  * rgb.ts paints the RGB in bright, saturated colour. The PC shows it through
@@ -75,7 +77,7 @@ export class CaseLight {
     private readonly strength: number,
     private readonly standby: number,
   ) {
-    this.light = new PointLight('#ffe6cc', standby, 0.95, 1.2);
+    this.light = new PointLight('#ffe6cc', standby, CASE_LIGHT_REACH, 1.2);
   }
 
   sync(): void {
