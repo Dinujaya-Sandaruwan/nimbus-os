@@ -74,7 +74,7 @@ export function buildComputer() {
   return {
     group,
     /** Meshes that count as clicking the power button. */
-    powerTargets: [tower.hotspot, tower.button] as Object3D[],
+    powerTargets: [tower.hotspot, tower.clickArea, tower.button] as Object3D[],
     screen: {
       center: monitor.screenCenter,
       normal: monitor.screenNormal,

@@ -1,4 +1,4 @@
-import { Group, type Mesh, type MeshBasicMaterial, type PointLight } from 'three';
+import { BoxGeometry, Group, Mesh, MeshBasicMaterial, type PointLight } from 'three';
 
 import { Batch } from './batch';
 import { createFan, type Fan, FAN_SIZE } from './fan';
@@ -13,7 +13,7 @@ import { buildFrontIo } from './towerIo';
 import { buildTrims, type Trim } from './towerTrims';
 import { CaseLight, Led, RingLight, syncBefore } from './towerLeds';
 import { createTowerMaterials } from './towerMaterials';
-import { D, FRONT_FAN, RADIATOR, ROOF_FAN, SHEET } from './towerSpec';
+import { D, FRONT_FAN, H, RADIATOR, ROOF_FAN, SHEET, W } from './towerSpec';
 
 function buildFans(): Fan[] {
   const fans: Fan[] = [];
@@ -43,6 +43,8 @@ export interface Tower {
   button: Mesh;
   buttonRing: MeshBasicMaterial;
   hotspot: Mesh;
+  /** The whole case as a target, never drawn: people click the PC, not just its button. */
+  clickArea: Mesh;
   /**
    * RGB colours set each frame; the PC shows a diffused version of them.
    * One per RAM stick, bottom slot first, so they can light in turn.
@@ -94,6 +96,11 @@ export function buildTower(): Tower {
     ...meshes,
   );
 
+  const clickArea = new Mesh(new BoxGeometry(W, H, D), new MeshBasicMaterial());
+  clickArea.position.y = H / 2;
+  clickArea.visible = false;
+  group.add(clickArea);
+
   const ring = new RingLight(front.ring, 1);
   const caseLight = new CaseLight(4, 0.5);
   // Down the front pillar behind the glass, clear of the metal fittings, so it
@@ -110,6 +117,7 @@ export function buildTower(): Tower {
     button: front.button,
     buttonRing: ring.source,
     hotspot: front.hotspot,
+    clickArea,
     ram: ram.map((led) => led.source),
     pump: pump.source,
     gpu: gpu.source,
