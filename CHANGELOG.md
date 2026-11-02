@@ -487,6 +487,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Clicking a window, or choosing it in the dock, brings it to the front. Windows
+  used to stay stacked in the order they were opened.
+- Sheets, Writer and Slides take the keyboard as soon as their window opens or
+  comes to the front, so you can start typing without clicking first.
 - Nimbus could sit on a black page while it loaded or after a failure. A
   splash now shows straight away, a file that won't load or a desktop that
   crashes ends in a message with a way back, and the room's curtain can no
