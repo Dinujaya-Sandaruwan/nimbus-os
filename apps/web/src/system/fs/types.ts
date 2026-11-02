@@ -17,6 +17,8 @@ export type FileCategory =
   | 'document'
   /** Spreadsheet workbooks. */
   | 'spreadsheet'
+  /** Slide decks. */
+  | 'presentation'
   | 'pdf'
   | 'audio'
   | 'video'
@@ -112,6 +114,21 @@ const TYPES: Record<string, TypeInfo> = {
     category: 'spreadsheet',
     kind: 'OpenDocument Spreadsheet',
     mime: 'application/vnd.oasis.opendocument.spreadsheet',
+  },
+  pptx: {
+    category: 'presentation',
+    kind: 'PowerPoint Presentation',
+    mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  },
+  potx: {
+    category: 'presentation',
+    kind: 'PowerPoint Template',
+    mime: 'application/vnd.openxmlformats-officedocument.presentationml.template',
+  },
+  ppsx: {
+    category: 'presentation',
+    kind: 'PowerPoint Show',
+    mime: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
   },
   pdf: { category: 'pdf', kind: 'PDF Document', mime: 'application/pdf' },
   mp3: { category: 'audio', kind: 'MP3 Audio', mime: 'audio/mpeg' },
