@@ -91,7 +91,7 @@ describe('field codes', () => {
     expect(result('CREATEDATE \\@ "yyyy-MM-dd"')).toBe('2026-09-29');
     expect(result('DOCPROPERTY Company')).toBe('');
     expect(result('DOCPROPERTY Colour')).toBe('Error! Unknown document property name.');
-    expect(result('SEQ Figure')).toBeNull();
+    expect(result('REF Figure')).toBeNull();
   });
 });
 
@@ -120,12 +120,12 @@ describe('field commands', () => {
   });
 
   it('updates the field beside the cursor, and keeps what it can’t compute', () => {
-    const state = stateWith([{ instr: 'SEQ Figure' }, { instr: 'TIME \\@ "HH:mm"' }]);
+    const state = stateWith([{ instr: 'REF Figure' }, { instr: 'TIME \\@ "HH:mm"' }]);
     expect(results(apply(state, updateFields(context)))).toEqual(['old', '13:05']);
     const all = state.apply(
       state.tr.setSelection(TextSelection.create(state.doc, 1, state.doc.content.size - 1)),
     );
-    expect(apply(stateWith([{ instr: 'SEQ Figure' }], 1), updateFields(context))).toBeNull();
+    expect(apply(stateWith([{ instr: 'REF Figure' }], 1), updateFields(context))).toBeNull();
     expect(results(apply(all, updateFields(context)))).toEqual(['old', '13:05']);
   });
 

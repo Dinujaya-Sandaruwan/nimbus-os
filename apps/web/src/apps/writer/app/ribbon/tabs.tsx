@@ -13,6 +13,7 @@ import { FontGroup } from '../../features/font/FontGroup';
 import { WordArtStylesGroup } from '../../features/font/WordArtStylesGroup';
 import { FormatPainterButton } from '../../features/formatPainter/FormatPainterButton';
 import { CommentsGroup } from '../../features/comments/CommentsGroup';
+import { CaptionGroup } from '../../features/fields/CaptionGroup';
 import { DateTimeButton } from '../../features/fields/DateTimeButton';
 import { QuickPartsButton } from '../../features/fields/QuickPartsButton';
 import { LayoutTab } from '../../features/layout/LayoutTab';
@@ -129,6 +130,7 @@ export function ribbonTabs(
         <>
           <TocGroup setLevel={tocLevel} />
           <FootnotesGroup />
+          <CaptionGroup />
         </>
       ),
     },

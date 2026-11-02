@@ -102,6 +102,18 @@ function docProperty(properties: DocProperties, name: string | null): string {
   return key ? String(properties[key] ?? '') : 'Error! Unknown document property name.';
 }
 
+/** A caption's number: how many SEQ fields of its label come up to and including `pos`. */
+function sequenceNumber(doc: PMNode, pos: number, label: string | null): number {
+  let count = 0;
+  doc.nodesBetween(0, pos + 1, (node) => {
+    if (node.type !== schema.nodes.field) return true;
+    const code = parseCode(String(node.attrs.instr));
+    if (code.name === 'SEQ' && code.argument === label) count += 1;
+    return false;
+  });
+  return count;
+}
+
 /**
  * The text a field shows, worked out afresh; null for fields Writer
  * doesn't compute, which keep the result they were saved with.
@@ -144,6 +156,8 @@ export function fieldResult(
         return docProperty(properties, code.argument);
       case 'FILENAME':
         return context.fileName;
+      case 'SEQ':
+        return String(sequenceNumber(state.doc, pos, code.argument));
       case 'PAGE':
         return String(pageAt(state, pos));
       case 'NUMPAGES':
