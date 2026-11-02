@@ -4,11 +4,32 @@ import { MONITOR } from '@/intro/shared/layout';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 
 /**
+ * The Nimbus mark, in a 64 by 64 box. The intro imports nothing from the OS, so
+ * this is a copy of the shapes in `components/brand/NimbusLogo.tsx`.
+ */
+const CLOUD_CIRCLES = [
+  [21, 38, 12],
+  [35.5, 28, 16.5],
+  [48.5, 39.5, 10],
+] as const;
+const CLOUD_BASE = { x: 9, y: 37, width: 49.5, height: 18, radius: 9 };
+const SPARKLE =
+  'M52 6.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z';
+
+/** Sizes on the 1024-wide panel, chosen so they meet the boot screen's as the view fills. */
+const MARK_SIZE = 56;
+const BAR_WIDTH = 136;
+const BAR_HEIGHT = 3.5;
+const BAR_GAP = 34;
+const BAR_START = 0.06;
+
+/**
  * What the panel shows the moment the PC posts: the firmware splash. An IPS
  * panel showing black still glows a little, brighter in the corners where the
- * backlight bleeds, so the background is never pure black. In the middle sits
- * the maker's mark with a spinner under it, and the setup prompt sits in the
- * bottom corner, small, as on a real UEFI screen.
+ * backlight bleeds, so the background is never pure black. In the middle sit
+ * the mark and an empty progress bar, the same as the boot screen the page fades
+ * to, so the two read as one boot. The setup prompt sits in the bottom corner,
+ * small, as on a real UEFI screen.
  */
 export function screenSplashTexture(): Texture {
   const width = 1024;
@@ -31,33 +52,37 @@ export function screenSplashTexture(): Texture {
     ctx.fillRect(0, 0, width, height);
   }
 
-  // The maker's mark, in the same letter-spaced caps as the loader.
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgb(214,218,226)';
-  ctx.font = '600 46px "Inter Variable", sans-serif';
-  ctx.letterSpacing = '14px';
-  ctx.fillText('NIMBUS', width / 2 + 7, height * 0.44);
-
-  // A ring of dots, the brightest at the head, as firmware spinners draw.
-  const dots = 10;
-  for (let i = 0; i < dots; i++) {
-    const angle = (i / dots) * Math.PI * 2 - Math.PI / 2;
-    const r = 15;
-    ctx.fillStyle = `rgba(214,218,226,${0.15 + (i / dots) * 0.85})`;
-    ctx.beginPath();
-    ctx.arc(
-      width / 2 + Math.cos(angle) * r,
-      height * 0.66 + Math.sin(angle) * r,
-      2.6,
-      0,
-      Math.PI * 2,
-    );
-    ctx.fill();
+  // The mark and the bar, centred together a little above the middle like the boot screen's.
+  const stack = MARK_SIZE + BAR_GAP + BAR_HEIGHT;
+  const top = height * 0.46 - stack / 2;
+  const scale = MARK_SIZE / 64;
+  ctx.save();
+  ctx.translate(width / 2 - MARK_SIZE / 2, top);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = 'rgb(236,239,246)';
+  ctx.beginPath();
+  for (const [cx, cy, r] of CLOUD_CIRCLES) {
+    ctx.moveTo(cx + r, cy);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
   }
+  ctx.roundRect(CLOUD_BASE.x, CLOUD_BASE.y, CLOUD_BASE.width, CLOUD_BASE.height, CLOUD_BASE.radius);
+  ctx.fill();
+  ctx.fill(new Path2D(SPARKLE));
+  ctx.restore();
+
+  const barX = width / 2 - BAR_WIDTH / 2;
+  const barY = top + MARK_SIZE + BAR_GAP;
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.beginPath();
+  ctx.roundRect(barX, barY, BAR_WIDTH, BAR_HEIGHT, BAR_HEIGHT / 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgb(236,239,246)';
+  ctx.beginPath();
+  ctx.roundRect(barX, barY, BAR_WIDTH * BAR_START, BAR_HEIGHT, BAR_HEIGHT / 2);
+  ctx.fill();
 
   ctx.textAlign = 'left';
-  ctx.letterSpacing = '0px';
+  ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgb(140,145,155)';
   ctx.font = '400 15px "Inter Variable", sans-serif';
   ctx.fillText('Press DEL to enter Setup', 34, height - 30);
