@@ -30,14 +30,14 @@ export function editDistance(a: string, b: string): number {
  * Between equally close words the same letters rearranged goes first, then
  * the same first letter; otherwise the speller's order stands.
  */
-const letters = (word: string) => [...word].sort().join('');
+const letters = (word: string) => Array.from(word).sort().join('');
 
 export function rankSuggestions(word: string, suggestions: readonly string[]): string[] {
   const typed = word.toLowerCase();
   const score = (suggestion: string) => {
     const lower = suggestion.toLowerCase();
     const rearranged = letters(lower) === letters(typed);
-    return editDistance(typed, lower) * 4 - (rearranged ? 2 : 0) + (lower[0] === typed[0] ? 0 : 1);
+    return editDistance(typed, lower) * 4 - (rearranged ? 2 : 0) + (lower.startsWith(typed.charAt(0)) ? 0 : 1);
   };
   return suggestions
     .map((suggestion, index) => ({ suggestion, index, score: score(suggestion) }))
