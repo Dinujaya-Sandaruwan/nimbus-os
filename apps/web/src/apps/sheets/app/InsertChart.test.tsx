@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { WindowContext, type WindowHandle } from '@/shell/window/WindowContext';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { useContextMenu } from '@/shell/menu/context-menu';
@@ -31,10 +32,10 @@ afterEach(() => {
 function Harness() {
   const tabs = useRibbonTabs();
   return (
-    <>
+    <WindowContext.Provider value={{ id: 'test' } as unknown as WindowHandle}>
       {tabs.find((tab) => tab.id === 'insert')?.content}
       <DialogHost />
-    </>
+    </WindowContext.Provider>
   );
 }
 
