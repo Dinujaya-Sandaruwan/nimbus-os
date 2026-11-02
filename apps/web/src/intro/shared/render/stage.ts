@@ -19,7 +19,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { textureSettings } from '../textures/canvas';
 import { createFinishPass } from './finishPass';
 import { skipUnreachedLights } from './lightSkip';
-import { detectQuality, type Quality } from './quality';
+import { detectQuality, type Quality, resizeShadows } from './quality';
 import { warmPasses } from './warmPasses';
 
 /**
@@ -55,6 +55,12 @@ interface Chain {
   bloom: UnrealBloomPass | null;
   /** Materials the passes draw the scene's meshes with, in place of their own. */
   passMaterials: Material[];
+  /**
+   * Takes the chain down to `samples` of MSAA and, if `ao` is false, drops
+   * the ambient occlusion, in place: the target reallocates on the next
+   * frame, and no material's program changes.
+   */
+  retune(samples: number, ao: boolean): void;
   dispose(): void;
 }
 
@@ -64,8 +70,9 @@ function buildChain(
   camera: PerspectiveCamera,
   quality: Quality,
   normalsLayer: () => number | null,
+  samples: number,
 ): Chain {
-  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: quality.msaa });
+  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples });
   const composer = new SceneFirstComposer(renderer, target);
   // Same colour format as the scene target, so the passes stay as precise.
   composer.renderTarget2.dispose();
@@ -74,7 +81,7 @@ function buildChain(
   composer.addPass(new RenderPass(scene, camera));
   // Darkens creases, corners and the floor under furniture, which flat
   // lighting alone never does; most of what makes the room read as real.
-  const ao = quality.ao ? new GTAOPass(scene, camera, 1, 1) : null;
+  let ao = quality.ao ? new GTAOPass(scene, camera, 1, 1) : null;
   if (ao) {
     ao.updateGtaoMaterial({
       radius: 0.3,
@@ -107,10 +114,24 @@ function buildChain(
   if (bloom) composer.addPass(bloom);
   composer.addPass(new OutputPass());
   composer.addPass(createFinishPass());
+  const passMaterials: Material[] = ao ? [ao.normalMaterial] : [];
   return {
     composer,
     bloom,
-    passMaterials: ao ? [ao.normalMaterial] : [],
+    passMaterials,
+    retune(count, keepAo) {
+      if (target.samples !== count) {
+        target.samples = count;
+        target.dispose();
+      }
+      if (!keepAo && ao) {
+        composer.removePass(ao);
+        ao.dispose();
+        ao = null;
+        // Emptied in place: the light sets hold this same array.
+        passMaterials.length = 0;
+      }
+    },
     dispose() {
       for (const pass of composer.passes) pass.dispose();
       composer.dispose();
@@ -183,6 +204,15 @@ export interface Stage {
    * between them costs nothing; changing this ratio resizes the moving set.
    */
   setMotionPixelRatio(ratio: number): void;
+  /** The pixel ratio moving frames are drawn at now. */
+  readonly motionPixelRatio: number;
+  /**
+   * Steps down to a cheaper tier's settings, in place and without
+   * recompiling any material: MSAA, the ambient occlusion, the motion chain,
+   * pixel ratios and shadow map sizes follow `next`. Textures keep the
+   * anisotropy and size they were sent at. `quality` stays the same object.
+   */
+  setQuality(next: Quality): void;
   /** Re-render the shadow maps on the next frame (they are static otherwise). */
   refreshShadows(): void;
   /**
@@ -231,13 +261,14 @@ export function createStage(container: HTMLElement): Stage {
   // through a second chain, kept sized at the motion ratio, whose last pass
   // scales them up onto the canvas, so starting or stopping a move never
   // reallocates a target or resizes the canvas.
-  const rest = buildChain(renderer, scene, camera, quality, () => normalsLayer);
+  const rest = buildChain(renderer, scene, camera, quality, () => normalsLayer, quality.msaa);
   let motion: Chain | null = null;
 
   const frameCallbacks = new Set<FrameCallback>();
   const resizeCallbacks = new Set<(width: number, height: number) => void>();
   let lastTime = performance.now();
-  const restRatio = quality.pixelRatio;
+  // The full ratio, or with a single chain the governed one every frame is drawn at.
+  let restRatio = quality.pixelRatio;
   let motionRatio = quality.pixelRatio;
   let size = { width: 1, height: 1 };
   /** When a frame callback last asked for another frame. */
@@ -288,6 +319,35 @@ export function createStage(container: HTMLElement): Stage {
     if (renderer.getPixelRatio() === restRatio) return;
     renderer.setPixelRatio(restRatio);
     fit();
+  }
+
+  /**
+   * Draws moving frames at `ratio`: through the motion chain, built when
+   * first needed, or with a single chain through the only one, which then
+   * draws still frames at that ratio too.
+   */
+  function setMotionPixelRatio(ratio: number): void {
+    motionRatio = ratio;
+    if (quality.singleChain) {
+      motion?.dispose();
+      motion = null;
+      restRatio = ratio;
+      restoreRatio();
+    } else if (ratio < restRatio) {
+      motion ??= buildChain(
+        renderer,
+        scene,
+        camera,
+        quality,
+        () => normalsLayer,
+        quality.motionMsaa,
+      );
+      sizeChain(motion, ratio);
+    } else {
+      motion?.dispose();
+      motion = null;
+    }
+    invalidate();
   }
 
   /** The motion chain, following the rest chain's glow, which follows the time of day. */
@@ -380,16 +440,21 @@ export function createStage(container: HTMLElement): Stage {
       renderer.setPixelRatio(ratio);
       resize();
     },
-    setMotionPixelRatio(ratio) {
-      motionRatio = ratio;
-      if (ratio < restRatio) {
-        motion ??= buildChain(renderer, scene, camera, quality, () => normalsLayer);
-        sizeChain(motion, ratio);
-      } else {
-        motion?.dispose();
-        motion = null;
-      }
-      invalidate();
+    setMotionPixelRatio,
+    get motionPixelRatio() {
+      return motionRatio;
+    },
+    setQuality(next) {
+      // Textures keep the anisotropy and size they were sent at.
+      const { anisotropy, maxTextureSize } = quality;
+      Object.assign(quality, next, { anisotropy, maxTextureSize });
+      rest.retune(quality.msaa, quality.ao);
+      // Rebuilt at the new tier's samples when moving frames next need it.
+      motion?.dispose();
+      motion = null;
+      if (!quality.singleChain) restRatio = quality.pixelRatio;
+      if (resizeShadows(scene, quality)) renderer.shadowMap.needsUpdate = true;
+      setMotionPixelRatio(Math.min(motionRatio, quality.pixelRatio));
     },
     refreshShadows() {
       renderer.shadowMap.needsUpdate = true;
