@@ -50,7 +50,7 @@ import {
   WriterContext,
   type WriterStore,
 } from '../shared/editor/store';
-import { createDocument } from '../shared/model/document';
+import { documentFromTemplate } from '../shared/model/templates';
 
 import { Workspace } from './Workspace';
 import styles from './Workspace.module.css';
@@ -161,7 +161,9 @@ export default function WriterApp({ args }: AppProps) {
       ? null
       : {
           store: createStore(
-            createDocument({ author: useSessionStore.getState().displayName }),
+            documentFromTemplate(typeof args?.template === 'string' ? args.template : null, {
+              author: useSessionStore.getState().displayName,
+            }),
             null,
             'Document1',
           ),

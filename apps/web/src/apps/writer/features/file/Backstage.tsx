@@ -21,11 +21,13 @@ import { fs } from '@/system/fs';
 import { basename, dirname, displayPath } from '@/system/fs/paths';
 
 import { useWriter, type BackstagePage } from '../../shared/editor/store';
+import { TEMPLATES } from '../../shared/model/templates';
 
 import styles from './Backstage.module.css';
 import { useFileContext } from './context';
 import { InfoPage } from './InfoPage';
 import { closeDocument, newDocument, openFile, openPath } from './open';
+import { TemplateThumbnail } from './TemplateThumbnail';
 import { sortedRecent, useRecentFiles } from './recent';
 import { saveFile, saveFileAs } from './save';
 
@@ -54,19 +56,30 @@ function greeting(now = new Date()): string {
 const when = (time: number) =>
   new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-function BlankDocument({ onDone }: { onDone: () => void }) {
+/** File › New's choices: a blank document, then the templates, each drawn in miniature. */
+function NewDocuments({ onDone }: { onDone: () => void }) {
+  const create = (template?: string) => {
+    newDocument(template);
+    onDone();
+  };
   return (
-    <button
-      type="button"
-      className={styles.template}
-      onClick={() => {
-        newDocument();
-        onDone();
-      }}
-    >
-      <span className={styles.thumbnail} aria-hidden="true" />
-      <span>Blank document</span>
-    </button>
+    <div className={styles.templates}>
+      <button type="button" className={styles.template} onClick={() => create()}>
+        <span className={styles.thumbnail} aria-hidden="true" />
+        <span>Blank document</span>
+      </button>
+      {TEMPLATES.map((template) => (
+        <button
+          key={template.id}
+          type="button"
+          className={styles.template}
+          onClick={() => create(template.id)}
+        >
+          <TemplateThumbnail template={template} />
+          <span>{template.name}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -164,9 +177,7 @@ export function Backstage({ words, print, exportPage }: Props) {
       <>
         <h1 className={styles.heading}>{greeting()}</h1>
         <h2 className={styles.subheading}>New</h2>
-        <div className={styles.templates}>
-          <BlankDocument onDone={leave} />
-        </div>
+        <NewDocuments onDone={leave} />
         <h2 className={styles.subheading}>Recent</h2>
         <RecentList onDone={leave} empty="Documents you open or save will show here." />
       </>
@@ -174,9 +185,7 @@ export function Backstage({ words, print, exportPage }: Props) {
     new: (
       <>
         <h1 className={styles.heading}>New</h1>
-        <div className={styles.templates}>
-          <BlankDocument onDone={leave} />
-        </div>
+        <NewDocuments onDone={leave} />
       </>
     ),
     open: (

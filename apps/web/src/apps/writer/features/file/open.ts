@@ -46,9 +46,9 @@ export async function openFile(ctx: FileContext): Promise<void> {
   if (target) await openPath(ctx, target);
 }
 
-/** File › New › Blank document: a new window, as Word opens one. */
-export function newDocument(): void {
-  launchApp('writer');
+/** File › New: a new window, as Word opens one, blank or from a template. */
+export function newDocument(template?: string): void {
+  launchApp('writer', template ? { template } : undefined);
 }
 
 /** File › Close: closes the window, asking about unsaved changes first. */

@@ -138,6 +138,69 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
+/* A template's page in miniature: its text too small to read, as a thumbnail's is. */
+.page {
+  display: block;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 11px 10px;
+  color: #404040;
+  font-family: Arial, sans-serif;
+  text-align: left;
+}
+
+.page > * {
+  display: block;
+  overflow: hidden;
+  margin-bottom: 2px;
+  font-size: 3px;
+  line-height: 4px;
+}
+
+.page > .pageTitle {
+  margin-bottom: 3px;
+  color: #000000;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.page > .pageSubtitle {
+  margin-bottom: 4px;
+  color: #595959;
+  font-size: 4px;
+  line-height: 5px;
+}
+
+.page > .pageHeading {
+  margin-top: 4px;
+  color: #0f4761;
+  font-size: 5.5px;
+  line-height: 7px;
+}
+
+.page > .pageItem {
+  padding-left: 6px;
+}
+
+.pageTable {
+  display: grid;
+  border-top: 0.5px solid #404040;
+  border-left: 0.5px solid #404040;
+}
+
+.pageTable > span {
+  overflow: hidden;
+  padding: 0 1px;
+  border-right: 0.5px solid #404040;
+  border-bottom: 0.5px solid #404040;
+  white-space: nowrap;
+}
+
+.pageTable > .pageTableHead {
+  background: #c1e4f5;
+  font-weight: 700;
+}
+
 .empty {
   margin: 0;
   color: var(--text-secondary);
