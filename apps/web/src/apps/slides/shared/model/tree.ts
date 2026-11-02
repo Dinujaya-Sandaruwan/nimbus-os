@@ -1,5 +1,5 @@
 /** Finding and changing elements wherever they sit, groups included. */
-import type { GroupElement, SlideElement } from './types';
+import type { SlideElement } from './types';
 
 export function findElement(
   elements: readonly SlideElement[],
@@ -50,13 +50,10 @@ export function* leaves(elements: readonly SlideElement[]): Generator<SlideEleme
 
 /** Moves an element by `dx, dy`, carrying a group's children. */
 export function moved<T extends SlideElement>(element: T, dx: number, dy: number): T {
-  const next = { ...element, x: element.x + dx, y: element.y + dy };
-  if (next.kind === 'group')
-    (next as unknown as GroupElement).children = (next as unknown as GroupElement).children.map(
-      (child) => moved(child, dx, dy),
-    );
+  const next: SlideElement = { ...element, x: element.x + dx, y: element.y + dy };
+  if (next.kind === 'group') next.children = next.children.map((child) => moved(child, dx, dy));
   if (element.ph) next.ownBox = true;
-  return next;
+  return next as T;
 }
 
 /** Sets an element's box, scaling a group's children to fit. */
@@ -64,7 +61,7 @@ export function withBox<T extends SlideElement>(
   element: T,
   box: { x: number; y: number; w: number; h: number; rot?: number },
 ): T {
-  const next = { ...element, ...box };
+  const next: SlideElement = { ...element, ...box };
   if (element.ph) next.ownBox = true;
   if (next.kind === 'table' && (box.w !== element.w || box.h !== element.h)) {
     const sx = element.w ? box.w / element.w : 1;
@@ -77,7 +74,7 @@ export function withBox<T extends SlideElement>(
   if (next.kind === 'group') {
     const sx = element.w ? box.w / element.w : 1;
     const sy = element.h ? box.h / element.h : 1;
-    (next as unknown as GroupElement).children = (next as unknown as GroupElement).children.map(
+    next.children = next.children.map(
       (child) =>
         withBox(child, {
           x: box.x + (child.x - element.x) * sx,
@@ -87,5 +84,5 @@ export function withBox<T extends SlideElement>(
         }),
     );
   }
-  return next;
+  return next as T;
 }
