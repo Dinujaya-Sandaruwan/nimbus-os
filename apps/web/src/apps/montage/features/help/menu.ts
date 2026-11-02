@@ -5,6 +5,7 @@ import type { MontageStore } from '../../shared/store/store';
 export function helpMenu(store: MontageStore): MontageMenu {
   return {
     label: 'Help',
+    replace: true,
     entries: [
       {
         label: 'Keyboard Shortcuts',
