@@ -24,8 +24,8 @@ const RING_ON_LEVEL = 1.6;
 const BLACK = new Color('#000000');
 const ACTIVE_LED = new Color('#cfe6ff').multiplyScalar(3);
 const FAN_SPEED = 26;
-/** Brightness of the firmware splash: enough for its mark to read white and halo a little, so the panel plainly wakes. */
-const SPLASH_LEVEL = 1.5;
+/** Brightness of the firmware splash: white, and only just over the bloom, so its mark stays sharp. */
+const SPLASH_LEVEL = 1.05;
 /** How much of its light the PC still throws on the wall at those hours. */
 const ROOM_LIGHT_EVENING = 0.6;
 const ROOM_LIGHT_DAY = 0.16;
