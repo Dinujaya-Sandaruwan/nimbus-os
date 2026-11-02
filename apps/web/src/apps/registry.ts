@@ -13,6 +13,7 @@ import { PodcastsIcon } from '@/icons/apps/PodcastsIcon';
 import { WebIcon } from '@/icons/apps/WebIcon';
 import { SettingsIcon } from '@/icons/apps/SettingsIcon';
 import { SheetsIcon } from '@/icons/apps/SheetsIcon';
+import { SlidesIcon } from '@/icons/apps/SlidesIcon';
 import { StudioIcon } from '@/icons/apps/StudioIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
@@ -126,6 +127,27 @@ export const APPS: AppManifest[] = [
     window: { width: 1200, height: 800, minWidth: 720, minHeight: 460, titlebar: 'overlay' },
     opens: ['spreadsheet', 'data'],
     prefers: ['data'],
+  },
+  {
+    id: 'slides',
+    name: 'Slides',
+    icon: SlidesIcon,
+    description: 'Build and present slide decks with themes, charts and animations',
+    keywords: [
+      'powerpoint',
+      'pptx',
+      'presentation',
+      'deck',
+      'slideshow',
+      'office',
+      'impress',
+      'keynote',
+      'template',
+    ],
+    group: 'Office',
+    load: () => import('./slides/SlidesApp'),
+    window: { width: 1200, height: 800, minWidth: 720, minHeight: 460, titlebar: 'overlay' },
+    opens: ['presentation'],
   },
   {
     id: 'notes',

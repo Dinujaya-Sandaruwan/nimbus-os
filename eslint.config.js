@@ -125,6 +125,7 @@ export default tseslint.config(
   },
   layeredApp('writer'),
   layeredApp('sheets'),
+  layeredApp('slides'),
   {
     // The intro room: shared <- features <- app, and features never import each other.
     files: ['apps/web/src/intro/**/*.ts'],
