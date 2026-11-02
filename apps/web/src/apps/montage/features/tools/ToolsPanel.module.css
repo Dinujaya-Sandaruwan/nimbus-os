@@ -1,19 +1,20 @@
 .panel {
   display: flex;
   flex: 1;
-  flex-flow: column wrap;
-  align-content: center;
+  flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   min-height: 0;
-  padding: 6px 2px;
-  overflow: hidden;
+  padding: 4px 2px;
+  overflow: hidden auto;
+  scrollbar-width: none;
 }
 
 .tool {
   display: grid;
+  flex: none;
   width: 28px;
-  height: 26px;
+  height: 24px;
   place-items: center;
   padding: 0;
   border: 0;

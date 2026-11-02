@@ -9,6 +9,7 @@
   min-height: 0;
   outline: none;
   font-size: var(--text-xs);
+  container: monitor / inline-size;
 }
 
 .panel:fullscreen {
@@ -158,6 +159,7 @@
 
 .duration {
   justify-self: end;
+  white-space: nowrap;
   color: var(--text-secondary);
   font:
     500 13px/1 ui-monospace,
@@ -171,9 +173,21 @@
   gap: 2px;
 }
 
+/* Too narrow for all three: the playhead and the view choices matter most. */
+@container monitor (max-width: 320px) {
+  .bar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .duration {
+    display: none;
+  }
+}
+
 .choice {
   height: 20px;
   padding: 0 6px;
+  white-space: nowrap;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
