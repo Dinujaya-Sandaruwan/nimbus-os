@@ -78,7 +78,9 @@ export function rippleDeleteSelected(store: MontageStore): void {
     report.held = result.held;
     return result.sequence;
   });
-  store.getState().set({ selectedClips: [], ...(report.held ? { notice: { text: GAP_HELD } } : {}) });
+  store
+    .getState()
+    .set({ selectedClips: [], ...(report.held ? { notice: { text: GAP_HELD } } : {}) });
 }
 
 // Edits at the playhead
