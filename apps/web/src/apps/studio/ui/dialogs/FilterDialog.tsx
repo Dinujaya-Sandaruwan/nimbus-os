@@ -98,7 +98,7 @@ export function FilterDialog({
     <Dialog
       title={filter.name}
       width={320}
-      preview={{ on: preview.on, toggle: preview.setOn }}
+      preview={{ on: preview.on, toggle: preview.setOn, working: preview.working }}
       onOk={() => {
         preview.apply(filter.name);
         api.store.getState().set({ lastFilter: { id, values } });

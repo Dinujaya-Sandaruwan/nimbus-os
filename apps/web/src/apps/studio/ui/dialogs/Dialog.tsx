@@ -19,7 +19,7 @@ interface DialogProps {
   okLabel?: string;
   okDisabled?: boolean;
   /** Shows the Preview checkbox when set. */
-  preview?: { on: boolean; toggle: (on: boolean) => void };
+  preview?: { on: boolean; toggle: (on: boolean) => void; working?: boolean };
   /** Extra buttons on the left of the footer, e.g. Auto or Reset. */
   extra?: ReactNode;
   width?: number;
@@ -104,6 +104,7 @@ export function Dialog({
                   onChange={(event) => preview.toggle(event.target.checked)}
                 />
                 Preview
+                <span className={styles.previewSpin}>{preview.working && <Spinner />}</span>
               </label>
             )}
             {extra}

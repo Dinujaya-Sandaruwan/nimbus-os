@@ -60,6 +60,13 @@
   color: var(--text-secondary);
 }
 
+/* Reserved, so the buttons beside it don't shift when the spinner comes. */
+.previewSpin {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+}
+
 .button {
   position: relative;
   min-width: 72px;

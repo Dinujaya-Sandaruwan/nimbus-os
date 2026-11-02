@@ -56,7 +56,7 @@ export function AdjustmentDialog({
     <Dialog
       title={name}
       width={WIDE.has(kind) ? 340 : 320}
-      preview={{ on: preview.on, toggle: preview.setOn }}
+      preview={{ on: preview.on, toggle: preview.setOn, working: preview.working }}
       onOk={() => {
         preview.apply(name);
         onClose();
