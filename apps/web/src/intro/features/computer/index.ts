@@ -8,6 +8,7 @@ import { buildDeskLights } from './deskLights';
 import { buildMonitor } from './monitor';
 import { buildPeripherals } from './peripherals';
 import { BOOT, createRgb } from './rgb';
+import { splashMarkOnPage } from './screenSplash';
 import { playClick, playPostBeep, startFanNoise } from './sounds';
 import { buildTower } from './tower';
 
@@ -90,6 +91,14 @@ export function buildComputer() {
     },
     powerButtonPosition(target: Vector3): Vector3 {
       return tower.button.getWorldPosition(target);
+    },
+    /**
+     * Where the firmware splash's mark lands on the page, seen head on from
+     * `distance` metres with a vertical field of view of `fov` degrees.
+     */
+    splashMark(distance: number, fov: number, pageHeight: number) {
+      const span = 2 * distance * Math.tan((fov * Math.PI) / 360);
+      return splashMarkOnPage(pageHeight / span);
     },
     setHovered(value: boolean): void {
       state.hovered = value;

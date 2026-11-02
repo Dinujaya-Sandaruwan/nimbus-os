@@ -365,17 +365,24 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     stage.invalidate(true);
     await booted;
     await wait(tweens, 0.05);
-    const flight = rig.flyTo(tweens, rig.fillPose(computer.screen, 0.9), {
+    const atMonitor = rig.fillPose(computer.screen, 0.9);
+    const flight = rig.flyTo(tweens, atMonitor, {
       duration: MONITOR_FLIGHT_S,
       arc: 0.08,
     });
 
-    // The boot screen fades in over the end of the flight, so the camera never
-    // sits waiting at the panel and the mark and bar never leave the screen.
+    // The boot screen fades in over the very end of the flight, so the camera
+    // never sits waiting at the panel and the mark and bar never leave the screen.
     await wait(tweens, MONITOR_FLIGHT_S - config.curtainDownMs / 1000);
-    const curtain = dropCurtain();
+    const curtain = dropCurtain(
+      computer.splashMark(
+        atMonitor.position.distanceTo(atMonitor.target),
+        atMonitor.fov,
+        window.innerHeight,
+      ),
+    );
     computer.silence();
-    await Promise.all([flight, sleep(config.curtainDownMs)]);
+    await Promise.all([flight, curtain.settled]);
 
     removeRoom();
     // Whatever comes of the handoff, the curtain must not stay down: it holds no

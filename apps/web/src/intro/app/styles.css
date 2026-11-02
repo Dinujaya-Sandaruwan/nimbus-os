@@ -41,7 +41,7 @@ body.in-room {
   opacity: 0;
   pointer-events: none;
   /* As long as `curtainDownMs` in config.ts. */
-  transition: opacity 0.45s ease-in;
+  transition: opacity 0.3s ease-in;
 }
 
 /* Laid out as BootScreen.module.css, which replaces it underneath. */
@@ -50,7 +50,17 @@ body.in-room {
   flex-direction: column;
   align-items: center;
   gap: 56px;
-  transform: translateY(-4vh);
+  animation: intro-curtain-settle 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.25s both;
+}
+
+/* From over the panel's mark to where the boot screen's sits. */
+@keyframes intro-curtain-settle {
+  from {
+    transform: translateY(var(--panel-above)) scale(var(--panel-scale));
+  }
+  to {
+    transform: translateY(-4vh);
+  }
 }
 
 .intro-curtain-mark {
@@ -72,7 +82,7 @@ body.in-room {
   border-radius: inherit;
   background: #fff;
   transform-origin: left center;
-  animation: intro-curtain-fill 0.55s ease-out both;
+  animation: intro-curtain-fill 0.35s ease-out 0.2s both;
 }
 
 /* From the panel's splash to where the boot screen's bar picks up (CARRIED_PROGRESS). */

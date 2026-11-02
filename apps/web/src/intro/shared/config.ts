@@ -13,7 +13,12 @@ function readUrl(value: unknown, fallback: string): string {
 export const config = {
   /** The lightweight portfolio the notice links to. */
   developerUrl: readUrl(env.VITE_DEVELOPER_URL, 'https://github.com/'),
-  /** How long the curtain takes to fade in over the end of the camera's flight, and to lift off the desktop. */
-  curtainDownMs: 450,
+  /**
+   * The curtain over the monitor: how far before the camera arrives it starts,
+   * how long until its mark and bar have settled (see styles.css), and how long
+   * it takes to lift off the desktop.
+   */
+  curtainDownMs: 200,
+  curtainSettledMs: 550,
   curtainFadeMs: 350,
 } as const;

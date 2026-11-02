@@ -16,12 +16,31 @@ const CLOUD_BASE = { x: 9, y: 37, width: 49.5, height: 18, radius: 9 };
 const SPARKLE =
   'M52 6.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z';
 
-/** Sizes on the 1024-wide panel, chosen so they meet the boot screen's as the view fills. */
+/**
+ * Sizes on the 1024-wide panel, in the boot screen's proportions (a 92-pixel
+ * mark, 62 pixels above a 220 by 5 bar), so a curtain of it lies exactly over this.
+ */
+const PANEL_WIDTH = 1024;
 const MARK_SIZE = 56;
-const BAR_WIDTH = 136;
-const BAR_HEIGHT = 3.5;
-const BAR_GAP = 34;
+const BOOT_MARK_SIZE = 92;
+const BAR_WIDTH = (220 * MARK_SIZE) / BOOT_MARK_SIZE;
+const BAR_HEIGHT = (5 * MARK_SIZE) / BOOT_MARK_SIZE;
+const BAR_GAP = (62 * MARK_SIZE) / BOOT_MARK_SIZE;
+const STACK_HEIGHT = 0.46;
 const BAR_START = 0.06;
+
+/**
+ * Where the splash's mark and bar land on the page with the panel centred in
+ * view, `pixelsPerMetre` being its scale there: how far above the page's middle,
+ * in pixels, and how big as a share of the boot screen's.
+ */
+export function splashMarkOnPage(pixelsPerMetre: number): { above: number; scale: number } {
+  const panelPixels = (MONITOR.screenWidth * pixelsPerMetre) / PANEL_WIDTH;
+  return {
+    above: (0.5 - STACK_HEIGHT) * MONITOR.screenHeight * pixelsPerMetre,
+    scale: (MARK_SIZE * panelPixels) / BOOT_MARK_SIZE,
+  };
+}
 
 /**
  * What the panel shows the moment the PC posts: the firmware splash. An IPS
@@ -32,7 +51,7 @@ const BAR_START = 0.06;
  * small, as on a real UEFI screen.
  */
 export function screenSplashTexture(): Texture {
-  const width = 1024;
+  const width = PANEL_WIDTH;
   const height = Math.round((width * MONITOR.screenHeight) / MONITOR.screenWidth);
   const { canvas, ctx } = createCanvas(width, height);
 
@@ -54,7 +73,7 @@ export function screenSplashTexture(): Texture {
 
   // The mark and the bar, centred together a little above the middle like the boot screen's.
   const stack = MARK_SIZE + BAR_GAP + BAR_HEIGHT;
-  const top = height * 0.46 - stack / 2;
+  const top = height * STACK_HEIGHT - stack / 2;
   const scale = MARK_SIZE / 64;
   ctx.save();
   ctx.translate(width / 2 - MARK_SIZE / 2, top);
