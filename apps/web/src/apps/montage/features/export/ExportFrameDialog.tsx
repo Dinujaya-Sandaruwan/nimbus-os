@@ -92,8 +92,8 @@ export function ExportFrameDialog({
       title="Export Frame"
       onOk={() => void save()}
       onCancel={onClose}
-      okLabel={busy ? 'Exporting…' : destination === 'files' ? 'Export…' : 'Export'}
-      okDisabled={busy}
+      okLabel={destination === 'files' ? 'Export…' : 'Export'}
+      pending={busy}
       width={360}
     >
       <DialogSection title="Format">

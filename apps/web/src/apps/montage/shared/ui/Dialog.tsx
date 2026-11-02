@@ -15,6 +15,8 @@ interface DialogProps {
   onCancel: () => void;
   okLabel?: string;
   okDisabled?: boolean;
+  /** The OK action is running: a spinner on the button, and no second click. */
+  pending?: boolean;
   /** For a dialog that only shows something, with one button to close it. */
   noCancel?: boolean;
   width?: number;
@@ -27,6 +29,7 @@ export function Dialog({
   onCancel,
   okLabel = 'OK',
   okDisabled = false,
+  pending = false,
   noCancel = false,
   width = 400,
 }: DialogProps) {
@@ -48,7 +51,8 @@ export function Dialog({
       event.key === 'Enter' &&
       !(event.target instanceof HTMLTextAreaElement) &&
       !(event.target instanceof HTMLButtonElement) &&
-      !okDisabled
+      !okDisabled &&
+      !pending
     ) {
       event.preventDefault();
       onOk();
@@ -79,7 +83,9 @@ export function Dialog({
             type="button"
             className={styles.button}
             data-primary
-            disabled={okDisabled}
+            data-pending={pending || undefined}
+            aria-busy={pending || undefined}
+            disabled={okDisabled || pending}
             onClick={onOk}
           >
             {okLabel}

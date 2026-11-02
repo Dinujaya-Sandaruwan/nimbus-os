@@ -67,7 +67,8 @@ export function SceneEditDialog({ onClose }: { onClose: () => void }) {
       onOk={() => void analyze()}
       onCancel={onClose}
       okLabel="Analyze"
-      okDisabled={running || !targets.length || !Object.values(choice).some(Boolean)}
+      pending={running}
+      okDisabled={!targets.length || !Object.values(choice).some(Boolean)}
       width={400}
     >
       {!targets.length && (
