@@ -1,4 +1,5 @@
-/* A Slides window, in PowerPoint's orange-red. */
+/* A Slides window, in PowerPoint's orange-red. Popovers carry .tokens, being outside the window. */
+.tokens,
 .workspace {
   --office-brand: #c43e1c;
   --office-brand-strong: #a3330f;
@@ -17,7 +18,9 @@
   --sl-tab-text: #444;
   --sl-tab-hover: #e2e2e2;
   --sl-page-edge: rgb(0 0 0 / 0.18);
+}
 
+.workspace {
   position: absolute;
   inset: 0;
   display: flex;
@@ -28,6 +31,7 @@
   user-select: none;
 }
 
+:global(:root[data-theme='dark']) .tokens,
 :global(:root[data-theme='dark']) .workspace {
   --office-brand: #9c3214;
   --office-brand-strong: #7f280f;

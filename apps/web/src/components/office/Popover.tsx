@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+import { PopoverClass } from './popoverClass';
 import styles from './Ribbon.module.css';
 
 const MARGIN = 6;
@@ -21,6 +22,7 @@ interface Props {
  */
 export function Popover({ anchor, onClose, children, label, side = 'below' }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const extraClass = useContext(PopoverClass);
   const [position, setPosition] = useState({ x: -9999, y: -9999 });
 
   useLayoutEffect(() => {
@@ -70,7 +72,7 @@ export function Popover({ anchor, onClose, children, label, side = 'below' }: Pr
   return createPortal(
     <div
       ref={ref}
-      className={styles.popover}
+      className={extraClass ? `${styles.popover ?? ''} ${extraClass}` : styles.popover}
       role="dialog"
       aria-label={label}
       style={{ left: position.x, top: position.y }}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { KeyTips } from '@/components/office/KeyTips';
+import { PopoverClass } from '@/components/office/popoverClass';
 import { openContextMenu } from '@/shell/menu/context-menu';
 import { draggedPaths } from '@/system/fs/dnd';
 
@@ -106,72 +107,74 @@ export function Workspace() {
   }, [backstage, view]);
 
   return (
-    <div
-      ref={workspace}
-      className={styles.workspace}
-      onKeyDown={(event) => {
-        if (fileKeyDown(file, event)) return;
-        if (textKeyDown(store, event)) event.preventDefault();
-        else windowKeyDown(store, event);
-      }}
-      onDragOver={(event) => {
-        if (canDrop(event.dataTransfer)) event.preventDefault();
-      }}
-      onDrop={(event) => {
-        if (dropPictures(store, event.dataTransfer) || dropFiles(file, event.dataTransfer))
-          event.preventDefault();
-      }}
-      onCopy={(event) => onCopy(store, event)}
-      onCut={(event) => onCut(store, event)}
-      onPaste={(event) => {
-        onPaste(store, event, (picture) => {
-          void insertPictureFile(store, picture);
-        });
-      }}
-    >
-      <TitleBar />
-      <div className={styles.stage}>
-        <Ribbon
-          tabs={tabs}
-          start={<FileTab />}
-          tab={tabs.some((each) => each.id === tab) ? tab : 'home'}
-          onTab={setTab}
-        />
-        {notice && (
-          <div className={styles.notice} role="status">
-            <span>{notice}</span>
-            <button type="button" onClick={() => store.getState().set({ notice: null })}>
-              Dismiss
-            </button>
-          </div>
-        )}
-        <div className={styles.main}>
-          {view === 'sorter' ? (
-            <SlideSorter />
-          ) : (
-            <>
-              {view === 'master' ? <MasterPanel /> : <SlidePanel />}
-              <div className={styles.editor}>
-                <SlideShow place="preview" />
-                <Canvas
-                  badges={tab === 'animations'}
-                  onContextMenu={(event) => {
-                    event.preventDefault();
-                    openContextMenu(event, canvasMenu(store));
-                  }}
-                />
-                {showNotes && view === 'normal' && <NotesPane />}
-              </div>
-            </>
+    <PopoverClass.Provider value={styles.tokens}>
+      <div
+        ref={workspace}
+        className={styles.workspace}
+        onKeyDown={(event) => {
+          if (fileKeyDown(file, event)) return;
+          if (textKeyDown(store, event)) event.preventDefault();
+          else windowKeyDown(store, event);
+        }}
+        onDragOver={(event) => {
+          if (canDrop(event.dataTransfer)) event.preventDefault();
+        }}
+        onDrop={(event) => {
+          if (dropPictures(store, event.dataTransfer) || dropFiles(file, event.dataTransfer))
+            event.preventDefault();
+        }}
+        onCopy={(event) => onCopy(store, event)}
+        onCut={(event) => onCut(store, event)}
+        onPaste={(event) => {
+          onPaste(store, event, (picture) => {
+            void insertPictureFile(store, picture);
+          });
+        }}
+      >
+        <TitleBar />
+        <div className={styles.stage}>
+          <Ribbon
+            tabs={tabs}
+            start={<FileTab />}
+            tab={tabs.some((each) => each.id === tab) ? tab : 'home'}
+            onTab={setTab}
+          />
+          {notice && (
+            <div className={styles.notice} role="status">
+              <span>{notice}</span>
+              <button type="button" onClick={() => store.getState().set({ notice: null })}>
+                Dismiss
+              </button>
+            </div>
           )}
-          <PaneHost />
+          <div className={styles.main}>
+            {view === 'sorter' ? (
+              <SlideSorter />
+            ) : (
+              <>
+                {view === 'master' ? <MasterPanel /> : <SlidePanel />}
+                <div className={styles.editor}>
+                  <SlideShow place="preview" />
+                  <Canvas
+                    badges={tab === 'animations'}
+                    onContextMenu={(event) => {
+                      event.preventDefault();
+                      openContextMenu(event, canvasMenu(store));
+                    }}
+                  />
+                  {showNotes && view === 'normal' && <NotesPane />}
+                </div>
+              </>
+            )}
+            <PaneHost />
+          </div>
+          <StatusBar />
+          <DialogHost />
+          {backstage && <Backstage print={<PrintPage />} exportPage={<ExportPage />} />}
         </div>
-        <StatusBar />
-        <DialogHost />
-        {backstage && <Backstage print={<PrintPage />} exportPage={<ExportPage />} />}
+        <SlideShow place="full" />
+        <KeyTips root={workspace} />
       </div>
-      <SlideShow place="full" />
-      <KeyTips root={workspace} />
-    </div>
+    </PopoverClass.Provider>
   );
 }
