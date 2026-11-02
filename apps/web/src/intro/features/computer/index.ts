@@ -26,15 +26,7 @@ const ACTIVE_LED = new Color('#cfe6ff').multiplyScalar(3);
 const FAN_SPEED = 26;
 /** Brightness of the firmware splash: a lit panel, short of blooming. */
 const SPLASH_LEVEL = 0.9;
-/**
- * How much light the woken panel throws on the desk and wall in front of
- * it: faint and cool, as a mostly black screen gives, but enough that the
- * room shows the monitor came on.
- */
-/** The lit panel's pool of light on the desk under it, at its middle. */
-const SPILL_LEVEL = 0.16;
-const SPILL = new Color('#d3defc');
-/** How much of its light the PC still throws on the wall and desk at those hours. */
+/** How much of its light the PC still throws on the wall at those hours. */
 const ROOM_LIGHT_EVENING = 0.6;
 const ROOM_LIGHT_DAY = 0.16;
 /** How far into the boot the first frame after the press lands, in seconds. */
@@ -182,10 +174,7 @@ export function buildComputer() {
           duration: 0.5,
           delay: 0.25,
           easing: ease.outCubic,
-          update: (t) => {
-            monitor.screen.emissive.setScalar(t * SPLASH_LEVEL);
-            deskLights.spill.color.copy(SPILL).multiplyScalar(t * SPILL_LEVEL);
-          },
+          update: (t) => monitor.screen.emissive.setScalar(t * SPLASH_LEVEL),
         });
       });
 

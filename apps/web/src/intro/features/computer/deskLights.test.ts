@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { buildDeskLights } from './deskLights';
 
 describe('the desk lights', () => {
-  it("puts no lights on the desk itself, only pools on the wall and the panel's spill", () => {
+  it('puts no lights on the desk, only pools on the wall', () => {
     const lights = buildDeskLights();
-    expect(lights.group.children).toHaveLength(3);
-    expect(Object.keys(lights).sort()).toEqual(['bias', 'group', 'spill', 'wash']);
+    expect(lights.group.children).toHaveLength(2);
+    expect(Object.keys(lights).sort()).toEqual(['bias', 'group', 'wash']);
   });
 
   it('adds no real lights, so the press never changes what the room is shaded with', () => {
@@ -19,8 +19,8 @@ describe('the desk lights', () => {
   });
 
   it('starts its pools of light black but drawn, ready for the press', () => {
-    const { group, bias, wash, spill } = buildDeskLights();
-    for (const pool of [bias, wash, spill]) {
+    const { group, bias, wash } = buildDeskLights();
+    for (const pool of [bias, wash]) {
       expect(pool.color.getHex()).toBe(0);
       expect(pool.blending).toBe(AdditiveBlending);
       expect(pool.depthWrite).toBe(false);
