@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { KeyTips } from '@/components/office/KeyTips';
 import { openContextMenu } from '@/shell/menu/context-menu';
+import { draggedPaths } from '@/system/fs/dnd';
 
+import { onCopy, onCut, onPaste } from '../features/arrange/clipboard';
 import { Canvas } from '../features/canvas/Canvas';
 import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
@@ -11,13 +13,33 @@ import { NotesPane } from '../features/notes/NotesPane';
 import { SlidePanel } from '../features/panel/SlidePanel';
 import { SlideSorter } from '../features/panel/SlideSorter';
 import { StatusBar } from '../features/status/StatusBar';
+import { textKeyDown } from '../features/text/keys';
 import { newSlide, type Store } from '../shared/store/ops';
+import { insertPictureFile, insertPicturePath, isPictureName } from '../shared/store/pictures';
 import { useSlides, useSlidesApi } from '../shared/store/store';
 
 import { canvasMenu } from './canvasMenu';
 import { Ribbon } from './ribbon/Ribbon';
+import { useRibbonTabs } from './ribbon/useRibbonTabs';
 import { TitleBar } from './TitleBar';
 import styles from './Workspace.module.css';
+
+/** Pictures dropped on the window go on the slide. Returns whether the drop held any. */
+function dropPictures(store: Store, data: DataTransfer): boolean {
+  const paths = draggedPaths(data)?.filter(isPictureName);
+  if (paths?.length) {
+    void (async () => {
+      for (const path of paths) await insertPicturePath(store, path);
+    })();
+    return true;
+  }
+  const files = [...data.files].filter((file) => file.type.startsWith('image/'));
+  if (!files.length) return false;
+  void (async () => {
+    for (const file of files) await insertPictureFile(store, file);
+  })();
+  return true;
+}
 
 /** The keys that work anywhere in the window but a text field. */
 function windowKeyDown(store: Store, event: KeyboardEvent): void {
@@ -50,6 +72,7 @@ export function Workspace() {
   const notice = useSlides((state) => state.notice);
   const [tab, setTab] = useState('home');
   const workspace = useRef<HTMLDivElement>(null);
+  const tabs = useRibbonTabs();
 
   // Out of the backstage, the keys go to the slide again.
   useEffect(() => {
@@ -64,23 +87,28 @@ export function Workspace() {
       ref={workspace}
       className={styles.workspace}
       onKeyDown={(event) => {
-        if (!fileKeyDown(file, event)) windowKeyDown(store, event);
+        if (fileKeyDown(file, event)) return;
+        if (textKeyDown(store, event)) event.preventDefault();
+        else windowKeyDown(store, event);
       }}
       onDragOver={(event) => {
         if (canDrop(event.dataTransfer)) event.preventDefault();
       }}
       onDrop={(event) => {
-        if (dropFiles(file, event.dataTransfer)) event.preventDefault();
+        if (dropPictures(store, event.dataTransfer) || dropFiles(file, event.dataTransfer))
+          event.preventDefault();
+      }}
+      onCopy={(event) => onCopy(store, event)}
+      onCut={(event) => onCut(store, event)}
+      onPaste={(event) => {
+        onPaste(store, event, (picture) => {
+          void insertPictureFile(store, picture);
+        });
       }}
     >
       <TitleBar />
       <div className={styles.stage}>
-        <Ribbon
-          tabs={[{ id: 'home', label: 'Home', content: null }]}
-          start={<FileTab />}
-          tab={tab}
-          onTab={setTab}
-        />
+        <Ribbon tabs={tabs} start={<FileTab />} tab={tab} onTab={setTab} />
         {notice && (
           <div className={styles.notice} role="status">
             <span>{notice}</span>
