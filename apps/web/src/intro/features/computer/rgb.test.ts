@@ -99,7 +99,6 @@ describe('the lights on the PC', () => {
       caseLight: { color: new Color(), intensity: 0 },
     } as unknown as Tower;
     const room = {
-      bias: part(),
       wash: part(),
     } as unknown as DeskLights;
     const peripherals = { backlight: new MeshStandardMaterial(), strips: [] };

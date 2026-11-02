@@ -63,8 +63,7 @@ const WAVE_SPAN = 0.85;
 const WAVE_SPEED = 0.07;
 /** Brightest the strips are drawn at night, like the fan rings: past the bloom's threshold. */
 const FRONT_GLOW = 1.2;
-/** How bright the pools of light on the wall are drawn at their middles. */
-const BIAS_LEVEL = 0.2;
+/** How bright the light on the wall is drawn at its middle. */
 const WASH_LEVEL = 0.26;
 /** How bright a fan's ring is at its hottest, and the light it throws on the blades. */
 const RING_LEVEL = 1.7;
@@ -79,11 +78,10 @@ const GPU_HEIGHT = 0.45;
 const CASE_LIGHT_HEIGHT = 0.6;
 const BOARD_HEIGHT = 0.6;
 const SHROUD_HEIGHT = 0.3;
-const BIAS_HEIGHT = 0.5;
 const WASH_HEIGHT = 0.9;
 
 /**
- * The colours the pools on the wall keep to, as hues: cyan round to
+ * The colours the light on the wall keeps to, as hues: cyan round to
  * pink. Yellow and green added to a warm lamp's light go olive on the wall.
  */
 const ROOM_HUE_FROM = 0.52;
@@ -192,7 +190,6 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
       const pool = lit(clock, BOOT.pools, BOOT.poolFade) * peak;
       paintPool(tower.interior.board, BOARD_HEIGHT, BOARD_GLOW_LEVEL * inside * day);
       paintPool(tower.interior.shroud, SHROUD_HEIGHT, SHROUD_GLOW_LEVEL * inside * day);
-      paintRoomPool(room.bias, BIAS_HEIGHT, BIAS_LEVEL * pool * roomLight);
       paintRoomPool(room.wash, WASH_HEIGHT, WASH_LEVEL * pool * roomLight);
 
       // The case light comes on with the parts it sits beside.

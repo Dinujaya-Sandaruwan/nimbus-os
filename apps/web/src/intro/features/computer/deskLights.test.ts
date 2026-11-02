@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { buildDeskLights } from './deskLights';
 
 describe('the desk lights', () => {
-  it('puts no lights on the desk, only pools on the wall', () => {
+  it('puts no lights on the desk, only a pool on the wall', () => {
     const lights = buildDeskLights();
-    expect(lights.group.children).toHaveLength(2);
-    expect(Object.keys(lights).sort()).toEqual(['bias', 'group', 'wash']);
+    expect(lights.group.children).toHaveLength(1);
+    expect(Object.keys(lights).sort()).toEqual(['group', 'wash']);
   });
 
   it('adds no real lights, so the press never changes what the room is shaded with', () => {
@@ -18,19 +18,17 @@ describe('the desk lights', () => {
     expect(lights).toEqual([]);
   });
 
-  it('starts its pools of light black but drawn, ready for the press', () => {
-    const { group, bias, wash } = buildDeskLights();
-    for (const pool of [bias, wash]) {
-      expect(pool.color.getHex()).toBe(0);
-      expect(pool.blending).toBe(AdditiveBlending);
-      expect(pool.depthWrite).toBe(false);
-    }
+  it('starts its pool of light black but drawn, ready for the press', () => {
+    const { group, wash } = buildDeskLights();
+    expect(wash.color.getHex()).toBe(0);
+    expect(wash.blending).toBe(AdditiveBlending);
+    expect(wash.depthWrite).toBe(false);
     group.traverse((node) => expect(node.visible).toBe(true));
   });
 
-  it('fades each pool from its middle to nothing at the rim', () => {
-    const { group, bias } = buildDeskLights();
-    const pool = group.children.find((node) => (node as Mesh).material === bias) as Mesh;
+  it('fades the pool from its middle to nothing at the rim', () => {
+    const { group, wash } = buildDeskLights();
+    const pool = group.children.find((node) => (node as Mesh).material === wash) as Mesh;
     const position = pool.geometry.getAttribute('position');
     const colour = pool.geometry.getAttribute('color') as BufferAttribute;
     const reach = Math.max(...Array.from({ length: position.count }, (_, i) => position.getX(i)));
