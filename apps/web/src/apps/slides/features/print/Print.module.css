@@ -1,0 +1,196 @@
+/* File › Print and File › Export, inside the backstage's page, and the sheets they lay out. */
+
+.heading {
+  margin: 0 0 20px;
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.subheading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.settings {
+  display: flex;
+  max-width: 320px;
+  flex: 0 1 280px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bigButton {
+  display: flex;
+  width: 96px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1px solid var(--office-control-border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.bigButton:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.bigButton:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.bigButton[aria-busy='true'] {
+  cursor: progress;
+}
+
+.points {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note {
+  min-height: 1.3em;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.preview {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 320px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.previewFrame {
+  overflow: hidden;
+  flex: none;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 30%);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+}
+
+.pager button {
+  display: flex;
+  padding: 3px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pager button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.pager button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  box-sizing: border-box;
+  flex-direction: column;
+  background: #fff;
+  color: #000;
+  font-family: Calibri, Carlito, Arial, sans-serif;
+}
+
+.sheet[data-layout='notes'] {
+  gap: 24px;
+}
+
+.sheet[data-layout='handout2'] {
+  align-items: center;
+  justify-content: space-around;
+}
+
+.sheet[data-layout='handout3'] {
+  justify-content: space-around;
+}
+
+.sheet[data-layout='handout6'] {
+  display: grid;
+  align-content: space-around;
+  grid-template-columns: 1fr 1fr;
+  justify-items: center;
+}
+
+.notesSlide {
+  display: flex;
+  justify-content: center;
+}
+
+.notesSlide > *,
+.handoutSlide > * {
+  outline: 1px solid #888;
+}
+
+.notesText {
+  overflow: hidden;
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.pageNumber {
+  position: absolute;
+  right: 60px;
+  bottom: 28px;
+  font-size: 13px;
+}
+
+.handoutRow {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.handoutSlide {
+  flex: none;
+}
+
+.lines {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: space-around;
+}
+
+.lines i {
+  display: block;
+  border-bottom: 1px solid #999;
+}
