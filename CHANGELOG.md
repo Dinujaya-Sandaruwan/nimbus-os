@@ -8,12 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Nimbus now opens in a 3D programmer's room. Press the power
-  button on the front of the PC: it lights up at once, on the very next
-  frame, with vivid RGB fans, LED strips on the case and board, and a glow
-  across the desk, wall and mat, then settles into a slow rainbow wave.
-  Then the monitor wakes, the camera flies into it and
-  Nimbus boots on it. Linux starts during the
+- Nimbus now opens in a 3D programmer's room. The fans stir as the cursor
+  reaches the PC. Click anywhere on its case: it lights up at once, on the very
+  next frame, with each fan in its own colour, a lit interior, soft LED strips
+  on the case and board, and a glow across the desk, wall and mat, in a slow
+  rainbow wave. The camera stays two seconds to take it in while the monitor
+  wakes to the Nimbus logo, then flies into it and Nimbus boots on it. Linux starts during the
   fly-in, so the desktop is ready sooner. The power button's ring is always
   lit, so it is easy to find, and a chalk note on the wall points to it.
   The notice board can be read up close: a handwritten note explains why
