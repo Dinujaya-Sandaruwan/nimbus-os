@@ -2,12 +2,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Plus, X } from 'lucide-react';
 import { useEffect } from 'react';
 
-import { resolveWallpaper } from '@/assets/wallpapers';
 import { getApp } from '@/apps/registry';
 import { useLayoutStore } from '@/stores/layout';
-import { useSettingsStore } from '@/stores/settings';
 import { useWindowsStore } from '@/stores/windows';
-import { useIsDark } from '@/system/theme';
+import { useThemeWallpaper } from '@/system/wallpaper';
 
 import { useOverview } from './overview-store';
 import styles from './Overview.module.css';
@@ -57,9 +55,7 @@ function SpacesBar() {
   const windows = useWindowsStore((s) => s.windows);
   const { setActiveSpace, addSpace, removeSpace } = useWindowsStore.getState();
   const viewport = useLayoutStore((s) => s.viewport);
-  const wallpaperId = useSettingsStore((s) => s.wallpaper);
-  const dark = useIsDark();
-  const wallpaper = resolveWallpaper(wallpaperId, dark);
+  const wallpaper = useThemeWallpaper();
   const thumbWidth = Math.min(180, Math.max(110, viewport.width / 9));
   const scale = thumbWidth / viewport.width;
 
@@ -81,7 +77,7 @@ function SpacesBar() {
             style={{
               width: thumbWidth,
               height: thumbWidth * (viewport.height / viewport.width),
-              backgroundImage: `url(${wallpaper.thumbnail})`,
+              backgroundImage: wallpaper ? `url(${wallpaper.thumbnail})` : undefined,
             }}
             onClick={() => setActiveSpace(space)}
             aria-label={`Desktop ${space + 1}`}

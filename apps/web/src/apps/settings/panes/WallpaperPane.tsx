@@ -1,7 +1,7 @@
 import { ImagePlus, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import { findWallpaper, resolveWallpaper, WALLPAPERS } from '@/assets/wallpapers';
+import { DEFAULT_WALLPAPERS, findWallpaper, WALLPAPERS } from '@/assets/wallpapers';
 import { openContextMenu } from '@/shell/menu/context-menu';
 import { useWindow } from '@/shell/window/WindowContext';
 import { CUSTOM_PREFIX, useCustomWallpapers } from '@/stores/custom-wallpapers';
@@ -18,9 +18,11 @@ import styles from '../Settings.module.css';
 
 export function WallpaperPane() {
   const window = useWindow();
-  const current = useSettingsStore((s) => s.wallpaper);
   const update = useSettingsStore((s) => s.update);
   const dark = useIsDark();
+  const current = useSettingsStore((s) => (dark ? s.wallpaperDark : s.wallpaperLight));
+  const choose = (wallpaper: string) =>
+    update(dark ? { wallpaperDark: wallpaper } : { wallpaperLight: wallpaper });
   const custom = useCustomWallpapers((s) => s.items);
   const uploadRef = useRef<HTMLInputElement>(null);
 
@@ -29,12 +31,12 @@ export function WallpaperPane() {
   }, []);
 
   const currentCustom = custom.find((item) => `${CUSTOM_PREFIX}${item.id}` === current);
-  const preview = currentCustom?.url ?? resolveWallpaper(current, dark).url;
+  const preview = currentCustom?.url ?? findWallpaper(current).url;
   const name = currentCustom?.name ?? findWallpaper(current).name;
 
   const add = async (image: Blob, title: string) => {
     try {
-      update({ wallpaper: await useCustomWallpapers.getState().add(image, title) });
+      choose(await useCustomWallpapers.getState().add(image, title));
     } catch (error) {
       await showDialog({
         title: 'That picture can’t be used as wallpaper.',
@@ -63,11 +65,7 @@ export function WallpaperPane() {
         <div className={styles.wallpaperPreview} style={{ backgroundImage: `url(${preview})` }} />
         <div>
           <strong>{name}</strong>
-          <small>
-            {findWallpaper(current).darkVariant && !currentCustom
-              ? 'Changes with the appearance'
-              : 'Desktop and lock screen'}
-          </small>
+          <small>Desktop and lock screen</small>
         </div>
       </div>
       <Group title="Nimbus">
@@ -81,7 +79,7 @@ export function WallpaperPane() {
               aria-pressed={current === wallpaper.id}
               title={wallpaper.name}
               style={{ backgroundImage: `url(${wallpaper.thumbnail})` }}
-              onClick={() => update({ wallpaper: wallpaper.id })}
+              onClick={() => choose(wallpaper.id)}
             />
           ))}
         </div>
@@ -97,14 +95,17 @@ export function WallpaperPane() {
                 aria-pressed={current === `${CUSTOM_PREFIX}${item.id}`}
                 title={item.name}
                 style={{ backgroundImage: `url(${item.url})` }}
-                onClick={() => update({ wallpaper: `${CUSTOM_PREFIX}${item.id}` })}
+                onClick={() => choose(`${CUSTOM_PREFIX}${item.id}`)}
               />
               <button
                 type="button"
                 className={styles.wallpaperRemove}
                 aria-label={`Remove ${item.name}`}
                 onClick={() => {
-                  if (current === `${CUSTOM_PREFIX}${item.id}`) update({ wallpaper: 'aurora' });
+                  const id = `${CUSTOM_PREFIX}${item.id}`;
+                  const { wallpaperLight, wallpaperDark } = useSettingsStore.getState();
+                  if (wallpaperLight === id) update({ wallpaperLight: DEFAULT_WALLPAPERS.light });
+                  if (wallpaperDark === id) update({ wallpaperDark: DEFAULT_WALLPAPERS.dark });
                   void useCustomWallpapers.getState().remove(item.id);
                 }}
               >

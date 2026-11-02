@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { DEFAULT_WALLPAPER } from '@/assets/wallpapers';
+import { DEFAULT_WALLPAPERS } from '@/assets/wallpapers';
 import { idbStorage } from '@/lib/idb-storage';
 
 export type Appearance = 'light' | 'dark' | 'auto';
@@ -27,7 +27,10 @@ export type AlertSound = 'chime' | 'glass' | 'pop' | 'pluck' | 'bloop' | 'drop';
 export interface SettingsState {
   appearance: Appearance;
   accent: Accent;
-  wallpaper: string;
+  /** The picture shown in the light theme. */
+  wallpaperLight: string;
+  /** The picture shown in the dark theme. */
+  wallpaperDark: string;
   /** Screen brightness between 0.3 and 1 (applied as a dimming layer). */
   brightness: number;
   /** Output volume between 0 and 1. */
@@ -64,7 +67,8 @@ type SettingsData = Omit<SettingsState, 'update' | 'reset'>;
 export const DEFAULT_SETTINGS: SettingsData = {
   appearance: 'auto',
   accent: 'blue',
-  wallpaper: DEFAULT_WALLPAPER,
+  wallpaperLight: DEFAULT_WALLPAPERS.light,
+  wallpaperDark: DEFAULT_WALLPAPERS.dark,
   brightness: 1,
   volume: 0.6,
   muted: false,
@@ -85,6 +89,27 @@ export const DEFAULT_SETTINGS: SettingsData = {
   shortcuts: {},
 };
 
+/** The wallpaper everyone had before the two themes got their own. */
+const OLD_DEFAULT_WALLPAPER = 'aurora';
+
+/**
+ * Settings saved before version 2 hold one wallpaper for both themes. The old
+ * default moves to the new pair, a picture the user chose stays in both themes,
+ * and Dunes keeps the night version it already turned into in the dark.
+ */
+export function migrateSettings(saved: unknown, version: number): SettingsData {
+  const { wallpaper, ...data } = saved as SettingsData & { wallpaper?: string };
+  if (version >= 2 || !wallpaper || wallpaper === OLD_DEFAULT_WALLPAPER) {
+    return { ...DEFAULT_SETTINGS, ...data };
+  }
+  return {
+    ...DEFAULT_SETTINGS,
+    ...data,
+    wallpaperLight: wallpaper,
+    wallpaperDark: wallpaper === DEFAULT_WALLPAPERS.light ? DEFAULT_WALLPAPERS.dark : wallpaper,
+  };
+}
+
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
@@ -94,7 +119,8 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'nimbus.settings',
-      version: 1,
+      version: 2,
+      migrate: migrateSettings,
       storage: createJSONStorage(() => idbStorage),
       partialize: ({ update: _update, reset: _reset, ...data }) => data,
     },
