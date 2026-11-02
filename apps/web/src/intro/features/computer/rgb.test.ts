@@ -27,8 +27,9 @@ describe('the boot lights', () => {
     expect(surge(BOOT.monitor)).toBe(1);
   });
 
-  it('moves on after about a second', () => {
-    expect(BOOT.done).toBeLessThanOrEqual(1.25);
+  it('stays on the lit PC about two seconds, long enough to see it', () => {
+    expect(BOOT.done).toBeGreaterThanOrEqual(1.8);
+    expect(BOOT.done).toBeLessThanOrEqual(2.2);
     expect(BOOT.monitor).toBeLessThan(BOOT.done);
   });
 });

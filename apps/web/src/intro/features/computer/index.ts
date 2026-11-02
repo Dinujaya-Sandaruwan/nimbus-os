@@ -40,7 +40,7 @@ const PRESS_HEAD_START = 0.06;
 /**
  * The gaming PC: tower, monitor, keyboard and mouse. It idles in standby
  * (the power ring glows steadily) until `powerOn`, when the ring blinks, the fans
- * spin up, the RGB comes on part by part and settles into a rainbow wave, the
+ * spin up, the RGB comes on part by part in a rainbow wave, the
  * POST beep sounds and the monitor wakes to the firmware splash (see rgb.ts).
  */
 export function buildComputer() {
@@ -127,7 +127,7 @@ export function buildComputer() {
 
     /**
      * Presses the button and boots the machine. Resolves once the RGB has
-     * come on and the monitor is waking, a little over a second on.
+     * come on, the monitor has woken and the visitor has seen it, two seconds on.
      */
     async powerOn(tweens: Tweens): Promise<void> {
       if (state.on) return;

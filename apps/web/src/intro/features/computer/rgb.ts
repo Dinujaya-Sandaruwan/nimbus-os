@@ -9,7 +9,8 @@ import type { Tower } from './tower';
  * third of a second: a fast ripple across the build, already in its full range
  * of colours and brighter than it will stay (see `surge`), the front strips
  * shooting up the case as the fans start to turn. The colours climb the case in
- * a slow rainbow wave and the monitor wakes.
+ * a slow rainbow wave, the monitor wakes, and the camera stays long enough to
+ * see all of it.
  */
 export const BOOT = {
   /** The power ring blinks twice to show the press took. */
@@ -28,7 +29,7 @@ export const BOOT = {
   /** The POST beep; the panel wakes just after it. */
   monitor: 0.8,
   /** The show has made its point and the camera may move on. */
-  done: 1.2,
+  done: 2,
 } as const;
 
 /** How long a part takes to come on: quick, like a controller switching it on, but not a hard pop. */
