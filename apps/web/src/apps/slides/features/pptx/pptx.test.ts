@@ -493,3 +493,61 @@ describe('readPptx', () => {
     expect(() => readPptx(new Uint8Array([1, 2, 3]))).toThrow(/PowerPoint/);
   });
 });
+
+describe('details on a second reading', () => {
+  const deck = blankDeck(OFFICE_THEME);
+  const [slide] = deck.slides;
+  if (!slide) throw new Error('Expected a slide.');
+  const layout = deck.layouts.find((each) => each.id === slide.layoutId);
+  const numberBox = layout?.elements.find((each) => each.ph?.type === 'sldNum');
+  if (!numberBox?.ph) throw new Error('Expected a slide number placeholder.');
+  const box: ShapeElement = {
+    id: 'linked',
+    name: 'Linked',
+    kind: 'shape',
+    x: 10,
+    y: 10,
+    w: 200,
+    h: 50,
+    geom: { prst: 'rect' },
+    txBox: true,
+    text: {
+      body: {},
+      paras: [{ runs: [{ text: 'Go here', link: 'https://example.com/a?b=1&c=2' }] }],
+    },
+  };
+  const number: ShapeElement = {
+    id: 'number',
+    name: numberBox.name,
+    kind: 'shape',
+    x: numberBox.x,
+    y: numberBox.y,
+    w: numberBox.w,
+    h: numberBox.h,
+    geom: { prst: 'rect' },
+    ph: numberBox.ph,
+    text: { body: {}, paras: [{ runs: [{ text: '‹#›', field: 'slidenum' }] }] },
+  };
+  const wide: Deck = {
+    ...deck,
+    size: { w: 720, h: 540 },
+    slides: [{ ...slide, elements: [box, number] }],
+  };
+  const { deck: back } = readPptx(writePptx(wide, 'pptx'));
+
+  it('keeps links and their addresses', () => {
+    const element = back.slides[0]?.elements.find((each) => each.name === 'Linked');
+    expect(element?.kind === 'shape' && element.text?.paras[0]?.runs[0]?.link).toBe(
+      'https://example.com/a?b=1&c=2',
+    );
+  });
+
+  it('keeps slide numbers as fields', () => {
+    const element = back.slides[0]?.elements.find((each) => each.ph?.type === 'sldNum');
+    expect(element?.kind === 'shape' && element.text?.paras[0]?.runs[0]?.field).toBe('slidenum');
+  });
+
+  it('keeps the slide size', () => {
+    expect(back.size).toEqual({ w: 720, h: 540 });
+  });
+});
