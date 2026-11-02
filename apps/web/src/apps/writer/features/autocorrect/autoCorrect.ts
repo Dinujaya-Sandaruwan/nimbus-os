@@ -121,7 +121,8 @@ const address = new InputRule(
           : text;
     const tr = state.tr.insertText(' ', end);
     tr.addMark(from, end, linkMark(href));
-    tr.removeStoredMark(schema.marks.link);
+    tr.addMark(from, end, schema.marks.char_style.create({ id: 'Hyperlink' }));
+    tr.setStoredMarks($from.marks());
     return tr;
   },
 );

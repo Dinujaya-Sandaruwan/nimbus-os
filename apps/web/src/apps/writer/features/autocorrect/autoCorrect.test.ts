@@ -75,8 +75,12 @@ describe('AutoCorrect as you type', () => {
   it('makes a web or e-mail address a link once it is finished', () => {
     const target = viewOf();
     type(target, 'See www.example.com now');
-    const link = target.state.doc.nodeAt(5)?.marks[0];
-    expect(link?.attrs.href).toBe('https://www.example.com');
+    const marks = target.state.doc.nodeAt(5)?.marks ?? [];
+    expect(schema.marks.link.isInSet(marks)?.attrs.href).toBe('https://www.example.com');
+    // In the Hyperlink style, or a link would look like any other text.
+    expect(schema.marks.char_style.isInSet(marks)?.attrs.id).toBe('Hyperlink');
+    // And what's typed after it isn't part of the link, or blue.
+    expect(target.state.doc.nodeAt(21)?.marks).toEqual([]);
     expect(target.state.doc.textContent).toBe('See www.example.com now');
     expect(target.state.doc.nodeAt(21)?.marks).toEqual([]);
 
