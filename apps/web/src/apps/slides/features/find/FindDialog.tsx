@@ -116,14 +116,11 @@ export function FindDialog({ onClose }: { onClose: () => void }) {
     <Dialog
       modeless
       title="Find and Replace"
-      width={380}
+      width={420}
       onOk={findNext}
       onCancel={onClose}
       buttons={
         <>
-          <span className={styles.status} role="status">
-            {status}
-          </span>
           <DialogButton primary disabled={!query} onClick={findNext}>
             Find Next
           </DialogButton>
@@ -173,6 +170,9 @@ export function FindDialog({ onClose }: { onClose: () => void }) {
             setWholeWord(value);
           }}
         />
+        <p className={styles.status} role="status">
+          {status}
+        </p>
       </div>
     </Dialog>
   );

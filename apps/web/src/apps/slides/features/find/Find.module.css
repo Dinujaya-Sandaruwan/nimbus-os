@@ -16,10 +16,14 @@
   font: inherit;
 }
 
+/* Keeps its line while empty, so the dialog doesn't jump when a search reports back. */
 .status {
   overflow: hidden;
-  flex: 1;
+  min-height: 16px;
+  margin: 0;
   color: var(--text-secondary);
   font-size: 12px;
+  line-height: 16px;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
