@@ -13,3 +13,27 @@ export function selectAt(view: EditorView, x: number, y: number): void {
   const { state } = view;
   view.dispatch(state.tr.setSelection(TextSelection.near(state.doc.resolve(at.pos))));
 }
+
+/**
+ * A click on the page outside the text, in a margin or the empty part of a
+ * page, puts the cursor on the nearest line, as Word does; Shift extends
+ * the selection there. The point is kept inside the text so one below the
+ * last line lands on it rather than nowhere.
+ */
+export function caretNear(view: EditorView, x: number, y: number, extend = false): void {
+  const box = view.dom.getBoundingClientRect();
+  const clamp = (value: number, low: number, high: number) =>
+    Math.min(Math.max(value, low + 1), Math.max(high - 1, low + 1));
+  const at = view.posAtCoords({
+    left: clamp(x, box.left, box.right),
+    top: clamp(y, box.top, box.bottom),
+  });
+  view.focus();
+  if (!at) return;
+  const { state } = view;
+  const $pos = state.doc.resolve(at.pos);
+  const selection = extend
+    ? TextSelection.between(state.selection.$anchor, $pos)
+    : TextSelection.near($pos);
+  view.dispatch(state.tr.setSelection(selection).scrollIntoView());
+}

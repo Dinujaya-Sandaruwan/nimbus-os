@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
 
@@ -14,6 +15,7 @@ import { colorCss } from '../../shared/model/css';
 import { textWidth } from '../../shared/model/page';
 import { DocumentStyles } from '../../shared/editor/DocumentStyles';
 import { newScope } from '../../shared/editor/scope';
+import { caretNear } from '../../shared/editor/selectAt';
 import { useWriter, useWriterStore } from '../../shared/editor/store';
 import { fitZoom, wheelZoom } from '../../shared/editor/zoom';
 import '../../shared/editor/document.css';
@@ -189,10 +191,25 @@ export function PrintLayout({
   const background = colorCss(attrs.background ?? undefined) ?? '#fff';
   const border = pageBorderStyle(page.borders);
 
+  // A press outside the text still lands the cursor, so typing never goes nowhere.
+  const pressOutsideText = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    const { view, storyName } = store.getState();
+    if (event.button !== 0 || storyName !== null || !view) return;
+    if (target.closest('[contenteditable], button, a, input, [role="button"]')) return;
+    // The desk's own scroll bars take their presses.
+    const desk = event.currentTarget;
+    const rect = desk.getBoundingClientRect();
+    if (event.clientX >= rect.left + desk.clientWidth) return;
+    if (event.clientY >= rect.top + desk.clientHeight) return;
+    event.preventDefault();
+    caretNear(view, event.clientX, event.clientY, event.shiftKey);
+  };
+
   return (
     <div className={styles.frame}>
       {frame && rulers?.(frame)}
-      <div ref={deskRef} className={styles.desk}>
+      <div ref={deskRef} className={styles.desk} onMouseDown={pressOutsideText}>
         <DocumentStyles scope={scope} styles={attrs.styles} theme={theme} />
         <div className={styles.pages} style={{ zoom }}>
           <div
