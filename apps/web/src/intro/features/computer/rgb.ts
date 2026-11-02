@@ -66,7 +66,7 @@ const FRONT_GLOW = 0.85;
 /** The strips inside the case stay under the bloom's threshold: they light the parts round them with no neon edge. */
 const INSIDE_STRIP = 0.45;
 /** How bright the light on the wall is drawn at its middle. */
-const WASH_LEVEL = 0.07;
+const WASH_LEVEL = 0.14;
 /** Light scattered off a wall has lost most of its purity by the time it reaches the eye. */
 const WASH_SATURATION = 0.5;
 /** How bright a fan's ring is at its hottest, and the light it throws on the blades. */
