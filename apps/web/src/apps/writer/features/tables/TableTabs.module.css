@@ -1,0 +1,147 @@
+.gallery {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.galleryRow {
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  min-width: 0;
+}
+
+.tile {
+  display: grid;
+  width: 56px;
+  height: 44px;
+  padding: 3px;
+  place-items: center;
+  border: 1px solid var(--line, rgb(128 128 128 / 0.4));
+  border-radius: 3px;
+  background: #ffffff;
+  cursor: default;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  width: 48px;
+  height: 36px;
+}
+
+.previewCell {
+  display: grid;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+}
+
+.previewText {
+  width: 60%;
+  height: 1px;
+}
+
+.previewText[data-heavy] {
+  height: 2px;
+}
+
+.allStyles {
+  display: grid;
+  gap: 8px;
+  width: 420px;
+  max-height: min(420px, 70vh);
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.groupTitle {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.groupTiles {
+  display: grid;
+  grid-template-columns: repeat(7, 56px);
+  gap: 3px;
+}
+
+.clear {
+  justify-self: start;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+
+.clear:hover,
+.clear:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* Cell alignment's three by three buttons, sized as a large button stands. */
+.alignGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  grid-auto-rows: 22px;
+  gap: 1px;
+  align-self: center;
+}
+
+.alignButton {
+  display: grid;
+  padding: 0;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  cursor: default;
+}
+
+.alignButton:hover:not(:disabled),
+.alignButton:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.alignButton[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.properties {
+  display: grid;
+  gap: 10px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  align-items: end;
+}
+
+.margins {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}

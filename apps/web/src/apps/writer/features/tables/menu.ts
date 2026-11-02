@@ -14,6 +14,11 @@ import {
 
 import type { MenuAction, MenuEntry } from '@/shell/menu/types';
 
+import { openDialog } from '../../shared/editor/store';
+
+import { selectPart } from './tableCommands';
+import { TABLE_PROPERTIES_DIALOG } from './TablePropertiesDialog';
+
 /**
  * A table's commands on the document's right-click menu, as Word has
  * them: Insert and Delete for rows and columns, then Merge and Split for
@@ -46,5 +51,19 @@ export function tableMenu(state: EditorState, run: (command: Command) => void): 
     },
     item('Merge Cells', mergeCells),
     item('Split Cells', splitCell),
+    { type: 'separator' },
+    {
+      label: 'Select',
+      submenu: [
+        item('Select Cell', selectPart('cell')),
+        item('Select Column', selectPart('column')),
+        item('Select Row', selectPart('row')),
+        item('Select Table', selectPart('table')),
+      ],
+    },
+    {
+      label: 'Table Properties…',
+      onSelect: () => run(openDialog(TABLE_PROPERTIES_DIALOG)),
+    },
   ];
 }

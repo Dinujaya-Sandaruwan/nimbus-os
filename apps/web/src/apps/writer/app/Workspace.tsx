@@ -23,6 +23,7 @@ import { isSearchKey } from '../features/search/key';
 import { SearchBox } from '../features/search/SearchBox';
 import { StatusBar } from '../features/status/StatusBar';
 import { ZOOM_DIALOG } from '../features/view/ZoomDialog';
+import { useTableTabs } from '../features/tables/useTableTabs';
 import { useShapeFormat } from '../features/textbox/useShapeFormat';
 import { PageWatermark } from '../features/watermark/PageWatermark';
 import {
@@ -48,6 +49,7 @@ export function Workspace() {
   const headerOpen = useWriter((state) => parseStoryName(state.storyName) !== null);
   const boxOpen = useShapeFormat();
   const equationOpen = useEquationTab();
+  const tableOpen = useTableTabs();
   const run = useWriter((state) => state.runBody);
   const ruler = useWriter((state) => state.ruler);
   const file = useFileContext();
@@ -58,8 +60,8 @@ export function Workspace() {
   const search = useRef<HTMLInputElement>(null);
   const leave = useCallback(() => activeView(store.getState())?.focus(), [store]);
   const tabs = useMemo(
-    () => ribbonTabs(headerOpen, boxOpen, equationOpen),
-    [headerOpen, boxOpen, equationOpen],
+    () => ribbonTabs(headerOpen, boxOpen, equationOpen, tableOpen),
+    [headerOpen, boxOpen, equationOpen, tableOpen],
   );
   return (
     <div

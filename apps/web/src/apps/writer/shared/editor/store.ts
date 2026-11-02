@@ -21,7 +21,9 @@ export type RibbonTab =
   | 'help'
   | 'header-footer'
   | 'shape-format'
-  | 'equation';
+  | 'equation'
+  | 'table-design'
+  | 'table-layout';
 
 /** The File tab's pages, shown full-window in its backstage. */
 export type BackstagePage = 'home' | 'new' | 'open' | 'info' | 'print' | 'export';

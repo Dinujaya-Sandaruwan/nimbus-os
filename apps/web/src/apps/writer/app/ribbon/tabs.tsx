@@ -32,6 +32,8 @@ import { SortButton } from '../../features/sort/SortButton';
 import { SymbolsGroup } from '../../features/symbols/SymbolsGroup';
 import { applyStyle } from '../../features/styles/apply';
 import { StylesGroup } from '../../features/styles/StylesGroup';
+import { TableDesignTab } from '../../features/tables/TableDesignTab';
+import { TableLayoutTab } from '../../features/tables/TableLayoutTab';
 import { TablesGroup } from '../../features/tables/TablesGroup';
 import { ShapeFormatTab } from '../../features/textbox/ShapeFormatTab';
 import { TextBoxButton } from '../../features/textbox/TextBoxButton';
@@ -48,7 +50,12 @@ const tocLevel = (level: number) => applyStyle(level ? `Heading${level}` : 'Norm
  * The ribbon's tabs in Word's order; each composes its features' groups.
  * Contextual tabs come last, while what they're for is open.
  */
-export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: boolean): TabDef[] {
+export function ribbonTabs(
+  headerOpen: boolean,
+  boxOpen: boolean,
+  equationOpen: boolean,
+  tableOpen: boolean,
+): TabDef[] {
   return [
     {
       id: 'home',
@@ -169,6 +176,24 @@ export function ribbonTabs(headerOpen: boolean, boxOpen: boolean, equationOpen: 
             label: 'Equation',
             keyTip: 'JE',
             content: <EquationTab />,
+            contextual: true,
+          },
+        ]
+      : []),
+    ...(tableOpen
+      ? [
+          {
+            id: 'table-design',
+            label: 'Table Design',
+            keyTip: 'JT',
+            content: <TableDesignTab />,
+            contextual: true,
+          },
+          {
+            id: 'table-layout',
+            label: 'Layout',
+            keyTip: 'JL',
+            content: <TableLayoutTab />,
             contextual: true,
           },
         ]

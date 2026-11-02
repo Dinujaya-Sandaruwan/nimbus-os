@@ -39,6 +39,10 @@ import { SYMBOL_DIALOG, SymbolDialog } from '../features/symbols/SymbolDialog';
 import { ConvertTextDialog } from '../features/tables/ConvertTextDialog';
 import { INSERT_TABLE_DIALOG } from '../features/tables/insertTable';
 import { InsertTableDialog } from '../features/tables/InsertTableDialog';
+import {
+  TABLE_PROPERTIES_DIALOG,
+  TablePropertiesDialog,
+} from '../features/tables/TablePropertiesDialog';
 import { TEXT_TO_TABLE_DIALOG } from '../features/tables/textToTable';
 import { TOC_DIALOG, UPDATE_TOC_DIALOG } from '../features/toc/toc';
 import { TocDialog } from '../features/toc/TocDialog';
@@ -64,6 +68,7 @@ const DIALOGS: Record<string, ComponentType<{ onClose: () => void }>> = {
   [WORD_COUNT_DIALOG]: WordCountDialog,
   [ZOOM_DIALOG]: ZoomDialog,
   [INSERT_TABLE_DIALOG]: InsertTableDialog,
+  [TABLE_PROPERTIES_DIALOG]: TablePropertiesDialog,
   [LINK_DIALOG]: LinkDialog,
   [NUMBER_FORMAT_DIALOG]: NumberFormatDialog,
   [PAGE_NUMBER_DIALOG]: PageNumberDialog,
