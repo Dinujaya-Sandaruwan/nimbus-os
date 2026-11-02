@@ -74,6 +74,7 @@ describe('layer commands', () => {
     const id = store.getState().doc.activeId;
     addMask(api, 'hide-all');
     expect(findLayer(store.getState().doc.layers, id)?.mask).not.toBeNull();
+    expect(store.getState().editMask).toBe(true);
     toggleClipping(api);
     expect(findLayer(store.getState().doc.layers, id)?.clipped).toBe(true);
     arrange(api, 'back');

@@ -143,6 +143,8 @@ export function viaCopy(api: ToolApi, cut: boolean): void {
 
 export function addMask(api: ToolApi, how: NewMask): void {
   withLayer(api, 'Add Layer Mask', (doc, layer) => addLayerMask(doc, layer.id, how));
+  // Painting goes straight onto the new mask, not the layer under it.
+  api.store.getState().setEditMask(true);
 }
 
 function toggleMask(api: ToolApi, key: 'enabled' | 'linked'): void {
