@@ -32,6 +32,10 @@ export interface PartContext {
 
 const pct = (fraction: number) => Math.round(fraction * 100000);
 
+/** An angle as DrawingML has it: 60,000ths of a degree, from 0 up to but not including a full turn. */
+export const angleXml = (degrees: number): number =>
+  Math.round((((degrees % 360) + 360) % 360) * 60000) % 21600000;
+
 export function fillXml(fill: Fill | undefined, ctx: PartContext): string {
   if (!fill) return '';
   switch (fill.type) {
@@ -46,7 +50,7 @@ export function fillXml(fill: Fill | undefined, ctx: PartContext): string {
         .join('');
       const shade = fill.radial
         ? '<a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path>'
-        : `<a:lin ang="${Math.round(fill.angle * 60000)}" scaled="0"/>`;
+        : `<a:lin ang="${angleXml(fill.angle)}" scaled="0"/>`;
       return `<a:gradFill rotWithShape="1"><a:gsLst>${list}</a:gsLst>${shade}</a:gradFill>`;
     }
     case 'picture':
@@ -85,7 +89,7 @@ export function shadowXml(shadow: Shadow | undefined): string {
   return `<a:effectLst><a:outerShdw${attrs({
     blurRad: emu(blur),
     dist: emu(dist),
-    dir: Math.round(dir * 60000),
+    dir: angleXml(dir),
     algn: 'ctr',
     rotWithShape: 0,
   })}>${colorXml(color, alpha)}</a:outerShdw></a:effectLst>`;
@@ -93,7 +97,7 @@ export function shadowXml(shadow: Shadow | undefined): string {
 
 /** ` rot=… flipH=…` and the off and ext of an element's box. */
 function boxAttrs(element: ElementBase): string {
-  const rot = element.rot ? Math.round((((element.rot % 360) + 360) % 360) * 60000) : undefined;
+  const rot = element.rot ? angleXml(element.rot) : undefined;
   return attrs({
     rot: rot === 0 ? undefined : rot,
     flipH: element.flipH ? true : undefined,

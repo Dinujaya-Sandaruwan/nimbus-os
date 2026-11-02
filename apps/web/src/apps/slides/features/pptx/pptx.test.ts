@@ -14,6 +14,7 @@ import type {
 
 import { readPptx } from './read';
 import { writePptx } from './write';
+import { angleXml } from './writeDrawing';
 import { attr, deep, kid, kids, parseXml, relAttr } from './xml';
 
 const PNG = Uint8Array.from(
@@ -549,5 +550,14 @@ describe('details on a second reading', () => {
 
   it('keeps the slide size', () => {
     expect(back.size).toEqual({ w: 720, h: 540 });
+  });
+});
+
+describe('angles in the file', () => {
+  it('stay at or above nothing and short of a full turn, as the schema asks', () => {
+    expect(angleXml(90)).toBe(5400000);
+    expect(angleXml(360)).toBe(0);
+    expect(angleXml(-90)).toBe(16200000);
+    expect(angleXml(359.9999999)).toBe(0);
   });
 });
