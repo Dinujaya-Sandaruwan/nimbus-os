@@ -63,7 +63,7 @@
 .allStyles {
   display: grid;
   gap: 8px;
-  width: 420px;
+  width: 436px;
   max-height: min(420px, 70vh);
   padding: 8px;
   overflow-y: auto;

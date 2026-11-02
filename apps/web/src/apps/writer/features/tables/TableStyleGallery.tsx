@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 import { useMemo } from 'react';
 
 import { RibbonButton } from '@/components/office/RibbonButton';
@@ -71,7 +71,7 @@ export function TableStyleGallery({ look, current }: { look: TableLook; current:
       </div>
       <RibbonButton
         label="More table styles"
-        icon={<ChevronDown size={14} />}
+        icon={<LayoutGrid size={14} />}
         tip="See all the table styles."
         panel={(close) => (
           <div className={styles.allStyles}>
