@@ -188,6 +188,10 @@ All notable changes to this project are documented here. The format follows
     font, size, colour, background and position. File › Import Captions
     reads SubRip (`.srt`) and WebVTT (`.vtt`) files, File › Export ›
     Captions writes them, and exports can burn captions into the video.
+  - **Info and Media Browser:** Info describes the clip you click, and
+    Media Browser finds and imports media from your folders.
+  - **Clip gain in the waveform:** a clip's waveform grows and shrinks
+    with its gain, so you can see the level you set.
 - Writer, a word processor modelled on Microsoft Word, in a new Office
   folder in the Launcher:
   - **Workspace:** Word's title bar with Undo, Redo and a Search box that
