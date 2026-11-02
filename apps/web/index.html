@@ -10,8 +10,18 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Nimbus OS</title>
-    <!-- The room's own styles load with it; this keeps the heading hidden until then. -->
+    <!--
+      Everything here works with nothing else loaded. A first visit to the dev server can spend a
+      long while bundling, and a load can fail, and neither may look like a blank page. The room's
+      own styles load with it, so this also keeps the heading hidden until then.
+    -->
     <style>
+      html,
+      body {
+        margin: 0;
+        background: #05070d;
+      }
+
       .sr-only {
         position: absolute;
         width: 1px;
@@ -21,6 +31,148 @@
         clip: rect(0 0 0 0);
         white-space: nowrap;
       }
+
+      .boot-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483001;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 16px;
+        overflow: auto;
+        box-sizing: border-box;
+        background: #05070d;
+        color: #aeb6c6;
+        font:
+          14px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        text-align: center;
+      }
+
+      .boot-title {
+        margin: 0;
+        color: #eef1f7;
+        font-size: 20px;
+        font-weight: 600;
+      }
+
+      .boot-text {
+        max-width: 460px;
+        margin: 0;
+      }
+
+      .boot-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 6px;
+      }
+
+      .boot-buttons[hidden] {
+        display: none;
+      }
+
+      .boot-button {
+        position: relative;
+        text-decoration: none;
+        padding: 8px 16px;
+        border: 1px solid #ffffff2e;
+        border-radius: 8px;
+        background: #ffffff0f;
+        color: #eef1f7;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .boot-button:hover:not(:disabled) {
+        background: #ffffff1f;
+      }
+
+      .boot-button:focus-visible {
+        outline: 2px solid #8fd3ff;
+        outline-offset: 2px;
+      }
+
+      .boot-button:disabled {
+        cursor: default;
+      }
+
+      .boot-button-primary {
+        border-color: transparent;
+        background: #2f7fe0;
+        color: #fff;
+      }
+
+      .boot-button-primary:hover:not(:disabled) {
+        background: #3f8eee;
+      }
+
+      /* The label stays to hold the button's size; the spinner sits over it. */
+      .boot-button.is-pending {
+        color: transparent;
+      }
+
+      .boot-button.is-pending::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 14px;
+        height: 14px;
+        margin: auto;
+        border: 2px solid #ffffff4d;
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: boot-spin 0.8s linear infinite;
+      }
+
+      .boot-details {
+        max-width: min(640px, 100%);
+        color: #7c8596;
+        font-size: 12px;
+      }
+
+      .boot-details summary {
+        cursor: pointer;
+      }
+
+      .boot-details pre {
+        margin: 8px 0 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        text-align: left;
+      }
+
+      .boot-spinner {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #ffffff24;
+        border-top-color: #8fd3ff;
+        border-radius: 50%;
+        animation: boot-spin 0.8s linear infinite;
+      }
+
+      /* Held back a moment, so a quick load shows no flash of it. */
+      #preboot {
+        animation: boot-appear 0.2s 0.12s both;
+      }
+
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes boot-appear {
+        from {
+          opacity: 0;
+        }
+      }
     </style>
   </head>
   <body>
@@ -28,6 +180,40 @@
       <h1 class="sr-only">Nimbus OS: an operating system in your browser</h1>
     </main>
     <div id="root"></div>
+    <div id="preboot" class="boot-screen" role="status">
+      <div class="boot-spinner"></div>
+      <p class="boot-text" id="preboot-text">Starting Nimbus OS…</p>
+      <div class="boot-buttons" id="preboot-help" hidden>
+        <a class="boot-button" href="/?skip-intro">Skip the 3D room</a>
+        <a class="boot-button boot-button-primary" href="">Reload</a>
+      </div>
+    </div>
+    <script>
+      // Until main.tsx takes the splash down: says so when loading is stuck or has failed.
+      (function () {
+        var text = document.getElementById('preboot-text');
+        var help = document.getElementById('preboot-help');
+        function stuck(message) {
+          if (!document.getElementById('preboot')) return;
+          text.textContent = message;
+          help.hidden = false;
+        }
+        setTimeout(function () {
+          stuck('This is taking longer than it should. It may still get there.');
+        }, 20000);
+        // In the capture phase, as a script that fails to load doesn't bubble.
+        window.addEventListener(
+          'error',
+          function () {
+            stuck('Part of Nimbus OS failed to load.');
+          },
+          true,
+        );
+        window.addEventListener('unhandledrejection', function () {
+          stuck('Part of Nimbus OS failed to load.');
+        });
+      })();
+    </script>
     <noscript>
       <p
         style="
