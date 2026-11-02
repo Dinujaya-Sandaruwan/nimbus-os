@@ -499,8 +499,6 @@ function cellAttr(name: string, dataName: string, json = false): CellAttributes 
   };
 }
 
-type CellMargins = Partial<Record<'top' | 'bottom' | 'left' | 'right', number>>;
-
 const tables = tableNodes({
   tableGroup: 'block',
   cellContent: '(paragraph | table)+',
