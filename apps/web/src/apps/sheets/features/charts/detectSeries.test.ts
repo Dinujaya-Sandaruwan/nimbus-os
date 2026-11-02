@@ -43,6 +43,25 @@ describe('seriesFromRange', () => {
     ]);
   });
 
+  it('leaves a column of words out of the series', () => {
+    const { workbook, sheet } = testSheet([
+      ['Region', 'Rep', 'Units'],
+      ['East', 'Ann', 48],
+      ['West', 'Bob', 23],
+    ]);
+    const found = seriesFromRange(workbook, sheet, range(0, 0, 2, 2));
+    expect(found.series.map((s) => s.name?.ref)).toEqual(['Sheet1!$C$1']);
+  });
+
+  it('keeps every column when none of them holds a number', () => {
+    const { workbook, sheet } = testSheet([
+      ['Region', 'Rep', 'Team'],
+      ['East', 'Ann', 'Red'],
+      ['West', 'Bob', 'Blue'],
+    ]);
+    expect(seriesFromRange(workbook, sheet, range(0, 0, 2, 2)).series).toHaveLength(2);
+  });
+
   it('runs series along rows when the range is wider than it is tall', () => {
     const { workbook, sheet } = testSheet([
       ['', 'Jan', 'Feb', 'Mar', 'Apr'],

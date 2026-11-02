@@ -17,6 +17,7 @@ import { formatKind } from '../../shared/format/formatCode';
  *   the first column is the categories when it holds text or dates (a
  *   column of plain numbers, such as years, becomes a series, as Excel has
  *   it).
+ * - A further column holding only text is left out while others hold numbers.
  * - Series run along the shorter side: more rows than columns plots
  *   series in columns, more columns than rows in rows (square: columns).
  * - Scatter and bubble charts take the first column (or row) as X values,
@@ -197,9 +198,21 @@ export function seriesFromRange(
     xLine === undefined || pointEnd < pointStart
       ? undefined
       : { ref: ref(lineRange(xLine, pointStart, pointEnd)) };
-  const lines: number[] = [];
+  const candidates: number[] = [];
   for (let line = xLine === undefined ? lineStart : lineStart + 1; line <= lineEnd; line++)
-    lines.push(line);
+    candidates.push(line);
+  // A column of words beside the numbers has nothing to plot: it would only draw flat at zero.
+  const hasNumbers = (line: number) => {
+    for (let point = pointStart; point <= pointEnd; point++) {
+      const kind = byColumns
+        ? cellKind(workbook, sheet, point, line)
+        : cellKind(workbook, sheet, line, point);
+      if (kind === 'number' || kind === 'date') return true;
+    }
+    return false;
+  };
+  const plotted = candidates.filter(hasNumbers);
+  const lines = plotted.length > 0 ? plotted : candidates;
 
   const series: ChartSeries[] = [];
   const name = (line: number) =>
