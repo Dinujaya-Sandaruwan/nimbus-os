@@ -10,6 +10,7 @@ import { buildCooler } from './towerCooler';
 import { buildGpu } from './towerGpu';
 import { type TemperedGlass } from './towerGlass';
 import { buildFrontIo } from './towerIo';
+import { buildTrims, type Trim } from './towerTrims';
 import { CaseLight, Led, RgbLight, RingLight, syncBefore } from './towerLeds';
 import { createTowerMaterials } from './towerMaterials';
 import { D, FRONT_FAN, RADIATOR, ROOF_FAN, SHEET } from './towerSpec';
@@ -53,6 +54,8 @@ export interface Tower {
   gpu: MeshBasicMaterial;
   /** The light strips down the front of the case. */
   front: FrontStrips;
+  /** The other strips on and in the case, each lit in the colour for its height. */
+  trims: Trim[];
   /** Light washing across the board from the front pillar. */
   caseLight: PointLight;
   /** The build's colour thrown from beside the graphics card. */
@@ -85,10 +88,12 @@ export function buildTower(): Tower {
 
   const strips = new FrontStrips();
   const meshes = batch.build();
+  const trims = buildTrims();
   group.add(
     shell.group,
     front.group,
     strips.mesh,
+    ...trims.map((trim) => trim.mesh),
     ...fans.map((fan) => fan.group),
     ...meshes,
   );
@@ -119,6 +124,7 @@ export function buildTower(): Tower {
     pump: pump.source,
     gpu: gpu.source,
     front: strips,
+    trims,
     caseLight: caseLight.source,
     glow: glow.source,
     glowLight: glow.light,

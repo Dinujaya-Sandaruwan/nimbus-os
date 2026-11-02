@@ -130,6 +130,10 @@ export function createRgb(tower: Tower, peripherals: Peripherals) {
         out.setHSL(hueAt(0.05 + along * 0.95), SATURATION, LIGHTNESS),
       );
 
+      // The other strips on and in the case.
+      const trim = FRONT_GLOW * lit(clock, BOOT.peripherals, 0.12) * day * jolt;
+      for (const part of tower.trims) paint(part.material, part.height, trim);
+
       // The case lights come on with the parts they sit beside.
       tower.caseLight.color.setHSL(hueAt(CASE_LIGHT_HEIGHT), SATURATION, LIGHTNESS);
       tower.caseLight.intensity = 0.55 * lit(clock, BOOT.pump, 0.15) * jolt;
