@@ -175,14 +175,17 @@ export function adjustSheetParts(
     const shifting = edit.type !== 'sheet' && edit.type !== 'move' && edit.sheetId === sheet.id;
     adjustSheet(sheet, text, shifting ? edit : undefined);
   }
-  for (const cache of workbook.pivotCaches ?? []) {
-    const { source } = cache;
-    if (source.type !== 'range') continue;
-    if (edit.type === 'sheet' && edit.from === source.sheet && edit.to !== undefined)
-      cache.source = { ...source, sheet: edit.to };
-    if (edit.type === 'move' || edit.type === 'sheet') continue;
-    if (sheetIdOf(source.sheet) !== edit.sheetId) continue;
-    const range = shiftRange(source.range, edit);
-    if (range) cache.source = { ...source, range };
-  }
+  // A new list, not changes in place: undo's copies of the workbook share this one.
+  if (workbook.pivotCaches)
+    workbook.pivotCaches = workbook.pivotCaches.map((cache) => {
+      const { source } = cache;
+      if (source.type !== 'range') return cache;
+      if (edit.type === 'sheet')
+        return edit.from === source.sheet && edit.to !== undefined
+          ? { ...cache, source: { ...source, sheet: edit.to } }
+          : cache;
+      if (edit.type === 'move' || sheetIdOf(source.sheet) !== edit.sheetId) return cache;
+      const range = shiftRange(source.range, edit);
+      return range ? { ...cache, source: { ...source, range } } : cache;
+    });
 }

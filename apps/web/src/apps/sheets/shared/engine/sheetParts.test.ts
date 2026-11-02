@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { createChart, type Chart } from '../model/charts';
 import { addSheet, createWorkbook } from '../model/workbook';
 
+import { createSheetsStore } from '../store/store';
+
 import { Engine } from './engine';
 import { shiftAnchor } from './sheetParts';
 
@@ -120,6 +122,28 @@ describe('what a sheet keeps beside its cells', () => {
     expect(sheet.conditionalFormats?.[1]).toMatchObject({ formula1: 'Summary!$A$1' });
     engine.deleteSheet(sheet.id);
     expect(workbook.sheets[0]?.charts?.[0]?.series[0]?.values.ref).toBe('#REF!');
+  });
+
+  it('goes back on undo', () => {
+    const { workbook, sheet } = book();
+    workbook.pivotCaches = [
+      {
+        id: 1,
+        source: { type: 'range', sheet: 'Budget', range: { top: 0, left: 0, bottom: 3, right: 4 } },
+      } as never,
+    ];
+    const store = createSheetsStore(workbook);
+    store
+      .getState()
+      .transact('Insert rows', (tx) => tx.structure((engine) => engine.insertRows(sheet.id, 1, 2)));
+    const cacheSource = () => store.getState().engine.workbook.pivotCaches?.[0]?.source;
+    expect(cacheSource()).toMatchObject({ range: { bottom: 5 } });
+    store.getState().undo();
+    const back = store.getState().engine.workbook.sheets[0];
+    expect(back?.conditionalFormats?.[0]?.ranges[0]?.top).toBe(1);
+    expect(back?.charts?.[0]?.anchor.from.row).toBe(5);
+    expect(back?.charts?.[0]?.series[0]?.values.ref).toBe('Budget!$B$2:$E$2');
+    expect(cacheSource()).toMatchObject({ range: { bottom: 3 } });
   });
 
   it('moves a picture or chart as Format > Properties says', () => {
