@@ -47,13 +47,6 @@ describe('the View tab', () => {
     expect(document.querySelector('[data-headings="off"]')).not.toBeNull();
   });
 
-  it('greys out Ruler outside Page Layout view', () => {
-    setup();
-    expect(group('Show').getByRole<HTMLButtonElement>('checkbox', { name: 'Ruler' }).disabled).toBe(
-      true,
-    );
-  });
-
   it('zooms to 100% and to the selection', () => {
     const store = setup();
     act(() => store.getState().select(rangeSelection({ top: 0, left: 0, bottom: 9, right: 4 })));

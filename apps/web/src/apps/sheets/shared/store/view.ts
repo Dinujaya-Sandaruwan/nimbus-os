@@ -87,4 +87,5 @@ export function setWorkbookView(store: SheetsStore, view: SheetViewMode): void {
 }
 
 /** The workbook view a sheet shows in. */
-export const workbookViewOf = (sheet: Sheet): SheetViewMode => sheet.view ?? 'normal';
+export const workbookViewOf = (sheet: Sheet): SheetViewMode =>
+  sheet.view === 'pageBreakPreview' ? 'pageBreakPreview' : 'normal';

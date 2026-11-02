@@ -1,4 +1,4 @@
-import { Eye, FileText, LayoutGrid, Sheet } from 'lucide-react';
+import { LayoutGrid, Sheet } from 'lucide-react';
 
 import { RibbonButton } from '@/components/office/RibbonButton';
 
@@ -14,15 +14,9 @@ const VIEWS: { view: SheetViewMode; label: string; icon: typeof Sheet; tip: stri
     icon: LayoutGrid,
     tip: 'See where page breaks will appear when the document is printed.',
   },
-  {
-    view: 'pageLayout',
-    label: 'Page Layout',
-    icon: FileText,
-    tip: 'See how the printed document will look, and where pages begin and end.',
-  },
 ];
 
-/** View > Workbook Views: Normal, Page Break Preview and Page Layout. */
+/** View > Workbook Views: Normal and Page Break Preview. */
 export function ViewsGroup() {
   const store = useSheetsStore();
   const current = useSheets((state) => workbookViewOf(activeSheetOf(state)));
@@ -42,7 +36,6 @@ export function ViewsGroup() {
           }}
         />
       ))}
-      <RibbonButton label="Custom Views" icon={<Eye size={22} />} size="large" disabled />
     </>
   );
 }

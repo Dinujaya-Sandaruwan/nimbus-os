@@ -1,4 +1,4 @@
-import { FileText, LayoutGrid, Minus, Plus, Rows3 } from 'lucide-react';
+import { LayoutGrid, Minus, Plus, Rows3 } from 'lucide-react';
 import { useMemo, useState, type MouseEvent } from 'react';
 
 import { openContextMenu } from '@/shell/menu/context-menu';
@@ -26,9 +26,8 @@ import { ZOOM_DIALOG } from './ZoomDialog';
 const MODES = { enter: 'Enter', edit: 'Edit', point: 'Point' } as const;
 
 /** The view buttons, in Excel's order. */
-const VIEWS: { view: SheetViewMode; label: string; Icon: typeof FileText }[] = [
+const VIEWS: { view: SheetViewMode; label: string; Icon: typeof LayoutGrid }[] = [
   { view: 'normal', label: 'Normal', Icon: LayoutGrid },
-  { view: 'pageLayout', label: 'Page Layout', Icon: FileText },
   { view: 'pageBreakPreview', label: 'Page Break Preview', Icon: Rows3 },
 ];
 

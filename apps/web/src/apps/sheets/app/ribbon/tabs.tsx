@@ -23,7 +23,7 @@ import { DefinedNames } from '../../features/names/DefinedNames';
 import { OutlineRibbonGroup } from '../../features/outline';
 import { ZOOM_DIALOG } from '../../features/status/ZoomDialog';
 import { QuickSortButtons, SortButton } from '../../features/sort';
-import { PivotTableButton, RecommendedPivotsButton } from '../../features/pivot';
+import { PivotTableButton, RecommendedPivotsButton, RefreshAllButton } from '../../features/pivot';
 import { InsertChartButtons } from '../../features/charts';
 import { LinkButton } from '../../features/links';
 import {
@@ -51,7 +51,6 @@ import { SortFilterButton } from '../SortFilterMenu';
 
 import { DataTab } from './DataTab';
 import { FormulasTab } from './FormulasTab';
-import { HelpTab } from './HelpTab';
 import { HomeTab } from './HomeTab';
 import { InsertTab } from './InsertTab';
 import { PageLayoutTab } from './PageLayoutTab';
@@ -97,6 +96,7 @@ export function ribbonTabs(): TabDef[] {
           table={<InsertTableButton />}
           charts={<InsertChartButtons />}
           link={<LinkButton />}
+          comment={<NewCommentButton />}
         />
       ),
     },
@@ -108,6 +108,7 @@ export function ribbonTabs(): TabDef[] {
       content: (
         <FormulasTab
           insertFunction={<InsertFunctionButton />}
+          autoSum={<AutoSumButton large />}
           functionMenus={<FunctionMenus />}
           definedNames={<DefinedNames />}
         />
@@ -119,6 +120,7 @@ export function ribbonTabs(): TabDef[] {
       keyTip: 'A',
       content: (
         <DataTab
+          refreshAll={<RefreshAllButton />}
           quickSort={<QuickSortButtons />}
           sort={<SortButton />}
           filter={<FilterToggleButton />}
@@ -165,6 +167,5 @@ export function ribbonTabs(): TabDef[] {
         />
       ),
     },
-    { id: 'help', label: 'Help', keyTip: 'Y', content: <HelpTab /> },
   ];
 }

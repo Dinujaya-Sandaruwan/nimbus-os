@@ -42,11 +42,10 @@ describe('Sheets window', () => {
       'Data',
       'Review',
       'View',
-      'Help',
     ]);
     expect(screen.getByRole('button', { name: 'File' })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Data' }));
-    expect(screen.getByRole('button', { name: /Consolidate/ })).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: /Consolidate/ })).toBeNull();
   });
 
   it('undoes and redoes from the Quick Access Toolbar', () => {

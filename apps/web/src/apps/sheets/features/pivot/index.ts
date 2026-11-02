@@ -129,6 +129,7 @@ export {
   ValueFieldSettingsHost,
 } from './ui/PivotHosts';
 export { PivotAnalyze } from './ui/PivotAnalyzeTab';
+export { RefreshAllButton } from './ui/RefreshAllButton';
 export { PivotDesign } from './ui/PivotDesignTab';
 export { PivotTableButton, RecommendedPivotsButton } from './ui/PivotTableButtons';
 export { PivotButtons } from './ui/PivotButtons';
