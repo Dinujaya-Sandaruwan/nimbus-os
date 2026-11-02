@@ -5,6 +5,13 @@ import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import type * as DesktopModule from './App';
+import {
+  clearReloadFlag,
+  dismissPreboot,
+  reloadOnce,
+  showBootFailure,
+} from './shell/recovery/bootFailure';
+import { RootBoundary } from './shell/recovery/RootBoundary';
 import { exposeDebugHandle } from './system/debug';
 
 const container = document.getElementById('root');
@@ -18,6 +25,9 @@ const IconGallery = lazy(() => import('./dev/IconGallery'));
 const GenieLab = lazy(() => import('./dev/GenieLab'));
 const devPage = import.meta.env.DEV ? window.location.hash : '';
 
+/** How long the desktop's code may take before the visitor is told, in ms. It may still arrive. */
+const DESKTOP_PATIENCE_MS = 30_000;
+
 // The desktop's code loads when the PC is switched on (or while the room
 // sits idle), so the room appears without waiting for it.
 let desktop: Promise<typeof DesktopModule> | undefined;
@@ -26,22 +36,58 @@ function loadDesktop(): Promise<typeof DesktopModule> {
   return desktop;
 }
 
+/** A file that won't load: try a fresh page once, then say so rather than show nothing. */
+function failedToLoad(error: unknown): void {
+  console.error(error);
+  if (reloadOnce()) return;
+  showBootFailure({
+    title: "Nimbus OS couldn't load",
+    message: 'Part of it failed to download. Check that the server is still running, then reload.',
+    detail: String(error),
+  });
+}
+
 let mounted = false;
+/** Never rejects: whatever goes wrong ends in a message on the screen. */
 async function showDesktop(): Promise<void> {
-  const { App } = await loadDesktop();
-  if (mounted || !container) return;
-  mounted = true;
-  createRoot(container).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  );
+  let hideSlowNotice = (): void => undefined;
+  const slow = setTimeout(() => {
+    hideSlowNotice = showBootFailure({
+      title: 'Nimbus OS is taking a long time',
+      message: "It's still loading and may yet get there. Reloading can help if it seems stuck.",
+    });
+  }, DESKTOP_PATIENCE_MS);
+  try {
+    const { App } = await loadDesktop();
+    if (mounted || !container) return;
+    mounted = true;
+    createRoot(container).render(
+      <StrictMode>
+        <RootBoundary>
+          <App />
+        </RootBoundary>
+      </StrictMode>,
+    );
+    dismissPreboot();
+    clearReloadFlag();
+  } catch (error) {
+    failedToLoad(error);
+  } finally {
+    clearTimeout(slow);
+    hideSlowNotice();
+  }
+}
+
+/** The desktop loaded ahead of time: `showDesktop` reports it if that failed. */
+function preloadDesktop(): void {
+  loadDesktop().catch(() => undefined);
 }
 
 /** Starts Linux as soon as the power button is pressed, during the fly-in. */
 function powerOn(): void {
-  void import('./system/startup').then(({ startSystem }) => startSystem());
-  void loadDesktop();
+  // A failure here shows up again when the desktop mounts and starts the system itself.
+  import('./system/startup').then(({ startSystem }) => startSystem()).catch(console.error);
+  preloadDesktop();
 }
 
 const room = document.getElementById('intro');
@@ -50,6 +96,7 @@ const skipRoom = new URLSearchParams(window.location.search).has('skip-intro');
 
 if (devPage === '#icons' || devPage === '#genie') {
   room?.remove();
+  dismissPreboot();
   createRoot(container).render(
     <StrictMode>
       <Suspense>{devPage === '#icons' ? <IconGallery /> : <GenieLab />}</Suspense>
@@ -59,13 +106,18 @@ if (devPage === '#icons' || devPage === '#genie') {
   room?.remove();
   void showDesktop();
 } else {
-  void import('./intro/app/main').then(({ showRoom }) => {
-    showRoom(room, { onPower: powerOn, onHandoff: showDesktop });
-    // Safari has no requestIdleCallback.
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(() => void loadDesktop(), { timeout: 8000 });
-    } else {
-      setTimeout(() => void loadDesktop(), 3000);
-    }
-  });
+  import('./intro/app/main')
+    .then(({ showRoom }) => {
+      showRoom(room, { onPower: powerOn, onHandoff: showDesktop });
+      // The room's own loader is up by now.
+      dismissPreboot();
+      clearReloadFlag();
+      // Safari has no requestIdleCallback.
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(preloadDesktop, { timeout: 8000 });
+      } else {
+        setTimeout(preloadDesktop, 3000);
+      }
+    })
+    .catch(failedToLoad);
 }
