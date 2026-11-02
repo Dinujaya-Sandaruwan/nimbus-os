@@ -6,6 +6,8 @@ import { Backstage, FileTab } from '../features/file/Backstage';
 import { fileKeyDown, useFileContext } from '../features/file/context';
 import { DataLossBar } from '../features/file/DataLossBar';
 import { canDrop, dropFiles } from '../features/file/open';
+import { ExportPage, PrintPage } from '../features/print';
+import { usePrintRegion } from './printRegion';
 import { FormulaBar } from '../features/formulaBar/FormulaBar';
 import { HorizontalScrollbar } from '../features/grid/Scrollbar';
 import { InfoProtect } from '../features/protection';
@@ -45,6 +47,7 @@ function windowKeyDown(store: SheetsStore, event: KeyboardEvent) {
 export function Workspace() {
   const store = useSheetsStore();
   const file = useFileContext();
+  const printRegion = usePrintRegion();
   const backstage = useSheets((state) => state.backstage !== null);
   const formulaBar = useSheets((state) => state.showFormulaBar);
   const tabs = useRibbonTabs();
@@ -85,7 +88,13 @@ export function Workspace() {
           <PaneHost />
         </div>
         <StatusBar />
-        {backstage && <Backstage protect={<InfoProtect />} />}
+        {backstage && (
+          <Backstage
+            protect={<InfoProtect />}
+            print={<PrintPage region={printRegion} windowId={file.windowId} />}
+            exportPage={<ExportPage region={printRegion} windowId={file.windowId} />}
+          />
+        )}
       </div>
       <DialogHost />
       <KeyTips root={workspace} />

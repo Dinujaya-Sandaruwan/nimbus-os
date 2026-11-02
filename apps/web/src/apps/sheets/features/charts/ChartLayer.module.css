@@ -12,3 +12,8 @@
 .chart {
   display: contents;
 }
+
+/* A chart on a printed page. */
+.printed {
+  position: absolute;
+}

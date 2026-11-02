@@ -23,6 +23,12 @@ export function sheetAxes(sheet: Sheet, layoutRevision: number): SheetAxes {
   return axes;
 }
 
+/** A sheet's axes as it prints, whatever its zoom on screen. */
+export function fullSizeAxes(sheet: Sheet): SheetAxes {
+  const full = { ...sheet, zoom: 100 };
+  return { rows: rowAxis(full), cols: colAxis(full) };
+}
+
 /** How thick a split window's bars are, in pixels. */
 export const SPLIT_BAR = 4;
 

@@ -350,3 +350,21 @@
 .rowHead[data-hidden-before] {
   border-top: 3px double var(--sheet-head-line);
 }
+
+/* A block of cells on a printed page: the worksheet's look with nothing around it. */
+.staticCells {
+  --sheet-line: #b8b8b8;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  color: #000;
+  color-scheme: light;
+  font-family: Calibri, Carlito, sans-serif;
+}
+
+/* The block's own first gridlines, which the lines between cells don't draw. */
+.staticCells[data-gridlines] {
+  box-shadow: inset 1px 1px 0 var(--sheet-line);
+}

@@ -8,6 +8,7 @@ export { ChartDesign } from './ChartDesignTab';
 export { ChartFormat } from './ChartFormatTab';
 export { FormatChartHost } from './FormatChartHost';
 export { ChartLayer } from './ChartLayer';
+export { StaticCharts } from './StaticCharts';
 export { InsertChartButtons } from './InsertChartButtons';
 export {
   CHANGE_CHART_TYPE,

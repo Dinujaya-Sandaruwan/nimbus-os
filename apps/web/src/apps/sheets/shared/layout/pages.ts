@@ -26,6 +26,10 @@ import { columnWidth, rowHeight, type Sheet } from '../model/sheet';
 /** Pixels per inch: sheet sizes are CSS pixels at 100%. */
 export const PX_PER_INCH = 96;
 
+/** The room Print Headings' letters and numbers take, in sheet pixels. */
+export const HEADING_WIDTH = 32;
+export const HEADING_HEIGHT = 20;
+
 /** A run of rows or columns printed on the same pages. */
 export interface PageBand {
   first: number;
@@ -69,9 +73,11 @@ export function printableSize(
   const { margins } = setup;
   const paper = paperSizeOf(setup);
   const ratio = PX_PER_INCH / (scale / 100);
+  const headX = setup.headings ? HEADING_WIDTH : 0;
+  const headY = setup.headings ? HEADING_HEIGHT : 0;
   return {
-    width: Math.max(1, (paper.width - margins.left - margins.right) * ratio),
-    height: Math.max(1, (paper.height - margins.top - margins.bottom) * ratio),
+    width: Math.max(1, (paper.width - margins.left - margins.right) * ratio - headX),
+    height: Math.max(1, (paper.height - margins.top - margins.bottom) * ratio - headY),
   };
 }
 
@@ -182,12 +188,30 @@ function fitScale(sheet: Sheet, area: RangeRef, setup: SheetPageSetup): number {
   return scale;
 }
 
+/** What prints without a print area: the cells in use and the charts floating over them. */
+function usedArea(sheet: Sheet): RangeRef | undefined {
+  let area = usedRange(sheet);
+  for (const { anchor } of sheet.charts ?? []) {
+    const { from, to } = anchor;
+    const box = { top: from.row, left: from.col, bottom: to.row, right: to.col };
+    area = area
+      ? {
+          top: Math.min(area.top, box.top),
+          left: Math.min(area.left, box.left),
+          bottom: Math.max(area.bottom, box.bottom),
+          right: Math.max(area.right, box.right),
+        }
+      : box;
+  }
+  return area;
+}
+
 /** A sheet's pages, or null when nothing on it prints. */
 export function pagesOf(
   sheet: Sheet,
   setup: SheetPageSetup = pageSetupOf(sheet),
 ): SheetPages | null {
-  const area = setup.printArea ?? usedRange(sheet);
+  const area = setup.printArea ?? usedArea(sheet);
   if (!area) return null;
   const scale = setup.fitTo ? fitScale(sheet, area, setup) : setup.scale;
   return { area, setup, scale, paper: paperSizeOf(setup), ...paginate(sheet, area, setup, scale) };
