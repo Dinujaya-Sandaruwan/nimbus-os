@@ -1,7 +1,13 @@
 import { motion, useMotionValueEvent, useSpring } from 'framer-motion';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import styles from './BootScreen.module.css';
+
+const SPRING = { stiffness: 60, damping: 20, restDelta: 0.001 };
+/** The bar carried over from the 3D room: already moving, with the machine usually ready. */
+const CARRIED_SPRING = { stiffness: 130, damping: 26, restDelta: 0.001 };
+/** How near the end counts as there. */
+const FULL_ENOUGH = 0.985;
 
 interface ProgressBarProps {
   value: number;
@@ -16,14 +22,18 @@ interface ProgressBarProps {
  * even though progress arrives in uneven steps.
  */
 export function ProgressBar({ value, from = 0, onComplete }: ProgressBarProps) {
-  const progress = useSpring(from, { stiffness: 60, damping: 20, restDelta: 0.001 });
+  const progress = useSpring(from, from > 0 ? CARRIED_SPRING : SPRING);
+  const finished = useRef(false);
 
   useEffect(() => {
     progress.set(Math.min(1, Math.max(from, value)));
   }, [progress, value, from]);
 
-  useMotionValueEvent(progress, 'animationComplete', () => {
-    if (progress.get() >= 0.999) onComplete?.();
+  // Not waiting for the spring's last slow crawl: a full bar sitting still looks like a hang.
+  useMotionValueEvent(progress, 'change', (current) => {
+    if (finished.current || value < 1 || current < FULL_ENOUGH) return;
+    finished.current = true;
+    onComplete?.();
   });
 
   return (

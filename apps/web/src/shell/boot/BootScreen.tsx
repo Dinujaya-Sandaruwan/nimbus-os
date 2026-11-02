@@ -47,7 +47,7 @@ export function BootScreen({ onFinished, carried = false }: BootScreenProps) {
     <motion.div
       className={styles.screen}
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.9, ease: [0.4, 0, 0.2, 1] } }}
+      exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.4, 0, 0.2, 1] } }}
     >
       <div className={styles.center}>
         <motion.div
