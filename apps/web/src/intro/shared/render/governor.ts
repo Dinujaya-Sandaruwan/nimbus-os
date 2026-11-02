@@ -8,9 +8,11 @@ const STEP = 0.25;
 
 /**
  * Watches frame times after the room appears and lowers the pixel ratio
- * moving frames are drawn at, in steps, while the median frame is slower
- * than ~45 fps; the room at rest is still drawn once at full resolution.
- * Resolution is the cheapest knob that does not change how the room looks.
+ * moving frames are drawn at while the median frame is slower than ~45 fps;
+ * the room at rest is still drawn once at full resolution. Resolution is the
+ * cheapest knob that does not change how the room looks. A slow median goes
+ * straight to the ratio it suggests, as a frame's cost goes with its pixels,
+ * rounded to whole steps and at least one step down; the next look checks it.
  * Until it has decided it keeps the loop drawing, as a room at rest would
  * otherwise give it no frame times; only frames drawn back to back count.
  * While `paused` says the room has nothing new to show (a move waiting for
@@ -22,7 +24,7 @@ export function startFrameGovernor(
   { paused = () => false }: { paused?: () => boolean } = {},
 ): () => void {
   const samples: number[] = [];
-  let ratio = stage.quality.pixelRatio;
+  let ratio = stage.motionPixelRatio;
   let settled = false;
   let skip = 20; // shader warm-up frames
 
@@ -41,8 +43,10 @@ export function startFrameGovernor(
     if (samples.length < SAMPLE_FRAMES && median < TARGET_MS * 2) return true;
     samples.length = 0;
 
-    if (median > TARGET_MS && ratio - STEP >= stage.quality.minPixelRatio - 0.001) {
-      ratio -= STEP;
+    const min = stage.quality.minPixelRatio;
+    if (median > TARGET_MS && ratio - STEP >= min - 0.001) {
+      const suggested = Math.round((ratio * Math.sqrt(TARGET_MS / median)) / STEP) * STEP;
+      ratio = Math.max(min, Math.min(ratio - STEP, suggested));
       stage.setMotionPixelRatio(ratio);
       skip = 10;
       return true;
