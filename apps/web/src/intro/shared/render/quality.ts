@@ -254,6 +254,8 @@ export function resizeShadows(root: Object3D, quality: Quality): boolean {
     shadow.mapSize.set(size, size);
     shadow.map?.dispose();
     shadow.map = null;
+    // Drawn once and kept, so the new map must be drawn, or it shadows everything.
+    shadow.needsUpdate = true;
     changed = true;
   });
   return changed;

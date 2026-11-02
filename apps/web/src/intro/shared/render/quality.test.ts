@@ -114,6 +114,7 @@ describe('shadow sizes', () => {
     expect(resizeShadows(root, low)).toBe(true);
     expect(key.shadow.mapSize.x).toBe(low.keyShadowSize);
     expect(lamp.shadow.mapSize.x).toBe(low.lampShadowSize);
+    expect(key.shadow.needsUpdate).toBe(true);
     expect(untagged.shadow.mapSize.x).toBe(512);
   });
 });
