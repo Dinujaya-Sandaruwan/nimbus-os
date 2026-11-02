@@ -1,0 +1,7 @@
+/* A word the dictionary doesn't know, under Word's red squiggle. */
+
+.w-misspelled {
+  text-decoration: underline wavy #e81123 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 2px;
+}

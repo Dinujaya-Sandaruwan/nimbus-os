@@ -28,6 +28,7 @@ import { formatPainter, painterKeymap } from '../features/formatPainter/painter'
 import { helpKeymap } from '../features/help/keymap';
 import { linkClicks, linkKeymap } from '../features/links/keymap';
 import { proofingKeymap } from '../features/proofing/keymap';
+import { spellingPlugin } from '../features/proofing/spelling';
 import { listAutoFormat } from '../features/lists/autoFormat';
 import { listKeymap } from '../features/lists/keymap';
 import { listMarkersPlugin } from '../features/lists/listMarkers';
@@ -107,6 +108,7 @@ const writerPlugins = ({
   picturePlugin(),
   drawTextBoxPlugin(),
   searchPlugin(),
+  spellingPlugin(),
 ];
 
 function Editor({ store }: { store: WriterStore }) {

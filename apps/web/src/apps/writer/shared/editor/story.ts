@@ -77,7 +77,7 @@ export function useStoryEditor<K>(
         doc: source.doc(writer.editor.doc),
         plugins: [escape, ...plugins()],
       }),
-      attributes: { class: 'w-body w-story', spellcheck: 'true' },
+      attributes: { class: 'w-body w-story', spellcheck: 'false' },
       dispatchTransaction: (tr) => {
         const current = store.getState();
         current.applyStory(tr);

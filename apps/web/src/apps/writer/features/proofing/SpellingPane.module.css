@@ -1,0 +1,121 @@
+/* Word's Spelling pane: the word in its sentence, what it might be, and what to do. */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 14px 14px;
+}
+
+.heading {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs, 11px);
+  font-weight: 600;
+}
+
+.context {
+  margin: 0;
+  padding: 8px;
+  border: 0.5px solid var(--office-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.word {
+  background: none;
+  color: #d13438;
+  font-weight: 600;
+  text-decoration: underline wavy #e81123 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 2px;
+}
+
+.list {
+  width: 100%;
+  padding: 2px;
+  border: 0.5px solid var(--office-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.button {
+  min-height: 26px;
+  padding: 2px 8px;
+  border: 0.5px solid var(--office-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.button:disabled {
+  color: var(--text-tertiary);
+}
+
+.button[data-default] {
+  border-color: var(--office-pressed-border);
+}
+
+.note {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  /* After a moment, so a quick answer doesn't flash it. */
+  animation: appear 0ms 150ms both;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid var(--separator);
+  border-top-color: var(--office-pressed-border);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -8,6 +8,7 @@ import { LINK_KEY } from '../features/links/keymap';
 import { PARA_KEYS } from '../features/paragraph/keymap';
 import { SEARCH_KEY } from '../features/search/key';
 import { WORD_COUNT_KEY } from '../features/proofing/keymap';
+import { SPELLING_KEY } from '../features/proofing/spellingKeys';
 import { APPLY_STYLES_KEY, STYLE_KEYS, STYLES_PANE_KEY } from '../features/styles/keymap';
 import { SPECIAL_CHARACTERS } from '../features/symbols/symbols';
 
@@ -132,6 +133,11 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     title: 'Review',
     entries: [
+      {
+        label: 'Check spelling',
+        keys: SPELLING_KEY,
+        text: 'Or right-click a word with a red underline for its corrections.',
+      },
       {
         label: 'Word Count',
         keys: WORD_COUNT_KEY,

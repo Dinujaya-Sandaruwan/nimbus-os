@@ -6,6 +6,8 @@ import { APPLY_STYLES_PANE } from '../features/styles/applyStyles';
 import { ApplyStylesPane } from '../features/styles/ApplyStylesPane';
 import { HELP_PANE } from '../features/help/help';
 import { HelpPane } from '../features/help/HelpPane';
+import { SPELLING_PANE } from '../features/proofing/spellingKeys';
+import { SpellingPane } from '../features/proofing/SpellingPane';
 import { STYLES_PANE } from '../features/styles/pane';
 import { NAVIGATION_PANE } from '../features/find/commands';
 import { NavigationPane } from '../features/find/NavigationPane';
@@ -27,6 +29,7 @@ const PANES: Record<string, ComponentType<{ onClose: () => void }>> = {
   [APPLY_STYLES_PANE]: ApplyStylesPane,
   [NAVIGATION_PANE]: NavigationPane,
   [COMMENTS_PANE]: CommentsPane,
+  [SPELLING_PANE]: SpellingPane,
   [HELP_PANE]: Help,
 };
 

@@ -16,6 +16,7 @@ const SCREEN_CLASSES = [
   'w-multi-selection',
   'w-found',
   'w-found-current',
+  'w-misspelled',
   'ProseMirror-focused',
   'ProseMirror-selectednode',
 ];

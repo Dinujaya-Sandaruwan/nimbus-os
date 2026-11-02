@@ -106,7 +106,7 @@ export function PrintLayout({
     const view = new EditorView(host, {
       state,
       dispatchTransaction: (tr) => store.getState().apply(tr),
-      attributes: { class: 'w-body', spellcheck: 'true' },
+      attributes: { class: 'w-body', spellcheck: 'false' },
     });
     store.getState().attach(view);
     view.focus();
