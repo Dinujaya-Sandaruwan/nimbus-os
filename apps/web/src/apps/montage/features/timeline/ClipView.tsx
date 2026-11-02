@@ -15,6 +15,7 @@ import type { Clip, Sequence, SourceItem, TrackKind } from '../../shared/model/t
 import { effectOf } from '../../shared/render/params';
 import { pictureTime } from '../../shared/render/remap';
 import { framesToSeconds } from '../../shared/time';
+import { useDocumentTheme } from '../../shared/ui/useDocumentTheme';
 import styles from './Timeline.module.css';
 import { OPACITY_SCALE, VOLUME_SCALE, type BandScale } from './band';
 import { RubberBand } from './RubberBand';
@@ -86,6 +87,7 @@ export const ClipView = memo(function ClipView({
   laneWidth,
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const theme = useDocumentTheme();
   // Only the visible part gets a canvas, so long clips at high zoom stay cheap.
   const from = Math.max(0, -left);
   const to = Math.min(width, laneWidth - left);
@@ -127,7 +129,7 @@ export const ClipView = memo(function ClipView({
     return () => {
       live = false;
     };
-  }, [clip, kind, sequence, item, path, from, to, shown, pictureHeight, perFrame, scale]);
+  }, [clip, kind, sequence, item, path, from, to, shown, pictureHeight, perFrame, scale, theme]);
 
   const color =
     item?.kind === 'generated' && item.generator === 'color-matte'

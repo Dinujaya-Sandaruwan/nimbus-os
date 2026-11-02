@@ -9,6 +9,7 @@ import { markerColor } from '../../shared/model/labels';
 import type { Sequence } from '../../shared/model/types';
 import { useMontageStore } from '../../shared/store/store';
 import { formatTimecode } from '../../shared/time';
+import { useDocumentTheme } from '../../shared/ui/useDocumentTheme';
 import { frameUnderX, rulerSteps, xOfFrame, type Viewport } from './geometry';
 import styles from './Timeline.module.css';
 
@@ -50,10 +51,11 @@ function drawTicks(canvas: HTMLCanvasElement, sequence: Sequence, view: Viewport
 export function Ruler({ sequence, view, playhead, width }: Props) {
   const store = useMontageStore();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const theme = useDocumentTheme();
 
   useEffect(() => {
     if (canvas.current && width > 0) drawTicks(canvas.current, sequence, view, width);
-  }, [sequence, view, width]);
+  }, [sequence, view, width, theme]);
 
   const scrub = (event: React.PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();

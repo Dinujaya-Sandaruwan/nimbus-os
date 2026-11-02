@@ -9,6 +9,7 @@ import { drawPicture, drawWaveform } from '../../shared/media/draw';
 import { getThumbnail } from '../../shared/media/thumbnails';
 import { getPeaks } from '../../shared/media/waveform';
 import type { ProjectItem } from '../../shared/model/types';
+import { useDocumentTheme } from '../../shared/ui/useDocumentTheme';
 import styles from './Project.module.css';
 
 interface Props {
@@ -26,6 +27,7 @@ export function Thumbnail({ item, time, width, height, offline }: Props) {
   const path = item.kind === 'media' && !offline ? item.path : null;
   const audioOnly = item.kind === 'media' && !item.info.hasVideo;
   const scale = window.devicePixelRatio || 1;
+  const theme = useDocumentTheme();
 
   useEffect(() => {
     const target = canvas.current;
@@ -47,7 +49,7 @@ export function Thumbnail({ item, time, width, height, offline }: Props) {
     return () => {
       live = false;
     };
-  }, [path, audioOnly, time, width, scale]);
+  }, [path, audioOnly, time, width, scale, theme]);
 
   let icon = null;
   if (offline) icon = <FileWarning size={Math.min(28, height / 2)} />;
