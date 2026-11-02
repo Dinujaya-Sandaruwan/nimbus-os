@@ -27,6 +27,7 @@ import { uploadTextures } from '@/intro/shared/render/textureUpload';
 import { limitTextureSize } from '@/intro/shared/render/textureLimit';
 
 import { planLights } from './lightPlan';
+import { SKIP_REASONS, skipToDesktop } from './skip';
 import { watchFrames } from './watchdog';
 
 type State = 'room' | 'reading' | 'moving' | 'booting';
@@ -88,7 +89,28 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   loader.progress('Finding the light switch', 0.02);
   await loadFonts();
 
+  // `?webgl=fail` tries a GPU context that cannot be made, in development.
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('webgl') === 'fail') {
+    throw new Error('Simulated: the WebGL context could not be created');
+  }
   const stage = createStage(container);
+  /** Set once the room is being taken down, when losing the GPU context is expected. */
+  let leaving = false;
+  /** Read through a call: TypeScript would take it as unchanged since it was set. */
+  const isLeaving = (): boolean => leaving;
+  /** What losing the GPU context does once the room is up; until then, loading fails. */
+  let onContextLost: (() => void) | null = null;
+  const contextLost = new Promise<never>((_resolve, reject) => {
+    stage.canvas.addEventListener('webglcontextlost', () => {
+      if (leaving) return;
+      // Nothing more can be drawn, and the room does not wait for the context to come back.
+      stage.stop();
+      if (onContextLost) onContextLost();
+      else reject(new Error('The WebGL context was lost while the room loaded'));
+    });
+  });
+  // Raced against loading below, and not awaited once the room is up.
+  contextLost.catch(() => undefined);
   const { scene, camera, renderer, quality } = stage;
   RectAreaLightUniformsLib.init();
   scene.background = new Color('#020203');
@@ -223,9 +245,9 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   const compiled = Promise.all([lightSets.warmUp(lights.wanted()), stage.prepare()]).then(() => {
     timings.compileMs = performance.now() - compileFrom;
   });
-  await uploadTextures(renderer, scene, { rest: yieldToPage });
+  await Promise.race([uploadTextures(renderer, scene, { rest: yieldToPage }), contextLost]);
   timings.uploadMs = performance.now() - compileFrom;
-  await compiled;
+  await Promise.race([compiled, contextLost]);
   refreshShadows();
 
   // The room is drawn only when something changes; everything that can
@@ -278,6 +300,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
   /** Nothing of the room is needed any more: frees the GPU and the page. */
   function removeRoom(): void {
+    leaving = true;
     stopGovernor();
     lightSets.dispose();
     window.clearTimeout(tick);
@@ -290,6 +313,14 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     container.remove();
     document.body.classList.remove('in-room');
     if (import.meta.env.DEV) delete (window as { __intro?: unknown }).__intro;
+  }
+
+  /** Leaves the room for the desktop at once, with a notice saying why. */
+  function abandon(reason: string): void {
+    if (state === 'booting') return;
+    state = 'booting';
+    removeRoom();
+    void skipToDesktop(container, handlers, reason);
   }
 
   async function powerOn(): Promise<void> {
@@ -402,11 +433,6 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
 
   const benching = import.meta.env.DEV && new URLSearchParams(window.location.search).has('bench');
 
-  stage.canvas.addEventListener('webglcontextlost', (event) => {
-    event.preventDefault();
-    stage.stop();
-  });
-
   if (import.meta.env.DEV) {
     Object.assign(window, {
       __intro: {
@@ -479,6 +505,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     }
   }
 
+  onContextLost = () => abandon(SKIP_REASONS.lost);
   stage.start();
   everySecond();
   // The bench measures each tier as it is, so under it the tier never steps down.
@@ -490,6 +517,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
           (state === 'room' || state === 'reading') &&
           !daylight.moving &&
           performance.now() - lastFrameAt > QUIET_MS,
+        onHopeless: () => abandon(SKIP_REASONS.slow),
       });
   // Everything else the visitor can reach, compiled a little at a time once
   // the first frame is up.
@@ -500,6 +528,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   });
   await loader.done();
   await sleep(600);
+  if (isLeaving()) return;
   hint.draw();
   stage.invalidate();
 }
