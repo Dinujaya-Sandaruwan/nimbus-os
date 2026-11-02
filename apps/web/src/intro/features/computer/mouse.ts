@@ -286,8 +286,8 @@ function partGrid(width: number, height: number) {
  * every seam lands on the surface.
  */
 function shellTextures() {
-  const width = 1536;
-  const height = 768;
+  const width = 1024;
+  const height = 512;
   const canvases = [0, 1, 2].map(() => createCanvas(width, height));
   const images = canvases.map(({ ctx }) => ctx.createImageData(width, height));
   const [colorData, surfaceData, logoData] = images.map((image) => image.data);
