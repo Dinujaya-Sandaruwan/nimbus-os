@@ -5,7 +5,6 @@ import {
   CylinderGeometry,
   DoubleSide,
   Group,
-  type MeshBasicMaterial,
   MeshStandardMaterial,
   Path,
   RingGeometry,
@@ -19,36 +18,27 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeMesh, markDynamic } from '@/intro/shared/render/meshes';
 
 import { extrude, roundedRect } from './shapes';
+import { createFanLight, DUCT, type FanLight, HUB_RING, RIM_RING } from './fanLights';
 import { softGlow } from './softGlow';
 import { fanStickerTexture } from './textures';
-import { Led } from './towerLeds';
 
 export const FAN_SIZE = 0.12;
 const FAN_DEPTH = 0.025;
 const BLADES = 9;
-/** Radius of the round duct the blades turn in. */
-const DUCT = 0.0572;
 /** Mounting holes sit 105 mm apart. */
 const HOLE = 0.0525;
-/**
- * Glow of the lit rings at full RGB: rgb.ts paints up to about 3, so this
- * lands near 1.3, over the night bloom's threshold, and the rings halo.
- */
-const FAN_GLOW = 0.44;
-/** The ring round the hub, just outside its cap. */
-const HUB_RING_INNER = 0.0185;
-const HUB_RING_OUTER = 0.0225;
 /** How far a fan's glow reaches from its axis, past the ring onto the frame. */
 const GLOW_REACH = 0.08;
 /** Brightness of the glow at distances from the axis, in metres: the rings, and a little between them. */
 const GLOW_STOPS: readonly (readonly [number, number])[] = [
   [0, 0],
   [0.016, 0],
-  [0.0205, 0.55],
-  [0.031, 0.16],
-  [0.042, 0.22],
+  [0.0205, 0.4],
+  [0.028, 0.08],
+  [0.04, 0.1],
   [0.0535, 1],
-  [0.058, 0.8],
+  [0.058, 0.55],
+  [0.066, 0.08],
   [GLOW_REACH, 0],
 ];
 
@@ -179,14 +169,14 @@ function padGeometry(): BufferGeometry {
  * middle too, so it reads as an RGB fan from across the room.
  */
 function ringGeometry(): BufferGeometry {
-  const inner = DUCT - 0.0095;
-  const outer = DUCT - 0.0006;
   const z = FAN_DEPTH / 2 - 0.0012;
+  const rim = (): BufferGeometry => new RingGeometry(RIM_RING.inner, RIM_RING.outer, 72, 4);
+  const hub = (): BufferGeometry => new RingGeometry(HUB_RING.inner, HUB_RING.outer, 40, 3);
   const parts = [
-    new RingGeometry(inner, outer, 72).translate(0, 0, z),
-    new RingGeometry(inner, outer, 72).rotateY(Math.PI).translate(0, 0, -z),
-    new RingGeometry(HUB_RING_INNER, HUB_RING_OUTER, 40).translate(0, 0, z),
-    new RingGeometry(HUB_RING_INNER, HUB_RING_OUTER, 40).rotateY(Math.PI).translate(0, 0, -z),
+    rim().translate(0, 0, z),
+    rim().rotateY(Math.PI).translate(0, 0, -z),
+    hub().translate(0, 0, z),
+    hub().rotateY(Math.PI).translate(0, 0, -z),
   ];
   const merged = mergeGeometries(parts);
   parts.forEach((part) => part.dispose());
@@ -253,10 +243,8 @@ function sharedParts() {
 export interface Fan {
   group: Group;
   rotor: Group;
-  /** The fan's RGB colour, set each frame; a frosted ring on each face shows a softened copy. */
-  ring: MeshBasicMaterial;
-  /** The light the ring throws on the blades and frame, drawn over them; black until painted. */
-  glow: MeshBasicMaterial;
+  /** The fan's RGB, painted each frame: its frosted rings and the light they throw. */
+  light: FanLight;
 }
 
 /**
@@ -280,17 +268,13 @@ export function createFan(glowZ = FAN_DEPTH / 2 + 0.0005): Fan {
   rotor.add(makeMesh(parts.hub, parts.hubMaterial, { castShadow: false }));
   group.add(rotor);
 
-  // Frosted but not washed out: the ring is thin, so its colour must be clear to read.
-  const led = new Led(FAN_GLOW, '#2c2e33', 0.04);
-  const ring = makeMesh(parts.ring, led.material, { castShadow: false, receiveShadow: false });
-  ring.onBeforeRender = () => led.sync();
-  group.add(ring);
-
   const glow = softGlow(GLOW_REACH, GLOW_REACH, {
     falloff: (out) => fanGlowAt(out * GLOW_REACH),
     rings: 26,
   });
   glow.mesh.position.z = glowZ;
-  group.add(glow.mesh);
-  return { group, rotor, ring: led.source, glow: glow.material };
+  const light = createFanLight(glow.material);
+  const ring = makeMesh(parts.ring, light.ring, { castShadow: false, receiveShadow: false });
+  group.add(ring, glow.mesh);
+  return { group, rotor, light };
 }

@@ -66,9 +66,9 @@ const FRONT_GLOW = 1.2;
 /** How bright the pools of light on the wall are drawn at their middles. */
 const BIAS_LEVEL = 0.2;
 const WASH_LEVEL = 0.26;
-/** How bright a fan's ring is painted, and the light it throws, so the PC outshines its wall. */
-const RING_LEVEL = 2.2;
-const FAN_GLOW_LEVEL = 0.8;
+/** How bright a fan's ring is at its hottest, and the light it throws on the blades. */
+const RING_LEVEL = 1.7;
+const FAN_GLOW_LEVEL = 0.32;
 const BOARD_GLOW_LEVEL = 0.5;
 const SHROUD_GLOW_LEVEL = 0.4;
 /** Where each fan sits up the case, 0 at the floor to 1 at the roof, for the wave. */
@@ -166,8 +166,11 @@ export function createRgb(tower: Tower, peripherals: Peripherals, room: DeskLigh
       tower.fans.forEach((fan, index) => {
         const on = lit(clock, BOOT.fan + index * BOOT.fanStep, BOOT.fanFade);
         const height = FAN_HEIGHT[index] ?? 0.5;
-        paint(fan.ring, height, RING_LEVEL * on * day * peak);
-        paintPool(fan.glow, height, FAN_GLOW_LEVEL * on * day * peak);
+        fan.light.paint(
+          hueAt(height),
+          RING_LEVEL * on * day * peak,
+          FAN_GLOW_LEVEL * on * day * peak,
+        );
       });
       tower.ram.forEach((stick, index) => {
         const on = lit(clock, BOOT.ram + index * BOOT.ramStep, BOOT.partFade);

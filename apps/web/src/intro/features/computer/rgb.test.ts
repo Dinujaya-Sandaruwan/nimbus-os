@@ -80,9 +80,14 @@ describe('the lights on the PC', () => {
   const brightness = (material: MeshBasicMaterial) =>
     material.color.r + material.color.g + material.color.b;
   const strip = () => ({ paint: vi.fn() });
+  /** What a fan's rings were last painted, and the light they throw. */
+  const fanLevels = (fan: { light: { paint: ReturnType<typeof vi.fn> } }) => {
+    const [, ring, glow] = fan.light.paint.mock.lastCall as [number, number, number];
+    return { ring, glow };
+  };
 
   function build() {
-    const fan = { ring: part(), glow: part() };
+    const fan = { light: { paint: vi.fn() } };
     const tower = {
       fans: [fan],
       ram: [],
@@ -109,18 +114,18 @@ describe('the lights on the PC', () => {
   it('stays fully dark until the press', () => {
     const { rgb, fan, tower } = build();
     rgb.paint(0, 0, 1);
-    expect(brightness(fan.glow)).toBe(0);
+    expect(fanLevels(fan)).toEqual({ ring: 0, glow: 0 });
     expect(tower.caseLight.intensity).toBe(0);
   });
 
   it('dims the glow on the room in a bright room, not the fans', () => {
     const { rgb, fan, room } = build();
     rgb.paint(BOOT.done, 0, 1);
-    const ring = brightness(fan.ring);
+    const { ring } = fanLevels(fan);
     const wash = brightness(room.wash);
     rgb.setRoomLight(0.25);
     rgb.paint(BOOT.done, 0, 1);
     expect(brightness(room.wash)).toBeCloseTo(wash * 0.25);
-    expect(brightness(fan.ring)).toBeCloseTo(ring);
+    expect(fanLevels(fan).ring).toBeCloseTo(ring);
   });
 });
