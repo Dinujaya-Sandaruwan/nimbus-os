@@ -28,7 +28,7 @@ const BLADES = 9;
 /** Mounting holes sit 105 mm apart. */
 const HOLE = 0.0525;
 /** How far a fan's glow reaches from its axis, past the ring onto the frame. */
-const GLOW_REACH = 0.08;
+const GLOW_REACH = 0.062;
 /** Brightness of the glow at distances from the axis, in metres: the rings, and a little between them. */
 const GLOW_STOPS: readonly (readonly [number, number])[] = [
   [0, 0],
@@ -37,8 +37,7 @@ const GLOW_STOPS: readonly (readonly [number, number])[] = [
   [0.028, 0.08],
   [0.04, 0.1],
   [0.0535, 1],
-  [0.058, 0.35],
-  [0.066, 0.04],
+  [0.058, 0.3],
   [GLOW_REACH, 0],
 ];
 
@@ -249,11 +248,10 @@ export interface Fan {
 
 /**
  * 120 mm fan with its intake side to +z: struts and the motor sticker are on
- * the -z side. Spin `rotor.rotation.z`. The glow sits `glowZ` in front of the
- * fan: in its mouth unless something stands in the way, as the case's mesh
- * does for the front fans.
+ * the -z side. Spin `rotor.rotation.z`. The glow lies in the fan's mouth, level
+ * with the ring: any further out and it slides off the ring at an angle.
  */
-export function createFan(glowZ = FAN_DEPTH / 2 + 0.0005): Fan {
+export function createFan(): Fan {
   const parts = sharedParts();
   const group = new Group();
   group.add(makeMesh(parts.frame, parts.frameMaterial, { castShadow: false }));
@@ -272,7 +270,7 @@ export function createFan(glowZ = FAN_DEPTH / 2 + 0.0005): Fan {
     falloff: (out) => fanGlowAt(out * GLOW_REACH),
     rings: 26,
   });
-  glow.mesh.position.z = glowZ;
+  glow.mesh.position.z = FAN_DEPTH / 2 + 0.0005;
   const light = createFanLight(glow.material);
   const ring = makeMesh(parts.ring, light.ring, { castShadow: false, receiveShadow: false });
   group.add(ring, glow.mesh);

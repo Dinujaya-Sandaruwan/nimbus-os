@@ -31,8 +31,7 @@ function buildFans(): Fan[] {
   const fans: Fan[] = [];
   // Three intakes behind the front mesh.
   for (let i = 0; i < 3; i++) {
-    // Their glow lies on the mesh's face: seen through the mesh it would break into dots.
-    const fan = createFan(D / 2 + 0.0016 - FRONT_FAN.z);
+    const fan = createFan();
     fan.group.position.set(FRONT_FAN.x, FRONT_FAN.firstY + i * (FAN_SIZE + 0.005), FRONT_FAN.z);
     fans.push(fan);
   }
