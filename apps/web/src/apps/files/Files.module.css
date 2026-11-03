@@ -206,6 +206,18 @@
   padding: 14px 12px;
 }
 
+/* Long folders only draw what's on screen. A selected name may spill out of its
+   tile, and a book's shadow always does, so those always draw. */
+.grid:not([data-shelf]) .gridItem:not([data-selected]) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+
+.listRow {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 26px;
+}
+
 .gridItem {
   display: flex;
   flex-direction: column;
@@ -429,6 +441,128 @@
 .listName .rename {
   max-width: none;
   text-align: left;
+}
+
+.skeleton {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: skeleton-in 0.2s ease-out 0.12s both;
+  pointer-events: none;
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 104px);
+  gap: 6px 0;
+  padding: 14px 12px;
+}
+
+.skeletonTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+}
+
+.skeletonIcon,
+.skeletonLabel,
+.skeletonDot,
+.skeletonLine {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(
+    100deg,
+    var(--skeleton-base) 40%,
+    var(--skeleton-glint) 50%,
+    var(--skeleton-base) 60%
+  );
+  background-size: 300% 100%;
+  animation: skeleton-glide 1.5s linear infinite;
+}
+
+.skeleton {
+  --skeleton-base: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  --skeleton-glint: color-mix(in srgb, var(--text-primary) 15%, transparent);
+}
+
+.skeletonIcon {
+  width: 60px;
+  height: 52px;
+  border-radius: 10px;
+}
+
+.skeletonLabel {
+  width: 62px;
+  height: 10px;
+}
+
+.skeletonList {
+  padding-top: 26px;
+}
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 12px;
+}
+
+.skeletonDot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.skeletonLine {
+  width: min(240px, 50%);
+  height: 10px;
+}
+
+.skeletonRow:nth-child(3n + 2) .skeletonLine {
+  width: min(170px, 38%);
+}
+
+.skeletonRow:nth-child(3n) .skeletonLine {
+  width: min(300px, 62%);
+}
+
+.skeletonNote {
+  position: absolute;
+  inset: auto 0 18px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: center;
+  animation: skeleton-in 0.3s ease-out 1.5s both;
+}
+
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes skeleton-glide {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonIcon,
+  .skeletonLabel,
+  .skeletonDot,
+  .skeletonLine {
+    animation: none;
+  }
 }
 
 .marquee {

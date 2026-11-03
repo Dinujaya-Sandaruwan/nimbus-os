@@ -14,7 +14,7 @@ import {
   SquareTerminal,
   Trash2,
 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { GetInfo } from '@/apps/files/GetInfo';
@@ -29,7 +29,7 @@ import { useDesktopIconsStore } from '@/stores/desktop-icons';
 import { useFileClipboard } from '@/stores/file-clipboard';
 import { useWorkArea } from '@/stores/layout';
 import { useSessionStore } from '@/stores/session';
-import { useDirectory, type FileEntry } from '@/system/fs';
+import { prefetchFolders, useDirectory, type FileEntry } from '@/system/fs';
 import { carriesFiles, draggedPaths, dropInto, setDraggedPaths } from '@/system/fs/dnd';
 import {
   duplicate,
@@ -76,6 +76,8 @@ export function DesktopIcons() {
   const home = user === 'root' ? '/root' : `/home/${user}`;
   const dir = join(home, 'Desktop');
   const directory = useDirectory(dir);
+  // Files opens at home, so it may as well be read by then, and what's in it.
+  useEffect(() => prefetchFolders([home], 1), [home]);
   const entries = useMemo(
     () =>
       sortEntries(

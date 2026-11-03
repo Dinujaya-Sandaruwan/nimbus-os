@@ -26,6 +26,7 @@ export interface ItemHandlers {
   home: string;
   onItemPointerDown: (entry: FileEntry, event: React.PointerEvent) => void;
   onItemOpen: (entry: FileEntry) => void;
+  onItemHover: (entry: FileEntry) => void;
   onItemContextMenu: (entry: FileEntry, event: React.MouseEvent) => void;
   onRenameCommit: (entry: FileEntry, name: string) => void;
   onRenameCancel: () => void;
@@ -45,6 +46,7 @@ function itemProps(entry: FileEntry, handlers: ItemHandlers) {
     draggable: handlers.renaming !== entry.path,
     onPointerDown: (event: React.PointerEvent) => handlers.onItemPointerDown(entry, event),
     onDoubleClick: () => handlers.onItemOpen(entry),
+    onPointerEnter: () => handlers.onItemHover(entry),
     onContextMenu: (event: React.MouseEvent) => handlers.onItemContextMenu(entry, event),
     onDragStart: (event: React.DragEvent) => handlers.onItemDragStart(entry, event),
     onDragOver: (event: React.DragEvent) => handlers.onItemDragOver(entry, event),

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { prefetchFolders } from '@/system/fs';
+
 import styles from './Files.module.css';
 import { sidebarSections } from './sidebar-items';
 
@@ -35,6 +37,7 @@ export function Sidebar({ home, current, onNavigate, onDrop, canDrop, onDragStar
               data-active={item.path === current || undefined}
               data-drop-target={target === item.path || undefined}
               onClick={() => onNavigate(item.path)}
+              onPointerEnter={() => prefetchFolders([item.path])}
               onDragOver={(event) => {
                 if (!canDrop(event)) return;
                 event.preventDefault();

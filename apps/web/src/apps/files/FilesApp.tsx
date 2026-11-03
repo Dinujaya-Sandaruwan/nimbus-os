@@ -24,7 +24,7 @@ import type { MenuEntry } from '@/shell/menu/types';
 import { useAppMenus, type MenuBarMenu } from '@/shell/menubar/app-menus';
 import { useWindow } from '@/shell/window/WindowContext';
 import { useFileClipboard } from '@/stores/file-clipboard';
-import { fs, useDirectory, type FileEntry } from '@/system/fs';
+import { foldersIn, fs, prefetchFolders, useDirectory, type FileEntry } from '@/system/fs';
 import { carriesFiles, dropInto as dropFiles, setDraggedPaths } from '@/system/fs/dnd';
 import {
   deletePermanently,
@@ -44,6 +44,7 @@ import { launchApp } from '@/system/launch';
 import { appsFor, openInCode, openPath, openWith } from '@/system/open';
 
 import styles from './Files.module.css';
+import { FolderSkeleton } from './FolderSkeleton';
 import { GetInfo } from './GetInfo';
 import { QuickLook } from './QuickLook';
 import { gridColumns } from './shelf';
@@ -54,6 +55,9 @@ import { useMarquee } from './useMarquee';
 import { useSelection } from './useSelection';
 import { useThumbnails } from './useThumbnails';
 import { GridView, ListView, type ItemHandlers } from './views';
+
+/** How many of a folder's subfolders to read ahead. */
+const READ_AHEAD = 40;
 
 export default function FilesApp({ args }: AppProps) {
   const window = useWindow();
@@ -76,6 +80,7 @@ export default function FilesApp({ args }: AppProps) {
 
   const directory = useDirectory(query ? null : path);
   const inTrash = path === trashFilesDir(home);
+  const searching = Boolean(query.trim()) && searchResults === null;
 
   // Searching looks through the current folder and everything below it.
   useEffect(() => {
@@ -98,6 +103,12 @@ export default function FilesApp({ args }: AppProps) {
     const visible = showHidden || query ? source : source.filter((e) => !e.name.startsWith('.'));
     return sortEntries(visible, sort);
   }, [query, searchResults, directory.entries, showHidden, sort]);
+
+  // What's likely to be opened next is read ahead, so it's there when it's clicked.
+  const listed = directory.loading ? null : directory.entries;
+  useEffect(() => {
+    if (listed) prefetchFolders(foldersIn(listed).slice(0, READ_AHEAD));
+  }, [listed]);
 
   const order = useMemo(() => entries.map((e) => e.path), [entries]);
   const selection = useSelection(order);
@@ -464,6 +475,9 @@ export default function FilesApp({ args }: AppProps) {
       contentRef.current?.focus({ preventScroll: true });
     },
     onItemOpen: open,
+    onItemHover: (entry) => {
+      if (entry.type === 'directory') prefetchFolders([entry.path]);
+    },
     onItemContextMenu: (entry, event) => openContextMenu(event, itemMenu(entry)),
     onRenameCommit: (entry, name) => {
       setRenaming(null);
@@ -617,6 +631,11 @@ export default function FilesApp({ args }: AppProps) {
         >
           {directory.error && !query ? (
             <div className={styles.message}>{directory.error}</div>
+          ) : searching || (directory.loading && !query) ? (
+            <FolderSkeleton
+              view={view}
+              note={searching ? 'Searching…' : 'Still loading this folder…'}
+            />
           ) : view === 'grid' ? (
             <GridView entries={entries} handlers={handlers} />
           ) : (
@@ -632,11 +651,13 @@ export default function FilesApp({ args }: AppProps) {
               }
             />
           )}
-          {entries.length === 0 && (query || (!directory.loading && !directory.error)) && (
-            <div className={styles.message}>
-              {query ? 'No Results' : inTrash ? 'The Trash is empty' : 'This folder is empty'}
-            </div>
-          )}
+          {entries.length === 0 &&
+            !searching &&
+            (query || (!directory.loading && !directory.error)) && (
+              <div className={styles.message}>
+                {query ? 'No Results' : inTrash ? 'The Trash is empty' : 'This folder is empty'}
+              </div>
+            )}
           {marquee && (
             <div
               className={styles.marquee}
