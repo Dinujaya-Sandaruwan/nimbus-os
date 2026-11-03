@@ -611,9 +611,11 @@ export default function FilesApp({ args }: AppProps) {
 
   const statusText = shut
     ? 'Locked'
-    : `${entries.length} item${entries.length === 1 ? '' : 's'}${
-        selection.selected.size ? `, ${selection.selected.size} selected` : ''
-      }`;
+    : directory.loading && !query
+      ? 'Loading…'
+      : `${entries.length} item${entries.length === 1 ? '' : 's'}${
+          selection.selected.size ? `, ${selection.selected.size} selected` : ''
+        }`;
 
   return (
     <div className={styles.files} onKeyDown={onKeyDown}>
