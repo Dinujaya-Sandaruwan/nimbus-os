@@ -490,6 +490,13 @@ export function headingKey(text: string): string {
     .trim();
 }
 
+/** Whether a heading only says again what the note's name already says. */
+export function repeatsTitle(heading: string, rel: string): boolean {
+  const name = (rel.split('/').pop() ?? rel).replace(/\.md$/i, '');
+  const key = headingKey(heading);
+  return key !== '' && key === headingKey(name);
+}
+
 /**
  * The part of a note under a heading, up to the next heading as big or bigger.
  * Returns null when there's no such heading, so the embed can say so.

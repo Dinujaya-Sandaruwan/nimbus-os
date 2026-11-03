@@ -4,7 +4,8 @@ import { useLatest } from '@/hooks/useLatest';
 
 import type { VaultIndex } from '../../shared/data/VaultIndex';
 import type { PropertyValue } from '../../shared/markdown/frontmatter';
-import { parseNote } from '../../shared/markdown/blocks';
+import { headingKey, parseNote, repeatsTitle } from '../../shared/markdown/blocks';
+import { plainText } from '../../shared/markdown/inline';
 import type { Resolver } from '../../shared/resolve';
 import { watchMoves, type Arrival, type LeftView } from '../../shared/scrollAnchor';
 import type { NoteTarget, VaultIo, VaultNavigator } from '../../shared/types';
@@ -59,6 +60,15 @@ export function NoteReader({
   onTopLine,
 }: NoteReaderProps) {
   const parsed = useMemo(() => parseNote(text), [text]);
+  const first = parsed.blocks[0];
+  const echo =
+    first?.type === 'heading' && first.level === 1 && repeatsTitle(plainText(first.children), rel)
+      ? first
+      : null;
+  const body = useMemo(
+    () => (echo ? parsed.blocks.slice(1) : parsed.blocks),
+    [echo, parsed.blocks],
+  );
   const scroller = useRef<HTMLDivElement>(null);
   const [scrollerElement, setScrollerElement] = useState<HTMLElement | null>(null);
   const latestToggle = useLatest(onToggleTask);
@@ -146,7 +156,17 @@ export function NoteReader({
           {parsed.frontmatter && (
             <Properties frontmatter={parsed.frontmatter} onChange={onChangeProperty} />
           )}
-          <BlockList blocks={parsed.blocks} />
+          {echo && (
+            // Still here, without a height, so the outline and links to it have a place to go.
+            <h1
+              className={styles.titleEcho}
+              data-line={echo.line}
+              data-heading={headingKey(plainText(echo.children))}
+            >
+              {plainText(echo.children)}
+            </h1>
+          )}
+          <BlockList blocks={body} />
           {parsed.footnotes.length > 0 && (
             <section className={styles.footnotes} aria-label="Footnotes">
               <ol>

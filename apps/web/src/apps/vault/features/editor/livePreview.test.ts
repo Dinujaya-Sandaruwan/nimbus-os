@@ -290,6 +290,16 @@ describe('headings', () => {
     expect(classesOnLine(state, 4)).not.toContain('cm-vFirst');
   });
 
+  it('quietens a first heading that only repeats the note’s name', () => {
+    const env = { rel: 'Plans/Big trip.md', listed: false };
+    expect(classesOnLine(stateOf('# Big Trip\n\n# Big Trip', env), 1)).toContain('cm-vTitleEcho');
+    expect(classesOnLine(stateOf('# Big Trip\n\n# Big Trip', env), 3)).not.toContain(
+      'cm-vTitleEcho',
+    );
+    expect(classesOnLine(stateOf('# Other\n\nwords', env), 1)).not.toContain('cm-vTitleEcho');
+    expect(classesOnLine(stateOf('## Big Trip', env), 1)).not.toContain('cm-vTitleEcho');
+  });
+
   it('collapses a setext underline until touched', () => {
     const state = stateOf('Title\n===\n\nnext');
     expect(classesOnLine(state, 1)).toContain('cm-vh1');

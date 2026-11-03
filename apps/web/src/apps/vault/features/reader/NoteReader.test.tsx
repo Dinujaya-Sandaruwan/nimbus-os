@@ -69,6 +69,20 @@ function show(
 }
 
 describe('NoteReader', () => {
+  it('doesn’t show a first heading that only repeats the note’s name', () => {
+    const { container } = show('# home\n\nSome words\n\n# Home');
+    const headings = container.querySelectorAll('h1');
+    expect(headings).toHaveLength(2);
+    expect(headings[0]?.className).toContain('titleEcho');
+    expect(headings[0]).toHaveAttribute('data-heading', 'home');
+    expect(headings[1]?.className).not.toContain('titleEcho');
+  });
+
+  it('shows a first heading that says something else', () => {
+    const { container } = show('# Something else\n\nWords');
+    expect(container.querySelector('h1')?.className).not.toContain('titleEcho');
+  });
+
   it('renders the structure of a note', () => {
     show('# Title\n\nSome **bold** text\n\n- one\n- two\n\n> quoted\n\n---\n\n`code`');
     expect(screen.getByRole('heading', { level: 1, name: 'Title' })).toBeInTheDocument();

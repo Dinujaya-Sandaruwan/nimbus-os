@@ -110,6 +110,13 @@
   padding-top: 0.2em;
 }
 
+.editor :global(.cm-content) :global(.cm-vTitleEcho) {
+  color: var(--text-tertiary);
+  font-size: 1em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
 /* A setext heading's underline: there, but taking no room. */
 .editor :global(.cm-content) :global(.cm-vCollapsed) {
   height: 0;

@@ -12,6 +12,8 @@ import type { SyntaxNodeRef } from '@lezer/common';
 
 import { parseInline, parseRef } from '../../shared/markdown/inline';
 
+import { repeatsTitle } from '../../shared/markdown/blocks';
+
 import { editorEnv, refreshPreview } from './env';
 import { FootnoteNumberWidget, footnoteNumbersOf, FootnoteRefWidget } from './footnotes';
 import { htmlMark, htmlSpanEnd, htmlTagOf, isLineBreakTag, LINE_BREAK } from './inlineHtml';
@@ -508,7 +510,15 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
   // The first text in a note starts the page, with no heading gap above it.
   let top = start <= doc.length ? doc.lineAt(start) : null;
   while (top?.text.trim() === '' && top.number < doc.lines) top = doc.line(top.number + 1);
-  if (top) lines.get(top.from)?.classes.add('cm-vFirst');
+  if (top) {
+    const style = lines.get(top.from);
+    style?.classes.add('cm-vFirst');
+    // Only says what the note's name says, right above it, so it doesn't read as a second title.
+    const heading = /^#\s+(.*?)(?:\s+#+)?\s*$/.exec(top.text);
+    if (heading && env && repeatsTitle(heading[1] ?? '', env.rel)) {
+      style?.classes.add('cm-vTitleEcho');
+    }
+  }
 
   // One blank line is the gap between blocks, the size the reader leaves. More than one
   // is something the writer asked for, and stays as written.

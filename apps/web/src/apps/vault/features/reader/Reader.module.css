@@ -92,6 +92,17 @@
   margin-top: 0.2em;
 }
 
+/* A first heading that only repeats the note's name, which is right above it. */
+.titleEcho {
+  height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.page > .titleEcho + * {
+  margin-top: 0.2em;
+}
+
 .paragraph {
   margin: 0.8em 0;
 }
