@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Code can run the open folder as a VS Code extension: "Developer: Run This
+  Folder as an Extension" loads it into the window, the way F5 does on a
+  desktop. Run it again after a change to pick the change up.
 - `~/Development Tools` now holds the projects, sorted into a folder for each
   language and framework, each with its own icon, and it has a place in the
   Files sidebar. Open a project in Code and run it from the terminal. Machines
