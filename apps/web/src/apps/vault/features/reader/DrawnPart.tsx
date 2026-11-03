@@ -40,7 +40,7 @@ export function DrawnPart({
     <PreviewContext.Provider value={context.previews}>
       <ReaderContext.Provider value={env}>
         {part.kind === 'properties' ? (
-          <Properties frontmatter={part.frontmatter} />
+          <Properties frontmatter={part.frontmatter} onChange={part.onChange} />
         ) : (
           blocks && <BlockList blocks={blocks} />
         )}

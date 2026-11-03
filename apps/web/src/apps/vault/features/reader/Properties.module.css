@@ -87,8 +87,103 @@
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
   padding: 0 8px;
   border-radius: var(--radius-round);
+  background: var(--surface-sunken);
+}
+
+.chip:has(.chipRemove) {
+  padding-right: 3px;
+}
+
+/* A tag is a pill already. */
+.chipBare {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+
+.chipRemove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.chipRemove:hover,
+.chipRemove:focus-visible {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+/* Reads as text until the pointer is over it, then as somewhere to click and type. */
+.value {
+  flex: 1;
+  min-width: 0;
+  margin: -1px -6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.value:hover {
+  background: var(--hover);
+}
+
+.value:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The same size and place as the value, so nothing moves on clicking it. */
+.valueBox {
+  flex: 1;
+  min-width: 0;
+  margin: -1px -6px;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font: inherit;
+  line-height: inherit;
+}
+
+.listBox {
+  flex: 1;
+  width: 4em;
+  min-width: 4em;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  line-height: inherit;
+}
+
+.listBox::placeholder {
+  color: var(--text-tertiary);
+}
+
+.listBox:focus {
   background: var(--surface-sunken);
 }
 

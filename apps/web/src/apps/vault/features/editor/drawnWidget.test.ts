@@ -1,3 +1,4 @@
+import { history, undo } from '@codemirror/commands';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -5,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BlockDrawer, DrawnPart } from '../../shared/blockDrawer';
 
 import { blockWidgets, buildBlockDecorations } from './blockWidgets';
-import { DrawnWidget } from './drawnWidget';
+import { DrawnWidget, propertyChange } from './drawnWidget';
 import { editorEnv, type EditorEnv } from './env';
 import { revealField } from './reveal';
 import { noteLanguage } from './syntax';
@@ -21,7 +22,7 @@ function viewOf(doc: string, draw: BlockDrawer, caret?: number) {
     parent: document.body,
     state: EditorState.create({
       doc,
-      extensions: [noteLanguage, revealField, editorEnv.of(env), blockWidgets],
+      extensions: [history(), noteLanguage, revealField, editorEnv.of(env), blockWidgets],
     }),
   });
   views.push(view);
@@ -82,10 +83,30 @@ describe('blocks the reader draws in the editor', () => {
     const { draw, parts } = drawing();
     const view = viewOf('---\ndone: true\n---\ntext', draw);
     expect(view.dom.querySelector('.cm-vDrawn-properties')).not.toBeNull();
-    expect(parts[0]).toEqual({
+    expect(parts[0]).toMatchObject({
       kind: 'properties',
       frontmatter: { properties: [{ key: 'done', value: 'true' }], endLine: 2 },
     });
+  });
+
+  it('writes a changed property into the note, as one step to undo', () => {
+    const { draw, parts } = drawing();
+    const view = viewOf('---\ntitle: Old\ndone: true\n---\ntext', draw);
+    const part = parts[0];
+    if (part?.kind !== 'properties') throw new Error('expected properties');
+    part.onChange(0, 'New');
+    expect(view.state.doc.toString()).toBe('---\ntitle: New\ndone: true\n---\ntext');
+    undo(view);
+    expect(view.state.doc.toString()).toBe('---\ntitle: Old\ndone: true\n---\ntext');
+  });
+
+  it('changes only what differs, so that the caret stays where it was', () => {
+    const state = EditorState.create({ doc: '---\nnum: 12\nb: 2\n---\ntext' });
+    expect(propertyChange(state, 0, '13')).toMatchObject({
+      changes: { from: 10, to: 11, insert: '3' },
+    });
+    expect(propertyChange(state, 0, '12')).toBeNull();
+    expect(propertyChange(EditorState.create({ doc: 'none' }), 0, '13')).toBeNull();
   });
 
   it('ticks a box drawn in a callout, in the note itself', () => {

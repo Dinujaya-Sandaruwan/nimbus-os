@@ -76,17 +76,22 @@ describe('drawing part of a note as the reader does', () => {
   it('draws the properties, with a box for a yes or no', () => {
     const host = document.createElement('div');
     hosts.push(host);
+    const onChange = vi.fn();
     act(() => {
       makeDrawer(vault)(
         host,
         {
           kind: 'properties',
           frontmatter: { properties: [{ key: 'done', value: 'true' }], endLine: 2 },
+          onChange,
         },
         context,
       );
     });
     expect(host.textContent).toContain('Properties');
-    expect(host.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(true);
+    const box = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    expect(box?.checked).toBe(true);
+    act(() => box?.click());
+    expect(onChange).toHaveBeenCalledWith(0, 'false');
   });
 });

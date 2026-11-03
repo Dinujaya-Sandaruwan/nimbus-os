@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLatest } from '@/hooks/useLatest';
 
 import type { VaultIndex } from '../../shared/data/VaultIndex';
+import type { PropertyValue } from '../../shared/markdown/frontmatter';
 import { parseNote } from '../../shared/markdown/blocks';
 import type { Resolver } from '../../shared/resolve';
 import { watchMoves, type Arrival, type LeftView } from '../../shared/scrollAnchor';
@@ -26,6 +27,8 @@ export interface NoteReaderProps {
   resolver: Resolver;
   listed: boolean;
   onToggleTask: (line: number) => void;
+  /** Sets a value in the frontmatter, by the property's place in it. */
+  onChangeProperty?: (index: number, value: PropertyValue) => void;
   /** Where to go in the note; a new object means go again. */
   target: NoteTarget | null;
   /** Where to start. Asked as the reader appears, by when the last view has said where it was. */
@@ -46,6 +49,7 @@ export function NoteReader({
   resolver,
   listed,
   onToggleTask,
+  onChangeProperty,
   target,
   arrival,
   onLeave,
@@ -136,7 +140,9 @@ export function NoteReader({
     >
       <ReaderContext.Provider value={env}>
         <article className={styles.page} data-note-page>
-          {parsed.frontmatter && <Properties frontmatter={parsed.frontmatter} />}
+          {parsed.frontmatter && (
+            <Properties frontmatter={parsed.frontmatter} onChange={onChangeProperty} />
+          )}
           <BlockList blocks={parsed.blocks} />
           {parsed.footnotes.length > 0 && (
             <section className={styles.footnotes} aria-label="Footnotes">

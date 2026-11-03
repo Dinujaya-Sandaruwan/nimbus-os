@@ -1,10 +1,13 @@
+import type { EditorState, TransactionSpec } from '@codemirror/state';
 import { WidgetType, type EditorView } from '@codemirror/view';
 
 import type { Drawn, DrawnContext, DrawnPart } from '../../shared/blockDrawer';
-import { parseFrontmatter } from '../../shared/markdown/frontmatter';
+import { parseFrontmatter, type PropertyValue } from '../../shared/markdown/frontmatter';
+import { setProperty } from '../../shared/markdown/setProperty';
 
 import { editorEnv } from './env';
 import { footnoteNumbersOf } from './footnotes';
+import { frontmatterOf } from './syntax';
 import { toggleTaskAt } from './widgets';
 
 const LINE_HEIGHT = 26;
@@ -13,6 +16,33 @@ const FRAME_HEIGHT = 28;
 /** What's in a drawn block to use, rather than a place to put the caret. */
 const INTERACTIVE =
   'a,button,summary,input,textarea,select,label,img,video,audio,[role="button"],[data-note-target]';
+
+/** A property set to a new value, as a change to only what differs, for the caret and undo. */
+export function propertyChange(
+  state: EditorState,
+  index: number,
+  value: PropertyValue,
+): TransactionSpec | null {
+  const block = frontmatterOf(state.doc);
+  if (!block) return null;
+  const before = state.sliceDoc(0, block.to);
+  const after = setProperty(before, index, value);
+  if (after === before) return null;
+  let from = 0;
+  while (before[from] === after[from]) from++;
+  let end = 0;
+  while (
+    end < before.length - from &&
+    end < after.length - from &&
+    before[before.length - 1 - end] === after[after.length - 1 - end]
+  ) {
+    end++;
+  }
+  return {
+    changes: { from, to: before.length - end, insert: after.slice(from, after.length - end) },
+    userEvent: 'input',
+  };
+}
 
 const held = new WeakMap<HTMLElement, { drawn: Drawn; observer: ResizeObserver | null }>();
 
@@ -42,6 +72,10 @@ export class DrawnWidget extends WidgetType {
       return {
         kind: 'properties',
         frontmatter: parseFrontmatter(this.source.split('\n')) ?? { properties: [], endLine: 0 },
+        onChange: (index, value) => {
+          const change = propertyChange(view.state, index, value);
+          if (change) view.dispatch(change);
+        },
       };
     }
     return {

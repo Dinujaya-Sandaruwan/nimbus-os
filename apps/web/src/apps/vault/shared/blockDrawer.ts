@@ -1,4 +1,4 @@
-import type { Frontmatter } from './markdown/frontmatter';
+import type { Frontmatter, PropertyValue } from './markdown/frontmatter';
 import type { NotePreviews } from './preview';
 
 /** What a part of a note needs from around it, and may have changed since it was drawn. */
@@ -17,7 +17,12 @@ export type DrawnPart =
       /** Tick a box, by its line in `source`. */
       onToggleTask: (line: number) => void;
     }
-  | { kind: 'properties'; frontmatter: Frontmatter };
+  | {
+      kind: 'properties';
+      frontmatter: Frontmatter;
+      /** Sets a value, by the property's place in the frontmatter. */
+      onChange: (index: number, value: PropertyValue) => void;
+    };
 
 export interface Drawn {
   update(part: DrawnPart, context: DrawnContext): void;

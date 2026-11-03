@@ -11,11 +11,13 @@ import {
 } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 
-import type { Frontmatter } from '../../shared/markdown/frontmatter';
+import type { Frontmatter, PropertyValue } from '../../shared/markdown/frontmatter';
 import { parseInline, safeHref, type Inline } from '../../shared/markdown/inline';
 
 import { useReaderEnv } from './env';
 import { Inlines } from './Inlines';
+import { ListField, ValueField } from './PropertyFields';
+import { isAliasKey, isTagKey, itemsOf, kindOf } from './propertyKind';
 import own from './Properties.module.css';
 import styles from './Reader.module.css';
 
@@ -31,8 +33,6 @@ function readFolded(): boolean {
   }
 }
 
-const isTagKey = (key: string) => /^tags?$/i.test(key);
-const isAliasKey = (key: string) => /^alias(es)?$/i.test(key);
 const isBoolean = (text: string) => /^(true|false)$/i.test(text);
 
 /** The little picture beside a property, chosen as Obsidian does from what it holds. */
@@ -59,9 +59,100 @@ function Value({ text }: { text: string }) {
   return nodes ? <Inlines nodes={nodes} /> : <>{text}</>;
 }
 
-/** The note's frontmatter, as a panel of names and values above the text. */
-export function Properties({ frontmatter }: { frontmatter: Frontmatter }) {
+/** What's in a property, to look at and, given `onChange`, to change. */
+function PropertyBody({
+  property,
+  onChange,
+}: {
+  property: Property;
+  onChange: ((value: PropertyValue) => void) | undefined;
+}) {
   const env = useReaderEnv();
+  const { key, value } = property;
+  const items = itemsOf(property);
+  const kind = kindOf(property);
+
+  const item = (text: string) =>
+    isTagKey(key) ? (
+      <button
+        type="button"
+        className={styles.tag}
+        onClick={() => env.nav.search(`tag:${text.replace(/^#/, '')}`)}
+      >
+        #{text.replace(/^#/, '')}
+      </button>
+    ) : (
+      <Value text={text} />
+    );
+
+  if (kind === 'checkbox') {
+    return (
+      <input
+        type="checkbox"
+        className={styles.checkbox}
+        checked={typeof value === 'string' && value.toLowerCase() === 'true'}
+        aria-label={key}
+        disabled={!onChange}
+        onChange={(event) => onChange?.(event.currentTarget.checked ? 'true' : 'false')}
+      />
+    );
+  }
+  if (kind === 'list' && onChange) {
+    return (
+      <ListField
+        label={key}
+        propertyKey={key}
+        items={items}
+        onCommit={onChange}
+        renderItem={item}
+      />
+    );
+  }
+  if (kind === 'text' || kind === 'number' || kind === 'date') {
+    if (onChange) {
+      return (
+        <ValueField
+          label={key}
+          kind={kind}
+          value={typeof value === 'string' ? value : ''}
+          onCommit={(text) => onChange(text || null)}
+        >
+          {items.length ? (
+            <Value text={items[0] ?? ''} />
+          ) : (
+            <span className={own.propertyEmpty}>Empty</span>
+          )}
+        </ValueField>
+      );
+    }
+  }
+  return (
+    <>
+      {items.length === 0 && <span className={own.propertyEmpty}>Empty</span>}
+      {items.map((text, at) =>
+        isTagKey(key) ? (
+          <span key={at}>{item(text)}</span>
+        ) : (
+          <span key={at} className={items.length > 1 ? own.chip : undefined}>
+            {item(text)}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * The note's frontmatter, as a panel of names and values above the text. Given `onChange`,
+ * its values can be changed; maps and blocks of text are only ever shown.
+ */
+export function Properties({
+  frontmatter,
+  onChange,
+}: {
+  frontmatter: Frontmatter;
+  onChange?: (index: number, value: PropertyValue) => void;
+}) {
   const [folded, setFolded] = useState(readFolded);
   if (!frontmatter.properties.length) return null;
 
@@ -84,8 +175,7 @@ export function Properties({ frontmatter }: { frontmatter: Frontmatter }) {
       </summary>
       <dl className={own.properties} aria-label="Properties">
         {frontmatter.properties.map((property, index) => {
-          const { key, value } = property;
-          const items = value === null ? [] : typeof value === 'string' ? [value] : value;
+          const { key } = property;
           const Icon = iconFor(property);
           return (
             <div key={`${key}:${index}`} className={own.property}>
@@ -94,33 +184,10 @@ export function Properties({ frontmatter }: { frontmatter: Frontmatter }) {
                 <span>{key}</span>
               </dt>
               <dd>
-                {items.length === 0 && <span className={own.propertyEmpty}>Empty</span>}
-                {items.map((item, at) =>
-                  isTagKey(key) ? (
-                    <button
-                      key={at}
-                      type="button"
-                      className={styles.tag}
-                      onClick={() => env.nav.search(`tag:${item.replace(/^#/, '')}`)}
-                    >
-                      #{item.replace(/^#/, '')}
-                    </button>
-                  ) : isBoolean(item) && items.length === 1 ? (
-                    <input
-                      key={at}
-                      type="checkbox"
-                      className={styles.checkbox}
-                      checked={item.toLowerCase() === 'true'}
-                      aria-label={key}
-                      disabled
-                      readOnly
-                    />
-                  ) : (
-                    <span key={at} className={items.length > 1 ? own.chip : undefined}>
-                      <Value text={item} />
-                    </span>
-                  ),
-                )}
+                <PropertyBody
+                  property={property}
+                  onChange={onChange && ((value) => onChange(index, value))}
+                />
               </dd>
             </div>
           );
