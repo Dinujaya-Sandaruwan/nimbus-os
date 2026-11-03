@@ -1,17 +1,63 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { undo } from '@codemirror/commands';
+import { EditorView, runScopeHandlers } from '@codemirror/view';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { NoteEditor } from './NoteEditor';
+import type { NoteTarget, VaultNavigator } from '../../shared/types';
 
+import { NoteEditor, type NoteEditorProps } from './NoteEditor';
+import { stubEditorLayout, typeInEditor } from './testing';
+
+beforeAll(stubEditorLayout);
+beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
-function Harness({ initial, onChange }: { initial: string; onChange: (text: string) => void }) {
+let sessions = 0;
+
+const propsFor = (text: string, sessionKey: string): NoteEditorProps => ({
+  text,
+  sessionKey,
+  onChange: () => undefined,
+  notes: ['Plan.md', 'Other.md'],
+  rel: 'Note.md',
+  root: '/v',
+  io: { read: () => Promise.resolve(new Uint8Array()) },
+  index: { subscribe: () => () => undefined, textOf: () => null },
+  nav: {} as VaultNavigator,
+  resolve: () => null,
+  listed: true,
+});
+
+const content = () => screen.getByRole('textbox', { name: 'Note text' });
+
+function viewOf() {
+  const view = EditorView.findFromDOM(content());
+  if (!view) throw new Error('No editor');
+  return view;
+}
+
+const doc = () => viewOf().state.doc.toString();
+
+function show(text: string) {
+  const onChange = vi.fn();
+  const props = propsFor(text, `test-${String(++sessions)}`);
+  const result = render(<NoteEditor {...props} onChange={onChange} />);
+  return {
+    ...result,
+    onChange,
+    props,
+    update: (next: Partial<NoteEditorProps>) =>
+      result.rerender(<NoteEditor {...props} onChange={onChange} {...next} />),
+  };
+}
+
+/** The whole loop: what's typed goes to the store and comes back as the text prop. */
+function Controlled({ initial, onChange }: { initial: string; onChange: (text: string) => void }) {
   const [text, setText] = useState(initial);
   return (
     <NoteEditor
-      text={text}
-      notes={['Plan.md', 'Area/Plain Notes.md', 'Other.md']}
+      {...propsFor(text, `test-${String(++sessions)}`)}
       onChange={(next) => {
         setText(next);
         onChange(next);
@@ -20,69 +66,147 @@ function Harness({ initial, onChange }: { initial: string; onChange: (text: stri
   );
 }
 
-function setup(initial: string) {
-  const onChange = vi.fn();
-  render(<Harness initial={initial} onChange={onChange} />);
-  const area = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note text' });
-  area.setSelectionRange(initial.length, initial.length);
-  return { area, onChange };
+/** Keys go through CM's own handlers, since jsdom has no real input to send them to. */
+function press(init: KeyboardEventInit) {
+  return runScopeHandlers(viewOf(), new KeyboardEvent('keydown', init), 'editor');
 }
 
-const type = (area: HTMLTextAreaElement, value: string) => {
-  fireEvent.change(area, { target: { value, selectionStart: value.length } });
-  area.setSelectionRange(value.length, value.length);
+const caretAtEnd = () => {
+  const view = viewOf();
+  view.dispatch({ selection: { anchor: view.state.doc.length } });
 };
 
 describe('NoteEditor', () => {
+  it('is a labelled text box holding the note', () => {
+    show('hello');
+    expect(doc()).toBe('hello');
+  });
+
   it('reports what is typed', () => {
-    const { area, onChange } = setup('');
-    type(area, 'hello');
+    const { onChange } = show('');
+    typeInEditor(content(), 'hello');
     expect(onChange).toHaveBeenLastCalledWith('hello');
   });
 
-  it('continues a list on Enter', () => {
-    const { area, onChange } = setup('- item');
-    expect(fireEvent.keyDown(area, { key: 'Enter' })).toBe(false);
-    expect(onChange).toHaveBeenLastCalledWith('- item\n- ');
-  });
+  it('takes in a change from outside without reporting it back or adding it to undo', () => {
+    const { onChange, update } = show('first');
+    typeInEditor(content(), 'typed');
+    onChange.mockClear();
 
-  it('leaves Enter alone in plain text', () => {
-    const { area, onChange } = setup('plain');
-    expect(fireEvent.keyDown(area, { key: 'Enter' })).toBe(true);
+    update({ text: 'from disk' });
+    expect(doc()).toBe('from disk');
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('keeps focus on Tab, indenting rather than moving away', () => {
-    const { area, onChange } = setup('- item');
-    expect(fireEvent.keyDown(area, { key: 'Tab' })).toBe(false);
+  it('keeps undo working after an outside change', () => {
+    const { update } = show('one');
+    const view = viewOf();
+    view.dispatch({ changes: { from: 3, insert: ' two' }, userEvent: 'input.type' });
+    update({ text: 'one two\nfrom disk' });
+    expect(doc()).toBe('one two\nfrom disk');
+
+    undo(view);
+    expect(doc()).toBe('one\nfrom disk');
+  });
+
+  it('ignores its own older text coming back after more has been typed', () => {
+    const { update } = show('');
+    typeInEditor(content(), 'a');
+    typeInEditor(content(), 'ab');
+    update({ text: 'a' });
+    expect(doc()).toBe('ab');
+    update({ text: 'ab' });
+    expect(doc()).toBe('ab');
+  });
+
+  it('follows the store through a whole round of typing', () => {
+    const onChange = vi.fn();
+    render(<Controlled initial="" onChange={onChange} />);
+    act(() => typeInEditor(content(), 'typed'));
+    expect(onChange).toHaveBeenLastCalledWith('typed');
+    expect(doc()).toBe('typed');
+  });
+
+  it('brings back undo history when the tab comes back', () => {
+    const { unmount, props } = show('start');
+    viewOf().dispatch({ changes: { from: 5, insert: ' more' }, userEvent: 'input.type' });
+    unmount();
+
+    render(<NoteEditor {...props} text="start more" />);
+    expect(doc()).toBe('start more');
+    undo(viewOf());
+    expect(doc()).toBe('start');
+  });
+
+  it('takes in what changed on disk while the tab was away, keeping its history', () => {
+    const { unmount, props } = show('start');
+    viewOf().dispatch({ changes: { from: 5, insert: ' more' }, userEvent: 'input.type' });
+    unmount();
+
+    render(<NoteEditor {...props} text={'start more\nnew'} />);
+    expect(doc()).toBe('start more\nnew');
+  });
+
+  it('switches to plain markdown and remembers that for the next note', () => {
+    show('**bold**');
+    const toggle = screen.getByRole('button', { name: 'Source' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(viewOf().dom.classList.contains('cm-vLive')).toBe(true);
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(viewOf().dom.classList.contains('cm-vSource')).toBe(true);
+    expect(content().querySelector('.cm-vStrong')).toBeNull();
+    cleanup();
+
+    show('next');
+    expect(screen.getByRole('button', { name: 'Source' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('toggles Source from the keyboard', () => {
+    show('text');
+    act(() => {
+      press({ key: 'E', keyCode: 69, ctrlKey: true, shiftKey: true });
+    });
+    expect(screen.getByRole('button', { name: 'Source' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('continues a list on Enter', () => {
+    const { onChange } = show('- item');
+    caretAtEnd();
+    expect(press({ key: 'Enter' })).toBe(true);
+    expect(onChange).toHaveBeenLastCalledWith('- item\n- ');
+  });
+
+  it('indents on Tab rather than moving focus away', () => {
+    const { onChange } = show('- item');
+    caretAtEnd();
+    expect(press({ key: 'Tab' })).toBe(true);
     expect(onChange).toHaveBeenLastCalledWith('\t- item');
   });
 
   it('makes the selection bold', () => {
-    const { area, onChange } = setup('a word');
-    area.setSelectionRange(2, 6);
-    fireEvent.keyDown(area, { key: 'b', metaKey: true });
-    expect(onChange).toHaveBeenLastCalledWith('a **word**');
+    const { onChange } = show('word');
+    viewOf().dispatch({ selection: { anchor: 0, head: 4 } });
+    press({ key: 'b', ctrlKey: true });
+    expect(onChange).toHaveBeenLastCalledWith('**word**');
   });
 
-  it('suggests notes after [[ and fills in the one picked', () => {
-    const { area, onChange } = setup('see ');
-    type(area, 'see [[Pl');
-    fireEvent.click(area);
-    expect(screen.getAllByRole('option')).toHaveLength(2);
-    expect(screen.getAllByRole('option')[0]).toHaveTextContent('Plan');
-    fireEvent.keyDown(area, { key: 'ArrowDown' });
-    fireEvent.keyDown(area, { key: 'Enter' });
-    expect(onChange).toHaveBeenLastCalledWith('see [[Plain Notes]]');
-    expect(screen.queryByRole('listbox')).toBeNull();
+  it('opens find', () => {
+    show('word');
+    press({ key: 'f', ctrlKey: true });
+    expect(viewOf().dom.querySelector('.cm-vFind')).not.toBeNull();
   });
 
-  it('puts suggestions away on Escape', () => {
-    const { area } = setup('');
-    type(area, '[[');
-    fireEvent.click(area);
-    expect(screen.getByRole('listbox')).toBeInTheDocument();
-    fireEvent.keyDown(area, { key: 'Escape' });
-    expect(screen.queryByRole('listbox')).toBeNull();
+  it('jumps to the target it is given, once per link followed', () => {
+    const { update } = show('intro\n\n## Second\n\nbody');
+    const target: NoteTarget = { heading: 'Second' };
+    update({ target });
+    const line = () => viewOf().state.doc.lineAt(viewOf().state.selection.main.head).number;
+    expect(line()).toBe(3);
+
+    viewOf().dispatch({ selection: { anchor: 0 } });
+    update({ target });
+    expect(line()).toBe(1);
   });
 });

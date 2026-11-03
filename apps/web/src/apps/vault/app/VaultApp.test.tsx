@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WindowContext, type WindowHandle } from '@/shell/window/WindowContext';
 import { confirm } from '@/stores/dialogs';
 import { fs } from '@/system/fs';
 
+import { preloadNoteEditor } from '../features/editor/preload';
+import { stubEditorLayout, typeInEditor } from '../features/editor/testing';
 import { FakeIo } from '../shared/data/fake-io';
 import { forgetRememberedVault } from '../shared/data/VaultIndex';
 import { realIo } from '../shared/io';
@@ -70,6 +72,12 @@ beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', observer);
 });
 
+beforeAll(async () => {
+  stubEditorLayout();
+  // Tests that open the editor shouldn't race the first load of its code.
+  await preloadNoteEditor();
+});
+
 afterEach(cleanup);
 
 describe('VaultApp', () => {
@@ -101,7 +109,7 @@ describe('VaultApp', () => {
     await screen.findByText('First');
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     const editor = await screen.findByRole('textbox', { name: 'Note text' });
-    fireEvent.change(editor, { target: { value: 'Typed' } });
+    typeInEditor(editor, 'Typed');
 
     rerender(app('/b/Two.md'));
     expect(await screen.findByText('Second')).toBeInTheDocument();
@@ -122,7 +130,7 @@ describe('VaultApp', () => {
     await screen.findByText('Old');
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     const editor = await screen.findByRole('textbox', { name: 'Note text' });
-    fireEvent.change(editor, { target: { value: 'Kept' } });
+    typeInEditor(editor, 'Kept');
     await waitFor(() => expect(guard).not.toBeNull());
     expect(await guard?.()).toBe(true);
     expect(io.text('/v/N.md')).toBe('Kept');
@@ -136,7 +144,7 @@ describe('VaultApp', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     const editor = await screen.findByRole('textbox', { name: 'Note text' });
     io.failWrites = true;
-    fireEvent.change(editor, { target: { value: 'Stuck' } });
+    typeInEditor(editor, 'Stuck');
     expect(await guard?.()).toBe(false);
     expect(confirm).toHaveBeenCalled();
   });

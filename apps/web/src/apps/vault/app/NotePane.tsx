@@ -3,7 +3,8 @@ import { useRef } from 'react';
 
 import { openInCode } from '@/system/open';
 
-import { NoteEditor } from '../features/editor/NoteEditor';
+import { LazyNoteEditor } from '../features/editor/LazyNoteEditor';
+import { preloadNoteEditor } from '../features/editor/preload';
 import { Breadcrumb } from '../features/note/Breadcrumb';
 import { InlineTitle } from '../features/note/InlineTitle';
 import { StatusBar, type SaveState } from '../features/note/StatusBar';
@@ -94,6 +95,7 @@ export function NotePane({
           aria-label={mode === 'read' ? 'Edit' : 'Read'}
           title={mode === 'read' ? 'Edit (⌘E)' : 'Read (⌘E)'}
           disabled={!ready}
+          onPointerEnter={() => void preloadNoteEditor()}
           onClick={() => onModeChange(mode === 'read' ? 'edit' : 'read')}
         >
           {mode === 'read' ? <PencilLine size={14} /> : <BookOpen size={14} />}
@@ -190,7 +192,7 @@ export function NotePane({
           />
         )}
         {ready && mode === 'edit' && (
-          <NoteEditor
+          <LazyNoteEditor
             key={`${tab.id}:${rel}`}
             text={doc.text}
             onChange={(text) => store.edit(rel, text)}
@@ -198,6 +200,14 @@ export function NotePane({
             target={tab.target}
             startRatio={recallScroll(place)}
             onScrollRatio={onScrollRatio}
+            sessionKey={place}
+            rel={rel}
+            root={root}
+            io={io}
+            index={index}
+            nav={nav}
+            resolve={(linked) => resolver.resolve(linked, rel)}
+            listed={listed}
           />
         )}
       </div>

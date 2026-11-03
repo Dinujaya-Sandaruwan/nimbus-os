@@ -1,251 +1,218 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from 'react';
+import { forceParsing } from '@codemirror/language';
+import { Transaction } from '@codemirror/state';
+import { EditorView } from '@codemirror/view';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { fuzzyMatch } from '../../shared/fuzzy';
-import { noteTitle } from '../../shared/resolve';
-import type { NoteTarget } from '../../shared/types';
+import { useLatest } from '@/hooks/useLatest';
 
+import type { VaultIndex } from '../../shared/data/VaultIndex';
+import type { NoteTarget, VaultIo, VaultNavigator } from '../../shared/types';
+
+import { refreshPreview, type EditorEnv, type EnvRef } from './env';
 import {
-  completeLink,
-  continueList,
-  indentLines,
-  linkQueryAt,
-  wrapSelection,
-  type Edit,
-  type LinkQuery,
-} from './editing';
+  createNoteState,
+  externalEdit,
+  isSourceMode,
+  rememberSource,
+  toggleSource,
+} from './extensions';
 import styles from './NoteEditor.module.css';
-
-const MAX_SUGGESTIONS = 8;
+import { keepSession, minimalChange, takeSession } from './sessions';
+import { targetLine } from './target';
 
 export interface NoteEditorProps {
   text: string;
-  /** Every change, as the person types. */
   onChange: (text: string) => void;
-  /** All notes, for suggesting as a [[link is typed. */
   notes: readonly string[];
-  /** The proportion of the way down to start at, when switching from reading. */
+  /** Where to start, as a share of the note's height. */
   startRatio?: number;
-  /** Tells the pane how far down the text is, for carrying over on a switch. */
   onScrollRatio?: (ratio: number) => void;
-  target?: NoteTarget | null;
+  target?: NoteTarget | null | undefined;
+  /** Which tab and note this is, so undo and the caret come back when it does. */
+  sessionKey: string;
+  rel: string;
+  root: string;
+  io: Pick<VaultIo, 'read'>;
+  index: Pick<VaultIndex, 'subscribe' | 'textOf'>;
+  nav: VaultNavigator;
+  resolve: (target: string) => string | null;
+  listed: boolean;
 }
 
-/** Deprecated, yet still the only way to change a textarea that keeps undo working. */
-function execInsert(text: string): boolean {
-  try {
-    /* eslint-disable @typescript-eslint/no-deprecated */
-    return text ? document.execCommand('insertText', false, text) : document.execCommand('delete');
-    /* eslint-enable @typescript-eslint/no-deprecated */
-  } catch {
-    return false;
-  }
+/** Embeds and link colours needn't follow every note the index reads as it starts. */
+const REFRESH_DELAY_MS = 150;
+
+/** How many of our own edits can still be on their way back through the store. */
+const MAX_ECHOES = 8;
+
+/** Parse time allowed before the first paint, so a note doesn't show as raw markup first. */
+const FIRST_PARSE_MS = 50;
+
+const scrollRoom = (scroller: HTMLElement) => scroller.scrollHeight - scroller.clientHeight;
+
+function applyOutsideText(view: EditorView, text: string) {
+  const change = minimalChange(view.state.doc.toString(), text);
+  if (!change) return;
+  view.dispatch({
+    changes: change,
+    // Undo only ever takes back what was typed here.
+    annotations: [externalEdit.of(true), Transaction.addToHistory.of(false)],
+  });
 }
 
-/** Applies a change so it lands in the browser's own undo, whenever that's possible. */
-function applyEdit(area: HTMLTextAreaElement, edit: Edit, onChange: (text: string) => void) {
-  area.focus();
-  area.setSelectionRange(edit.from, edit.to);
-  if (!execInsert(edit.text)) area.setRangeText(edit.text, edit.from, edit.to, 'end');
-  area.setSelectionRange(edit.select.start, edit.select.end);
-  onChange(area.value);
-}
+/** The note as Obsidian's Live Preview shows it, markup hidden except where the caret is. */
+export function NoteEditor(props: NoteEditorProps) {
+  const { text, notes, listed, target, sessionKey, startRatio } = props;
+  const host = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  const envRef = useRef<EnvRef | null>(null);
+  const echoes = useRef<string[]>([]);
+  const lastRatio = useRef(startRatio ?? 0);
+  const lastTarget = useRef<NoteTarget | null | undefined>(undefined);
+  const latest = useLatest(props);
+  const [source, setSource] = useState(false);
 
-/** Where the caret is on screen, by drawing the text up to it in a hidden copy. */
-function caretPosition(area: HTMLTextAreaElement, mirror: HTMLElement, at: number) {
-  mirror.textContent = area.value.slice(0, at);
-  const marker = document.createElement('span');
-  marker.textContent = '​';
-  mirror.append(marker);
-  return {
-    left: marker.offsetLeft - area.scrollLeft,
-    top: marker.offsetTop - area.scrollTop + marker.offsetHeight,
-  };
-}
+  const currentEnv = (): EditorEnv => ({
+    rel: props.rel,
+    root: props.root,
+    io: props.io,
+    index: props.index,
+    nav: props.nav,
+    resolve: props.resolve,
+    listed,
+    notes,
+    onChange(changed) {
+      echoes.current.push(changed);
+      if (echoes.current.length > MAX_ECHOES) echoes.current.shift();
+      latest.current.onChange(changed);
+    },
+    onSourceChange(next) {
+      setSource(next);
+      rememberSource(next);
+    },
+  });
 
-/** The note as text, with lists that continue themselves and [[ that suggests notes. */
-export function NoteEditor({
-  text,
-  onChange,
-  notes,
-  startRatio,
-  onScrollRatio,
-  target,
-}: NoteEditorProps) {
-  const area = useRef<HTMLTextAreaElement>(null);
-  const mirror = useRef<HTMLDivElement>(null);
-  const [link, setLink] = useState<LinkQuery | null>(null);
-  const [position, setPosition] = useState({ left: 0, top: 0 });
-  const [picked, setPicked] = useState(0);
+  // Each render, because a saved state outlives the props it first read from.
+  useLayoutEffect(() => {
+    if (envRef.current) envRef.current.current = currentEnv();
+  });
 
   useLayoutEffect(() => {
-    const element = area.current;
-    if (!element) return;
-    if (startRatio) {
-      element.scrollTop = startRatio * (element.scrollHeight - element.clientHeight);
+    const parent = host.current;
+    if (!parent) return;
+    const session = takeSession(sessionKey);
+    const env: EnvRef = session?.env ?? { current: null };
+    env.current = currentEnv();
+    envRef.current = env;
+
+    const start = startRatio ?? 0;
+    const sameScroll = session?.ratio === start;
+    const view = new EditorView({
+      state: session?.state ?? createNoteState(text, env),
+      parent,
+      // Back to the exact pixel, unless the reader has moved the note on in between.
+      scrollTo: sameScroll ? session.snapshot : undefined,
+    });
+    viewRef.current = view;
+    lastTarget.current = session?.target;
+    lastRatio.current = start;
+    setSource(isSourceMode(view.state));
+    applyOutsideText(view, text);
+    forceParsing(view, view.state.doc.length, FIRST_PARSE_MS);
+
+    const scroller = view.scrollDOM;
+    let frame = 0;
+    if (!sameScroll && start > 0) {
+      const applyRatio = () => {
+        scroller.scrollTop = start * scrollRoom(scroller);
+      };
+      applyRatio();
+      // Heights below the fold are guesses until CM's first measure, which runs first.
+      frame = requestAnimationFrame(applyRatio);
     }
-    element.focus({ preventScroll: true });
-    // Only as the editor first appears.
+    const onScroll = () => {
+      const ratio = scroller.scrollTop / Math.max(1, scrollRoom(scroller));
+      lastRatio.current = ratio;
+      latest.current.onScrollRatio?.(ratio);
+    };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    view.focus();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      scroller.removeEventListener('scroll', onScroll);
+      keepSession(sessionKey, {
+        state: view.state,
+        env,
+        ratio: lastRatio.current,
+        snapshot: view.scrollSnapshot(),
+        target: lastTarget.current ?? undefined,
+      });
+      env.current = null;
+      envRef.current = null;
+      view.destroy();
+      viewRef.current = null;
+    };
+    // The view lives as long as this tab shows this note, which is what the key means.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Which links lead nowhere and what embeds show depend on the other notes.
   useEffect(() => {
-    const element = area.current;
-    if (!element || target?.line === undefined) return;
-    const lines = element.value.split('\n');
-    const at = lines.slice(0, target.line).join('\n').length + (target.line ? 1 : 0);
-    element.setSelectionRange(at, at);
-    const height = element.scrollHeight / Math.max(1, lines.length);
-    element.scrollTop = Math.max(0, target.line * height - element.clientHeight / 2);
-    // Only when asked to go somewhere.
+    const view = viewRef.current;
+    if (!view) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        view.dispatch({ effects: refreshPreview.of(null) });
+      }, REFRESH_DELAY_MS);
+    };
+    refresh();
+    const unsubscribe = latest.current.index.subscribe(refresh);
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [notes, listed, latest]);
+
+  // The text changed from outside the editor, or it's our own typing coming back round.
+  useLayoutEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    if (view.state.doc.toString() === text) echoes.current.length = 0;
+    else if (!echoes.current.includes(text)) applyOutsideText(view, text);
+  }, [text]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !target || target === lastTarget.current) return;
+    lastTarget.current = target;
+    const line = targetLine(view.state.doc, target);
+    if (line === null) return;
+    const pos = view.state.doc.line(line + 1).from;
+    view.dispatch({
+      selection: { anchor: pos },
+      effects: EditorView.scrollIntoView(pos, { y: 'center' }),
+    });
   }, [target]);
 
-  const suggestions = useMemo(() => {
-    if (!link) return [];
-    const scored: { rel: string; score: number }[] = [];
-    for (const rel of notes) {
-      const match = fuzzyMatch(link.query, noteTitle(rel));
-      if (match) scored.push({ rel, score: match.score });
-    }
-    scored.sort((a, b) => b.score - a.score || a.rel.localeCompare(b.rel));
-    return scored.slice(0, MAX_SUGGESTIONS).map(({ rel }) => rel);
-  }, [link, notes]);
-
-  const refreshLink = useCallback(() => {
-    const element = area.current;
-    if (!element || element.selectionStart !== element.selectionEnd) {
-      setLink(null);
-      return;
-    }
-    const found = linkQueryAt(element.value, element.selectionStart);
-    setLink(found);
-    if (found && mirror.current) {
-      setPosition(caretPosition(element, mirror.current, element.selectionStart));
-    }
-    setPicked(0);
-  }, []);
-
-  const change = useCallback(
-    (edit: Edit | null) => {
-      if (!edit || !area.current) return false;
-      applyEdit(area.current, edit, onChange);
-      refreshLink();
-      return true;
-    },
-    [onChange, refreshLink],
-  );
-
-  const complete = (rel: string) => {
-    const element = area.current;
-    if (!element || !link) return;
-    change(completeLink(element.value, link, element.selectionStart, noteTitle(rel)));
-    setLink(null);
-  };
-
-  const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    const element = event.currentTarget;
-    const selection = { start: element.selectionStart, end: element.selectionEnd };
-    if (link && suggestions.length) {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        const by = event.key === 'ArrowDown' ? 1 : -1;
-        setPicked((picked + by + suggestions.length) % suggestions.length);
-        return;
-      }
-      if (event.key === 'Enter' || event.key === 'Tab') {
-        event.preventDefault();
-        const rel = suggestions[picked];
-        if (rel) complete(rel);
-        return;
-      }
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        setLink(null);
-        return;
-      }
-    }
-    // Part way through composing a character, Enter belongs to the input method.
-    if (event.nativeEvent.isComposing) return;
-    if (event.key === 'Enter' && !event.shiftKey && !event.metaKey && !event.ctrlKey) {
-      if (change(continueList(element.value, selection))) event.preventDefault();
-      return;
-    }
-    if (event.key === 'Tab') {
-      event.preventDefault();
-      change(indentLines(element.value, selection, event.shiftKey));
-      return;
-    }
-    if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey) {
-      const key = event.key.toLowerCase();
-      const marker = key === 'b' ? '**' : key === 'i' ? '*' : null;
-      if (marker) {
-        event.preventDefault();
-        change(wrapSelection(element.value, selection, marker));
-      }
-    }
-  };
-
   return (
-    <div className={styles.wrap}>
-      <div className={styles.column}>
-        <div ref={mirror} className={`${styles.text} ${styles.mirror}`} aria-hidden="true" />
-        <textarea
-          ref={area}
-          className={styles.text}
-          value={text}
-          aria-label="Note text"
-          spellCheck
-          onChange={(event) => {
-            onChange(event.target.value);
-            refreshLink();
-          }}
-          onKeyDown={keyDown}
-          onClick={refreshLink}
-          onBlur={() => setLink(null)}
-          onScroll={(event) => {
-            const element = event.currentTarget;
-            const room = element.scrollHeight - element.clientHeight;
-            onScrollRatio?.(room > 0 ? element.scrollTop / room : 0);
-            if (link) setLink(null);
-          }}
-        />
-        {link && suggestions.length > 0 && (
-          <ul
-            className={styles.suggest}
-            style={{ left: position.left, top: position.top + 4 }}
-            role="listbox"
-            aria-label="Notes to link to"
-          >
-            {suggestions.map((rel, index) => (
-              <li
-                key={rel}
-                role="option"
-                aria-selected={index === picked}
-                className={index === picked ? styles.picked : undefined}
-                onMouseDown={(event) => {
-                  // Keeps the focus, and with it the caret, in the text.
-                  event.preventDefault();
-                  complete(rel);
-                }}
-                onMouseEnter={() => setPicked(index)}
-              >
-                <span>{noteTitle(rel)}</span>
-                {rel.includes('/') && (
-                  <span className={styles.folder}>{rel.slice(0, rel.lastIndexOf('/'))}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+    <div className={styles.editor}>
+      <div ref={host} className={styles.host} />
+      <button
+        type="button"
+        className={styles.sourceToggle}
+        aria-pressed={source}
+        title={source ? 'Back to Live Preview (Cmd+Shift+E)' : 'Show plain markdown (Cmd+Shift+E)'}
+        // The caret stays in the note.
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          if (viewRef.current) toggleSource(viewRef.current);
+        }}
+      >
+        Source
+      </button>
     </div>
   );
 }

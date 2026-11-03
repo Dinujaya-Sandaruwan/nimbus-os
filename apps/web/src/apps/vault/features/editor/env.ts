@@ -15,6 +15,9 @@ export interface EditorEnv {
   /** Whether the note list is known, so a link that resolves to nothing really is missing. */
   listed: boolean;
   notes: readonly string[];
+  /** The text after the user changed it. */
+  onChange: (text: string) => void;
+  onSourceChange: (source: boolean) => void;
 }
 
 export interface EnvRef {

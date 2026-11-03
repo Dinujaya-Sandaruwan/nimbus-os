@@ -1,0 +1,12 @@
+.loading {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.column {
+  box-sizing: border-box;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--note-title-height, 28px) 36px 96px;
+}
