@@ -31,6 +31,7 @@ import { fileName, folderOf, isNote, noteTitle } from '../../shared/resolve';
 import type { IndexSnapshot, VaultFile, VaultNavigator } from '../../shared/types';
 import { Spinner } from '../../shared/ui';
 
+import { Fold } from './Fold';
 import styles from './FileTree.module.css';
 import { ancestors, buildTree, canDropInto, type FolderContents, type TreeSort } from './model';
 
@@ -409,17 +410,14 @@ export function FileTree({
                 </span>
               </button>
             )}
-            {open && (
-              <div
-                role="group"
-                className={styles.group}
-                style={
-                  { '--guide': `${ROW_START + depth * INDENT + CHEVRON / 2}px` } as CSSProperties
-                }
-              >
-                {renderFolder(tree.get(folder.rel), depth + 1)}
-              </div>
-            )}
+            <Fold
+              open={open}
+              style={
+                { '--guide': `${ROW_START + depth * INDENT + CHEVRON / 2}px` } as CSSProperties
+              }
+            >
+              {() => renderFolder(tree.get(folder.rel), depth + 1)}
+            </Fold>
           </div>
         );
       })}

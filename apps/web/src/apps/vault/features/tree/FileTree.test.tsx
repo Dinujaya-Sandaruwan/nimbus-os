@@ -309,6 +309,56 @@ describe('buildTree sorting', () => {
   });
 });
 
+describe('folding a folder', () => {
+  /** jsdom has no AnimationEvent, and React then listens for the prefixed name. */
+  const endOfAnimation = () => new Event('webkitAnimationEnd', { bubbles: true });
+
+  function showFolder(expanded: ReadonlySet<string>) {
+    return (
+      <FileTree
+        snapshot={snapshotOf(['A/One.md'], ['A'])}
+        activeRel={null}
+        nav={nav}
+        actions={actions()}
+        expanded={expanded}
+        onExpandedChange={vi.fn()}
+      />
+    );
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('shuts at once when motion’s unwanted', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const { rerender } = render(showFolder(new Set(['A'])));
+    expect(screen.getByRole('treeitem', { name: 'One' })).toBeInTheDocument();
+    rerender(showFolder(new Set()));
+    expect(screen.queryByRole('treeitem', { name: 'One' })).toBeNull();
+  });
+
+  it('keeps the rows there, out of reach, until the fold has run', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { rerender } = render(showFolder(new Set(['A'])));
+    const group = screen.getByRole('group');
+    // Open from the start, so nothing slides as the tree first appears.
+    expect(group.className).not.toContain('opening');
+
+    rerender(showFolder(new Set()));
+    expect(group).toHaveAttribute('inert');
+    expect(group.className).toContain('closing');
+    fireEvent(group, endOfAnimation());
+    expect(screen.queryByRole('group')).toBeNull();
+
+    rerender(showFolder(new Set(['A'])));
+    const again = screen.getByRole('group');
+    expect(again.className).toContain('opening');
+    fireEvent(again, endOfAnimation());
+    expect(again.className).not.toContain('opening');
+  });
+});
+
 describe('FileTree previews', () => {
   function showTree() {
     const show = vi.fn();

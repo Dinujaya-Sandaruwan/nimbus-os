@@ -24,6 +24,40 @@
 /* Each open folder's contents hang from a thin line under its chevron. */
 .group {
   position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.groupRows {
+  min-width: 0;
+  min-height: 0;
+}
+
+.opening,
+.closing {
+  overflow: hidden;
+}
+
+.opening {
+  animation: unfold 150ms ease-out;
+}
+
+.closing {
+  animation: fold 130ms ease-in forwards;
+}
+
+@keyframes unfold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes fold {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
 }
 
 .group::before {
