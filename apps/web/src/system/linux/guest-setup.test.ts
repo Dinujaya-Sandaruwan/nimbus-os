@@ -9,6 +9,7 @@ import {
   OWNER,
   renameAccountScript,
   renameHostScript,
+  renameMotdScript,
   renameSamplesScript,
   retitleWelcomeScript,
   SHELL_FILES,
@@ -70,6 +71,14 @@ describe('renaming the machine', () => {
       '[ "$(head -n 1 /home/ana/Documents/Welcome.md 2>/dev/null)" = \'# Welcome to Nimbus OS\' ] || exit 0',
     );
     expect(edit).toBe("sed -i '1s/Nimbus OS/Pepol OS/' /home/ana/Documents/Welcome.md");
+  });
+});
+
+describe('the login message', () => {
+  it('renames the system only where the line still starts with the old name', () => {
+    expect(renameMotdScript()).toBe(
+      "sed -i 's/^Welcome to Nimbus OS/Welcome to Pepol OS/' /etc/motd 2>/dev/null || exit 0",
+    );
   });
 });
 

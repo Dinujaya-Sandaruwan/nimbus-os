@@ -113,6 +113,11 @@ export function retitleWelcomeScript(home: string): string {
   ].join('\n');
 }
 
+/** Renames the system in the login message. A message its owner rewrote stays as it is. */
+export function renameMotdScript(): string {
+  return "sed -i 's/^Welcome to Nimbus OS/Welcome to Pepol OS/' /etc/motd 2>/dev/null || exit 0";
+}
+
 /** Moves the sample songs to the folder they're now made in, unless that name is taken. */
 export function renameSamplesScript(home: string): string {
   const from = `${home}/Music/${OLD_SAMPLES}`;
@@ -173,6 +178,7 @@ export async function prepareGuest(): Promise<UserAccount | null> {
   try {
     await installShellFiles();
     await machine.agent.exec(renameHostScript());
+    await machine.agent.exec(renameMotdScript());
     await machine.agent.exec(renameAccountScript());
     const account = await getAccount(OWNER.name);
     if (account) {
