@@ -23,6 +23,7 @@ const STAMP = '/etc/nimbus/shell-files';
 const SYSTEM_STAMP = '/etc/nimbus/system-files';
 const PROJECTS_STAMP = '/etc/nimbus/projects';
 const BOOKS_STAMP = '/etc/nimbus/books';
+const DOCUMENTS_STAMP = '/etc/nimbus/documents';
 
 /** The machine's name, and what images built before the OS was renamed call it. */
 const HOST = 'pepol';
@@ -129,8 +130,8 @@ async function onceForVersion(
 }
 
 /**
- * Brings the deployment's tools, projects and books to this machine. Trouble
- * with the projects says nothing about the books, so each gets its own try.
+ * Brings the deployment's tools, projects, books and documents to this machine.
+ * Trouble with one says nothing about the next, so each gets its own try.
  */
 export async function addDeployedFiles(account: UserAccount): Promise<void> {
   try {
@@ -147,6 +148,13 @@ export async function addDeployedFiles(account: UserAccount): Promise<void> {
     );
   } catch (error) {
     console.warn('Could not add the books', error);
+  }
+  try {
+    await onceForVersion(DOCUMENTS_STAMP, (installed) =>
+      machine.call('installDocuments', installed, account.home),
+    );
+  } catch (error) {
+    console.warn('Could not add the documents', error);
   }
 }
 

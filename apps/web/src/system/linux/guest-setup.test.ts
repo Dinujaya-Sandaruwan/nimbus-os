@@ -118,6 +118,27 @@ describe('adding what the deployment has', () => {
     expect(console.warn).not.toHaveBeenCalled();
   });
 
+  it('stamps the documents apart from the books', async () => {
+    const written = setUp({ '/etc/nimbus/documents': 'old\n' });
+    call.mockImplementation((step: string) =>
+      Promise.resolve(step === 'installDocuments' ? 'new' : null),
+    );
+    await addDeployedFiles(account);
+    expect(call).toHaveBeenCalledWith('installDocuments', 'old', '/home/ana');
+    expect(written).toEqual({ '/etc/nimbus/documents': 'new\n' });
+  });
+
+  it('still adds the documents when the books fail', async () => {
+    const written = setUp({});
+    call.mockImplementation((step: string) =>
+      step === 'installBooks'
+        ? Promise.reject(new Error('no books'))
+        : Promise.resolve(step === 'installDocuments' ? 'new' : null),
+    );
+    await addDeployedFiles(account);
+    expect(written).toEqual({ '/etc/nimbus/documents': 'new\n' });
+  });
+
   it('still adds the books when the projects fail', async () => {
     const written = setUp();
     call.mockImplementation((step: string) =>
