@@ -61,3 +61,27 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch | null {
   else if (hay.startsWith(needle)) score += 16;
   return { score: score - text.length * 0.02, positions };
 }
+
+/**
+ * A fuzzy match that doesn't mind the order of the words typed: "plan project" finds
+ * "Project plan". Words in the order they're written still come first.
+ */
+export function matchWords(query: string, text: string): FuzzyMatch | null {
+  const inOrder = fuzzyMatch(query, text);
+  const words = query.trim().split(/\s+/);
+  if (words.length < 2) return inOrder;
+  const hay = text.toLowerCase();
+  let score = 0;
+  const positions = new Set<number>();
+  for (const word of words) {
+    const match = fuzzyMatch(word, text);
+    if (!match) return inOrder;
+    score += match.score;
+    // The word itself if it's there, rather than letters picked out from all over.
+    const whole = hay.indexOf(word.toLowerCase());
+    const marked = whole < 0 ? match.positions : Array.from(word, (_, place) => whole + place);
+    for (const at of marked) positions.add(at);
+  }
+  if (inOrder) return { score: Math.max(inOrder.score, score + 3), positions: inOrder.positions };
+  return { score, positions: [...positions].sort((a, b) => a - b) };
+}

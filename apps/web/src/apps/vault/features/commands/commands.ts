@@ -1,4 +1,4 @@
-import { fuzzyMatch } from '../../shared/fuzzy';
+import { matchWords } from '../../shared/fuzzy';
 
 import type { MenuBarMenu } from '@/shell/menubar/app-menus';
 import { isAction, type MenuEntry } from '@/shell/menu/types';
@@ -71,7 +71,7 @@ export function rankCommands(
   }
   return commands
     .flatMap((item) => {
-      const match = fuzzyMatch(query, item.name);
+      const match = matchWords(query, item.name);
       if (!match) return [];
       const score = match.score + (lately.has(item.id) ? RECENT_BONUS : 0);
       return [{ item: { ...item, positions: match.positions }, score }];

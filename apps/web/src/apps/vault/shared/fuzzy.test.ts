@@ -1,6 +1,29 @@
 import { describe, expect, it } from 'vitest';
 
-import { fuzzyMatch } from './fuzzy';
+import { fuzzyMatch, matchWords } from './fuzzy';
+
+describe('matchWords', () => {
+  it('finds words in any order, and marks each', () => {
+    expect(matchWords('plan project', 'Project plan')?.positions).toEqual([
+      0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11,
+    ]);
+  });
+
+  it('wants every word', () => {
+    expect(matchWords('plan budget', 'Project plan')).toBeNull();
+  });
+
+  it('puts the words in the order written first', () => {
+    const written = matchWords('project plan', 'Project plan');
+    const reversed = matchWords('plan project', 'Project plan');
+    expect(written?.score).toBeGreaterThan(reversed?.score ?? Infinity);
+  });
+
+  it('is the plain match for one word', () => {
+    expect(matchWords('pln', 'Plan')).toEqual(fuzzyMatch('pln', 'Plan'));
+    expect(matchWords('nlp', 'Plan')).toBeNull();
+  });
+});
 
 describe('fuzzyMatch', () => {
   it('finds letters in order, and nothing else', () => {

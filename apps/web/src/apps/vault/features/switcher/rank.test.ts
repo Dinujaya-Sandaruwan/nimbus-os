@@ -56,6 +56,21 @@ describe('rankNotes', () => {
   });
 });
 
+describe('words in any order', () => {
+  const words = (query: string) =>
+    rankNotes(query, [file('Work/Project plan.md'), file('Other.md')], new Map(), []).map(
+      (note) => note.title,
+    );
+
+  it('finds a note with the words the other way round', () => {
+    expect(words('plan project')).toEqual(['Project plan']);
+  });
+
+  it('counts a folder’s name as one of the words', () => {
+    expect(words('plan work')).toEqual(['Project plan']);
+  });
+});
+
 describe('canCreate', () => {
   it('offers a name not taken', () => {
     const ranked = rankNotes('Plan', FILES, NO_ALIASES, []);

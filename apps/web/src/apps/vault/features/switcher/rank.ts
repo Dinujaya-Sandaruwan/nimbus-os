@@ -1,4 +1,4 @@
-import { fuzzyMatch } from '../../shared/fuzzy';
+import { matchWords } from '../../shared/fuzzy';
 import type { NoteFacts } from '../../shared/markdown/facts';
 import { folderOf, noteTitle } from '../../shared/resolve';
 import type { VaultFile } from '../../shared/types';
@@ -57,12 +57,12 @@ export function rankNotes(
   const scored: { note: RankedNote; score: number }[] = [];
   for (const { rel } of notes) {
     const title = noteTitle(rel);
-    const onTitle = fuzzyMatch(query, title);
+    const onTitle = matchWords(query, title);
     let best = onTitle ? onTitle.score + 2 : -Infinity;
     let positions = onTitle?.positions ?? [];
     let alias: string | null = null;
     for (const name of facts.get(rel)?.aliases ?? []) {
-      const onAlias = fuzzyMatch(query, name);
+      const onAlias = matchWords(query, name);
       if (onAlias && onAlias.score > best) {
         best = onAlias.score;
         positions = [];
@@ -70,7 +70,7 @@ export function rankNotes(
       }
     }
     if (best === -Infinity) {
-      const onPath = fuzzyMatch(query, rel);
+      const onPath = matchWords(query, rel);
       if (!onPath) continue;
       best = onPath.score - 4;
     }
