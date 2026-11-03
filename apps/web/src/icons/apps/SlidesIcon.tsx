@@ -1,39 +1,39 @@
-import { AppIcon, type IconProps } from '../AppIcon';
+import type { IconProps } from '../AppIcon';
+import { OfficeIcon, type OfficePalette } from '../OfficeIcon';
 
+const PALETTE: OfficePalette = {
+  tile: ['#f8602f', '#b22c0e'],
+  sheet: ['#ffa97c', '#f4693c'],
+  back: ['#d9481d', '#a83413'],
+  fold: '#ffe6d9',
+};
+
+/** Layered slides with a rising chart behind an orange-red tile. */
 export function SlidesIcon(props: IconProps) {
   return (
-    <AppIcon
-      {...props}
-      label="Slides"
-      background={['#ea6a3f', '#a02c0d']}
-      defs={(id) => (
-        <>
-          <linearGradient id={`${id}-page`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ffffff" />
-            <stop offset="1" stopColor="#fbe7df" />
-          </linearGradient>
-          <linearGradient id={`${id}-pie`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ffd98a" />
-            <stop offset="1" stopColor="#e89a2c" />
-          </linearGradient>
-        </>
-      )}
-    >
+    <OfficeIcon {...props} label="Slides" letter="S" palette={PALETTE}>
       {(id) => (
         <>
-          <rect x="14" y="24" width="72" height="46" rx="5" fill={`url(#${id}-page)`} />
-          <path d="M19 24h62a5 5 0 0 1 5 5v5H14v-5a5 5 0 0 1 5-5z" fill="#c43e1c" />
-          <path d="M48 70v10M36 82h24" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="36" cy="52" r="12" fill="#f3c8b8" />
-          <path d="M36 52V40a12 12 0 0 1 12 12z" fill={`url(#${id}-pie)`} />
+          <rect x="36" y="10" width="58" height="46" rx="6" fill={`url(#${id}-back)`} />
           <path
-            d="M56 45h22M56 52h22M56 59h14"
-            stroke="#c98a76"
-            strokeWidth="3"
+            d="M36 22h44l14 14v40a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6z"
+            fill={`url(#${id}-sheet)`}
+          />
+          <path d="M80 22v8a6 6 0 0 0 6 6h8z" fill={PALETTE.fold} />
+          <g fill="#fff" fillOpacity="0.95">
+            <rect x="63" y="60" width="6" height="14" rx="1.5" />
+            <rect x="72" y="52" width="6" height="22" rx="1.5" />
+            <rect x="81" y="44" width="6" height="30" rx="1.5" />
+          </g>
+          <path
+            d="M38 28h24"
+            stroke="#fff"
+            strokeOpacity="0.92"
+            strokeWidth="4.2"
             strokeLinecap="round"
           />
         </>
       )}
-    </AppIcon>
+    </OfficeIcon>
   );
 }
