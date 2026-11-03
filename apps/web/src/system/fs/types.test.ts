@@ -24,6 +24,11 @@ describe('file types', () => {
     });
     expect(typeOfName('sales.ods').category).toBe('spreadsheet');
     expect(typeOfName('export.tsv')).toMatchObject({ category: 'data', kind: 'TSV Document' });
+    expect(typeOfName('Novel.EPUB')).toMatchObject({
+      category: 'ebook',
+      kind: 'EPUB Book',
+      mime: 'application/epub+zip',
+    });
   });
 
   it('treats folders, executables and aliases specially', () => {

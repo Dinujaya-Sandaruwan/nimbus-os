@@ -10,6 +10,7 @@ const BAND: Partial<Record<FileCategory, string>> = {
   code: '#7c5cff',
   data: '#16a34a',
   pdf: '#ef4444',
+  ebook: '#b45309',
   audio: '#ec4899',
   video: '#f97316',
   'video-project': '#7c3aed',
@@ -127,6 +128,15 @@ function Glyph({ category }: { category: FileCategory }) {
           <rect x="19" y="20" width="26" height="18" rx="2" fill="#1f2937" />
           <path d="M23 26l4 3-4 3m6 1h6" stroke="#7ee2a8" {...stroke} strokeWidth={1.6} />
         </>
+      );
+    case 'ebook':
+      return (
+        <path
+          d="M32 23c-3-2-7-2.5-11-2v15c4-.5 8 0 11 2 3-2 7-2.5 11-2V21c-4-.5-8 0-11 2zm0 0v15"
+          stroke={BAND.ebook}
+          {...stroke}
+          strokeWidth={1.6}
+        />
       );
     case 'pdf':
       return (

@@ -20,6 +20,8 @@ export type FileCategory =
   /** Slide decks. */
   | 'presentation'
   | 'pdf'
+  /** Books in a reflowing format (EPUB). */
+  | 'ebook'
   | 'audio'
   | 'video'
   /** Video editing projects (Montage). */
@@ -132,6 +134,7 @@ const TYPES: Record<string, TypeInfo> = {
     mime: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
   },
   pdf: { category: 'pdf', kind: 'PDF Document', mime: 'application/pdf' },
+  epub: { category: 'ebook', kind: 'EPUB Book', mime: 'application/epub+zip' },
   mp3: { category: 'audio', kind: 'MP3 Audio', mime: 'audio/mpeg' },
   wav: { category: 'audio', kind: 'WAV Audio', mime: 'audio/wav' },
   ogg: { category: 'audio', kind: 'Ogg Audio', mime: 'audio/ogg' },
