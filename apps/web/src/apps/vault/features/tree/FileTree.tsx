@@ -169,7 +169,7 @@ export function FileTree({
         title={file.rel}
         className={`${styles.row} ${isActive ? styles.active : ''} ${file.isNote ? '' : styles.attachment}`}
         style={{ paddingLeft: 8 + depth * INDENT + 16 }}
-        onClick={(event) => nav.open(file.rel, { newTab: event.metaKey || event.ctrlKey })}
+        onClick={(event) => void nav.open(file.rel, { newTab: event.metaKey || event.ctrlKey })}
         onContextMenu={(event) => menuFor(event, file.rel, false)}
       >
         <span className={styles.rowIcon}>

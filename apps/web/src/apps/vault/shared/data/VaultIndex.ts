@@ -52,6 +52,7 @@ export class VaultIndex {
   private disposed = false;
   private pumping = false;
   private crawling = false;
+  private listed = false;
   private lastPublish = 0;
   private publishTimer: ReturnType<typeof setTimeout> | null = null;
   private changeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -73,6 +74,7 @@ export class VaultIndex {
       status,
       error,
       isVault,
+      listed: this.listed,
       folders: this.folders,
       files: this.files,
       facts: this.facts,
@@ -155,6 +157,7 @@ export class VaultIndex {
         if (this.isDisposed()) return;
         this.publishSoon();
       }
+      this.listed = true;
       this.publish();
       void this.pump();
     } catch (error) {
@@ -167,6 +170,7 @@ export class VaultIndex {
   }
 
   private clearAll(): void {
+    this.listed = false;
     this.folders.clear();
     this.files.clear();
     this.facts.clear();
@@ -363,6 +367,24 @@ export class VaultIndex {
     this.storeRecord(rel, { mtime, size, text: keep ? text : null, facts });
     this.facts.set(rel, facts);
     this.notesVersion++;
+  }
+
+  /** Resolves once every folder has been listed, or there's nothing to list. */
+  async whenListed(): Promise<void> {
+    while (!this.isListed() && !this.isDisposed()) {
+      const { status } = this.snapshot;
+      if (status === 'missing' || status === 'error') return;
+      await new Promise<void>((resolve) => {
+        const stop = this.subscribe(() => {
+          stop();
+          resolve();
+        });
+      });
+    }
+  }
+
+  private isListed(): boolean {
+    return this.listed;
   }
 
   /** The note's text as last read, for search and embeds. */

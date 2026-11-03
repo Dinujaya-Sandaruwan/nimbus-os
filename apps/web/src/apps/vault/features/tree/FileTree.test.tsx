@@ -24,6 +24,7 @@ function snapshotOf(rels: string[], folders: string[], status: IndexSnapshot['st
     status,
     error: null,
     isVault: true,
+    listed: true,
     folders: new Set(['', ...folders]),
     files: new Map(rels.map((rel) => [rel, file(rel)])),
     facts: new Map(),

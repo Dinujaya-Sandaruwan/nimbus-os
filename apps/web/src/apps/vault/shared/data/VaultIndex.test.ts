@@ -41,6 +41,21 @@ afterEach(() => {
 });
 
 describe('VaultIndex', () => {
+  it('says when every folder has been listed, and wakes anyone waiting for that', async () => {
+    const io = vaultIo();
+    const index = start(io);
+    expect(index.getSnapshot().listed).toBe(false);
+    await index.whenListed();
+    expect(index.getSnapshot().listed).toBe(true);
+    expect(index.getSnapshot().files.has('Projects/Deep/Further/Old.md')).toBe(true);
+  });
+
+  it('does not leave anyone waiting on a folder that is not there', async () => {
+    const index = start(new FakeIo());
+    await index.whenListed();
+    expect(index.getSnapshot().status).toBe('missing');
+  });
+
   it('lists every file and reads every note, skipping hidden folders', async () => {
     const io = vaultIo();
     const snapshot = await settled(start(io));

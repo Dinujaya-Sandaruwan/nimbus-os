@@ -48,6 +48,8 @@ export interface IndexSnapshot {
   error: string | null;
   /** Whether the folder holds a .obsidian folder, once that's known. */
   isVault: boolean;
+  /** Whether every folder has been listed, so a name not found really isn't there. */
+  listed: boolean;
   /** Every folder's path from the root; '' is the root. */
   folders: ReadonlySet<string>;
   files: ReadonlyMap<string, VaultFile>;
@@ -74,9 +76,9 @@ export interface OpenOptions extends NoteTarget {
 /** What panels ask of the workspace, so they needn't know about each other. */
 export interface VaultNavigator {
   /** Opens a note or other file by its path from the root. */
-  open(rel: string, options?: OpenOptions): void;
+  open(rel: string, options?: OpenOptions): Promise<void>;
   /** Follows a link as written in a note; a link to nothing yet creates the note. */
-  follow(target: string, from: string, options?: OpenOptions): void;
+  follow(target: string, from: string, options?: OpenOptions): Promise<void>;
   /** Runs a search, as a tag click does. */
   search(query: string): void;
 }
