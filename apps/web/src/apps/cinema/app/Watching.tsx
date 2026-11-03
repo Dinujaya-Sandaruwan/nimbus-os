@@ -11,19 +11,18 @@ import { useFilmOrder } from '../features/library/useFilmOrder';
 import type { PlayerAction } from '../features/player/keys';
 import { SubtitleLayer } from '../features/subtitles/SubtitleLayer';
 import { SubtitleMenu } from '../features/subtitles/SubtitleMenu';
-import { delayLabel, isSubtitleFile } from '../features/subtitles/tracks';
+import { isSubtitleFile } from '../features/subtitles/tracks';
 import { useSubtitles } from '../features/subtitles/useSubtitles';
 import { filmOfFile, filmOfPath, posterPath, type FilmSource } from '../shared/film';
-import { usePrefs } from '../shared/prefs';
 import { usePicture } from '../shared/usePicture';
+
+import { runSubtitleKey } from './subtitleKeys';
 
 interface Props {
   film: FilmSource;
   onPlay: (film: FilmSource) => void;
   onBack: () => void;
 }
-
-const SUBTITLE_SIZE = { min: 0.5, max: 2.5 };
 
 /** A player with its subtitles and the videos around it. */
 export function Watching({ film, onPlay, onBack }: Props) {
@@ -46,7 +45,7 @@ export function Watching({ film, onPlay, onBack }: Props) {
     [around.next],
   );
 
-  const { addFile, addPath, cues, delay, active, second, secondCues, cycle, setDelay } = subtitles;
+  const { addFile, addPath, cues, delay, active, second, secondCues } = subtitles;
 
   const onDropFiles = useCallback(
     (data: DataTransfer) => {
@@ -80,24 +79,7 @@ export function Watching({ film, onPlay, onBack }: Props) {
       />
     ),
     menu: <SubtitleMenu subtitles={subtitles} windowId={win.id} />,
-    key: (action: PlayerAction) => {
-      if (action.kind === 'subtitles') return cycle();
-      if (action.kind === 'subtitleDelay') {
-        const after = delay + action.by;
-        setDelay(after);
-        return `Subtitles: ${delayLabel(after)}`;
-      }
-      if (action.kind === 'subtitleSize') {
-        const prefs = usePrefs.getState();
-        const after = Math.min(
-          SUBTITLE_SIZE.max,
-          Math.max(SUBTITLE_SIZE.min, prefs.subtitleSize + action.by),
-        );
-        prefs.update({ subtitleSize: after });
-        return `Subtitle size ${Math.round(after * 100)}%`;
-      }
-      return null;
-    },
+    key: (action: PlayerAction) => runSubtitleKey(action, subtitles),
   };
 
   return (
