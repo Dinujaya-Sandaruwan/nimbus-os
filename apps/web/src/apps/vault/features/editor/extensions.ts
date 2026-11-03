@@ -38,7 +38,9 @@ const sourceMode = StateField.define<boolean>({
 export const isSourceMode = (state: EditorState) => state.field(sourceMode, false) ?? false;
 
 const live = new Compartment();
-const LIVE_PREVIEW: Extension = [livePreview, blockWidgets, codeColours];
+// Lowest, because marks of lower precedence wrap the others: a Find match then sits inside a tag
+// or highlight rather than cutting it in pieces.
+const LIVE_PREVIEW: Extension = [Prec.lowest(livePreview), blockWidgets, codeColours];
 
 /** Between Live Preview and plain markdown, keeping the text, caret and undo as they are. */
 export const toggleSource: Command = (view) => {
