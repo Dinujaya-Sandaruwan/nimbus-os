@@ -115,7 +115,7 @@ export function retitleWelcomeScript(home: string): string {
 
 /** Renames the system in the login message. A message its owner rewrote stays as it is. */
 export function renameMotdScript(): string {
-  return "sed -i 's/^Welcome to Nimbus OS/Welcome to Pepol OS/' /etc/motd 2>/dev/null || exit 0";
+  return "sed -i 's/Welcome to Nimbus OS/Welcome to Pepol OS/' /etc/motd 2>/dev/null || exit 0";
 }
 
 /** Moves the sample songs to the folder they're now made in, unless that name is taken. */

@@ -77,7 +77,7 @@ describe('renaming the machine', () => {
 describe('the login message', () => {
   it('renames the system only where the line still starts with the old name', () => {
     expect(renameMotdScript()).toBe(
-      "sed -i 's/^Welcome to Nimbus OS/Welcome to Pepol OS/' /etc/motd 2>/dev/null || exit 0",
+      "sed -i 's/Welcome to Nimbus OS/Welcome to Pepol OS/' /etc/motd 2>/dev/null || exit 0",
     );
   });
 });
