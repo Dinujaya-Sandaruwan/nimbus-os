@@ -150,6 +150,7 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
   const showLoading = useDelayed(!ready);
   const aloud = useReadAloud({ book, view, go });
   const stopAloud = aloud.controller.stop;
+  const aloudStarting = useDelayed(aloud.playing && aloud.phase === 'preparing');
   // The voice stops at the moment of leaving, not when the closing animation has finished.
   const leave = useCallback(() => {
     stopAloud();
@@ -415,6 +416,7 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
           <IconButton
             label={aloud.playing ? 'Stop reading aloud' : 'Read aloud'}
             active={aloud.playing}
+            busy={aloudStarting}
             onClick={aloud.playing ? aloud.controller.stop : aloud.controller.start}
           >
             <Headphones size={15} />
