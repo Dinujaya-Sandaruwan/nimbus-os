@@ -1,6 +1,8 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import type { AppProps } from '@/apps/types';
+
 import { filmOfFile } from '../shared/film';
 
 import { useOpenedFilm } from './useOpenedFilm';
@@ -37,9 +39,8 @@ describe('useOpenedFilm', () => {
   });
 
   it('keeps a film chosen in the window when args come without a path', () => {
-    const { result, rerender } = renderHook(({ args }) => useOpenedFilm(args), {
-      initialProps: { args: { path: FIRST } as { path?: string } },
-    });
+    const initialProps: { args: AppProps['args'] } = { args: { path: FIRST } };
+    const { result, rerender } = renderHook(({ args }) => useOpenedFilm(args), { initialProps });
     const chosen = filmOfFile(new File(['x'], 'some film.mp4'));
     act(() => result.current[1](chosen));
     rerender({ args: {} });
