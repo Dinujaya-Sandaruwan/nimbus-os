@@ -162,6 +162,37 @@ describe('NoteReader', () => {
     localStorage.clear();
   });
 
+  it('draws raw HTML through the allowlist rather than as text', () => {
+    const { container } = show(
+      '<div align="center" onclick="alert(1)">\n<b>Hello</b> <script>alert(2)</script>\n<iframe src="https://example.com/x"></iframe>\n</div>',
+    );
+    expect(container.textContent).not.toContain('<div');
+    expect(container.textContent).not.toContain('alert');
+    const bold = screen.getByText('Hello');
+    expect(bold.tagName).toBe('B');
+    const box = bold.closest('div');
+    expect(box?.style.textAlign).toBe('center');
+    expect(box).not.toHaveAttribute('onclick');
+    expect(container.querySelector('iframe, script')).toBeNull();
+    expect(screen.getByRole('link', { name: /example\.com/ })).toHaveAttribute(
+      'href',
+      'https://example.com/x',
+    );
+  });
+
+  it('shows a vault image from raw HTML, inside a block or a line of text', async () => {
+    const io = new FakeIo({ '/v/pic.png': 'x' });
+    URL.createObjectURL = vi.fn(() => 'blob:pic');
+    URL.revokeObjectURL = vi.fn();
+    show('<img src="pic.png" alt="Pic">', { io });
+    expect(await screen.findByRole('img', { name: 'Pic' })).toHaveAttribute('src', 'blob:pic');
+  });
+
+  it('shows closing tags alone as nothing at all', () => {
+    const { container } = show('</div>');
+    expect(container.textContent).not.toContain('div');
+  });
+
   it('embeds other notes and a heading of them', () => {
     show('![[Other]]\n\n![[Other#Second]]', {
       notes: { 'Other.md': '# First\nfirst text\n# Second\nsecond text' },
@@ -220,6 +251,7 @@ describe('NoteReader', () => {
   it('never lets raw HTML through as HTML', () => {
     const { container } = show('<img src=x onerror=alert(1)>\n\n<script>bad()</script>');
     expect(container.querySelector('img, script')).toBeNull();
-    expect(screen.getByText(/onerror/)).toBeInTheDocument();
+    expect(container.innerHTML).not.toMatch(/onerror|bad\(\)/);
+    expect(screen.getByText('x not found')).toBeInTheDocument();
   });
 });

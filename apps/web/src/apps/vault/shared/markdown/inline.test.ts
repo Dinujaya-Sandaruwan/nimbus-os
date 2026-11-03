@@ -118,4 +118,77 @@ describe('parseInline', () => {
     parseInline('`'.repeat(5_001) + 'x');
     expect(performance.now() - started).toBeLessThan(2_000);
   });
+
+  it('stays quick on raw HTML built to make it backtrack', () => {
+    const started = performance.now();
+    parseInline('<b>'.repeat(20_000));
+    parseInline('<b '.repeat(20_000) + '>');
+    parseInline('<a x="'.repeat(10_000) + '>');
+    parseInline('<b></i>'.repeat(10_000));
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+
+  describe('raw HTML', () => {
+    it('reads allowed tags, with Markdown still working inside', () => {
+      expect(parseInline('a <u>b **c**</u> d')).toEqual([
+        { type: 'text', text: 'a ' },
+        {
+          type: 'htmlInline',
+          tag: 'u',
+          children: [
+            { type: 'text', text: 'b ' },
+            { type: 'strong', children: [{ type: 'text', text: 'c' }] },
+          ],
+        },
+        { type: 'text', text: ' d' },
+      ]);
+    });
+
+    it('checks styles and drops event attributes', () => {
+      expect(
+        parseInline('<span style="color:red;position:fixed" onclick="alert(1)">x</span>'),
+      ).toEqual([
+        {
+          type: 'htmlInline',
+          tag: 'span',
+          style: { color: 'red' },
+          children: [{ type: 'text', text: 'x' }],
+        },
+      ]);
+    });
+
+    it('leaves other things in angle brackets as the text they are', () => {
+      for (const text of ['List<String> here', 'a <foo>bar</foo>', '<script>alert(1)</script> x']) {
+        expect(plainText(parseInline(text))).toBe(text);
+      }
+    });
+
+    it('only links to safe places', () => {
+      expect(parseInline('<a href="https://example.com">x</a>')[0]).toMatchObject({
+        type: 'link',
+        href: 'https://example.com',
+      });
+      expect(parseInline('<a href="javascript:alert(1)">x</a>')[0]).toMatchObject({
+        type: 'htmlInline',
+        tag: 'span',
+      });
+    });
+
+    it('reads images and refuses other schemes', () => {
+      expect(parseInline('<img src="a.png" alt="A" width="20">')[0]).toEqual({
+        type: 'image',
+        src: 'a.png',
+        alt: 'A',
+        width: 20,
+        height: null,
+      });
+      expect(parseInline('<img src="javascript:alert(1)">')).toEqual([]);
+    });
+
+    it('nests the same tag, swallows strays and runs an unclosed tag to the end', () => {
+      expect(plainText(parseInline('<b>a <b>b</b> c</b> d'))).toBe('a b c d');
+      expect(parseInline('a</b>')).toEqual([{ type: 'text', text: 'a' }]);
+      expect(plainText(parseInline('<i>to the end'))).toBe('to the end');
+    });
+  });
 });

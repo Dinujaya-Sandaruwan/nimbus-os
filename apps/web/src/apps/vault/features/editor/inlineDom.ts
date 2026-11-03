@@ -65,6 +65,8 @@ export function inlinesToDom(nodes: readonly Inline[], env: EditorEnv | null): (
         return span('cm-vFootnote', [node.id]);
       case 'inlineFootnote':
         return span('cm-vFootnote', inlinesToDom(node.children, env));
+      case 'htmlInline':
+        return span('', inlinesToDom(node.children, env));
       case 'break':
         return document.createElement('br');
     }

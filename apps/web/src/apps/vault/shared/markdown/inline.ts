@@ -4,6 +4,7 @@
  * HTML, so a note can't inject anything into the page, and it scans by hand so
  * no note, however odd, can send a regular expression into a long backtrack.
  */
+import { parseAttributes, pixels, safeStyle, type SafeStyle } from './html-attrs';
 
 export interface NoteRef {
   /** The note or file named, without any heading or alias; empty for [[#heading]]. */
@@ -25,7 +26,33 @@ export type Inline =
   | { type: 'tag'; tag: string }
   | { type: 'footnote'; id: string }
   | { type: 'inlineFootnote'; children: Inline[] }
+  /** One of a few tags of raw HTML within a line of text, with its style already checked. */
+  | {
+      type: 'htmlInline';
+      tag: HtmlInlineTag;
+      style?: SafeStyle;
+      title?: string;
+      children: Inline[];
+    }
   | { type: 'break' };
+
+export type HtmlInlineTag =
+  | 'abbr'
+  | 'b'
+  | 'code'
+  | 'del'
+  | 'em'
+  | 'i'
+  | 'ins'
+  | 'kbd'
+  | 'mark'
+  | 's'
+  | 'small'
+  | 'span'
+  | 'strong'
+  | 'sub'
+  | 'sup'
+  | 'u';
 
 /** Only web and mail links are followed; anything else stays as written. */
 export function safeHref(href: string): string | null {
@@ -222,6 +249,102 @@ function linkTarget(source: string, open: number): { href: string; end: number }
     while (source[at] === ' ') at++;
   }
   return source[at] === ')' ? { href, end: at + 1 } : null;
+}
+
+const HTML_INLINE: Record<string, HtmlInlineTag> = {
+  abbr: 'abbr',
+  b: 'b',
+  big: 'span',
+  code: 'code',
+  del: 'del',
+  em: 'em',
+  font: 'span',
+  i: 'i',
+  ins: 'ins',
+  kbd: 'kbd',
+  mark: 'mark',
+  s: 's',
+  small: 'small',
+  span: 'span',
+  strike: 's',
+  strong: 'strong',
+  sub: 'sub',
+  sup: 'sup',
+  u: 'u',
+};
+
+const HTML_TAG =
+  /^(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-zA-Z][a-zA-Z0-9-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)$/;
+
+/** Where a tag's closing partner is; an unclosed tag runs to the end, as in a browser. */
+function closingTag(source: string, name: string, from: number): { start: number; next: number } {
+  const tags = new RegExp(`<(/?)${name}(?:\\s[^<>]*)?>`, 'gi');
+  tags.lastIndex = from;
+  let open = 1;
+  for (let match = tags.exec(source); match; match = tags.exec(source)) {
+    open += match[1] ? -1 : 1;
+    if (open === 0) return { start: match.index, next: tags.lastIndex };
+  }
+  return { start: source.length, next: source.length };
+}
+
+/**
+ * An allowed tag of raw HTML within a line, with what it holds. Null for anything
+ * else, which then stays on the page as the text it is: "List<String>" for one.
+ */
+function htmlInline(
+  source: string,
+  start: number,
+  end: number,
+  depth: number,
+): { node: Inline | null; next: number } | null {
+  const match = HTML_TAG.exec(source.slice(start + 1, end));
+  if (!match) return null;
+  const name = (match[2] ?? '').toLowerCase();
+  const closing = !!match[1];
+  const attributes = parseAttributes(match[3] ?? '');
+  if (name === 'img') {
+    const written = attributes.get('src')?.trim() ?? '';
+    const src = written.startsWith('//') ? `https:${written}` : written;
+    const usable = /^https?:/i.test(src) || (src && !/^[a-z][a-z0-9+.-]*:/i.test(src));
+    return {
+      next: end + 1,
+      node:
+        usable && !closing
+          ? {
+              type: 'image',
+              src,
+              alt: attributes.get('alt') ?? '',
+              width: pixels(attributes.get('width')),
+              height: pixels(attributes.get('height')),
+            }
+          : null,
+    };
+  }
+  const tag = HTML_INLINE[name];
+  if (!tag && name !== 'a') return null;
+  // A stray closing tag or an empty one has nothing to show.
+  if (closing || match[4]) return { node: null, next: end + 1 };
+
+  const close = closingTag(source, name, end + 1);
+  const children = parseInline(source.slice(end + 1, close.start), depth + 1);
+  if (!tag) {
+    const href = safeHref(attributes.get('href')?.trim() ?? '');
+    return {
+      next: close.next,
+      node: href ? { type: 'link', href, children } : { type: 'htmlInline', tag: 'span', children },
+    };
+  }
+  let style = safeStyle(attributes.get('style'));
+  if (name === 'font' && attributes.has('color')) {
+    style = { ...safeStyle(`color:${attributes.get('color')}`), ...style };
+  }
+  if (name === 'big') style = { fontSize: 'larger', ...style };
+  const title = attributes.get('title');
+  return {
+    next: close.next,
+    node: { type: 'htmlInline', tag, children, ...(style && { style }), ...(title && { title }) },
+  };
 }
 
 export function parseInline(source: string, depth = 0): Inline[] {
@@ -459,6 +582,12 @@ export function parseInline(source: string, depth = 0): Inline[] {
         i = close + 1;
         continue;
       }
+      const html = close === -1 ? null : htmlInline(source, i, close, depth);
+      if (html) {
+        if (html.node) push(html.node);
+        i = html.next;
+        continue;
+      }
     }
 
     if (char === 'h' && !isWordChar(source[i - 1])) {
@@ -513,6 +642,7 @@ export function plainText(nodes: readonly Inline[]): string {
       case 'link':
       case 'notelink':
       case 'inlineFootnote':
+      case 'htmlInline':
         out += plainText(node.children);
         break;
       case 'wikilink':

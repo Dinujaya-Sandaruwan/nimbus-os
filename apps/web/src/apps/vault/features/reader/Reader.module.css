@@ -683,6 +683,78 @@ details[open] > summary .calloutChevron {
   margin: 0.2em 0;
 }
 
+/* Raw HTML from a note, after it's been through the allowlist. */
+.html {
+  margin: 0.8em 0;
+}
+
+.html > :first-child {
+  margin-top: 0;
+}
+
+.html > :last-child {
+  margin-bottom: 0;
+}
+
+/* Inline so that a centred block centres its picture, as READMEs expect. */
+.html .image {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.html summary {
+  cursor: pointer;
+}
+
+.htmlPre {
+  overflow-x: auto;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.htmlPre .inlineCode {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.htmlFrame {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+  text-decoration: none;
+}
+
+.htmlFrame:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.htmlFrame strong {
+  font-weight: 550;
+}
+
+.kbd {
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--separator);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+}
+
 .flash {
   animation: flash 1.4s ease-out;
 }

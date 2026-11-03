@@ -24,6 +24,7 @@ import { plainText, type Inline } from '../../shared/markdown/inline';
 import { CodeBlock } from './CodeBlock';
 import { useReaderEnv } from './env';
 import { Inlines } from './Inlines';
+import { HtmlBlock } from './HtmlBlock';
 import styles from './Reader.module.css';
 
 const hasEmbed = (nodes: Inline[]) => nodes.some((node) => node.type === 'embed');
@@ -41,6 +42,8 @@ export const BlockList = memo(function BlockList({ blocks }: { blocks: Block[] }
 
 function BlockView({ block }: { block: Block }) {
   switch (block.type) {
+    case 'html':
+      return <HtmlBlock raw={block.raw} line={block.line} />;
     case 'heading': {
       const Tag = `h${block.level}` as const;
       return (

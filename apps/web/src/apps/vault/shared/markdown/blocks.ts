@@ -4,6 +4,7 @@
  * a checkbox can be ticked in the file and a search hit can be scrolled to.
  */
 import { parseFrontmatter, type Frontmatter } from './frontmatter';
+import { htmlBlockEnd, htmlInterrupts } from './html';
 import { parseInline, plainText, type Inline } from './inline';
 
 export interface ListItem {
@@ -33,7 +34,9 @@ export type Block =
   | { type: 'code'; language: string; text: string; line: number }
   | { type: 'math'; text: string; line: number }
   | { type: 'table'; align: Align[]; head: Inline[][]; rows: Inline[][][]; line: number }
-  | { type: 'rule'; line: number };
+  | { type: 'rule'; line: number }
+  /** Raw HTML, kept as written until the reader makes it safe to draw. */
+  | { type: 'html'; raw: string; line: number };
 
 export interface Footnote {
   id: string;
@@ -137,7 +140,7 @@ function alignOf(cell: string): Align {
 /** Whether a line ends the paragraph above it without needing a blank line first. */
 function interrupts(line: string): boolean {
   if (FENCE.test(line) || HEADING.test(line) || QUOTE.test(line) || RULE.test(line)) return true;
-  if (FOOTNOTE_DEF.test(line) || /^\s*\$\$/.test(line)) return true;
+  if (FOOTNOTE_DEF.test(line) || /^\s*\$\$/.test(line) || htmlInterrupts(line)) return true;
   const item = LIST_ITEM.exec(line);
   // "1986. A great year" in the middle of a paragraph isn't a list.
   return !!item?.[4]?.trim() && (!/\d/.test(item[2] ?? '') || /^1[.)]$/.test(item[2] ?? ''));
@@ -291,6 +294,22 @@ function parseBlocks(lines: Line[], footnotes: Footnote[]): Block[] {
         i++;
       }
       footnotes.push({ id: footnote[1] ?? '', blocks: parseBlocks(inner, footnotes), line: at });
+      continue;
+    }
+
+    const htmlEnd = htmlBlockEnd(line);
+    if (htmlEnd) {
+      const raw: string[] = [];
+      if (htmlEnd === 'blank') {
+        while (i < lines.length && !isBlank(lineAt(i))) raw.push(lineAt(i++));
+      } else {
+        let closed = false;
+        while (i < lines.length && !closed) {
+          closed = htmlEnd.test(lineAt(i));
+          raw.push(lineAt(i++));
+        }
+      }
+      blocks.push({ type: 'html', raw: raw.join('\n'), line: at });
       continue;
     }
 

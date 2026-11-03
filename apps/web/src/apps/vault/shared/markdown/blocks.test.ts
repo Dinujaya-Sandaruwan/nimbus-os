@@ -199,4 +199,40 @@ describe('sliceBlock', () => {
     expect(sliceBlock('one\n\ntwo\nlines ^x1\n\nthree', 'x1')).toBe('two\nlines ^x1');
     expect(sliceBlock('one', 'x1')).toBeNull();
   });
+
+  it('keeps raw HTML as its own block up to the blank line', () => {
+    const { blocks } = parseNote('<div align="center">\n  <b>hi</b>\n</div>\n\nafter **text**');
+    expect(blocks[0]).toEqual({
+      type: 'html',
+      raw: '<div align="center">\n  <b>hi</b>\n</div>',
+      line: 0,
+    });
+    expect(blocks[1]?.type).toBe('paragraph');
+  });
+
+  it('runs a script or comment past blank lines to its end', () => {
+    const { blocks } = parseNote(
+      '<script>\n\nlet a;\n</script>\ntext\n\n<!-- one\n\ntwo -->\nmore',
+    );
+    expect(blocks.map((block) => block.type)).toEqual(['html', 'paragraph', 'html', 'paragraph']);
+  });
+
+  it('ends a paragraph at a block tag but not at a span', () => {
+    expect(parseNote('text\n<div>x</div>').blocks.map((block) => block.type)).toEqual([
+      'paragraph',
+      'html',
+    ]);
+    expect(parseNote('text\n<span>x</span>').blocks.map((block) => block.type)).toEqual([
+      'paragraph',
+    ]);
+  });
+
+  it('finds raw HTML inside quotes and list items', () => {
+    const { blocks } = parseNote('> <div>x</div>');
+    expect(blocks[0]).toMatchObject({ type: 'quote', blocks: [{ type: 'html' }] });
+  });
+
+  it('leaves fenced HTML as code', () => {
+    expect(parseNote('```\n<div>x</div>\n```').blocks[0]?.type).toBe('code');
+  });
 });

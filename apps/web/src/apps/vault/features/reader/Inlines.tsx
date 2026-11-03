@@ -1,8 +1,13 @@
-import type { MouseEvent, ReactNode } from 'react';
+import { createElement, type MouseEvent, type ReactNode } from 'react';
 
 import { openLinkInApp } from '@/system/open';
 
-import { plainText, type Inline, type NoteRef } from '../../shared/markdown/inline';
+import {
+  plainText,
+  type HtmlInlineTag,
+  type Inline,
+  type NoteRef,
+} from '../../shared/markdown/inline';
 import { usePending } from '../../shared/ui/usePending';
 
 import { Embed } from './Embed';
@@ -10,6 +15,12 @@ import { useReaderEnv } from './env';
 import { ZoomableImage } from './Lightbox';
 import { VaultImage } from './VaultImage';
 import styles from './Reader.module.css';
+
+const HTML_LOOK: Partial<Record<HtmlInlineTag, string>> = {
+  code: styles.inlineCode,
+  kbd: styles.kbd,
+  mark: styles.mark,
+};
 
 export function Inlines({ nodes }: { nodes: Inline[] }) {
   return (
@@ -155,6 +166,16 @@ function InlineNode({ node }: { node: Inline }) {
         <sup className={styles.footnoteRef} title={plainText(node.children)}>
           *
         </sup>
+      );
+    case 'htmlInline':
+      return createElement(
+        node.tag,
+        {
+          style: node.style,
+          title: node.title,
+          className: HTML_LOOK[node.tag],
+        },
+        <Inlines nodes={node.children} />,
       );
     case 'break':
       return <br />;
