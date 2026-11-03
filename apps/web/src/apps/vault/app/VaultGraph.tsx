@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState, type ComponentProps } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ComponentProps } from 'react';
 
 import type { GraphGroup } from '../features/graph/colours';
 import { GraphView } from '../features/graph/GraphView';
-import { noteMatches, parseQuery } from '../features/search/engine';
+import { isEmptyQuery, noteMatches, parseQuery } from '../features/search/engine';
 import { readVaultSettings, type GraphColorGroup } from '../shared/settings';
 
 import type { Engine } from './useEngine';
 
-type VaultGraphProps = Omit<ComponentProps<typeof GraphView>, 'groups'> & { engine: Engine };
+type VaultGraphProps = Omit<ComponentProps<typeof GraphView>, 'groups' | 'matcherFor'> & {
+  engine: Engine;
+};
 
 /** The graph, told by search how to answer the questions the vault's settings ask of a note. */
 export function VaultGraph({ engine, ...graph }: VaultGraphProps) {
@@ -25,18 +27,23 @@ export function VaultGraph({ engine, ...graph }: VaultGraphProps) {
     };
   }, [io, root]);
 
-  const groups = useMemo<GraphGroup[]>(
-    () =>
-      settings.map(({ query, color }) => {
-        const parsed = parseQuery(query);
-        return {
-          query,
-          color,
-          matches: (rel) => noteMatches(parsed, rel, index.textOf(rel), facts.get(rel)),
-        };
-      }),
-    [settings, index, facts],
+  const matcherFor = useCallback(
+    (query: string) => {
+      const parsed = parseQuery(query);
+      if (isEmptyQuery(parsed)) return null;
+      return (rel: string) => noteMatches(parsed, rel, index.textOf(rel), facts.get(rel));
+    },
+    [index, facts],
   );
 
-  return <GraphView {...graph} groups={groups} />;
+  const groups = useMemo<GraphGroup[]>(
+    () =>
+      settings.flatMap(({ query, color }) => {
+        const matches = matcherFor(query);
+        return matches ? [{ query, color, matches }] : [];
+      }),
+    [settings, matcherFor],
+  );
+
+  return <GraphView {...graph} groups={groups} matcherFor={matcherFor} />;
 }

@@ -13,6 +13,10 @@ const EDGE_ALPHA = 0.55;
 const GHOST_ALPHA = 0.55;
 /** How much of itself the rest of the graph loses around a hovered note. */
 const DIMMED_BY = 0.85;
+/** How much of itself a note loses for not matching the filter. */
+const FILTERED_BY = 0.92;
+/** With this few left by the filter, there's room to name them all. */
+const NAMED_MATCHES = 40;
 
 export interface Colours {
   node: string;
@@ -47,6 +51,10 @@ export interface Scene {
   near: ReadonlySet<GraphNode>;
   /** How far the rest of the graph has dimmed: 0 not at all, 1 fully. */
   dim: number;
+  /** Which notes the filter leaves, kept while the filter fades away. */
+  matched: ReadonlySet<string> | null;
+  /** How far the notes it leaves out have faded. */
+  filterDim: number;
 }
 
 /** How visible names are at a zoom: none when far out, all when close. */
@@ -80,7 +88,7 @@ export function paintGraph(
   data: GraphData,
   { x, y, scale }: View,
   palette: Colours,
-  { active, hovered, near, dim }: Scene,
+  { active, hovered, near, dim, matched, filterDim }: Scene,
 ): void {
   const { width, height } = element.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
@@ -102,13 +110,20 @@ export function paintGraph(
   const inView = ({ x: nx, y: ny }: GraphNode) =>
     nx >= left && nx <= right && ny >= top && ny <= bottom;
 
+  const filteredOut = (node: GraphNode) => matched !== null && !matched.has(node.id);
   const lines = new Path2D();
   const litLines = new Path2D();
+  const outLines = new Path2D();
   for (const { from, to } of data.edges) {
     const a = data.nodes[from];
     const b = data.nodes[to];
     if (!a || !b || !(inView(a) || inView(b))) continue;
-    const path = hovered && (a === hovered || b === hovered) ? litLines : lines;
+    const path =
+      hovered && (a === hovered || b === hovered)
+        ? litLines
+        : filteredOut(a) || filteredOut(b)
+          ? outLines
+          : lines;
     path.moveTo(a.x, a.y);
     path.lineTo(b.x, b.y);
   }
@@ -116,12 +131,16 @@ export function paintGraph(
   context.strokeStyle = palette.edge;
   context.globalAlpha = EDGE_ALPHA * (1 - dim * DIMMED_BY);
   context.stroke(lines);
+  context.globalAlpha *= 1 - filterDim * FILTERED_BY;
+  context.stroke(outLines);
   context.globalAlpha = Math.max(EDGE_ALPHA, dim);
   context.strokeStyle = palette.accent;
   context.lineWidth = 1.3 / scale;
   context.stroke(litLines);
 
-  const fade = (node: GraphNode) => (near.has(node) ? 1 : 1 - dim * DIMMED_BY);
+  const fade = (node: GraphNode) =>
+    (near.has(node) ? 1 : 1 - dim * DIMMED_BY) *
+    (filteredOut(node) ? 1 - filterDim * FILTERED_BY : 1);
 
   for (const node of data.nodes) {
     if (!inView(node)) continue;
@@ -144,14 +163,21 @@ export function paintGraph(
 
   // Names come in as you zoom, and always for the note in front and what's hovered.
   const zoomed = labelOpacity(scale);
+  const namesMatches = matched !== null && matched.size <= NAMED_MATCHES;
   context.textAlign = 'center';
   context.textBaseline = 'top';
   context.lineJoin = 'round';
   context.font = `${LABEL_PX / scale}px system-ui, sans-serif`;
   for (const node of data.nodes) {
     if (!inView(node)) continue;
-    const called = node.id === active ? 1 : near.has(node) ? dim : 0;
-    const alpha = Math.max(zoomed, called) * fade(node);
+    const out = filteredOut(node);
+    const called = Math.max(
+      node.id === active ? 1 : 0,
+      near.has(node) ? dim : 0,
+      namesMatches && !out ? filterDim : 0,
+    );
+    // Names of notes filtered out go entirely, or they'd be a smear of grey over the rest.
+    const alpha = Math.max(zoomed, called) * fade(node) * (out ? 1 - filterDim : 1);
     if (alpha < 0.02) continue;
     const label = shortened(node.label);
     const labelY = node.y + shownRadius(node, scale) + 4 / scale;

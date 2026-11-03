@@ -224,10 +224,17 @@ export const nodeRadius = (node: Pick<GraphNode, 'degree'>) =>
   3 + Math.min(9, Math.sqrt(node.degree) * 1.6);
 
 /** The node under a world position, if any; the top-most nearest one. */
-export function nodeAt(graph: GraphData, x: number, y: number, slack: number): GraphNode | null {
+export function nodeAt(
+  graph: GraphData,
+  x: number,
+  y: number,
+  slack: number,
+  allowed?: (node: GraphNode) => boolean,
+): GraphNode | null {
   let best: GraphNode | null = null;
   let bestDistance = Infinity;
   for (const node of graph.nodes) {
+    if (allowed && !allowed(node)) continue;
     const distance = Math.hypot(node.x - x, node.y - y);
     if (distance < nodeRadius(node) + slack && distance < bestDistance) {
       best = node;

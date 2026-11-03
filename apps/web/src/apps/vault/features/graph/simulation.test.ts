@@ -116,6 +116,7 @@ describe('nodeAt', () => {
     Object.assign(graph.nodes[1]!, { x: 6, y: 0 });
     expect(nodeAt(graph, 5, 0, 2)?.id).toBe('b');
     expect(nodeAt(graph, 100, 100, 2)).toBeNull();
+    expect(nodeAt(graph, 5, 0, 2, ({ id }) => id !== 'b')?.id).not.toBe('b');
   });
 });
 

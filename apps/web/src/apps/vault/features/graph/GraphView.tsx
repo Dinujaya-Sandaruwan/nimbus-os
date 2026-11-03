@@ -1,4 +1,4 @@
-import { Maximize2 } from 'lucide-react';
+import { Maximize2, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 
 import { useLatest } from '@/hooks/useLatest';
@@ -17,7 +17,8 @@ import {
   type GraphInput,
   type GraphNode,
 } from './simulation';
-import { colourer, type GraphGroup } from './colours';
+import { colourer, legendOf, type GraphGroup } from './colours';
+import { GraphLegend } from './GraphLegend';
 import { approach, fitted, sameView, stepView, wheelFactor, zoomedAt, type View } from './view';
 import { around, paintGraph, readColours, type Colours } from './paint';
 import styles from './GraphView.module.css';
@@ -31,9 +32,18 @@ interface GraphViewProps {
   nav: VaultNavigator;
   /** The vault's own colour groups, which win over folder colours. */
   groups?: readonly GraphGroup[];
+  /** How to answer the filter box: the test for a note, or null if it asks nothing. */
+  matcherFor?: (query: string) => ((rel: string) => boolean) | null;
 }
 
 const NO_GROUPS: readonly GraphGroup[] = [];
+const FILTER_DEBOUNCE_MS = 150;
+
+/** Plain words against names, for when nothing better has been offered. */
+function matcherByName(query: string) {
+  const wanted = query.trim().toLowerCase();
+  return wanted ? (rel: string) => rel.toLowerCase().includes(wanted) : null;
+}
 
 type Scope = 'global' | 'local';
 
@@ -103,6 +113,7 @@ export function GraphView({
   reading,
   nav,
   groups = NO_GROUPS,
+  matcherFor = matcherByName,
 }: GraphViewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scope, setScope] = useState<Scope>('global');
@@ -122,6 +133,33 @@ export function GraphView({
     };
   }, [scope, activeRel, inputs, pairs]);
 
+  const [filter, setFilter] = useState('');
+  const [applied, setApplied] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setApplied(filter), filter ? FILTER_DEBOUNCE_MS : 0);
+    return () => clearTimeout(timer);
+  }, [filter]);
+
+  const matchedIds = useMemo(() => {
+    const matches = matcherFor(applied);
+    if (!matches) return null;
+    // A note not written yet goes by the name it would have.
+    return new Set(
+      shownInputs
+        .filter((input) => matches(input.ghost ? `${input.label}.md` : input.id))
+        .map((input) => input.id),
+    );
+  }, [applied, matcherFor, shownInputs]);
+
+  const legend = useMemo(
+    () =>
+      legendOf(
+        inputs.filter((input) => !input.ghost).map((input) => input.id),
+        groups,
+      ),
+    [inputs, groups],
+  );
+
   const graph = useRef<GraphData | null>(null);
   const simulation = useRef<Simulation | null>(null);
   const view = useRef(START_VIEW);
@@ -130,6 +168,10 @@ export function GraphView({
   const hover = useRef<GraphNode | null>(null);
   const near = useRef<ReadonlySet<GraphNode>>(new Set());
   const dim = useRef(0);
+  const matched = useRef<ReadonlySet<string> | null>(null);
+  /** The filter's notes stay here as the filter fades, after it's been cleared. */
+  const fadingMatched = useRef<ReadonlySet<string> | null>(null);
+  const filterDim = useRef(0);
   const drag = useRef<{
     node: GraphNode | null;
     startX: number;
@@ -157,7 +199,9 @@ export function GraphView({
 
     const aimAtFit = () => {
       const { width, height } = element.getBoundingClientRect();
-      const fit = fitted(graph.current?.nodes ?? [], width, height);
+      const nodes = graph.current?.nodes ?? [];
+      const only = matched.current;
+      const fit = fitted(only ? nodes.filter(({ id }) => only.has(id)) : nodes, width, height);
       if (!fit) return;
       // Left alone when it's no different, or the frames asking would never stop.
       if (!sameView(fit, target.current)) target.current = fit;
@@ -175,6 +219,8 @@ export function GraphView({
         hovered: hover.current,
         near: near.current,
         dim: dim.current,
+        matched: fadingMatched.current,
+        filterDim: filterDim.current,
       });
     };
     draw.current = paint;
@@ -195,6 +241,14 @@ export function GraphView({
       }
       if (!hover.current && dim.current === 0) near.current = new Set();
 
+      const filterTo = matched.current ? 1 : 0;
+      const filtering = filterDim.current !== filterTo;
+      if (filtering) {
+        filterDim.current = isStill() ? filterTo : approach(filterDim.current, filterTo, elapsed);
+        needsDraw.current = true;
+      }
+      if (!matched.current && filterDim.current === 0) fadingMatched.current = null;
+
       if (settling) {
         for (let i = 0; i < STEPS_PER_FRAME; i++) running.step();
         needsDraw.current = true;
@@ -212,7 +266,7 @@ export function GraphView({
         paint();
       }
       // It stops asking for frames when there's nothing moving, so an idle graph costs nothing.
-      if (settling || dimming || gliding) frame.current = requestAnimationFrame(tick);
+      if (settling || dimming || filtering || gliding) frame.current = requestAnimationFrame(tick);
       else lastFrame = 0;
     };
     schedule.current = () => {
@@ -293,6 +347,15 @@ export function GraphView({
     schedule.current();
   }, [activeRel]);
 
+  const wasFiltered = useRef(false);
+  useEffect(() => {
+    matched.current = matchedIds;
+    if (matchedIds) fadingMatched.current = matchedIds;
+    if (matchedIds || wasFiltered.current) fitPending.current = true;
+    wasFiltered.current = matchedIds !== null;
+    schedule.current();
+  }, [matchedIds]);
+
   const toWorld = (clientX: number, clientY: number) => {
     const element = canvas.current;
     const { x, y, scale } = view.current;
@@ -302,6 +365,9 @@ export function GraphView({
       y: (clientY - (box?.top ?? 0) - (box?.height ?? 0) / 2 - y) / scale,
     };
   };
+
+  /** Notes the filter leaves out are nearly gone, so they don't get in the way of a click. */
+  const pickable = ({ id }: GraphNode) => !matched.current || matched.current.has(id);
 
   const setHovered = (node: GraphNode | null) => {
     hover.current = node;
@@ -314,7 +380,7 @@ export function GraphView({
     event.currentTarget.setPointerCapture(event.pointerId);
     const spot = toWorld(event.clientX, event.clientY);
     const node = graph.current
-      ? nodeAt(graph.current, spot.x, spot.y, 4 / view.current.scale)
+      ? nodeAt(graph.current, spot.x, spot.y, 4 / view.current.scale, pickable)
       : null;
     fitPending.current = false;
     drag.current = {
@@ -357,7 +423,7 @@ export function GraphView({
     }
     const spot = toWorld(event.clientX, event.clientY);
     const over = graph.current
-      ? nodeAt(graph.current, spot.x, spot.y, 4 / view.current.scale)
+      ? nodeAt(graph.current, spot.x, spot.y, 4 / view.current.scale, pickable)
       : null;
     if (over !== hover.current) {
       setHovered(over);
@@ -382,6 +448,9 @@ export function GraphView({
   };
 
   const noteCount = shownInputs.filter((input) => !input.ghost).length;
+  const shownCount = shownInputs.filter(
+    (input) => !input.ghost && matchedIds?.has(input.id),
+  ).length;
   return (
     <div className={styles.wrap}>
       <canvas
@@ -397,42 +466,77 @@ export function GraphView({
           if (hover.current && !drag.current) setHovered(null);
         }}
       />
-      <div className={styles.controls}>
-        <div className={styles.segment} role="group" aria-label="Which notes to show">
+      {noteCount === 0 && !reading && !matchedIds && (
+        <p className={styles.empty}>No notes to draw yet.</p>
+      )}
+      {matchedIds?.size === 0 && <p className={styles.empty}>No notes match this filter.</p>}
+      <div className={styles.bar}>
+        <div className={styles.filter}>
+          <Search size={13} className={styles.filterIcon} />
+          <input
+            className={styles.filterInput}
+            type="search"
+            placeholder="Filter notes"
+            aria-label="Filter the graph"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && filter) {
+                event.stopPropagation();
+                setFilter('');
+              }
+            }}
+          />
+          {filter && (
+            <button
+              type="button"
+              className={styles.filterClear}
+              aria-label="Clear filter"
+              onClick={() => setFilter('')}
+            >
+              <X size={12} />
+            </button>
+          )}
+        </div>
+        <div className={styles.controls}>
+          <div className={styles.segment} role="group" aria-label="Which notes to show">
+            <button
+              type="button"
+              aria-pressed={scope === 'global'}
+              className={scope === 'global' ? styles.on : undefined}
+              onClick={() => setScope('global')}
+            >
+              All notes
+            </button>
+            <button
+              type="button"
+              aria-pressed={scope === 'local'}
+              className={scope === 'local' ? styles.on : undefined}
+              disabled={!activeRel}
+              title={activeRel ? undefined : 'Open a note first'}
+              onClick={() => setScope('local')}
+            >
+              Around this note
+            </button>
+          </div>
           <button
             type="button"
-            aria-pressed={scope === 'global'}
-            className={scope === 'global' ? styles.on : undefined}
-            onClick={() => setScope('global')}
+            className={styles.fit}
+            aria-label="Fit to window"
+            title="Fit to window"
+            onClick={() => {
+              fitPending.current = true;
+              schedule.current();
+            }}
           >
-            All notes
-          </button>
-          <button
-            type="button"
-            aria-pressed={scope === 'local'}
-            className={scope === 'local' ? styles.on : undefined}
-            disabled={!activeRel}
-            title={activeRel ? undefined : 'Open a note first'}
-            onClick={() => setScope('local')}
-          >
-            Around this note
+            <Maximize2 size={13} />
           </button>
         </div>
-        <button
-          type="button"
-          className={styles.fit}
-          aria-label="Fit to window"
-          title="Fit to window"
-          onClick={() => {
-            fitPending.current = true;
-            schedule.current();
-          }}
-        >
-          <Maximize2 size={13} />
-        </button>
       </div>
+      <GraphLegend entries={legend} filter={filter} onFilter={setFilter} />
       <div className={styles.status} role="status">
         {reading && <Spinner size={12} />}
+        {matchedIds ? `${shownCount} of ` : ''}
         {noteCount} {noteCount === 1 ? 'note' : 'notes'}
         {reading ? ', still reading links' : ''}
       </div>

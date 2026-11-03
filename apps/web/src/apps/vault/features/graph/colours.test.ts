@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { colourer, folderColours, topFolder } from './colours';
+import { colourer, folderColours, legendOf, topFolder } from './colours';
 
 describe('topFolder', () => {
   it('is the first part of the path', () => {
@@ -48,5 +48,15 @@ describe('colourer', () => {
     const colourOf = colourer(['Home/a.md', 'a.md'], groups);
     expect(colourOf('Home/a.md')).toMatch(/^#/);
     expect(colourOf('a.md')).toBeNull();
+  });
+});
+
+describe('legendOf', () => {
+  it('lists the vault’s groups first, then folders without their sorting marks', () => {
+    const groups = [{ query: 'tag:#a', color: 'red', matches: () => false }];
+    expect(legendOf(['``Work/a.md', 'b.md'], groups)).toEqual([
+      { color: 'red', label: 'tag:#a', query: 'tag:#a' },
+      { color: expect.stringMatching(/^#/) as string, label: 'Work', query: 'path:"``Work/"' },
+    ]);
   });
 });

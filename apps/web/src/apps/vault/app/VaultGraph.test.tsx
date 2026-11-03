@@ -10,10 +10,18 @@ import type { Engine } from './useEngine';
 import { VaultGraph } from './VaultGraph';
 
 let seen: readonly GraphGroup[] = [];
+let matcherFor: (query: string) => ((rel: string) => boolean) | null = () => null;
 
 vi.mock('../features/graph/GraphView', () => ({
-  GraphView: ({ groups }: { groups: readonly GraphGroup[] }) => {
+  GraphView: ({
+    groups,
+    matcherFor: given,
+  }: {
+    groups: readonly GraphGroup[];
+    matcherFor: typeof matcherFor;
+  }) => {
     seen = groups;
+    matcherFor = given;
     return <p>{groups.length} groups</p>;
   },
 }));
@@ -68,5 +76,14 @@ describe('VaultGraph', () => {
   it('colours by folder alone in a vault with no settings for it', async () => {
     await setup({ '/v/a.md': 'plain' });
     expect(await screen.findByText('0 groups')).toBeInTheDocument();
+  });
+
+  it('answers the filter box with the search box’s own language', async () => {
+    await setup({ '/v/Work/a.md': 'plain', '/v/b.md': 'plain' });
+    await screen.findByText('0 groups');
+    expect(matcherFor('   ')).toBeNull();
+    const notWork = matcherFor('plain -path:Work');
+    expect(notWork?.('b.md')).toBe(true);
+    expect(notWork?.('Work/a.md')).toBe(false);
   });
 });

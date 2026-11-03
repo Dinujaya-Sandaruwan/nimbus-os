@@ -3,6 +3,8 @@
  * as Obsidian does, or else one for the top-level folder it's in.
  */
 
+import { quietName } from '../../shared/resolve';
+
 /** Mid-toned, so each reads on both the light and the dark background. */
 const FOLDER_COLOURS = [
   '#3b82f6',
@@ -65,4 +67,23 @@ export function colourer(rels: Iterable<string>, groups: readonly GraphGroup[]) 
   const folders = folderColours(rels);
   return (rel: string): string | null =>
     groups.find((group) => group.matches(rel))?.color ?? folders.get(topFolder(rel)) ?? null;
+}
+
+/** A line in the key: a colour, what it stands for, and the filter that shows just those. */
+export interface LegendEntry {
+  color: string;
+  label: string;
+  query: string;
+}
+
+/** What the colours in use mean, the vault's own groups first. */
+export function legendOf(rels: Iterable<string>, groups: readonly GraphGroup[]): LegendEntry[] {
+  return [
+    ...groups.map(({ query, color }) => ({ color, label: query, query })),
+    ...[...folderColours(rels)].map(([folder, color]) => ({
+      color,
+      label: quietName(folder),
+      query: `path:"${folder}/"`,
+    })),
+  ];
 }

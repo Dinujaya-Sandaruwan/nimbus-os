@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildLinkGraph } from '../../shared/links';
@@ -42,9 +42,9 @@ const file = (rel: string): VaultFile => ({
   isNote: true,
 });
 
-function setup(activeRel: string | null = 'a.md', reading = false) {
-  const facts = new Map(Object.entries(TEXTS).map(([rel, text]) => [rel, extractFacts(text)]));
-  const files = new Map(Object.keys(TEXTS).map((rel) => [rel, file(rel)]));
+function setup(activeRel: string | null = 'a.md', reading = false, texts = TEXTS) {
+  const facts = new Map(Object.entries(texts).map(([rel, text]) => [rel, extractFacts(text)]));
+  const files = new Map(Object.keys(texts).map((rel) => [rel, file(rel)]));
   render(
     <GraphView
       files={files}
@@ -80,5 +80,53 @@ describe('GraphView', () => {
   it('says links are still being found while notes are read', () => {
     setup('a.md', true);
     expect(screen.getByRole('status', { name: '' })).toHaveTextContent('still reading links');
+  });
+
+  it('filters to matching notes and says how many of them', async () => {
+    setup();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Filter the graph' }), {
+      target: { value: 'b' },
+    });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 of 4 notes'));
+    expect(screen.queryByText(/No notes match/)).toBeNull();
+  });
+
+  it('says when a filter leaves nothing', async () => {
+    setup();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Filter the graph' }), {
+      target: { value: 'zzz' },
+    });
+    expect(await screen.findByText(/No notes match/)).toBeInTheDocument();
+  });
+
+  it('clears the filter with Escape or its button', async () => {
+    setup();
+    const box = screen.getByRole<HTMLInputElement>('searchbox', { name: 'Filter the graph' });
+    fireEvent.change(box, { target: { value: 'b' } });
+    fireEvent.keyDown(box, { key: 'Escape' });
+    expect(box.value).toBe('');
+    fireEvent.change(box, { target: { value: 'b' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filter' }));
+    expect(box.value).toBe('');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^4 notes/));
+  });
+
+  it('shows what the colours mean, and filters to one when it is chosen', () => {
+    setup('Work/a.md', false, { 'Work/a.md': '', 'Home/b.md': '', 'c.md': '' });
+    const work = screen.getByRole('button', { name: 'Work' });
+    expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument();
+    fireEvent.click(work);
+    expect(screen.getByRole('searchbox')).toHaveValue('path:"Work/"');
+    expect(work).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(work);
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
+
+  it('says so when there is nothing to draw, once it has finished looking', () => {
+    setup(null, false, {});
+    expect(screen.getByText('No notes to draw yet.')).toBeInTheDocument();
+    cleanup();
+    setup(null, true, {});
+    expect(screen.queryByText('No notes to draw yet.')).toBeNull();
   });
 });
