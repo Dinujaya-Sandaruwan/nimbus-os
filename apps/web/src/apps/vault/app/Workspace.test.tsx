@@ -278,6 +278,15 @@ describe('Workspace', () => {
     expect(screen.queryByRole('dialog', { name: 'Commands' })).not.toBeInTheDocument();
   });
 
+  it('opens the vault switcher from the bottom corner, and remembers this vault', async () => {
+    localStorage.clear();
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Open another vault' }));
+    expect(await screen.findByRole('dialog', { name: 'Open another vault' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Choose Folder…' })).toBeInTheDocument();
+    expect(localStorage.getItem('vault:recent-vaults')).toContain(ROOT);
+  });
+
   describe('the keyboard', () => {
     const editNote = async () => {
       fireEvent.click(await noteRow('Alpha'));

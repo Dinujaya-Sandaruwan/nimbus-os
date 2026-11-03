@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import { useAppMenus, type MenuBarMenu } from '@/shell/menubar/app-menus';
 import { useWindow } from '@/shell/window/WindowContext';
-import { showOpenDialog } from '@/stores/file-dialogs';
+import { fs } from '@/system/fs';
 
 import { CommandPalette } from '../features/commands/CommandPalette';
 import { commandsFromMenus } from '../features/commands/commands';
@@ -12,6 +12,8 @@ import { LinksPanel } from '../features/links/LinksPanel';
 import { SearchPanel } from '../features/search/SearchPanel';
 import { HoverPreviewHost } from '../features/reader/HoverPreview';
 import { QuickSwitcher } from '../features/switcher/QuickSwitcher';
+import { rememberVault } from '../features/vaults/recents';
+import { VaultSwitcher } from '../features/vaults/VaultSwitcher';
 import { TabBar } from '../features/tabs/TabBar';
 import { TemplatePicker } from '../features/templates/TemplatePicker';
 import {
@@ -82,7 +84,9 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
 
   const { layout, update } = useLayout(root);
   const [tabs, setTabs] = useState<TabsState>(NO_TABS);
-  const [palette, setPalette] = useState<'notes' | 'commands' | 'templates' | null>(null);
+  const [palette, setPalette] = useState<'notes' | 'commands' | 'templates' | 'vaults' | null>(
+    null,
+  );
   const [query, setQuery] = useState('');
   const [searchFocus, setSearchFocus] = useState(0);
   const [busy, setBusy] = useState(0);
@@ -197,16 +201,11 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
 
   /* ------------------------------------------------------------- actions */
 
-  const openAnotherVault = useCallback(async () => {
-    const picked = await showOpenDialog({
-      windowId: win.id,
-      title: 'Pick any note in the vault to open',
-      directory: root,
-      accept: (entry) => entry.type === 'directory' || isNote(entry.name),
-      acceptLabel: 'Open Vault',
-    });
-    if (picked) await onOpenVault(picked);
-  }, [win.id, root, onOpenVault]);
+  const openAnotherVault = useCallback(() => setPalette('vaults'), []);
+  // Only once it has really opened, so a mistyped path doesn't stay in the list.
+  useEffect(() => {
+    if (status === 'crawling' || status === 'ready') rememberVault(root);
+  }, [status, root]);
 
   const newNote = useCallback(() => newNoteIn(''), [newNoteIn]);
   const newFolder = useCallback(() => tree.newFolder(''), [tree]);
@@ -274,7 +273,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
           { label: 'New Tab', shortcut: '⌥⇧T', onSelect: () => setTabs(openHome) },
           { label: 'Open Note…', shortcut: '⌘O', onSelect: () => setPalette('notes') },
           { type: 'separator' },
-          { label: 'Open Another Vault…', onSelect: () => void openAnotherVault() },
+          { label: 'Open Another Vault…', onSelect: openAnotherVault },
           { label: 'Show Vault in Files', onSelect: () => tree.reveal('') },
           { type: 'separator' },
           {
@@ -368,8 +367,22 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
 
   /* ---------------------------------------------------------------- views */
 
+  const vaultSwitcher = palette === 'vaults' && (
+    <VaultSwitcher
+      root={root}
+      home={fs.home()}
+      io={engine.io}
+      onOpen={onOpenVault}
+      onClose={() => setPalette(null)}
+    />
+  );
+
   if (status === 'missing' || status === 'error') {
-    return <VaultProblem snapshot={snapshot} index={index} onOpenVault={openAnotherVault} />;
+    return (
+      <VaultProblem snapshot={snapshot} index={index} onOpenVault={openAnotherVault}>
+        {vaultSwitcher}
+      </VaultProblem>
+    );
   }
   if (status === 'checking') {
     return (
@@ -677,6 +690,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                 onClose={() => setPalette(null)}
               />
             )}
+            {vaultSwitcher}
           </div>
         </main>
 

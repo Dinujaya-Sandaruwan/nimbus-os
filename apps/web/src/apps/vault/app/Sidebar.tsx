@@ -11,7 +11,7 @@ interface SidebarProps {
   snapshot: IndexSnapshot;
   panel: LeftPanel;
   onPanel: (panel: LeftPanel) => void;
-  onOpenVault: () => Promise<void>;
+  onOpenVault: () => void;
   /** What sits still above the panel when it scrolls. */
   toolbar?: ReactNode;
   /** The panel showing. */

@@ -1,0 +1,122 @@
+/* Same box height whatever a folder holds, so walking around doesn't make it jump. */
+.browser {
+  height: min(420px, 100%);
+}
+
+.browser .bar + ul:focus {
+  outline: none;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.crumbs {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+}
+
+/* The early parts give way first, leaving the name of where you are. */
+.crumb {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 24px;
+}
+
+.crumb:last-child {
+  flex: none;
+  max-width: 70%;
+}
+
+.crumb button {
+  min-width: 0;
+  padding: 2px 4px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crumb button:hover {
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+}
+
+.crumb button[aria-current] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 10px 8px 13px;
+  border-top: 0.5px solid var(--separator);
+}
+
+.foot button {
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.say {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+.replaces {
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Stays in the row's layout, so the path doesn't move when it appears. */
+.forget {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-tertiary);
+  opacity: 0;
+}
+
+.recent:hover .forget,
+.forget:focus-visible {
+  opacity: 1;
+}
+
+.forget:hover {
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+}

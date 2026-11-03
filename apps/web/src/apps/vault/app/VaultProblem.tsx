@@ -1,4 +1,5 @@
 import { FolderOpen, RefreshCw } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { useWindow } from '@/shell/window/WindowContext';
 import { fs } from '@/system/fs';
@@ -13,7 +14,9 @@ import styles from './Workspace.module.css';
 interface VaultProblemProps {
   snapshot: IndexSnapshot;
   index: VaultIndex;
-  onOpenVault: () => Promise<void>;
+  onOpenVault: () => void;
+  /** The vault switcher, when it's open. */
+  children?: ReactNode;
 }
 
 const CHECK_TIMEOUT_MS = 5000;
@@ -32,7 +35,7 @@ const checkAgain = (index: VaultIndex) =>
   });
 
 /** The vault isn't there, or can't be opened. Saying so beats an empty window. */
-export function VaultProblem({ snapshot, index, onOpenVault }: VaultProblemProps) {
+export function VaultProblem({ snapshot, index, onOpenVault, children }: VaultProblemProps) {
   const win = useWindow();
   const missing = snapshot.status === 'missing';
   return (
@@ -53,6 +56,7 @@ export function VaultProblem({ snapshot, index, onOpenVault }: VaultProblemProps
           </PendingButton>
         </div>
       </div>
+      <div onPointerDown={(e) => e.stopPropagation()}>{children}</div>
     </div>
   );
 }
