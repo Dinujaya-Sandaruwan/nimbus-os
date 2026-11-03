@@ -118,3 +118,23 @@ describe('nodeAt', () => {
     expect(nodeAt(graph, 100, 100, 2)).toBeNull();
   });
 });
+
+describe('Simulation.warmUp', () => {
+  const graph = () => buildGraph([input('a'), input('b')], [['a', 'b']]);
+
+  it('works until its time is up', () => {
+    const simulation = new Simulation(graph());
+    let clock = 0;
+    const before = simulation.heat;
+    simulation.warmUp(5, () => clock++);
+    expect(simulation.heat).toBeLessThan(before);
+    expect(simulation.settled).toBe(false);
+  });
+
+  it('stops once settled, however long it was given', () => {
+    const simulation = new Simulation(graph(), 0);
+    let asked = 0;
+    simulation.warmUp(1000, () => asked++);
+    expect(asked).toBe(1);
+  });
+});

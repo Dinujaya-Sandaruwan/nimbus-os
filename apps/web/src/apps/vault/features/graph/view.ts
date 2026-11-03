@@ -57,3 +57,33 @@ export function approach(value: number, target: number, ms: number, tau = 45): n
   const next = value + (target - value) * smoothing(ms, tau);
   return Math.abs(target - next) < 0.004 ? target : next;
 }
+
+/** Whether two views look the same on screen. */
+export const sameView = (a: View, b: View) =>
+  Math.abs(a.scale - b.scale) < 0.001 && Math.abs(a.x - b.x) < 0.2 && Math.abs(a.y - b.y) < 0.2;
+
+/** A view on its way to another, each part taking the same share so what's under the pointer stays. */
+export function stepView(view: View, target: View, ms: number): View {
+  const share = smoothing(ms, 70);
+  const next = {
+    x: view.x + (target.x - view.x) * share,
+    y: view.y + (target.y - view.y) * share,
+    scale: view.scale + (target.scale - view.scale) * share,
+  };
+  return sameView(next, target) ? target : next;
+}
+
+const WHEEL_ZOOM = 0.0015;
+/** Pinching sends far smaller steps than a wheel, so it counts for more. */
+const PINCH_ZOOM = 0.01;
+const LINE_PX = 16;
+
+/** How much a wheel or pinch event zooms by. */
+export function wheelFactor({
+  deltaY,
+  deltaMode,
+  ctrlKey,
+}: Pick<WheelEvent, 'deltaY' | 'deltaMode' | 'ctrlKey'>): number {
+  const pixels = deltaMode === 1 ? deltaY * LINE_PX : deltaY;
+  return Math.exp(-pixels * (ctrlKey ? PINCH_ZOOM : WHEEL_ZOOM));
+}

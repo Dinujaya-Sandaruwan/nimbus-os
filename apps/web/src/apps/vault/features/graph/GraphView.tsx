@@ -1,5 +1,5 @@
 import { Maximize2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 
 import { useLatest } from '@/hooks/useLatest';
 
@@ -18,7 +18,7 @@ import {
   type GraphNode,
 } from './simulation';
 import { colourer, type GraphGroup } from './colours';
-import { approach, fitted, zoomedAt, type View } from './view';
+import { approach, fitted, sameView, stepView, wheelFactor, zoomedAt, type View } from './view';
 import { around, paintGraph, readColours, type Colours } from './paint';
 import styles from './GraphView.module.css';
 
@@ -41,6 +41,33 @@ const LOCAL_HOPS = 2;
 const CLICK_SLOP = 4;
 /** Steps worked through per frame; a very large vault takes fewer. */
 const STEPS_PER_FRAME = 1;
+
+/** How long opening may hold things up to give the layout a head start. */
+const START_VIEW: View = { x: 0, y: 0, scale: 1 };
+const WARM_UP_MS = 50;
+const STILL_WARM_UP_MS = 300;
+const RESETTLE_HEAT = 0.3;
+
+interface Layout {
+  placed: Map<string, GraphNode>;
+  shape: string;
+}
+
+/**
+ * Where notes ended up, kept for the vault after the graph's closed. Opening it again then
+ * shows the same picture at once, and all-notes keeps its shape after looking at one note.
+ */
+const layouts = new WeakMap<object, Layout>();
+
+function layoutFor(vault: object): Layout {
+  const known = layouts.get(vault);
+  if (known) return known;
+  const layout: Layout = { placed: new Map(), shape: '' };
+  layouts.set(vault, layout);
+  return layout;
+}
+
+const shapeOf = ({ nodes, edges }: GraphData) => `${nodes.length}:${edges.length}`;
 
 /** Someone who has asked for less movement gets the end of a fade without the fade. */
 const isStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,7 +124,9 @@ export function GraphView({
 
   const graph = useRef<GraphData | null>(null);
   const simulation = useRef<Simulation | null>(null);
-  const view = useRef<View>({ x: 0, y: 0, scale: 1 });
+  const view = useRef(START_VIEW);
+  /** Where the view is headed; each frame takes it part of the way. */
+  const target = useRef(START_VIEW);
   const hover = useRef<GraphNode | null>(null);
   const near = useRef<ReadonlySet<GraphNode>>(new Set());
   const dim = useRef(0);
@@ -115,7 +144,7 @@ export function GraphView({
   const needsDraw = useRef(true);
   const fitPending = useRef(true);
   const draw = useRef<() => void>(() => undefined);
-  const fitAll = useRef<() => void>(() => undefined);
+  const hasFitted = useRef(false);
   const schedule = useRef<() => void>(() => undefined);
 
   useEffect(() => {
@@ -126,12 +155,16 @@ export function GraphView({
 
     colours.current = readColours(element);
 
-    const fitNow = () => {
+    const aimAtFit = () => {
       const { width, height } = element.getBoundingClientRect();
       const fit = fitted(graph.current?.nodes ?? [], width, height);
-      if (fit) view.current = fit;
+      if (!fit) return;
+      // Left alone when it's no different, or the frames asking would never stop.
+      if (!sameView(fit, target.current)) target.current = fit;
+      // The first fit is simply where it opens; only later ones have somewhere to glide from.
+      if (!hasFitted.current) view.current = target.current;
+      hasFitted.current = true;
     };
-    fitAll.current = fitNow;
 
     const paint = () => {
       const data = graph.current;
@@ -165,20 +198,42 @@ export function GraphView({
       if (settling) {
         for (let i = 0; i < STEPS_PER_FRAME; i++) running.step();
         needsDraw.current = true;
-        if (fitPending.current) fitNow();
+      }
+
+      // Until someone moves it themselves, it keeps everything in the window.
+      if (fitPending.current) aimAtFit();
+      const gliding = view.current !== target.current;
+      if (gliding) {
+        view.current = isStill() ? target.current : stepView(view.current, target.current, elapsed);
+        needsDraw.current = true;
       }
       if (needsDraw.current) {
         needsDraw.current = false;
         paint();
       }
       // It stops asking for frames when there's nothing moving, so an idle graph costs nothing.
-      if (settling || dimming) frame.current = requestAnimationFrame(tick);
+      if (settling || dimming || gliding) frame.current = requestAnimationFrame(tick);
       else lastFrame = 0;
     };
     schedule.current = () => {
       needsDraw.current = true;
       if (!frame.current) frame.current = requestAnimationFrame(tick);
     };
+
+    // Added by hand because React's own listener can't stop a pinch zooming the whole page.
+    const wheel = (event: globalThis.WheelEvent) => {
+      event.preventDefault();
+      const box = element.getBoundingClientRect();
+      fitPending.current = false;
+      target.current = zoomedAt(
+        target.current,
+        event.clientX - box.left - box.width / 2,
+        event.clientY - box.top - box.height / 2,
+        wheelFactor(event),
+      );
+      schedule.current();
+    };
+    element.addEventListener('wheel', wheel, { passive: false });
 
     const resize = new ResizeObserver(() => schedule.current());
     resize.observe(element);
@@ -192,6 +247,7 @@ export function GraphView({
     });
 
     return () => {
+      element.removeEventListener('wheel', wheel);
       resize.disconnect();
       theme.disconnect();
       if (frame.current) cancelAnimationFrame(frame.current);
@@ -202,21 +258,34 @@ export function GraphView({
   }, []);
 
   useEffect(() => {
-    const previous = graph.current ?? undefined;
-    const next = buildGraph(shownInputs, shownPairs, previous);
+    const layout = layoutFor(files);
+    const firstTime = layout.placed.size === 0;
+    const next = buildGraph(shownInputs, shownPairs, { nodes: [...layout.placed.values()] });
+    const isSame =
+      layout.shape === shapeOf(next) && next.nodes.every((node) => layout.placed.has(node.id));
+    layout.shape = shapeOf(next);
+    for (const node of next.nodes) layout.placed.set(node.id, node);
+
+    // Saving a note or coming back to the graph changes nothing to lay out, so nothing should move.
+    const heat = firstTime ? 1 : isSame ? (simulation.current?.heat ?? 0) : RESETTLE_HEAT;
+    const running = new Simulation(next, heat);
+    if (firstTime) running.warmUp(WARM_UP_MS);
+    if (isStill()) {
+      running.warmUp(firstTime ? STILL_WARM_UP_MS : WARM_UP_MS);
+      running.heat = 0;
+    }
     graph.current = next;
-    const running = new Simulation(next);
     simulation.current = running;
-    if (previous) running.wake(0.4);
     hover.current = null;
     near.current = new Set();
     dim.current = 0;
     schedule.current();
+    // files is only which vault's layout this is, and that doesn't change under a graph.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownInputs, shownPairs]);
 
   useEffect(() => {
     fitPending.current = true;
-    simulation.current?.wake(0.5);
     schedule.current();
   }, [scope]);
 
@@ -273,8 +342,13 @@ export function GraphView({
           simulation.current?.wake(0.25);
         }
       } else {
-        view.current.x += event.clientX - dragging.lastX;
-        view.current.y += event.clientY - dragging.lastY;
+        // Under the hand, so no glide; it also takes over from any glide under way.
+        target.current = {
+          ...target.current,
+          x: target.current.x + event.clientX - dragging.lastX,
+          y: target.current.y + event.clientY - dragging.lastY,
+        };
+        view.current = target.current;
       }
       dragging.lastX = event.clientX;
       dragging.lastY = event.clientY;
@@ -307,18 +381,6 @@ export function GraphView({
     }
   };
 
-  const wheel = (event: WheelEvent<HTMLCanvasElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    view.current = zoomedAt(
-      view.current,
-      event.clientX - box.left - box.width / 2,
-      event.clientY - box.top - box.height / 2,
-      Math.exp(-event.deltaY * 0.0015),
-    );
-    fitPending.current = false;
-    schedule.current();
-  };
-
   const noteCount = shownInputs.filter((input) => !input.ghost).length;
   return (
     <div className={styles.wrap}>
@@ -334,7 +396,6 @@ export function GraphView({
         onPointerLeave={() => {
           if (hover.current && !drag.current) setHovered(null);
         }}
-        onWheel={wheel}
       />
       <div className={styles.controls}>
         <div className={styles.segment} role="group" aria-label="Which notes to show">
@@ -363,7 +424,7 @@ export function GraphView({
           aria-label="Fit to window"
           title="Fit to window"
           onClick={() => {
-            fitAll.current();
+            fitPending.current = true;
             schedule.current();
           }}
         >

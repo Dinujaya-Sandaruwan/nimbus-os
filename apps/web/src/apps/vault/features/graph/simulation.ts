@@ -53,7 +53,7 @@ const SETTLED_BELOW = 0.02;
 export function buildGraph(
   inputs: readonly GraphInput[],
   links: readonly (readonly [string, string])[],
-  previous?: GraphData,
+  previous?: Pick<GraphData, 'nodes'>,
 ): GraphData {
   const placed = new Map(previous?.nodes.map((node) => [node.id, node]));
   const nodes: GraphNode[] = inputs.map((input, index) => {
@@ -94,12 +94,19 @@ export function buildGraph(
 
 export class Simulation {
   /** How lively it is: 1 is fully awake, and it stops near 0. */
-  private heat = 1;
-
-  constructor(public readonly graph: GraphData) {}
+  constructor(
+    public readonly graph: GraphData,
+    public heat = 1,
+  ) {}
 
   get settled(): boolean {
     return this.heat < SETTLED_BELOW;
+  }
+
+  /** Works ahead for a moment, so the first thing seen is a graph taking shape, not a spiral. */
+  warmUp(budgetMs: number, now: () => number = () => performance.now()): void {
+    const until = now() + budgetMs;
+    while (!this.settled && now() < until) this.step();
   }
 
   /** Warms it up again after something changes. */
