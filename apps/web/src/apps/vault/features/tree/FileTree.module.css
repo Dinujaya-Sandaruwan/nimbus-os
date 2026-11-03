@@ -1,0 +1,117 @@
+.tree {
+  min-height: 100%;
+  padding: 2px 6px 16px;
+  user-select: none;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  color: var(--text-tertiary);
+  font-size: var(--text-md);
+}
+
+.empty {
+  margin: 0;
+  padding: 14px 8px;
+  color: var(--text-tertiary);
+  font-size: var(--text-md);
+  text-align: center;
+}
+
+.group {
+  display: contents;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 26px;
+  padding-right: 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.active,
+.active:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 550;
+}
+
+.folder {
+  font-weight: 500;
+}
+
+.attachment {
+  color: var(--text-secondary);
+}
+
+.rowIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  opacity: 0.65;
+}
+
+.chevron {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  margin-right: -1px;
+  color: var(--text-tertiary);
+  transition: transform var(--duration-fast, 120ms) ease;
+}
+
+.open {
+  transform: rotate(90deg);
+}
+
+.name {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.renameRow {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding-right: 4px;
+}
+
+.renameInput {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-xs);
+  outline: none;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-md);
+}

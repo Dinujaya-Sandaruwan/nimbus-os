@@ -1,0 +1,87 @@
+/** Creating, renaming and binning things in a vault, by their paths from its root. */
+import { fs } from '@/system/fs';
+import { reportError, trash } from '@/system/fs/operations';
+import { uniqueName } from '@/system/fs/paths';
+
+import { fileName, folderOf, isNote } from './resolve';
+
+const abs = (root: string, rel: string) => (rel ? `${root}/${rel}` : root);
+
+/** Makes a folder and any missing parents. */
+async function ensureFolder(root: string, folder: string): Promise<void> {
+  if (!folder) return;
+  let path = root;
+  for (const part of folder.split('/')) {
+    path = `${path}/${part}`;
+    if (!(await fs.stat(path))) await fs.mkdir(path);
+  }
+}
+
+/** Creates an empty note with a name nothing else in the folder has. Returns where. */
+export async function createNote(
+  root: string,
+  folder: string,
+  name = 'Untitled.md',
+): Promise<string | null> {
+  try {
+    await ensureFolder(root, folder);
+    const names = (await fs.list(abs(root, folder))).map((entry) => entry.name);
+    const unique = uniqueName(name, names);
+    const rel = folder ? `${folder}/${unique}` : unique;
+    await fs.write(abs(root, rel), '');
+    return rel;
+  } catch (error) {
+    reportError('Couldn’t create the note', error);
+    return null;
+  }
+}
+
+/** Creates the note a link names but which doesn't exist yet, beside the root if it's bare. */
+export function createLinkedNote(root: string, target: string): Promise<string | null> {
+  const clean = target.replace(/\\/g, '/').replace(/^\/+/, '');
+  const name = fileName(clean);
+  return createNote(root, folderOf(clean), isNote(name) ? name : `${name}.md`);
+}
+
+export async function createFolder(root: string, parent: string): Promise<string | null> {
+  try {
+    const names = (await fs.list(abs(root, parent))).map((entry) => entry.name);
+    const unique = uniqueName('Untitled', names);
+    const rel = parent ? `${parent}/${unique}` : unique;
+    await fs.mkdir(abs(root, rel));
+    return rel;
+  } catch (error) {
+    reportError('Couldn’t create the folder', error);
+    return null;
+  }
+}
+
+/** Renames in place. A note keeps being a note even if its new name leaves off ".md". */
+export async function renameEntry(
+  root: string,
+  rel: string,
+  name: string,
+  isFolder: boolean,
+): Promise<string | null> {
+  let wanted = name.trim();
+  if (!wanted || wanted.includes('/')) return null;
+  if (!isFolder && isNote(rel) && !isNote(wanted)) wanted += '.md';
+  if (wanted === fileName(rel)) return null;
+  const folder = folderOf(rel);
+  const next = folder ? `${folder}/${wanted}` : wanted;
+  try {
+    if (await fs.stat(abs(root, next))) {
+      throw new Error(`“${wanted}” already exists here.`);
+    }
+    await fs.rename(abs(root, rel), abs(root, next));
+    return next;
+  } catch (error) {
+    reportError('Couldn’t rename', error);
+    return null;
+  }
+}
+
+/** Moves to the desktop's Trash, not the vault's hidden one, so Files can bring it back. */
+export function trashEntry(root: string, rel: string): Promise<void> {
+  return trash([abs(root, rel)]);
+}
