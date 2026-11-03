@@ -246,6 +246,20 @@ describe('DocumentStore', () => {
     expect(io.files.has('/v/a.md')).toBe(false);
   });
 
+  it('follows a renamed folder, for the notes inside it', async () => {
+    const { store, io } = setup({ '/v/dir/n.md': 'x', '/v/dirty.md': 'y' });
+    await store.open('dir/n.md');
+    await store.open('dirty.md');
+    store.edit('dir/n.md', 'moved with its folder');
+    store.edit('dirty.md', 'stays');
+    io.put('/v/new/n.md', 'x');
+    io.remove('/v/dir/n.md');
+    store.rename('dir', 'new');
+    await vi.advanceTimersByTimeAsync(900);
+    expect(io.text('/v/new/n.md')).toBe('moved with its folder');
+    expect(io.text('/v/dirty.md')).toBe('stays');
+  });
+
   it('keeps a released note until its text is safely written', async () => {
     const { store, io } = setup();
     await store.open('a.md');

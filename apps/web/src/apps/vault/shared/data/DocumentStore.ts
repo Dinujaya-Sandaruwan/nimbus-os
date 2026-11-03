@@ -298,17 +298,20 @@ export class DocumentStore {
     return [...this.entries.values()].some((entry) => entry.state.dirty);
   }
 
-  /** Follows a note that was renamed or moved by this app. */
+  /** After a note, or a folder holding notes, has moved: they carry on under the new name. */
   rename(from: string, to: string): void {
-    const entry = this.entries.get(from);
-    if (!entry) return;
-    this.entries.delete(from);
-    this.entries.set(to, entry);
-    if (entry.timer) {
-      clearTimeout(entry.timer);
-      this.schedule(to, entry);
+    const inside = `${from}/`;
+    for (const [rel, entry] of [...this.entries]) {
+      if (rel !== from && !rel.startsWith(inside)) continue;
+      const moved = rel === from ? to : `${to}/${rel.slice(inside.length)}`;
+      this.entries.delete(rel);
+      this.entries.set(moved, entry);
+      if (entry.timer) {
+        clearTimeout(entry.timer);
+        this.schedule(moved, entry);
+      }
+      for (const listener of entry.listeners) listener();
     }
-    for (const listener of entry.listeners) listener();
   }
 
   /** Forgets a note nothing shows now; anything unsaved stays until it's written. */
