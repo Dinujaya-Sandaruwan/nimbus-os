@@ -366,9 +366,9 @@ export class ScrollView implements BookView {
     return y >= 0 && y < this.scroller.clientHeight;
   }
 
-  reveal(frame: BookFrame, range: Range): void {
+  reveal(frame: BookFrame, range: Range): boolean {
     const section = this.sections.find((s) => s.frame === frame);
-    if (!section) return;
+    if (!section) return false;
     const rect = range.getBoundingClientRect();
     const y = section.element.offsetTop + rect.top;
     const { scrollTop, clientHeight } = this.scroller;
@@ -378,6 +378,7 @@ export class ScrollView implements BookView {
         behavior: this.ctx.reducedMotion() ? 'auto' : 'smooth',
       });
     }
+    return true;
   }
 
   pageOf(_frame: BookFrame, rect: DOMRect): number {

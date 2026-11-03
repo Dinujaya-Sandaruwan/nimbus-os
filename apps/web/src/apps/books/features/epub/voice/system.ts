@@ -30,6 +30,15 @@ function score(voice: VoiceLike, lang: string): number {
   return points;
 }
 
+/** The voices worth offering for a language, best first. */
+export function rankedSystemVoices<Voice extends VoiceLike>(voices: Voice[], lang: string, limit = 8): Voice[] {
+  const wanted = (lang || 'en').toLowerCase().split('-')[0];
+  return voices
+    .filter((voice) => voice.lang.toLowerCase().replace('_', '-').split('-')[0] === wanted && !NOVELTY.test(voice.name))
+    .sort((a, b) => score(b, lang || 'en') - score(a, lang || 'en'))
+    .slice(0, limit);
+}
+
 /** The voice most likely to sound good for a book's language. */
 export function bestSystemVoice<Voice extends VoiceLike>(voices: Voice[], lang: string): Voice | null {
   let best: Voice | null = null;

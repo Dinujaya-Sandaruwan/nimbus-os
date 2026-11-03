@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chunksFrom, MAX_CHUNK } from './speech';
+import { chunkIndexAt, chunksFrom, MAX_CHUNK } from './speech';
 
 function page(html: string) {
   const doc = new DOMParser().parseFromString(`<!doctype html><body>${html}</body>`, 'text/html');
@@ -59,5 +59,25 @@ describe('chunksFrom', () => {
     expect(chunks.length).toBeGreaterThan(2);
     expect(chunks.every((c) => c.text.length <= MAX_CHUNK)).toBe(true);
     expect(chunks.every((c) => /^(word|other|,)/.test(c.text) && /(word|other|,)$/.test(c.text))).toBe(true);
+  });
+});
+
+describe('chunkIndexAt', () => {
+  const { doc, leaves } = page('<p>One here. Two there!</p><p>Three now.</p>');
+  const chunks = chunksFrom(leaves, 0, 0, doc);
+
+  it('finds the sentence starting at a point', () => {
+    expect(chunkIndexAt(chunks, leaves[0] ?? null, 0)).toBe(0);
+    expect(chunkIndexAt(chunks, leaves[0] ?? null, 10)).toBe(1);
+  });
+
+  it('moves on to the next sentence from the middle of one', () => {
+    expect(chunkIndexAt(chunks, leaves[0] ?? null, 3)).toBe(1);
+    expect(chunkIndexAt(chunks, leaves[0] ?? null, 12)).toBe(2);
+  });
+
+  it('settles for the last sentence past the end, and the first with no point', () => {
+    expect(chunkIndexAt(chunks, leaves[1] ?? null, 9)).toBe(2);
+    expect(chunkIndexAt(chunks, null, 0)).toBe(0);
   });
 });

@@ -143,3 +143,17 @@ export function chunksFrom(leaves: Node[], from: number, offset: number, doc: Do
   flush();
   return chunks;
 }
+
+/** The first sentence starting at or after a point on the page, or the last there is. */
+export function chunkIndexAt(chunks: SpokenChunk[], node: Node | null, offset: number): number {
+  if (!node) return 0;
+  const at = chunks.findIndex(({ range }) => {
+    if (range.startContainer === node && range.startOffset >= offset) return true;
+    try {
+      return range.comparePoint(node, offset) < 0;
+    } catch {
+      return false;
+    }
+  });
+  return at === -1 ? Math.max(0, chunks.length - 1) : at;
+}

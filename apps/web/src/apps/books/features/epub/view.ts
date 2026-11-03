@@ -55,7 +55,8 @@ export interface BookView {
   /** Whether a place falls on what can be seen now. */
   isVisible: (location: EpubLocation) => boolean;
   /** Whether the end of a range has gone past the view. */
-  reveal: (frame: BookFrame, range: Range) => void;
+  /** Brings a point `along` a range (0 to 1, by default its end) into view. False if its frame isn't showing. */
+  reveal: (frame: BookFrame, range: Range, along?: number) => boolean;
   /** Which page of the chapter a rectangle in a frame is on. */
   pageOf: (frame: BookFrame, rect: DOMRect) => number;
   /** Puts the strip back on its page if something scrolled it. */

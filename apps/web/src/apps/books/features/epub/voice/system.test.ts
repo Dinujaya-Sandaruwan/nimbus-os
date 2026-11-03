@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bestSystemVoice } from './system';
+import { bestSystemVoice, rankedSystemVoices } from './system';
 
 const voice = (name: string, lang: string, localService = true) => ({ name, lang, localService });
 
@@ -27,5 +27,22 @@ describe('bestSystemVoice', () => {
 
   it('has nothing to offer without voices', () => {
     expect(bestSystemVoice([], 'en')).toBeNull();
+  });
+});
+
+describe('rankedSystemVoices', () => {
+  const voices = [
+    { name: 'Plain', lang: 'en-US' },
+    { name: 'Zarvox', lang: 'en-US' },
+    { name: 'Fine Natural', lang: 'en-GB' },
+    { name: 'Autre', lang: 'fr-FR' },
+  ];
+
+  it('keeps the language, drops novelties and puts the best first', () => {
+    expect(rankedSystemVoices(voices, 'en-US').map((voice) => voice.name)).toEqual(['Fine Natural', 'Plain']);
+  });
+
+  it('stops at the limit', () => {
+    expect(rankedSystemVoices(voices, 'en', 1)).toHaveLength(1);
   });
 });

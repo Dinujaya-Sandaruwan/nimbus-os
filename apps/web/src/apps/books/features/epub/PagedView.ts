@@ -408,13 +408,14 @@ export class PagedView implements BookView {
     return this.pageForRect(frame, rect) === this.page;
   }
 
-  reveal(frame: BookFrame, range: Range): void {
-    if (frame !== this.current) return;
+  reveal(frame: BookFrame, range: Range, along = 1): boolean {
+    if (frame !== this.current) return false;
     const rects = range.getClientRects();
-    const last = rects[rects.length - 1];
-    if (!last) return;
-    const page = this.clampPage(this.pageForRect(frame, last));
+    const rect = rects[Math.min(rects.length - 1, Math.floor(along * rects.length))];
+    if (!rect) return true;
+    const page = this.clampPage(this.pageForRect(frame, rect));
     if (page !== this.page) this.turnWithin(page);
+    return true;
   }
 
   pageOf(frame: BookFrame, rect: DOMRect): number {
