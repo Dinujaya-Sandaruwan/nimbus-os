@@ -67,6 +67,8 @@ export interface NoteTarget {
   line?: number;
   heading?: string;
   block?: string;
+  /** Words on the line asked for, for the view to show which ones were meant. */
+  find?: string;
 }
 
 export interface OpenOptions extends NoteTarget {

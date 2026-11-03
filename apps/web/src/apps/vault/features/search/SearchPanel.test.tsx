@@ -82,7 +82,7 @@ describe('SearchPanel', () => {
     const line = await screen.findByRole('button', { name: 'the needle here' });
     expect(screen.getByRole('status')).toHaveTextContent('1 note');
     fireEvent.click(line);
-    expect(open).toHaveBeenCalledWith('One.md', { line: 1, newTab: false });
+    expect(open).toHaveBeenCalledWith('One.md', { line: 1, find: 'needle', newTab: false });
   });
 
   it('runs tag searches from the index’s facts', async () => {

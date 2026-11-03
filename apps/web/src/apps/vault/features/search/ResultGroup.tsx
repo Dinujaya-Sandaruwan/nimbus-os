@@ -20,6 +20,9 @@ export function Marked({ text, ranges }: Pick<Snippet, 'text' | 'ranges'>) {
   return <>{parts}</>;
 }
 
+const firstMatch = ({ text, ranges: [first] }: Snippet) =>
+  first ? text.slice(first[0], first[1]) : undefined;
+
 interface ResultGroupProps {
   hit: SearchHit;
   /** Where the words are in the note's name. */
@@ -73,6 +76,7 @@ export function ResultGroup({ hit, titleRanges, folded, onFold, nav }: ResultGro
             onClick={(event) =>
               void nav.open(hit.rel, {
                 line: snippet.line,
+                find: firstMatch(snippet),
                 newTab: event.metaKey || event.ctrlKey,
               })
             }

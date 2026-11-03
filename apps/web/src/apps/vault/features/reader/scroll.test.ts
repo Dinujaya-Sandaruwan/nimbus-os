@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { NOTE_END } from '../../shared/topLine';
 
-import { readingLine } from './scroll';
+import { rangeOfWords, readingLine } from './scroll';
 
 /** jsdom lays nothing out, so each heading says where it is. */
 function page(tops: Record<number, number>, scroll = { top: 0, height: 900, client: 300 }) {
@@ -24,6 +24,22 @@ function page(tops: Record<number, number>, scroll = { top: 0, height: 900, clie
   });
   return { scroller, article };
 }
+
+describe('rangeOfWords', () => {
+  it('finds words across the marks they run over, whatever their case', () => {
+    const block = document.createElement('p');
+    block.innerHTML = 'Some <strong>bold</strong> Words here';
+    expect(rangeOfWords(block, 'bold')?.toString()).toBe('bold');
+    expect(rangeOfWords(block, 'some bold words')?.toString()).toBe('Some bold Words');
+  });
+
+  it('has nothing to say about words that aren’t there', () => {
+    const block = document.createElement('p');
+    block.textContent = 'Some words';
+    expect(rangeOfWords(block, 'other')).toBeNull();
+    expect(rangeOfWords(block, '')).toBeNull();
+  });
+});
 
 describe('readingLine', () => {
   it('is the last heading above a third of the way down', () => {

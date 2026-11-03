@@ -36,7 +36,7 @@ import {
 } from './extensions';
 import styles from './NoteEditor.module.css';
 import { keepSession, minimalChange, takeSession } from './sessions';
-import { isHeadingLine, targetLine } from './target';
+import { isHeadingLine, targetLine, wordsInLine } from './target';
 
 /** For things outside the editor that write into the note where the caret is. */
 export interface NoteEditorHandle {
@@ -296,8 +296,9 @@ export function NoteEditor(props: NoteEditorProps) {
     const line = targetLine(view.state.doc, target);
     if (line === null) return;
     const pos = view.state.doc.line(line + 1).from;
+    const words = wordsInLine(view.state.doc.line(line + 1).text, target.find);
     view.dispatch({
-      selection: { anchor: pos },
+      selection: words ? { anchor: pos + words[0], head: pos + words[1] } : { anchor: pos },
       // A heading goes to the top, past the reading line, so the outline marks that one as here.
       effects: isHeadingLine(view.state.doc.line(line + 1).text)
         ? EditorView.scrollIntoView(pos, { y: 'start', yMargin: HEADING_MARGIN })

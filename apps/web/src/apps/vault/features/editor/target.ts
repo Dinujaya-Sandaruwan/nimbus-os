@@ -9,6 +9,13 @@ const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 /** Whether a line reads as a heading, so a jump to it sends it to the top of the view. */
 export const isHeadingLine = (text: string) => HEADING.test(text);
 
+/** Where some words are in a line, to select rather than just landing at its start. */
+export function wordsInLine(line: string, words: string | undefined): [number, number] | null {
+  if (!words) return null;
+  const at = line.toLowerCase().indexOf(words.toLowerCase());
+  return at === -1 ? null : [at, at + words.length];
+}
+
 /** The 0-based line a link or search result is asking for, or null if it's no longer there. */
 export function targetLine(doc: Text, target: NoteTarget): number | null {
   if (target.heading) {

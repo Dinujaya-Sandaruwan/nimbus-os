@@ -1,15 +1,31 @@
 import { Text } from '@codemirror/state';
 import { describe, expect, it } from 'vitest';
 
-import { isHeadingLine, targetLine } from './target';
+import { isHeadingLine, targetLine, wordsInLine } from './target';
 
-const doc = Text.of(['# First', 'text ^mark', '```', '# Not this', '```', '## Second *one* ##', 'end']);
+const doc = Text.of([
+  '# First',
+  'text ^mark',
+  '```',
+  '# Not this',
+  '```',
+  '## Second *one* ##',
+  'end',
+]);
 
 describe('isHeadingLine', () => {
   it('knows a heading from anything else', () => {
     expect(isHeadingLine('## Second')).toBe(true);
     expect(isHeadingLine('#tag')).toBe(false);
     expect(isHeadingLine('text')).toBe(false);
+  });
+});
+
+describe('wordsInLine', () => {
+  it('finds the words whatever their case, if they’re there and were asked for', () => {
+    expect(wordsInLine('Some Word here', 'word')).toEqual([5, 9]);
+    expect(wordsInLine('Some Word here', 'other')).toBeNull();
+    expect(wordsInLine('Some Word here', undefined)).toBeNull();
   });
 });
 

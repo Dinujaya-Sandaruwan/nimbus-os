@@ -28,6 +28,46 @@ export function flashBlock(element: Element) {
   element.classList.add(flash);
 }
 
+/** Where some words are in an element's text, whichever marks they run across. */
+export function rangeOfWords(element: Element, words: string): Range | null {
+  const wanted = words.toLowerCase();
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  let text = '';
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    nodes.push(node);
+    text += node.data.toLowerCase();
+  }
+  const start = text.indexOf(wanted);
+  if (!wanted || start === -1) return null;
+  const range = document.createRange();
+  let at = 0;
+  for (const node of nodes) {
+    const end = at + node.data.length;
+    if (start >= at && start < end) range.setStart(node, start - at);
+    if (start + wanted.length > at && start + wanted.length <= end) {
+      range.setEnd(node, start + wanted.length - at);
+      break;
+    }
+    at = end;
+  }
+  return range;
+}
+
+const FOUND_MS = 1800;
+let foundTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Lights up some words without touching the page, which React is in charge of. */
+function flashWords(element: Element, words: string): boolean {
+  const range = rangeOfWords(element, words);
+  if (!range || typeof Highlight === 'undefined') return false;
+  CSS.highlights.set('vault-found', new Highlight(range));
+  clearTimeout(foundTimer);
+  foundTimer = setTimeout(() => CSS.highlights.delete('vault-found'), FOUND_MS);
+  return true;
+}
+
 /** Scrolls a note to a heading, block or line, and briefly marks where it landed. */
 export function scrollToTarget(scroller: HTMLElement, target: NoteTarget, text: string): boolean {
   let element: HTMLElement | null = null;
@@ -44,7 +84,8 @@ export function scrollToTarget(scroller: HTMLElement, target: NoteTarget, text: 
   if (!element) return false;
   // A heading goes to the top, past the reading line, so the outline marks that one as here.
   element.scrollIntoView({ block: element.hasAttribute('data-heading') ? 'start' : 'center' });
-  flashBlock(element);
+  // The words if it knows them, which says more than the whole block would.
+  if (!target.find || !flashWords(element, target.find)) flashBlock(element);
   return true;
 }
 

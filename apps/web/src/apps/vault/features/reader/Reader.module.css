@@ -686,6 +686,11 @@ details[open] > summary .calloutChevron {
   font-size: 0.82em;
 }
 
+.page ::highlight(vault-found) {
+  background-color: color-mix(in srgb, var(--yellow) 55%, transparent);
+  color: inherit;
+}
+
 .flash {
   animation: flash 1.4s ease-out;
 }

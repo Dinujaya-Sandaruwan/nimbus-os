@@ -34,10 +34,10 @@ import type { NoteTarget, OpenOptions, VaultNavigator } from '../shared/types';
 
 import type { Engine } from './useEngine';
 
-const targetOf = ({ line, heading, block }: OpenOptions): NoteTarget | undefined =>
+const targetOf = ({ line, heading, block, find }: OpenOptions): NoteTarget | undefined =>
   line === undefined && heading === undefined && block === undefined
     ? undefined
-    : { line, heading, block };
+    : { line, heading, block, find };
 
 interface Wiring {
   setTabs: Dispatch<SetStateAction<TabsState>>;
