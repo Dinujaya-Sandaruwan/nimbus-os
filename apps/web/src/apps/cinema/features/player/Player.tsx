@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Pause, Play, RotateCw, X } from 'lucide-react';
+import { ArrowLeft, Pause, Play } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useKeyboardOnFront, useWindow } from '@/shell/window/WindowContext';
@@ -29,15 +29,19 @@ import {
 } from './keys';
 import { PictureAway, PictureWindow } from './PictureWindow';
 import { lookForNextFilm, lookStyle, PLAIN_LOOK, type PictureLook } from './pictureLook';
-import { ChaptersPanel, HelpPanel, SettingsPanel, StatsOverlay, type SleepChoice } from './Panels';
-import panelStyles from './Panels.module.css';
+import { StatsOverlay } from './Panels';
 import styles from './Player.module.css';
+import { FailureNotice, ResumeNote } from './PlayerNotices';
+import { PlayerPanel } from './PlayerPanel';
 import { saveFrame } from './screenshot';
 import { SeekBar } from './SeekBar';
 import { releaseAudio, useAudioBoost } from './useAudioBoost';
 import { useFilmSource } from './useFilmSource';
 import { useFullScreen } from './useFullScreen';
 import { useMediaSession } from './useMediaSession';
+import { useSavedPlace } from './useSavedPlace';
+import { useSleepTimer } from './useSleepTimer';
+import { useUpNext } from './useUpNext';
 import { canFloat, usePictureWindow } from './usePictureWindow';
 import { useVideoState } from './useVideoState';
 
@@ -100,9 +104,7 @@ export function Player({
   const [loop, setLoop] = useState<LoopRange>({ a: null, b: null });
   const [stats, setStats] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [sleep, setSleep] = useState<SleepChoice>(null);
   const [resumed, setResumed] = useState<number | null>(null);
-  const [countdown, setCountdown] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [audioTracks, setAudioTracks] = useState<AudioTrackInfo[]>([]);
   const [look, setLook] = useState<PictureLook>(PLAIN_LOOK);
@@ -164,7 +166,6 @@ export function Player({
 
     const onLoadStart = () => {
       setLoop({ a: null, b: null });
-      setCountdown(null);
       setResumed(null);
       setLook(lookForNextFilm);
       setAudioDelay(0);
@@ -198,30 +199,7 @@ export function Player({
     return () => clearTimeout(timer);
   }, [resumed]);
 
-  // Remember where the film got to, and forget it once it's over.
-  useEffect(() => {
-    if (!video) return undefined;
-    const save = () => {
-      const { currentTime: time, duration } = video;
-      if (!Number.isFinite(duration) || duration <= 0 || time <= 0) return;
-      const prefs = usePrefs.getState();
-      if (time >= duration * 0.95) {
-        prefs.forgetPlace(film.id);
-        prefs.markWatched(film.id);
-      } else {
-        prefs.savePlace(film.id, { time, duration, at: Date.now() });
-      }
-    };
-    const timer = setInterval(() => {
-      if (!video.paused) save();
-    }, 5000);
-    video.addEventListener('pause', save);
-    return () => {
-      clearInterval(timer);
-      video.removeEventListener('pause', save);
-      save();
-    };
-  }, [video, film.id]);
+  useSavedPlace(video, film.id);
 
   useEffect(() => {
     if (!video) return undefined;
@@ -235,63 +213,22 @@ export function Player({
     if (state.time >= loop.b || state.time < loop.a - 1) setTime(video, loop.a);
   }, [video, loop, state.time]);
 
-  // Sleep timer: counts minutes while the window's open, or stops at the film's end.
-  useEffect(() => {
-    if (typeof sleep !== 'number' || !video) return undefined;
-    const timer = setTimeout(
-      () => {
-        video.pause();
-        setSleep(null);
-        say('Stopped by the timer');
-      },
-      sleep * 60 * 1000,
-    );
-    return () => clearTimeout(timer);
-  }, [sleep, video, say]);
-
-  const stopAtEnd = sleep === 'end';
+  const { sleep, chooseSleep } = useSleepTimer(video, say);
 
   const leave = () => {
     screen.leave();
     onBack();
   };
 
-  // Up next, counted down on screen so that it can be stopped.
-  useEffect(() => {
-    if (!video || !next || stopAtEnd) return undefined;
-    const onEnded = () => {
-      setCountdown(8);
-      // It sits above the card, which would then count down to the next film unseen.
-      setPanel(null);
-    };
-    video.addEventListener('ended', onEnded);
-    return () => video.removeEventListener('ended', onEnded);
-  }, [video, next, stopAtEnd]);
-
-  useEffect(() => {
-    if (countdown === null || !next) return undefined;
-    const timer = setTimeout(() => {
-      if (countdown > 1) {
-        setCountdown(countdown - 1);
-      } else {
-        setCountdown(null);
-        onPlay(next);
-      }
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [countdown, next, onPlay]);
-
-  // Going back to watch more means the viewer isn't done with this one yet.
-  useEffect(() => {
-    if (!video) return undefined;
-    const stop = () => setCountdown(null);
-    video.addEventListener('play', stop);
-    video.addEventListener('seeking', stop);
-    return () => {
-      video.removeEventListener('play', stop);
-      video.removeEventListener('seeking', stop);
-    };
-  }, [video]);
+  // Its card would count down unseen under an open panel.
+  const closePanel = useCallback(() => setPanel(null), []);
+  const { countdown, stopCountdown } = useUpNext({
+    video,
+    next,
+    stopAtEnd: sleep === 'end',
+    onPlay,
+    onStart: closePanel,
+  });
 
   const playNext = useMemo(() => (next ? () => onPlay(next) : undefined), [next, onPlay]);
   const playPrevious = useMemo(
@@ -621,19 +558,14 @@ export function Player({
       )}
 
       {resumed !== null && (
-        <div className={styles.resume}>
-          Resumed at {clock(resumed)}
-          <button
-            type="button"
-            onClick={() => {
-              if (video) setTime(video, 0);
-              usePrefs.getState().forgetPlace(film.id);
-              setResumed(null);
-            }}
-          >
-            Start over
-          </button>
-        </div>
+        <ResumeNote
+          at={resumed}
+          onStartOver={() => {
+            if (video) setTime(video, 0);
+            usePrefs.getState().forgetPlace(film.id);
+            setResumed(null);
+          }}
+        />
       )}
 
       {countdown !== null && next && (
@@ -641,7 +573,7 @@ export function Player({
           next={next}
           seconds={countdown}
           onPlay={() => onPlay(next)}
-          onCancel={() => setCountdown(null)}
+          onCancel={stopCountdown}
         />
       )}
 
@@ -657,26 +589,12 @@ export function Player({
       )}
 
       {failed && (
-        <div className={styles.failure} role="alert">
-          <AlertTriangle size={30} />
-          <h2>This video can't play here</h2>
-          <p>
-            {problem ??
-              (hevc
-                ? 'It is in HEVC, which this browser can only play on a computer with HEVC hardware. Chrome on a recent Mac or Windows PC usually can.'
-                : 'This browser does not support its picture or sound format. MP4 with H.264 and AAC plays everywhere.')}
-          </p>
-          <div>
-            <button type="button" onClick={onBack}>
-              <ArrowLeft size={14} /> Back
-            </button>
-            {!problem && (
-              <button type="button" onClick={() => video?.load()}>
-                <RotateCw size={14} /> Try Again
-              </button>
-            )}
-          </div>
-        </div>
+        <FailureNotice
+          problem={problem}
+          hevc={hevc}
+          onBack={onBack}
+          onRetry={() => video?.load()}
+        />
       )}
 
       {dragging && <div className={styles.dropHint}>Drop a subtitle file or a video</div>}
@@ -699,55 +617,39 @@ export function Player({
       </div>
 
       {panel && (
-        <aside className={panelStyles.panel} aria-label="Player options">
-          <button
-            type="button"
-            className={panelStyles.panelClose}
-            aria-label="Close"
-            onClick={() => setPanel(null)}
-          >
-            <X size={15} />
-          </button>
-          {panel === 'subtitles' && subtitles.menu}
-          {panel === 'settings' && (
-            <SettingsPanel
-              speed={speed}
-              onSpeed={setSpeed}
-              look={look}
-              onLook={setLook}
-              loop={loop}
-              onLoop={toggleLoop}
-              sleep={sleep}
-              onSleep={(choice) => {
-                setSleep(choice);
-                say(choice === null ? 'Timer off' : 'Timer set');
-              }}
-              saving={saving}
-              onScreenshot={() => void screenshot()}
-              onStats={() => setStats((was) => !was)}
-              onHelp={() => setPanel('help')}
-              audioDelay={audioDelay}
-              onAudioDelay={setAudioDelay}
-              audioTracks={audioTracks}
-              onAudioTrack={(id) => {
-                if (video) chooseAudioTrack(video, id);
-                setAudioTracks((known) =>
-                  known.map((track) => ({ ...track, enabled: track.id === id })),
-                );
-              }}
-            />
-          )}
-          {panel === 'chapters' && (
-            <ChaptersPanel
-              chapters={chapters}
-              time={state.time}
-              onPick={(start) => {
-                if (video) setTime(video, start);
-              }}
-            />
-          )}
-          {panel === 'help' && <HelpPanel />}
-        </aside>
+        <PlayerPanel
+          panel={panel}
+          subtitleMenu={subtitles.menu}
+          settings={{
+            speed,
+            onSpeed: setSpeed,
+            look,
+            onLook: setLook,
+            loop,
+            onLoop: toggleLoop,
+            sleep,
+            onSleep: chooseSleep,
+            saving,
+            onScreenshot: () => void screenshot(),
+            onStats: () => setStats((was) => !was),
+            onHelp: () => setPanel('help'),
+            audioDelay,
+            onAudioDelay: setAudioDelay,
+            audioTracks,
+            onAudioTrack: (id) => {
+              if (video) chooseAudioTrack(video, id);
+              setAudioTracks((known) =>
+                known.map((track) => ({ ...track, enabled: track.id === id })),
+              );
+            },
+          }}
+          chapters={chapters}
+          time={state.time}
+          onPickChapter={(start) => {
+            if (video) setTime(video, start);
+          }}
+          onClose={closePanel}
+        />
       )}
 
       <div className={styles.bottom}>

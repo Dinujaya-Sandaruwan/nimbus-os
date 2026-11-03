@@ -13,9 +13,7 @@ import { PictureControls } from './PictureControls';
 import type { PictureLook } from './pictureLook';
 import { SoundControls } from './SoundControls';
 import { bitrateLabel, containerOf } from './stats';
-
-/** Minutes, or 'end' for the end of the film. */
-export type SleepChoice = number | 'end' | null;
+import type { SleepChoice } from './useSleepTimer';
 
 const SLEEPS: { id: SleepChoice; label: string }[] = [
   { id: null, label: 'Off' },
@@ -25,7 +23,7 @@ const SLEEPS: { id: SleepChoice; label: string }[] = [
   { id: 'end', label: 'End of film' },
 ];
 
-interface SettingsProps {
+export interface SettingsProps {
   speed: number;
   onSpeed: (speed: number) => void;
   look: PictureLook;
