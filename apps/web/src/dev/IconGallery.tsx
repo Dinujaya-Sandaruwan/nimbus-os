@@ -10,6 +10,7 @@ const modules = import.meta.glob<Record<string, ComponentType<IconProps>>>('../i
 const SAMPLE_FILES: [string, 'file' | 'directory' | 'symlink', number][] = [
   ['Documents', 'directory', 0o755],
   ['Downloads', 'directory', 0o755],
+  ['Books', 'directory', 0o755],
   ['Music', 'directory', 0o755],
   ['Pictures', 'directory', 0o755],
   ['Projects', 'directory', 0o755],
