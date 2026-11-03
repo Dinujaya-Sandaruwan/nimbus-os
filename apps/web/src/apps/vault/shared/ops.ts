@@ -36,6 +36,18 @@ export async function createNote(
   }
 }
 
+/** Creates a note with its text at a path known to be free, and any folders on the way. */
+export async function writeNewNote(root: string, rel: string, text: string): Promise<boolean> {
+  try {
+    await ensureFolder(root, folderOf(rel));
+    await fs.write(abs(root, rel), text);
+    return true;
+  } catch (error) {
+    reportError('Couldn’t create the note', error);
+    return false;
+  }
+}
+
 /** Creates the note a link names but which doesn't exist yet, beside the root if it's bare. */
 export function createLinkedNote(root: string, target: string): Promise<string | null> {
   const clean = target.replace(/\\/g, '/').replace(/^\/+/, '');

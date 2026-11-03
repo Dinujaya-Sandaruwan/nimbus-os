@@ -15,6 +15,7 @@ export interface ShortcutActions {
   nextTab: () => void;
   previousTab: () => void;
   graph: () => void;
+  today: () => void;
 }
 
 /** Which action a key press means, if any. */
@@ -50,6 +51,8 @@ export function shortcutFor(
         return 'graph';
       case 'KeyT':
         return 'newTab';
+      case 'KeyD':
+        return 'today';
       case 'BracketLeft':
         return 'previousTab';
       case 'BracketRight':

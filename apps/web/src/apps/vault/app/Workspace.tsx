@@ -99,7 +99,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       ),
     [update],
   );
-  const { nav, tree, newNoteIn } = useVaultActions(engine, {
+  const { nav, tree, newNoteIn, openToday } = useVaultActions(engine, {
     setTabs,
     track,
     onSearch,
@@ -229,6 +229,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     nextTab: () => setTabs((state) => cycleTab(state, 1)),
     previousTab: () => setTabs((state) => cycleTab(state, -1)),
     graph: showGraph,
+    today: () => void openToday(),
   });
 
   const menus = useMemo<MenuBarMenu[]>(
@@ -289,6 +290,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       {
         label: 'Go',
         entries: [
+          { label: 'Today’s Note', shortcut: '⌥⇧D', onSelect: () => void openToday() },
+          { type: 'separator' },
           { label: 'Back', shortcut: '⌘[', onSelect: () => setTabs(goBack) },
           { label: 'Forward', shortcut: '⌘]', onSelect: () => setTabs(goForward) },
           {
@@ -310,6 +313,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       newNote,
       newFolder,
       openAnotherVault,
+      openToday,
       store,
       track,
       tree,

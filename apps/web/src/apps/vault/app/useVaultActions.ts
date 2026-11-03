@@ -4,6 +4,7 @@ import { reportError } from '@/system/fs/operations';
 import { launchApp } from '@/system/launch';
 import { openPath } from '@/system/open';
 
+import { prepareToday } from '../features/templates/today';
 import type { TreeActions } from '../features/tree/FileTree';
 import {
   activeTab,
@@ -20,8 +21,10 @@ import {
   duplicateEntry,
   renameEntry,
   trashEntry,
+  writeNewNote,
 } from '../shared/ops';
 import { isNote, Resolver } from '../shared/resolve';
+import { readVaultSettings } from '../shared/settings';
 import type { NoteTarget, OpenOptions, VaultNavigator } from '../shared/types';
 
 import type { Engine } from './useEngine';
@@ -160,6 +163,29 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
       },
     };
 
-    return { nav, tree, newNoteIn };
+    let openingToday: Promise<void> | null = null;
+
+    /** Today's note, made from the vault's settings and template the first time it's asked for. */
+    const openToday = (): Promise<void> => {
+      openingToday ??= track(
+        (async () => {
+          const { daily } = await readVaultSettings(io, root);
+          const { rel, create } = await prepareToday(io, root, daily, new Date());
+          if (create === null) {
+            await open(rel);
+            return;
+          }
+          if (!(await writeNewNote(root, rel, create))) return;
+          const entry = await io.stat(`${root}/${rel}`);
+          if (entry) index.ingest(rel, create, entry);
+          showNew(rel);
+        })(),
+      ).finally(() => {
+        openingToday = null;
+      });
+      return openingToday;
+    };
+
+    return { nav, tree, newNoteIn, openToday };
   }, [root, index, store, io, setTabs, track, onSearch, onExpandFolder]);
 }
