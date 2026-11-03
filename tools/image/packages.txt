@@ -23,3 +23,32 @@ font-dejavu
 # Mesa's software renderer. xorg-server already brings Mesa, but without
 # this X offers no OpenGL and programs that draw with it crash.
 mesa-dri-gallium
+
+# What the projects in ~/Development Tools build and run with: x86 assembly
+# (nasm, ld), shell, JavaScript and TypeScript (Node 22 strips types itself),
+# PHP with SQLite (and the MySQL drivers its projects' code loads), C (gcc),
+# Python, and git.
+bash
+binutils
+git
+make
+gcc
+musl-dev
+nasm
+nodejs
+npm
+php84
+php84-ctype
+php84-curl
+php84-fileinfo
+php84-mbstring
+php84-mysqli
+php84-openssl
+php84-pdo
+php84-pdo_mysql
+php84-pdo_sqlite
+php84-session
+php84-sqlite3
+py3-pip
+python3
+sqlite
