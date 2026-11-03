@@ -14,6 +14,7 @@ import { parseInline, parseRef } from '../../shared/markdown/inline';
 
 import { editorEnv, refreshPreview } from './env';
 import { FootnoteNumberWidget, footnoteNumbersOf, FootnoteRefWidget } from './footnotes';
+import { htmlMark, htmlSpanEnd, htmlTagOf, isLineBreakTag, LINE_BREAK } from './inlineHtml';
 import {
   isEmbedRevealed,
   isFinding,
@@ -42,10 +43,22 @@ const UNCHECKED = Decoration.replace({ widget: new CheckboxWidget(false) });
 
 /** Text styles that stay on whether or not the markup around them shows. */
 const MARKS: Record<string, { mark: Decoration; marker: string }> = {
-  Emphasis: { mark: Decoration.mark({ class: 'cm-vEm' }), marker: 'EmphasisMark' },
-  StrongEmphasis: { mark: Decoration.mark({ class: 'cm-vStrong' }), marker: 'EmphasisMark' },
-  Strikethrough: { mark: Decoration.mark({ class: 'cm-vStrike' }), marker: 'StrikethroughMark' },
-  Highlight: { mark: Decoration.mark({ class: 'cm-vMark' }), marker: 'HighlightMark' },
+  Emphasis: {
+    mark: Decoration.mark({ class: 'cm-vEm' }),
+    marker: 'EmphasisMark',
+  },
+  StrongEmphasis: {
+    mark: Decoration.mark({ class: 'cm-vStrong' }),
+    marker: 'EmphasisMark',
+  },
+  Strikethrough: {
+    mark: Decoration.mark({ class: 'cm-vStrike' }),
+    marker: 'StrikethroughMark',
+  },
+  Highlight: {
+    mark: Decoration.mark({ class: 'cm-vMark' }),
+    marker: 'HighlightMark',
+  },
 };
 const INLINE_CODE = Decoration.mark({ class: 'cm-vInlineCode' });
 const LINK = Decoration.mark({ class: 'cm-vLink' });
@@ -82,7 +95,12 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
   const styleOf = (lineFrom: number): LineStyle => {
     let style = lines.get(lineFrom);
     if (!style) {
-      style = { classes: new Set(), listDepth: 0, quoteDepth: 0, listed: false };
+      style = {
+        classes: new Set(),
+        listDepth: 0,
+        quoteDepth: 0,
+        listed: false,
+      };
       lines.set(lineFrom, style);
     }
     return style;
@@ -114,6 +132,8 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
 
   let listDepth = 0;
   let quoteDepth = 0;
+  /** Each closing tag of raw HTML found ahead, and where the tag it closes starts. */
+  const closers = new Map<number, number>();
 
   const enter = (node: SyntaxNodeRef): false | undefined => {
     if (node.to <= start && start > 0) return false;
@@ -199,10 +219,9 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
         const id = doc.sliceString(node.from + 2, node.to - 1);
         const label = String(footnoteNumbersOf(doc).get(id) ?? id);
         out.push(
-          Decoration.replace({ widget: new FootnoteRefWidget(id, label) }).range(
-            node.from,
-            node.to,
-          ),
+          Decoration.replace({
+            widget: new FootnoteRefWidget(id, label),
+          }).range(node.from, node.to),
         );
         return false;
       }
@@ -223,6 +242,30 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
         out.push(
           Decoration.replace({ widget: new FootnoteNumberWidget(label) }).range(node.from, node.to),
         );
+        return false;
+      }
+
+      case 'HTMLTag': {
+        const raw = doc.sliceString(node.from, node.to);
+        if (isLineBreakTag(raw)) {
+          if (!isSpanRevealed(state, node.from, node.to)) {
+            out.push(LINE_BREAK.range(node.from, node.to));
+          }
+          return false;
+        }
+        const tag = htmlTagOf(raw);
+        if (!tag) return false;
+        // A stray closing tag or an empty one has nothing to show, as in the reader.
+        if (tag.closing || tag.empty) {
+          hidePiece(closers.get(node.from) ?? node.from, node.to, node.from, node.to);
+          return false;
+        }
+        const line = doc.lineAt(node.from);
+        const span = htmlSpanEnd(tag, line.text, line.from, node.to);
+        if (span.closed) closers.set(span.textEnd, node.from);
+        hidePiece(node.from, span.end, node.from, node.to);
+        const mark = htmlMark(tag);
+        if (mark && node.to < span.textEnd) out.push(mark.range(node.to, span.textEnd));
         return false;
       }
 
@@ -452,7 +495,12 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
   };
 
   if (to >= start) {
-    syntaxTree(state).iterate({ from: Math.max(from, start), to, enter, leave });
+    syntaxTree(state).iterate({
+      from: Math.max(from, start),
+      to,
+      enter,
+      leave,
+    });
   }
 
   // The first text in a note starts the page, with no heading gap above it.

@@ -220,6 +220,16 @@
   color: var(--text-tertiary);
 }
 
+.editor :global(.cm-content) :global(.cm-vKbd) {
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--separator);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+}
+
 .editor :global(.cm-content) :global(.cm-vComment) {
   color: var(--text-tertiary);
 }
