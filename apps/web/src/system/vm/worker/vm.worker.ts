@@ -32,8 +32,8 @@ import type {
   WorkerApi,
   WorkerEvents,
 } from './types';
-import { fetchPackVersion, fetchTree, mergeTree, systemFolders } from './merge-tree';
-import type { V86Emulator, V86TreeNode } from './v86-internals';
+import { fetchTree, installPack, mergeTree, systemFolders } from './merge-tree';
+import type { V86Emulator } from './v86-internals';
 import { pendingRequests, whenRequestsAnswered } from './virtio-9p';
 
 // The app is type-checked against the DOM library; the worker scope only
@@ -378,16 +378,8 @@ async function installProjects(installed: string, home: string): Promise<string 
   const fs = emulator?.fs9p;
   if (!fs) throw new Error('The file system is not available yet');
   const base = new URL('projects/', imagesUrl).href;
-  const version = await fetchPackVersion(new URL('version.txt', base).href);
-  if (!version || version === installed) return null;
-  const nodes = await fetchTree(new URL(`index.json.gz?v=${version}`, base).href);
-  const { id } = fs.SearchPath(home);
-  if (id === -1) throw new Error(`There is no ${home}`);
-  const { uid, gid } = fs.GetInode(id);
-  const now = Math.floor(Date.now() / 1000);
-  const folder: V86TreeNode = [PROJECTS_FOLDER, 0, now, 0o040755, uid, gid, nodes];
-  mergeTree(fs, id, [folder]);
-  emit('fs', { dirs: [home, `${home}/${PROJECTS_FOLDER}`], files: [] });
+  const version = await installPack(fs, { base, home, folder: PROJECTS_FOLDER, installed });
+  if (version) emit('fs', { dirs: [home, `${home}/${PROJECTS_FOLDER}`], files: [] });
   return version;
 }
 

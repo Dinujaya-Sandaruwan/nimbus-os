@@ -64,6 +64,31 @@ export async function fetchPackVersion(url: string): Promise<string | null> {
   return /^[0-9a-f]{16}$/.test(version) ? version : null;
 }
 
+/**
+ * Merges the pack published at `base` into a folder of the home folder, unless
+ * `installed` is the version already there. Resolves to the version now there,
+ * or null when nothing changed, which includes a deployment without this pack.
+ */
+export async function installPack(
+  fs: V86FileSystem,
+  {
+    base,
+    home,
+    folder,
+    installed,
+  }: { base: string; home: string; folder: string; installed: string },
+): Promise<string | null> {
+  const version = await fetchPackVersion(new URL('version.txt', base).href);
+  if (!version || version === installed) return null;
+  const nodes = await fetchTree(new URL(`index.json.gz?v=${version}`, base).href);
+  const { id } = fs.SearchPath(home);
+  if (id === -1) throw new Error(`There is no ${home}`);
+  const { uid, gid } = fs.GetInode(id);
+  const now = Math.floor(Date.now() / 1000);
+  mergeTree(fs, id, [[folder, 0, now, 0o040755, uid, gid, nodes]]);
+  return version;
+}
+
 /** Top-level folders of the image that a package installs into. */
 const SYSTEM_FOLDERS = new Set(['bin', 'etc', 'lib', 'sbin', 'usr']);
 

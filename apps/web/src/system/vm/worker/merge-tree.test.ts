@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createFakeFs } from './fake-fs.test-util';
-import { fetchPackVersion, fetchTree, mergeTree, systemFolders } from './merge-tree';
+import { fetchPackVersion, fetchTree, installPack, mergeTree, systemFolders } from './merge-tree';
 import type { V86TreeNode } from './v86-internals';
 
 const dir = (name: string, children: V86TreeNode[]): V86TreeNode => [
@@ -112,5 +112,71 @@ describe('fetching', () => {
     await expect(fetchPackVersion('/version.txt')).resolves.toBeNull();
     serve('', 404);
     await expect(fetchPackVersion('/version.txt')).resolves.toBeNull();
+  });
+});
+
+describe('installPack', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const BASE = 'http://nimbus.test/images/some-pack/';
+  const VERSION = '0123456789abcdef';
+
+  /** A machine with a home folder, and a server with this pack, or without any. */
+  const setUp = (published: V86TreeNode[] | null) => {
+    const base = createFakeFs();
+    const homeId = base.CreateDirectory('ana', 0);
+    const fs = {
+      ...base,
+      SearchPath: () => ({ id: homeId, parentid: 0, name: 'ana', forward_path: null }),
+    };
+    const fetched: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        fetched.push(url);
+        if (!published) return Promise.resolve(new Response('', { status: 404 }));
+        return Promise.resolve(
+          new Response(
+            url.endsWith('version.txt') ? VERSION : JSON.stringify({ fsroot: published }),
+          ),
+        );
+      }),
+    );
+    const target = { base: BASE, home: '/home/ana', folder: 'Shelf', installed: '' };
+    return { fs, homeId, fetched, target };
+  };
+
+  it('merges the pack into its folder and answers with the version', async () => {
+    const { fs, homeId, fetched, target } = setUp([file('one')]);
+    await expect(installPack(fs, target)).resolves.toBe(VERSION);
+    expect(fetched).toEqual([`${BASE}version.txt`, `${BASE}index.json.gz?v=${VERSION}`]);
+    const shelf = fs.GetInode(fs.GetInode(homeId).direntries.get('Shelf') ?? -1);
+    expect(shelf.direntries.has('one')).toBe(true);
+  });
+
+  it('does nothing when this version is already in', async () => {
+    const { fs, homeId, fetched, target } = setUp([file('one')]);
+    await expect(installPack(fs, { ...target, installed: VERSION })).resolves.toBeNull();
+    expect(fetched).toHaveLength(1);
+    expect(fs.GetInode(homeId).direntries.has('Shelf')).toBe(false);
+  });
+
+  it('does nothing, and no harm, on a deployment without the pack', async () => {
+    const { fs, homeId, target } = setUp(null);
+    await expect(installPack(fs, target)).resolves.toBeNull();
+    expect(fs.GetInode(homeId).direntries.has('Shelf')).toBe(false);
+  });
+
+  it('keeps what the owner already has in the folder', async () => {
+    const { fs, homeId, target } = setUp([file('mine', 99), file('new')]);
+    const shelfId = fs.CreateDirectory('Shelf', homeId);
+    const mine = await fs.CreateBinaryFile('mine', shelfId, new Uint8Array([1, 2]));
+    await installPack(fs, target);
+    const shelf = fs.GetInode(shelfId);
+    expect(shelf.direntries.get('mine')).toBe(mine);
+    expect(fs.GetInode(mine).size).toBe(2);
+    expect(shelf.direntries.has('new')).toBe(true);
   });
 });
