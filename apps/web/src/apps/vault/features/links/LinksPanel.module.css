@@ -174,16 +174,22 @@
 }
 
 .mention {
-  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
 }
 
-/* Overlays the end of the snippet only when wanted, so the words keep the full width. */
+.mention .context {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Always there, as nothing else says a mention can be turned into a link. */
 .linkIt {
   display: inline-flex;
-  position: absolute;
-  top: 0;
-  right: 2px;
+  flex: none;
   align-items: center;
+  margin: 2px 4px 0 0;
   gap: 3px;
   padding: 1px 6px;
   border: 1px solid var(--separator);
@@ -192,13 +198,6 @@
   color: var(--text-secondary);
   font: inherit;
   font-size: var(--text-xs);
-  opacity: 0;
-}
-
-.mention:hover .linkIt,
-.linkIt:focus-visible,
-.linkIt[aria-busy='true'] {
-  opacity: 1;
 }
 
 .linkIt:hover {
