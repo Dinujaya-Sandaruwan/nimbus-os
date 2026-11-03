@@ -2,7 +2,7 @@ import '@fontsource-variable/inter';
 import '@fontsource/noto-sans-sinhala/sinhala-400.css';
 import './styles/global.css';
 
-import { lazy, StrictMode, Suspense } from 'react';
+import { lazy, StrictMode, Suspense, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import type * as DesktopModule from './App';
@@ -48,6 +48,12 @@ function failedToLoad(error: unknown): void {
   });
 }
 
+/** Takes the splash down in the same frame as the boot screen first paints, with no gap between. */
+function DismissPreboot() {
+  useLayoutEffect(dismissPreboot, []);
+  return null;
+}
+
 let mounted = false;
 /** Never rejects: whatever goes wrong ends in a message on the screen. */
 async function showDesktop(carried = false): Promise<void> {
@@ -64,12 +70,12 @@ async function showDesktop(carried = false): Promise<void> {
     mounted = true;
     createRoot(container).render(
       <StrictMode>
+        <DismissPreboot />
         <RootBoundary>
           <App continuesBoot={carried} />
         </RootBoundary>
       </StrictMode>,
     );
-    dismissPreboot();
     clearReloadFlag();
   } catch (error) {
     failedToLoad(error);
