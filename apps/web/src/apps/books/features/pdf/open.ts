@@ -3,10 +3,16 @@ import { fs } from '@/system/fs';
 
 import { BookError } from '../../shared/errors';
 
-import type { PDFDocumentProxy } from '@/lib/pdf';
+import type { PageSize } from './layout';
+
+import type { PDFDocumentProxy, pdfjs } from '@/lib/pdf';
 
 export interface PdfBook {
+  /** pdf.js itself, which is only loaded once a PDF opens. */
+  lib: typeof pdfjs;
   doc: PDFDocumentProxy;
+  /** What every page is taken to measure until its real size has loaded. */
+  firstSize: PageSize;
   title: string;
   author: string;
   pageCount: number;
@@ -27,14 +33,14 @@ function usableTitle(title: string): boolean {
 }
 
 export async function openPdf(path: string): Promise<PdfBook> {
-  const { pdfjs } = await import('@/lib/pdf');
+  const { pdfjs, loadPdf } = await import('@/lib/pdf');
   let data: Uint8Array;
   try {
     data = await fs.read(path);
   } catch {
     throw new BookError('missing', 'The file could not be read. It may have been moved or deleted.');
   }
-  const task = pdfjs.getDocument({ data });
+  const task = loadPdf(data);
   let doc: PDFDocumentProxy;
   try {
     doc = await task.promise;
@@ -51,8 +57,11 @@ export async function openPdf(path: string): Promise<PdfBook> {
   }
   const { info } = await doc.getMetadata().catch(() => ({ info: null }));
   const title = metaText(info, 'Title');
+  const { width, height } = (await doc.getPage(1)).getViewport({ scale: 1 });
   return {
+    lib: pdfjs,
     doc,
+    firstSize: { width, height },
     title: usableTitle(title) ? title : nameOf(path),
     author: metaText(info, 'Author'),
     pageCount: doc.numPages,
