@@ -550,7 +550,7 @@ All notable changes to this project are documented here. The format follows
   University of Colombo's crest.
 - The Terminal icon is a black screen with a white prompt in a silver bezel.
 - The 48 Laws of Power on the shelf has its red and blue cover.
-- The OS is now Pepol OS, with the tagline ගන්න අපේ දේ. A papaya logo replaces the
+- The OS is now Pepol OS, with the tagline ලංකාවෙන් ලෝකයටම පැපොල්. A papaya logo replaces the
   cloud on the boot screen, menu bar, About, Settings, browser tab and in the room
   of the intro. Every menu, dialog, message and document it writes uses the new
   name, and so do the machine name and greeting in Terminal. The web browser's own

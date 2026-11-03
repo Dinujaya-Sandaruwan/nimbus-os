@@ -1,6 +1,6 @@
 # Pepol OS
 
-ගන්න අපේ දේ
+ලංකාවෙන් ලෝකයටම පැපොල්
 
 Pepol is a browser-based desktop operating system. It pairs a modern,
 glass-styled desktop shell written in React with a real Alpine Linux system
