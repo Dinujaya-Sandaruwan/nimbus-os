@@ -1,0 +1,155 @@
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 204px;
+  min-height: 0;
+  border-right: 0.5px solid var(--separator);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
+}
+
+.handle {
+  flex: none;
+  height: 44px;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 12px;
+  overflow-y: auto;
+}
+
+.scroll h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  margin: 12px 0 2px;
+  padding: 0 8px;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.scroll h2:first-child {
+  margin-top: 0;
+}
+
+.scroll h2 button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: -4px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.scroll h2 button:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.link {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.link svg {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.link span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.link:hover {
+  background: var(--hover);
+}
+
+.link[aria-current='page'] {
+  background: color-mix(in srgb, var(--wash-ink) 18%, transparent);
+  font-weight: 600;
+}
+
+.link[aria-current='page'] svg {
+  color: var(--wash-ink);
+}
+
+.hint {
+  margin: 0;
+  padding: 2px 8px;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.foot {
+  flex: none;
+  padding: 8px;
+  border-top: 0.5px solid var(--separator);
+}
+
+.pills {
+  display: none;
+  flex: none;
+  gap: 5px;
+  padding: 0 14px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pills button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--hover);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pills button[aria-current='page'] {
+  background: var(--text-primary);
+  color: var(--surface-raised);
+  font-weight: 600;
+}
+
+@container music (max-width: 640px) {
+  .sidebar {
+    display: none;
+  }
+
+  .pills {
+    display: flex;
+  }
+}
+
+@container music (max-height: 460px) {
+  .pills {
+    display: none;
+  }
+}

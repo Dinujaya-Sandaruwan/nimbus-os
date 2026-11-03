@@ -3,8 +3,8 @@
   display: flex;
   gap: 24px;
   align-items: flex-end;
-  margin: 0 -24px 22px;
-  padding: 22px 24px 30px;
+  margin: calc(0px - var(--page-top)) calc(0px - var(--page-x)) 22px;
+  padding: 22px var(--page-x) 30px;
   overflow: hidden;
   background:
     radial-gradient(
@@ -139,8 +139,9 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
-    margin: 0 -14px 18px;
-    padding: 16px 14px 24px;
+    margin-bottom: 18px;
+    padding-top: 16px;
+    padding-bottom: 24px;
   }
 
   .mosaic {
