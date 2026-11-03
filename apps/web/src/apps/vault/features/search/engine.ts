@@ -70,7 +70,7 @@ export interface SearchHit {
 const MAX_SNIPPETS = 3;
 const SNIPPET_CHARS = 180;
 
-function rangesIn(line: string, terms: readonly string[]): [number, number][] {
+export function rangesIn(line: string, terms: readonly string[]): [number, number][] {
   const lower = line.toLowerCase();
   const ranges: [number, number][] = [];
   for (const term of terms) {
@@ -82,6 +82,10 @@ function rangesIn(line: string, terms: readonly string[]): [number, number][] {
   }
   return ranges.sort((a, b) => a[0] - b[0]);
 }
+
+/** The words a note is looked through for, without those that leave notes out. */
+export const wantedTerms = ({ terms }: SearchQuery) =>
+  terms.filter((term) => !(term.startsWith('-') && term.length > 1));
 
 /** Cuts a long line down to the part around its first match. */
 function cut(line: string, ranges: [number, number][]): Omit<Snippet, 'line'> {
@@ -123,8 +127,8 @@ export function matchNote(
   facts: NoteFacts | undefined,
 ): SearchHit | null {
   if (!passesFilters(query, rel, facts)) return null;
-  const excluded = query.terms.filter((term) => term.startsWith('-') && term.length > 1);
-  const wanted = query.terms.filter((term) => !excluded.includes(term));
+  const wanted = wantedTerms(query);
+  const excluded = query.terms.filter((term) => !wanted.includes(term));
   const lowerText = text?.toLowerCase() ?? null;
   const title = noteTitle(rel).toLowerCase();
   if (excluded.some((term) => lowerText?.includes(term.slice(1)))) return null;

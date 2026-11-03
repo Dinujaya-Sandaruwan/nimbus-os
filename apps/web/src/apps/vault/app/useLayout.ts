@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { LinksTab } from '../features/links/LinksPanel';
+import { SEARCH_SORTS, type SearchSort } from '../features/search/sort';
 import { TAG_SORTS, type TagSort } from '../features/tags/model';
 import { TREE_SORTS, type TreeSort } from '../features/tree/model';
 
@@ -17,6 +18,7 @@ export interface Layout {
   rightWidth: number;
   treeSort: TreeSort;
   expanded: readonly string[];
+  searchSort: SearchSort;
   tagSort: TagSort;
   tagsOpen: readonly string[];
   recents: readonly string[];
@@ -38,6 +40,7 @@ const DEFAULTS: Layout = {
   rightWidth: PANEL_LIMITS.right.initial,
   treeSort: 'name-asc',
   expanded: [],
+  searchSort: 'name-asc',
   tagSort: 'name-asc',
   tagsOpen: [],
   recents: [],
@@ -77,6 +80,9 @@ export function readLayout(stored: unknown): Layout {
       ? (raw.treeSort as TreeSort)
       : DEFAULTS.treeSort,
     expanded: strings(raw.expanded) ?? DEFAULTS.expanded,
+    searchSort: SEARCH_SORTS.includes(raw.searchSort as SearchSort)
+      ? (raw.searchSort as SearchSort)
+      : DEFAULTS.searchSort,
     tagSort: TAG_SORTS.includes(raw.tagSort as TagSort)
       ? (raw.tagSort as TagSort)
       : DEFAULTS.tagSort,

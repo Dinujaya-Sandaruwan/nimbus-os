@@ -472,6 +472,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                   query={query}
                   onQueryChange={setQuery}
                   focusSignal={searchFocus}
+                  sort={layout.searchSort}
+                  onSort={(searchSort) => update({ searchSort })}
                 />
               )}
               {layout.leftPanel === 'tags' && (

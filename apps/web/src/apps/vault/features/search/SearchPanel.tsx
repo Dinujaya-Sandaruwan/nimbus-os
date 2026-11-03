@@ -1,18 +1,37 @@
-import { Search, X } from 'lucide-react';
+import { ArrowDownUp, ChevronsDownUp, ChevronsUpDown, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+
+import { openContextMenu } from '@/shell/menu/context-menu';
+import type { MenuEntry } from '@/shell/menu/types';
 
 import type { VaultIndex } from '../../shared/data/VaultIndex';
 import { noteTitle } from '../../shared/resolve';
 import type { IndexSnapshot, VaultNavigator } from '../../shared/types';
 import { Spinner } from '../../shared/ui';
 
-import { isEmptyQuery, parseQuery, runSearch, type SearchHit, type Snippet } from './engine';
+import {
+  isEmptyQuery,
+  parseQuery,
+  rangesIn,
+  runSearch,
+  wantedTerms,
+  type SearchHit,
+} from './engine';
+import { ResultGroup } from './ResultGroup';
 import styles from './SearchPanel.module.css';
+import { sortedHits, type SearchSort } from './sort';
 
 const DEBOUNCE_MS = 200;
 /** How often to look again while the index is still reading new notes. */
 const REFRESH_MS = 800;
 const SHOWN_NOTES = 200;
+
+const SORTS: { sort: SearchSort; label: string }[] = [
+  { sort: 'name-asc', label: 'File Name (A to Z)' },
+  { sort: 'name-desc', label: 'File Name (Z to A)' },
+  { sort: 'modified-desc', label: 'Modified Time (New to Old)' },
+  { sort: 'modified-asc', label: 'Modified Time (Old to New)' },
+];
 
 interface SearchPanelProps {
   snapshot: IndexSnapshot;
@@ -22,19 +41,8 @@ interface SearchPanelProps {
   onQueryChange: (query: string) => void;
   /** Goes up when something wants the search box focused. */
   focusSignal: number;
-}
-
-function Marked({ snippet }: { snippet: Snippet }) {
-  const parts = [];
-  let at = 0;
-  for (const [from, to] of snippet.ranges) {
-    if (from < at) continue;
-    parts.push(snippet.text.slice(at, from));
-    parts.push(<mark key={from}>{snippet.text.slice(from, to)}</mark>);
-    at = to;
-  }
-  parts.push(snippet.text.slice(at));
-  return <>{parts}</>;
+  sort: SearchSort;
+  onSort: (sort: SearchSort) => void;
 }
 
 interface Results {
@@ -52,10 +60,19 @@ export function SearchPanel({
   query,
   onQueryChange,
   focusSignal,
+  sort,
+  onSort,
 }: SearchPanelProps) {
   const input = useRef<HTMLInputElement>(null);
   const [results, setResults] = useState<Results | null>(null);
   const [debounced, setDebounced] = useState(query);
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  // Folding is about the results in front of you, so each new search starts unfolded.
+  const [foldedFor, setFoldedFor] = useState(query);
+  if (foldedFor !== query) {
+    setFoldedFor(query);
+    if (folded.size) setFolded(new Set());
+  }
 
   useEffect(() => {
     if (focusSignal) input.current?.select();
@@ -109,7 +126,15 @@ export function SearchPanel({
   const shown = !empty && results?.query === debounced ? results : null;
   const searching = !empty && (!shown?.done || query !== debounced);
   const { read, total, failed } = snapshot.progress;
-  const hits = shown?.hits ?? [];
+  const hits = useMemo(
+    () => sortedHits(shown?.hits ?? [], sort, files),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- files is mutated in place
+    [shown?.hits, sort, files, snapshot.filesVersion],
+  );
+  const wanted = wantedTerms(parsed);
+  const foldable = hits.filter((hit) => hit.snippets.length > 0);
+  const anyOpen = foldable.some((hit) => !folded.has(hit.rel));
+  const allLabel = anyOpen ? 'Collapse results' : 'Expand results';
 
   return (
     <div className={styles.panel}>
@@ -149,20 +174,55 @@ export function SearchPanel({
         </p>
       ) : (
         <>
-          <div className={styles.summary} role="status">
-            {shown ? (
-              <span>
-                {hits.length === 1 ? '1 note' : `${hits.length} notes`}
-                {searching && !reading ? ' so far' : ''}
-              </span>
-            ) : (
-              <span>Searching…</span>
-            )}
-            {reading && (
-              <span className={styles.partial}>
-                Read {read} of {total} so far
-              </span>
-            )}
+          <div className={styles.summary}>
+            <div className={styles.tally} role="status">
+              {shown ? (
+                <span>
+                  {!hits.length && !searching && !reading
+                    ? 'No notes match'
+                    : hits.length === 1
+                      ? '1 note'
+                      : `${hits.length} notes`}
+                  {searching && !reading ? ' so far' : ''}
+                </span>
+              ) : (
+                <span>Searching…</span>
+              )}
+              {reading && (
+                <span className={styles.partial}>
+                  Read {read} of {total} so far
+                </span>
+              )}
+            </div>
+            <span className={styles.tools}>
+              <button
+                type="button"
+                className={styles.tool}
+                aria-label="Sort order"
+                title="Sort order"
+                onClick={(event) => {
+                  const entries: MenuEntry[] = SORTS.map((option) => ({
+                    label: option.label,
+                    checked: option.sort === sort,
+                    onSelect: () => onSort(option.sort),
+                  }));
+                  entries.splice(2, 0, { type: 'separator' });
+                  openContextMenu(event, entries);
+                }}
+              >
+                <ArrowDownUp size={13} />
+              </button>
+              <button
+                type="button"
+                className={styles.tool}
+                aria-label={allLabel}
+                title={allLabel}
+                disabled={!foldable.length}
+                onClick={() => setFolded(new Set(anyOpen ? foldable.map((hit) => hit.rel) : []))}
+              >
+                {anyOpen ? <ChevronsDownUp size={13} /> : <ChevronsUpDown size={13} />}
+              </button>
+            </span>
           </div>
           {failed > 0 && !reading && (
             <p className={styles.notice}>
@@ -173,34 +233,18 @@ export function SearchPanel({
           )}
           <ul className={styles.results}>
             {hits.slice(0, SHOWN_NOTES).map((hit) => (
-              <li key={hit.rel}>
-                <button
-                  type="button"
-                  className={styles.note}
-                  title={hit.rel}
-                  onClick={(event) =>
-                    void nav.open(hit.rel, { newTab: event.metaKey || event.ctrlKey })
-                  }
-                >
-                  <span className={styles.noteName}>{noteTitle(hit.rel)}</span>
-                  {hit.count > 0 && <span className={styles.count}>{hit.count}</span>}
-                </button>
-                {hit.snippets.map((snippet) => (
-                  <button
-                    type="button"
-                    key={snippet.line}
-                    className={styles.snippet}
-                    onClick={(event) =>
-                      void nav.open(hit.rel, {
-                        line: snippet.line,
-                        newTab: event.metaKey || event.ctrlKey,
-                      })
-                    }
-                  >
-                    <Marked snippet={snippet} />
-                  </button>
-                ))}
-              </li>
+              <ResultGroup
+                key={hit.rel}
+                hit={hit}
+                titleRanges={rangesIn(noteTitle(hit.rel), wanted)}
+                folded={folded.has(hit.rel)}
+                onFold={() => {
+                  const next = new Set(folded);
+                  if (!next.delete(hit.rel)) next.add(hit.rel);
+                  setFolded(next);
+                }}
+                nav={nav}
+              />
             ))}
           </ul>
           {hits.length > SHOWN_NOTES && (
