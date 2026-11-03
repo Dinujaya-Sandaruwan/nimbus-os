@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type DragEvent,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -26,17 +27,19 @@ import { openContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import { PreviewContext, previewHandlers } from '../../shared/preview';
-import { fileName, noteTitle } from '../../shared/resolve';
+import { fileName, folderOf, isNote, noteTitle } from '../../shared/resolve';
 import type { IndexSnapshot, VaultFile, VaultNavigator } from '../../shared/types';
 import { Spinner } from '../../shared/ui';
 
 import styles from './FileTree.module.css';
-import { ancestors, buildTree, type FolderContents, type TreeSort } from './model';
+import { ancestors, buildTree, canDropInto, type FolderContents, type TreeSort } from './model';
 
 export interface TreeActions {
   newNote(folder: string): Promise<void>;
   newFolder(parent: string): Promise<void>;
   rename(rel: string, name: string, isFolder: boolean): Promise<void>;
+  /** Moves into another folder; '' is the vault's root. */
+  move(rel: string, folder: string, isFolder: boolean): Promise<void>;
   trash(rel: string, isFolder: boolean): Promise<void>;
   /** Makes a copy beside the original, and opens it. */
   duplicate(rel: string): Promise<void>;
@@ -70,6 +73,17 @@ function titleIfCut(event: PointerEvent<HTMLElement>, rel: string) {
 
 /** Longer than a link's: rows get passed over on the way to another, and this mustn't nag. */
 const ROW_PREVIEW = { delay: 700, side: 'beside' } as const;
+
+/** How long something has to rest over a closed folder for it to open. */
+const SPRING_OPEN_MS = 600;
+
+/** The folder a pointer over this element means: a folder's row, or the folder a file's in. */
+function folderUnder(target: EventTarget): string {
+  const row = (target as HTMLElement).closest<HTMLElement>('[data-rel]');
+  const rel = row?.dataset.rel;
+  if (rel === undefined) return '';
+  return row?.hasAttribute('aria-expanded') ? rel : folderOf(rel);
+}
 
 export function FileTree({
   snapshot,
@@ -124,6 +138,65 @@ export function FileTree({
     setFlashing(reveal);
     latestRevealed.current?.();
   }, [reveal, expanded, filesVersion, latestRevealed]);
+
+  /* ------------------------------------------------- dragging between folders */
+
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [dropInto, setDropInto] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!dropInto || latestExpanded.current.has(dropInto)) return;
+    const timer = setTimeout(() => {
+      latestChange.current(new Set([...latestExpanded.current, dropInto]));
+    }, SPRING_OPEN_MS);
+    return () => clearTimeout(timer);
+  }, [dropInto, latestExpanded, latestChange]);
+
+  const dragRow = (rel: string) => ({
+    draggable: true,
+    onDragStart: (event: DragEvent<HTMLElement>) => {
+      previews?.cancel();
+      setDragging(rel);
+      event.dataTransfer.effectAllowed = 'all';
+      // Dropped on a note being edited, it becomes a link, as in Obsidian.
+      event.dataTransfer.setData(
+        'text/plain',
+        isNote(rel)
+          ? `[[${noteTitle(rel)}]]`
+          : snapshot.folders.has(rel)
+            ? rel
+            : `![[${fileName(rel)}]]`,
+      );
+    },
+    onDragEnd: () => {
+      setDragging(null);
+      setDropInto(null);
+    },
+  });
+
+  const onDragOver = (event: DragEvent<HTMLElement>) => {
+    // Only what's being dragged from this tree: files from elsewhere mean something else.
+    if (dragging === null) return;
+    const folder = folderUnder(event.target);
+    if (!canDropInto(dragging, folder)) {
+      setDropInto(null);
+      return;
+    }
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    setDropInto(folder);
+  };
+
+  const onDrop = (event: DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    const rel = dragging;
+    setDragging(null);
+    setDropInto(null);
+    if (rel === null) return;
+    const folder = folderUnder(event.target);
+    if (!canDropInto(rel, folder)) return;
+    withBusy(rel, () => actions.move(rel, folder, snapshot.folders.has(rel)));
+  };
 
   const toggle = (rel: string) => {
     const next = new Set(expanded);
@@ -249,7 +322,8 @@ export function FileTree({
         aria-level={depth + 1}
         aria-label={file.isNote ? undefined : file.name}
         data-rel={file.rel}
-        className={`${styles.row} ${isActive ? styles.active : ''} ${file.isNote ? '' : styles.attachment} ${flashing === file.rel ? styles.flash : ''}`}
+        {...dragRow(file.rel)}
+        className={`${styles.row} ${isActive ? styles.active : ''} ${file.isNote ? '' : styles.attachment} ${flashing === file.rel ? styles.flash : ''} ${dragging === file.rel ? styles.lifted : ''}`}
         onAnimationEnd={() => setFlashing(null)}
         style={{ paddingLeft: ROW_START + depth * INDENT + CHEVRON }}
         onPointerEnter={(event) => titleIfCut(event, file.rel)}
@@ -284,7 +358,11 @@ export function FileTree({
         const open = expanded.has(folder.rel);
         const isBusy = busy.has(folder.rel);
         return (
-          <div key={folder.rel} role="none">
+          <div
+            key={folder.rel}
+            role="none"
+            className={dropInto === folder.rel ? styles.dropInto : undefined}
+          >
             {renaming === folder.rel ? (
               <RenameRow
                 depth={depth}
@@ -298,7 +376,8 @@ export function FileTree({
                 aria-expanded={open}
                 aria-level={depth + 1}
                 data-rel={folder.rel}
-                className={`${styles.row} ${styles.folder} ${flashing === folder.rel ? styles.flash : ''}`}
+                {...dragRow(folder.rel)}
+                className={`${styles.row} ${styles.folder} ${flashing === folder.rel ? styles.flash : ''} ${dragging === folder.rel ? styles.lifted : ''}`}
                 onAnimationEnd={() => setFlashing(null)}
                 style={{ paddingLeft: ROW_START + depth * INDENT }}
                 onPointerEnter={(event) => titleIfCut(event, folder.rel)}
@@ -346,9 +425,15 @@ export function FileTree({
   return (
     <div
       ref={treeRoot}
-      className={styles.tree}
+      className={`${styles.tree} ${dropInto === '' ? styles.dropRoot : ''}`}
       role="tree"
       aria-label="Files"
+      onDragOver={onDragOver}
+      onDragLeave={(event) => {
+        // Moving between rows also fires this; only leaving the tree altogether counts.
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropInto(null);
+      }}
+      onDrop={onDrop}
       onContextMenu={(event) => menuFor(event, '', true)}
     >
       {renderFolder(root, 0)}

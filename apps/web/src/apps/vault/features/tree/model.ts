@@ -64,3 +64,7 @@ export function ancestors(rel: string): string[] {
   const parts = rel.split('/');
   return parts.slice(0, -1).map((_, index) => parts.slice(0, index + 1).join('/'));
 }
+
+/** Whether something can go into a folder: not where it already is, nor inside itself. */
+export const canDropInto = (rel: string, folder: string): boolean =>
+  rel !== folder && !folder.startsWith(`${rel}/`) && folderOf(rel) !== folder;

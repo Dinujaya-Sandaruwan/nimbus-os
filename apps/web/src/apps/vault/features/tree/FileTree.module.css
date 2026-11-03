@@ -76,6 +76,21 @@
 }
 
 /* Points out a row someone asked to see. */
+.lifted {
+  opacity: 0.5;
+}
+
+/* The whole folder that would take the drop, its open rows included. */
+.dropInto {
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.dropRoot {
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
 .flash {
   animation: pointOut 900ms ease-out;
 }

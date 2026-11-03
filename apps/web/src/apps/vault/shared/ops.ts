@@ -98,6 +98,23 @@ export async function renameEntry(
   }
 }
 
+/** Moves a file or folder into another folder, keeping its name. */
+export async function moveEntry(root: string, rel: string, folder: string): Promise<string | null> {
+  const name = fileName(rel);
+  const next = folder ? `${folder}/${name}` : name;
+  if (next === rel) return null;
+  try {
+    if (await fs.stat(abs(root, next))) {
+      throw new Error(`“${name}” already exists in that folder.`);
+    }
+    await fs.rename(abs(root, rel), abs(root, next));
+    return next;
+  } catch (error) {
+    reportError('Couldn’t move', error);
+    return null;
+  }
+}
+
 /** Copies a file beside itself under a name nothing there has. Returns where. */
 export async function duplicateEntry(root: string, rel: string): Promise<string | null> {
   const folder = folderOf(rel);

@@ -21,6 +21,7 @@ import {
   createLinkedNote,
   createNote,
   duplicateEntry,
+  moveEntry,
   renameEntry,
   trashEntry,
   writeNewNote,
@@ -153,6 +154,12 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
       },
       rename: (rel, name, isFolder) =>
         relocate(rel, isFolder, 'Couldn’t rename', () => renameEntry(root, rel, name, isFolder)),
+      move: (rel, folder, isFolder) =>
+        relocate(rel, isFolder, 'Couldn’t move', async () => {
+          const next = await moveEntry(root, rel, folder);
+          if (next && folder) onExpandFolder(folder);
+          return next;
+        }),
       trash: async (rel, isFolder) => {
         await track(
           (async () => {

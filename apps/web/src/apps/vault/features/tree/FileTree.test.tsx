@@ -1,4 +1,12 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,7 +17,7 @@ import { useContextMenu } from '@/shell/menu/context-menu';
 import type { MenuAction } from '@/shell/menu/types';
 
 import { FileTree, type TreeActions } from './FileTree';
-import { ancestors, buildTree, type TreeSort } from './model';
+import { ancestors, buildTree, canDropInto, type TreeSort } from './model';
 
 function file(rel: string): VaultFile {
   return {
@@ -46,6 +54,7 @@ function actions(): TreeActions {
     newNote: vi.fn(() => Promise.resolve()),
     newFolder: vi.fn(() => Promise.resolve()),
     rename: vi.fn(() => Promise.resolve()),
+    move: vi.fn(() => Promise.resolve()),
     trash: vi.fn(() => Promise.resolve()),
     duplicate: vi.fn(() => Promise.resolve()),
     reveal: vi.fn(),
@@ -309,5 +318,138 @@ describe('FileTree previews', () => {
     show.mockClear();
     fireEvent.mouseEnter(screen.getByRole('treeitem', { name: 'pic.png' }));
     expect(show).not.toHaveBeenCalled();
+  });
+});
+
+describe('dragging between folders', () => {
+  const FILES = ['A/One.md', 'B/Two.md', 'Top.md', 'pic.png'];
+  const FOLDERS = ['A', 'A/Sub', 'B'];
+
+  /** jsdom's drag events carry no dataTransfer, so one is given to them. */
+  function drag(kind: 'dragStart' | 'dragOver' | 'drop' | 'dragEnd', on: Element) {
+    const data = new Map<string, string>();
+    const event = createEvent[kind](on);
+    Object.defineProperty(event, 'dataTransfer', {
+      value: {
+        setData: (type: string, value: string) => data.set(type, value),
+        effectAllowed: '',
+        dropEffect: '',
+      },
+    });
+    fireEvent(on, event);
+    return { event, data };
+  }
+
+  const row = (name: string | RegExp) => screen.getByRole('treeitem', { name });
+
+  function setup() {
+    const move = vi.fn(() => Promise.resolve());
+    render(<Harness snapshot={snapshotOf(FILES, FOLDERS)} act={{ ...actions(), move }} />);
+    return move;
+  }
+
+  it('moves a note into the folder it is dropped on', () => {
+    const move = setup();
+    drag('dragStart', row('Top'));
+    const over = drag('dragOver', row('B'));
+    expect(over.event.defaultPrevented).toBe(true);
+    expect(row('B').parentElement?.className).toMatch(/dropInto/);
+    drag('drop', row('B'));
+    expect(move).toHaveBeenCalledWith('Top.md', 'B', false);
+    expect(row('B').parentElement?.className).not.toMatch(/dropInto/);
+  });
+
+  it('counts a drop on a file as its folder, and on empty space as the root', async () => {
+    const move = setup();
+    fireEvent.click(row('B'));
+    fireEvent.click(row('A'));
+    drag('dragStart', row('Two'));
+    drag('dragOver', row('One'));
+    drag('drop', row('One'));
+    expect(move).toHaveBeenCalledWith('B/Two.md', 'A', false);
+
+    await waitFor(() => expect(row('Two').querySelector('[role="status"]')).toBeNull());
+    drag('dragStart', row('Two'));
+    const tree = screen.getByRole('tree');
+    drag('dragOver', tree);
+    expect(tree.className).toMatch(/dropRoot/);
+    drag('drop', tree);
+    expect(move).toHaveBeenCalledWith('B/Two.md', '', false);
+  });
+
+  it('moves a folder, saying it is one', () => {
+    const move = setup();
+    drag('dragStart', row('A'));
+    drag('dragOver', row('B'));
+    drag('drop', row('B'));
+    expect(move).toHaveBeenCalledWith('A', 'B', true);
+  });
+
+  it('won’t drop something where it already is, or a folder inside itself', () => {
+    const move = setup();
+    fireEvent.click(row('A'));
+    drag('dragStart', row('A'));
+    expect(drag('dragOver', row('Sub')).event.defaultPrevented).toBe(false);
+    expect(drag('dragOver', row('A')).event.defaultPrevented).toBe(false);
+    drag('drop', row('Sub'));
+    drag('dragEnd', row('A'));
+    drag('dragStart', row('Top'));
+    expect(drag('dragOver', screen.getByRole('tree')).event.defaultPrevented).toBe(false);
+    drag('drop', screen.getByRole('tree'));
+    expect(move).not.toHaveBeenCalled();
+  });
+
+  it('ignores things dragged in from elsewhere', () => {
+    const move = setup();
+    expect(drag('dragOver', row('B')).event.defaultPrevented).toBe(false);
+    drag('drop', row('B'));
+    expect(move).not.toHaveBeenCalled();
+  });
+
+  it('forgets the drag when it is called off', () => {
+    setup();
+    drag('dragStart', row('Top'));
+    drag('dragOver', row('B'));
+    drag('dragEnd', row('Top'));
+    expect(row('B').parentElement?.className).not.toMatch(/dropInto/);
+    expect(drag('dragOver', row('B')).event.defaultPrevented).toBe(false);
+  });
+
+  it('opens a closed folder when something rests over it', () => {
+    vi.useFakeTimers();
+    try {
+      setup();
+      drag('dragStart', row('Top'));
+      drag('dragOver', row('A'));
+      act(() => {
+        vi.advanceTimersByTime(599);
+      });
+      expect(row('A')).toHaveAttribute('aria-expanded', 'false');
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(row('A')).toHaveAttribute('aria-expanded', 'true');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('carries a link for dropping into a note being edited', () => {
+    setup();
+    expect(drag('dragStart', row('Top')).data.get('text/plain')).toBe('[[Top]]');
+    drag('dragEnd', row('Top'));
+    expect(drag('dragStart', row(/pic/)).data.get('text/plain')).toBe('![[pic.png]]');
+  });
+});
+
+describe('canDropInto', () => {
+  it('allows another folder and the root, but not home or inside itself', () => {
+    expect(canDropInto('A/One.md', 'B')).toBe(true);
+    expect(canDropInto('A/One.md', '')).toBe(true);
+    expect(canDropInto('A/One.md', 'A')).toBe(false);
+    expect(canDropInto('Top.md', '')).toBe(false);
+    expect(canDropInto('A', 'A')).toBe(false);
+    expect(canDropInto('A', 'A/Sub')).toBe(false);
+    expect(canDropInto('A', 'AB')).toBe(true);
   });
 });

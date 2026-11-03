@@ -14,11 +14,14 @@ import { useVaultActions } from './useVaultActions';
 // ops.ts works on the desktop's filesystem; here the same thing happens to the fake one.
 const moves = vi.hoisted(() => ({
   rename: null as ((rel: string, name: string) => string | null) | null,
+  move: null as ((rel: string, folder: string) => string | null) | null,
 }));
 vi.mock('../shared/ops', async (actual) => ({
   ...(await actual<typeof Ops>()),
   renameEntry: (_root: string, rel: string, name: string) =>
     Promise.resolve(moves.rename?.(rel, name) ?? null),
+  moveEntry: (_root: string, rel: string, folder: string) =>
+    Promise.resolve(moves.move?.(rel, folder) ?? null),
 }));
 
 async function setup(tree: Record<string, string>) {
@@ -36,19 +39,27 @@ async function setup(tree: Record<string, string>) {
     io.put(`/v/${next}`, text);
     return next;
   };
+  moves.move = (rel, folder) => {
+    const text = io.text(`/v/${rel}`) ?? '';
+    io.remove(`/v/${rel}`);
+    const next = `${folder}/${rel}`;
+    io.put(`/v/${next}`, text);
+    return next;
+  };
   const engine: Engine = { root: '/v', io, index, store };
   const onMoved = vi.fn();
+  const onExpandFolder = vi.fn();
   const setTabs = vi.fn();
   const { result } = renderHook(() =>
     useVaultActions(engine, {
       setTabs,
       track: (work) => work,
       onSearch: vi.fn(),
-      onExpandFolder: vi.fn(),
+      onExpandFolder,
       onMoved,
     }),
   );
-  return { io, store, onMoved, setTabs, tree: result.current.tree };
+  return { io, store, onMoved, onExpandFolder, setTabs, tree: result.current.tree };
 }
 
 const toasts = () => useNotificationsStore.getState().items.map(({ title }) => title);
@@ -102,5 +113,22 @@ describe('renaming a note', () => {
     await act(() => tree.rename('Old.md', 'New', false));
     expect(io.text('/v/A.md')).toBe('[[Old]]');
     expect(onMoved).not.toHaveBeenCalled();
+  });
+});
+
+describe('dragging a note to another folder', () => {
+  it('fixes what a move breaks, and opens the folder it went into', async () => {
+    const { io, tree, onMoved, onExpandFolder } = await setup({
+      '/v/Me.md': '[[./Other]]',
+      '/v/Other.md': 'see [Me](Me.md) and [[Me]]',
+      '/v/Sub/x.md': 'x',
+    });
+    await act(() => tree.move('Me.md', 'Sub', false));
+    expect(io.text('/v/Sub/Me.md')).toBe('[[../Other]]');
+    // A bare name finds it anywhere, so only one of the other note's links had to change.
+    expect(io.text('/v/Other.md')).toBe('see [Me](Me.md) and [[Me]]');
+    expect(onMoved).toHaveBeenCalledWith('Me.md', 'Sub/Me.md');
+    expect(onExpandFolder).toHaveBeenCalledWith('Sub');
+    expect(toasts()).toEqual(['Updated links in 1 note']);
   });
 });
