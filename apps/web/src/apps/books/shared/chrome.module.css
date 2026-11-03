@@ -411,6 +411,32 @@
   color: var(--text-secondary);
 }
 
+/*
+ * Scrolling text fades out before it reaches the window controls and the way back, which stay
+ * on the page when the bars have gone, and before the page position at the foot.
+ */
+.reader::before,
+.reader::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.reader::before {
+  top: 0;
+  height: 56px;
+  background: linear-gradient(var(--reader-bg) 62%, transparent);
+}
+
+.reader::after {
+  bottom: 0;
+  height: 40px;
+  background: linear-gradient(transparent, var(--reader-bg) 62%);
+}
+
 /* Where you are, quietly, while the bars are away. */
 .folio {
   position: absolute;
