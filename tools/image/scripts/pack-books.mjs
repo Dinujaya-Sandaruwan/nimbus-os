@@ -20,21 +20,8 @@ import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import {
-  bookFileName,
-  epubBook,
-  pdfBook,
-  readEpub,
-  uniqueBookName,
-} from './books.mjs';
-import {
-  blobStore,
-  OWNER_ID,
-  packIndex,
-  S_IFDIR,
-  S_IFREG,
-  writeIndex,
-} from './pack-common.mjs';
+import { bookFileName, epubBook, pdfBook, readEpub, uniqueBookName } from './books.mjs';
+import { blobStore, OWNER_ID, packIndex, S_IFDIR, S_IFREG, writeIndex } from './pack-common.mjs';
 import { COMPRESSED } from './project-filter.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -131,12 +118,56 @@ let pdfjs;
 async function loadPdfjs() {
   if (!pdfjs) {
     const entry = webRequire.resolve('pdfjs-dist/legacy/build/pdf.mjs');
-    pdfjs = { lib: await import(pathToFileURL(entry).href), root: join(dirname(entry), '..', '..') };
+    pdfjs = {
+      lib: await import(pathToFileURL(entry).href),
+      root: join(dirname(entry), '..', '..'),
+    };
   }
   return pdfjs;
 }
 
-/** A PDF's page count and metadata, and its first page when Node can draw it. */
+/** How far into a PDF to look past blank pages for its cover. */
+const COVER_PAGES = 3;
+/** More letters than this on a page, and it's a page of the book rather than a cover. */
+const MAX_COVER_LETTERS = 400;
+
+/** Whether a page's RGBA pixels are all close to one colour. */
+function looksBlank(pixels) {
+  const STEP = 4 * 16;
+  let count = 0;
+  let sum = 0;
+  let squares = 0;
+  for (let at = 0; at + 2 < pixels.length; at += STEP) {
+    const shade = (pixels[at] + pixels[at + 1] + pixels[at + 2]) / 3;
+    count += 1;
+    sum += shade;
+    squares += shade * shade;
+  }
+  return count === 0 || squares / count - (sum / count) ** 2 < 9;
+}
+
+/** The first page with something to show, or null if that's a page of text or nothing does. */
+async function drawCover(doc) {
+  for (let number = 1; number <= Math.min(doc.numPages, COVER_PAGES); number += 1) {
+    const page = await doc.getPage(number);
+    const { items } = await page.getTextContent();
+    const letters = items.reduce((sum, item) => sum + (item.str?.trim().length ?? 0), 0);
+    if (letters > MAX_COVER_LETTERS) return null;
+    const scale = COVER_HEIGHT / page.getViewport({ scale: 1 }).height;
+    const viewport = page.getViewport({ scale });
+    const { canvas, context } = doc.canvasFactory.create(
+      Math.ceil(viewport.width),
+      Math.ceil(viewport.height),
+    );
+    await page.render({ canvas, viewport }).promise;
+    if (!looksBlank(context.getImageData(0, 0, canvas.width, canvas.height).data)) {
+      return encodeCover(canvas.toBuffer('image/png'));
+    }
+  }
+  return null;
+}
+
+/** A PDF's page count and metadata, and its cover when Node can draw it. */
 async function readPdf(data) {
   const { lib, root } = await loadPdfjs();
   const task = lib.getDocument({
@@ -151,20 +182,14 @@ async function readPdf(data) {
     const doc = await task.promise;
     const { info } = await doc.getMetadata().catch(() => ({ info: {} }));
     let cover = null;
+    let drawn = true;
     try {
-      const page = await doc.getPage(1);
-      const scale = COVER_HEIGHT / page.getViewport({ scale: 1 }).height;
-      const viewport = page.getViewport({ scale });
-      const { canvas } = doc.canvasFactory.create(
-        Math.ceil(viewport.width),
-        Math.ceil(viewport.height),
-      );
-      await page.render({ canvas, viewport }).promise;
-      cover = await encodeCover(canvas.toBuffer('image/png'));
+      cover = await drawCover(doc);
     } catch {
       // No canvas here, or a page it can't draw: the desktop draws it when first seen.
+      drawn = false;
     }
-    return { pages: doc.numPages, title: info?.Title, author: info?.Author, cover };
+    return { pages: doc.numPages, title: info?.Title, author: info?.Author, cover, drawn };
   } finally {
     await task.destroy();
   }
@@ -178,7 +203,8 @@ async function examine(shown, data) {
       report.notBooks.push(`${shown}  (${pdf.pages} of at least ${MIN_PDF_PAGES} pages)`);
       return null;
     }
-    if (!pdf.cover) report.coverAtRuntime.push(shown);
+    if (!pdf.drawn) report.coverAtRuntime.push(shown);
+    else if (!pdf.cover) report.noCover.push(shown);
     return { book: pdfBook(pdf, basename(shown)), cover: pdf.cover, extension: '.pdf' };
   }
 

@@ -15,18 +15,26 @@ const { strToU8, zipSync } = webRequire('fflate');
 const sharp = webRequire('sharp');
 const script = join(here, 'pack-books.mjs');
 
-/** A real PDF of blank pages, with invented metadata. */
-function pdf(pages, { title, author } = {}) {
+/** A real PDF with invented metadata, whose pages are blank unless `draw` gives them content. */
+function pdf(pages, { title, author, draw } = {}) {
   const kids = Array.from({ length: pages }, (_, index) => `${index + 4} 0 R`).join(' ');
+  const font =
+    '/Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>';
+  const streams = [];
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     `<< /Type /Pages /Count ${pages} /Kids [${kids}] >>`,
     `<< ${title ? `/Title (${title}) ` : ''}${author ? `/Author (${author}) ` : ''}>>`,
-    ...Array.from(
-      { length: pages },
-      () => '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 450] >>',
-    ),
+    ...Array.from({ length: pages }, (_, index) => {
+      const content = draw?.(index);
+      if (content) streams.push(content);
+      const contents = content ? `${font} /Contents ${pages + 3 + streams.length} 0 R ` : '';
+      return `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 450] ${contents}>>`;
+    }),
   ];
+  for (const stream of streams) {
+    objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+  }
   let body = '%PDF-1.4\n';
   const offsets = objects.map((object, index) => {
     const at = body.length;
@@ -55,9 +63,7 @@ function epub({ title, author, cover, locked }) {
           ),
         }
       : {}),
-    'b.opf': strToU8(
-      `<dc:title>${title}</dc:title><dc:creator>${author}</dc:creator>${coverItem}`,
-    ),
+    'b.opf': strToU8(`<dc:title>${title}</dc:title><dc:creator>${author}</dc:creator>${coverItem}`),
     ...(cover ? { 'c.png': cover } : {}),
   });
 }
@@ -98,6 +104,19 @@ test('packs a folder of books', async (t) => {
       author: 'A Typesetter',
     }),
     'one-pager.pdf': pdf(1, { title: 'A Short Letter' }),
+    'door.pdf': pdf(12, {
+      title: 'Painted Door',
+      author: 'Cara Moss',
+      draw: (page) => (page === 1 ? '0.2 0.4 0.8 rg 20 20 260 410 re f' : null),
+    }),
+    'plain.pdf': pdf(12, {
+      title: 'Plain Words',
+      author: 'Dan Ward',
+      draw: (page) =>
+        page === 0
+          ? `BT /F1 6 Tf 8 TL 10 430 Td ${'(plain words filling up a whole page) Tj T* '.repeat(40)}ET`
+          : null,
+    }),
     'broken.epub': Buffer.from('not a zip'),
     'notes.txt': Buffer.from('notes'),
     '.hidden.epub': saltBook,
@@ -115,6 +134,8 @@ test('packs a folder of books', async (t) => {
     'Ember - Ben Hart (2).epub',
     'Ember - Ben Hart.epub',
     'Long Field - Ana Field.pdf',
+    'Painted Door - Cara Moss.pdf',
+    'Plain Words - Dan Ward.pdf',
     'Salt - Ana Field.epub',
   ]);
   assert.match(readFileSync(join(out, 'version.txt'), 'utf8'), /^[0-9a-f]{16}\n$/);
@@ -130,6 +151,9 @@ test('packs a folder of books', async (t) => {
   const coverNames = covers[6].map((node) => node[0]);
   assert.ok(coverNames.includes('Salt - Ana Field.epub.webp'));
   assert.ok(!coverNames.includes('Ember - Ben Hart.epub.webp'));
+  assert.ok(coverNames.includes('Painted Door - Cara Moss.pdf.webp'), 'past a blank first page');
+  assert.ok(!coverNames.includes('Plain Words - Dan Ward.pdf.webp'), 'a page of text is no cover');
+  assert.ok(!coverNames.includes('Long Field - Ana Field.pdf.webp'), 'nor is a blank book');
   const sidecar = covers[6].find((node) => node[0] === 'Salt - Ana Field.epub.webp');
   const shape = await sharp(blob(out, sidecar)).metadata();
   assert.equal(shape.format, 'webp');
@@ -137,12 +161,15 @@ test('packs a folder of books', async (t) => {
   assert.equal(shape.width, 400);
 
   const report = readFileSync(reportPath, 'utf8');
-  assert.match(report, /Exact copies dropped \(1\):\n.*salt \(Z-Library\)\.epub .*same bytes as downloadfile\.epub/);
+  assert.match(
+    report,
+    /Exact copies dropped \(1\):\n.*salt \(Z-Library\)\.epub .*same bytes as downloadfile\.epub/,
+  );
   assert.match(report, /Not books \(1\):\none-pager\.pdf {2}\(1 of at least 10 pages\)/);
   assert.match(report, /DRM[^\n]*\(1\):\ncopy-of-ember\.epub/);
   assert.match(report, /Unreadable \(1\):\nbroken\.epub/);
   assert.match(report, /Other kinds of file \(1\):\nnotes\.txt/);
-  assert.match(report, /No cover inside[^\n]*\(2\):/);
+  assert.match(report, /No cover inside[^\n]*\(4\):/);
   assert.match(report, /Salt - Ana Field\.epub {2}\(was downloadfile\.epub\)/);
 
   // The source folder is untouched.
