@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cuesAt, decodeSubtitles, parseSubtitles } from './parse';
+import { cuesAt, decodeSubtitles, parseSubtitles, spaceSentences } from './parse';
 
 describe('parseSubtitles', () => {
   it('reads SubRip, with its tags off and Windows line ends', () => {
@@ -37,6 +37,17 @@ describe('parseSubtitles', () => {
     );
     expect(cues.map((cue) => cue.text)).toEqual(['Early', 'Late']);
     expect(parseSubtitles('')).toEqual([]);
+  });
+});
+
+describe('spaceSentences', () => {
+  it('parts Sinhala sentences that run together', () => {
+    expect(spaceSentences('\u0DB8\u0DDA.\u0D9A\u0DD2')).toBe('\u0DB8\u0DDA. \u0D9A\u0DD2');
+    expect(spaceSentences('\u0DB8\u0DDA?\u0D9A\u0DD2')).toBe('\u0DB8\u0DDA? \u0D9A\u0DD2');
+  });
+
+  it('leaves numbers and spaced sentences alone', () => {
+    expect(spaceSentences('3.5 \u0DB8\u0DDA. \u0D9A\u0DD2')).toBe('3.5 \u0DB8\u0DDA. \u0D9A\u0DD2');
   });
 });
 

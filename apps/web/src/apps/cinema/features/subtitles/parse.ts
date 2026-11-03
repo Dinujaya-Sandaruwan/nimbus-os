@@ -101,6 +101,11 @@ export function parseSubtitles(raw: string): Cue[] {
 }
 
 /** The lines showing at `time`. Cues are in start order; overlaps come back together. */
+/** Machine translation runs Sinhala sentences together with no space after the full stop. */
+export function spaceSentences(line: string): string {
+  return line.replace(/([.!?])(?=[\u0D80-\u0DFF])/g, '$1 ');
+}
+
 export function cuesAt(cues: Cue[], time: number): Cue[] {
   let low = 0;
   let high = cues.length;
