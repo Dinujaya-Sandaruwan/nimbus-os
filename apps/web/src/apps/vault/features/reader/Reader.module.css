@@ -38,7 +38,7 @@
   text-decoration: underline;
 }
 
-/* Obsidian's scale: each level a clear step, the top three with more air above. */
+/* Each level a clear step below the next, and all of them below the note's title. */
 .h1,
 .h2,
 .h3,
@@ -52,35 +52,35 @@
 }
 
 .h1 {
-  margin-top: 1.1em;
-  font-size: 1.802em;
+  margin-top: 1.2em;
+  font-size: 1.6em;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .h2 {
-  margin-top: 1.1em;
-  font-size: 1.602em;
+  margin-top: 1.2em;
+  font-size: 1.36em;
   font-weight: 650;
   letter-spacing: -0.015em;
 }
 
 .h3 {
-  margin-top: 1.15em;
-  font-size: 1.424em;
+  margin-top: 1.25em;
+  font-size: 1.18em;
 }
 
 .h4 {
-  font-size: 1.266em;
+  font-size: 1.05em;
 }
 
 .h5 {
-  font-size: 1.125em;
+  font-size: 1em;
 }
 
 .h6 {
   color: var(--text-secondary);
-  font-size: 1em;
+  font-size: 0.9em;
 }
 
 /* What a jump to a heading leaves above it. */

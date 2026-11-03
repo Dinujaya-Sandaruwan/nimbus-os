@@ -75,35 +75,35 @@
 }
 
 .editor :global(.cm-content) :global(.cm-vh1) {
-  padding-top: max(2px, calc(1.1em - 12.8px));
-  font-size: 1.802em;
+  padding-top: max(2px, calc(1.2em - 12.8px));
+  font-size: 1.6em;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .editor :global(.cm-content) :global(.cm-vh2) {
-  padding-top: max(2px, calc(1.1em - 12.8px));
-  font-size: 1.602em;
+  padding-top: max(2px, calc(1.2em - 12.8px));
+  font-size: 1.36em;
   font-weight: 650;
   letter-spacing: -0.015em;
 }
 
 .editor :global(.cm-content) :global(.cm-vh3) {
-  padding-top: max(2px, calc(1.15em - 12.8px));
-  font-size: 1.424em;
+  padding-top: max(2px, calc(1.25em - 12.8px));
+  font-size: 1.18em;
 }
 
 .editor :global(.cm-content) :global(.cm-vh4) {
-  font-size: 1.266em;
+  font-size: 1.05em;
 }
 
 .editor :global(.cm-content) :global(.cm-vh5) {
-  font-size: 1.125em;
+  font-size: 1em;
 }
 
 .editor :global(.cm-content) :global(.cm-vh6) {
   color: var(--text-secondary);
-  font-size: 1em;
+  font-size: 0.9em;
 }
 
 .editor :global(.cm-content) :global(.cm-vFirst) {
