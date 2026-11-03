@@ -109,6 +109,26 @@ was renamed, and what was skipped and why. Exact copies, PDFs under 10 pages and
 unreadable files are left out; locked (DRM) EPUBs are flagged. Pass `--dry-run`
 to get the report without writing a pack.
 
+## Password-protected folders
+
+Files asks for a password before opening the folders listed in
+`apps/web/src/system/locks/folders.ts`. Set it in `apps/web/.env.local`, which git
+ignores (`.env.example` shows the name), and restart the server:
+
+```sh
+PEPOL_LOCKED_FOLDERS_PASSWORD=your-password
+```
+
+The page only ever gets a salted PBKDF2 hash. With no password set, the folders stay
+shut. In the machine they belong to root, so the Terminal and other apps can't open
+them either, until they're unlocked.
+
+**This keeps people at the desktop out. It isn't encryption.** Anyone with `sudo` in
+the Terminal can get in. The hash is in the page, so a weak password can be guessed
+offline. The files themselves are in the image and pack files on the server, where
+anyone who can reach the server can fetch them. Leave private work out of any pack
+you deploy publicly, rather than relying on this lock.
+
 ## The documents pack (local only)
 
 `pnpm image:documents` packs the owner's folders, named in

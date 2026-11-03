@@ -10,6 +10,8 @@
     "vite.config.ts",
     "vitest.config.ts",
     "local-pack-plugin.ts",
-    "local-pack-plugin.test.ts"
+    "local-pack-plugin.test.ts",
+    "lock-verifier.ts",
+    "lock-verifier.test.ts"
   ]
 }

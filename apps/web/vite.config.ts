@@ -6,6 +6,7 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
+import { lockVerifierFromEnv } from './lock-verifier.ts';
 import { localPack } from './local-pack-plugin.ts';
 import pkg from './package.json' with { type: 'json' };
 
@@ -77,6 +78,9 @@ export default defineConfig({
   appType: 'mpa',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __LOCK_VERIFIER__: JSON.stringify(
+      lockVerifierFromEnv(fileURLToPath(new URL('.', import.meta.url))),
+    ),
   },
   resolve: {
     alias: {
