@@ -7,6 +7,7 @@ import { idbStorage } from '@/lib/idb-storage';
 export type SubtitleColor = 'white' | 'yellow' | 'cyan';
 export type SubtitleBackdrop = 'none' | 'shadow' | 'box';
 export type PictureFit = 'fit' | 'fill' | 'stretch';
+export type SoundPreset = 'normal' | 'voices' | 'night';
 
 export interface Place {
   time: number;
@@ -20,6 +21,7 @@ interface PrefsData {
   muted: boolean;
   speed: number;
   fit: PictureFit;
+  soundPreset: SoundPreset;
   subtitleSize: number;
   subtitleColor: SubtitleColor;
   subtitleBackdrop: SubtitleBackdrop;
@@ -45,6 +47,7 @@ export const usePrefs = create<PrefsState>()(
       muted: false,
       speed: 1,
       fit: 'fit',
+      soundPreset: 'normal',
       subtitleSize: 1,
       subtitleColor: 'white',
       subtitleBackdrop: 'shadow',

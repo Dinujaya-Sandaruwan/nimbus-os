@@ -87,7 +87,8 @@ export function Player({
   const speed = usePrefs((prefs) => prefs.speed);
   const fit = usePrefs((prefs) => prefs.fit);
   const update = usePrefs((prefs) => prefs.update);
-  useAudioBoost(video, volume, muted);
+  const soundPreset = usePrefs((prefs) => prefs.soundPreset);
+  useAudioBoost(video, volume, muted, soundPreset);
 
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [shown, setShown] = useState(true);

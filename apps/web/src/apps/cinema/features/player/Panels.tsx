@@ -9,6 +9,7 @@ import { PanelSlider } from './PanelSlider';
 import styles from './Panels.module.css';
 import { PictureControls } from './PictureControls';
 import type { PictureLook } from './pictureLook';
+import { SoundControls } from './SoundControls';
 
 /** Minutes, or 'end' for the end of the film. */
 export type SleepChoice = number | 'end' | null;
@@ -86,23 +87,7 @@ export function SettingsPanel({
         onChange={onSpeed}
       />
       <PictureControls look={look} onLook={onLook} />
-      {audioTracks.length > 1 && (
-        <>
-          <h3>Sound</h3>
-          <div className={styles.chips}>
-            {audioTracks.map((track) => (
-              <button
-                key={track.id}
-                type="button"
-                aria-pressed={track.enabled}
-                onClick={() => onAudioTrack(track.id)}
-              >
-                {track.label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+      <SoundControls tracks={audioTracks} onTrack={onAudioTrack} />
       <h3>
         <Moon size={12} /> Stop playing after
       </h3>
