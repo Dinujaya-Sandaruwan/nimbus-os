@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { getApp, useApps } from '@/apps/registry';
 import { LauncherIcon } from '@/icons/apps/LauncherIcon';
+import { MENUBAR_HEIGHT, useLayoutStore } from '@/stores/layout';
 import { useSettingsStore } from '@/stores/settings';
 import { runningAppIds, useWindowsStore } from '@/stores/windows';
 import { useLaunching } from '@/system/launch';
@@ -13,6 +14,7 @@ import styles from './Dock.module.css';
 import { DockApp } from './DockApp';
 import { DockItem } from './DockItem';
 import { DockTrash } from './DockTrash';
+import { fitDock } from './fit';
 
 /** Dock entry that opens the Launcher rather than an app window. */
 const LAUNCHER_ID = 'launcher';
@@ -20,13 +22,17 @@ const LAUNCHER_ID = 'launcher';
 /** Distance from the screen edge (px) that reveals an auto-hidden dock. */
 const REVEAL_ZONE = 6;
 
+/** Clear space kept between the dock and the screen edges along its length (px). */
+const SCREEN_MARGIN = 16;
+
 export function Dock() {
   const pinned = useSettingsStore((s) => s.dockApps);
-  const baseSize = useSettingsStore((s) => s.dockSize);
+  const chosenSize = useSettingsStore((s) => s.dockSize);
   const magnification = useSettingsStore((s) => s.dockMagnification);
-  const magnifiedSize = useSettingsStore((s) => s.dockMagnifiedSize);
+  const chosenMagnifiedSize = useSettingsStore((s) => s.dockMagnifiedSize);
   const position = useSettingsStore((s) => s.dockPosition);
   const autohide = useSettingsStore((s) => s.dockAutohide);
+  const viewport = useLayoutStore((s) => s.viewport);
   const windows = useWindowsStore((s) => s.windows);
   const fullscreen = useWindowsStore((s) =>
     Object.values(s.windows).some(
@@ -52,6 +58,14 @@ export function Dock() {
     // allApps: pinned and running apps may be added after the Dock renders.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pinned, running, launching, allApps]);
+
+  // Shrink rather than run off the screen when the window can't hold every icon.
+  const { size: baseSize, magnifiedSize: maxSize } = fitDock({
+    count: items.length + 1,
+    size: chosenSize,
+    magnifiedSize: magnification ? Math.max(chosenMagnifiedSize, chosenSize) : chosenSize,
+    room: (vertical ? viewport.height - MENUBAR_HEIGHT : viewport.width) - SCREEN_MARGIN,
+  });
 
   const hidden = (autohide || fullscreen) && !revealed;
 
@@ -80,7 +94,6 @@ export function Dock() {
       : position === 'left'
         ? { x: -offscreen }
         : { x: offscreen };
-  const maxSize = magnification ? Math.max(magnifiedSize, baseSize) : baseSize;
   const apps = new Map(allApps.map((app) => [app.id, app]));
 
   return (

@@ -1,6 +1,7 @@
 import { motion, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { MAGNIFY_RANGE } from './fit';
 import { registerDockTarget } from './targets';
 import styles from './Dock.module.css';
 
@@ -28,9 +29,6 @@ interface DockItemProps {
   drop?: DockDrop;
 }
 
-/** How far from the pointer (in px) icons are still magnified. */
-const RANGE = 150;
-
 export function DockItem({
   id,
   label,
@@ -56,8 +54,8 @@ export function DockItem({
     const rect = element.getBoundingClientRect();
     const centre = vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
     const distance = Math.abs(value - centre);
-    if (distance >= RANGE) return baseSize;
-    const falloff = (Math.cos((distance / RANGE) * Math.PI) + 1) / 2;
+    if (distance >= MAGNIFY_RANGE) return baseSize;
+    const falloff = (Math.cos((distance / MAGNIFY_RANGE) * Math.PI) + 1) / 2;
     return baseSize + (maxSize - baseSize) * falloff;
   });
   const size = useSpring(target, { mass: 0.1, stiffness: 190, damping: 14 });
