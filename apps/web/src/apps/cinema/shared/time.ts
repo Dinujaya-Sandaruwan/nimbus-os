@@ -7,8 +7,9 @@ export function clock(seconds: number): string {
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
 }
 
-/** "1 hr 48 min", for a film's running time. */
+/** "1 hr 48 min", for a film's running time, or "1:30" for a clip too short to round. */
 export function runtime(seconds: number): string {
+  if (seconds < 600) return clock(seconds);
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return `${Math.max(1, minutes)} min`;
   const rest = minutes % 60;
