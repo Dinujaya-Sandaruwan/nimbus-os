@@ -108,7 +108,15 @@ export function useLibrary(): LibraryState {
           if (entry) out.push(entry);
           else index.removeExtra(path);
         }
-        const records = out.map((entry) => recordFor(entry, index.records));
+        // The same file reached by two paths is one book, and the first path found is the one kept.
+        const records = [
+          ...new Map(
+            out.toReversed().map((entry) => {
+              const record = recordFor(entry, index.records);
+              return [record.id, record] as const;
+            }),
+          ).values(),
+        ].reverse();
         index.remember(records);
         if (alive) setFound({ records, entries: out });
       } finally {
