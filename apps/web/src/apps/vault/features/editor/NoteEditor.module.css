@@ -76,7 +76,7 @@
 }
 
 .editor :global(.cm-vSource) :global(.cm-content) {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), var(--font-sans);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -167,7 +167,7 @@
   padding: 0.1em 0.35em;
   border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--accent) 9%, var(--surface-sunken));
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), var(--font-sans);
   font-size: 0.86em;
 }
 
@@ -238,7 +238,7 @@
   border-bottom-width: 2px;
   border-radius: var(--radius-xs);
   background: var(--surface-raised);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), var(--font-sans);
   font-size: 0.82em;
 }
 
@@ -382,7 +382,7 @@
 .editor :global(.cm-content) :global(.cm-vCode) {
   padding: 0 14px;
   background: var(--surface-sunken);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), var(--font-sans);
   font-size: 12.5px;
   line-height: 1.55;
 }
@@ -444,7 +444,7 @@
 }
 
 .editor :global(.cm-content) :global(.cm-vTableSource) {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), var(--font-sans);
   font-size: 13px;
 }
 

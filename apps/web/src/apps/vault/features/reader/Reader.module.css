@@ -319,7 +319,7 @@ ol.list > .item::marker {
   padding: 0.1em 0.35em;
   border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--accent) 9%, var(--surface-sunken));
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), var(--font-sans);
   font-size: 0.86em;
 }
 
@@ -372,7 +372,7 @@ ol.list > .item::marker {
   margin: 0;
   overflow-x: auto;
   padding: 0 14px 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), var(--font-sans);
   font-size: 12.5px;
   line-height: 1.55;
   overflow-wrap: normal;
@@ -660,7 +660,7 @@ details[open] > summary .calloutChevron {
   padding: 10px 14px;
   border-radius: var(--radius-md);
   background: var(--surface-sunken);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), var(--font-sans);
   font-size: 12.5px;
   overflow-wrap: normal;
   white-space: pre;
@@ -700,7 +700,7 @@ details[open] > summary .calloutChevron {
   border-bottom-width: 2px;
   border-radius: var(--radius-xs);
   background: var(--surface-raised);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), var(--font-sans);
   font-size: 0.82em;
 }
 
