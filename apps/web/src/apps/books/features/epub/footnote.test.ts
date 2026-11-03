@@ -38,7 +38,10 @@ describe('footnotes', () => {
       parse('<aside id="m"><p>Another note</p></aside><aside id="n"> <div></div></aside>'),
       parse('<aside id="n"><p>The real words</p></aside>'),
     ];
-    const read = (at: number) => Promise.resolve(chapters[at] as Document);
+    const read = (at: number) => {
+      const chapter = chapters[at];
+      return chapter ? Promise.resolve(chapter) : Promise.reject(new Error('No such chapter'));
+    };
     await expect(findNote(link, 0, 'n', read, 2)).resolves.toEqual({ spine: 1, paragraphs: ['The real words'] });
     await expect(findNote(link, 0, 'm', read, 2)).resolves.toEqual({ spine: 0, paragraphs: ['Another note'] });
     await expect(findNote(link, 0, 'gone', read, 2)).resolves.toBeNull();
