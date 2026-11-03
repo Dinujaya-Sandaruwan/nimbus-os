@@ -28,6 +28,7 @@ import {
   type PlayerAction,
 } from './keys';
 import { PictureAway, PictureWindow } from './PictureWindow';
+import { lookForNextFilm, lookStyle, PLAIN_LOOK, type PictureLook } from './pictureLook';
 import { ChaptersPanel, HelpPanel, SettingsPanel, StatsOverlay, type SleepChoice } from './Panels';
 import panelStyles from './Panels.module.css';
 import styles from './Player.module.css';
@@ -102,6 +103,7 @@ export function Player({
   const [countdown, setCountdown] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [audioTracks, setAudioTracks] = useState<AudioTrackInfo[]>([]);
+  const [look, setLook] = useState<PictureLook>(PLAIN_LOOK);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seekRun = useRef({ total: 0, at: 0 });
 
@@ -162,6 +164,7 @@ export function Player({
       setLoop({ a: null, b: null });
       setCountdown(null);
       setResumed(null);
+      setLook(lookForNextFilm);
       // What it showed was about the last film, which may have chapters where this one has none.
       setPanel(null);
     };
@@ -345,11 +348,15 @@ export function Player({
   const togglePip = picture.toggle;
 
   const cycleFit = useCallback(() => {
+    if (look.aspect !== 'auto') {
+      say(`Picture: held at ${look.aspect}`);
+      return;
+    }
     const order = ['fit', 'fill', 'stretch'] as const;
     const after = order[(order.indexOf(fit) + 1) % order.length] ?? 'fit';
     update({ fit: after });
     say(`Picture: ${after}`);
-  }, [fit, update, say]);
+  }, [fit, look.aspect, update, say]);
 
   const openPanel = useCallback((id: PanelId) => {
     setPanel((was) => (was === id ? null : id));
@@ -480,6 +487,11 @@ export function Player({
     }
   }, [panelOpen, front]);
 
+  const clickPicture = () => {
+    if (panel) setPanel(null);
+    else toggle();
+  };
+
   const objectFit = fit === 'fill' ? 'cover' : fit === 'stretch' ? 'fill' : 'contain';
   const chapter = chapterAt(chapters, state.time);
   const problem = loaded?.problem ?? null;
@@ -497,6 +509,13 @@ export function Player({
       data-dragging={dragging || undefined}
       tabIndex={-1}
       onKeyDown={takeKey}
+      // A picture given another shape leaves bars of the player showing: they act as the picture.
+      onClick={(event) => {
+        if (event.target === event.currentTarget) clickPicture();
+      }}
+      onDoubleClick={(event) => {
+        if (event.target === event.currentTarget) toggleFullscreen();
+      }}
       onPointerMove={wake}
       onPointerDown={wake}
       onPointerUp={(event) => {
@@ -523,13 +542,10 @@ export function Player({
       <video
         ref={setVideo}
         className={styles.video}
-        style={{ objectFit }}
+        style={lookStyle(look, objectFit)}
         playsInline
         poster={poster ?? undefined}
-        onClick={() => {
-          if (panel) setPanel(null);
-          else toggle();
-        }}
+        onClick={clickPicture}
         onDoubleClick={toggleFullscreen}
       />
 
@@ -681,6 +697,8 @@ export function Player({
             <SettingsPanel
               speed={speed}
               onSpeed={setSpeed}
+              look={look}
+              onLook={setLook}
               loop={loop}
               onLoop={toggleLoop}
               sleep={sleep}

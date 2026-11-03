@@ -2,17 +2,12 @@ import { Check, Image as ImageIcon, Moon, Repeat, Activity, Keyboard } from 'luc
 import { useEffect, useState } from 'react';
 
 import type { Chapter, FilmMeta } from '../../shared/film';
-import { usePrefs, type PictureFit } from '../../shared/prefs';
 import { chapterAt, clock } from '../../shared/time';
 
 import { KEY_HELP, SPEEDS, type LoopRange } from './keys';
 import styles from './Panels.module.css';
-
-const FITS: { id: PictureFit; label: string }[] = [
-  { id: 'fit', label: 'Fit' },
-  { id: 'fill', label: 'Fill' },
-  { id: 'stretch', label: 'Stretch' },
-];
+import { PictureControls } from './PictureControls';
+import type { PictureLook } from './pictureLook';
 
 /** Minutes, or 'end' for the end of the film. */
 export type SleepChoice = number | 'end' | null;
@@ -28,6 +23,8 @@ const SLEEPS: { id: SleepChoice; label: string }[] = [
 interface SettingsProps {
   speed: number;
   onSpeed: (speed: number) => void;
+  look: PictureLook;
+  onLook: (look: PictureLook) => void;
   loop: LoopRange;
   onLoop: () => void;
   sleep: SleepChoice;
@@ -43,6 +40,8 @@ interface SettingsProps {
 export function SettingsPanel({
   speed,
   onSpeed,
+  look,
+  onLook,
   loop,
   onLoop,
   sleep,
@@ -54,8 +53,6 @@ export function SettingsPanel({
   audioTracks,
   onAudioTrack,
 }: SettingsProps) {
-  const fit = usePrefs((state) => state.fit);
-  const update = usePrefs((state) => state.update);
   const loopLabel =
     loop.a === null
       ? 'Set loop start'
@@ -78,19 +75,7 @@ export function SettingsPanel({
           </button>
         ))}
       </div>
-      <h3>Picture</h3>
-      <div className={styles.chips}>
-        {FITS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={fit === id}
-            onClick={() => update({ fit: id })}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <PictureControls look={look} onLook={onLook} />
       {audioTracks.length > 1 && (
         <>
           <h3>Sound</h3>

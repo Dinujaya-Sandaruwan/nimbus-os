@@ -98,6 +98,87 @@
   color: #111;
 }
 
+.chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chips button:disabled {
+  opacity: 0.4;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 70px 1fr 42px;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 78%);
+}
+
+.slider output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.slider input {
+  width: 100%;
+  min-width: 0;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: default;
+}
+
+.slider input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    #fff var(--level, 50%),
+    rgb(255 255 255 / 26%) var(--level, 50%)
+  );
+}
+
+.slider input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    #fff var(--level, 50%),
+    rgb(255 255 255 / 26%) var(--level, 50%)
+  );
+}
+
+.slider input::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  appearance: none;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.slider input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.slider input:focus-visible {
+  outline: 2px solid #ff9d4d;
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
 .rows {
   display: flex;
   flex-direction: column;

@@ -3,7 +3,10 @@ import { join } from '@/system/fs/paths';
 
 import { clock } from '../../shared/time';
 
-/** Saves the frame showing to ~/Pictures and says where it went. */
+/**
+ * Saves the frame showing to ~/Pictures and says where it went. It's the film's own frame: the
+ * picture controls are CSS on the element (see pictureLook.ts), so it has none of them.
+ */
 export async function saveFrame(video: HTMLVideoElement, title: string): Promise<string> {
   const canvas = document.createElement('canvas');
   canvas.width = video.videoWidth;

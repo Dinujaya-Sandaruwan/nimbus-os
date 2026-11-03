@@ -40,7 +40,8 @@ export function PictureWindow({
   useEffect(() => {
     const doc = host.ownerDocument;
     const onClick = (event: MouseEvent) => {
-      if (event.target === video) latest.current.onToggle();
+      // A picture given another shape leaves bars of the host showing: they act as the picture.
+      if (event.target === video || event.target === host) latest.current.onToggle();
     };
     const onKeyDown = (event: KeyboardEvent) => latest.current.onKey(event);
     const onEnter = () => setHovering(true);
