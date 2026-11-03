@@ -50,8 +50,9 @@ export function InlineTitle({ rel, host, view, onRename }: InlineTitleProps) {
       const scrolled = scroller.scrollTop;
       element.style.transform = scrolled ? `translateY(${-scrolled}px)` : '';
       element.style.visibility = scrolled > element.offsetHeight ? 'hidden' : '';
-      // A scrollbar that takes up room narrows the page, so the title has to match.
-      element.style.right = `${(scroller as HTMLElement).offsetWidth - scroller.clientWidth}px`;
+      // The scroller keeps the same room each side for its bar, and the title has to match.
+      const room = (scroller as HTMLElement).offsetWidth - scroller.clientWidth;
+      element.style.left = element.style.right = `${room / 2}px`;
     };
     const onScroll = (event: Event) => {
       if (event.target instanceof Element && event.target.matches(SCROLLERS)) place(event.target);
