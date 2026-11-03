@@ -13,6 +13,7 @@
     "wallpapers": "node scripts/generate-wallpapers.mjs"
   },
   "dependencies": {
+    "@codemirror/state": "^6.7.6",
     "@codingame/monaco-vscode-accessibility-service-override": "37.1.0",
     "@codingame/monaco-vscode-all-default-extensions": "37.1.0",
     "@codingame/monaco-vscode-api": "37.1.0",
