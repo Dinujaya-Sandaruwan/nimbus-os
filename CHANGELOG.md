@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Vault, an app for a folder of linked Markdown notes. It opens `~/Documents/My Notes`
+  or any folder holding a `.obsidian` folder, which double-clicking in Files now opens.
+  A file tree, tabs, a quick switcher, full-text search, wikilinks, embeds, callouts,
+  properties, backlinks, tags and a graph, with edits saved to the real files.
 - A rebuilt Music with square covers everywhere. Driving Music streams a 57-song
   playlist through YouTube's official player, which stays on show as the artwork
   while a song plays, and shuffles by default. My Music plays the files in
