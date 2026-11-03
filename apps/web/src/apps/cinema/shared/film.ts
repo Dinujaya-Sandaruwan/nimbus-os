@@ -62,10 +62,23 @@ export const posterPath = (path: string) => metaPath(path, '.jpg');
 export const backdropPath = (path: string) => metaPath(path, '.backdrop.jpg');
 export const sheetPath = (path: string, index: number) => metaPath(path, `.sheet-${index}.jpg`);
 
+/** Rippers often leave a chapter's start time as its name, which says nothing the clock doesn't. */
+const TIMECODE_NAME = /^\d{1,2}:\d{2}:\d{2}([.,]\d+)?$/;
+
+/** Numbers chapters whose name is only a timecode. */
+export function nameChapters(chapters: Chapter[]): Chapter[] {
+  return chapters.map((chapter, index) =>
+    TIMECODE_NAME.test(chapter.title.trim())
+      ? { ...chapter, title: `Chapter ${index + 1}` }
+      : chapter,
+  );
+}
+
 /** A film's facts, or null for a video that wasn't packed. */
 export async function readMeta(path: string): Promise<FilmMeta | null> {
   try {
-    return JSON.parse(await fs.readText(metaPath(path, '.json'))) as FilmMeta;
+    const meta = JSON.parse(await fs.readText(metaPath(path, '.json'))) as FilmMeta;
+    return { ...meta, chapters: nameChapters(meta.chapters) };
   } catch {
     return null;
   }

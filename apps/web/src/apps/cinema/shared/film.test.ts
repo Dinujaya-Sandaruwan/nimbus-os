@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { backdropPath, filmOfPath, posterPath, previewAt, sheetPath } from './film';
+import { backdropPath, filmOfPath, nameChapters, posterPath, previewAt, sheetPath } from './film';
 
 describe('film paths', () => {
   it('finds pictures in the hidden folder beside a film', () => {
@@ -9,6 +9,25 @@ describe('film paths', () => {
     expect(backdropPath(path)).toBe('/home/a/Videos/.meta/Some Film (2016).backdrop.jpg');
     expect(sheetPath(path, 3)).toBe('/home/a/Videos/.meta/Some Film (2016).sheet-3.jpg');
     expect(filmOfPath(path).title).toBe('Some Film (2016)');
+  });
+});
+
+describe('nameChapters', () => {
+  it('numbers chapters named only with a timecode', () => {
+    const named = nameChapters([
+      { title: '00:00:00.000', start: 0 },
+      { title: '00:53:28,956', start: 3208 },
+      { title: '1:07:19', start: 4039 },
+    ]);
+    expect(named.map((chapter) => chapter.title)).toEqual(['Chapter 1', 'Chapter 2', 'Chapter 3']);
+  });
+
+  it('keeps real names, including ones with numbers in them', () => {
+    const chapters = [
+      { title: 'Arrival', start: 0 },
+      { title: '12:30 to Leeds', start: 60 },
+    ];
+    expect(nameChapters(chapters)).toEqual(chapters);
   });
 });
 
