@@ -155,6 +155,45 @@ describe('installPack', () => {
     return { fs, homeId, fetched, target };
   };
 
+  it('swaps a folder the pack owns, and only that one, for a newer version', async () => {
+    const owned = (...names: string[]): V86TreeNode => [
+      '.meta',
+      0,
+      0,
+      0o040755,
+      0,
+      0,
+      names.map((name) => file(name)),
+    ];
+    const { fs, homeId, target } = setUp([owned('new.jpg'), file('film')]);
+    mergeTree(fs, homeId, [
+      ['Shelf', 0, 0, 0o040755, 0, 0, [owned('old.jpg'), file('mine'), file('film')]],
+    ]);
+    const before = fs.used_size;
+
+    await installPack(fs, { ...target, replace: ['.meta'] });
+
+    const shelf = fs.GetInode(fs.GetInode(homeId).direntries.get('Shelf') ?? -1);
+    const meta = fs.GetInode(shelf.direntries.get('.meta') ?? -1);
+    expect(meta.direntries.has('new.jpg')).toBe(true);
+    expect(meta.direntries.has('old.jpg')).toBe(false);
+    expect(shelf.direntries.has('mine')).toBe(true);
+    expect(fs.used_size).toBe(before);
+  });
+
+  it('leaves a folder to replace alone when the pack has none of that name', async () => {
+    const { fs, homeId, target } = setUp([file('film')]);
+    mergeTree(fs, homeId, [
+      ['Shelf', 0, 0, 0o040755, 0, 0, [['.meta', 0, 0, 0o040755, 0, 0, [file('old.jpg')]]]],
+    ]);
+
+    await installPack(fs, { ...target, replace: ['.meta'] });
+
+    const shelf = fs.GetInode(fs.GetInode(homeId).direntries.get('Shelf') ?? -1);
+    const meta = fs.GetInode(shelf.direntries.get('.meta') ?? -1);
+    expect(meta.direntries.has('old.jpg')).toBe(true);
+  });
+
   it('merges the pack into its folder and answers with the version', async () => {
     const { fs, homeId, fetched, target } = setUp([file('one')]);
     await expect(installPack(fs, target)).resolves.toBe(VERSION);

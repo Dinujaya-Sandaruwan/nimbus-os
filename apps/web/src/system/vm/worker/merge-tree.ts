@@ -41,6 +41,23 @@ export function mergeTree(fs: V86FileSystem, parentId: number, nodes: V86TreeNod
   return added;
 }
 
+/** Removes an entry and everything in it, freeing what its files held. */
+async function removeTree(fs: V86FileSystem, parentId: number, name: string): Promise<void> {
+  const id = fs.GetInode(parentId).direntries.get(name);
+  if (id === undefined) return;
+  const inode = fs.GetInode(id);
+  if (isFolder(inode.mode)) {
+    for (const child of [...inode.direntries.keys()]) {
+      if (child !== '.' && child !== '..') await removeTree(fs, id, child);
+    }
+  }
+  fs.Unlink(parentId, name);
+  if (!isFolder(inode.mode) && inode.nlinks === 0) {
+    fs.used_size -= inode.size;
+    await fs.DeleteData(id);
+  }
+}
+
 /** Fetches a tree file, gzipped or not; a server may already have unpacked it. */
 export async function fetchTree(url: string): Promise<V86TreeNode[]> {
   const response = await fetch(url);
@@ -87,6 +104,8 @@ export function ensureHomeFolder(fs: V86FileSystem, home: string, folder: string
  * Merges the pack published at `base` into a folder of the home folder, unless
  * `installed` is the version already there. Resolves to the version now there,
  * or null when nothing changed, which includes a deployment without this pack.
+ * The `replace` folders hold only what the pack made, not the owner's files, so a
+ * newer version swaps them whole rather than leaving the old ones in place.
  */
 export async function installPack(
   fs: V86FileSystem,
@@ -95,11 +114,18 @@ export async function installPack(
     home,
     folder,
     installed,
-  }: { base: string; home: string; folder: string; installed: string },
+    replace = [],
+  }: { base: string; home: string; folder: string; installed: string; replace?: string[] },
 ): Promise<string | null> {
   const version = await fetchPackVersion(new URL('version.txt', base).href);
   if (!version || version === installed) return null;
   const nodes = await fetchTree(new URL(`index.json.gz?v=${version}`, base).href);
+  const inHome = fs.GetInode(fs.SearchPath(home).id).direntries.get(folder);
+  if (inHome !== undefined) {
+    for (const name of replace) {
+      if (nodes.some((node) => node[0] === name)) await removeTree(fs, inHome, name);
+    }
+  }
   mergeIntoHome(fs, home, folder, nodes);
   return version;
 }

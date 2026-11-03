@@ -421,12 +421,20 @@ async function installDocuments(installed: string, home: string): Promise<string
 
 /** The owner's films, played straight from the server (see docs/deploy.md). */
 const VIDEOS_FOLDER = 'Videos';
+/** Posters and seek pictures, made by the pack, so a newer pack brings newer ones. */
+const VIDEOS_METADATA = '.meta';
 
 async function installVideos(installed: string, home: string): Promise<string | null> {
   const fs = emulator?.fs9p;
   if (!fs) throw new Error('The file system is not available yet');
   const base = new URL('videos/', imagesUrl).href;
-  const version = await installPack(fs, { base, home, folder: VIDEOS_FOLDER, installed });
+  const version = await installPack(fs, {
+    base,
+    home,
+    folder: VIDEOS_FOLDER,
+    installed,
+    replace: [VIDEOS_METADATA],
+  });
   if (version) emit('fs', { dirs: [home, `${home}/${VIDEOS_FOLDER}`], files: [] });
   return version;
 }
