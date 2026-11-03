@@ -5,7 +5,7 @@
  * click. Only same-origin audio may go through it; everything Music plays this
  * way is a blob URL read from the guest's disk.
  */
-import { EQ_BANDS, type EqSettings } from '../store';
+import { EQ_BANDS, useMusicStore, type EqSettings } from '../store';
 
 export const EQ_FREQUENCIES = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000] as const;
 
@@ -80,8 +80,14 @@ export function audioGraph(): AudioGraph | null {
   if (shared) return shared;
   if (typeof AudioContext === 'undefined') return null;
   shared = build(new AudioContext());
+  shared.setEq(useMusicStore.getState().eq);
   return shared;
 }
 
 /** The graph if something has already started it, for read-only users. */
 export const existingAudioGraph = (): AudioGraph | null => shared;
+
+// The equalizer follows the settings from wherever they're changed.
+useMusicStore.subscribe((state, before) => {
+  if (state.eq !== before.eq) shared?.setEq(state.eq);
+});
