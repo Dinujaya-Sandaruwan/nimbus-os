@@ -1,9 +1,11 @@
 import { useMemo, type Dispatch, type SetStateAction } from 'react';
 
+import { notify } from '@/stores/notifications';
 import { reportError } from '@/system/fs/operations';
 import { launchApp } from '@/system/launch';
 import { openPath } from '@/system/open';
 
+import { beforeMove, linkUpdateMessage, updateLinks } from '../features/moves/updateLinks';
 import { prepareToday } from '../features/templates/today';
 import type { TreeActions } from '../features/tree/FileTree';
 import {
@@ -40,12 +42,14 @@ interface Wiring {
   track: <T>(work: Promise<T>) => Promise<T>;
   onSearch: (query: string) => void;
   onExpandFolder: (folder: string) => void;
+  /** After a file or folder has a new path, for whatever else remembers paths. */
+  onMoved: (from: string, to: string) => void;
 }
 
 /** Everything that opens, creates or moves things, however it was asked for. */
 export function useVaultActions(engine: Engine, wiring: Wiring) {
   const { root, index, store, io } = engine;
-  const { setTabs, track, onSearch, onExpandFolder } = wiring;
+  const { setTabs, track, onSearch, onExpandFolder, onMoved } = wiring;
 
   return useMemo(() => {
     const showNew = (rel: string) => {
@@ -109,31 +113,46 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
       showNew(rel);
     };
 
+    /** Saves first so the latest text moves, then brings along all that points at the old path. */
+    const relocate = (
+      rel: string,
+      isFolder: boolean,
+      failure: string,
+      attempt: () => Promise<string | null>,
+    ) =>
+      track(
+        (async () => {
+          const saved = isFolder ? await store.flushAll() : await store.save(rel);
+          if (!saved) {
+            reportError(failure, new Error('There are changes that couldn’t be saved.'));
+            return;
+          }
+          const prior = beforeMove(index);
+          const { alwaysUpdateLinks } = await readVaultSettings(io, root);
+          const next = await attempt();
+          if (!next) return;
+          store.rename(rel, next);
+          setTabs((state) => renamePath(state, rel, next));
+          onMoved(rel, next);
+          const result = await updateLinks(
+            engine,
+            prior,
+            { from: rel, to: next },
+            alwaysUpdateLinks,
+          );
+          const message = linkUpdateMessage(result, alwaysUpdateLinks);
+          if (message) notify({ appId: 'vault', ...message });
+        })(),
+      );
+
     const tree: TreeActions = {
       newNote: (folder) => newNoteIn(folder),
       newFolder: async (parent) => {
         const made = await track(createFolder(root, parent));
         if (made && parent) onExpandFolder(parent);
       },
-      rename: async (rel, name, isFolder) => {
-        await track(
-          (async () => {
-            // Saved first, so the rename moves the latest text.
-            const saved = isFolder ? await store.flushAll() : await store.save(rel);
-            if (!saved) {
-              reportError(
-                'Couldn’t rename',
-                new Error('There are changes that couldn’t be saved.'),
-              );
-              return;
-            }
-            const next = await renameEntry(root, rel, name, isFolder);
-            if (!next) return;
-            store.rename(rel, next);
-            setTabs((state) => renamePath(state, rel, next));
-          })(),
-        );
-      },
+      rename: (rel, name, isFolder) =>
+        relocate(rel, isFolder, 'Couldn’t rename', () => renameEntry(root, rel, name, isFolder)),
       trash: async (rel, isFolder) => {
         await track(
           (async () => {
@@ -187,5 +206,5 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
     };
 
     return { nav, tree, newNoteIn, openToday };
-  }, [root, index, store, io, setTabs, track, onSearch, onExpandFolder]);
+  }, [engine, root, index, store, io, setTabs, track, onSearch, onExpandFolder, onMoved]);
 }

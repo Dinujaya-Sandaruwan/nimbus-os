@@ -39,7 +39,7 @@ import { FileTree } from '../features/tree/FileTree';
 import { ancestors } from '../features/tree/model';
 import { TreeToolbar } from '../features/tree/TreeToolbar';
 import { buildLinkGraph, tagTree } from '../shared/links';
-import { isNote, Resolver } from '../shared/resolve';
+import { isNote, movedPath, Resolver } from '../shared/resolve';
 import { ProgressBar, Skeleton } from '../shared/ui';
 
 import { extraCommands } from './extraCommands';
@@ -105,11 +105,20 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       ),
     [update],
   );
+  const onMoved = useCallback(
+    (from: string, to: string) =>
+      update((current) => ({
+        recents: current.recents.map((rel) => movedPath(rel, from, to)),
+        expanded: current.expanded.map((rel) => movedPath(rel, from, to)),
+      })),
+    [update],
+  );
   const { nav, tree, newNoteIn, openToday } = useVaultActions(engine, {
     setTabs,
     track,
     onSearch,
     onExpandFolder,
+    onMoved,
   });
 
   /* ------------------------------------------------------- tabs over time */

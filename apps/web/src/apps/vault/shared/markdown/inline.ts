@@ -218,15 +218,22 @@ function closingBracket(source: string, open: number): number {
 }
 
 /** The "(destination "title")" that follows a link's text, if it does. */
-function linkTarget(source: string, open: number): { href: string; end: number } | null {
+export function linkTarget(
+  source: string,
+  open: number,
+): { href: string; end: number; hrefFrom: number; hrefTo: number } | null {
   if (source[open] !== '(') return null;
   let at = open + 1;
   while (source[at] === ' ') at++;
   let href: string;
+  let hrefFrom = at;
+  let hrefTo: number;
   if (source[at] === '<') {
     const close = source.indexOf('>', at);
     if (close === -1) return null;
     href = source.slice(at + 1, close);
+    hrefFrom = at + 1;
+    hrefTo = close;
     at = close + 1;
   } else {
     let depth = 0;
@@ -239,6 +246,7 @@ function linkTarget(source: string, open: number): { href: string; end: number }
       else if (char === ' ' || char === '\n') break;
     }
     href = source.slice(start, at);
+    hrefTo = at;
   }
   while (source[at] === ' ') at++;
   const quote = source[at];
@@ -248,7 +256,7 @@ function linkTarget(source: string, open: number): { href: string; end: number }
     at = close + 1;
     while (source[at] === ' ') at++;
   }
-  return source[at] === ')' ? { href, end: at + 1 } : null;
+  return source[at] === ')' ? { href, end: at + 1, hrefFrom, hrefTo } : null;
 }
 
 const HTML_INLINE: Record<string, HtmlInlineTag> = {
