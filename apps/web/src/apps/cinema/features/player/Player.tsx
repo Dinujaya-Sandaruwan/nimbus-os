@@ -14,6 +14,7 @@ import {
   audioTracksOf,
   chooseAudioTrack,
   loadFilm,
+  startFilm,
   setRate,
   setTime,
   unloadFilm,
@@ -194,7 +195,7 @@ export function Player({
         setTime(video, place.time);
         setResumed(place.time);
       }
-      void video.play().catch(() => undefined);
+      startFilm(video, () => say('Back in this window to start the film'));
       setAudioTracks(audioTracksOf(video));
     };
     video.addEventListener('loadstart', onLoadStart);
@@ -204,7 +205,7 @@ export function Player({
       video.removeEventListener('loadedmetadata', onMeta);
       unloadFilm(video);
     };
-  }, [video, loaded?.url, film.id]);
+  }, [video, loaded?.url, film.id, say]);
 
   useEffect(() => {
     if (resumed === null) return undefined;

@@ -122,6 +122,7 @@ export const APPS: AppManifest[] = [
     id: 'cinema',
     name: 'Cinema',
     icon: CinemaIcon,
+    single: true,
     description: 'Watch films with subtitles, chapters and full screen',
     keywords: ['video', 'player', 'movie', 'film', 'subtitles', 'vlc', 'mkv', 'mp4', 'watch'],
     load: () => import('./cinema/app/CinemaApp'),

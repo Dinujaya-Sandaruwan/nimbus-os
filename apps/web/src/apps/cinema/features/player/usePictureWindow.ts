@@ -71,6 +71,11 @@ export function usePictureWindow(
     [],
   );
 
+  // A film loaded while another is floating takes over its window.
+  useEffect(() => {
+    if (page.current) page.current.document.title = title;
+  }, [title]);
+
   const toggle = useCallback(() => {
     if (!video || asking.current) return;
     if (page.current) {

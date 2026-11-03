@@ -51,3 +51,25 @@ export function chooseAudioTrack(video: HTMLVideoElement, id: string): void {
   if (!audioTracks) return;
   for (const track of Array.from(audioTracks)) track.enabled = track.id === id;
 }
+
+/**
+ * Starts a film that has just loaded. A floating window that's never been clicked isn't allowed to
+ * start one by itself, so the film comes back to the main window, which can. Says if it did.
+ */
+export function startFilm(video: HTMLVideoElement, onCameBack: () => void): void {
+  void video.play().catch((error: unknown) => {
+    const page = video.ownerDocument.defaultView;
+    const { name } = error as { name?: unknown };
+    if (name !== 'NotAllowedError' || !page || page === window) return;
+    // After the window's own handler has put the video back.
+    page.addEventListener(
+      'pagehide',
+      () => {
+        void video.play().catch(() => undefined);
+        onCameBack();
+      },
+      { once: true },
+    );
+    page.close();
+  });
+}
