@@ -23,3 +23,49 @@
   left: 2px !important;
   border-radius: 2px;
 }
+
+/* Held back so a shell that starts quickly doesn't flash it. */
+.starting {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  gap: 5px;
+  padding: 4px 0;
+  pointer-events: none;
+  opacity: 0;
+  animation: appear 120ms ease-out 150ms forwards;
+}
+
+.starting span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.starting span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.starting span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes appear {
+  to {
+    opacity: 0.7;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}

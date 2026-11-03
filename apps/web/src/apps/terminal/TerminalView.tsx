@@ -5,7 +5,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { Unicode11Addon } from '@xterm/addon-unicode11';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { Terminal } from '@xterm/xterm';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useLatest } from '@/hooks/useLatest';
 import { useIsDark } from '@/system/theme';
@@ -29,6 +29,13 @@ interface TerminalViewProps {
   command?: string;
 }
 
+/** Marks where a session stopped, in the shape of the shell's own messages. */
+function exitMessage(code: number): string {
+  return code
+    ? `\r\n\x1b[1;31m✕\x1b[0m Session ended with code ${code}\r\n`
+    : '\r\n\x1b[90mSession ended\x1b[0m\r\n';
+}
+
 /** An xterm.js terminal attached to a login shell in the Linux guest. */
 export function TerminalView({
   user,
@@ -43,6 +50,8 @@ export function TerminalView({
   const terminalRef = useRef<Terminal | null>(null);
   const callbacks = useLatest({ onTitleChange, onExit });
   const dark = useIsDark();
+  /** Until the shell's first output: a session takes a moment to start in the machine. */
+  const [starting, setStarting] = useState(true);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -77,6 +86,7 @@ export function TerminalView({
     let session: PtySession | null = null;
     const cleanups: (() => void)[] = [];
     const startTimer = setTimeout(() => {
+      setStarting(true);
       const pty = machine.agent.openPty({
         cols: terminal.cols,
         rows: terminal.rows,
@@ -111,6 +121,7 @@ export function TerminalView({
         () => disposables.forEach((d) => d.dispose()),
         pty.onData((data) => {
           terminal.write(data);
+          setStarting(false);
           if (pending !== null) {
             clearTimeout(quiet);
             quiet = setTimeout(sendCommand, 120);
@@ -118,9 +129,8 @@ export function TerminalView({
         }),
         pty.onExit((code) => {
           session = null;
-          terminal.write(
-            `\r\n\x1b[2m[Process completed${code ? ` with code ${code}` : ''}]\x1b[0m\r\n`,
-          );
+          setStarting(false);
+          terminal.write(exitMessage(code));
           callbacks.current.onExit?.(code);
         }),
       );
@@ -175,6 +185,18 @@ export function TerminalView({
       style={{ background: (dark ? DARK_THEME : LIGHT_THEME).background }}
     >
       <div ref={containerRef} className={styles.xterm} />
+      {starting && (
+        <div
+          className={styles.starting}
+          style={{ color: (dark ? DARK_THEME : LIGHT_THEME).foreground }}
+          role="status"
+          aria-label="Starting the shell"
+        >
+          <span />
+          <span />
+          <span />
+        </div>
+      )}
     </div>
   );
 }
