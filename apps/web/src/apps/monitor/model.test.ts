@@ -52,7 +52,7 @@ describe('sortProcesses', () => {
 describe('filterProcesses', () => {
   const list = [
     proc(10, { name: 'ash', user: 'user', cmd: '-ash' }),
-    proc(11, { name: 'nimbus-agent', user: 'root' }),
+    proc(11, { name: 'pepol-agent', user: 'root' }),
   ];
 
   it('matches names, command lines and PIDs', () => {
@@ -82,7 +82,7 @@ describe('formatting', () => {
 describe('helpers', () => {
   it('protects init and the agent', () => {
     expect(isProtected({ pid: 1, name: 'init' })).toBe(true);
-    expect(isProtected({ pid: 90, name: 'nimbus-agent' })).toBe(true);
+    expect(isProtected({ pid: 90, name: 'pepol-agent' })).toBe(true);
     expect(isProtected({ pid: 90, name: 'top' })).toBe(false);
   });
 

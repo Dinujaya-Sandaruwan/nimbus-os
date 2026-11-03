@@ -12,6 +12,29 @@ const base = {
 };
 
 describe('deriveStats', () => {
+  it("lists the system's own programs under the OS's name", () => {
+    const agent = {
+      pid: 7,
+      ppid: 1,
+      name: 'nimbus-agent',
+      cmd: '/usr/local/bin/nimbus-agent',
+      state: 'S',
+      user: 'root',
+      utime: 0,
+      stime: 0,
+      start: 0,
+      rss: 0,
+      vsize: 0,
+      threads: 1,
+      nice: 0,
+    };
+    const stats = deriveStats({ ...base, cpu: [0, 0, 0, 0, 0, 0, 0, 0], procs: [agent] }, null, 0);
+    expect(stats.processes[0]).toMatchObject({
+      name: 'pepol-agent',
+      cmd: '/usr/local/bin/pepol-agent',
+    });
+  });
+
   it('computes CPU against elapsed uptime, per-process usage and network rates', () => {
     const first = {
       ...base,

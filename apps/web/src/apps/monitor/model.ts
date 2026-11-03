@@ -74,7 +74,7 @@ export function formatCpuTime(seconds: number): string {
 
 /** Processes that must never be stopped from the desktop. */
 export function isProtected(process: Pick<ProcessInfo, 'pid' | 'name'>): boolean {
-  return process.pid === 1 || process.name === 'nimbus-agent';
+  return process.pid === 1 || process.name === 'pepol-agent';
 }
 
 const STATES: Record<string, string> = {

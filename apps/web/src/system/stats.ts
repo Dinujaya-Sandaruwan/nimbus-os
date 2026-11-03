@@ -39,6 +39,14 @@ export interface RawStats {
   procs: RawProcess[];
 }
 
+/**
+ * The system's own programs as the desktop lists them. Their files in the image
+ * keep their old name, since machines already saved depend on those paths.
+ */
+function shownName(text: string): string {
+  return text.replaceAll('nimbus', 'pepol');
+}
+
 export interface ProcessInfo extends RawProcess {
   /** Share of one CPU used since the previous sample, 0–100. */
   cpuPercent: number;
@@ -87,6 +95,8 @@ export function deriveStats(
     const ticks = prev ? p.utime + p.stime - (prev.utime + prev.stime) : 0;
     return {
       ...p,
+      name: shownName(p.name),
+      cmd: shownName(p.cmd),
       cpuPercent: totalDelta > 0 ? Math.min(100, (ticks / totalDelta) * 100) : 0,
       cpuTime: (p.utime + p.stime) / raw.hz,
     };
