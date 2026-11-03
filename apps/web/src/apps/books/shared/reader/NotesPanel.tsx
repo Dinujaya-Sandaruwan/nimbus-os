@@ -85,15 +85,17 @@ export function NotesPanel({
             aria-busy={exporting.pending}
             disabled={highlights.length + bookmarks.length === 0}
             onClick={() => {
-              exporting.run(async () => {
-                const path = await showSaveDialog({
-                  windowId: win.id,
-                  title: 'Export Notes',
-                  defaultName: notesFileName(title),
-                });
+              // The dialog is waiting on the reader, not the other way round, so no spinner yet.
+              void showSaveDialog({
+                windowId: win.id,
+                title: 'Export Notes',
+                defaultName: notesFileName(title),
+              }).then((path) => {
                 if (!path) return;
-                await fs.write(path, markdown());
-                flash('saved');
+                exporting.run(async () => {
+                  await fs.write(path, markdown());
+                  flash('saved');
+                });
               });
             }}
           >
