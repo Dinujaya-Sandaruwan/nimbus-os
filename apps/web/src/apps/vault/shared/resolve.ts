@@ -95,3 +95,12 @@ export class Resolver {
     return [...pool].sort(compareDepth)[0] ?? null;
   }
 }
+
+/**
+ * A folder's name to read rather than to sort by: vaults prefix folders with
+ * backticks to order them, which is noise anywhere but the tree.
+ */
+export const quietName = (name: string): string => name.replaceAll('`', '').trim() || name;
+
+/** A whole folder path, said quietly. */
+export const quietPath = (path: string): string => path.split('/').map(quietName).join(' / ');

@@ -1,7 +1,9 @@
-import { FilePlus, Search } from 'lucide-react';
+import { CalendarDays, FilePlus, Search } from 'lucide-react';
 import { useMemo } from 'react';
 
-import { noteTitle } from '../shared/resolve';
+import { ageOf } from '../shared/age';
+import type { LinkGraph } from '../shared/links';
+import { folderOf, noteTitle, quietPath } from '../shared/resolve';
 import type { IndexSnapshot, VaultNavigator } from '../shared/types';
 import { PendingButton, Skeleton } from '../shared/ui';
 
@@ -9,25 +11,46 @@ import styles from './Workspace.module.css';
 
 interface HomePaneProps {
   snapshot: IndexSnapshot;
+  links: LinkGraph;
   recents: readonly string[];
   nav: VaultNavigator;
   onSwitcher: () => void;
   onNewNote: () => Promise<void>;
+  onToday: () => Promise<void>;
 }
 
-const SHOWN = 8;
+const SHOWN = 10;
+
+const counting = new Intl.NumberFormat();
+
+function Stat({ value, one, many = `${one}s` }: { value: number; one: string; many?: string }) {
+  return (
+    <div>
+      <dd>{counting.format(value)}</dd>
+      <dt>{value === 1 ? one : many}</dt>
+    </div>
+  );
+}
 
 /** What shows with no note open: a way into the vault, and where you last were. */
-export function HomePane({ snapshot, recents, nav, onSwitcher, onNewNote }: HomePaneProps) {
-  const { files, filesVersion, listed, root } = snapshot;
+export function HomePane({
+  snapshot,
+  links,
+  recents,
+  nav,
+  onSwitcher,
+  onNewNote,
+  onToday,
+}: HomePaneProps) {
+  const { files, folders, filesVersion, listed, root } = snapshot;
   const shown = useMemo(() => {
     const known = recents.filter((rel) => files.has(rel));
-    if (known.length) return known.slice(0, SHOWN);
-    return [...files.values()]
-      .filter((file) => file.isNote)
+    const newest = [...files.values()]
+      .filter((file) => file.isNote && !known.includes(file.rel))
       .sort((a, b) => b.mtime - a.mtime)
-      .slice(0, SHOWN)
       .map((file) => file.rel);
+    // Where you last were first, then what changed most lately, to always fill the list.
+    return [...known, ...newest].slice(0, SHOWN);
     // The map changes in place; the version says when.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recents, files, filesVersion]);
@@ -36,34 +59,56 @@ export function HomePane({ snapshot, recents, nav, onSwitcher, onNewNote }: Home
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [files, filesVersion],
   );
+  const linkCount = useMemo(() => {
+    let total = 0;
+    for (const out of links.outgoing.values()) total += out.length;
+    return total;
+  }, [links]);
 
   return (
     <div className={styles.home}>
       <div className={styles.homeInner}>
         <h1>{root.slice(root.lastIndexOf('/') + 1) || root}</h1>
-        <p role="status">
-          {listed
-            ? `${noteCount} ${noteCount === 1 ? 'note' : 'notes'}`
-            : `Finding notes, ${noteCount} so far`}
-        </p>
+        {listed ? (
+          <dl className={styles.homeStats} aria-label="This vault">
+            <Stat value={noteCount} one="note" />
+            <Stat value={folders.size} one="folder" />
+            <Stat value={links.tags.size} one="tag" />
+            <Stat value={linkCount} one="link" />
+          </dl>
+        ) : (
+          <p role="status">{`Finding notes, ${noteCount} so far`}</p>
+        )}
         <div className={styles.homeActions}>
-          <PendingButton primary icon={<Search size={13} />} onClick={onSwitcher}>
-            Open a note
+          <PendingButton primary icon={<CalendarDays size={13} />} onClick={onToday}>
+            Today’s note
           </PendingButton>
           <PendingButton icon={<FilePlus size={13} />} onClick={onNewNote}>
             New note
           </PendingButton>
+          <PendingButton icon={<Search size={13} />} onClick={onSwitcher}>
+            Open a note
+          </PendingButton>
         </div>
         {shown.length > 0 ? (
-          <ul className={styles.recents} aria-label="Recent notes">
-            {shown.map((rel) => (
-              <li key={rel}>
-                <button type="button" title={rel} onClick={() => void nav.open(rel)}>
-                  {noteTitle(rel)}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <h2 className={styles.homeHeading}>Recent</h2>
+            <ul className={styles.recents} aria-label="Recent notes">
+              {shown.map((rel) => {
+                const file = files.get(rel);
+                const folder = folderOf(rel);
+                return (
+                  <li key={rel}>
+                    <button type="button" title={rel} onClick={() => void nav.open(rel)}>
+                      <span className={styles.recentName}>{noteTitle(rel)}</span>
+                      {folder && <span className={styles.recentFolder}>{quietPath(folder)}</span>}
+                      {file && <span className={styles.recentAge}>{ageOf(file.mtime)}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         ) : (
           !listed && <Skeleton />
         )}

@@ -387,26 +387,54 @@
   position: absolute;
   inset: 0;
   overflow: auto;
+  container: vault-home / inline-size;
 }
 
 .homeInner {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: min(440px, 100%);
+  width: min(600px, 100%);
   margin: 0 auto;
-  padding: 72px 24px 32px;
+  padding: clamp(32px, 10cqi, 72px) 24px 32px;
 }
 
 .homeInner h1 {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: 24px;
   font-weight: 650;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
 }
 
 .homeInner > p {
   margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.homeStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 6px 0 0;
+}
+
+.homeStats > div {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.homeStats dd {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.homeStats dt {
   color: var(--text-tertiary);
   font-size: var(--text-sm);
 }
@@ -416,7 +444,16 @@
   flex-wrap: wrap;
   justify-content: inherit;
   gap: 8px;
-  margin: 12px 0;
+  margin: 16px 0 12px;
+}
+
+.homeHeading {
+  margin: 16px 0 2px;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .problem .homeActions {
@@ -424,29 +461,58 @@
 }
 
 .recents {
-  margin: 8px -8px 0;
+  margin: 0 -8px;
   padding: 0;
   list-style: none;
 }
 
 .recents button {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   width: 100%;
-  height: 30px;
-  padding: 0 8px;
-  overflow: hidden;
+  padding: 6px 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
   color: var(--text-primary);
   font: inherit;
   text-align: left;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .recents button:hover {
   background: var(--hover);
+}
+
+.recentName {
+  flex: 0 1 auto;
+  min-width: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recentFolder {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+}
+
+.recentAge {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+@container vault-home (max-width: 420px) {
+  .recentFolder {
+    display: none;
+  }
 }
 
 .homeHint {

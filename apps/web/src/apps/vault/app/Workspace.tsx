@@ -514,10 +514,12 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
             (restored ? (
               <HomePane
                 snapshot={snapshot}
+                links={links}
                 recents={layout.recents}
                 nav={nav}
                 onSwitcher={() => setSwitcherOpen(true)}
                 onNewNote={newNote}
+                onToday={openToday}
               />
             ) : (
               <div className={styles.noteLoading} role="status" aria-label="Finding notes">
