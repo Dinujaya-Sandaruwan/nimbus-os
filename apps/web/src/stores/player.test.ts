@@ -2,7 +2,29 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fs } from '@/system/fs';
 
-import { next, playTracks, setRate, skip, stop, usePlayerStore, type Track } from './player';
+import {
+  addToQueue,
+  clearUpcoming,
+  currentTrack,
+  jumpTo,
+  moveUpcoming,
+  next,
+  playNext,
+  playTracks,
+  previous,
+  removeFromOrder,
+  restoreQueue,
+  setRate,
+  setRepeat,
+  skip,
+  stop,
+  togglePlay,
+  toggleShuffle,
+  usePlayerStore,
+  type EngineEvents,
+  type PlayerEngine,
+  type Track,
+} from './player';
 
 vi.mock('@/system/fs', () => ({ fs: { read: vi.fn() } }));
 
@@ -91,5 +113,164 @@ describe('player', () => {
     stop('podcasts');
     expect(usePlayerStore.getState().queue).toHaveLength(0);
     expect(usePlayerStore.getState().status).toBe('idle');
+  });
+
+  const titles = () => {
+    const { queue, order } = usePlayerStore.getState();
+    return order.map((i) => queue[i]?.title);
+  };
+  const three = () => [episode('one'), episode('two'), episode('three')];
+  const inOrder = () => usePlayerStore.setState({ shuffle: false, repeat: 'off' });
+
+  it('slots songs in after the current one or at the end', () => {
+    inOrder();
+    playTracks(three(), 0);
+    playNext([episode('soon')]);
+    addToQueue([episode('later')]);
+    expect(titles()).toEqual(['one', 'soon', 'two', 'three', 'later']);
+    next();
+    expect(currentTrack()?.title).toBe('soon');
+  });
+
+  it('removes and reorders only what is waiting', () => {
+    inOrder();
+    playTracks(three(), 1);
+    removeFromOrder(1);
+    expect(titles()).toEqual(['one', 'two', 'three']);
+    removeFromOrder(0);
+    expect(titles()).toEqual(['two', 'three']);
+    expect(currentTrack()?.title).toBe('two');
+
+    playNext([episode('soon')]);
+    moveUpcoming(2, 1);
+    expect(titles()).toEqual(['two', 'three', 'soon']);
+    moveUpcoming(1, 0);
+    expect(titles()).toEqual(['two', 'three', 'soon']);
+    clearUpcoming();
+    expect(titles()).toEqual(['two']);
+  });
+
+  it('jumps to a song in the queue', () => {
+    inOrder();
+    playTracks(three(), 0);
+    jumpTo(2);
+    expect(currentTrack()?.title).toBe('three');
+  });
+
+  it('does not repeat a song until a shuffled queue runs out, then walks back through it', () => {
+    usePlayerStore.setState({ shuffle: true, repeat: 'all' });
+    playTracks(three(), 0);
+    const heard = [currentTrack()?.title];
+    next();
+    heard.push(currentTrack()?.title);
+    next();
+    heard.push(currentTrack()?.title);
+    expect([...heard].sort()).toEqual(['one', 'three', 'two']);
+
+    next();
+    const { position, order } = usePlayerStore.getState();
+    expect(position).toBe(3);
+    expect(order).toHaveLength(6);
+    expect(currentTrack()?.title).not.toBe(heard[2]);
+
+    previous();
+    expect(currentTrack()?.title).toBe(heard[2]);
+    previous();
+    previous();
+    expect(currentTrack()?.title).toBe(heard[0]);
+    previous();
+    expect(currentTrack()?.title).toBe(heard[0]);
+    setRepeat('off');
+    usePlayerStore.setState({ shuffle: false });
+  });
+
+  it('keeps removed songs out when shuffle changes', () => {
+    inOrder();
+    playTracks(three(), 0);
+    removeFromOrder(1);
+    toggleShuffle();
+    expect([...titles()].sort()).toEqual(['one', 'three']);
+    toggleShuffle();
+    expect(titles()).toEqual(['one', 'three']);
+  });
+
+  it('restores a saved queue paused, and plays it from where it stopped', async () => {
+    restoreQueue({ tracks: three(), order: [2, 1, 0], position: 1, time: 42 });
+    let state = usePlayerStore.getState();
+    expect(state.status).toBe('paused');
+    expect(state.time).toBe(42);
+    expect(currentTrack()?.title).toBe('two');
+
+    togglePlay();
+    await flush();
+    state = usePlayerStore.getState();
+    expect(state.time).toBe(42);
+    expect(audio?.src).toContain('two');
+    expect(audio?.currentTime).toBe(42);
+  });
+
+  describe('with an engine of its own', () => {
+    function fakeEngine() {
+      let events: EngineEvents | undefined;
+      const engine: PlayerEngine = {
+        connect: (next) => {
+          events = next;
+        },
+        load: vi.fn(),
+        hasMedia: () => true,
+        play: vi.fn(),
+        pause: vi.fn(),
+        replay: vi.fn(),
+        seek: vi.fn(),
+        currentTime: () => 3,
+        totalTime: () => 10,
+        setRate: vi.fn(),
+        setVolume: vi.fn(),
+        unload: vi.fn(),
+      };
+      return { engine, events: () => events as EngineEvents };
+    }
+
+    it('hands it the song, and tells it when one runs into the next', () => {
+      inOrder();
+      const { engine, events } = fakeEngine();
+      playTracks(three(), 0, { engine });
+      expect(engine.load).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'one' }),
+        expect.objectContaining({ autoplay: true, natural: false }),
+      );
+      expect(events().peekNext()?.title).toBe('two');
+
+      expect(events().nearEnd()).toBe(true);
+      expect(currentTrack()?.title).toBe('two');
+      expect(engine.load).toHaveBeenLastCalledWith(
+        expect.objectContaining({ title: 'two' }),
+        expect.objectContaining({ natural: true }),
+      );
+    });
+
+    it('does not run past the end, a repeated song or an owner that decides itself', () => {
+      inOrder();
+      const { engine, events } = fakeEngine();
+      playTracks([episode('solo')], 0, { engine });
+      expect(events().peekNext()).toBeNull();
+      expect(events().nearEnd()).toBe(false);
+
+      setRepeat('one');
+      playTracks(three(), 0, { engine });
+      expect(events().nearEnd()).toBe(false);
+      setRepeat('off');
+
+      playTracks(three(), 0, { engine, onEnded: vi.fn() });
+      expect(events().nearEnd()).toBe(false);
+    });
+
+    it('lets go of it when the player stops', () => {
+      inOrder();
+      const { engine } = fakeEngine();
+      playTracks(three(), 0, { engine });
+      stop();
+      expect(engine.unload).toHaveBeenCalled();
+    });
   });
 });

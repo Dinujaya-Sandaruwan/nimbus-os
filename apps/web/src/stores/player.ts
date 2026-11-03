@@ -10,7 +10,14 @@ import { useSettingsStore } from '@/stores/settings';
 import { fs } from '@/system/fs';
 import { basename } from '@/system/fs/paths';
 import { typeOfName } from '@/system/fs/types';
-import { nextPosition, playOrder, previousPosition, type Repeat } from '@/system/media/queue';
+import {
+  nextPass,
+  nextPosition,
+  playOrder,
+  previousPosition,
+  reorderForShuffle,
+  type Repeat,
+} from '@/system/media/queue';
 
 export type { Repeat };
 
@@ -134,6 +141,13 @@ export interface EngineEvents {
   buffering: () => void;
   ended: () => void;
   failed: (track: Track, options?: { quiet?: boolean }) => void;
+  /** The song that plays next by itself, for engines that prepare it early. */
+  peekNext: () => Track | null;
+  /**
+   * The engine wants to run into the next song now, before this one ends.
+   * Moves the queue on and loads it, or returns false when no song follows.
+   */
+  nearEnd: () => boolean;
 }
 
 /** What to start, for `PlayerEngine.load`. */
@@ -172,6 +186,8 @@ export interface PlayerEngine {
 let failures = 0;
 /** How the app that owns the queue wants it played. */
 let session: PlayOptions = {};
+/** One-shot starting point for the next load, from `restoreQueue`. */
+let resumeAt: number | null = null;
 
 function outputVolume(): number {
   const { volume, muted } = useSettingsStore.getState();
@@ -198,6 +214,19 @@ const events: EngineEvents = {
     else advance(true);
   },
   failed,
+  peekNext: () => {
+    const position = followingPosition();
+    if (position === null) return null;
+    const { queue, order, shuffle } = usePlayerStore.getState();
+    // A shuffled queue picks its next pass only when it gets there.
+    if (shuffle && position === 0) return null;
+    return queue[order[position] ?? -1] ?? null;
+  },
+  nearEnd: () => {
+    if (followingPosition() === null) return false;
+    advance(true);
+    return true;
+  },
 };
 
 /**
@@ -353,15 +382,17 @@ function failed(track: Track, options: { quiet?: boolean } = {}): void {
 function load(autoplay: boolean, natural = false): void {
   const track = currentTrack();
   if (!track) return;
+  const startAt = resumeAt ?? track.startAt;
+  resumeAt = null;
   usePlayerStore.setState({
     status: 'loading',
-    time: track.startAt ?? 0,
+    time: startAt ?? 0,
     duration: track.duration ?? 0,
   });
   updateMediaSession(track);
   engine.load(track, {
     autoplay,
-    startAt: track.startAt,
+    startAt,
     rate: usePlayerStore.getState().rate,
     natural,
   });
@@ -370,8 +401,16 @@ function load(autoplay: boolean, natural = false): void {
 /** Repeat as it applies to the queue that is playing. */
 const repeatMode = (): Repeat => (session.inOrder ? 'off' : usePlayerStore.getState().repeat);
 
-function advance(ended: boolean): void {
+/** Where the queue goes when this song finishes, if it moves on at all. */
+function followingPosition(): number | null {
   const { position, order } = usePlayerStore.getState();
+  if (session.onEnded) return null;
+  const following = nextPosition(position, order.length, repeatMode(), true);
+  return following === position ? null : following;
+}
+
+function advance(ended: boolean): void {
+  const { position, order, shuffle } = usePlayerStore.getState();
   const repeat = repeatMode();
   const next = nextPosition(position, order.length, repeat, ended);
   if (next === null) {
@@ -384,7 +423,12 @@ function advance(ended: boolean): void {
     engine.replay();
     return;
   }
-  usePlayerStore.setState({ position: next });
+  if (next === 0 && position > 0 && shuffle && !session.inOrder) {
+    // Round again in a new order, keeping the last round to go back through.
+    usePlayerStore.setState({ order: [...order, ...nextPass(order)], position: order.length });
+  } else {
+    usePlayerStore.setState({ position: next });
+  }
   load(true, ended);
 }
 
@@ -395,6 +439,7 @@ export function playTracks(tracks: Track[], start = 0, options: PlayOptions = {}
   const shuffle = !options.inOrder && usePlayerStore.getState().shuffle;
   failures = 0;
   session = options;
+  resumeAt = null;
   switchEngine(options.engine ?? defaultEngine);
   usePlayerStore.setState({
     queue: tracks,
@@ -421,9 +466,11 @@ export function next(): void {
 }
 
 export function previous(): void {
-  const { position, order, time } = usePlayerStore.getState();
+  const { position, order, time, shuffle } = usePlayerStore.getState();
   if (!currentTrack()) return;
-  const target = previousPosition(position, order.length, repeatMode(), time);
+  // Shuffled history has a real beginning; wrapping would jump into the future.
+  const repeat = shuffle ? 'off' : repeatMode();
+  const target = previousPosition(position, order.length, repeat, time);
   if (target === 'restart') {
     seek(0);
     return;
@@ -433,7 +480,14 @@ export function previous(): void {
 }
 
 export function seek(seconds: number): void {
-  if (!engine.hasMedia()) return;
+  if (!engine.hasMedia()) {
+    // A restored queue has nothing loaded yet; start from here when it plays.
+    if (currentTrack() && resumeAt !== null) {
+      resumeAt = Math.max(0, seconds);
+      usePlayerStore.setState({ time: resumeAt });
+    }
+    return;
+  }
   engine.seek(seconds);
   usePlayerStore.setState({ time: engine.currentTime() });
 }
@@ -467,12 +521,7 @@ export function setVolume(volume: number): void {
 export function toggleShuffle(): void {
   const state = usePlayerStore.getState();
   const shuffle = !state.shuffle;
-  const index = state.order[state.position] ?? 0;
-  usePlayerStore.setState({
-    shuffle,
-    order: playOrder(state.queue.length, index, shuffle),
-    position: shuffle ? 0 : index,
-  });
+  usePlayerStore.setState({ shuffle, ...reorderForShuffle(state.order, state.position, shuffle) });
 }
 
 export function setRepeat(repeat: Repeat): void {
@@ -492,6 +541,7 @@ export function cycleRepeat(): void {
 export function stop(owner?: string): void {
   if (owner !== undefined && owner !== usePlayerStore.getState().owner) return;
   session = {};
+  resumeAt = null;
   engine.unload();
   switchEngine(defaultEngine);
   usePlayerStore.setState({
@@ -510,6 +560,99 @@ export function updateTracks(tracks: Map<string, Track>): void {
   const { queue } = usePlayerStore.getState();
   if (!queue.some((t) => tracks.has(t.path) && tracks.get(t.path) !== t)) return;
   usePlayerStore.setState({ queue: queue.map((t) => tracks.get(t.path) ?? t) });
+}
+
+/* ------------------------------------------------------- the queue */
+
+/** Adds `tracks` to the queue and returns the indices they got. */
+function appended(tracks: Track[]): number[] {
+  const { queue } = usePlayerStore.getState();
+  usePlayerStore.setState({ queue: [...queue, ...tracks] });
+  return tracks.map((_, i) => queue.length + i);
+}
+
+/** Plays `tracks` straight after the current song. */
+export function playNext(tracks: Track[]): void {
+  const indices = appended(tracks);
+  const { order, position } = usePlayerStore.getState();
+  usePlayerStore.setState({
+    order: [...order.slice(0, position + 1), ...indices, ...order.slice(position + 1)],
+  });
+}
+
+/** Plays `tracks` after everything already waiting. */
+export function addToQueue(tracks: Track[]): void {
+  const indices = appended(tracks);
+  usePlayerStore.setState((s) => ({ order: [...s.order, ...indices] }));
+}
+
+/** Takes an entry out of the order. `position` is an index into `order`. */
+export function removeFromOrder(position: number): void {
+  const state = usePlayerStore.getState();
+  if (position === state.position || state.order[position] === undefined) return;
+  usePlayerStore.setState({
+    order: state.order.filter((_, i) => i !== position),
+    position: position < state.position ? state.position - 1 : state.position,
+  });
+}
+
+/** Moves a waiting song to another waiting slot. Both are indices into `order`. */
+export function moveUpcoming(from: number, to: number): void {
+  const { order, position } = usePlayerStore.getState();
+  if (from <= position || to <= position || from >= order.length || to >= order.length) return;
+  const moved = [...order];
+  const [entry] = moved.splice(from, 1);
+  if (entry === undefined) return;
+  moved.splice(to, 0, entry);
+  usePlayerStore.setState({ order: moved });
+}
+
+/** Plays the song at `position` in the order, skipping there straight away. */
+export function jumpTo(position: number): void {
+  const { order } = usePlayerStore.getState();
+  if (position < 0 || position >= order.length) return;
+  failures = 0;
+  resumeAt = null;
+  usePlayerStore.setState({ position });
+  load(true);
+}
+
+/** Forgets everything waiting after the current song. */
+export function clearUpcoming(): void {
+  const { order, position } = usePlayerStore.getState();
+  usePlayerStore.setState({ order: order.slice(0, position + 1) });
+}
+
+/** A queue saved earlier, ready to pick up where it was left. */
+export interface RestoredQueue {
+  tracks: Track[];
+  order: number[];
+  position: number;
+  time: number;
+}
+
+/**
+ * Puts a saved queue back, paused and with nothing loaded yet. Pressing play
+ * starts it from `time`.
+ */
+export function restoreQueue(saved: RestoredQueue, options: PlayOptions = {}): void {
+  failures = 0;
+  session = options;
+  switchEngine(options.engine ?? defaultEngine);
+  engine.unload();
+  resumeAt = saved.time;
+  const track = saved.tracks[saved.order[saved.position] ?? -1];
+  usePlayerStore.setState({
+    queue: saved.tracks,
+    order: saved.order,
+    position: saved.position,
+    owner: options.owner ?? 'music',
+    rate: 1,
+    status: 'paused',
+    time: saved.time,
+    duration: track?.duration ?? 0,
+  });
+  if (track) updateMediaSession(track);
 }
 
 /* ------------------------------------------------------ media keys */

@@ -18,14 +18,71 @@ export function playOrder(
 ): number[] {
   const order = Array.from({ length }, (_, i) => i);
   if (!shuffle || length < 2) return order;
-  const rest = order.filter((i) => i !== start);
-  for (let i = rest.length - 1; i > 0; i--) {
+  return [
+    start,
+    ...scrambled(
+      order.filter((i) => i !== start),
+      random,
+    ),
+  ];
+}
+
+function scrambled(items: number[], random: () => number): number[] {
+  const list = [...items];
+  for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
-    const swap = rest[i] ?? 0;
-    rest[i] = rest[j] ?? 0;
-    rest[j] = swap;
+    const swap = list[i] ?? 0;
+    list[i] = list[j] ?? 0;
+    list[j] = swap;
   }
-  return [start, ...rest];
+  return list;
+}
+
+/**
+ * Another shuffled pass over the tracks in `order`, for when a shuffled queue
+ * repeats. It never opens with the song that just finished, and leaves what
+ * came before in place so "previous" can walk back through it.
+ */
+export function nextPass(order: number[], random: () => number = Math.random): number[] {
+  const unique = [...new Set(order)];
+  const last = order.at(-1);
+  if (unique.length < 2 || last === undefined) return unique;
+  const pass = scrambled(unique, random);
+  if (pass[0] !== last) return pass;
+  const swapWith = 1 + Math.floor(random() * (pass.length - 1));
+  pass[0] = pass[swapWith] ?? last;
+  pass[swapWith] = last;
+  return pass;
+}
+
+/**
+ * The order after turning shuffle on or off mid-queue. The song playing stays
+ * current and only tracks already in the order remain, so anything the
+ * listener removed stays removed.
+ */
+export function reorderForShuffle(
+  order: number[],
+  position: number,
+  shuffle: boolean,
+  random: () => number = Math.random,
+): { order: number[]; position: number } {
+  const unique = [...new Set(order)];
+  const current = order[position];
+  if (current === undefined) return { order: unique, position: 0 };
+  if (!shuffle) {
+    const sorted = unique.sort((a, b) => a - b);
+    return { order: sorted, position: sorted.indexOf(current) };
+  }
+  return {
+    order: [
+      current,
+      ...scrambled(
+        unique.filter((i) => i !== current),
+        random,
+      ),
+    ],
+    position: 0,
+  };
 }
 
 /**

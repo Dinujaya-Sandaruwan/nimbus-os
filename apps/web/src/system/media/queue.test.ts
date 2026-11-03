@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { nextPosition, playOrder, previousPosition } from './queue';
+import { nextPosition, playOrder, previousPosition, nextPass, reorderForShuffle } from './queue';
 
 describe('playOrder', () => {
   it('plays in sequence without shuffle', () => {
@@ -56,5 +56,35 @@ describe('previousPosition', () => {
     expect(previousPosition(2, 3, 'off', 1)).toBe(1);
     expect(previousPosition(0, 3, 'off', 1)).toBe('restart');
     expect(previousPosition(0, 3, 'all', 1)).toBe(2);
+  });
+});
+
+describe('nextPass', () => {
+  it('plays everything once more without opening on the last song', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      let value = seed / 50;
+      const random = () => (value = (value * 7.13 + 0.37) % 1);
+      const pass = nextPass([2, 0, 3, 1], random);
+      expect([...pass].sort()).toEqual([0, 1, 2, 3]);
+      expect(pass[0]).not.toBe(1);
+    }
+  });
+
+  it('copes with one song and with songs seen twice', () => {
+    expect(nextPass([4])).toEqual([4]);
+    expect([...nextPass([1, 2, 1, 2])].sort()).toEqual([1, 2]);
+  });
+});
+
+describe('reorderForShuffle', () => {
+  it('keeps the song playing first and leaves removed songs out', () => {
+    const { order, position } = reorderForShuffle([3, 1, 4], 1, true);
+    expect(position).toBe(0);
+    expect(order[0]).toBe(1);
+    expect([...order].sort()).toEqual([1, 3, 4]);
+  });
+
+  it('goes back to the queue order when turned off', () => {
+    expect(reorderForShuffle([3, 1, 4, 3], 2, false)).toEqual({ order: [1, 3, 4], position: 2 });
   });
 });
