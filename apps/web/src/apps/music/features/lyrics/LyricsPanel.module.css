@@ -1,0 +1,51 @@
+.lyrics {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  height: 100%;
+  padding: 16px 14px 48px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 40px),
+    transparent
+  );
+}
+
+.line {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-tertiary);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  transition: color var(--duration-md) var(--ease-out);
+}
+
+.line:hover {
+  background: var(--hover);
+}
+
+.line[data-past] {
+  color: var(--text-secondary);
+}
+
+.line[data-active] {
+  color: var(--text-primary);
+}
+
+.plain {
+  margin: 0;
+  padding: 2px 8px;
+  color: var(--text-primary);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
