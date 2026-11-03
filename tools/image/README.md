@@ -81,7 +81,7 @@ Output lands in `tools/image/out/` and is copied to
 | `ALPINE_MIRROR`  | `https://dl-cdn.alpinelinux.org/alpine`  |
 | `KERNEL_VERSION` | `6.12`                                   |
 | `KERNEL_SRC`     | download from kernel.org / GitHub mirror |
-| `DEFAULT_USER`   | `user`                                   |
+| `DEFAULT_USER`   | `dinujaya`                               |
 | `MEMORY_MIB`     | `256`                                    |
 | `JOBS`           | number of CPUs                           |
 

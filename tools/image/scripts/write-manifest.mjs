@@ -25,7 +25,7 @@ const manifest = {
   builtAt: new Date().toISOString(),
   alpine: release.trim(),
   kernel: env.KERNEL_VERSION ?? '6.12',
-  user: env.DEFAULT_USER ?? 'user',
+  user: env.DEFAULT_USER ?? 'dinujaya',
   v86: vmOptions({ memoryMiB: Number(env.MEMORY_MIB ?? 256) }),
   files: {
     bzImage: { url: 'bzImage', size: await size('bzImage') },

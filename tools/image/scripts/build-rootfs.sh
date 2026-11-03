@@ -8,7 +8,7 @@
 # Environment:
 #   ALPINE_BRANCH   Alpine release branch (default: 3.22)
 #   ALPINE_MIRROR   Package mirror (default: https://dl-cdn.alpinelinux.org/alpine)
-#   DEFAULT_USER    Login name of the default desktop user (default: user)
+#   DEFAULT_USER    Login name of the default desktop user (default: dinujaya)
 #   CACHE_DIR       Download cache (default: tools/image/.cache)
 set -euo pipefail
 
@@ -18,7 +18,7 @@ agent="${2:?usage: build-rootfs.sh <staging-dir> <agent-binary> <sudo-binary>}"
 sudo_binary="${3:?usage: build-rootfs.sh <staging-dir> <agent-binary> <sudo-binary>}"
 branch="${ALPINE_BRANCH:-3.22}"
 mirror="${ALPINE_MIRROR:-https://dl-cdn.alpinelinux.org/alpine}"
-user="${DEFAULT_USER:-user}"
+user="${DEFAULT_USER:-dinujaya}"
 cache="${CACHE_DIR:-$here/.cache}"
 
 log() { printf '\033[1;32m[rootfs]\033[0m %s\n' "$*"; }
@@ -147,7 +147,7 @@ printf '%s\n' "https://dl-cdn.alpinelinux.org/alpine/v$branch/main" \
   "https://dl-cdn.alpinelinux.org/alpine/v$branch/community" >"$staging/etc/apk/repositories"
 
 log "creating user '$user'"
-chroot "$staging" /usr/sbin/adduser -D -g "Nimbus User" -s /bin/ash "$user"
+chroot "$staging" /usr/sbin/adduser -D -g "Dinujaya" -s /bin/ash "$user"
 chroot "$staging" /usr/sbin/addgroup "$user" wheel
 for dir in Desktop Documents Downloads Music Pictures Videos; do
   mkdir -p "$staging/home/$user/$dir"
