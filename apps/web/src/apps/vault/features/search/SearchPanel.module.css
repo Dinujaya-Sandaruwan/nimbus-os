@@ -19,10 +19,13 @@
 }
 
 .input {
+  display: block;
   box-sizing: border-box;
   width: 100%;
-  height: 27px;
-  padding: 0 26px 0 27px;
+  min-height: 27px;
+  max-height: 81px;
+  padding: 4px 26px 4px 27px;
+  overflow-y: auto;
   border: 0.5px solid var(--separator);
   border-radius: var(--radius-sm);
   outline: 0;
@@ -30,14 +33,13 @@
   color: var(--text-primary);
   font: inherit;
   font-size: var(--text-md);
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  resize: none;
 }
 
 .input:focus {
   border-color: var(--accent);
-}
-
-.input::-webkit-search-cancel-button {
-  display: none;
 }
 
 .fieldEnd,

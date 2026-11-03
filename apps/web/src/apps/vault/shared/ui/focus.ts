@@ -39,7 +39,9 @@ export function takeFocus(element: HTMLElement, { select, gently = false }: Take
   if (!mayTake(element, gently)) return;
   const go = () => {
     element.focus({ preventScroll: true });
-    if (select && element instanceof HTMLInputElement) element.select();
+    if (select && (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)) {
+      element.select();
+    }
   };
   go();
   requestAnimationFrame(() => {

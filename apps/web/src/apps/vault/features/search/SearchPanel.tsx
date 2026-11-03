@@ -1,5 +1,5 @@
 import { ArrowDownUp, ChevronsDownUp, ChevronsUpDown, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { openContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
@@ -26,6 +26,8 @@ const DEBOUNCE_MS = 200;
 /** How often to look again while the index is still reading new notes. */
 const REFRESH_MS = 800;
 const SHOWN_NOTES = 200;
+/** The field's border isn't part of its scroll height. */
+const BORDERS = 1;
 
 const SORTS: { sort: SearchSort; label: string }[] = [
   { sort: 'name-asc', label: 'File Name (A to Z)' },
@@ -67,7 +69,7 @@ export function SearchPanel({
   sort,
   onSort,
 }: SearchPanelProps) {
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const [results, setResults] = useState<Results | null>(null);
   const [debounced, setDebounced] = useState(query);
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
@@ -77,6 +79,14 @@ export function SearchPanel({
     setFoldedFor(query);
     if (folded.size) setFolded(new Set());
   }
+
+  // A narrow panel wraps a long query rather than hiding its start, so the field grows to fit.
+  useLayoutEffect(() => {
+    const element = input.current;
+    if (!element) return;
+    element.style.height = 'auto';
+    element.style.height = `${element.scrollHeight + BORDERS}px`;
+  }, [query]);
 
   useEffect(() => {
     if (!focusSignal || !input.current) return;
@@ -148,14 +158,21 @@ export function SearchPanel({
     <div className={styles.panel}>
       <div className={styles.field}>
         <Search size={13} className={styles.fieldIcon} />
-        <input
+        <textarea
           ref={input}
           className={styles.input}
-          type="search"
+          role="searchbox"
+          rows={1}
+          spellCheck={false}
           placeholder="Search notes"
           aria-label="Search notes"
           value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
+          onChange={(event) => onQueryChange(event.target.value.replace(/\r?\n/g, ' '))}
+          onKeyDown={(event) => {
+            // As a one-line search box behaves.
+            if (event.key === 'Enter') event.preventDefault();
+            if (event.key === 'Escape' && query) onQueryChange('');
+          }}
         />
         {searching ? (
           <span className={styles.fieldEnd}>

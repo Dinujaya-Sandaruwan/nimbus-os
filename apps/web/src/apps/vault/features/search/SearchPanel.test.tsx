@@ -93,6 +93,15 @@ describe('SearchPanel', () => {
     expect(screen.getByText('Searching…')).toBeInTheDocument();
   });
 
+  it('keeps a query on one line however it’s typed, and clears it on Esc', () => {
+    const { onQueryChange } = setup('needle');
+    const field = screen.getByRole('searchbox');
+    fireEvent.change(field, { target: { value: 'one\ntwo' } });
+    expect(onQueryChange).toHaveBeenLastCalledWith('one two');
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(onQueryChange).toHaveBeenLastCalledWith('');
+  });
+
   it('runs tag searches from the index’s facts', async () => {
     setup('tag:work');
     expect(await screen.findByRole('button', { name: 'Two' })).toBeInTheDocument();
