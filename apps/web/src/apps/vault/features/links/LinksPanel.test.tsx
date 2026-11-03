@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { buildLinkGraph } from '../../shared/links';
 import { extractFacts } from '../../shared/markdown/facts';
+import { PreviewContext } from '../../shared/preview';
 
 import { LinksPanel, type LinksTab } from './LinksPanel';
 
@@ -41,6 +42,26 @@ describe('LinksPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'again [[Home#One]]' }));
     expect(open).toHaveBeenCalledWith('Plan.md', { newTab: false, line: 1 });
     expect(screen.getByRole('button', { name: /^Plan/ })).toHaveTextContent('2');
+  });
+
+  it('previews a backlinking note beside the panel', () => {
+    const show = vi.fn();
+    render(
+      <PreviewContext.Provider value={{ show, leave: vi.fn(), cancel: vi.fn() }}>
+        <LinksPanel
+          tab="backlinks"
+          onTabChange={vi.fn()}
+          rel="Home.md"
+          graph={GRAPH}
+          facts={FACTS.get('Home.md')}
+          index={{ textOf: (at) => TEXTS[at] ?? null }}
+          nav={{ open: vi.fn(), follow: vi.fn(), search: vi.fn() }}
+          reading={false}
+        />
+      </PreviewContext.Provider>,
+    );
+    fireEvent.mouseEnter(screen.getByRole('button', { name: /^Plan/ }));
+    expect(show).toHaveBeenCalledWith(expect.anything(), 'Plan.md', { side: 'beside' });
   });
 
   it('separates links that lead somewhere from ones that do not yet', async () => {

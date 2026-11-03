@@ -63,7 +63,7 @@ export function ZoomableImage({ src, alt = '', ...rest }: ImgHTMLAttributes<HTML
 
   const open = (event: MouseEvent<HTMLImageElement>) => {
     // A picture that's also a link goes where it links to.
-    if (event.currentTarget.closest('a')) return;
+    if (event.currentTarget.closest('a, [data-vault-preview]')) return;
     setHost(event.currentTarget.closest('[data-vault-shell]') ?? document.body);
   };
 

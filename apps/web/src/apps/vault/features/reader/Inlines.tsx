@@ -8,6 +8,7 @@ import {
   type Inline,
   type NoteRef,
 } from '../../shared/markdown/inline';
+import { usePreviewHover } from '../../shared/preview';
 import { usePending } from '../../shared/ui/usePending';
 
 import { Embed } from './Embed';
@@ -45,6 +46,7 @@ export function NoteLink({ noteRef, children }: { noteRef: NoteRef; children?: R
   const { pending, run } = usePending();
   const to = env.resolve(noteRef.target);
   const missing = env.listed && !to;
+  const hover = usePreviewHover(to, { heading: noteRef.heading, block: noteRef.block });
   const click = (event: MouseEvent) => {
     event.preventDefault();
     const newTab = event.metaKey || event.ctrlKey;
@@ -62,9 +64,11 @@ export function NoteLink({ noteRef, children }: { noteRef: NoteRef; children?: R
       className={[styles.wikilink, missing && styles.unresolved, pending && styles.linkPending]
         .filter(Boolean)
         .join(' ')}
-      title={missing ? `Create “${noteRef.target}”` : (to ?? noteRef.target)}
+      // The preview says where a link goes, and a tooltip would land on top of it.
+      title={missing ? `Create “${noteRef.target}”` : undefined}
       aria-busy={pending}
       onClick={click}
+      {...hover}
     >
       {children ?? refLabel(noteRef)}
     </a>

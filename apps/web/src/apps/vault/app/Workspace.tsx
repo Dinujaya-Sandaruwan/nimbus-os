@@ -8,6 +8,7 @@ import { showOpenDialog } from '@/stores/file-dialogs';
 import { GraphView } from '../features/graph/GraphView';
 import { LinksPanel } from '../features/links/LinksPanel';
 import { SearchPanel } from '../features/search/SearchPanel';
+import { HoverPreviewHost } from '../features/reader/HoverPreview';
 import { QuickSwitcher } from '../features/switcher/QuickSwitcher';
 import { TabBar } from '../features/tabs/TabBar';
 import {
@@ -370,237 +371,254 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   };
 
   return (
-    <div ref={shell} className={styles.shell} data-vault-shell>
-      {layout.leftOpen && (
-        <aside
-          ref={leftPanel}
-          className={styles.left}
-          style={{ width: layout.leftWidth }}
-          aria-label="Files, search and tags"
-        >
-          <div className={styles.leftBar} onPointerDown={startDrag} onDoubleClick={toggleMaximize}>
-            <button
-              type="button"
-              className={styles.barButton}
-              aria-label="Hide the sidebar"
-              title="Hide the sidebar"
-              onClick={toggleLeft}
+    <HoverPreviewHost
+      root={engine.root}
+      io={engine.io}
+      index={engine.index}
+      nav={nav}
+      resolver={resolver}
+      listed={listed}
+    >
+      <div ref={shell} className={styles.shell} data-vault-shell>
+        {layout.leftOpen && (
+          <aside
+            ref={leftPanel}
+            className={styles.left}
+            style={{ width: layout.leftWidth }}
+            aria-label="Files, search and tags"
+          >
+            <div
+              className={styles.leftBar}
+              onPointerDown={startDrag}
+              onDoubleClick={toggleMaximize}
             >
-              <PanelLeft size={15} />
-            </button>
-          </div>
-          <Sidebar
-            snapshot={snapshot}
-            panel={layout.leftPanel}
-            onPanel={(leftPanel) => update({ leftPanel })}
-            onOpenVault={openAnotherVault}
-            toolbar={
-              layout.leftPanel === 'files' && (
-                <TreeToolbar
+              <button
+                type="button"
+                className={styles.barButton}
+                aria-label="Hide the sidebar"
+                title="Hide the sidebar"
+                onClick={toggleLeft}
+              >
+                <PanelLeft size={15} />
+              </button>
+            </div>
+            <Sidebar
+              snapshot={snapshot}
+              panel={layout.leftPanel}
+              onPanel={(leftPanel) => update({ leftPanel })}
+              onOpenVault={openAnotherVault}
+              toolbar={
+                layout.leftPanel === 'files' && (
+                  <TreeToolbar
+                    sort={layout.treeSort}
+                    onSort={(treeSort) => update({ treeSort })}
+                    anyOpen={layout.expanded.length > 0}
+                    onToggleAll={() =>
+                      update((current) => ({
+                        expanded: current.expanded.length
+                          ? []
+                          : [...snapshot.folders].filter(Boolean),
+                      }))
+                    }
+                    canReveal={activeNote !== null}
+                    onReveal={() => activeNote && revealInTree(activeNote, false)}
+                    onNewNote={newNote}
+                    onNewFolder={newFolder}
+                  />
+                )
+              }
+            >
+              {layout.leftPanel === 'files' && (
+                <FileTree
+                  snapshot={snapshot}
+                  activeRel={activeNote}
+                  nav={nav}
+                  actions={tree}
+                  expanded={expanded}
+                  onExpandedChange={(next) => update({ expanded: [...next] })}
+                  reveal={treeReveal}
+                  onRevealed={() => setTreeReveal(null)}
                   sort={layout.treeSort}
-                  onSort={(treeSort) => update({ treeSort })}
-                  anyOpen={layout.expanded.length > 0}
-                  onToggleAll={() =>
-                    update((current) => ({
-                      expanded: current.expanded.length
-                        ? []
-                        : [...snapshot.folders].filter(Boolean),
-                    }))
-                  }
-                  canReveal={activeNote !== null}
-                  onReveal={() => activeNote && revealInTree(activeNote, false)}
-                  onNewNote={newNote}
-                  onNewFolder={newFolder}
                 />
-              )
-            }
-          >
-            {layout.leftPanel === 'files' && (
-              <FileTree
-                snapshot={snapshot}
-                activeRel={activeNote}
-                nav={nav}
-                actions={tree}
-                expanded={expanded}
-                onExpandedChange={(next) => update({ expanded: [...next] })}
-                reveal={treeReveal}
-                onRevealed={() => setTreeReveal(null)}
-                sort={layout.treeSort}
-              />
-            )}
-            {layout.leftPanel === 'search' && (
-              <SearchPanel
-                snapshot={snapshot}
-                index={index}
-                nav={nav}
-                query={query}
-                onQueryChange={setQuery}
-                focusSignal={searchFocus}
-              />
-            )}
-            {layout.leftPanel === 'tags' && (
-              <TagsPanel tree={tags} reading={reading} onSearch={(tag) => onSearch(`tag:${tag}`)} />
-            )}
-          </Sidebar>
-          <ResizeHandle
-            label="Resize the sidebar"
-            edge="right"
-            panel={leftPanel}
-            width={layout.leftWidth}
-            {...PANEL_LIMITS.left}
-            onResize={(leftWidth) => update({ leftWidth })}
-          />
-        </aside>
-      )}
+              )}
+              {layout.leftPanel === 'search' && (
+                <SearchPanel
+                  snapshot={snapshot}
+                  index={index}
+                  nav={nav}
+                  query={query}
+                  onQueryChange={setQuery}
+                  focusSignal={searchFocus}
+                />
+              )}
+              {layout.leftPanel === 'tags' && (
+                <TagsPanel
+                  tree={tags}
+                  reading={reading}
+                  onSearch={(tag) => onSearch(`tag:${tag}`)}
+                />
+              )}
+            </Sidebar>
+            <ResizeHandle
+              label="Resize the sidebar"
+              edge="right"
+              panel={leftPanel}
+              width={layout.leftWidth}
+              {...PANEL_LIMITS.left}
+              onResize={(leftWidth) => update({ leftWidth })}
+            />
+          </aside>
+        )}
 
-      <main className={styles.main}>
-        <div
-          className={`${styles.mainBar} ${layout.leftOpen ? '' : styles.clearLights}`}
-          onPointerDown={startDrag}
-          onDoubleClick={toggleMaximize}
-        >
-          {!layout.leftOpen && (
-            <button
-              type="button"
-              className={styles.barButton}
-              aria-label="Show the sidebar"
-              title="Show the sidebar"
-              onClick={toggleLeft}
-            >
-              <PanelLeft size={15} />
-            </button>
-          )}
-          <TabBar
-            state={tabs}
-            store={store}
-            actions={{
-              activate: (id) => setTabs((state) => activate(state, id)),
-              close: (id) => setTabs((state) => closeTab(state, id)),
-              closeOthers: (id) => setTabs((state) => closeOthers(state, id)),
-              closeToRight: (id) => setTabs((state) => closeToRight(state, id)),
-              closeAll: () => setTabs(closeAll),
-              move: (id, place) => setTabs((state) => moveTab(state, id, place)),
-              newTab,
-              reveal: (rel) => revealInTree(rel, false),
-              showInFiles: (rel) => tree.reveal(rel),
-            }}
-          />
-          <button
-            type="button"
-            className={styles.barButton}
-            aria-label="Graph"
-            title="Graph"
-            aria-pressed={active?.kind === 'graph'}
-            onClick={showGraph}
+        <main className={styles.main}>
+          <div
+            className={`${styles.mainBar} ${layout.leftOpen ? '' : styles.clearLights}`}
+            onPointerDown={startDrag}
+            onDoubleClick={toggleMaximize}
           >
-            <Network size={15} />
-          </button>
-          {wide && (
+            {!layout.leftOpen && (
+              <button
+                type="button"
+                className={styles.barButton}
+                aria-label="Show the sidebar"
+                title="Show the sidebar"
+                onClick={toggleLeft}
+              >
+                <PanelLeft size={15} />
+              </button>
+            )}
+            <TabBar
+              state={tabs}
+              store={store}
+              actions={{
+                activate: (id) => setTabs((state) => activate(state, id)),
+                close: (id) => setTabs((state) => closeTab(state, id)),
+                closeOthers: (id) => setTabs((state) => closeOthers(state, id)),
+                closeToRight: (id) => setTabs((state) => closeToRight(state, id)),
+                closeAll: () => setTabs(closeAll),
+                move: (id, place) => setTabs((state) => moveTab(state, id, place)),
+                newTab,
+                reveal: (rel) => revealInTree(rel, false),
+                showInFiles: (rel) => tree.reveal(rel),
+              }}
+            />
             <button
               type="button"
               className={styles.barButton}
-              aria-label={layout.rightOpen ? 'Hide the links panel' : 'Show the links panel'}
-              title={layout.rightOpen ? 'Hide the links panel' : 'Show the links panel'}
-              onClick={toggleRight}
+              aria-label="Graph"
+              title="Graph"
+              aria-pressed={active?.kind === 'graph'}
+              onClick={showGraph}
             >
-              <PanelRight size={15} />
+              <Network size={15} />
             </button>
-          )}
-        </div>
-        <div className={styles.pane}>
-          {busy > 0 && <ProgressBar />}
-          {(!active || active.kind === 'home') &&
-            (listed || !restored) &&
-            (restored ? (
-              <HomePane
-                snapshot={snapshot}
+            {wide && (
+              <button
+                type="button"
+                className={styles.barButton}
+                aria-label={layout.rightOpen ? 'Hide the links panel' : 'Show the links panel'}
+                title={layout.rightOpen ? 'Hide the links panel' : 'Show the links panel'}
+                onClick={toggleRight}
+              >
+                <PanelRight size={15} />
+              </button>
+            )}
+          </div>
+          <div className={styles.pane}>
+            {busy > 0 && <ProgressBar />}
+            {(!active || active.kind === 'home') &&
+              (listed || !restored) &&
+              (restored ? (
+                <HomePane
+                  snapshot={snapshot}
+                  links={links}
+                  recents={layout.recents}
+                  nav={nav}
+                  onSwitcher={() => setSwitcherOpen(true)}
+                  onNewNote={newNote}
+                  onToday={openToday}
+                />
+              ) : (
+                <div className={styles.noteLoading} role="status" aria-label="Finding notes">
+                  <ProgressBar />
+                  <Skeleton />
+                </div>
+              ))}
+            {active?.kind === 'note' && (
+              <NotePane
+                tab={active}
+                engine={engine}
+                nav={nav}
+                resolver={resolver}
+                listed={listed}
+                notes={notes}
+                onModeChange={changeMode}
+                onCloseTab={closeActive}
+                onRevealFolder={(folder) => revealInTree(folder, true)}
+                onRename={(name) => tree.rename(active.rel, name, false)}
+                backlinks={links.backlinks.get(active.rel)?.length ?? 0}
+                onShowBacklinks={() => update({ rightOpen: true, rightTab: 'backlinks' })}
+                onBack={back}
+                onForward={forward}
+              />
+            )}
+            {active?.kind === 'graph' && (
+              <GraphView
+                files={files}
                 links={links}
-                recents={layout.recents}
+                activeRel={contextRel}
+                reading={reading}
                 nav={nav}
-                onSwitcher={() => setSwitcherOpen(true)}
-                onNewNote={newNote}
-                onToday={openToday}
               />
-            ) : (
-              <div className={styles.noteLoading} role="status" aria-label="Finding notes">
-                <ProgressBar />
-                <Skeleton />
-              </div>
-            ))}
-          {active?.kind === 'note' && (
-            <NotePane
-              tab={active}
-              engine={engine}
-              nav={nav}
-              resolver={resolver}
-              listed={listed}
-              notes={notes}
-              onModeChange={changeMode}
-              onCloseTab={closeActive}
-              onRevealFolder={(folder) => revealInTree(folder, true)}
-              onRename={(name) => tree.rename(active.rel, name, false)}
-              backlinks={links.backlinks.get(active.rel)?.length ?? 0}
-              onShowBacklinks={() => update({ rightOpen: true, rightTab: 'backlinks' })}
-              onBack={back}
-              onForward={forward}
-            />
-          )}
-          {active?.kind === 'graph' && (
-            <GraphView
-              files={files}
-              links={links}
-              activeRel={contextRel}
-              reading={reading}
-              nav={nav}
-            />
-          )}
-          {switcherOpen && (
-            <QuickSwitcher
-              files={files}
-              facts={facts}
-              recents={layout.recents}
-              listing={!listed}
-              onOpen={(rel, newTab) => {
-                setSwitcherOpen(false);
-                void nav.open(rel, { newTab });
-              }}
-              onCreate={async (name) => {
-                await nav.follow(name, '');
-                setSwitcherOpen(false);
-              }}
-              onClose={() => setSwitcherOpen(false)}
-            />
-          )}
-        </div>
-      </main>
+            )}
+            {switcherOpen && (
+              <QuickSwitcher
+                files={files}
+                facts={facts}
+                recents={layout.recents}
+                listing={!listed}
+                onOpen={(rel, newTab) => {
+                  setSwitcherOpen(false);
+                  void nav.open(rel, { newTab });
+                }}
+                onCreate={async (name) => {
+                  await nav.follow(name, '');
+                  setSwitcherOpen(false);
+                }}
+                onClose={() => setSwitcherOpen(false)}
+              />
+            )}
+          </div>
+        </main>
 
-      {graphRight && (
-        <aside
-          ref={rightPanel}
-          className={styles.right}
-          style={{ width: layout.rightWidth }}
-          aria-label="Links and outline"
-        >
-          <ResizeHandle
-            label="Resize the links panel"
-            edge="left"
-            panel={rightPanel}
-            width={layout.rightWidth}
-            {...PANEL_LIMITS.right}
-            onResize={(rightWidth) => update({ rightWidth })}
-          />
-          <LinksPanel
-            tab={layout.rightTab}
-            onTabChange={(rightTab) => update({ rightTab })}
-            rel={contextRel}
-            graph={links}
-            facts={contextRel ? facts.get(contextRel) : undefined}
-            index={index}
-            nav={nav}
-            reading={reading}
-          />
-        </aside>
-      )}
-    </div>
+        {graphRight && (
+          <aside
+            ref={rightPanel}
+            className={styles.right}
+            style={{ width: layout.rightWidth }}
+            aria-label="Links and outline"
+          >
+            <ResizeHandle
+              label="Resize the links panel"
+              edge="left"
+              panel={rightPanel}
+              width={layout.rightWidth}
+              {...PANEL_LIMITS.right}
+              onResize={(rightWidth) => update({ rightWidth })}
+            />
+            <LinksPanel
+              tab={layout.rightTab}
+              onTabChange={(rightTab) => update({ rightTab })}
+              rel={contextRel}
+              graph={links}
+              facts={contextRel ? facts.get(contextRel) : undefined}
+              index={index}
+              nav={nav}
+              reading={reading}
+            />
+          </aside>
+        )}
+      </div>
+    </HoverPreviewHost>
   );
 }

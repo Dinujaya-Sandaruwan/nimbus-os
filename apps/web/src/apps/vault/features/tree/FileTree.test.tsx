@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PreviewContext } from '../../shared/preview';
 import type { IndexSnapshot, VaultFile, VaultNavigator } from '../../shared/types';
 
 import { useContextMenu } from '@/shell/menu/context-menu';
@@ -282,5 +283,31 @@ describe('buildTree sorting', () => {
   it('keeps folders in name order when files go by time', () => {
     const tree = buildTree(new Set(['', 'x', 'y']), files, 'modified-asc');
     expect(tree.get('')?.folders.map((folder) => folder.name)).toEqual(['x', 'y']);
+  });
+});
+
+describe('FileTree previews', () => {
+  it('asks for a preview of a note after a longer rest than a link gets, but not of a picture', () => {
+    const show = vi.fn();
+    render(
+      <PreviewContext.Provider value={{ show, leave: vi.fn(), cancel: vi.fn() }}>
+        <FileTree
+          snapshot={snapshotOf(['One.md', 'pic.png'], [])}
+          activeRel={null}
+          nav={nav}
+          actions={actions()}
+          expanded={new Set()}
+          onExpandedChange={vi.fn()}
+        />
+      </PreviewContext.Provider>,
+    );
+    fireEvent.mouseEnter(screen.getByRole('treeitem', { name: 'One' }));
+    expect(show).toHaveBeenCalledWith(expect.anything(), 'One.md', {
+      delay: 700,
+      side: 'beside',
+    });
+    show.mockClear();
+    fireEvent.mouseEnter(screen.getByRole('treeitem', { name: 'pic.png' }));
+    expect(show).not.toHaveBeenCalled();
   });
 });

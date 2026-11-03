@@ -10,6 +10,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -24,6 +25,7 @@ import { useLatest } from '@/hooks/useLatest';
 import { openContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
+import { PreviewContext, previewHandlers } from '../../shared/preview';
 import { fileName, noteTitle } from '../../shared/resolve';
 import type { IndexSnapshot, VaultFile, VaultNavigator } from '../../shared/types';
 import { Spinner } from '../../shared/ui';
@@ -66,6 +68,9 @@ function titleIfCut(event: PointerEvent<HTMLElement>, rel: string) {
   event.currentTarget.title = name && name.scrollWidth > name.clientWidth ? rel : '';
 }
 
+/** Longer than a link's: rows get passed over on the way to another, and this mustn't nag. */
+const ROW_PREVIEW = { delay: 700, side: 'beside' } as const;
+
 export function FileTree({
   snapshot,
   activeRel,
@@ -78,6 +83,7 @@ export function FileTree({
   sort = 'name-asc',
 }: FileTreeProps) {
   const { folders, files, filesVersion } = snapshot;
+  const previews = useContext(PreviewContext);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the maps change in place; the version says when
   const tree = useMemo(() => buildTree(folders, files, sort), [folders, files, filesVersion, sort]);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -247,6 +253,7 @@ export function FileTree({
         onAnimationEnd={() => setFlashing(null)}
         style={{ paddingLeft: ROW_START + depth * INDENT + CHEVRON }}
         onPointerEnter={(event) => titleIfCut(event, file.rel)}
+        {...previewHandlers(previews, file.rel, ROW_PREVIEW)}
         onClick={(event) => void nav.open(file.rel, { newTab: event.metaKey || event.ctrlKey })}
         onKeyDown={(event) => onRowKey(event, file.rel)}
         onContextMenu={(event) => menuFor(event, file.rel, false)}

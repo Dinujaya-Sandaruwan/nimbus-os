@@ -1,8 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WindowContext, type WindowHandle } from '@/shell/window/WindowContext';
 
+import { preloadNoteEditor } from '../features/editor/preload';
+import { stubEditorLayout, typeInEditor } from '../features/editor/testing';
 import { FakeIo } from '../shared/data/fake-io';
 import { forgetRememberedVault } from '../shared/data/VaultIndex';
 
@@ -79,6 +81,12 @@ beforeEach(() => {
   );
 });
 
+beforeAll(async () => {
+  stubEditorLayout();
+  // Tests that open the editor shouldn't race the first load of its code.
+  await preloadNoteEditor();
+});
+
 afterEach(cleanup);
 
 describe('Workspace', () => {
@@ -112,8 +120,8 @@ describe('Workspace', () => {
     fireEvent.click(await noteRow('Beta'));
     await screen.findByText('Beta body');
     fireEvent.keyDown(window, { code: 'KeyE', metaKey: true });
-    const editor = await screen.findByRole<HTMLTextAreaElement>('textbox', { name: 'Note text' });
-    fireEvent.change(editor, { target: { value: 'New words\n' } });
+    const editor = await screen.findByRole('textbox', { name: 'Note text' });
+    typeInEditor(editor, 'New words\n');
     await waitFor(() => expect(io.text('/v/Beta.md')).toBe('New words\n'), { timeout: 3000 });
   });
 
@@ -123,7 +131,7 @@ describe('Workspace', () => {
     await screen.findByText('Beta body');
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     const editor = await screen.findByRole('textbox', { name: 'Note text' });
-    fireEvent.change(editor, { target: { value: 'Now' } });
+    typeInEditor(editor, 'Now');
     fireEvent.keyDown(window, { code: 'KeyS', metaKey: true });
     await waitFor(() => expect(io.text('/v/Beta.md')).toBe('Now'), { timeout: 500 });
   });
@@ -141,6 +149,15 @@ describe('Workspace', () => {
     const link = await screen.findByRole('link', { name: 'Beta' });
     fireEvent.click(link);
     expect(await screen.findByText('Beta body')).toBeInTheDocument();
+  });
+
+  it('previews a note when the pointer rests on a link to it', async () => {
+    open();
+    fireEvent.click(await noteRow('Alpha'));
+    fireEvent.mouseEnter(await screen.findByRole('link', { name: 'Beta' }));
+    const preview = await screen.findByRole('dialog', { name: 'Preview of Beta' });
+    expect(preview).toHaveTextContent('Beta body');
+    expect(preview.closest('[data-vault-shell]')).not.toBeNull();
   });
 
   it('jumps to a note from the quick switcher', async () => {

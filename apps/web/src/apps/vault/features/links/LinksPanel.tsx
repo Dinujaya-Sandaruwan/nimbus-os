@@ -1,9 +1,10 @@
 import { ArrowRight, FilePlus2 } from 'lucide-react';
-import { useMemo, type MouseEvent, type ReactNode } from 'react';
+import { useMemo, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 
 import type { VaultIndex } from '../../shared/data/VaultIndex';
 import type { LinkGraph } from '../../shared/links';
 import type { NoteHeading, NoteFacts } from '../../shared/markdown/facts';
+import { usePreviewHover } from '../../shared/preview';
 import { fileName, folderOf, noteTitle } from '../../shared/resolve';
 import type { VaultNavigator } from '../../shared/types';
 import { Spinner } from '../../shared/ui';
@@ -75,6 +76,12 @@ export function LinksPanel({
   );
 }
 
+/** A row naming a note, which previews it when the pointer rests there. */
+function NoteRow({ rel, ...props }: { rel: string } & ComponentProps<'button'>) {
+  const hover = usePreviewHover(rel, { side: 'beside' });
+  return <button type="button" className={styles.note} {...hover} {...props} />;
+}
+
 function Stillreading({ children }: { children: ReactNode }) {
   return (
     <p className={styles.reading}>
@@ -118,17 +125,15 @@ function Backlinks({
           const rows = text === null ? [] : text.split('\n');
           return (
             <li key={from}>
-              <button
-                type="button"
-                className={styles.note}
-                title={from}
+              <NoteRow
+                rel={from}
                 onClick={(event) =>
                   void nav.open(from, { newTab: newTabFrom(event), line: lines[0] })
                 }
               >
                 {noteTitle(from)}
                 {lines.length > 1 && <span className={styles.count}>{lines.length}</span>}
-              </button>
+              </NoteRow>
               {lines.slice(0, 3).map((line, at) => {
                 const context = rows[line]?.trim();
                 return context ? (
@@ -187,16 +192,11 @@ function Outgoing({
       <ul className={styles.list}>
         {found.map((to) => (
           <li key={to}>
-            <button
-              type="button"
-              className={styles.note}
-              title={to}
-              onClick={(event) => void nav.open(to, { newTab: newTabFrom(event) })}
-            >
+            <NoteRow rel={to} onClick={(event) => void nav.open(to, { newTab: newTabFrom(event) })}>
               <ArrowRight size={12} className={styles.icon} />
               {to.endsWith('.md') ? noteTitle(to) : fileName(to)}
               {folderOf(to) && <span className={styles.folder}>{folderOf(to)}</span>}
-            </button>
+            </NoteRow>
           </li>
         ))}
       </ul>
