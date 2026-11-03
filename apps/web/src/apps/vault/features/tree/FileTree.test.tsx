@@ -8,7 +8,7 @@ import { useContextMenu } from '@/shell/menu/context-menu';
 import type { MenuAction } from '@/shell/menu/types';
 
 import { FileTree, type TreeActions } from './FileTree';
-import { ancestors, buildTree } from './model';
+import { ancestors, buildTree, type TreeSort } from './model';
 
 function file(rel: string): VaultFile {
   return {
@@ -256,5 +256,31 @@ describe('FileTree rows', () => {
       'New Folder',
       'Show in Files',
     ]);
+  });
+});
+
+describe('buildTree sorting', () => {
+  const files = new Map(
+    [
+      { ...file('b.md'), mtime: 1 },
+      { ...file('a.md'), mtime: 3 },
+      { ...file('c.md'), mtime: 2 },
+    ].map((entry) => [entry.rel, entry]),
+  );
+  const order = (sort: TreeSort) =>
+    buildTree(new Set(['']), files, sort)
+      .get('')
+      ?.files.map((entry) => entry.name);
+
+  it('sorts files by name or by when they changed, either way round', () => {
+    expect(order('name-asc')).toEqual(['a.md', 'b.md', 'c.md']);
+    expect(order('name-desc')).toEqual(['c.md', 'b.md', 'a.md']);
+    expect(order('modified-desc')).toEqual(['a.md', 'c.md', 'b.md']);
+    expect(order('modified-asc')).toEqual(['b.md', 'c.md', 'a.md']);
+  });
+
+  it('keeps folders in name order when files go by time', () => {
+    const tree = buildTree(new Set(['', 'x', 'y']), files, 'modified-asc');
+    expect(tree.get('')?.folders.map((folder) => folder.name)).toEqual(['x', 'y']);
   });
 });

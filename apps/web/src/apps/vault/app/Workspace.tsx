@@ -34,16 +34,18 @@ import {
 import { TagsPanel } from '../features/tags/TagsPanel';
 import { FileTree } from '../features/tree/FileTree';
 import { ancestors } from '../features/tree/model';
+import { TreeToolbar } from '../features/tree/TreeToolbar';
 import { buildLinkGraph, tagTree } from '../shared/links';
 import { isNote, Resolver } from '../shared/resolve';
 import { ProgressBar, Skeleton } from '../shared/ui';
 
 import { HomePane } from './HomePane';
 import { NotePane } from './NotePane';
+import { ResizeHandle } from './ResizeHandle';
 import { Sidebar } from './Sidebar';
 import { loadStored, saveStored } from './storage';
 import type { Engine } from './useEngine';
-import { useLayout, withRecent } from './useLayout';
+import { PANEL_LIMITS, useLayout, withRecent } from './useLayout';
 import { useShortcuts } from './useShortcuts';
 import { useVaultActions } from './useVaultActions';
 import { VaultProblem } from './VaultProblem';
@@ -320,6 +322,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
 
   const [wide, setWide] = useState(true);
   const shell = useRef<HTMLDivElement>(null);
+  const leftPanel = useRef<HTMLElement>(null);
+  const rightPanel = useRef<HTMLElement>(null);
   useEffect(() => {
     const element = shell.current;
     if (!element) return;
@@ -364,7 +368,12 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   return (
     <div ref={shell} className={styles.shell}>
       {layout.leftOpen && (
-        <aside className={styles.left} aria-label="Files, search and tags">
+        <aside
+          ref={leftPanel}
+          className={styles.left}
+          style={{ width: layout.leftWidth }}
+          aria-label="Files, search and tags"
+        >
           <div className={styles.leftBar} onPointerDown={startDrag} onDoubleClick={toggleMaximize}>
             <button
               type="button"
@@ -380,9 +389,27 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
             snapshot={snapshot}
             panel={layout.leftPanel}
             onPanel={(leftPanel) => update({ leftPanel })}
-            onNewNote={newNote}
-            onNewFolder={newFolder}
             onOpenVault={openAnotherVault}
+            toolbar={
+              layout.leftPanel === 'files' && (
+                <TreeToolbar
+                  sort={layout.treeSort}
+                  onSort={(treeSort) => update({ treeSort })}
+                  anyOpen={layout.expanded.length > 0}
+                  onToggleAll={() =>
+                    update((current) => ({
+                      expanded: current.expanded.length
+                        ? []
+                        : [...snapshot.folders].filter(Boolean),
+                    }))
+                  }
+                  canReveal={activeNote !== null}
+                  onReveal={() => activeNote && revealInTree(activeNote, false)}
+                  onNewNote={newNote}
+                  onNewFolder={newFolder}
+                />
+              )
+            }
           >
             {layout.leftPanel === 'files' && (
               <FileTree
@@ -394,6 +421,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                 onExpandedChange={(next) => update({ expanded: [...next] })}
                 reveal={treeReveal}
                 onRevealed={() => setTreeReveal(null)}
+                sort={layout.treeSort}
               />
             )}
             {layout.leftPanel === 'search' && (
@@ -410,6 +438,14 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               <TagsPanel tree={tags} reading={reading} onSearch={(tag) => onSearch(`tag:${tag}`)} />
             )}
           </Sidebar>
+          <ResizeHandle
+            label="Resize the sidebar"
+            edge="right"
+            panel={leftPanel}
+            width={layout.leftWidth}
+            {...PANEL_LIMITS.left}
+            onResize={(leftWidth) => update({ leftWidth })}
+          />
         </aside>
       )}
 
@@ -533,7 +569,20 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       </main>
 
       {graphRight && (
-        <aside className={styles.right} aria-label="Links and outline">
+        <aside
+          ref={rightPanel}
+          className={styles.right}
+          style={{ width: layout.rightWidth }}
+          aria-label="Links and outline"
+        >
+          <ResizeHandle
+            label="Resize the links panel"
+            edge="left"
+            panel={rightPanel}
+            width={layout.rightWidth}
+            {...PANEL_LIMITS.right}
+            onResize={(rightWidth) => update({ rightWidth })}
+          />
           <LinksPanel
             tab={layout.rightTab}
             onTabChange={(rightTab) => update({ rightTab })}

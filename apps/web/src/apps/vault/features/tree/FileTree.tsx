@@ -29,7 +29,7 @@ import type { IndexSnapshot, VaultFile, VaultNavigator } from '../../shared/type
 import { Spinner } from '../../shared/ui';
 
 import styles from './FileTree.module.css';
-import { ancestors, buildTree, type FolderContents } from './model';
+import { ancestors, buildTree, type FolderContents, type TreeSort } from './model';
 
 export interface TreeActions {
   newNote(folder: string): Promise<void>;
@@ -52,6 +52,7 @@ interface FileTreeProps {
   /** A file or folder to scroll to and point out, once its row is showing. */
   reveal?: string | null;
   onRevealed?: () => void;
+  sort?: TreeSort;
 }
 
 const INDENT = 12;
@@ -74,10 +75,11 @@ export function FileTree({
   onExpandedChange,
   reveal = null,
   onRevealed,
+  sort = 'name-asc',
 }: FileTreeProps) {
   const { folders, files, filesVersion } = snapshot;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the maps change in place; the version says when
-  const tree = useMemo(() => buildTree(folders, files), [folders, files, filesVersion]);
+  const tree = useMemo(() => buildTree(folders, files, sort), [folders, files, filesVersion, sort]);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const activeRow = useRef<HTMLButtonElement>(null);

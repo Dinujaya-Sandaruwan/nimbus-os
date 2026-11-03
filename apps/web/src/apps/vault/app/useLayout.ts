@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { LinksTab } from '../features/links/LinksPanel';
+import { TREE_SORTS, type TreeSort } from '../features/tree/model';
 
 import { loadStored, saveStored } from './storage';
 
@@ -11,15 +12,26 @@ export interface Layout {
   rightOpen: boolean;
   leftPanel: LeftPanel;
   rightTab: LinksTab;
+  leftWidth: number;
+  rightWidth: number;
+  treeSort: TreeSort;
   expanded: readonly string[];
   recents: readonly string[];
 }
+
+export const PANEL_LIMITS = {
+  left: { min: 180, max: 480, initial: 264 },
+  right: { min: 200, max: 480, initial: 272 },
+};
 
 const DEFAULTS: Layout = {
   leftOpen: true,
   rightOpen: true,
   leftPanel: 'files',
   rightTab: 'backlinks',
+  leftWidth: PANEL_LIMITS.left.initial,
+  rightWidth: PANEL_LIMITS.right.initial,
+  treeSort: 'name-asc',
   expanded: [],
   recents: [],
 };
@@ -28,6 +40,11 @@ const RECENTS_KEPT = 30;
 
 const strings = (value: unknown): string[] | null =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : null;
+
+const widthWithin = (value: unknown, { min, max, initial }: typeof PANEL_LIMITS.left) =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(min, Math.min(max, value))
+    : initial;
 
 /** Takes what was remembered, trusting nothing about its shape. */
 export function readLayout(stored: unknown): Layout {
@@ -46,6 +63,11 @@ export function readLayout(stored: unknown): Layout {
       rightTab === 'backlinks' || rightTab === 'outgoing' || rightTab === 'outline'
         ? rightTab
         : DEFAULTS.rightTab,
+    leftWidth: widthWithin(raw.leftWidth, PANEL_LIMITS.left),
+    rightWidth: widthWithin(raw.rightWidth, PANEL_LIMITS.right),
+    treeSort: TREE_SORTS.includes(raw.treeSort as TreeSort)
+      ? (raw.treeSort as TreeSort)
+      : DEFAULTS.treeSort,
     expanded: strings(raw.expanded) ?? DEFAULTS.expanded,
     recents: strings(raw.recents) ?? DEFAULTS.recents,
   };

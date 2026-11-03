@@ -15,6 +15,13 @@ describe('readLayout', () => {
     });
   });
 
+  it('holds panel widths to their limits and ignores an unknown sort', () => {
+    const layout = readLayout({ leftWidth: 9999, rightWidth: 'wide', treeSort: 'size' });
+    expect(layout).toMatchObject({ leftWidth: 480, rightWidth: 272, treeSort: 'name-asc' });
+    expect(readLayout({ leftWidth: 10 }).leftWidth).toBe(180);
+    expect(readLayout({ treeSort: 'modified-asc' }).treeSort).toBe('modified-asc');
+  });
+
   it('keeps what makes sense', () => {
     const layout = readLayout({
       leftOpen: false,

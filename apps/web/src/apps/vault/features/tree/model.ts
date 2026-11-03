@@ -6,6 +6,15 @@ export interface FolderNode {
   name: string;
 }
 
+export type TreeSort = 'name-asc' | 'name-desc' | 'modified-desc' | 'modified-asc';
+
+export const TREE_SORTS: readonly TreeSort[] = [
+  'name-asc',
+  'name-desc',
+  'modified-desc',
+  'modified-asc',
+];
+
 export interface FolderContents {
   folders: FolderNode[];
   files: VaultFile[];
@@ -13,11 +22,22 @@ export interface FolderContents {
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-/** What's in each folder, sorted as a person would. */
+/**
+ * What's in each folder, sorted as a person would. Folders stay in name order
+ * when files sort by time, as Obsidian keeps them, so they don't jump about.
+ */
 export function buildTree(
   folders: ReadonlySet<string>,
   files: ReadonlyMap<string, VaultFile>,
+  sort: TreeSort = 'name-asc',
 ): Map<string, FolderContents> {
+  const byName = (a: { name: string }, b: { name: string }) =>
+    sort === 'name-desc' ? collator.compare(b.name, a.name) : collator.compare(a.name, b.name);
+  const byFile = (a: VaultFile, b: VaultFile) => {
+    if (sort === 'modified-desc') return b.mtime - a.mtime || byName(a, b);
+    if (sort === 'modified-asc') return a.mtime - b.mtime || byName(a, b);
+    return byName(a, b);
+  };
   const tree = new Map<string, FolderContents>();
   const contents = (rel: string) => {
     let found = tree.get(rel);
@@ -33,8 +53,8 @@ export function buildTree(
   }
   for (const file of files.values()) contents(folderOf(file.rel)).files.push(file);
   for (const entry of tree.values()) {
-    entry.folders.sort((a, b) => collator.compare(a.name, b.name));
-    entry.files.sort((a, b) => collator.compare(a.name, b.name));
+    entry.folders.sort(byName);
+    entry.files.sort(byFile);
   }
   return tree;
 }

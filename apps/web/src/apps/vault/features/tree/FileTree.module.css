@@ -163,3 +163,32 @@
   font: inherit;
   font-size: var(--text-md);
 }
+
+.toolbar {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 8px 4px;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.tool:disabled {
+  opacity: 0.4;
+}

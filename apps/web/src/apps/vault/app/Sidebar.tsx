@@ -1,4 +1,4 @@
-import { FilePlus, Files, FolderOpen, FolderPlus, Hash, Search } from 'lucide-react';
+import { Files, FolderOpen, Hash, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { IndexSnapshot } from '../shared/types';
@@ -11,9 +11,9 @@ interface SidebarProps {
   snapshot: IndexSnapshot;
   panel: LeftPanel;
   onPanel: (panel: LeftPanel) => void;
-  onNewNote: () => Promise<void>;
-  onNewFolder: () => Promise<void>;
   onOpenVault: () => Promise<void>;
+  /** What sits still above the panel when it scrolls. */
+  toolbar?: ReactNode;
   /** The panel showing. */
   children: ReactNode;
 }
@@ -28,9 +28,8 @@ export function Sidebar({
   snapshot,
   panel,
   onPanel,
-  onNewNote,
-  onNewFolder,
   onOpenVault,
+  toolbar,
   children,
 }: SidebarProps) {
   const { root, progress, status, listed } = snapshot;
@@ -57,17 +56,8 @@ export function Sidebar({
             </button>
           ))}
         </div>
-        {panel === 'files' && (
-          <div className={styles.panelActions}>
-            <IconButton aria-label="New note" onClick={onNewNote}>
-              <FilePlus size={15} />
-            </IconButton>
-            <IconButton aria-label="New folder" onClick={onNewFolder}>
-              <FolderPlus size={15} />
-            </IconButton>
-          </div>
-        )}
       </div>
+      {toolbar}
       <div className={styles.panelBody}>{children}</div>
       <footer className={styles.sideFooter}>
         <div className={styles.footerRow}>
