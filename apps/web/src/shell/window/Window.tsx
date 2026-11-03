@@ -90,10 +90,14 @@ export function Window({ entry, focused }: WindowProps) {
   const id = entry.id;
 
   const dragRef = useRef<(event: ReactPointerEvent<HTMLElement>) => void>(() => undefined);
+  // What is shown, which lags behind the store while a genie effect plays.
+  const [hidden, setHidden] = useState(entry.minimized);
+  // An app can't take keyboard focus until its window shows again.
+  const appFocused = focused && !hidden;
   const handle: WindowHandle = useMemo(
     () => ({
       id,
-      focused,
+      focused: appFocused,
       setTitle: (title) => store.getState().setTitle(id, title),
       close: () => store.getState().close(id),
       minimize: () => store.getState().minimize(id),
@@ -101,7 +105,7 @@ export function Window({ entry, focused }: WindowProps) {
       startDrag: (event) => dragRef.current(event),
       setCloseGuard: (guard) => setCloseGuard(id, guard),
     }),
-    [id, focused, store],
+    [id, appFocused, store],
   );
 
   /* ---------------------------------------------------------------- drag */
@@ -235,8 +239,6 @@ export function Window({ entry, focused }: WindowProps) {
   const snapshot = useRef<HTMLCanvasElement | null>(null);
   /** A capture taken ahead of time while the pointer is over the controls. */
   const precapture = useRef<{ image: HTMLCanvasElement; at: number } | null>(null);
-  // What is shown, which lags behind the store while a genie effect plays.
-  const [hidden, setHidden] = useState(entry.minimized);
   const [hideStyle, setHideStyle] = useState<'genie' | 'scale'>('scale');
 
   useEffect(() => {
