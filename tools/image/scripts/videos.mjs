@@ -63,3 +63,24 @@ export function posterFrom(results, title) {
   );
   return hit?.artworkUrl100?.replace('100x100bb', '600x600bb') ?? null;
 }
+
+/** The Wikipedia pages a film might be on, most exact first. Names alone are often something else. */
+export function wikipediaPages(title) {
+  const { name, year } = splitTitle(title);
+  const pages = year === null ? [] : [`${name} (${year} film)`];
+  return [...pages, `${name} (film)`, name].map((page) => page.replaceAll(' ', '_'));
+}
+
+/**
+ * The picture from a Wikipedia page summary, if the page is about this film from about this year.
+ * Some pages show a wide title card, which a tall poster card would crop to nothing much.
+ */
+export function posterFromWikipedia(summary, title) {
+  const { year } = splitTitle(title);
+  const about = summary?.description ?? '';
+  if (!/\bfilm\b/i.test(about)) return null;
+  const said = /\b(19|20)\d{2}\b/.exec(about);
+  if (year !== null && said && Math.abs(Number(said[0]) - year) > 1) return null;
+  const image = summary.originalimage;
+  return image && image.height > image.width ? image.source : null;
+}

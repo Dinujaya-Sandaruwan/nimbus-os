@@ -40,10 +40,12 @@ import {
   cleanTitle,
   filmFacts,
   posterFrom,
+  posterFromWikipedia,
   PREVIEW,
   previewSheets,
   splitTitle,
   VIDEO_FILE,
+  wikipediaPages,
 } from './videos.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -163,17 +165,37 @@ async function previewSheetFiles(path) {
   }
 }
 
-/** The film's poster from the work folder, or from iTunes, or null. Only the title is sent. */
+/** A poster's address from iTunes, which has stopped finding some films. */
+async function posterFromItunes(title) {
+  const term = encodeURIComponent(splitTitle(title).name);
+  const found = await fetch(`https://itunes.apple.com/search?term=${term}&entity=movie&limit=10`);
+  const { results } = await found.json();
+  return posterFrom(results, title);
+}
+
+/** A poster's address from the Wikipedia page about the film. */
+async function posterFromWikipediaPages(title) {
+  for (const page of wikipediaPages(title)) {
+    const found = await fetch(
+      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(page)}`,
+      { headers: { 'User-Agent': 'pepol-os-video-pack/1.0' } },
+    );
+    if (!found.ok) continue;
+    const url = posterFromWikipedia(await found.json(), title);
+    if (url) return url;
+  }
+  return null;
+}
+
+/** The film's poster from the work folder, iTunes or Wikipedia, or null. Only the title is sent. */
 async function posterOf(title) {
   const saved = join(workDir, `${title}.jpg`);
   if (existsSync(saved)) return readFile(saved);
   const { name } = splitTitle(title);
   if (name === title) return null; // no year means a home video, not a film to look up
   try {
-    const term = encodeURIComponent(name);
-    const found = await fetch(`https://itunes.apple.com/search?term=${term}&entity=movie&limit=10`);
-    const { results } = await found.json();
-    const url = posterFrom(results, title);
+    const url =
+      (await posterFromItunes(title).catch(() => null)) ?? (await posterFromWikipediaPages(title));
     if (!url) return null;
     const image = Buffer.from(await (await fetch(url)).arrayBuffer());
     if (!dryRun) await writeFile(saved, image);

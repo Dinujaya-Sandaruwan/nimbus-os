@@ -6,9 +6,11 @@ import {
   cleanTitle,
   filmFacts,
   posterFrom,
+  posterFromWikipedia,
   previewSheets,
   splitTitle,
   VIDEO_FILE,
+  wikipediaPages,
 } from './videos.mjs';
 
 test('takes a release name down to a title and year', () => {
@@ -73,4 +75,25 @@ test('takes a poster only for the same title around the same year', () => {
   ];
   assert.equal(posterFrom(results, 'Some Film (2016)'), 'z/600x600bb.jpg');
   assert.equal(posterFrom(results, 'Nothing Like It (2016)'), null);
+});
+
+test('tries the most exact Wikipedia page first', () => {
+  assert.deepEqual(wikipediaPages('Some Film (2016)'), [
+    'Some_Film_(2016_film)',
+    'Some_Film_(film)',
+    'Some_Film',
+  ]);
+});
+
+test('takes a Wikipedia picture only from a page about the film', () => {
+  const page = (description, width = 300, height = 450) => ({
+    description,
+    originalimage: { source: 'z.jpg', width, height },
+  });
+  assert.equal(posterFromWikipedia(page('2016 film by Someone'), 'Some Film (2016)'), 'z.jpg');
+  assert.equal(posterFromWikipedia(page('2017 American film'), 'Some Film (2016)'), 'z.jpg');
+  assert.equal(posterFromWikipedia(page('1950 film'), 'Some Film (2016)'), null);
+  assert.equal(posterFromWikipedia(page('Town in Ohio'), 'Some Film (2016)'), null);
+  assert.equal(posterFromWikipedia({ description: 'A 2016 film' }, 'Some Film (2016)'), null);
+  assert.equal(posterFromWikipedia(page('2016 film', 420, 236), 'Some Film (2016)'), null);
 });
