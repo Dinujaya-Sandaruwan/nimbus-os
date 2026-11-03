@@ -1,5 +1,5 @@
 {
-  "name": "nimbus-os",
+  "name": "pepol-os",
   "version": "0.7.1",
   "private": true,
   "description": "A browser-based desktop operating system running Alpine Linux in WebAssembly",

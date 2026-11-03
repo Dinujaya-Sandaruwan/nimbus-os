@@ -125,7 +125,7 @@ from using your relay's network access, and it makes the Web app's page
 proxy require short-lived tokens that only your origin can get. All
 settings are listed in [apps/relay/README.md](../apps/relay/README.md).
 
-A systemd unit, for example `/etc/systemd/system/nimbus-relay.service`:
+A systemd unit, for example `/etc/systemd/system/pepol-relay.service`:
 
 ```ini
 [Unit]
@@ -134,7 +134,7 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-WorkingDirectory=/srv/nimbus
+WorkingDirectory=/srv/pepol
 ExecStart=/usr/bin/node apps/relay/dist/index.js
 Environment=RELAY_HOST=127.0.0.1
 Environment=RELAY_PORT=8787
@@ -161,7 +161,7 @@ say).
 
 ```caddy
 os.example.com {
-	root * /srv/nimbus/apps/web/dist
+	root * /srv/pepol/apps/web/dist
 	encode zstd gzip
 
 	handle_path /relay/* {
@@ -205,7 +205,7 @@ server {
     server_name os.example.com;
     # ssl_certificate …; ssl_certificate_key …;
 
-    root /srv/nimbus/apps/web/dist;
+    root /srv/pepol/apps/web/dist;
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 

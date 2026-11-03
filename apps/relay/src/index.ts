@@ -10,7 +10,7 @@ const { host, port } = await relay.listen();
 // With the desktop served too, the relay's endpoints live under /relay.
 const at = config.appDir ? '/relay' : '';
 log(
-  `nimbus-relay listening on http://${host}:${port} (Wisp at ${at}/wisp/, DNS at ${at}/dns-query${
+  `pepol-relay listening on http://${host}:${port} (Wisp at ${at}/wisp/, DNS at ${at}/dns-query${
     config.web ? `, web proxy at ${at}/web` : ''
   })`,
 );

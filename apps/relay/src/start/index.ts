@@ -15,8 +15,8 @@ import { openBrowser } from './browser.js';
 import { DEFAULT_PORT, displayUrls, parseArgs, USAGE, type StartOptions } from './options.js';
 
 // Replaced with the release version when the package is built.
-declare const __NIMBUS_VERSION__: string | undefined;
-const VERSION = typeof __NIMBUS_VERSION__ === 'string' ? __NIMBUS_VERSION__ : 'development';
+declare const __PEPOL_VERSION__: string | undefined;
+const VERSION = typeof __PEPOL_VERSION__ === 'string' ? __PEPOL_VERSION__ : 'development';
 const MIN_NODE = 20;
 const PORT_ATTEMPTS = 20;
 
@@ -80,7 +80,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const appDir = process.env.NIMBUS_APP_DIR ?? join(dirname(fileURLToPath(import.meta.url)), 'web');
+  const appDir = process.env.PEPOL_APP_DIR ?? join(dirname(fileURLToPath(import.meta.url)), 'web');
   if (
     !existsSync(join(appDir, 'index.html')) ||
     !existsSync(join(appDir, 'images', 'manifest.json'))

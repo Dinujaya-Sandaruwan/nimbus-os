@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds release/nimbus-os-<version>.zip: the built desktop, the Linux
+ * Builds release/pepol-os-<version>.zip: the built desktop, the Linux
  * image and a launcher. After unzipping, `node start.mjs` runs everything
  * with nothing to install. Needs an image in apps/web/public/images (see
  * tools/image) before it runs.
@@ -25,7 +25,7 @@ import yazl from 'yazl';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-const name = `nimbus-os-${version}`;
+const name = `pepol-os-${version}`;
 const outDir = join(root, 'release');
 const stage = join(outDir, name);
 const zipPath = join(outDir, `${name}.zip`);
@@ -118,7 +118,7 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node20',
-  define: { __NIMBUS_VERSION__: JSON.stringify(version) },
+  define: { __PEPOL_VERSION__: JSON.stringify(version) },
   // ws tries these optional native helpers inside try/catch; without them it
   // uses plain JavaScript.
   external: ['bufferutil', 'utf-8-validate'],
@@ -136,7 +136,7 @@ writeFileSync(
   join(stage, 'package.json'),
   `${JSON.stringify(
     {
-      name: 'nimbus-os',
+      name: 'pepol-os',
       version,
       private: true,
       description: 'Pepol OS: a desktop in your browser, running a real Alpine Linux',

@@ -39,7 +39,7 @@ packages with `apk`.
 
 ## Run it
 
-Download a release package (`nimbus-os-<version>.zip`), unzip it, and in
+Download a release package (`pepol-os-<version>.zip`), unzip it, and in
 the unzipped folder run:
 
 ```sh
@@ -52,7 +52,7 @@ so the only requirement is Node.js 20 or newer. `node start.mjs --help`
 lists the options.
 
 To make a package from the source, run `pnpm package` (after building an
-image, below). It writes `release/nimbus-os-<version>.zip`.
+image, below). It writes `release/pepol-os-<version>.zip`.
 
 ## Getting started with the source
 

@@ -6,7 +6,7 @@
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "nimbus-relay": "dist/index.js"
+    "pepol-relay": "dist/index.js"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
