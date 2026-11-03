@@ -175,8 +175,8 @@ job() {
 }
 
 power() {
-	printf "%s: this command doesn't work here. Restart or shut down Nimbus from the desktop instead.\n" "$shown" >&2
-	exit 127
+	intro='Restart or shut down Nimbus from the desktop instead.'
+	instead
 }
 
 # Arguments without their options, keeping the ones that name things.
