@@ -10,7 +10,7 @@ import { Player, type SubtitleHooks } from '../features/player/Player';
 import type { PlayerAction } from '../features/player/keys';
 import { SubtitleLayer } from '../features/subtitles/SubtitleLayer';
 import { SubtitleMenu } from '../features/subtitles/SubtitleMenu';
-import { isSubtitleFile } from '../features/subtitles/tracks';
+import { delayLabel, isSubtitleFile } from '../features/subtitles/tracks';
 import { useSubtitles } from '../features/subtitles/useSubtitles';
 import { filmOfFile, filmOfPath, posterPath, type FilmSource } from '../shared/film';
 import { usePrefs } from '../shared/prefs';
@@ -84,7 +84,7 @@ export function Watching({ film, onPlay, onBack }: Props) {
       if (action.kind === 'subtitleDelay') {
         const after = delay + action.by;
         setDelay(after);
-        return `Subtitles ${after > 0 ? '+' : ''}${after.toFixed(2)} s`;
+        return `Subtitles: ${delayLabel(after)}`;
       }
       if (action.kind === 'subtitleSize') {
         const prefs = usePrefs.getState();

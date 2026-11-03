@@ -205,7 +205,7 @@
 }
 
 .stepper output {
-  min-width: 58px;
+  min-width: 84px;
   text-align: center;
   font-variant-numeric: tabular-nums;
   color: #fff;

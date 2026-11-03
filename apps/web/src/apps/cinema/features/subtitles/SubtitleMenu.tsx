@@ -6,7 +6,7 @@ import { fs } from '@/system/fs';
 
 import { usePrefs, type SubtitleBackdrop, type SubtitleColor } from '../../shared/prefs';
 
-import { isSubtitleFile } from './tracks';
+import { delayLabel, isSubtitleFile } from './tracks';
 import styles from './Subtitles.module.css';
 import type { SubtitlesState } from './useSubtitles';
 
@@ -140,7 +140,7 @@ export function SubtitleMenu({ subtitles, windowId }: Props) {
       <hr />
       <Stepper
         label="Timing"
-        value={`${delay > 0 ? '+' : ''}${delay.toFixed(2)} s`}
+        value={delayLabel(delay)}
         onLess={() => setDelay(delay - 0.25)}
         onMore={() => setDelay(delay + 0.25)}
       />

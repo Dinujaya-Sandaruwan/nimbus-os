@@ -1,9 +1,40 @@
 import { describe, expect, it } from 'vitest';
 
-import { sortSources, sourceFromName, stemOf } from './tracks';
+import { delayLabel, describeName, sortSources, sourceFromName, stemOf } from './tracks';
 
 const named = (name: string, film = 'Some Film (2016)') =>
   sourceFromName(name, `/x/${name}`, film)!;
+
+describe('delayLabel', () => {
+  it('says which way the lines moved', () => {
+    expect(delayLabel(0)).toBe('In sync');
+    expect(delayLabel(0.25)).toBe('0.25 s later');
+    expect(delayLabel(-1.5)).toBe('1.50 s earlier');
+  });
+});
+
+describe('describeName', () => {
+  it('reads the language from the end of the name', () => {
+    expect(describeName('Some Film.en.srt')).toEqual({
+      label: 'English',
+      language: 'en',
+      machine: false,
+    });
+    expect(describeName('Some Film (2016).si.machine.srt')).toEqual({
+      label: 'Sinhala (machine translation)',
+      language: 'si',
+      machine: true,
+    });
+  });
+
+  it('keeps a name that says nothing about language', () => {
+    expect(describeName('director commentary.vtt')).toEqual({
+      label: 'director commentary',
+      language: null,
+      machine: false,
+    });
+  });
+});
 
 describe('sourceFromName', () => {
   it('names a language from the end of the file name', () => {

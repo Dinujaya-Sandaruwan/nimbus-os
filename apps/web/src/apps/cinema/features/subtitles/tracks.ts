@@ -29,6 +29,12 @@ const LANGUAGES: Record<string, { label: string; language: string }> = {
   sinhalese: { label: 'Sinhala', language: 'si' },
 };
 
+/** A positive delay holds each line back, so the words say which way the lines moved. */
+export function delayLabel(delay: number): string {
+  if (Math.abs(delay) < 0.005) return 'In sync';
+  return `${Math.abs(delay).toFixed(2)} s ${delay > 0 ? 'later' : 'earlier'}`;
+}
+
 export function isSubtitleFile(name: string): boolean {
   return SUBTITLE_FILE.test(name);
 }
@@ -100,14 +106,36 @@ export async function readCues(source: SubtitleSource): Promise<Cue[]> {
   return parseSubtitles(decodeSubtitles(await fs.read(source.path)));
 }
 
+/** What the end of a file's name says about it: "Some Film.en" is English, "Notes" is just Notes. */
+export function describeName(name: string): {
+  label: string;
+  language: string | null;
+  machine: boolean;
+} {
+  const stem = stemOf(name);
+  const words = stem.toLowerCase().split(/[\s._-]+/);
+  const machine = words.at(-1) === 'machine';
+  const known = LANGUAGES[words.at(machine ? -2 : -1) ?? ''];
+  const label = known?.label ?? stem;
+  return {
+    label: machine ? `${label} (machine translation)` : label,
+    language: known?.language ?? null,
+    machine,
+  };
+}
+
+const SINHALA = /[\u0D80-\u0DFF]/;
+
 /** A subtitle file dropped or picked from the computer. */
 export async function sourceFromFile(file: File): Promise<SubtitleSource> {
   const cues = parseSubtitles(decodeSubtitles(new Uint8Array(await file.arrayBuffer())));
+  const named = describeName(file.name);
+  // The name often says nothing, but the lines do, and Sinhala needs its line height.
+  const inSinhala = !named.language && cues.slice(0, 40).some((cue) => SINHALA.test(cue.text));
   return {
     id: `file:${file.name}:${file.size}:${file.lastModified}`,
-    label: stemOf(file.name),
-    language: null,
-    machine: false,
+    ...named,
+    language: inSinhala ? 'si' : named.language,
     path: null,
     cues,
   };
@@ -115,12 +143,5 @@ export async function sourceFromFile(file: File): Promise<SubtitleSource> {
 
 /** A subtitle file from elsewhere in the machine, say dragged from Files. */
 export function sourceFromPath(path: string): SubtitleSource {
-  return {
-    id: path,
-    label: stemOf(basename(path)),
-    language: null,
-    machine: false,
-    path,
-    cues: null,
-  };
+  return { id: path, ...describeName(basename(path)), path, cues: null };
 }
