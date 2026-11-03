@@ -14,6 +14,7 @@ import { EditorView, keymap, type Command } from '@codemirror/view';
 import { blockWidgets } from './blockWidgets';
 import { addLink, enterInList, indentLess, indentMore, toggleBold, toggleItalic } from './commands';
 import { editorEnv, type EnvRef } from './env';
+import { linkBrackets } from './linkBrackets';
 import { linkHovers } from './linkHover';
 import { linkClicks } from './links';
 import { livePreview } from './livePreview';
@@ -118,6 +119,7 @@ export function createNoteState(text: string, env: EnvRef): EditorState {
       EditorView.editorAttributes.compute([sourceMode], (state) => ({
         class: isSourceMode(state) ? 'cm-vSource' : 'cm-vLive',
       })),
+      linkBrackets,
       linkSuggestions,
       noteKeys,
       history(),

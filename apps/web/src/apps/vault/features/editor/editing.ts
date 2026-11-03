@@ -146,6 +146,30 @@ export function linkQueryAt(text: string, caret: number): LinkQuery | null {
 }
 
 /** Finishes a [[link being typed with a note's name. */
+/** The second `[` of a link: closes it, unless closing brackets or a third `[` say otherwise. */
+export function autoCloseLink(text: string, caret: number): Edit | null {
+  if (text[caret - 1] !== '[' || text[caret - 2] === '[') return null;
+  if (text.slice(caret, caret + 2) === ']]') return null;
+  // A lone ] after the caret is the pair of the first [, as in "[|]": it's used up.
+  const closing = text[caret] === ']' ? '[]' : '[]]';
+  return { from: caret, to: caret, text: closing, select: { start: caret + 1, end: caret + 1 } };
+}
+
+/** A `]` typed in front of one that closes a link moves past it instead of doubling it. */
+export function stepOverLinkClose(text: string, caret: number): Edit | null {
+  if (text[caret] !== ']') return null;
+  const before = text.slice(lineStart(text, caret), caret);
+  const open = before.lastIndexOf('[[');
+  if (open === -1 || before.slice(open).includes(']]')) return null;
+  return { from: caret, to: caret, text: '', select: { start: caret + 1, end: caret + 1 } };
+}
+
+/** Backspace in `[[|]]`: takes the whole pair, as nothing has been written in it. */
+export function removeEmptyLink(text: string, caret: number): Edit | null {
+  if (text.slice(caret - 2, caret + 2) !== '[[]]') return null;
+  return { from: caret - 2, to: caret + 2, text: '', select: { start: caret - 2, end: caret - 2 } };
+}
+
 export function completeLink(text: string, query: LinkQuery, caret: number, name: string): Edit {
   const closed = text.slice(caret, caret + 2) === ']]';
   const inserted = closed ? name : `${name}]]`;
