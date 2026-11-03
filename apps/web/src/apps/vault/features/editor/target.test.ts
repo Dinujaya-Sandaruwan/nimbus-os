@@ -1,9 +1,17 @@
 import { Text } from '@codemirror/state';
 import { describe, expect, it } from 'vitest';
 
-import { targetLine } from './target';
+import { isHeadingLine, targetLine } from './target';
 
 const doc = Text.of(['# First', 'text ^mark', '```', '# Not this', '```', '## Second *one* ##', 'end']);
+
+describe('isHeadingLine', () => {
+  it('knows a heading from anything else', () => {
+    expect(isHeadingLine('## Second')).toBe(true);
+    expect(isHeadingLine('#tag')).toBe(false);
+    expect(isHeadingLine('text')).toBe(false);
+  });
+});
 
 describe('targetLine', () => {
   it('goes to a line, kept inside the note', () => {

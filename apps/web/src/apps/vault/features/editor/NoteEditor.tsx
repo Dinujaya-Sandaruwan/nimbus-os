@@ -36,7 +36,7 @@ import {
 } from './extensions';
 import styles from './NoteEditor.module.css';
 import { keepSession, minimalChange, takeSession } from './sessions';
-import { targetLine } from './target';
+import { isHeadingLine, targetLine } from './target';
 
 /** For things outside the editor that write into the note where the caret is. */
 export interface NoteEditorHandle {
@@ -77,6 +77,9 @@ export interface NoteEditorProps {
 
 /** Embeds and link colours needn't follow every note the index reads as it starts. */
 const REFRESH_DELAY_MS = 150;
+
+/** What a jump to a heading leaves above it. */
+const HEADING_MARGIN = 24;
 
 /** How many of our own edits can still be on their way back through the store. */
 const MAX_ECHOES = 8;
@@ -294,7 +297,10 @@ export function NoteEditor(props: NoteEditorProps) {
     const pos = view.state.doc.line(line + 1).from;
     view.dispatch({
       selection: { anchor: pos },
-      effects: EditorView.scrollIntoView(pos, { y: 'center' }),
+      // A heading goes to the top, past the reading line, so the outline marks that one as here.
+      effects: isHeadingLine(view.state.doc.line(line + 1).text)
+        ? EditorView.scrollIntoView(pos, { y: 'start', yMargin: HEADING_MARGIN })
+        : EditorView.scrollIntoView(pos, { y: 'center' }),
       // A place to go to, like a Find match, so it doesn't open up what's there.
       userEvent: 'select.search',
     });

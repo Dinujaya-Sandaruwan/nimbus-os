@@ -19,6 +19,15 @@ function nearestLine(scroller: HTMLElement, line: number): HTMLElement | null {
   return best;
 }
 
+/** Briefly marks a block that has just been gone to. */
+export function flashBlock(element: Element) {
+  const flash = styles.flash ?? '';
+  element.classList.remove(flash);
+  // Reading the layout restarts the animation when it lands on the same block twice.
+  element.getBoundingClientRect();
+  element.classList.add(flash);
+}
+
 /** Scrolls a note to a heading, block or line, and briefly marks where it landed. */
 export function scrollToTarget(scroller: HTMLElement, target: NoteTarget, text: string): boolean {
   let element: HTMLElement | null = null;
@@ -33,13 +42,9 @@ export function scrollToTarget(scroller: HTMLElement, target: NoteTarget, text: 
     element = nearestLine(scroller, target.line);
   }
   if (!element) return false;
-  const landed = element;
-  landed.scrollIntoView({ block: 'center' });
-  const flash = styles.flash ?? '';
-  landed.classList.remove(flash);
-  // Reading the layout restarts the animation when it lands on the same block twice.
-  landed.getBoundingClientRect();
-  landed.classList.add(flash);
+  // A heading goes to the top, past the reading line, so the outline marks that one as here.
+  element.scrollIntoView({ block: element.hasAttribute('data-heading') ? 'start' : 'center' });
+  flashBlock(element);
   return true;
 }
 

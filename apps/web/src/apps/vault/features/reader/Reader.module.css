@@ -83,6 +83,11 @@
   font-size: 1em;
 }
 
+/* What a jump to a heading leaves above it. */
+.page [data-heading] {
+  scroll-margin-top: 24px;
+}
+
 .page > :first-child {
   margin-top: 0.2em;
 }

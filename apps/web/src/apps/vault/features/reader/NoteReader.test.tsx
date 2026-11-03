@@ -228,6 +228,7 @@ describe('NoteReader', () => {
     show('# One\n\ntwo\n\n# Three', { target: { line: 4 } });
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByRole('heading', { name: 'Three' }));
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
   });
 
   it('reads an image from the vault once it nears the screen', async () => {
