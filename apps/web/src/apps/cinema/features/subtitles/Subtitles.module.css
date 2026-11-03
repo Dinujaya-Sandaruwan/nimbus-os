@@ -23,6 +23,13 @@
   max-width: 100%;
 }
 
+/* Too narrow to share: the panel lies over the lines rather than squeeze them into a column. */
+@container player (max-width: 720px) {
+  .layer[data-beside] {
+    right: 4cqw;
+  }
+}
+
 .layer[data-peek] {
   opacity: 0;
 }

@@ -314,6 +314,13 @@
   margin: 0;
 }
 
+/* A panel would cover these in a narrow window, so one shows at a time. */
+@container player (max-width: 720px) {
+  [data-panel] > .stats {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .panel {
     animation: none;

@@ -53,6 +53,8 @@ import { useVideoState } from './useVideoState';
 
 const HIDE_AFTER_MS = 2600;
 const FRAME = 1 / 24;
+/** Below this a panel overlays what's beside it. The stylesheets have the same width. */
+const NARROW_PX = 720;
 /** Room for the controls, kept whether they're up or not so that subtitles don't move with them. */
 const CONTROLS_CLEARANCE = 84;
 /** In the floating window: above its bar, or near the edge while that's away. */
@@ -233,6 +235,11 @@ export function Player({
 
   // Its card would count down unseen under an open panel.
   const closePanel = useCallback(() => setPanel(null), []);
+  // In a narrow window a panel covers the details, so asking for them makes way for them.
+  const toggleStats = useCallback(() => {
+    setStats((was) => !was);
+    if ((root.current?.clientWidth ?? NARROW_PX + 1) <= NARROW_PX) closePanel();
+  }, [closePanel]);
   const { countdown, stopCountdown } = useUpNext({
     video,
     next,
@@ -384,7 +391,7 @@ export function Player({
         void screenshot();
         break;
       case 'stats':
-        setStats((was) => !was);
+        toggleStats();
         break;
       case 'help':
         openPanel('help');
@@ -472,6 +479,7 @@ export function Player({
       data-idle={!controlsShowing || undefined}
       data-chrome-idle={!controlsShowing || undefined}
       data-dragging={dragging || undefined}
+      data-panel={panel ?? undefined}
       tabIndex={-1}
       onKeyDown={takeKey}
       // A picture given another shape leaves bars of the player showing: they act as the picture.
@@ -657,7 +665,7 @@ export function Player({
             onSleep: chooseSleep,
             saving,
             onScreenshot: () => void screenshot(),
-            onStats: () => setStats((was) => !was),
+            onStats: toggleStats,
             onHelp: () => setPanel('help'),
             audioDelay,
             onAudioDelay: setAudioDelay,
