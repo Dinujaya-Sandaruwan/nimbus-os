@@ -97,11 +97,13 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
         const key = target.toLowerCase();
         const making =
           creating.get(key) ??
-          createLinkedNote(root, target).then(async (rel) => {
-            if (rel) await announce(rel);
-            creating.delete(key);
-            return rel;
-          });
+          track(
+            createLinkedNote(root, target).then(async (rel) => {
+              if (rel) await announce(rel);
+              creating.delete(key);
+              return rel;
+            }),
+          );
         creating.set(key, making);
         const rel = await making;
         if (rel) showNew(rel, options);
