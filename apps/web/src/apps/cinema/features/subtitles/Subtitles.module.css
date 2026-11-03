@@ -41,7 +41,11 @@
   font-family:
     'Inter Variable', Inter, 'Noto Sans Sinhala', 'Sinhala Sangam MN', 'Sinhala MN', 'Iskoola Pota',
     'Nirmala UI', system-ui, sans-serif;
-  font-size: calc(clamp(15px, 3.6cqh, 52px) * var(--subtitle-size, 1) * var(--subtitle-share, 1));
+  /* A second language is smaller by its share, but not below the smallest that's easy to read. */
+  font-size: max(
+    calc(15px * var(--subtitle-size, 1)),
+    calc(clamp(15px, 3.6cqh, 52px) * var(--subtitle-size, 1) * var(--subtitle-share, 1))
+  );
   font-weight: 500;
   line-height: 1.32;
   color: #fff;
