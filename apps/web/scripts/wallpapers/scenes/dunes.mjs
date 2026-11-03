@@ -20,6 +20,12 @@ const WIND_B = (214 * Math.PI) / 180;
 const CB = Math.cos(WIND_B);
 const SB = Math.sin(WIND_B);
 const MAX_H = 95;
+const MOON_WARM = [1, 0.9, 0.74];
+const MOON_BLUE = [0.28, 0.5, 1];
+const MOON_CORONA = [0.86, 0.91, 1];
+const MOON_HALO = [0.46, 0.64, 1];
+const MOON_AMBER = [1, 0.56, 0.26];
+const MOON_ROSE = [0.62, 0.36, 0.72];
 const RIPPLES = [
   { wavelength: 1.35, amp: 0.016 },
   { wavelength: 0.44, amp: 0.024 },
@@ -79,9 +85,8 @@ function ripplePhase(x, z, h) {
 }
 
 /** Slope of the sawtooth ripple profile: long stoss side, short lee side. */
-function rippleSlope(p, band) {
+function rippleSlope(p, band, lee = 0.28) {
   const f = p - Math.floor(p);
-  const lee = 0.28;
   const rise = 1 / (1 - lee);
   const fall = -1 / lee;
   // Smooth the corners by the footprint so the profile never aliases.
@@ -118,7 +123,7 @@ function makeScene({ name, tone, film, light, night, quality, nearLossless }) {
       const ambient = irradiance.map((v, c) => (v / Math.PI) * light.ambient * light.fill[c]);
       const haze = [0, 0, 0];
       const mw = [0, 0, 0];
-      const band = { angle: -0.72, x: -0.08, y: -0.06, width: 0.14, bulge: -0.1 };
+      const band = { angle: -0.72, x: -0.08, y: -0.06, width: 0.14, bulge: -0.1, dust: night?.dust };
 
       function skyColor(dx, dy, dz, out) {
         sky.radiance(dx, dy, dz, out);
@@ -127,8 +132,49 @@ function makeScene({ name, tone, film, light, night, quality, nearLossless }) {
           out[0] = l * nightSky[0];
           out[1] = l * nightSky[1];
           out[2] = l * nightSky[2];
+          moonGlow(dx, dy, dz, out);
         }
         return out;
+      }
+
+      /** Distance from the moon measured on the image, so the wide lens can't stretch its disc. */
+      function moonDistance(dx, dy, dz) {
+        if (dz < 0.2) return 3;
+        return Math.hypot(dx / dz - L[0] / L[2], dy / dz - L[1] / L[2]);
+      }
+
+      /** Air lit by a low moon: a tight corona, a wide blue aureole, amber along the horizon. */
+      function moonGlow(dx, dy, dz, out) {
+        const a = moonDistance(dx, dy, dz);
+        const corona = 1 / (1 + (a / 0.035) ** 2) ** 1.05;
+        const halo = Math.exp(-a / 0.13);
+        const aureole = Math.exp(-a / 0.42);
+        const low = Math.exp(-Math.max(0, dy) * 15);
+        const amber = low * Math.exp(-a / 0.8);
+        const belt = low * low * (1 - Math.exp(-a / 0.8));
+        for (let c = 0; c < 3; c++) {
+          // The amber replaces the blue it sits in, or the two would mix to mauve.
+          out[c] =
+            out[c] * (1 - Math.min(1, amber * 1.6)) +
+            night.corona * corona * MOON_CORONA[c] +
+            night.halo * halo * MOON_HALO[c] +
+            night.aureole * aureole * MOON_BLUE[c] +
+            night.amber * amber * MOON_AMBER[c] +
+            night.belt * belt * MOON_ROSE[c];
+        }
+      }
+
+      /** The moon's own disc, faintly marked and overexposed like a real long exposure. */
+      function moonDisc(out, dx, dy, dz) {
+        const a = moonDistance(dx, dy, dz);
+        const r = night.moonRadius;
+        if (a > r * 1.3) return;
+        const cover = 1 - smoothstep(r * 0.94, r * 1.06, a);
+        const seas = 0.92 + 0.26 * fbm2((dx - L[0]) / r + 4.1, (dy - L[1]) / r + 2.7, 5, 0.55);
+        const b = night.moonLight * seas;
+        out[0] = mix(out[0], b * MOON_WARM[0], cover);
+        out[1] = mix(out[1], b * MOON_WARM[1], cover);
+        out[2] = mix(out[2], b * MOON_WARM[2], cover);
       }
 
       /** Sky colour, with high cirrus on a plane that converges to the horizon. */
@@ -158,11 +204,19 @@ function makeScene({ name, tone, film, light, night, quality, nearLossless }) {
           out[1] += 0.021 * air;
           out[2] += 0.036 * air;
           const lift = night.milkyWay * smoothstep(0.0, 0.16, dy);
-          out[0] += mw[0] * lift;
-          out[1] += mw[1] * lift;
-          out[2] += mw[2] * lift;
+          out[0] += mw[0] * lift * night.mwTint[0];
+          out[1] += mw[1] * lift * night.mwTint[1];
+          out[2] += mw[2] * lift * night.mwTint[2];
+          moonDisc(out, dx, dy, dz);
         }
         return out;
+      }
+
+      /** What the sky and the lit floor give ground the moon can't reach: more low on a face and on any face turned to the open sky. */
+      function nightFill(shadow, ndl, skyBack, h0, floorGlow, side) {
+        const unlit = 1 - shadow * smoothstep(-night.wrap, 0, ndl);
+        // Shadow is never one flat tone: open sky above, and light thrown up off the lit floor.
+        return night.shadowFill * unlit * Math.max(0.05, 0.3 + 1.1 * skyBack + 0.75 * (1 - smoothstep(3, 38, h0)) + 0.9 * floorGlow + 1.7 * side);
       }
 
       function shade(out, t, x0, y0, z0, dx, dy, dz) {
@@ -227,7 +281,7 @@ function makeScene({ name, tone, film, light, night, quality, nearLossless }) {
             const across = (x * CA + z * SA) / (wavelength * 3.5);
             const own = 0.5 + 0.5 * perlin2(along + i * 7.7, across + i * 3.1);
             const patchy = smoothstep(0.12, 0.66, own);
-            const slope = (rippleSlope(p, fp * 0.5) * amp * patchy * pass * rippleMask) / wavelength;
+            const slope = (rippleSlope(p, fp * 0.5, night?.rippleLee) * amp * patchy * pass * rippleMask) / wavelength;
             // Heavy dark grains settle in the troughs and pale ones ride the crests.
             if (i === 1) {
               const f = p - Math.floor(p);
@@ -255,6 +309,15 @@ function makeScene({ name, tone, film, light, night, quality, nearLossless }) {
           bumpX += -SA * dT;
           bumpZ += CA * dT;
         }
+        // Wind has worked the open slopes into low swells, which a low moon rakes across.
+        if (night?.swell) {
+          const open = night.swell * (1 - slipMask);
+          const swellAt = (px, pz) =>
+            2.2 * fbm2(px * 0.012 + 1.3, pz * 0.021 + 7.7, 2) + 0.07 * fbm2(px * 0.1 + 3.6, pz * 0.17 + 2.4, 2);
+          const s0 = swellAt(x, z);
+          gx += ((swellAt(x + 0.7, z) - s0) / 0.7) * open;
+          gz += ((swellAt(x, z + 0.7) - s0) / 0.7) * open;
+        }
         // Where the light barely grazes the dune, ripples would flip between fully
         // lit and unlit: real sand's roughness softens that into a gentler relief.
         const base = 1 / Math.sqrt(1 + gx * gx + gz * gz);
@@ -270,7 +333,7 @@ function makeScene({ name, tone, film, light, night, quality, nearLossless }) {
         // Direct light, with a real march for cast shadows.
         const ndl = nx * L[0] + ny * L[1] + nz * L[2];
         let shadow = 1;
-        if (ndl > 0) {
+        if (ndl > -(night?.wrap ?? 0)) {
           let d = 0.3 + foot * 2;
           const tan = L[1] / Math.hypot(L[0], L[2]);
           const rate = 1.2 - tan;
@@ -278,7 +341,7 @@ function makeScene({ name, tone, film, light, night, quality, nearLossless }) {
             const ry = y + L[1] * d + 0.08;
             if (ry > MAX_H) break;
             const gap = ry - height(x + L[0] * d, z + L[2] * d);
-            shadow = Math.min(shadow, (gap / d) * 30 + 0.5);
+            shadow = Math.min(shadow, (gap / d) * (night?.edge ?? 30) + 0.5);
             if (shadow <= 0) {
               shadow = 0;
               break;
@@ -320,17 +383,38 @@ function makeScene({ name, tone, film, light, night, quality, nearLossless }) {
         if (night) {
           // The eye loses colour by moonlight, and film nearly so.
           const grey = 0.3 * aR + 0.6 * aG + 0.1 * aB;
-          aR = mix(aR, grey, 0.72);
-          aG = mix(aG, grey, 0.72);
-          aB = mix(aB, grey, 0.72);
+          aR = mix(aR, grey, night.grey);
+          aG = mix(aG, grey, night.grey);
+          aB = mix(aB, grey, night.grey);
+          // Sand lies in slow drifts of paler and darker grain, seen at every distance.
+          const lay = 1 + 0.22 * (drift - 0.5) + 0.07 * perlin2(x * 0.17 + 3.4, z * 0.17 + 6.2) + 0.04 * perlin2(x * 0.71 + 8.3, z * 0.71 + 2.1);
+          const flutes = 1 + 0.9 * tongue * slipMask;
+          aR *= lay * flutes;
+          aG *= lay * flutes;
+          aB *= lay * flutes;
         }
 
         // Sand is rough and bright towards the light (a retroreflective lift).
         const backscatter = 1 + 0.15 * Math.max(0, -(dx * L[0] + dy * L[1] + dz * L[2]));
-        const diffuse = Math.max(0, ndl) ** 0.85 * shadow * backscatter;
+        // By moonlight sand's roughness carries light round each ripple, so a lee flank turns
+        // dim instead of drawing a dark line.
+        const wrap = night?.wrap ?? 0;
+        let diffuse = Math.max(0, (ndl + wrap) / (1 + wrap)) ** 0.85 * shadow * backscatter;
+        if (night) {
+          // Towards a low moon, sand throws its light forward: slopes under the moon
+          // glow and a sheen runs along them, while ground facing away falls dark.
+          const towards = Math.max(0, dx * L[0] + dy * L[1] + dz * L[2]);
+          const hx = L[0] - dx;
+          const hy = L[1] - dy;
+          const hz = L[2] - dz;
+          const hl = 1 / Math.hypot(hx, hy, hz);
+          const ndh = Math.max(0, (nx * hx + ny * hy + nz * hz) * hl);
+          diffuse *= night.away + night.towards * towards ** 3;
+          diffuse += night.sheen * ndh ** 90 * shadow * Math.max(0, ndl) ** 0.5;
+        }
         // Skylight from the open sky behind the camera models what the sun can't reach.
         const skyBack = Math.max(0, nx * 0.2 + ny * 0.62 - nz * 0.76);
-        const skyUp = (0.32 + 0.34 * ny + 0.62 * skyBack * skyBack) * ao;
+        const skyUp = (0.32 + 0.34 * ny + 0.62 * skyBack * skyBack) * ao + (night ? nightFill(shadow, ndl, skyBack, h0, smoothstep(26, 2, h0) * (0.55 + 0.45 * drift), nx) : 0);
         // Light bounced between the dunes, warmest low on a face above lit sand.
         const bounce = (0.3 + 0.7 * (1 - ny)) * (1 - 0.85 * rise) * light.bounce;
         out[0] = aR * (sun[0] * diffuse + ambient[0] * skyUp + sun[0] * aR * bounce);
@@ -372,7 +456,7 @@ function makeScene({ name, tone, film, light, night, quality, nearLossless }) {
               seed: 90210,
               count: night.starCount,
               flux: night.starFlux,
-              density: (u, v) => 0.3 + 0.7 * milkyWay(u, v, band, mw),
+              density: (u, v) => (night.starBase ?? 0.3) + (1 - (night.starBase ?? 0.3)) * milkyWay(u, v, band, mw),
               dim: (px, py) => {
                 const up = (horizon - py) / focal;
                 return up <= 0 ? 0 : smoothstep(0, 0.12, up);
@@ -410,25 +494,44 @@ export const midnight = makeScene({
   name: 'Midnight Dunes',
   tone: 'dark',
   nearLossless: true,
-  film: { exposure: 1.0, glare: 0.05, vignette: 0.14, grain: 0.7 },
+  film: { exposure: 1.0, glare: 0.09, vignette: 0.3, grain: 0.35, saturation: 1.12 },
   light: {
-    azimuth: 68,
-    elevation: 17,
-    intensity: 0.4,
-    tint: [0.56, 0.72, 1],
-    skyIntensity: 1.05,
+    azimuth: 27,
+    elevation: 9,
+    intensity: 0.95,
+    tint: [0.4, 0.63, 1],
+    skyIntensity: 1.7,
     mie: 1,
-    ambient: 5.2,
-    fill: [0.86, 1, 1.5],
-    ripples: 0.5,
+    ambient: 3.6,
+    fill: [0.8, 0.95, 1.32],
+    ripples: 1.15,
     bounce: 0.22,
-    haze: 0.0002,
+    haze: 0.00042,
     clouds: 0,
   },
   night: {
-    skyColor: [0.33, 0.52, 1],
-    milkyWay: 0.3,
-    starCount: 800000,
+    skyColor: [0.2, 0.42, 1],
+    milkyWay: 0.36,
+    mwTint: [0.8, 0.94, 1.32],
+    dust: 0.46,
+    starBase: 0.14,
+    starCount: 1100000,
     starFlux: 56,
+    grey: 0.7,
+    shadowFill: 1.45,
+    rippleLee: 0.36,
+    swell: 0.5,
+    edge: 110,
+    wrap: 0.06,
+    away: 0.33,
+    towards: 2.5,
+    sheen: 1.6,
+    moonRadius: 0.0105,
+    moonLight: 5,
+    corona: 0.16,
+    halo: 0.04,
+    aureole: 0.04,
+    amber: 0.13,
+    belt: 0.012,
   },
 });

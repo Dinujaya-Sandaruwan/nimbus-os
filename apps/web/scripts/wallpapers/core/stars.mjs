@@ -27,7 +27,7 @@ export function milkyWay(u, v, band, out) {
   const ragged = perlin2(u * 70, v * 70) * 0.06;
   const dust = smoothstep(0.03, 0.34, lanes + ragged) * Math.exp(-b * b * 2.4);
   const mottled = 0.86 + 0.14 * fbm2(u * 90, v * 90, 3);
-  const light = (core * clouds * 0.92 + wide * 0.12) * lengthwise * (1 - 0.5 * dust) * mottled;
+  const light = (core * clouds * 0.92 + wide * 0.12) * lengthwise * (1 - (band.dust ?? 0.5) * dust) * mottled;
   const warm = core * lengthwise * lengthwise;
   out[0] = light * (0.6 + 0.72 * warm);
   out[1] = light * (0.78 + 0.14 * warm);
