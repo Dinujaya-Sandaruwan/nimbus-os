@@ -16,6 +16,10 @@ export const folderOf = (rel: string) => {
   return at === -1 ? '' : rel.slice(0, at);
 };
 
+/** Where a path ends up once a file, or a folder it may be inside, has moved. */
+export const movedPath = (path: string, from: string, to: string) =>
+  path === from ? to : path.startsWith(`${from}/`) ? to + path.slice(from.length) : path;
+
 export const isNote = (rel: string) => /\.md$/i.test(rel);
 
 /** A note's name for showing: no folder and no ".md". */

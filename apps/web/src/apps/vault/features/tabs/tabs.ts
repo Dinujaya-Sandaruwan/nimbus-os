@@ -1,4 +1,5 @@
 /** The open notes: which there are, which is in front, and each one's history. */
+import { movedPath } from '../../shared/resolve';
 import type { NoteTarget } from '../../shared/types';
 
 export type TabMode = 'read' | 'edit';
@@ -185,9 +186,6 @@ export function goForward(state: TabsState): TabsState {
     back: [...current.back, current.rel],
   });
 }
-
-const movedPath = (path: string, from: string, to: string) =>
-  path === from ? to : path.startsWith(`${from}/`) ? to + path.slice(from.length) : path;
 
 /** After a file or folder moves, keeps its tabs and history pointing at it. */
 export function renamePath(state: TabsState, from: string, to: string): TabsState {
