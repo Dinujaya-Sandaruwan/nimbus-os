@@ -112,4 +112,13 @@ describe('FsBridge', () => {
     const found = bridge.search('photos', ['/home/user']);
     expect(found.map((f) => f.path)).toEqual(['/home/user/docs/Holiday Photos.txt']);
   });
+
+  it('leaves what is inside hidden folders out of a search, such as covers of books', async () => {
+    bridge.mkdir('/home/user/Books', user);
+    bridge.mkdir('/home/user/Books/.covers', user);
+    await bridge.write('/home/user/Books/Quiet Rivers.epub', text(''), user);
+    await bridge.write('/home/user/Books/.covers/Quiet Rivers.epub.webp', text(''), user);
+    const found = bridge.search('rivers', ['/home/user']);
+    expect(found.map((f) => f.path)).toEqual(['/home/user/Books/Quiet Rivers.epub']);
+  });
 });

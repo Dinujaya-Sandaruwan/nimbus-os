@@ -2,12 +2,20 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 
 import { FileIcon } from '@/icons/files/FileIcon';
 import { formatBytes } from '@/lib/format';
+import { isBook } from '@/system/books/covers';
 import type { FileEntry } from '@/system/fs';
 import { typeOfEntry } from '@/system/fs/types';
 
+import { BookCover } from './BookCover';
 import styles from './Files.module.css';
 import { RenameField } from './RenameField';
+import { isShelf } from './shelf';
 import type { SortKey, SortOrder } from './sort';
+
+/** Room for a book's cover: on a shelf, among other files, and in a list row. Mirrored in CSS. */
+const SHELF_COVER = { width: 112, height: 164 };
+const GRID_COVER = { width: 76, height: 72 };
+const LIST_COVER = { width: 18, height: 18 };
 
 export interface ItemHandlers {
   selected: Set<string>;
@@ -46,8 +54,15 @@ function itemProps(entry: FileEntry, handlers: ItemHandlers) {
 }
 
 export function GridView({ entries, handlers }: { entries: FileEntry[]; handlers: ItemHandlers }) {
+  const shelf = isShelf(entries);
   return (
-    <div className={styles.grid} role="listbox" aria-multiselectable aria-label="Files">
+    <div
+      className={styles.grid}
+      role="listbox"
+      aria-multiselectable
+      aria-label="Files"
+      data-shelf={shelf || undefined}
+    >
       {entries.map((entry) => (
         <div
           key={entry.path}
@@ -57,12 +72,16 @@ export function GridView({ entries, handlers }: { entries: FileEntry[]; handlers
           {...itemProps(entry, handlers)}
         >
           <div className={styles.gridIcon}>
-            <FileIcon
-              entry={entry}
-              size={64}
-              home={handlers.home}
-              thumbnail={handlers.thumbnails.get(entry.path)}
-            />
+            {isBook(entry) ? (
+              <BookCover entry={entry} {...(shelf ? SHELF_COVER : GRID_COVER)} />
+            ) : (
+              <FileIcon
+                entry={entry}
+                size={64}
+                home={handlers.home}
+                thumbnail={handlers.thumbnails.get(entry.path)}
+              />
+            )}
           </div>
           {handlers.renaming === entry.path ? (
             <RenameField
@@ -133,12 +152,16 @@ export function ListView({
             {...itemProps(entry, handlers)}
           >
             <span className={styles.listName} data-column="name">
-              <FileIcon
-                entry={entry}
-                size={18}
-                home={handlers.home}
-                thumbnail={handlers.thumbnails.get(entry.path)}
-              />
+              {isBook(entry) ? (
+                <BookCover entry={entry} {...LIST_COVER} />
+              ) : (
+                <FileIcon
+                  entry={entry}
+                  size={18}
+                  home={handlers.home}
+                  thumbnail={handlers.thumbnails.get(entry.path)}
+                />
+              )}
               {handlers.renaming === entry.path ? (
                 <RenameField
                   name={entry.name}

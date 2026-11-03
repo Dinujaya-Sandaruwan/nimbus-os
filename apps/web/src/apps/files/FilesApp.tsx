@@ -46,6 +46,7 @@ import { appsFor, openInCode, openPath, openWith } from '@/system/open';
 import styles from './Files.module.css';
 import { GetInfo } from './GetInfo';
 import { QuickLook } from './QuickLook';
+import { gridColumns } from './shelf';
 import { Sidebar } from './Sidebar';
 import { sortEntries, type SortKey, type SortOrder } from './sort';
 import { Toolbar, type ViewMode } from './Toolbar';
@@ -509,8 +510,7 @@ export default function FilesApp({ args }: AppProps) {
     const mod = event.altKey || event.ctrlKey || event.metaKey;
     const code = event.code;
     const current = selection.anchor ? order.indexOf(selection.anchor) : -1;
-    const columns =
-      view === 'grid' ? Math.max(1, Math.floor((contentRef.current?.clientWidth ?? 600) / 104)) : 1;
+    const columns = view === 'grid' ? gridColumns(contentRef.current) : 1;
     const move = (delta: number) => {
       const next =
         order[Math.min(order.length - 1, Math.max(0, current === -1 ? 0 : current + delta))];
