@@ -169,7 +169,8 @@ ol.list > .item::marker {
   place-items: center;
   width: 15px;
   height: 15px;
-  margin: 0.3em 0 0;
+  /* Centred on the first line of text, which sits a little below the middle of its line box. */
+  margin: calc((1lh - 15px) / 2 + 1.5px) 0 0;
   border: 1px solid var(--text-tertiary);
   border-radius: 4px;
   background: transparent;
@@ -195,6 +196,23 @@ ol.list > .item::marker {
   background: var(--accent-contrast);
   clip-path: polygon(0 52%, 14% 38%, 36% 62%, 86% 0, 100% 14%, 37% 100%);
   content: '';
+}
+
+.checkbox[data-mark]::after {
+  color: var(--accent);
+  content: attr(data-mark);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.checkbox[data-mark='/'] {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+}
+
+.checkbox[data-mark='/']::after {
+  content: none;
 }
 
 .checkbox:focus-visible {

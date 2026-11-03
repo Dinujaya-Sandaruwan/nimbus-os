@@ -348,6 +348,23 @@
   content: '';
 }
 
+.editor :global(.cm-content) :global(.cm-vCheckbox)[data-mark]::after {
+  color: var(--accent);
+  content: attr(data-mark);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.editor :global(.cm-content) :global(.cm-vCheckbox)[data-mark='/'] {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+}
+
+.editor :global(.cm-content) :global(.cm-vCheckbox)[data-mark='/']::after {
+  content: none;
+}
+
 /* Quotes: one bar per level, drawn on the lines so a deep one needs no extra elements. */
 .editor :global(.cm-content) :global(.cm-vQuote) {
   padding-left: calc(var(--q, 1) * 1em);

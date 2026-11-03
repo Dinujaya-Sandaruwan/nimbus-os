@@ -56,20 +56,27 @@ export function toggleTaskAt(state: EditorState, pos: number): TransactionSpec |
   };
 }
 
+export const isDoneMark = (mark: string) => mark.toLowerCase() === 'x';
+
 export class CheckboxWidget extends WidgetType {
-  constructor(readonly checked: boolean) {
+  /** The character between the task's brackets. */
+  constructor(readonly mark: string) {
     super();
   }
   override eq(other: CheckboxWidget) {
-    return other.checked === this.checked;
+    return other.mark === this.mark;
   }
   toDOM(view: EditorView) {
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.className = 'cm-vCheckbox';
-    box.checked = this.checked;
+    const done = isDoneMark(this.mark);
+    box.checked = done;
+    box.indeterminate = this.mark === '/';
     box.tabIndex = -1;
-    box.setAttribute('aria-label', this.checked ? 'Done' : 'To do');
+    // A task under way, or marked some other way, isn't a finished one.
+    if (!done && this.mark !== ' ') box.dataset.mark = this.mark;
+    box.setAttribute('aria-label', done ? 'Done' : this.mark === ' ' ? 'To do' : 'Under way');
     // Keeps the caret where it is, so ticking a task doesn't unpack its line.
     box.addEventListener('mousedown', (event) => event.preventDefault());
     box.addEventListener('click', (event) => {

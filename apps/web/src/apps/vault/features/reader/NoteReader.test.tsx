@@ -216,11 +216,31 @@ describe('NoteReader', () => {
     expect(screen.getByText(/no “Nope”/)).toBeInTheDocument();
   });
 
+  it('tells a task under way from a finished one', () => {
+    show('- [/] going\n- [x] done');
+    const [going, done] = screen.getAllByRole<HTMLInputElement>('checkbox');
+    expect(going?.checked).toBe(false);
+    expect(going?.indeterminate).toBe(true);
+    expect(going).toHaveAttribute('data-mark', '/');
+    expect(done?.checked).toBe(true);
+    expect(done).not.toHaveAttribute('data-mark');
+  });
+
   it('shows footnotes after the text', () => {
     show('Claim[^a].\n\n[^a]: The source');
     const section = screen.getByLabelText('Footnotes');
     expect(within(section).getByText('The source')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '1' })).toBeInTheDocument();
+  });
+
+  it('goes straight to a footnote from its number, and marks it', () => {
+    scrollIntoView.mockClear();
+    show('Claim[^a].\n\n[^a]: The source');
+    fireEvent.click(screen.getByRole('link', { name: '1' }));
+    const note = screen.getByText('The source').closest('[data-footnote]');
+    expect(scrollIntoView.mock.contexts[0]).toBe(note);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+    expect(note?.className).toMatch(/flash/);
   });
 
   it('scrolls to the line it was asked for', async () => {

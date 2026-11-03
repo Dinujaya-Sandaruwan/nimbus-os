@@ -139,17 +139,23 @@ function ItemView({ item }: { item: ListItem }) {
       </li>
     );
   }
-  const special = item.mark !== ' ' && item.mark?.toLowerCase() !== 'x';
+  const done = item.mark?.toLowerCase() === 'x';
+  const special = item.mark !== ' ' && !done;
   return (
     <li
       data-line={item.line}
       data-task={item.mark ?? undefined}
-      className={`${styles.task} ${item.checked && !special ? styles.taskDone : ''}`}
+      className={`${styles.task} ${done ? styles.taskDone : ''}`}
     >
       <input
         type="checkbox"
         className={styles.checkbox}
-        checked={item.checked}
+        checked={done}
+        // A task under way, or marked some other way, isn't a finished one.
+        data-mark={special ? (item.mark ?? undefined) : undefined}
+        ref={(box) => {
+          if (box) box.indeterminate = item.mark === '/';
+        }}
         disabled={!env.onToggleTask}
         aria-label={item.checked ? 'Mark as not done' : 'Mark as done'}
         onChange={() => env.onToggleTask?.(item.line)}

@@ -29,6 +29,7 @@ import {
   BulletWidget,
   CheckboxWidget,
   CodeBarWidget,
+  isDoneMark,
   embedWidget,
   webImageWidget,
   PlaceWidget,
@@ -38,8 +39,7 @@ import {
 const HIDE = Decoration.replace({});
 const BULLET = Decoration.replace({ widget: new BulletWidget() });
 const PLACE = Decoration.replace({ widget: new PlaceWidget() });
-const CHECKED = Decoration.replace({ widget: new CheckboxWidget(true) });
-const UNCHECKED = Decoration.replace({ widget: new CheckboxWidget(false) });
+const checkbox = (mark: string) => Decoration.replace({ widget: new CheckboxWidget(mark) });
 
 /** Text styles that stay on whether or not the markup around them shows. */
 const MARKS: Record<string, { mark: Decoration; marker: string }> = {
@@ -391,7 +391,7 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
           const style = styleOf(first);
           if (marker) {
             style.classes.add('cm-vTaskLine');
-            if (!doc.sliceString(marker.from, marker.to).includes('[ ]')) {
+            if (isDoneMark(doc.sliceString(marker.from, marker.to).charAt(1))) {
               style.classes.add('cm-vTaskDone');
             }
           } else {
@@ -401,9 +401,9 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
             if (marker) {
               const end = pastSpace(marker.to);
               if (!isMarkerRevealed(state, mark.from, end)) {
-                const checked = !doc.sliceString(marker.from, marker.to).includes('[ ]');
                 if (oneLine(mark.from, end)) {
-                  out.push((checked ? CHECKED : UNCHECKED).range(mark.from, end));
+                  const box = checkbox(doc.sliceString(marker.from, marker.to).charAt(1));
+                  out.push(box.range(mark.from, end));
                 }
               } else if (ordered) {
                 out.push(ORDERED_MARK.range(mark.from, mark.to));

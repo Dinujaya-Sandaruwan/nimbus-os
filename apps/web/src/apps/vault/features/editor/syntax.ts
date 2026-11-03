@@ -21,6 +21,7 @@ const HASH = 35;
 const PERCENT = 37;
 const CARET = 94;
 
+const MARKED_TASK = /^\[[^\s\]xX^]\][ \t]/;
 const FOOTNOTE_REF = /^\[\^[^\]\s]+\]/;
 const FOOTNOTE_MARK = /^\[\^[^\]\s]+\]:[ \t]*/;
 
@@ -52,6 +53,27 @@ const vaultSyntax: MarkdownConfig = {
     { name: 'FootnoteMark', style: t.processingInstruction },
   ],
   parseBlock: [
+    {
+      // The stock parser only takes [ ] and [x], and the reader takes any mark at all.
+      name: 'MarkedTask',
+      after: 'SetextHeading',
+      leaf: (cx, leaf) =>
+        MARKED_TASK.test(leaf.content) && cx.parentType().name === 'ListItem'
+          ? {
+              nextLine: () => false,
+              finish(inner, item) {
+                inner.addLeafElement(
+                  item,
+                  inner.elt('Task', item.start, item.start + item.content.length, [
+                    inner.elt('TaskMarker', item.start, item.start + 3),
+                    ...inner.parser.parseInline(item.content.slice(3), item.start + 3),
+                  ]),
+                );
+                return true;
+              },
+            }
+          : null,
+    },
     {
       name: 'FootnoteDef',
       before: 'LinkReference',

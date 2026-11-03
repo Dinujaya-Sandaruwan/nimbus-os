@@ -345,11 +345,19 @@ describe('lists', () => {
 });
 
 describe('tasks', () => {
+  it('only strikes through a task that’s finished', () => {
+    const state = stateOf('- [/] going\n- [X] done');
+    const boxes = drawn(state).filter((item) => item.widget instanceof CheckboxWidget);
+    expect(boxes.map((item) => (item.widget as CheckboxWidget).mark)).toEqual(['/', 'X']);
+    expect(classesOnLine(state, 1)).not.toContain('cm-vTaskDone');
+    expect(classesOnLine(state, 2)).toContain('cm-vTaskDone');
+  });
+
   it('draws a real checkbox in place of the marker', () => {
     const state = stateOf('- [ ] todo\n- [x] done');
     const boxes = drawn(state).filter((item) => item.widget instanceof CheckboxWidget);
     expect(boxes.map((item) => item.text)).toEqual(['- [ ] ', '- [x] ']);
-    expect(boxes.map((item) => (item.widget as CheckboxWidget).checked)).toEqual([false, true]);
+    expect(boxes.map((item) => (item.widget as CheckboxWidget).mark)).toEqual([' ', 'x']);
     expect(classesOnLine(state, 1)).not.toContain('cm-vTaskDone');
     expect(classesOnLine(state, 2)).toContain('cm-vTaskDone');
   });
