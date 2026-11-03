@@ -160,6 +160,8 @@ export function Player({
       setLoop({ a: null, b: null });
       setCountdown(null);
       setResumed(null);
+      // What it showed was about the last film, which may have chapters where this one has none.
+      setPanel(null);
     };
 
     const onMeta = () => {
@@ -239,7 +241,11 @@ export function Player({
   // Up next, counted down on screen so that it can be stopped.
   useEffect(() => {
     if (!video || !next || stopAtEnd) return undefined;
-    const onEnded = () => setCountdown(8);
+    const onEnded = () => {
+      setCountdown(8);
+      // It sits above the card, which would then count down to the next film unseen.
+      setPanel(null);
+    };
     video.addEventListener('ended', onEnded);
     return () => video.removeEventListener('ended', onEnded);
   }, [video, next, stopAtEnd]);
