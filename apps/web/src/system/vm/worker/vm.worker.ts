@@ -32,7 +32,8 @@ import type {
   WorkerApi,
   WorkerEvents,
 } from './types';
-import type { V86Emulator } from './v86-internals';
+import { fetchPackVersion, fetchTree, mergeTree, systemFolders } from './merge-tree';
+import type { V86Emulator, V86TreeNode } from './v86-internals';
 import { pendingRequests, whenRequestsAnswered } from './virtio-9p';
 
 // The app is type-checked against the DOM library; the worker scope only
@@ -48,6 +49,8 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   clearSavedState,
   pause,
   resume,
+  installProjects,
+  addSystemFiles,
   displayState: () => screen().current,
   displayKeys: (codes: number[]) => screen().keys(codes),
   displayPointer: (input: DisplayInput) => screen().pointer(input),
@@ -89,6 +92,10 @@ function screen(): Display {
   return display;
 }
 
+/** Where the deployed image lives. */
+let imagesUrl = '';
+/** What the deployed image is called and where its tree is, once loaded. */
+let deployedImage: ImageManifest | null = null;
 /** Emulator options of the running machine (see SavedStateMeta.options). */
 let machineOptions: Record<string, unknown> = {};
 /** The image the running machine was created from, if known (see SavedStateMeta). */
@@ -201,6 +208,8 @@ async function boot(options: BootOptions): Promise<void> {
   if (emulator) throw new Error('The machine is already running');
 
   const manifest: ImageManifest = await loadManifest(options.imagesUrl);
+  imagesUrl = options.imagesUrl;
+  deployedImage = manifest;
   const url = (file: string) => new URL(file, options.imagesUrl).href;
 
   let savedState: ArrayBuffer | null = null;
@@ -360,6 +369,36 @@ async function boot(options: BootOptions): Promise<void> {
     image: manifest.builtAt,
     outdated: machineImage !== manifest.builtAt,
   });
+}
+
+/** The projects' folder in the home folder; the pack's top level are the folders inside it. */
+const PROJECTS_FOLDER = 'Development Tools';
+
+async function installProjects(installed: string, home: string): Promise<string | null> {
+  const fs = emulator?.fs9p;
+  if (!fs) throw new Error('The file system is not available yet');
+  const base = new URL('projects/', imagesUrl).href;
+  const version = await fetchPackVersion(new URL('version.txt', base).href);
+  if (!version || version === installed) return null;
+  const nodes = await fetchTree(new URL(`index.json.gz?v=${version}`, base).href);
+  const { id } = fs.SearchPath(home);
+  if (id === -1) throw new Error(`There is no ${home}`);
+  const { uid, gid } = fs.GetInode(id);
+  const now = Math.floor(Date.now() / 1000);
+  const folder: V86TreeNode = [PROJECTS_FOLDER, 0, now, 0o040755, uid, gid, nodes];
+  mergeTree(fs, id, [folder]);
+  emit('fs', { dirs: [home, `${home}/${PROJECTS_FOLDER}`], files: [] });
+  return version;
+}
+
+async function addSystemFiles(installed: string): Promise<string | null> {
+  const fs = emulator?.fs9p;
+  if (!fs) throw new Error('The file system is not available yet');
+  if (!deployedImage || machineImage === deployedImage.builtAt) return null;
+  if (installed === deployedImage.builtAt) return null;
+  const nodes = await fetchTree(new URL(deployedImage.files.rootfs.url, imagesUrl).href);
+  mergeTree(fs, 0, systemFolders(nodes));
+  return deployedImage.builtAt;
 }
 
 function sendAgent(lines: string[]): void {

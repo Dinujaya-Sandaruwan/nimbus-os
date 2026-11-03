@@ -103,6 +103,18 @@ export interface WorkerApi {
   clearSavedState(): Promise<void>;
   pause(): Promise<void>;
   resume(): Promise<void>;
+  /**
+   * Adds the deployment's projects under the home folder, unless the given
+   * version is what's there. Resolves to the version now there, or null when
+   * nothing changed.
+   */
+  installProjects(installed: string, home: string): Promise<string | null>;
+  /**
+   * Adds what a newer image has and a machine created from an older one lacks,
+   * unless the given image is what it last did this for. Resolves to the image
+   * it did this for, or null when nothing changed.
+   */
+  addSystemFiles(installed: string): Promise<string | null>;
 
   displayState(): DisplayState;
   displayKeys(codes: number[]): void;

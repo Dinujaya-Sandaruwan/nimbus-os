@@ -18,8 +18,26 @@ export interface V86Inode {
   direntries: Map<string, number>;
 }
 
+/**
+ * A file or folder in v86's tree format: name, size, mtime, mode, uid, gid,
+ * then the children of a folder, the content name of a file or a link's target.
+ */
+export type V86TreeNode = [
+  name: string,
+  size: number,
+  mtime: number,
+  mode: number,
+  uid: number,
+  gid: number,
+  target: string | V86TreeNode[],
+];
+
 /** v86's in-memory 9p filesystem (lib/filesystem.js). */
 export interface V86FileSystem {
+  /** Bytes of file contents, which statfs reports; LoadRecursive doesn't count what it adds. */
+  used_size: number;
+  /** Adds a file, link or whole folder from the tree format; contents load when first read. */
+  LoadRecursive(node: V86TreeNode, parentId: number): void;
   SearchPath(path: string): {
     id: number;
     parentid: number;

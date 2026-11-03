@@ -1,5 +1,5 @@
 /** A minimal in-memory stand-in for v86's filesystem, for unit tests. */
-import type { V86FileSystem, V86Inode } from './v86-internals';
+import type { V86FileSystem, V86Inode, V86TreeNode } from './v86-internals';
 
 const S_IFDIR = 0o040000;
 const S_IFREG = 0o100000;
@@ -44,6 +44,17 @@ export function createFakeFs(): V86FileSystem & { data: Map<number, Uint8Array> 
 
   const fs = {
     data,
+    used_size: 0,
+    LoadRecursive(node: V86TreeNode, parent: number) {
+      const [name, size, mtime, mode, uid, gid, target] = node;
+      const id = make(mode, uid, gid);
+      const inode = fs.GetInode(id);
+      inode.size = size;
+      inode.mtime = mtime;
+      if (typeof target === 'string' && (mode & 0o170000) === S_IFLNK) inode.symlink = target;
+      link(parent, id, name);
+      if (Array.isArray(target)) for (const child of target) fs.LoadRecursive(child, id);
+    },
     SearchPath: () => ({ id: -1, parentid: -1, name: '', forward_path: null }),
     GetInode: (id: number) => {
       const inode = inodes[id];

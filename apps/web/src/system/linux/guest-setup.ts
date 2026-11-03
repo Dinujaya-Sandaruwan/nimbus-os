@@ -20,6 +20,8 @@ const OLD_NAME = 'user';
 const OLD_FULL_NAME = 'Nimbus User';
 
 const STAMP = '/etc/nimbus/shell-files';
+const SYSTEM_STAMP = '/etc/nimbus/system-files';
+const PROJECTS_STAMP = '/etc/nimbus/projects';
 
 interface GuestFile {
   path: string;
@@ -79,6 +81,31 @@ export function renameAccountScript(): string {
   ].join('\n');
 }
 
+/** Runs a step that only needs doing once per version, recording the version in the guest. */
+async function onceForVersion(
+  stamp: string,
+  step: (installed: string) => Promise<string | null>,
+): Promise<void> {
+  const { stdout } = await machine.agent.exec(`cat ${stamp} 2>/dev/null`);
+  const version = await step(stdout.trim());
+  if (version) await machine.agent.exec(`cat > ${stamp}`, { stdin: `${version}\n` });
+}
+
+/**
+ * Brings the deployment's tools and projects to this machine. They load in the
+ * background, so that a start never waits for them.
+ */
+function addDeployedFiles(account: UserAccount): void {
+  void (async () => {
+    await onceForVersion(SYSTEM_STAMP, (installed) => machine.call('addSystemFiles', installed));
+    await onceForVersion(PROJECTS_STAMP, (installed) =>
+      machine.call('installProjects', installed, account.home),
+    );
+  })().catch((error: unknown) => {
+    console.warn('Could not add the projects', error);
+  });
+}
+
 /**
  * Puts the files and account right, and returns the account to sign in to.
  * Null when that fails: a machine that can't be updated must still start.
@@ -87,7 +114,9 @@ export async function prepareGuest(): Promise<UserAccount | null> {
   try {
     await installShellFiles();
     await machine.agent.exec(renameAccountScript());
-    return await getAccount(OWNER.name);
+    const account = await getAccount(OWNER.name);
+    if (account) addDeployedFiles(account);
+    return account;
   } catch (error) {
     console.warn('Could not update the machine', error);
     return null;
