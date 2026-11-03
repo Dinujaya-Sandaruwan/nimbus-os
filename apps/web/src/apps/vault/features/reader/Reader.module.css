@@ -22,11 +22,6 @@
   font-style: italic;
 }
 
-.page > * {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 24px;
-}
-
 /* Obsidian's scale: each level a clear step, the top three with more air above. */
 .h1,
 .h2,

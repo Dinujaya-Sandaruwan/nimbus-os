@@ -34,8 +34,6 @@ export function scrollToTarget(scroller: HTMLElement, target: NoteTarget, text: 
   if (!element) return false;
   const landed = element;
   landed.scrollIntoView({ block: 'center' });
-  // Blocks further up take their real height as they come into view, which moves it.
-  requestAnimationFrame(() => landed.scrollIntoView({ block: 'center' }));
   const flash = styles.flash ?? '';
   landed.classList.remove(flash);
   // Reading the layout restarts the animation when it lands on the same block twice.
