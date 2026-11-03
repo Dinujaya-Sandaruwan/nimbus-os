@@ -19,4 +19,9 @@ describe('fuzzyMatch', () => {
   it('ignores case and spaces in the query', () => {
     expect(fuzzyMatch('WORK plan', 'work plan')).not.toBeNull();
   });
+
+  it('still finds a word when a later word starts with the same letter', () => {
+    const match = fuzzyMatch('new', 'My New Note');
+    expect(match?.positions).toEqual([3, 4, 5]);
+  });
 });
