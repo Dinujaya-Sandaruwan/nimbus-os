@@ -38,6 +38,8 @@ export interface FoldedText {
   nodeOf: Int32Array;
   /** Offset within that node of each folded character. */
   offsetOf: Int32Array;
+  /** What was on the page for each folded character, for showing to a reader. */
+  shown: string[];
   nodes: Text[];
 }
 
@@ -49,12 +51,14 @@ export function foldNodes(root: Node): FoldedText {
   const doc = root.ownerDocument ?? (root as Document);
   const nodes: Text[] = [];
   const chars: string[] = [];
+  const shown: string[] = [];
   const nodeOf: number[] = [];
   const offsetOf: number[] = [];
   let lastSpace = true;
   const pushSpace = (nodeIndex: number, offset: number) => {
     if (lastSpace) return;
     chars.push(' ');
+    shown.push(' ');
     nodeOf.push(nodeIndex);
     offsetOf.push(offset);
     lastSpace = true;
@@ -84,12 +88,15 @@ export function foldNodes(root: Node): FoldedText {
         continue;
       }
       const folded = fold(char);
+      let original = char;
       for (const piece of folded) {
         if (piece === ' ') {
           pushSpace(index, i);
           continue;
         }
         chars.push(piece);
+        shown.push(original);
+        original = '';
         nodeOf.push(index);
         offsetOf.push(i);
         lastSpace = false;
@@ -100,13 +107,14 @@ export function foldNodes(root: Node): FoldedText {
     text: chars.join(''),
     nodeOf: Int32Array.from(nodeOf),
     offsetOf: Int32Array.from(offsetOf),
+    shown,
     nodes,
   };
 }
 
 export interface TextHit {
   range: Range;
-  /** Up to `context` characters either side, for a result list. */
+  /** Whole words either side, up to about `context` characters, for a result list. */
   before: string;
   match: string;
   after: string;
@@ -120,6 +128,23 @@ function rangeForMatch(doc: Document, folded: FoldedText, start: number, end: nu
   range.setStart(startNode, folded.offsetOf[start] ?? 0);
   range.setEnd(endNode, Math.min(endNode.length, (folded.offsetOf[end] ?? 0) + 1));
   return range;
+}
+
+/** The text before a point, starting at a word, with a mark if there was more. */
+function wordsBefore(shown: string[], at: number, context: number): string {
+  const from = Math.max(0, at - context);
+  const text = shown.slice(from, at).join('');
+  if (from === 0) return text;
+  const space = text.indexOf(' ');
+  return `…${space < 0 ? text : text.slice(space + 1)}`;
+}
+
+function wordsAfter(shown: string[], at: number, context: number): string {
+  const to = at + context;
+  const text = shown.slice(at, to).join('');
+  if (to >= shown.length) return text;
+  const space = text.lastIndexOf(' ');
+  return `${space < 0 ? text : text.slice(0, space)}…`;
 }
 
 /** All matches of an already folded `needle`, up to `limit`. */
@@ -137,9 +162,9 @@ export function findInNodes(root: Node, needle: string, limit = 500, context = 4
     if (range) {
       hits.push({
         range,
-        before: folded.text.slice(Math.max(0, at - context), at),
-        match: folded.text.slice(at, last + 1),
-        after: folded.text.slice(last + 1, last + 1 + context),
+        before: wordsBefore(folded.shown, at, context),
+        match: folded.shown.slice(at, last + 1).join(''),
+        after: wordsAfter(folded.shown, last + 1, context),
       });
     }
     from = at + Math.max(1, needle.length);

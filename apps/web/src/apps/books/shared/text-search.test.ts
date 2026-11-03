@@ -30,7 +30,18 @@ describe('text search', () => {
 
   it('gives surrounding words for a result list', () => {
     const hit = findInNodes(doc.body, foldQuery('was'))[0];
-    expect(hit?.before).toContain('cafe');
+    expect(hit?.before).toContain('café');
     expect(hit?.after).toContain('quiet');
+  });
+
+  it('shows context as the book has it, ending on whole words', () => {
+    const page = new DOMParser().parseFromString(
+      '<body><p>One Two Three Four Five Six Seven CAFÉ Eight Nine Ten Eleven Twelve</p></body>',
+      'text/html',
+    );
+    const hit = findInNodes(page.body, foldQuery('cafe'), 10, 14)[0];
+    expect(hit?.match).toBe('CAFÉ');
+    expect(hit?.before).toBe('…Six Seven ');
+    expect(hit?.after).toBe(' Eight Nine…');
   });
 });
