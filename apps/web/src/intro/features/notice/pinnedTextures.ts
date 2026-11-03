@@ -46,38 +46,37 @@ function keycap(ctx: CanvasRenderingContext2D, label: string, x: number, y: numb
   return x + w;
 }
 
-/** A printed VS Code shortcut sheet, with one line highlighted and a scrawl beside it. */
+/** A printed Neovim sheet, with one line highlighted and a scrawl beside it. */
 export function cheatSheetTexture(): Texture {
   const width = 480;
   const height = 660;
   const { canvas, ctx } = createCanvas(width, height);
   paper(ctx, width, height, 301);
 
-  ctx.fillStyle = '#1f6fc5';
+  ctx.fillStyle = '#2f7d3b';
   // A white margin above the band leaves the pushpin room to go in without hiding the title.
   ctx.fillRect(0, 36, width, 84);
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 34px ${SANS}`;
-  ctx.fillText('VS Code', 32, 88);
-  ctx.font = `500 22px ${SANS}`;
-  ctx.fillText('keyboard shortcuts · macOS', 182, 87);
+  ctx.fillText('Neovim', 32, 88);
+  ctx.font =   ctx.fillText('normal mode · leader = space', 166, 87);
 
   const rows: [string[], string][] = [
-    [['⌘', 'P'], 'Quick open file'],
-    [['⌘', '⇧', 'P'], 'Command palette'],
-    [['⌘', 'D'], 'Select next match'],
-    [['⌥', '↑'], 'Move line up'],
-    [['⌘', '/'], 'Toggle comment'],
-    [['F2'], 'Rename symbol'],
-    [['F12'], 'Go to definition'],
-    [['⌃', '`'], 'Toggle terminal'],
-    [['⌘', 'B'], 'Toggle sidebar'],
-    [['⌘', 'K', 'Z'], 'Zen mode'],
+    [['␣', 'f', 'f'], 'Find a file'],
+    [['␣', 'f', 'g'], 'Search the project'],
+    [['c', 'i', 'w'], 'Change this word'],
+    [['d', 'd'], 'Delete the line'],
+    [['g', 'c', 'c'], 'Toggle comment'],
+    [['g', 'd'], 'Go to definition'],
+    [['K'], 'Show the docs'],
+    [['⌃w', 'v'], 'Split the window'],
+    [[':w'], 'Save'],
+    [[':q!'], 'Leave, no saving'],
   ];
   rows.forEach(([keys, action], index) => {
     const y = 176 + index * 48;
-    if (index === 2) {
-      // Highlighter swipe over the one that gets used most.
+    if (index === 9) {
+      // Highlighter swipe over the one everybody looks up first.
       ctx.fillStyle = 'rgba(255, 232, 64, 0.55)';
       ctx.beginPath();
       ctx.roundRect(22, y - 34, width - 60, 44, 10);
@@ -97,11 +96,11 @@ export function cheatSheetTexture(): Texture {
   });
 
   ctx.save();
-  ctx.translate(250, 644);
+  ctx.translate(292, 648);
   ctx.rotate(-0.05);
   ctx.fillStyle = '#c0392b';
   ctx.font = `700 34px ${HAND_FONT}`;
-  ctx.fillText('learn the ⌘D one!!', 0, 0);
+  ctx.fillText('how to quit!!', 0, 0);
   ctx.restore();
   return canvasTexture(canvas);
 }
