@@ -562,7 +562,11 @@ export function stop(owner?: string): void {
 export function updateTracks(tracks: Map<string, Track>): void {
   const { queue } = usePlayerStore.getState();
   if (!queue.some((t) => tracks.has(t.path) && tracks.get(t.path) !== t)) return;
+  const before = currentTrack();
   usePlayerStore.setState({ queue: queue.map((t) => tracks.get(t.path) ?? t) });
+  const after = currentTrack();
+  // A picture found later should reach the operating system's controls too.
+  if (after && after !== before) updateMediaSession(after);
 }
 
 /* ------------------------------------------------------- the queue */
