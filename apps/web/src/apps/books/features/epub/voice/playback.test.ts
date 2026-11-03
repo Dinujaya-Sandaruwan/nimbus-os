@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { GaplessPlayer, softenEdges, type AudioClip, type PlayerContext } from './playback';
+import { GaplessPlayer, softenEdges, trimSilence, type AudioClip, type PlayerContext } from './playback';
 
 interface FakeSource {
   buffer: { duration: number } | null;
@@ -128,5 +128,27 @@ describe('softenEdges', () => {
     expect(made.samples[0]).toBe(0);
     expect(made.samples.at(-1)).toBe(0);
     expect(made.samples[500]).toBe(0.5);
+  });
+});
+
+describe('trimSilence', () => {
+  const clipWith = (before: number, speech: number, after: number): AudioClip => {
+    const samples = new Float32Array(before + speech + after);
+    samples.fill(0.5, before, before + speech);
+    return { samples, sampleRate: 1000 };
+  };
+
+  it('cuts all but a little of the silence around speech', () => {
+    const trimmed = trimSilence(clipWith(300, 100, 500));
+    expect(trimmed.samples.length).toBe(25 + 100 + 60);
+    expect(trimmed.samples[25]).toBe(0.5);
+  });
+
+  it('leaves speech with no silence around it alone', () => {
+    expect(trimSilence(clipWith(0, 100, 0)).samples.length).toBe(100);
+  });
+
+  it('leaves a silent clip as it is', () => {
+    expect(trimSilence(clipWith(10, 0, 10)).samples.length).toBe(20);
   });
 });

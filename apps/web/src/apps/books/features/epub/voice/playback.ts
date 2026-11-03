@@ -41,6 +41,27 @@ export function softenEdges(clip: AudioClip): void {
   }
 }
 
+const SILENT = 0.004;
+const KEEP_BEFORE = 0.025;
+const KEEP_AFTER = 0.06;
+
+/**
+ * Cuts the silence the model leaves around speech: about a third of a second before and
+ * half a second after each sentence, which would otherwise add up to a pause much longer
+ * than the one chosen between them.
+ */
+export function trimSilence(clip: AudioClip): AudioClip {
+  const { samples, sampleRate } = clip;
+  let first = 0;
+  while (first < samples.length && Math.abs(samples[first] ?? 0) < SILENT) first++;
+  if (first === samples.length) return clip;
+  let last = samples.length - 1;
+  while (last > first && Math.abs(samples[last] ?? 0) < SILENT) last--;
+  const from = Math.max(0, first - Math.floor(KEEP_BEFORE * sampleRate));
+  const to = Math.min(samples.length, last + 1 + Math.ceil(KEEP_AFTER * sampleRate));
+  return { samples: samples.subarray(from, to), sampleRate };
+}
+
 export class GaplessPlayer {
   private queue: Scheduled[] = [];
   private gain: GainNode | null = null;

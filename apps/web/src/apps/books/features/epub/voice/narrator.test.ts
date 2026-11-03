@@ -93,12 +93,32 @@ describe('Narrator', () => {
   it('reports a sentence only when its audio starts, not when it is synthesized', async () => {
     const t = setup();
     t.narrator.start(t.chunks, 0, { voice: 'a', speed: 1 });
-    t.pending[0]?.resolve(t.clipOf(1));
+    t.pending[0]?.resolve(t.clipOf(3));
     await t.flush();
     expect(t.events.onChunk).not.toHaveBeenCalled();
     t.scheduled[0]?.onStart?.();
-    expect(t.events.onChunk).toHaveBeenCalledWith(t.chunks[0], 0);
+    expect(t.events.onChunk).toHaveBeenCalledWith(t.chunks[0], 0, 3);
     expect(t.narrator.current).toBe(0);
+  });
+
+  it('holds a short first sentence until the next is ready, so talking never stalls right after it starts', async () => {
+    const t = setup();
+    t.narrator.start(t.chunks, 0, { voice: 'a', speed: 1 });
+    t.pending[0]?.resolve(t.clipOf(1));
+    await t.flush();
+    expect(t.scheduled).toHaveLength(0);
+    t.tick();
+    t.pending[1]?.resolve(t.clipOf(2));
+    await t.flush();
+    expect(t.scheduled.map((clip) => clip.seconds)).toEqual([1, 2]);
+  });
+
+  it('starts a short sentence straight away when it is the last one', async () => {
+    const t = setup(1);
+    t.narrator.start(t.chunks, 0, { voice: 'a', speed: 1 });
+    t.pending[0]?.resolve(t.clipOf(1));
+    await t.flush();
+    expect(t.scheduled).toHaveLength(1);
   });
 
   it('buffers ahead, one synthesis at a time, then stops until there is room', async () => {
@@ -124,14 +144,14 @@ describe('Narrator', () => {
       await t.flush();
       await t.flush();
     }
-    expect(t.scheduled.map((s) => s.gap)).toEqual([0, 0.06, 0.32]);
+    expect(t.scheduled.map((s) => s.gap)).toEqual([0, 0.28, 0.62]);
   });
 
   it('tells when the listener is waiting', async () => {
     const t = setup();
     t.narrator.start(t.chunks, 0, { voice: 'a', speed: 1 });
     expect(t.events.onWaiting).toHaveBeenLastCalledWith(true);
-    t.pending[0]?.resolve(t.clipOf(1));
+    t.pending[0]?.resolve(t.clipOf(3));
     await t.flush();
     t.tick();
     expect(t.events.onWaiting).toHaveBeenLastCalledWith(false);

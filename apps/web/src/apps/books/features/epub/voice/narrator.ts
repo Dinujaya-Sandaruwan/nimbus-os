@@ -2,7 +2,7 @@
  * Keeps a voice talking: synthesizes sentences ahead of the one being heard, hands
  * them to the player, and reports each one when its audio actually starts.
  */
-import type { AudioClip, GaplessPlayer } from './playback';
+import { trimSilence, type AudioClip, type GaplessPlayer } from './playback';
 
 export interface NarratedChunk {
   text: string;
@@ -18,7 +18,7 @@ export type Synthesize = (text: string, choice: VoiceChoice) => Promise<AudioCli
 
 export interface NarratorEvents<Chunk> {
   /** A sentence has started reaching the listener. */
-  onChunk: (chunk: Chunk, index: number) => void;
+  onChunk: (chunk: Chunk, index: number, seconds: number) => void;
   /** The last sentence has finished. */
   onEnd: () => void;
   /** The listener is waiting for audio, or has stopped waiting. */
@@ -30,8 +30,11 @@ export interface NarratorEvents<Chunk> {
 
 /** How much audio to keep in hand. */
 export const BUFFER_AHEAD = 18;
-const SENTENCE_GAP = 0.06;
-const BLOCK_GAP = 0.32;
+/** Silence between sentences and paragraphs at normal speed. Clips are trimmed, so this is nearly all of it. */
+const SENTENCE_GAP = 0.28;
+const BLOCK_GAP = 0.62;
+/** Talking only starts with this much in hand, so a short first sentence can't run out before the second is ready. */
+export const START_BUFFER = 2.5;
 const TICK_MS = 50;
 /** The first sentence is ignored in judging speed, since it also warms the model up. */
 const WARM_UP = 1;
@@ -61,6 +64,9 @@ export class Narrator<Chunk extends NarratedChunk> {
   /** The next sentence to synthesize. */
   private next = 0;
   private lastGap = 0;
+  /** Sentences ready but not yet started, while there's too little to begin with. */
+  private held: (() => void)[] = [];
+  private heldSeconds = 0;
   private waiting = false;
   private pumping = false;
   private paused = false;
@@ -104,12 +110,8 @@ export class Narrator<Chunk extends NarratedChunk> {
     if (run !== this.run) return;
     this.player.tick();
     if (run !== this.run || this.paused) return;
-    this.setWaiting(this.player.idle && this.next <= this.chunks.length && !this.finished());
+    this.setWaiting(this.player.idle && this.next < this.chunks.length);
     this.pump(run);
-  }
-
-  private finished(): boolean {
-    return this.next >= this.chunks.length && this.player.idle;
   }
 
   private pump(run: number): void {
@@ -127,7 +129,7 @@ export class Narrator<Chunk extends NarratedChunk> {
     const started = this.clock.now();
     let clip: AudioClip;
     try {
-      clip = await this.synthesize(chunk.text, this.choice);
+      clip = trimSilence(await this.synthesize(chunk.text, this.choice));
     } catch (error) {
       if (run === this.run) this.events.onError(error);
       return;
@@ -136,18 +138,32 @@ export class Narrator<Chunk extends NarratedChunk> {
     this.next = index + 1;
     this.judge(this.clock.now() - started, clip.samples.length / clip.sampleRate);
     if (run !== this.run) return;
-    this.player.schedule(clip, {
-      gap: this.lastGap,
-      onStart: () => {
-        if (run !== this.run) return;
-        this.current = index;
-        this.events.onChunk(chunk, index);
-      },
-      onEnded: () => {
-        if (run === this.run && index === this.chunks.length - 1) this.finish();
-      },
+    const gap = this.lastGap;
+    this.lastGap = (chunk.endsBlock ? BLOCK_GAP : SENTENCE_GAP) / this.choice.speed;
+    this.held.push(() => {
+      this.player.schedule(clip, {
+        gap,
+        onStart: () => {
+          if (run !== this.run) return;
+          this.current = index;
+          this.events.onChunk(chunk, index, clip.samples.length / clip.sampleRate);
+        },
+        onEnded: () => {
+          if (run === this.run && index === this.chunks.length - 1) this.finish();
+        },
+      });
     });
-    this.lastGap = chunk.endsBlock ? BLOCK_GAP : SENTENCE_GAP;
+    this.heldSeconds += clip.samples.length / clip.sampleRate;
+    this.release();
+  }
+
+  /** Starts what's held once there's enough, or straight away if the voice is already talking. */
+  private release(): void {
+    const enough = this.heldSeconds >= START_BUFFER || this.next >= this.chunks.length || !this.player.idle;
+    if (!enough) return;
+    for (const schedule of this.held) schedule();
+    this.held = [];
+    this.heldSeconds = 0;
   }
 
   private judge(synth: number, audio: number): void {
@@ -201,6 +217,8 @@ export class Narrator<Chunk extends NarratedChunk> {
     this.pumping = false;
     this.stopTicking?.();
     this.stopTicking = null;
+    this.held = [];
+    this.heldSeconds = 0;
     this.player.clear();
     if (this.paused) this.player.resume();
     this.paused = false;
