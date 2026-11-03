@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import {
+  chaptersFrom,
+  cleanTitle,
+  filmFacts,
+  posterFrom,
+  previewSheets,
+  splitTitle,
+  VIDEO_FILE,
+} from './videos.mjs';
+
+test('takes a release name down to a title and year', () => {
+  assert.equal(cleanTitle('Some.Film.2016.1080p.BluRay.x264.GRP.mkv'), 'Some Film (2016)');
+  assert.equal(
+    cleanTitle('Other Film (2015 REPACK (1080p x265 - X [Y].mkv-xpost.mkv'),
+    'Other Film (2015)',
+  );
+  assert.equal(cleanTitle('A.Third.One.2017.720p.HDRip (site.net).mkv'), 'A Third One (2017)');
+  assert.equal(cleanTitle('Video.mp4'), 'Video');
+  assert.equal(cleanTitle('home_movie.webm'), 'home movie');
+});
+
+test('does not mistake a film named for a year', () => {
+  assert.equal(cleanTitle('1917.2019.1080p.mkv'), '1917 (2019)');
+  assert.equal(cleanTitle('2012.mkv'), '2012');
+});
+
+test('splits a title for looking it up', () => {
+  assert.deepEqual(splitTitle('Some Film (2016)'), { name: 'Some Film', year: 2016 });
+  assert.deepEqual(splitTitle('Video'), { name: 'Video', year: null });
+});
+
+test('knows the types it stores as they are', () => {
+  for (const name of ['a.mkv', 'b.MP4', 'c.webm', 'd.mov', 'e.m4v']) assert.match(name, VIDEO_FILE);
+  assert.doesNotMatch('a.avi', VIDEO_FILE);
+});
+
+test('counts the sheets of small pictures', () => {
+  assert.equal(previewSheets(90), 1);
+  assert.equal(previewSheets(1000), 1);
+  assert.equal(previewSheets(1001), 2);
+  assert.equal(previewSheets(7091.394), 8);
+});
+
+test('reads chapters and picture facts from ffprobe', () => {
+  const probe = {
+    format: { duration: '90.5' },
+    streams: [
+      { codec_type: 'audio' },
+      { codec_type: 'video', width: 1280, height: 536, codec_name: 'h264' },
+    ],
+    chapters: [{ start_time: '0.000', tags: { title: ' Opening ' } }, { start_time: '60.5' }],
+  };
+  assert.deepEqual(chaptersFrom(probe), [
+    { title: 'Opening', start: 0 },
+    { title: 'Chapter 2', start: 60.5 },
+  ]);
+  assert.deepEqual(filmFacts(probe), { duration: 90.5, width: 1280, height: 536, codec: 'h264' });
+  assert.deepEqual(chaptersFrom({}), []);
+});
+
+test('takes a poster only for the same title around the same year', () => {
+  const results = [
+    {
+      trackName: 'Some Film: The Sequel',
+      releaseDate: '2016-01-01',
+      artworkUrl100: 'x/100x100bb.jpg',
+    },
+    { trackName: 'Some Film', releaseDate: '1980-01-01', artworkUrl100: 'y/100x100bb.jpg' },
+    { trackName: 'Some-Film', releaseDate: '2017-01-01', artworkUrl100: 'z/100x100bb.jpg' },
+  ];
+  assert.equal(posterFrom(results, 'Some Film (2016)'), 'z/600x600bb.jpg');
+  assert.equal(posterFrom(results, 'Nothing Like It (2016)'), null);
+});

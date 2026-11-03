@@ -146,6 +146,34 @@ but the pack's files are not encrypted: anyone who can reach the server can fetc
 credentials such as `.env` files, installed dependencies, version history and files
 over 100 MB. Pass `--dry-run` to get the report without writing a pack.
 
+## The films pack (local only)
+
+`pnpm image:videos --from=<folder>` packs a folder of films into
+`apps/web/.videos-pack`, and machines add them to `~/Videos` when they next start,
+with posters, seek-bar pictures, chapters and any subtitles. Files already in a machine
+are never replaced, and the source folder is only ever read.
+
+**Films are local only.** They are copyrighted, so they must not be published. Like the
+books, the pack is git-ignored, only the development and preview servers serve it, at
+`/images/videos/`, and `pnpm build` leaves it out and stops with an error if it finds
+`public/images/videos`. Never copy it to a public server.
+
+A film is cloned into the pack under its hash and stays as it is. The server answers
+range requests, and the machine reads it in 4 MiB pieces, so it never sits in memory. The
+browser plays what it can: Chrome handles H.264 and, with hardware support, HEVC, in MP4
+and Matroska. It can't play AC3 or DTS sound, so convert those first and put the result
+in `.videos-pack/work/` under the film's title:
+
+```sh
+ffmpeg -i film.mkv -map 0:v -map 0:a:0 -c:v copy -c:a aac -b:a 384k "work/Title (2015).mkv"
+```
+
+`work/` also holds `<Title>.en.srt` and `<Title>.si.srt`, which land in
+`~/Videos/Subtitles`. `ocr-subtitles.mjs` reads picture subtitles from a film (macOS),
+`transcribe-subtitles.py` makes them from the sound with Whisper and
+`translate-subtitles.py` turns English into Sinhala with NLLB, all on this computer.
+A machine translation is rough; subtitles a person made are better when you have them.
+
 ## Run the relay
 
 Run it from the repository checkout (it needs its `node_modules`):
