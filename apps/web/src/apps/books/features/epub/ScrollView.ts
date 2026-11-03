@@ -37,6 +37,7 @@ export class ScrollView implements BookView {
     void this.extend();
     clearTimeout(this.scrollTimer);
     this.scrollTimer = setTimeout(() => {
+      this.scrollTimer = undefined;
       this.remember();
       this.ctx.onMoved('user');
     }, 120);
@@ -405,8 +406,14 @@ export class ScrollView implements BookView {
   }
 
   destroy(): void {
+    // Leaving within moments of a scroll still keeps the place it reached.
+    if (this.scrollTimer !== undefined) {
+      clearTimeout(this.scrollTimer);
+      this.scrollTimer = undefined;
+      this.remember();
+      this.ctx.onMoved('user');
+    }
     this.destroyed = true;
-    clearTimeout(this.scrollTimer);
     cancelAnimationFrame(this.animation);
     this.scroller.removeEventListener('scroll', this.onScroll);
     this.clear();
