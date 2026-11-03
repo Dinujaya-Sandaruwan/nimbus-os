@@ -1,43 +1,35 @@
-import { AppIcon, type IconProps } from '../AppIcon';
+import type { IconProps } from '../AppIcon';
+import { OfficeIcon, type OfficePalette } from '../OfficeIcon';
 
+const PALETTE: OfficePalette = {
+  tile: ['#2375f0', '#0e3fae'],
+  sheet: ['#72baff', '#2f82ee'],
+  back: ['#1c5fce', '#123f9c'],
+  fold: '#d5eaff',
+};
+
+/** A folded page of text behind a blue tile. */
 export function WriterIcon(props: IconProps) {
   return (
-    <AppIcon
-      {...props}
-      label="Writer"
-      background={['#3d7be0', '#173f8a']}
-      defs={(id) => (
-        <>
-          <linearGradient id={`${id}-sheet`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ffffff" />
-            <stop offset="1" stopColor="#e3ebf8" />
-          </linearGradient>
-          <linearGradient id={`${id}-nib`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffd98a" />
-            <stop offset="1" stopColor="#e89a2c" />
-          </linearGradient>
-        </>
-      )}
-    >
+    <OfficeIcon {...props} label="Writer" letter="W" palette={PALETTE}>
       {(id) => (
         <>
+          <rect x="38" y="6" width="56" height="80" rx="6" fill={`url(#${id}-back)`} />
           <path
-            d="M26 16h34l16 16v50a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z"
+            d="M36 14h30l22 22v52a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z"
             fill={`url(#${id}-sheet)`}
           />
-          <path d="M60 16v12a4 4 0 0 0 4 4h12z" fill="#b9c9e6" />
-          <rect x="30" y="30" width="24" height="5" rx="2.5" fill="#2b579a" />
-          <rect x="30" y="42" width="38" height="3" rx="1.5" fill="#8fa6cc" />
-          <rect x="30" y="50" width="38" height="3" rx="1.5" fill="#8fa6cc" />
-          <rect x="30" y="58" width="30" height="3" rx="1.5" fill="#8fa6cc" />
-          <rect x="30" y="66" width="20" height="3" rx="1.5" fill="#8fa6cc" />
-          <g transform="rotate(45 70 70)">
-            <rect x="65" y="44" width="10" height="26" rx="2" fill="#20355c" />
-            <path d="M65 70h10l-5 14z" fill={`url(#${id}-nib)`} />
-            <circle cx="70" cy="76" r="1.4" fill="#20355c" />
-          </g>
+          <path d="M66 14v16a6 6 0 0 0 6 6h16z" fill={PALETTE.fold} />
+          <path
+            d="M38 25h20M64 46h16M64 58h16M64 70h16"
+            stroke="#fff"
+            strokeOpacity="0.92"
+            strokeWidth="4.6"
+            strokeLinecap="round"
+            fill="none"
+          />
         </>
       )}
-    </AppIcon>
+    </OfficeIcon>
   );
 }
