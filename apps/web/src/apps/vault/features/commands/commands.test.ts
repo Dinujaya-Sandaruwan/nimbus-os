@@ -50,6 +50,30 @@ describe('commandsFromMenus', () => {
   });
 });
 
+describe('rankCommands with something risky', () => {
+  const close = command('File: Close Tab', () => undefined);
+  const trash = command('Note: Move to Trash', () => undefined);
+  const edit = command('View: Editing', () => undefined);
+  const graph = command('View: Graph', () => undefined);
+  const list = [close, trash, edit, graph];
+  const top = (query: string, recents: string[] = []) => rankCommands(query, list, recents)[0]?.id;
+
+  it('never opens on it, even when it was the last one run', () => {
+    expect(top('')).toBe(edit.id);
+    expect(top('', [close.id])).toBe(edit.id);
+  });
+
+  it('puts a loose match on it below a safe one', () => {
+    expect(top('t')).not.toBe(close.id);
+    expect(top('t')).not.toBe(trash.id);
+  });
+
+  it('still comes first when its name is typed', () => {
+    expect(top('close')).toBe(close.id);
+    expect(top('trash')).toBe(trash.id);
+  });
+});
+
 describe('rankCommands', () => {
   const list = ['Go: Back', 'File: New Note', 'File: New Folder', 'View: Graph'].map((name) =>
     command(name, noop),

@@ -22,6 +22,12 @@ export interface RankedCommand extends Command {
 /** A little more for what was run lately, as that's often what's wanted again. */
 const RECENT_BONUS = 4;
 
+/** What closes or throws something away, which Return must not run by accident. */
+const RISKY = /\b(close|trash|delete|remove)\b/i;
+
+/** Enough that a loose match on one of those comes second, and typing its name doesn't. */
+const RISKY_PENALTY = 12;
+
 export const command = (
   name: string,
   run: () => void,
@@ -53,7 +59,8 @@ export function commandsFromMenus(menus: readonly MenuBarMenu[]): Command[] {
 
 /**
  * The commands a query could mean. Without one: the ones run lately, then the
- * rest by name. With one: the best fuzzy match on the name.
+ * rest by name. With one: the best fuzzy match on the name. Either way the top row
+ * is what Return runs, so a risky command is only there if its name was typed.
  */
 export function rankCommands(
   query: string,
@@ -63,8 +70,10 @@ export function rankCommands(
   const lately = new Map(recents.map((id, order) => [id, order]));
   if (!query.trim()) {
     const rank = ({ id }: Command) => lately.get(id) ?? Infinity;
+    const risky = ({ name }: Command) => (RISKY.test(name) ? 1 : 0);
     return [...commands]
       .sort((a, b) => {
+        if (risky(a) !== risky(b)) return risky(a) - risky(b);
         return rank(a) === rank(b) ? a.name.localeCompare(b.name) : rank(a) - rank(b);
       })
       .map((item) => ({ ...item, positions: [] }));
@@ -73,7 +82,10 @@ export function rankCommands(
     .flatMap((item) => {
       const match = matchWords(query, item.name);
       if (!match) return [];
-      const score = match.score + (lately.has(item.id) ? RECENT_BONUS : 0);
+      const score =
+        match.score +
+        (lately.has(item.id) ? RECENT_BONUS : 0) -
+        (RISKY.test(item.name) ? RISKY_PENALTY : 0);
       return [{ item: { ...item, positions: match.positions }, score }];
     })
     .sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name))
