@@ -313,7 +313,9 @@ export function Player({
   );
 
   const setSpeed = useCallback(
-    (value: number) => {
+    (asked: number) => {
+      // The slider's steps add up in binary, and 1.1500000000000001× reads badly.
+      const value = Math.round(asked * 100) / 100;
       if (video) setRate(video, value);
       update({ speed: value });
       say(value === 1 ? 'Normal speed' : `${value}× speed`);

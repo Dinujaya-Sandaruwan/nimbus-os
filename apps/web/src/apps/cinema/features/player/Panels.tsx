@@ -5,6 +5,7 @@ import type { Chapter, FilmMeta } from '../../shared/film';
 import { chapterAt, clock } from '../../shared/time';
 
 import { KEY_HELP, SPEEDS, type LoopRange } from './keys';
+import { PanelSlider } from './PanelSlider';
 import styles from './Panels.module.css';
 import { PictureControls } from './PictureControls';
 import type { PictureLook } from './pictureLook';
@@ -75,6 +76,15 @@ export function SettingsPanel({
           </button>
         ))}
       </div>
+      <PanelSlider
+        label="Custom"
+        shown={`${speed}×`}
+        value={speed}
+        min={0.25}
+        max={4}
+        step={0.05}
+        onChange={onSpeed}
+      />
       <PictureControls look={look} onLook={onLook} />
       {audioTracks.length > 1 && (
         <>

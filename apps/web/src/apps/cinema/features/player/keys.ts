@@ -150,11 +150,11 @@ export const KEY_HINTS = {
 
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
-/** The speed one step from `speed`, staying on the list. */
+/** The next speed on the list. One set on the slider goes to the nearest on the way. */
 export function stepSpeed(speed: number, by: number): number {
-  const at = SPEEDS.findIndex((value) => value >= speed);
-  const index = Math.min(SPEEDS.length - 1, Math.max(0, (at < 0 ? SPEEDS.length - 1 : at) + by));
-  return SPEEDS[index] ?? speed;
+  const found =
+    by > 0 ? SPEEDS.find((value) => value > speed) : SPEEDS.findLast((value) => value < speed);
+  return found ?? speed;
 }
 
 export interface LoopRange {

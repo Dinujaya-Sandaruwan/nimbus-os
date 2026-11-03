@@ -42,6 +42,15 @@ describe('stepSpeed', () => {
     expect(stepSpeed(2, 1)).toBe(2);
     expect(stepSpeed(0.5, -1)).toBe(0.5);
   });
+
+  it('goes to the nearest on the list from a speed set on the slider', () => {
+    expect(stepSpeed(1.1, 1)).toBe(1.25);
+    expect(stepSpeed(1.1, -1)).toBe(1);
+    expect(stepSpeed(3, -1)).toBe(2);
+    expect(stepSpeed(3, 1)).toBe(3);
+    expect(stepSpeed(0.25, 1)).toBe(0.5);
+    expect(stepSpeed(0.25, -1)).toBe(0.25);
+  });
 });
 
 describe('stepLoop', () => {
