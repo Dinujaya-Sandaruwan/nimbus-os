@@ -52,6 +52,8 @@ const reportPath = join(here, '..', 'projects-report.txt');
 const withHistory = new Set(config.withHistory);
 /** Passwords of demo logins that projects document; not secrets, and needed to sign in. */
 const keep = config.demoPasswords ?? [];
+/** Invented data a project ships to try it with, named one file at a time. */
+const sampleData = new Set(config.sampleData ?? []);
 
 /** The emulator reads a whole file into memory the first time it's opened. */
 const MAX_FILE = 20 * 1024 * 1024;
@@ -119,7 +121,7 @@ async function packFile(path, name, st, inHistory) {
     report.secretFiles.push(shown);
     return null;
   }
-  if (!inHistory && isPrivateData(name)) {
+  if (!inHistory && isPrivateData(name) && !sampleData.has(shown)) {
     report.privateData.push(shown);
     return null;
   }
@@ -239,7 +241,11 @@ async function listAny(dir, tree, withGit) {
 /** Whether a project's .git goes in the pack: asked for, and nothing to hide in it. */
 async function historyTravels(project, dir) {
   if (!withHistory.has(project)) return false;
-  const found = await scanHistory(dir, { keep });
+  const prefix = `${project}/`;
+  const samples = [...sampleData].flatMap((path) =>
+    path.startsWith(prefix) ? [path.slice(prefix.length)] : [],
+  );
+  const found = await scanHistory(dir, { keep, samples });
   if (found.length) report.historyLeftOut.push(`${project}: ${found.join(', ')}`);
   return found.length === 0;
 }

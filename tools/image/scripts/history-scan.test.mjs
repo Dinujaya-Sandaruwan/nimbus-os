@@ -32,6 +32,21 @@ test('passes a repository with nothing to hide', async () => {
   assert.deepEqual(await scanHistory(dir), []);
 });
 
+test('lets named sample data through, but still reads it for credentials', async () => {
+  const { dir, commit } = repo();
+  commit('samples/access.log', 'GET / 200\n');
+  commit('other.log', 'GET / 500\n');
+  assert.deepEqual(await scanHistory(dir, { samples: ['samples/access.log'] }), [
+    'data file other.log',
+  ]);
+
+  const leaky = repo();
+  leaky.commit('samples/access.log', `password = 'correct-horse'\n`);
+  assert.deepEqual(await scanHistory(leaky.dir, { samples: ['samples/access.log'] }), [
+    'password or key in code',
+  ]);
+});
+
 test('finds a password that a later commit removed', async () => {
   const { dir, commit } = repo();
   commit('db.php', `$password = 'correct-horse';\n`);

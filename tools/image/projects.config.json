@@ -92,5 +92,9 @@
     "club-organiser",
     "change-me",
     "choose-a-password"
+  ],
+  "sampleData": [
+    "Shell Scripts/logsift/samples/access.log",
+    "Shell Scripts/logsift/samples/syslog.log"
   ]
 }

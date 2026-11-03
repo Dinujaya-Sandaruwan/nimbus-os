@@ -51,8 +51,9 @@ function readBlobs(dir, shas, onBlob) {
 /**
  * What in a repository's history keeps its .git out of the pack: a list of kinds
  * of credential and of file names, never the values. Empty means it can travel.
+ * `samples` names data files that are invented; their contents are still scanned.
  */
-export async function scanHistory(dir, { keep = [] } = {}) {
+export async function scanHistory(dir, { keep = [], samples = [] } = {}) {
   const found = new Set();
   const config = await readFile(join(dir, '.git', 'config'), 'utf8').catch(() => '');
   if (REMOTE_WITH_LOGIN.test(config)) found.add('login in a remote address');
@@ -63,7 +64,7 @@ export async function scanHistory(dir, { keep = [] } = {}) {
     const name = path.split('/').pop();
     if (!name) continue;
     if (isSecretFile(name)) found.add(`credential file ${path}`);
-    else if (isPrivateData(name)) found.add(`data file ${path}`);
+    else if (isPrivateData(name) && !samples.includes(path)) found.add(`data file ${path}`);
   }
 
   const shas = await scannableBlobs(dir);
