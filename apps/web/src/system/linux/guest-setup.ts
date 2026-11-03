@@ -28,6 +28,8 @@ const BOOKS_STAMP = '/etc/nimbus/books';
 const HOST = 'pepol';
 const OLD_HOST = 'nimbus';
 const OLD_WELCOME_TITLE = '# Welcome to Nimbus OS';
+const SAMPLES = 'Pepol Sessions';
+const OLD_SAMPLES = 'Nimbus Sessions';
 
 interface GuestFile {
   path: string;
@@ -109,6 +111,13 @@ export function retitleWelcomeScript(home: string): string {
   ].join('\n');
 }
 
+/** Moves the sample songs to the folder they're now made in, unless that name is taken. */
+export function renameSamplesScript(home: string): string {
+  const from = `${home}/Music/${OLD_SAMPLES}`;
+  const to = `${home}/Music/${SAMPLES}`;
+  return `[ -d '${from}' ] && [ ! -e '${to}' ] && mv '${from}' '${to}' || exit 0`;
+}
+
 /** Runs a step that only needs doing once per version, recording the version in the guest. */
 async function onceForVersion(
   stamp: string,
@@ -153,6 +162,7 @@ export async function prepareGuest(): Promise<UserAccount | null> {
     const account = await getAccount(OWNER.name);
     if (account) {
       await machine.agent.exec(retitleWelcomeScript(account.home), { user: account.name });
+      await machine.agent.exec(renameSamplesScript(account.home), { user: account.name });
     }
     // In the background, so that a start never waits for them.
     if (account) void addDeployedFiles(account);

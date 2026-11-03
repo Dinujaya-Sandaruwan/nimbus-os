@@ -12,6 +12,17 @@ import { join, normalize, stem } from '@/system/fs/paths';
 import { typeOfName } from '@/system/fs/types';
 
 export const MUSIC_FOLDER = 'Music';
+
+/** Sample songs made before the OS was renamed still carry its old name in their tags. */
+const RENAMED_TAGS = new Map([
+  ['Nimbus Sessions', 'Pepol Sessions'],
+  ['Nimbus Ensemble', 'Pepol Ensemble'],
+]);
+
+/** A tag as it should show now. */
+export function currentTag(tag: string | undefined): string | undefined {
+  return tag === undefined ? tag : (RENAMED_TAGS.get(tag) ?? tag);
+}
 /** Tags larger than this (huge embedded artwork) are skipped. */
 const MAX_TAG_BYTES = 16 * 1024 * 1024;
 const MAX_DEPTH = 6;
@@ -67,10 +78,10 @@ async function readTrack(entry: FileEntry): Promise<Track> {
   const track: Track = {
     path: entry.path,
     title: tags.title ?? titleFromName(entry.name),
-    artist: tags.artist ?? tags.albumArtist ?? 'Unknown Artist',
-    album: tags.album ?? 'Unknown Album',
+    artist: currentTag(tags.artist ?? tags.albumArtist) ?? 'Unknown Artist',
+    album: currentTag(tags.album) ?? 'Unknown Album',
   };
-  if (tags.albumArtist) track.albumArtist = tags.albumArtist;
+  if (tags.albumArtist) track.albumArtist = currentTag(tags.albumArtist) ?? tags.albumArtist;
   if (tags.track) track.track = tags.track;
   if (tags.year) track.year = tags.year;
   if (tags.genre) track.genre = tags.genre;

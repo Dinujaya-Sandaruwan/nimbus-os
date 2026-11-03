@@ -11,7 +11,7 @@ import {
   placeholderColors,
   sortTracks,
 } from './model';
-import { titleFromName } from './library';
+import { currentTag, titleFromName } from './library';
 
 const track = (title: string, rest: Partial<Track> = {}): Track => ({
   path: `/home/user/Music/${title}.mp3`,
@@ -19,6 +19,18 @@ const track = (title: string, rest: Partial<Track> = {}): Track => ({
   artist: 'Echo',
   album: 'Glass',
   ...rest,
+});
+
+describe('currentTag', () => {
+  it('shows sample songs made before the rename under the new name', () => {
+    expect(currentTag('Nimbus Sessions')).toBe('Pepol Sessions');
+    expect(currentTag('Nimbus Ensemble')).toBe('Pepol Ensemble');
+  });
+
+  it('leaves everything else alone', () => {
+    expect(currentTag('Nimbus')).toBe('Nimbus');
+    expect(currentTag(undefined)).toBeUndefined();
+  });
 });
 
 describe('formatDuration', () => {

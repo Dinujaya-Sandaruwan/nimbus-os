@@ -9,6 +9,7 @@ import {
   OWNER,
   renameAccountScript,
   renameHostScript,
+  renameSamplesScript,
   retitleWelcomeScript,
   SHELL_FILES,
   shellFilesStamp,
@@ -69,6 +70,14 @@ describe('renaming the machine', () => {
       '[ "$(head -n 1 /home/ana/Documents/Welcome.md 2>/dev/null)" = \'# Welcome to Nimbus OS\' ] || exit 0',
     );
     expect(edit).toBe("sed -i '1s/Nimbus OS/Pepol OS/' /home/ana/Documents/Welcome.md");
+  });
+});
+
+describe('moving the sample songs', () => {
+  it('moves the folder only when the new name is free', () => {
+    expect(renameSamplesScript('/home/ana')).toBe(
+      "[ -d '/home/ana/Music/Nimbus Sessions' ] && [ ! -e '/home/ana/Music/Pepol Sessions' ] && mv '/home/ana/Music/Nimbus Sessions' '/home/ana/Music/Pepol Sessions' || exit 0",
+    );
   });
 });
 

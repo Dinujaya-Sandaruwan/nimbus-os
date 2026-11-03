@@ -9,8 +9,8 @@ import { fs } from '@/system/fs';
 import { join } from '@/system/fs/paths';
 
 const RATE = 24_000;
-export const SAMPLE_ALBUM = 'Nimbus Sessions';
-const ARTIST = 'Nimbus Ensemble';
+export const SAMPLE_ALBUM = 'Pepol Sessions';
+const ARTIST = 'Pepol Ensemble';
 
 type Scale = readonly number[];
 const MAJOR: Scale = [0, 2, 4, 5, 7, 9, 11];
@@ -340,7 +340,7 @@ export async function renderSong(song: Song): Promise<Float32Array> {
 }
 
 /**
- * Renders the sample songs into ~/Music/Nimbus Sessions, calling
+ * Renders the sample songs into ~/Music/Pepol Sessions, calling
  * `onProgress` after each one. Returns the new files' paths.
  */
 export async function createSampleSongs(
