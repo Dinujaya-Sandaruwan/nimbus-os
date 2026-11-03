@@ -133,7 +133,8 @@ async function barsOf(path, facts) {
           '-an',
           '-sn',
           '-vf',
-          'cropdetect=24:2:0',
+          // A share of full scale: 24 is an absolute level, and 10-bit black sits at 64 and so reads as picture.
+          'cropdetect=0.094:2:0',
           '-f',
           'null',
           '-',
