@@ -86,6 +86,21 @@ export async function renameEntry(
   }
 }
 
+/** Copies a file beside itself under a name nothing there has. Returns where. */
+export async function duplicateEntry(root: string, rel: string): Promise<string | null> {
+  const folder = folderOf(rel);
+  try {
+    const names = (await fs.list(abs(root, folder))).map((entry) => entry.name);
+    const unique = uniqueName(fileName(rel), names);
+    const next = folder ? `${folder}/${unique}` : unique;
+    await fs.copy(abs(root, rel), abs(root, next));
+    return next;
+  } catch (error) {
+    reportError('Couldn’t make a copy', error);
+    return null;
+  }
+}
+
 /** Moves to the desktop's Trash, not the vault's hidden one, so Files can bring it back. */
 export function trashEntry(root: string, rel: string): Promise<void> {
   return trash([abs(root, rel)]);

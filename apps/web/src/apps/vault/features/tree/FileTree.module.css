@@ -21,29 +21,43 @@
   text-align: center;
 }
 
+/* Each open folder's contents hang from a thin line under its chevron. */
 .group {
-  display: contents;
+  position: relative;
+}
+
+.group::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--guide, 0);
+  width: 0.5px;
+  background: var(--separator);
+  content: '';
+  pointer-events: none;
 }
 
 .row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   width: 100%;
-  height: 26px;
-  padding-right: 8px;
+  height: 24px;
+  padding-right: 6px;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   font: inherit;
   font-size: var(--text-md);
   text-align: left;
-  cursor: pointer;
+  cursor: default;
 }
 
 .row:hover {
   background: var(--hover);
+  color: var(--text-primary);
 }
 
 .row:focus-visible {
@@ -55,11 +69,10 @@
 .active:hover {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 550;
 }
 
 .folder {
-  font-weight: 500;
+  color: var(--text-primary);
 }
 
 /* Points out a row someone asked to see. */
@@ -78,18 +91,35 @@
   .flash {
     animation-duration: 1ms;
   }
+
+  .chevron {
+    transition: none;
+  }
 }
 
 .attachment {
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
 
-.rowIcon {
+/* Sits in the chevron's column, so a busy row's name doesn't move. */
+.rowBusy {
+  position: absolute;
   display: grid;
-  flex: none;
   place-items: center;
-  width: 14px;
-  opacity: 0.65;
+  width: 16px;
+}
+
+/* An attachment's kind, as Obsidian labels them. */
+.extension {
+  flex: none;
+  margin-left: auto;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunken);
+  color: var(--text-tertiary);
+  font-size: 10px;
+  line-height: 15px;
+  text-transform: uppercase;
 }
 
 .chevron {
@@ -97,7 +127,7 @@
   flex: none;
   place-items: center;
   width: 16px;
-  margin-right: -1px;
+  margin-right: -6px;
   color: var(--text-tertiary);
   transition: transform var(--duration-fast, 120ms) ease;
 }
@@ -116,7 +146,7 @@
 .renameRow {
   display: flex;
   align-items: center;
-  height: 26px;
+  height: 24px;
   padding-right: 4px;
 }
 

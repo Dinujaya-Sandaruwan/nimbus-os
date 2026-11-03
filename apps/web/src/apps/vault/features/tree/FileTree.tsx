@@ -1,20 +1,30 @@
 import {
   ChevronRight,
-  File,
+  Copy,
   FilePlus,
-  FileText,
   FolderOpen,
   FolderPlus,
+  Link2,
+  PanelTop,
   Pencil,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from 'react';
 
 import { useLatest } from '@/hooks/useLatest';
 import { openContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
-import { fileName, folderOf, noteTitle } from '../../shared/resolve';
+import { fileName, noteTitle } from '../../shared/resolve';
 import type { IndexSnapshot, VaultFile, VaultNavigator } from '../../shared/types';
 import { Spinner } from '../../shared/ui';
 
@@ -26,6 +36,8 @@ export interface TreeActions {
   newFolder(parent: string): Promise<void>;
   rename(rel: string, name: string, isFolder: boolean): Promise<void>;
   trash(rel: string, isFolder: boolean): Promise<void>;
+  /** Makes a copy beside the original, and opens it. */
+  duplicate(rel: string): Promise<void>;
   /** Shows the file or folder in the Files app. */
   reveal(rel: string): void;
 }
@@ -42,7 +54,16 @@ interface FileTreeProps {
   onRevealed?: () => void;
 }
 
-const INDENT = 14;
+const INDENT = 12;
+const ROW_START = 4;
+/** The width of the chevron, which a file's name lines up past. */
+const CHEVRON = 16;
+
+/** Only says the whole name in a tooltip when the row has had to cut it short. */
+function titleIfCut(event: PointerEvent<HTMLElement>, rel: string) {
+  const name = event.currentTarget.querySelector('[data-name]');
+  event.currentTarget.title = name && name.scrollWidth > name.clientWidth ? rel : '';
+}
 
 export function FileTree({
   snapshot,
@@ -118,50 +139,69 @@ export function FileTree({
   const menuFor = (event: MouseEvent, rel: string, isFolder: boolean) => {
     event.preventDefault();
     event.stopPropagation();
-    const folder = isFolder ? rel : folderOf(rel);
-    const entries: MenuEntry[] = [
-      {
-        label: 'New Note',
-        icon: <FilePlus size={14} />,
-        onSelect: () => withBusy(rel, () => actions.newNote(folder)),
-      },
-      {
-        label: 'New Folder',
-        icon: <FolderPlus size={14} />,
-        onSelect: () => withBusy(rel, () => actions.newFolder(folder)),
-      },
-    ];
-    if (rel) {
+    const showInFiles: MenuEntry = {
+      label: 'Show in Files',
+      icon: <FolderOpen size={14} />,
+      onSelect: () => actions.reveal(rel),
+    };
+    const entries: MenuEntry[] = [];
+    if (isFolder) {
       entries.push(
+        {
+          label: 'New Note',
+          icon: <FilePlus size={14} />,
+          onSelect: () => withBusy(rel, () => actions.newNote(rel)),
+        },
+        {
+          label: 'New Folder',
+          icon: <FolderPlus size={14} />,
+          onSelect: () => withBusy(rel, () => actions.newFolder(rel)),
+        },
         { type: 'separator' },
-        {
-          label: 'Rename…',
-          icon: <Pencil size={14} />,
-          onSelect: () => setRenaming(rel),
-        },
-        {
-          label: 'Show in Files',
-          icon: <FolderOpen size={14} />,
-          onSelect: () => actions.reveal(rel),
-        },
-        { type: 'separator' },
-        {
-          label: 'Move to Trash',
-          icon: <Trash2 size={14} />,
-          danger: true,
-          onSelect: () => withBusy(rel, () => actions.trash(rel, isFolder)),
-        },
       );
     } else {
       entries.push(
-        { type: 'separator' },
         {
-          label: 'Show in Files',
-          icon: <FolderOpen size={14} />,
-          onSelect: () => actions.reveal(''),
+          label: 'Open in New Tab',
+          icon: <PanelTop size={14} />,
+          onSelect: () => void nav.open(rel, { newTab: true }),
         },
+        { type: 'separator' },
       );
     }
+    if (!rel) {
+      entries.push(showInFiles);
+      openContextMenu(event, entries);
+      return;
+    }
+    entries.push({
+      label: 'Rename…',
+      shortcut: 'F2',
+      icon: <Pencil size={14} />,
+      onSelect: () => setRenaming(rel),
+    });
+    if (!isFolder) {
+      entries.push({
+        label: 'Make a Copy',
+        icon: <Copy size={14} />,
+        onSelect: () => withBusy(rel, () => actions.duplicate(rel)),
+      });
+    }
+    entries.push(
+      {
+        label: 'Copy Path',
+        icon: <Link2 size={14} />,
+        onSelect: () => void navigator.clipboard.writeText(rel),
+      },
+      showInFiles,
+      { type: 'separator' },
+      {
+        label: 'Move to Trash',
+        icon: <Trash2 size={14} />,
+        danger: true,
+        onSelect: () => withBusy(rel, () => actions.trash(rel, isFolder)),
+      },
+    );
     openContextMenu(event, entries);
   };
 
@@ -170,6 +210,12 @@ export function FileTree({
     if (name.trim() && name.trim() !== displayName(rel)) {
       withBusy(rel, () => actions.rename(rel, name, isFolder));
     }
+  };
+
+  const onRowKey = (event: KeyboardEvent, rel: string) => {
+    if (event.key !== 'F2') return;
+    event.preventDefault();
+    setRenaming(rel);
   };
 
   const renderFile = (file: VaultFile, depth: number) => {
@@ -193,24 +239,32 @@ export function FileTree({
         role="treeitem"
         aria-selected={isActive}
         aria-level={depth + 1}
-        title={file.rel}
+        aria-label={file.isNote ? undefined : file.name}
         data-rel={file.rel}
         className={`${styles.row} ${isActive ? styles.active : ''} ${file.isNote ? '' : styles.attachment} ${flashing === file.rel ? styles.flash : ''}`}
         onAnimationEnd={() => setFlashing(null)}
-        style={{ paddingLeft: 8 + depth * INDENT + 16 }}
+        style={{ paddingLeft: ROW_START + depth * INDENT + CHEVRON }}
+        onPointerEnter={(event) => titleIfCut(event, file.rel)}
         onClick={(event) => void nav.open(file.rel, { newTab: event.metaKey || event.ctrlKey })}
+        onKeyDown={(event) => onRowKey(event, file.rel)}
         onContextMenu={(event) => menuFor(event, file.rel, false)}
       >
-        <span className={styles.rowIcon}>
-          {isBusy ? (
-            <Spinner size={12} />
-          ) : file.isNote ? (
-            <FileText size={13} />
-          ) : (
-            <File size={13} />
-          )}
+        {isBusy && (
+          <span
+            className={styles.rowBusy}
+            style={{ left: ROW_START + depth * INDENT }}
+            role="status"
+            aria-label="Working"
+          >
+            <Spinner size={11} />
+          </span>
+        )}
+        <span className={styles.name} data-name>
+          {file.isNote ? noteTitle(file.rel) : stem(file.name)}
         </span>
-        <span className={styles.name}>{file.isNote ? noteTitle(file.rel) : file.name}</span>
+        {!file.isNote && extensionOf(file.name) && (
+          <span className={styles.extension}>{extensionOf(file.name)}</span>
+        )}
       </button>
     );
   };
@@ -237,18 +291,28 @@ export function FileTree({
                 data-rel={folder.rel}
                 className={`${styles.row} ${styles.folder} ${flashing === folder.rel ? styles.flash : ''}`}
                 onAnimationEnd={() => setFlashing(null)}
-                style={{ paddingLeft: 8 + depth * INDENT }}
+                style={{ paddingLeft: ROW_START + depth * INDENT }}
+                onPointerEnter={(event) => titleIfCut(event, folder.rel)}
                 onClick={() => toggle(folder.rel)}
+                onKeyDown={(event) => onRowKey(event, folder.rel)}
                 onContextMenu={(event) => menuFor(event, folder.rel, true)}
               >
                 <span className={`${styles.chevron} ${open ? styles.open : ''}`}>
                   {isBusy ? <Spinner size={11} /> : <ChevronRight size={12} />}
                 </span>
-                <span className={styles.name}>{folder.name}</span>
+                <span className={styles.name} data-name>
+                  {folder.name}
+                </span>
               </button>
             )}
             {open && (
-              <div role="group" className={styles.group}>
+              <div
+                role="group"
+                className={styles.group}
+                style={
+                  { '--guide': `${ROW_START + depth * INDENT + CHEVRON / 2}px` } as CSSProperties
+                }
+              >
                 {renderFolder(tree.get(folder.rel), depth + 1)}
               </div>
             )}
@@ -284,6 +348,10 @@ export function FileTree({
   );
 }
 
+/** Splits off an attachment's kind, which gets a small label of its own on the row. */
+const extensionOf = (name: string) => /\.([^.]+)$/.exec(name)?.[1] ?? '';
+const stem = (name: string) => name.replace(/\.[^.]+$/, '') || name;
+
 function displayName(rel: string): string {
   const name = fileName(rel);
   return name.toLowerCase().endsWith('.md') ? name.slice(0, -3) : name;
@@ -310,7 +378,10 @@ function RenameRow({
     onDone(name);
   };
   return (
-    <div className={styles.renameRow} style={{ paddingLeft: 8 + depth * INDENT + 16 }}>
+    <div
+      className={styles.renameRow}
+      style={{ paddingLeft: ROW_START + depth * INDENT + CHEVRON - 5 }}
+    >
       <input
         ref={input}
         className={styles.renameInput}

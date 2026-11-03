@@ -13,7 +13,14 @@ import {
   setMode,
   type TabsState,
 } from '../features/tabs/tabs';
-import { createFolder, createLinkedNote, createNote, renameEntry, trashEntry } from '../shared/ops';
+import {
+  createFolder,
+  createLinkedNote,
+  createNote,
+  duplicateEntry,
+  renameEntry,
+  trashEntry,
+} from '../shared/ops';
 import { isNote, Resolver } from '../shared/resolve';
 import type { NoteTarget, OpenOptions, VaultNavigator } from '../shared/types';
 
@@ -140,6 +147,13 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
             setTabs((state) => removePath(state, rel));
           })(),
         );
+      },
+      duplicate: async (rel) => {
+        const saved = await track(store.save(rel));
+        const copy = saved ? await track(duplicateEntry(root, rel)) : null;
+        if (!copy) return;
+        await announce(copy);
+        showNew(copy);
       },
       reveal: (rel) => {
         launchApp('files', { path: rel ? `${root}/${rel}` : root });

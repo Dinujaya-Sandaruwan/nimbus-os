@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { IndexSnapshot, VaultFile, VaultNavigator } from '../../shared/types';
 
+import { useContextMenu } from '@/shell/menu/context-menu';
+import type { MenuAction } from '@/shell/menu/types';
+
 import { FileTree, type TreeActions } from './FileTree';
 import { ancestors, buildTree } from './model';
 
@@ -43,6 +46,7 @@ function actions(): TreeActions {
     newFolder: vi.fn(() => Promise.resolve()),
     rename: vi.fn(() => Promise.resolve()),
     trash: vi.fn(() => Promise.resolve()),
+    duplicate: vi.fn(() => Promise.resolve()),
     reveal: vi.fn(),
   };
 }
@@ -178,5 +182,79 @@ describe('FileTree', () => {
       rerender(<Harness snapshot={tree} activeRel="Other/Far.md" />);
       expect(scrolled()).toBe(before + 1);
     });
+  });
+});
+
+describe('FileTree rows', () => {
+  const row = (name: string) => screen.getByRole('treeitem', { name });
+  const menuOn = (element: Element) => {
+    fireEvent.contextMenu(element);
+    return useContextMenu.getState().menu?.entries as MenuAction[];
+  };
+  const labels = (entries: MenuAction[]) =>
+    entries.filter((entry) => 'label' in entry).map((entry) => entry.label);
+
+  it('says the whole path in a tooltip only when the name is cut short', () => {
+    render(<Harness snapshot={snapshotOf(['short.md', 'long.md'], [])} />);
+    const name = (rel: string) => row(rel).querySelector('[data-name]')!;
+    Object.defineProperties(name('long'), {
+      scrollWidth: { value: 300 },
+      clientWidth: { value: 100 },
+    });
+    fireEvent.pointerEnter(row('short'));
+    fireEvent.pointerEnter(row('long'));
+    expect(row('short')).not.toHaveAttribute('title', 'short.md');
+    expect(row('long')).toHaveAttribute('title', 'long.md');
+  });
+
+  it('labels an attachment with its kind and a note with nothing', () => {
+    render(<Harness snapshot={snapshotOf(['a.md', 'b.png'], [])} />);
+    expect(row('a').textContent).toBe('a');
+    expect(row('b.png').querySelector('[data-name]')).toHaveTextContent('b');
+  });
+
+  it('starts renaming on F2', () => {
+    render(<Harness snapshot={snapshotOf(['a.md'], [])} />);
+    fireEvent.keyDown(row('a'), { key: 'F2' });
+    expect(screen.getByRole('textbox', { name: 'New name' })).toHaveValue('a');
+  });
+
+  it('offers what suits a note', () => {
+    const duplicate = vi.fn(() => Promise.resolve());
+    render(<Harness snapshot={snapshotOf(['a.md'], [])} act={{ ...actions(), duplicate }} />);
+    const entries = menuOn(row('a'));
+    expect(labels(entries)).toEqual([
+      'Open in New Tab',
+      'Rename…',
+      'Make a Copy',
+      'Copy Path',
+      'Show in Files',
+      'Move to Trash',
+    ]);
+    entries.find((entry) => entry.label === 'Open in New Tab')?.onSelect?.();
+    expect(open).toHaveBeenCalledWith('a.md', { newTab: true });
+    entries.find((entry) => entry.label === 'Make a Copy')?.onSelect?.();
+    expect(duplicate).toHaveBeenCalledWith('a.md');
+  });
+
+  it('offers what suits a folder, and the empty space', () => {
+    const newNote = vi.fn(() => Promise.resolve());
+    render(<Harness snapshot={snapshotOf([], ['f'])} act={{ ...actions(), newNote }} />);
+    const entries = menuOn(row('f'));
+    expect(labels(entries)).toEqual([
+      'New Note',
+      'New Folder',
+      'Rename…',
+      'Copy Path',
+      'Show in Files',
+      'Move to Trash',
+    ]);
+    entries.find((entry) => entry.label === 'New Note')?.onSelect?.();
+    expect(newNote).toHaveBeenCalledWith('f');
+    expect(labels(menuOn(screen.getByRole('tree')))).toEqual([
+      'New Note',
+      'New Folder',
+      'Show in Files',
+    ]);
   });
 });
