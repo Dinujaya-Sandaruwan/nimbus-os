@@ -558,7 +558,9 @@
 }
 
 /* [[ suggestions, drawn in the app's own menu style */
+/* Pulled left by its own padding, so an option's text starts under the text being typed. */
 .editor :global(.cm-editor) :global(.cm-vSuggest) {
+  margin-left: -12.5px;
   padding: 4px;
   border: 0.5px solid var(--separator);
   border-radius: var(--radius-md);
