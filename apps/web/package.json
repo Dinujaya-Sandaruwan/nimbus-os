@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@codemirror/language": "^6.13.1",
+    "@codemirror/language-data": "^6.5.2",
     "@codemirror/state": "^6.7.6",
     "@codingame/monaco-vscode-accessibility-service-override": "37.1.0",
     "@codingame/monaco-vscode-all-default-extensions": "37.1.0",
