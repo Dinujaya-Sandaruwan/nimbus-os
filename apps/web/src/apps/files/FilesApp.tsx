@@ -1,5 +1,6 @@
 import { AnimatePresence } from 'framer-motion';
 import {
+  BookMarked,
   ClipboardPaste,
   CodeXml,
   Copy,
@@ -51,6 +52,7 @@ import {
   whyProtected,
 } from '@/system/locks';
 import { appsFor, openInCode, openPath, openWith } from '@/system/open';
+import { isVaultFolder, knownVault } from '@/system/vaults';
 
 import styles from './Files.module.css';
 import { FolderSkeleton } from './FolderSkeleton';
@@ -66,6 +68,9 @@ import { useMarquee } from './useMarquee';
 import { useSelection } from './useSelection';
 import { useThumbnails } from './useThumbnails';
 import { GridView, ListView, type ItemHandlers } from './views';
+
+const isFolderEntry = (entry: FileEntry) =>
+  entry.type === 'directory' || (entry.type === 'symlink' && entry.targetType === 'directory');
 
 /** How many of a folder's subfolders to read ahead. */
 const READ_AHEAD = 40;
@@ -166,15 +171,20 @@ export default function FilesApp({ args }: AppProps) {
     clearSelection();
   }, [path, clearSelection]);
 
+  const showOrOpen = (entry: FileEntry) => {
+    if (isFolderEntry(entry)) navigate(entry.path);
+    else void openPath(entry.path);
+  };
+
+  // Files goes into a vault as into any folder, so nothing waits on the answer, and Vault opens over it.
   const open = (entry: FileEntry) => {
-    if (
-      entry.type === 'directory' ||
-      (entry.type === 'symlink' && entry.targetType === 'directory')
-    ) {
-      navigate(entry.path);
-    } else {
-      void openPath(entry.path);
-    }
+    showOrOpen(entry);
+    const { path: folder } = entry;
+    if (!isFolderEntry(entry) || isShut(folder, home, unlocked)) return;
+    if (folder.startsWith(`${trashFilesDir(home)}/`)) return;
+    void isVaultFolder(folder).then((vault) => {
+      if (vault) openWith('vault', folder);
+    });
   };
 
   /* ------------------------------------------------------ operations */
@@ -224,7 +234,17 @@ export default function FilesApp({ args }: AppProps) {
     const held = paths.some((p) => whyProtected(p, home) !== null);
     const closed = isShut(entry.path, home, unlocked);
     return [
-      { label: 'Open', icon: <FolderOpen size={14} />, onSelect: () => open(entry) },
+      // This one stays in Files, which is how to look through a vault's files without Vault.
+      { label: 'Open', icon: <FolderOpen size={14} />, onSelect: () => showOrOpen(entry) },
+      ...(single && !closed && knownVault(entry.path)
+        ? [
+            {
+              label: 'Open in Vault',
+              icon: <BookMarked size={14} />,
+              onSelect: () => openWith('vault', entry.path),
+            },
+          ]
+        : []),
       ...(openWithApps.length > 1 && single
         ? [
             {

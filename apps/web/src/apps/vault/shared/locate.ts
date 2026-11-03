@@ -1,7 +1,7 @@
 /** Working out which vault a path belongs to, and which note in it was asked for. */
-import type { VaultIo } from './types';
+import { VAULT_MARKER } from '@/system/vaults';
 
-export const VAULT_MARKER = '.obsidian';
+import type { VaultIo } from './types';
 
 export interface VaultLocation {
   root: string;

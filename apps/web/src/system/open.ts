@@ -10,6 +10,7 @@ import { fs, type FileEntry } from './fs';
 import { basename } from './fs/paths';
 import { typeOfEntry, type FileCategory } from './fs/types';
 import { launchApp } from './launch';
+import { isVaultFolder } from './vaults';
 
 /** Apps able to open an entry, best match first. */
 export function appsFor(
@@ -96,7 +97,7 @@ export async function openPath(path: string): Promise<void> {
   }
   const { category } = typeOfEntry(entry);
   if (category === 'folder') {
-    launchApp('files', { path });
+    launchApp((await isVaultFolder(path)) ? 'vault' : 'files', { path });
     return;
   }
   if (category === 'executable') {

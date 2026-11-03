@@ -1,8 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { AppManifest } from '@/apps/types';
 
-import { appsFor, rankApps } from './open';
+import { fs, type FileEntry } from './fs';
+import { listingCache } from './fs/listing-cache';
+import { launchApp } from './launch';
+import { appsFor, openPath, rankApps } from './open';
+
+vi.mock('./launch', () => ({ launchApp: vi.fn() }));
 
 const app = (id: string, extra: Partial<AppManifest>): AppManifest => ({
   id,
@@ -51,5 +56,23 @@ describe('appsFor', () => {
     expect(appsFor(file('sales.csv'))[0]?.id).toBe('sheets');
     expect(appsFor(file('sales.csv')).map((a) => a.id)).toContain('editor');
     expect(appsFor(file('budget.xlsx'))[0]?.id).toBe('sheets');
+  });
+});
+
+describe('openPath', () => {
+  const folder = (name: string) => ({ name, type: 'directory', mode: 0o755 }) as FileEntry;
+
+  it('opens a vault in Vault and any other folder in Files', async () => {
+    vi.mocked(launchApp).mockClear();
+    vi.spyOn(fs, 'stat').mockImplementation((path) =>
+      Promise.resolve(path.endsWith('.obsidian') ? null : folder('x')),
+    );
+    await openPath('/n/Plain');
+    expect(launchApp).toHaveBeenLastCalledWith('files', { path: '/n/Plain' });
+
+    listingCache.set('/n/Notes', [folder('.obsidian')]);
+    await openPath('/n/Notes');
+    expect(launchApp).toHaveBeenLastCalledWith('vault', { path: '/n/Notes' });
+    listingCache.clear();
   });
 });
