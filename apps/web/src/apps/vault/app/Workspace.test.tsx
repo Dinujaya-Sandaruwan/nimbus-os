@@ -321,6 +321,23 @@ describe('Workspace', () => {
       expect(document.activeElement).toHaveAttribute('data-pane-focus');
     });
 
+    it('comes back to the exact pixel from a look at the editor', async () => {
+      open();
+      fireEvent.click(await noteRow('Alpha'));
+      await screen.findByRole('heading', { name: 'Alpha heading' });
+      const reader = () => {
+        const element = document.querySelector<HTMLElement>('[data-note-scroller]');
+        if (!element) throw new Error('No reader');
+        return element;
+      };
+      reader().scrollTop = 1234;
+      fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+      await screen.findByRole('textbox', { name: 'Note text' });
+      fireEvent.click(screen.getByRole('button', { name: 'Read' }));
+      await screen.findByRole('heading', { name: 'Alpha heading' });
+      expect(reader().scrollTop).toBe(1234);
+    });
+
     it('is ready to scroll a note being read', async () => {
       open();
       fireEvent.click(await noteRow('Alpha'));

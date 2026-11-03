@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { keepSession, minimalChange, takeSession, type Session } from './sessions';
 
 const session = (doc: string) =>
-  ({ state: EditorState.create({ doc }), env: { current: null }, ratio: 0 }) as unknown as Session;
+  ({ state: EditorState.create({ doc }), env: { current: null } }) as unknown as Session;
 
 describe('sessions', () => {
   it('hands a kept session back once', () => {

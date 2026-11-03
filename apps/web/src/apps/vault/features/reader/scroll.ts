@@ -1,4 +1,5 @@
 import { headingKey } from '../../shared/markdown/blocks';
+import type { ScrollAnchor } from '../../shared/scrollAnchor';
 import { NOTE_END, READING_LINE } from '../../shared/topLine';
 import type { NoteTarget } from '../../shared/types';
 
@@ -40,6 +41,63 @@ export function scrollToTarget(scroller: HTMLElement, target: NoteTarget, text: 
   landed.getBoundingClientRect();
   landed.classList.add(flash);
   return true;
+}
+
+/** The blocks that are this note's own lines, not those of a note embedded in it. */
+const ownLines = (scroller: HTMLElement) =>
+  [...scroller.querySelectorAll<HTMLElement>('[data-line]')].filter(
+    (element) => !element.parentElement?.closest(`.${styles.embed ?? 'embed'}`),
+  );
+
+/** The last block to start above the reading line, and how far down the view it is. */
+export function anchorOf(scroller: HTMLElement): ScrollAnchor {
+  if (scroller.scrollTop <= 1) return 'top';
+  const top = scroller.getBoundingClientRect().top;
+  const edge = top + scroller.clientHeight * READING_LINE;
+  let anchor: ScrollAnchor = 'top';
+  for (const element of ownLines(scroller)) {
+    const box = element.getBoundingClientRect();
+    // Inside a closed fold there's nothing to see, and no height.
+    if (box.height > 0 && box.top <= edge) {
+      anchor = { line: Number(element.dataset.line), offset: box.top - top };
+    }
+  }
+  return anchor;
+}
+
+/** Puts a line back at its place in the view, partway through its block if it's within one. */
+export function scrollToAnchor(scroller: HTMLElement, anchor: ScrollAnchor) {
+  if (anchor === 'top') {
+    scroller.scrollTop = 0;
+    return;
+  }
+  let at: HTMLElement | null = null;
+  let atLine = -1;
+  let next: HTMLElement | null = null;
+  let nextLine = Infinity;
+  for (const element of ownLines(scroller)) {
+    if (!element.getBoundingClientRect().height) continue;
+    const line = Number(element.dataset.line);
+    if (line <= anchor.line && line >= atLine) {
+      at = element;
+      atLine = line;
+    } else if (line > anchor.line && line < nextLine) {
+      next = element;
+      nextLine = line;
+    }
+  }
+  if (!at) {
+    scroller.scrollTop = 0;
+    return;
+  }
+  const box = at.getBoundingClientRect();
+  const nextTop = next?.getBoundingClientRect().top ?? box.bottom;
+  const through = (anchor.line - atLine) / Math.max(1, nextLine - atLine);
+  const within = Number.isFinite(nextLine)
+    ? Math.min(Math.max(0, nextTop - box.top) * through, box.height)
+    : 0;
+  const onScreen = box.top + within - scroller.getBoundingClientRect().top;
+  scroller.scrollTop += onScreen - anchor.offset;
 }
 
 /** The line of the heading being read. Embedded notes' headings aren't this note's lines. */

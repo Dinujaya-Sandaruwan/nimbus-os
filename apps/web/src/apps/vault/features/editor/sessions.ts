@@ -12,7 +12,6 @@ const MAX_SESSIONS = 24;
 export interface Session {
   state: EditorState;
   env: EnvRef;
-  ratio: number;
   snapshot: ReturnType<EditorView['scrollSnapshot']>;
   target: NoteTarget | undefined;
 }

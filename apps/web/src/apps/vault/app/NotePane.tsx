@@ -16,7 +16,7 @@ import type { Resolver } from '../shared/resolve';
 import type { VaultNavigator } from '../shared/types';
 import { PendingButton, ProgressBar, Skeleton } from '../shared/ui';
 
-import { recallScroll, rememberScroll } from './scrollMemory';
+import { arriveAt, leaveView } from './scrollMemory';
 import type { Engine } from './useEngine';
 import styles from './Workspace.module.css';
 
@@ -62,8 +62,9 @@ export function NotePane({
   const { rel, mode } = tab;
   const doc = useDocument(store, rel);
   const place = `${root}:${tab.id}:${rel}`;
-  const onScrollRatio = (ratio: number) => rememberScroll(place, ratio);
   const ready = doc.status === 'ready';
+  const length = ready ? doc.text.length : 0;
+  const arrival = (width: number) => arriveAt(place, mode, length, width);
   const body = useRef<HTMLDivElement>(null);
   let save: SaveState = 'saved';
   if (doc.saving) save = 'saving';
@@ -192,8 +193,8 @@ export function NotePane({
             listed={listed}
             onToggleTask={(line) => void store.toggleTask(rel, line)}
             target={tab.target}
-            startRatio={recallScroll(place)}
-            onScrollRatio={onScrollRatio}
+            arrival={arrival}
+            onLeave={(view, moved) => leaveView(place, 'read', length, view, moved)}
             onTopLine={onTopLine}
           />
         )}
@@ -204,8 +205,8 @@ export function NotePane({
             onChange={(text) => store.edit(rel, text)}
             notes={notes}
             target={tab.target}
-            startRatio={recallScroll(place)}
-            onScrollRatio={onScrollRatio}
+            arrival={arrival}
+            onLeave={(view, moved) => leaveView(place, 'edit', length, view, moved)}
             sessionKey={place}
             rel={rel}
             root={root}

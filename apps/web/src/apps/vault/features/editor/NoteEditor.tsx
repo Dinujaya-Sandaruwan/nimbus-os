@@ -1,5 +1,5 @@
 import { forceParsing } from '@codemirror/language';
-import { Transaction } from '@codemirror/state';
+import { Transaction, type Text } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import {
   useContext,
@@ -15,6 +15,12 @@ import { useLatest } from '@/hooks/useLatest';
 
 import type { VaultIndex } from '../../shared/data/VaultIndex';
 import { PreviewContext } from '../../shared/preview';
+import {
+  watchMoves,
+  type Arrival,
+  type LeftView,
+  type ScrollAnchor,
+} from '../../shared/scrollAnchor';
 import { NOTE_END, READING_LINE } from '../../shared/topLine';
 import type { NoteTarget, VaultIo, VaultNavigator } from '../../shared/types';
 
@@ -46,9 +52,10 @@ export interface NoteEditorProps {
   text: string;
   onChange: (text: string) => void;
   notes: readonly string[];
-  /** Where to start, as a share of the note's height. */
-  startRatio?: number;
-  onScrollRatio?: (ratio: number) => void;
+  /** Where to start. Asked as the view appears, by when the last view has said where it was. */
+  arrival?: ((width: number) => Arrival | null) | undefined;
+  /** Says where the note was left, for carrying over to the other view. */
+  onLeave?: ((view: LeftView, moved: boolean) => void) | undefined;
   /** Tells the outline where the reading has got to. */
   onTopLine?: ((line: number) => void) | undefined;
   target?: NoteTarget | null | undefined;
@@ -73,13 +80,33 @@ const MAX_ECHOES = 8;
 /** Parse time allowed before the first paint, so a note doesn't show as raw markup first. */
 const FIRST_PARSE_MS = 50;
 
-const scrollRoom = (scroller: HTMLElement) => scroller.scrollHeight - scroller.clientHeight;
+/** How many frames to keep a line in place while the heights around it become real ones. */
+const SETTLING_FRAMES = 3;
 
 function readingLine(view: EditorView): number {
   const { scrollTop, scrollHeight, clientHeight } = view.scrollDOM;
   if (scrollHeight > clientHeight && scrollTop + clientHeight >= scrollHeight - 2) return NOTE_END;
   const height = scrollTop + clientHeight * READING_LINE - view.documentPadding.top;
   return view.state.doc.lineAt(view.lineBlockAtHeight(Math.max(0, height)).from).number - 1;
+}
+
+/** The line at the reading line, and how far down the view its text starts. */
+function anchorOf(view: EditorView): ScrollAnchor {
+  const { scrollTop, clientHeight } = view.scrollDOM;
+  if (scrollTop <= 1) return 'top';
+  const height = scrollTop + clientHeight * READING_LINE - view.documentPadding.top;
+  const block = view.lineBlockAtHeight(Math.max(0, height));
+  const top = view.coordsAtPos(block.from, 1)?.top ?? view.documentTop + block.top;
+  return {
+    line: view.state.doc.lineAt(block.from).number - 1,
+    offset: top - view.scrollDOM.getBoundingClientRect().top,
+  };
+}
+
+/** Lands on a line by CodeMirror's own scrolling, which measures what it lands on first. */
+function scrollToAnchor(doc: Text, anchor: { line: number; offset: number }) {
+  const line = doc.line(Math.min(doc.lines, anchor.line + 1));
+  return EditorView.scrollIntoView(line.from, { y: 'start', yMargin: anchor.offset });
 }
 
 function applyOutsideText(view: EditorView, text: string) {
@@ -94,13 +121,12 @@ function applyOutsideText(view: EditorView, text: string) {
 
 /** The note as Obsidian's Live Preview shows it, markup hidden except where the caret is. */
 export function NoteEditor(props: NoteEditorProps) {
-  const { text, notes, listed, target, sessionKey, startRatio, handle, rel } = props;
+  const { text, notes, listed, target, sessionKey, handle, rel } = props;
   const previews = useContext(PreviewContext);
   const host = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const envRef = useRef<EnvRef | null>(null);
   const echoes = useRef<string[]>([]);
-  const lastRatio = useRef(startRatio ?? 0);
   const lastTarget = useRef<NoteTarget | null | undefined>(undefined);
   const latest = useLatest(props);
   const [source, setSource] = useState(false);
@@ -160,48 +186,55 @@ export function NoteEditor(props: NoteEditorProps) {
     env.current = currentEnv();
     envRef.current = env;
 
-    const start = startRatio ?? 0;
-    const sameScroll = session?.ratio === start;
+    const start = latest.current.arrival?.(parent.clientWidth) ?? null;
+    const state = session?.state ?? createNoteState(text, env);
+    const anchor = start && start.anchor !== 'top' ? start.anchor : null;
+    const exactly = session && start?.exact !== null && start?.exact !== undefined;
     const view = new EditorView({
-      state: session?.state ?? createNoteState(text, env),
+      state,
       parent,
       // Back to the exact pixel, unless the reader has moved the note on in between.
-      scrollTo: sameScroll ? session.snapshot : undefined,
+      scrollTo: exactly ? session.snapshot : anchor ? scrollToAnchor(state.doc, anchor) : undefined,
     });
     viewRef.current = view;
     lastTarget.current = session?.target;
-    lastRatio.current = start;
+    const startDoc = view.state.doc;
     setSource(isSourceMode(view.state));
     applyOutsideText(view, text);
     forceParsing(view, view.state.doc.length, FIRST_PARSE_MS);
 
     const scroller = view.scrollDOM;
+    const moves = watchMoves(scroller);
     let frame = 0;
-    if (!sameScroll && start > 0) {
-      const applyRatio = () => {
-        scroller.scrollTop = start * scrollRoom(scroller);
+    if (anchor && !exactly) {
+      // Heights elsewhere are guesses until CM has measured what's on screen, so go on
+      // landing on the line for a moment, unless the reader has started scrolling.
+      let frames = SETTLING_FRAMES;
+      const settle = () => {
+        if (moves.touched() || frames-- <= 0) return;
+        view.dispatch({ effects: scrollToAnchor(view.state.doc, anchor) });
+        frame = requestAnimationFrame(settle);
       };
-      applyRatio();
-      // Heights below the fold are guesses until CM's first measure, which runs first.
-      frame = requestAnimationFrame(applyRatio);
+      frame = requestAnimationFrame(settle);
     }
-    const onScroll = () => {
-      const ratio = scroller.scrollTop / Math.max(1, scrollRoom(scroller));
-      lastRatio.current = ratio;
-      latest.current.onScrollRatio?.(ratio);
-      latest.current.onTopLine?.(readingLine(view));
-    };
+    const onScroll = () => latest.current.onTopLine?.(readingLine(view));
     scroller.addEventListener('scroll', onScroll, { passive: true });
     latest.current.onTopLine?.(readingLine(view));
     view.focus();
 
     return () => {
       cancelAnimationFrame(frame);
+      moves.stop();
       scroller.removeEventListener('scroll', onScroll);
+      // The latest is the point: the props as they are on leaving, not on arriving.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      latest.current.onLeave?.(
+        { anchor: anchorOf(view), scrollTop: scroller.scrollTop, width: parent.clientWidth },
+        moves.moved() || view.state.doc !== startDoc,
+      );
       keepSession(sessionKey, {
         state: view.state,
         env,
-        ratio: lastRatio.current,
         snapshot: view.scrollSnapshot(),
         target: lastTarget.current ?? undefined,
       });
