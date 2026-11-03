@@ -6,6 +6,7 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
+import { lazyApps } from './lazy-apps-plugin.ts';
 import { lockVerifierFromEnv } from './lock-verifier.ts';
 import { localPack } from './local-pack-plugin.ts';
 import pkg from './package.json' with { type: 'json' };
@@ -69,6 +70,7 @@ export default defineConfig({
   plugins: [
     vscodeCssAsString,
     extensionTerminals,
+    lazyApps(),
     localPack(fileURLToPath(new URL('./.books-pack', import.meta.url)), 'books'),
     localPack(fileURLToPath(new URL('./.documents-pack', import.meta.url)), 'documents'),
     react(),

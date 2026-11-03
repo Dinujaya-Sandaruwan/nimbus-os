@@ -9,6 +9,8 @@
   "include": [
     "vite.config.ts",
     "vitest.config.ts",
+    "lazy-apps-plugin.ts",
+    "lazy-apps-plugin.test.ts",
     "local-pack-plugin.ts",
     "local-pack-plugin.test.ts",
     "lock-verifier.ts",
