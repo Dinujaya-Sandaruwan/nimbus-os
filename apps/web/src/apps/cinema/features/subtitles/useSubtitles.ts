@@ -1,16 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { FilmSource } from '../../shared/film';
 import { usePrefs } from '../../shared/prefs';
 
 import type { Cue } from './parse';
-import {
-  findSubtitles,
-  readCues,
-  sourceFromFile,
-  sourceFromPath,
-  type SubtitleSource,
-} from './tracks';
+import { findSubtitles, sourceFromFile, sourceFromPath, type SubtitleSource } from './tracks';
+import { useCueTrack } from './useCueTrack';
 
 export interface SubtitlesState {
   sources: SubtitleSource[];
@@ -32,60 +27,31 @@ export interface SubtitlesState {
 export function useSubtitles(film: FilmSource): SubtitlesState {
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [sources, setSources] = useState<SubtitleSource[]>([]);
-  const [active, setActive] = useState<SubtitleSource | null>(null);
-  const [loading, setLoading] = useState<string | null>(null);
-  const [cues, setCues] = useState<Cue[]>([]);
   const [delay, setDelay] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
-  /** The latest ask wins when two reads overlap. */
-  const latest = useRef(0);
+  const { active, loading, cues, choose: show, abandon } = useCueTrack(setProblem);
 
-  const choose = useCallback((source: SubtitleSource | null, remember: boolean) => {
-    const ask = ++latest.current;
-    setProblem(null);
-    if (remember) {
-      usePrefs.getState().update({
-        subtitleLanguage: source ? (source.language ?? 'other') : 'off',
-      });
-    }
-    if (!source) {
-      setActive(null);
-      setCues([]);
-      setLoading(null);
-      return;
-    }
-    setLoading(source.id);
-    void readCues(source)
-      .then((read) => {
-        if (ask !== latest.current) return;
-        if (read.length === 0) {
-          setProblem(`No subtitles could be read from ${source.label}.`);
-          setLoading(null);
-          return;
-        }
-        setActive(source);
-        setCues(read);
-        setLoading(null);
-      })
-      .catch((error: unknown) => {
-        if (ask !== latest.current) return;
-        setProblem(error instanceof Error ? error.message : String(error));
-        setLoading(null);
-      });
-  }, []);
+  const choose = useCallback(
+    (source: SubtitleSource | null, remember: boolean) => {
+      if (remember) {
+        usePrefs.getState().update({
+          subtitleLanguage: source ? (source.language ?? 'other') : 'off',
+        });
+      }
+      show(source);
+    },
+    [show],
+  );
 
   useEffect(() => {
     const run = { cancelled: false };
-    latest.current++;
+    abandon();
     void (film.path ? findSubtitles(film.path) : Promise.resolve([])).then((found) => {
       if (run.cancelled) return;
       setLoadedFor(film.id);
       setSources(found);
-      setActive(null);
-      setCues([]);
+      show(null);
       setDelay(0);
-      setProblem(null);
-      setLoading(null);
       const wanted = usePrefs.getState().subtitleLanguage;
       const first = found.find((source) => source.language === wanted);
       if (first) choose(first, false);
@@ -93,7 +59,7 @@ export function useSubtitles(film: FilmSource): SubtitlesState {
     return () => {
       run.cancelled = true;
     };
-  }, [film, choose]);
+  }, [film, choose, show, abandon]);
 
   const add = useCallback(
     (source: SubtitleSource) => {
