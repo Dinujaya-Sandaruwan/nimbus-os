@@ -180,3 +180,11 @@
     display: none;
   }
 }
+
+/* A pane this small can't spare the page's usual margins. */
+@container note-pane (max-width: 480px) {
+  .titleColumn {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+}

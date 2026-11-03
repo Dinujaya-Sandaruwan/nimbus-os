@@ -62,6 +62,13 @@
   caret-color: var(--accent);
 }
 
+@container note-pane (max-width: 480px) {
+  .editor :global(.cm-editor) :global(.cm-content) {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+}
+
 .editor :global(.cm-content) :global(.cm-line) {
   padding: 0;
 }

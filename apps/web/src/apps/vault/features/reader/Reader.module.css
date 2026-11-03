@@ -654,6 +654,12 @@ details[open] > summary .calloutChevron {
   .property {
     grid-template-columns: minmax(84px, 40%) 1fr;
   }
+
+  /* With Note.module.css and the editor, so the title stays over the text. */
+  .page {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
 }
 
 .footnoteRef {
