@@ -22,15 +22,40 @@
   display: none;
 }
 
+/* More tabs out of view fade away at that end. */
+.moreBefore,
+.moreAfter {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-before, 0),
+    #000 calc(100% - var(--fade-after, 0px)),
+    transparent
+  );
+}
+
+.moreBefore {
+  --fade-before: 20px;
+}
+
+.moreAfter {
+  --fade-after: 20px;
+}
+
+/*
+ * The width, not just the basis, is what makes the row itself want room for them all:
+ * they share what there is from here down to the minimum, then the row scrolls.
+ */
 .tab {
   position: relative;
   display: flex;
-  flex: 0 1 190px;
+  flex: 0 1 auto;
   align-items: center;
   gap: 6px;
+  width: 190px;
   min-width: 96px;
   height: 32px;
-  padding: 0 5px 0 10px;
+  padding: 0 10px;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -125,9 +150,17 @@
   white-space: nowrap;
 }
 
+/* The name keeps its room: the button comes in over its end, which fades to make way. */
+.tab:hover .name,
+.tab:focus-visible .name {
+  mask-image: linear-gradient(to left, transparent 14px, #000 28px);
+}
+
 .close {
+  position: absolute;
+  top: 7px;
+  right: 5px;
   display: grid;
-  flex: none;
   place-items: center;
   width: 18px;
   height: 18px;

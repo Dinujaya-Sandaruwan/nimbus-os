@@ -1,14 +1,7 @@
-import { FileText, Network, Plus, X } from 'lucide-react';
-import {
-  useEffect,
-  useRef,
-  useState,
-  type DragEvent,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import { ChevronDown, FileText, Network, Plus, X } from 'lucide-react';
+import { useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from 'react';
 
-import { openContextMenu } from '@/shell/menu/context-menu';
+import { openContextMenu, useContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
 
 import type { DocumentStore } from '../../shared/data/DocumentStore';
@@ -18,6 +11,7 @@ import { Spinner } from '../../shared/ui';
 
 import type { Tab, TabsState } from './tabs';
 import styles from './TabBar.module.css';
+import { useTabRow } from './useTabRow';
 
 export interface TabBarActions {
   activate: (id: number) => void;
@@ -45,13 +39,20 @@ export function TabBar({ state, store, actions }: TabBarProps) {
   const dragged = useRef<number | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
 
-  // Whichever tab comes to the front should be in view, however many there are.
-  useEffect(() => {
-    if (state.active === null) return;
-    row.current
-      ?.querySelector(`[data-tab="${state.active}"]`)
-      ?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-  }, [state.active, state.tabs.length]);
+  const edges = useTabRow(row, state.active, state.tabs.length);
+
+  /** Every tab in one list, for when the row can't show them all. */
+  const showAllTabs = (event: MouseEvent<HTMLButtonElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    useContextMenu.getState().open(
+      { x: box.left, y: box.bottom + 2 },
+      state.tabs.map((tab) => ({
+        label: titleOf(tab),
+        checked: tab.id === state.active,
+        onSelect: () => actions.activate(tab.id),
+      })),
+    );
+  };
 
   /** Which gap in the row the pointer is nearest, as a place in the row. */
   const placeAt = (x: number) => {
@@ -120,7 +121,9 @@ export function TabBar({ state, store, actions }: TabBarProps) {
     <div className={styles.bar}>
       <div
         ref={row}
-        className={styles.row}
+        className={[styles.row, edges.before && styles.moreBefore, edges.after && styles.moreAfter]
+          .filter(Boolean)
+          .join(' ')}
         role="tablist"
         aria-label="Open notes"
         // A mouse wheel only goes up and down, but the row only goes sideways.
@@ -157,6 +160,17 @@ export function TabBar({ state, store, actions }: TabBarProps) {
           />
         ))}
       </div>
+      {(edges.before || edges.after) && (
+        <button
+          type="button"
+          className={styles.add}
+          aria-label="All open tabs"
+          title="All open tabs"
+          onClick={showAllTabs}
+        >
+          <ChevronDown size={14} />
+        </button>
+      )}
       <button
         type="button"
         className={styles.add}
@@ -168,6 +182,12 @@ export function TabBar({ state, store, actions }: TabBarProps) {
       </button>
     </div>
   );
+}
+
+function titleOf(tab: Tab): string {
+  if (tab.kind === 'graph') return 'Graph';
+  if (tab.kind === 'home') return 'New tab';
+  return noteTitle(tab.rel);
 }
 
 interface TabItemProps {
@@ -185,20 +205,17 @@ interface TabItemProps {
 
 function TabItem(props: TabItemProps) {
   const { tab } = props;
-  if (tab.kind === 'graph') {
-    return <TabShell {...props} title="Graph" label="Graph" icon={<Network size={13} />} />;
-  }
-  if (tab.kind === 'home') {
-    return <TabShell {...props} title="New tab" label="New tab" icon={<FileText size={13} />} />;
-  }
-  return <NoteTab {...props} />;
+  if (tab.kind === 'note') return <NoteTab {...props} />;
+  const name = titleOf(tab);
+  const icon = tab.kind === 'graph' ? <Network size={13} /> : <FileText size={13} />;
+  return <TabShell {...props} title={name} label={name} icon={icon} />;
 }
 
 function NoteTab(props: TabItemProps) {
   const { tab, store } = props;
   const doc = useDocument(store, tab.rel);
   const busy = doc.status === 'loading' || doc.saving;
-  const label = noteTitle(tab.rel);
+  const label = titleOf(tab);
   return (
     <TabShell
       {...props}

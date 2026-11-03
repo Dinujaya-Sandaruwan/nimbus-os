@@ -12,11 +12,18 @@ import { NO_TABS, openGraph, openNote } from './tabs';
 
 afterEach(cleanup);
 
-const scrollIntoView = vi.fn();
-
 beforeEach(() => {
-  scrollIntoView.mockClear();
-  Element.prototype.scrollIntoView = scrollIntoView;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {
+        return undefined;
+      }
+      disconnect() {
+        return undefined;
+      }
+    },
+  );
 });
 
 function setup() {
@@ -103,10 +110,91 @@ describe('TabBar', () => {
     await act(() => Promise.resolve());
   });
 
-  it('keeps the tab in front scrolled into view', async () => {
-    setup();
-    expect(scrollIntoView).toHaveBeenCalledWith({ inline: 'nearest', block: 'nearest' });
-    await act(() => Promise.resolve());
+  describe('when they don’t all fit', () => {
+    let resized: (() => void) | null = null;
+    const widths = { client: 300, scroll: 300 };
+
+    beforeEach(() => {
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            resized = callback;
+          }
+          observe() {
+            return undefined;
+          }
+          disconnect() {
+            return undefined;
+          }
+        },
+      );
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => widths.client);
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(() => widths.scroll);
+      // Each tab is 100 wide, in the order they're in, the row starting at 0.
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        const row = screen.getByRole('tablist');
+        const tabs = [...row.querySelectorAll('[data-tab]')];
+        const at = tabs.indexOf(this);
+        return at === -1
+          ? new DOMRect(0, 0, 100, 32)
+          : new DOMRect(at * 100 - row.scrollLeft, 0, 100, 32);
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+      widths.client = 300;
+      widths.scroll = 300;
+    });
+
+    const settle = () => act(() => new Promise((done) => requestAnimationFrame(done)));
+
+    it('scrolls the tab in front into view', () => {
+      widths.client = 200;
+      setup();
+      expect(screen.getByRole('tablist').scrollLeft).toBeGreaterThan(0);
+    });
+
+    it('scrolls it back into view when the row narrows', () => {
+      const { state, actions } = setup();
+      expect(actions.activate).not.toHaveBeenCalled();
+      const row = screen.getByRole('tablist');
+      expect(state.active).not.toBeNull();
+      widths.client = 100;
+      widths.scroll = 300;
+      row.scrollLeft = 0;
+      act(() => resized?.());
+      expect(row.scrollLeft).toBe(200);
+    });
+
+    it('offers every tab in a list, only when some are out of view', async () => {
+      setup();
+      await settle();
+      expect(screen.queryByRole('button', { name: 'All open tabs' })).toBeNull();
+      widths.client = 200;
+      act(() => resized?.());
+      fireEvent.click(screen.getByRole('button', { name: 'All open tabs' }));
+      const entries = useContextMenu.getState().menu?.entries ?? [];
+      expect((entries as MenuAction[]).map(({ label, checked }) => [label, checked])).toEqual([
+        ['a', false],
+        ['b', false],
+        ['Graph', true],
+      ]);
+    });
+
+    it('activates what’s picked from the list', () => {
+      widths.client = 200;
+      const { actions, state } = setup();
+      act(() => resized?.());
+      fireEvent.click(screen.getByRole('button', { name: 'All open tabs' }));
+      const entries = useContextMenu.getState().menu?.entries ?? [];
+      (entries as MenuAction[])[0]?.onSelect?.();
+      expect(actions.activate).toHaveBeenCalledWith(state.tabs[0]?.id);
+    });
   });
 
   it('turns the mouse wheel into sideways scrolling', async () => {
