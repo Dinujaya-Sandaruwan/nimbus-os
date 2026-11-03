@@ -497,6 +497,8 @@
 .quickLookBody {
   display: grid;
   flex: 1;
+  /* Fixed tracks, or a picture's percentages below let it outgrow the panel by a few pixels. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   min-height: 0;
   place-items: center;
   overflow: auto;
