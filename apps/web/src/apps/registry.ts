@@ -24,7 +24,7 @@ import { GAMES } from './games/manifests';
 import { SaanoIcon } from './saano/shared/SaanoIcon';
 import type { AppManifest, AppProps } from './types';
 
-/** Every app that ships with Nimbus. */
+/** Every app that ships with Pepol. */
 export const APPS: AppManifest[] = [
   {
     id: 'files',
@@ -254,7 +254,7 @@ export const APPS: AppManifest[] = [
   },
   {
     id: 'about',
-    name: 'About Nimbus',
+    name: 'About Pepol',
     icon: SettingsIcon,
     description: 'About this system',
     load: () => import('./about/AboutApp'),
@@ -265,7 +265,7 @@ export const APPS: AppManifest[] = [
   ...GAMES,
 ];
 
-/** Apps added while Nimbus runs (e.g. installed Linux apps), by source. */
+/** Apps added while Pepol runs (e.g. installed Linux apps), by source. */
 const dynamic = new Map<string, AppManifest[]>();
 let all: AppManifest[] = APPS;
 let byId = new Map(APPS.map((app) => [app.id, app]));
