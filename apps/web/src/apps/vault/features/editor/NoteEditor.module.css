@@ -567,9 +567,9 @@
 }
 
 .editor :global(.cm-editor) :global(.cm-vSuggest) > ul {
-  width: 320px;
+  width: 380px;
   min-width: 0;
-  max-width: min(320px, 80vw);
+  max-width: min(380px, 80vw);
   max-height: 260px;
   font-family: var(--font-sans);
   font-size: var(--text-md);
@@ -594,11 +594,16 @@
 }
 
 .editor :global(.cm-editor) :global(.cm-vSuggest) :global(.cm-completionLabel) {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* Never squeezed out by a long title: it's what tells two of them apart. */
 .editor :global(.cm-editor) :global(.cm-vSuggest) :global(.cm-completionDetail) {
+  flex: 0 0 auto;
+  max-width: 50%;
   overflow: hidden;
   margin: 0;
   color: var(--text-tertiary);

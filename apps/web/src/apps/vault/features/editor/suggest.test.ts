@@ -5,9 +5,19 @@ import { EditorView } from '@codemirror/view';
 import { describe, expect, it } from 'vitest';
 
 import { headingKey } from '../../shared/markdown/blocks';
+import { Resolver } from '../../shared/resolve';
 
 import { editorEnv, type EditorEnv } from './env';
-import { headingAsTarget, suggestNotes, suggestTags, tagSource, wikilinkSource } from './suggest';
+import {
+  folderLabel,
+  headingAsTarget,
+  linkTargetFor,
+  suggestNotes,
+  suggestTags,
+  tagSource,
+  titleCounts,
+  wikilinkSource,
+} from './suggest';
 import { noteLanguage } from './syntax';
 
 const NOTES = ['Plan.md', 'Area/Plain Notes.md', 'Other.md'];
@@ -29,6 +39,51 @@ describe('suggestNotes', () => {
   it('keeps the list short', () => {
     const many = Array.from({ length: 20 }, (_, i) => `Note ${i}.md`);
     expect(suggestNotes('', many)).toHaveLength(8);
+  });
+});
+
+describe('notes that share a title', () => {
+  const SAME = ['Plan.md', 'Work/Plan.md', 'Home/a/b/c/Plan.md', 'Solo.md', 'Work/Other.md'];
+  const counts = titleCounts(SAME);
+
+  it('writes a path only when the title alone could mean another note', () => {
+    expect(linkTargetFor('Solo.md', counts)).toBe('Solo');
+    expect(linkTargetFor('Work/Other.md', counts)).toBe('Other');
+    expect(linkTargetFor('Work/Plan.md', counts)).toBe('Work/Plan');
+    expect(linkTargetFor('Plan.md', counts)).toBe('/Plan');
+  });
+
+  it('takes each path to the note it was picked for', () => {
+    const resolver = new Resolver(SAME);
+    for (const rel of SAME) {
+      expect(resolver.resolve(linkTargetFor(rel, counts), 'Work/Other.md')).toBe(rel);
+    }
+  });
+
+  it('shows the folder, the near end of a deep one, and names the root when it matters', () => {
+    expect(folderLabel('Work/Plan.md', counts)).toBe('Work');
+    expect(folderLabel('Home/a/b/c/Plan.md', counts)).toBe('… / b / c');
+    expect(folderLabel('Plan.md', counts)).toBe('Vault root');
+    expect(folderLabel('Solo.md', counts)).toBe('');
+  });
+
+  it('finds a note by its path once a slash is typed', () => {
+    expect(suggestNotes('work/pl', SAME)).toEqual(['Work/Plan.md']);
+  });
+
+  it('writes the path into the link', () => {
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: '[[pla]]',
+        selection: { anchor: 5 },
+        extensions: editorEnv.of({ current: { notes: SAME } as unknown as EditorEnv }),
+      }),
+    });
+    const result = wikilinkSource(new CompletionContext(view.state, 5, false));
+    const option = result?.options.find((each) => each.detail === 'Work');
+    if (typeof option?.apply === 'function') option.apply(view, option, 0, 0);
+    expect(view.state.doc.toString()).toBe('[[Work/Plan]]');
+    view.destroy();
   });
 });
 

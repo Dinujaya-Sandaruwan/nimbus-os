@@ -5,7 +5,7 @@
  * linking note, else the one nearest the root.
  */
 
-const stripNote = (path: string) => path.replace(/\.md$/i, '');
+export const stripNote = (path: string) => path.replace(/\.md$/i, '');
 
 /** A path's last part. */
 export const fileName = (rel: string) => rel.slice(rel.lastIndexOf('/') + 1);

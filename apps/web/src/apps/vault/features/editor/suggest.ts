@@ -13,7 +13,7 @@ import { keymap, tooltips, type EditorView } from '@codemirror/view';
 
 import { fuzzyMatch } from '../../shared/fuzzy';
 import { extractFacts, type NoteHeading } from '../../shared/markdown/facts';
-import { folderOf, noteTitle } from '../../shared/resolve';
+import { folderOf, noteTitle, quietPath, stripNote } from '../../shared/resolve';
 
 import {
   completeLink,
@@ -30,15 +30,43 @@ const MAX_HEADINGS = 30;
 
 type QueryAt = (text: string, caret: number) => LinkQuery | null;
 
-/** The notes a [[link being typed could mean, best match first. */
+/** The notes a [[link being typed could mean, best match first. A slash means by its path. */
 export function suggestNotes(query: string, notes: readonly string[]): string[] {
   const scored: { rel: string; score: number }[] = [];
+  const nameOf = query.includes('/') ? stripNote : noteTitle;
   for (const rel of notes) {
-    const match = fuzzyMatch(query, noteTitle(rel));
+    const match = fuzzyMatch(query, nameOf(rel));
     if (match) scored.push({ rel, score: match.score });
   }
   scored.sort((a, b) => b.score - a.score || a.rel.localeCompare(b.rel));
   return scored.slice(0, MAX_SUGGESTIONS).map(({ rel }) => rel);
+}
+
+/** How many notes go by each title, as a link is only as exact as it needs to be. */
+export function titleCounts(notes: readonly string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const rel of notes) {
+    const key = noteTitle(rel).toLowerCase();
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
+ * What to write in a link to `rel`: its title, or if another note shares it, its whole
+ * path, from the root's `/` when it has no folder as a bare name could mean either.
+ */
+export function linkTargetFor(rel: string, counts: ReadonlyMap<string, number>): string {
+  if ((counts.get(noteTitle(rel).toLowerCase()) ?? 0) < 2) return noteTitle(rel);
+  return folderOf(rel) ? stripNote(rel) : `/${stripNote(rel)}`;
+}
+
+/** The folder shown beside a note: its nearest two, which are what tell it apart. */
+export function folderLabel(rel: string, counts: ReadonlyMap<string, number>): string {
+  const folder = folderOf(rel);
+  if (!folder) return (counts.get(noteTitle(rel).toLowerCase()) ?? 0) < 2 ? '' : 'Vault root';
+  const parts = folder.split('/');
+  return quietPath(parts.length > 2 ? `…/${parts.slice(-2).join('/')}` : folder);
 }
 
 /** The headings of a note, in the order they're written, that a link being typed could mean. */
@@ -130,14 +158,15 @@ export function wikilinkSource(context: CompletionContext): CompletionResult | n
   }
   const query = linkQueryAt(line.text, context.pos - line.from);
   if (!query) return null;
+  const counts = titleCounts(env.notes);
   return {
     from: line.from + query.from,
     // Our own fuzzy order, asked again for every letter typed.
     filter: false,
     options: suggestNotes(query.query, env.notes).map((rel) => ({
       label: noteTitle(rel),
-      detail: folderOf(rel),
-      apply: finishWith(linkQueryAt, noteTitle(rel)),
+      detail: folderLabel(rel, counts),
+      apply: finishWith(linkQueryAt, linkTargetFor(rel, counts)),
     })),
   };
 }
