@@ -87,8 +87,10 @@
   background: rgb(255 149 0 / 0.5);
 }
 
+/* Above the text layer's words, which would otherwise take every click meant for the link. */
 .link {
   position: absolute;
+  z-index: 2;
   padding: 0;
   border: 0;
   border-radius: 2px;
