@@ -1,6 +1,6 @@
 /**
  * Serves the built desktop (apps/web/dist) so one process can run the
- * whole of Nimbus: the page, its assets and the Linux image, next to the
+ * whole of Pepol: the page, its assets and the Linux image, next to the
  * relay. Caching and the Content Security Policy follow docs/deploy.md.
  */
 import { createReadStream } from 'node:fs';

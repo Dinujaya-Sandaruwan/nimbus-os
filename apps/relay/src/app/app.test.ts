@@ -17,7 +17,7 @@ beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'nimbus-app-'));
   await mkdir(join(dir, 'assets'));
   await mkdir(join(dir, 'images', 'rootfs'), { recursive: true });
-  await writeFile(join(dir, 'index.html'), '<!doctype html><title>Nimbus</title>');
+  await writeFile(join(dir, 'index.html'), '<!doctype html><title>Pepol</title>');
   await writeFile(join(dir, 'assets', 'index-abc.js'), 'console.log(1)');
   await writeFile(join(dir, 'images', 'manifest.json'), '{"format":1}');
   await writeFile(join(dir, 'images', 'rootfs', '0a1b.bin.zst'), Buffer.from([1, 2, 3]));
@@ -64,7 +64,7 @@ describe('serving the desktop', () => {
       /script-src 'self' 'wasm-unsafe-eval'/,
     );
     expect(response.headers.get('cache-control')).toBe('no-cache');
-    expect(await response.text()).toContain('<title>Nimbus</title>');
+    expect(await response.text()).toContain('<title>Pepol</title>');
   });
 
   it('serves assets and image files with long-lived caching', async () => {

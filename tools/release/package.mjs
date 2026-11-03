@@ -39,8 +39,8 @@ function step(message) {
 }
 
 function readme() {
-  return `Nimbus OS ${version}
-${'='.repeat(`Nimbus OS ${version}`.length)}
+  return `Pepol OS ${version}
+${'='.repeat(`Pepol OS ${version}`.length)}
 
 A desktop in your browser, running a real Alpine Linux.
 
@@ -52,11 +52,11 @@ You need Node.js 20 or newer (https://nodejs.org). In this folder, run:
 
     node start.mjs
 
-Nimbus opens in your browser at http://127.0.0.1:4747. Keep the terminal
+Pepol opens in your browser at http://127.0.0.1:4747. Keep the terminal
 window open while you use it, and press Ctrl+C there to stop.
 
 Your Linux machine (files, installed programs, settings) is saved in the
-browser, so it is still there the next time you start Nimbus.
+browser, so it is still there the next time you start Pepol.
 
 
 Options
@@ -139,7 +139,7 @@ writeFileSync(
       name: 'nimbus-os',
       version,
       private: true,
-      description: 'Nimbus OS: a desktop in your browser, running a real Alpine Linux',
+      description: 'Pepol OS: a desktop in your browser, running a real Alpine Linux',
       type: 'module',
       scripts: { start: 'node start.mjs' },
       engines: { node: '>=20' },

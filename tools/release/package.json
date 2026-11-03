@@ -2,7 +2,7 @@
   "name": "@nimbus/release",
   "version": "0.7.1",
   "private": true,
-  "description": "Packages Nimbus OS into a zip that runs with one command",
+  "description": "Packages Pepol OS into a zip that runs with one command",
   "type": "module",
   "scripts": {
     "package": "node package.mjs"

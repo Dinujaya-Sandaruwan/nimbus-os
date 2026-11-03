@@ -106,7 +106,7 @@ export function createFileProxy(options: FileProxyOptions) {
       return;
     }
     if (options.tokens && !options.tokens.verify(url.searchParams.get('t'))) {
-      sendError(req, res, 403, 'token', 'Files need to be requested from Nimbus.');
+      sendError(req, res, 403, 'token', 'Files need to be requested from Pepol.');
       return;
     }
     const target = url.searchParams.get('url') ?? '';

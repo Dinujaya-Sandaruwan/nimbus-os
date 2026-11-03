@@ -2,7 +2,7 @@
   "name": "@nimbus/relay",
   "version": "0.7.1",
   "private": true,
-  "description": "Wisp network relay that gives the Nimbus virtual machine internet access",
+  "description": "Wisp network relay that gives the Pepol virtual machine internet access",
   "type": "module",
   "main": "dist/index.js",
   "bin": {

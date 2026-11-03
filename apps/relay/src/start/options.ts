@@ -15,7 +15,7 @@ export interface StartOptions {
 
 export const USAGE = `Usage: node start.mjs [options]
 
-Starts Nimbus OS and opens it in your browser.
+Starts Pepol OS and opens it in your browser.
 
 Options:
   --port <number>   Port to use (default ${DEFAULT_PORT}, or the next free one)

@@ -167,7 +167,7 @@ export function createWebProxy(options: WebProxyOptions) {
         res,
         403,
         target,
-        'This page needs to be opened from Nimbus',
+        'This page needs to be opened from Pepol',
         'Reload the page in the Web app to continue.',
       );
       return;

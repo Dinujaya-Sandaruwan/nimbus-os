@@ -51,7 +51,7 @@ async function listen(
     } catch (error) {
       await relay.close().catch(() => undefined);
       const code = (error as NodeJS.ErrnoException).code;
-      if (code !== 'EADDRINUSE') fail(`Nimbus couldn't start: ${(error as Error).message}`);
+      if (code !== 'EADDRINUSE') fail(`Pepol couldn't start: ${(error as Error).message}`);
       if (attempts === 1) fail(`Port ${port} is already in use. Choose another one with --port.`);
     }
   }
@@ -64,7 +64,7 @@ async function main(): Promise<void> {
   const major = Number(process.versions.node.split('.')[0]);
   if (major < MIN_NODE) {
     fail(
-      `Nimbus needs Node.js ${MIN_NODE} or newer, and this is ${process.version}.\n` +
+      `Pepol needs Node.js ${MIN_NODE} or newer, and this is ${process.version}.\n` +
         'Download the current version from https://nodejs.org and run this again.',
     );
   }
@@ -96,12 +96,12 @@ async function main(): Promise<void> {
   const urls = displayUrls(host, port, networkInterfaces());
   const [url = `http://127.0.0.1:${port}/`, ...others] = urls;
 
-  console.log(`\n  Nimbus OS ${VERSION} is running.\n`);
+  console.log(`\n  Pepol OS ${VERSION} is running.\n`);
   console.log(`  ➜  ${url}`);
   for (const other of others) console.log(`  ➜  ${other}  (other devices on your network)`);
-  if (port !== first) console.log(`\n  Port ${first} was busy, so Nimbus is using ${port}.`);
+  if (port !== first) console.log(`\n  Port ${first} was busy, so Pepol is using ${port}.`);
   if (others.length) {
-    console.log('\n  Anyone on your network can use this Nimbus and its internet connection.');
+    console.log('\n  Anyone on your network can use this Pepol and its internet connection.');
   }
   console.log('\n  Your Linux machine is saved in the browser. Press Ctrl+C to stop.\n');
 

@@ -1,6 +1,6 @@
-# Nimbus relay
+# Pepol relay
 
-Gives the Nimbus virtual machine network access. The browser cannot open
+Gives the Pepol virtual machine network access. The browser cannot open
 raw TCP connections, so v86 tunnels each of the guest's TCP connections as
 a [Wisp](https://github.com/MercuryWorkshop/wisp-protocol) stream over one
 WebSocket, and this relay opens the real connections. It also answers the
