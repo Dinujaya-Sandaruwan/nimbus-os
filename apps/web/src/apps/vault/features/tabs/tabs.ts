@@ -7,8 +7,9 @@ export const GRAPH = '';
 
 export interface Tab {
   id: number;
-  kind: 'note' | 'graph';
-  /** The note in this tab, '' for the graph. */
+  /** A 'home' tab is an empty one, showing the home pane until a note opens in it. */
+  kind: 'note' | 'graph' | 'home';
+  /** The note in this tab, '' for the others. */
   rel: string;
   mode: TabMode;
   back: string[];
@@ -82,6 +83,9 @@ export function openNote(state: TabsState, rel: string, request: OpenRequest = {
     return { ...replaceTab(bumped, existing.id, target ? { target } : {}), active: existing.id };
   }
   const current = activeTab(state);
+  if (current?.kind === 'home' && !request.newTab) {
+    return replaceTab(bumped, current.id, { kind: 'note', rel, target });
+  }
   if (request.newTab || current?.kind !== 'note') return newTab(bumped, 'note', rel, target);
   return replaceTab(bumped, current.id, {
     rel,
@@ -93,7 +97,16 @@ export function openNote(state: TabsState, rel: string, request: OpenRequest = {
 
 export function openGraph(state: TabsState): TabsState {
   const existing = state.tabs.find((tab) => tab.kind === 'graph');
-  return existing ? { ...state, active: existing.id } : newTab(state, 'graph', GRAPH, null);
+  if (existing) return { ...state, active: existing.id };
+  const current = activeTab(state);
+  if (current?.kind === 'home') return replaceTab(state, current.id, { kind: 'graph' });
+  return newTab(state, 'graph', GRAPH, null);
+}
+
+/** An empty tab for the + button. There's only ever need for one of them. */
+export function openHome(state: TabsState): TabsState {
+  const existing = state.tabs.find((tab) => tab.kind === 'home');
+  return existing ? { ...state, active: existing.id } : newTab(state, 'home', GRAPH, null);
 }
 
 export function closeTab(state: TabsState, id: number): TabsState {
@@ -103,6 +116,34 @@ export function closeTab(state: TabsState, id: number): TabsState {
   if (state.active !== id) return { ...state, tabs };
   const next = tabs[Math.min(at, tabs.length - 1)];
   return { ...state, tabs, active: next?.id ?? null };
+}
+
+export function closeOthers(state: TabsState, id: number): TabsState {
+  const kept = state.tabs.filter((tab) => tab.id === id);
+  return kept.length ? { ...state, tabs: kept, active: id } : state;
+}
+
+export function closeToRight(state: TabsState, id: number): TabsState {
+  const at = state.tabs.findIndex((tab) => tab.id === id);
+  if (at === -1) return state;
+  const tabs = state.tabs.slice(0, at + 1);
+  // The tab in front may be one of those going, and then this one takes over.
+  const active = tabs.some((tab) => tab.id === state.active) ? state.active : id;
+  return { ...state, tabs, active };
+}
+
+export function closeAll(state: TabsState): TabsState {
+  return { ...state, tabs: [], active: null };
+}
+
+/** Moves a tab to a gap in the row, where `place` counts the tabs before the move. */
+export function moveTab(state: TabsState, id: number, place: number): TabsState {
+  const from = state.tabs.findIndex((tab) => tab.id === id);
+  const tab = state.tabs[from];
+  if (!tab) return state;
+  const tabs = state.tabs.filter((other) => other.id !== id);
+  tabs.splice(from < place ? place - 1 : place, 0, tab);
+  return { ...state, tabs };
 }
 
 export function activate(state: TabsState, id: number): TabsState {

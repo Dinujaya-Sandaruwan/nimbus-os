@@ -1,47 +1,100 @@
+/* Tabs stand on the line along the bottom of the bar; the one in front breaks through it. */
+
 .bar {
   display: flex;
   flex: 1;
-  align-items: center;
-  gap: 2px;
+  align-items: flex-end;
+  align-self: stretch;
   min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: flex-end;
+  min-width: 0;
+  height: 100%;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-.bar::-webkit-scrollbar {
+.row::-webkit-scrollbar {
   display: none;
 }
 
 .tab {
   position: relative;
   display: flex;
-  flex: 0 1 180px;
+  flex: 0 1 190px;
   align-items: center;
-  gap: 5px;
-  min-width: 72px;
-  height: 28px;
-  padding: 0 4px 0 8px;
-  border-radius: var(--radius-sm);
+  gap: 6px;
+  min-width: 96px;
+  height: 32px;
+  padding: 0 5px 0 10px;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
   color: var(--text-secondary);
   font-size: var(--text-sm);
+  text-align: left;
   cursor: default;
   user-select: none;
 }
 
+/* A hairline between tabs that aren't in front, as Obsidian draws. */
+.tab:not(:first-child)::before {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 0.5px;
+  background: var(--separator);
+  content: '';
+}
+
+.tab:hover::before,
+.tab:hover + .tab::before,
+.active::before,
+.active + .tab::before {
+  display: none;
+}
+
 .tab:hover {
   background: var(--hover);
+  color: var(--text-primary);
 }
 
 .active,
 .active:hover {
-  background: var(--active);
+  z-index: 1;
+  box-shadow:
+    inset 0.5px 0.5px 0 var(--separator),
+    inset -0.5px 0 0 var(--separator);
+  background: var(--surface);
   color: var(--text-primary);
-  font-weight: 550;
 }
 
 .tab:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--vault-accent, var(--accent));
   outline-offset: -2px;
+}
+
+/* Where a dragged tab would land. */
+.dropBefore::after,
+.dropAfter::after {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--vault-accent, var(--accent));
+  content: '';
+}
+
+.dropBefore::after {
+  left: -1px;
+}
+
+.dropAfter::after {
+  right: -1px;
 }
 
 .icon {
@@ -50,13 +103,18 @@
   place-items: center;
   width: 13px;
   height: 13px;
+  opacity: 0.7;
+}
+
+.active .icon {
+  opacity: 1;
 }
 
 .dirty {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--vault-accent, var(--accent));
 }
 
 .name {
@@ -73,16 +131,18 @@
   place-items: center;
   width: 18px;
   height: 18px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-xs);
   background: none;
   color: var(--text-tertiary);
   opacity: 0;
   cursor: default;
+  transition: opacity var(--duration-fast, 120ms) ease;
 }
 
 .tab:hover .close,
-.active .close,
+.tab:focus-visible .close,
 .close:focus-visible {
   opacity: 1;
 }
@@ -90,4 +150,34 @@
 .close:hover {
   background: var(--active);
   color: var(--text-primary);
+}
+
+.add {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0 0 3px 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-tertiary);
+}
+
+.add:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.add:focus-visible {
+  outline: 2px solid var(--vault-accent, var(--accent));
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close {
+    transition: none;
+  }
 }

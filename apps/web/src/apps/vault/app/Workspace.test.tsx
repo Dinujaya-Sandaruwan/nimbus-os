@@ -90,6 +90,23 @@ describe('Workspace', () => {
     expect(screen.getByRole('tab', { name: /Alpha/ })).toBeInTheDocument();
   });
 
+  it('shows the home pane in a new tab, and a note opened next takes that tab', async () => {
+    open();
+    fireEvent.click(await noteRow('Alpha'));
+    await screen.findByRole('heading', { name: 'Alpha heading' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'New tab' }));
+    expect(screen.getByRole('tab', { name: 'New tab' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('heading', { name: 'Alpha heading' })).not.toBeInTheDocument();
+
+    fireEvent.click(await noteRow('Beta'));
+    await screen.findByText('Beta body');
+    expect(screen.queryByRole('tab', { name: 'New tab' })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('tablist', { name: 'Open notes' })).getAllByRole('tab'),
+    ).toHaveLength(2);
+  });
+
   it('saves what’s typed to the file, after switching to editing with the keyboard', async () => {
     const io = open();
     fireEvent.click(await noteRow('Beta'));

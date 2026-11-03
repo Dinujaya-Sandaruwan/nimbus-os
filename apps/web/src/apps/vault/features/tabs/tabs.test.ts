@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  closeAll,
+  closeOthers,
+  closeToRight,
+  moveTab,
+  openHome,
   activate,
   activeTab,
   closeTab,
@@ -155,5 +160,94 @@ describe('tabs', () => {
     const restored = fromStored(mixed, () => true);
     expect(rels(restored)).toEqual(['a.md', 'b.md']);
     expect(front(restored)).toBe('b.md');
+  });
+
+  describe('the empty tab', () => {
+    it('takes the next note opened, instead of adding to the row', () => {
+      const home = openHome(openNote(NO_TABS, 'a.md'));
+      expect(activeTab(home)?.kind).toBe('home');
+      const next = openNote(home, 'b.md');
+      expect(next.tabs.map((tab) => tab.rel)).toEqual(['a.md', 'b.md']);
+      expect(activeTab(next)).toMatchObject({ kind: 'note', rel: 'b.md', back: [] });
+    });
+
+    it('takes the graph too', () => {
+      const next = openGraph(openHome(NO_TABS));
+      expect(next.tabs.map((tab) => tab.kind)).toEqual(['graph']);
+    });
+
+    it('only needs one of them', () => {
+      const once = openHome(openNote(NO_TABS, 'a.md'));
+      const twice = openHome(openNote(once, 'b.md', { newTab: true }));
+      expect(twice.tabs.filter((tab) => tab.kind === 'home')).toHaveLength(1);
+      expect(activeTab(twice)?.kind).toBe('home');
+    });
+
+    it('is not kept between sessions', () => {
+      const state = openHome(openNote(NO_TABS, 'a.md'));
+      expect(toStored(state)).toEqual({ tabs: [{ rel: 'a.md', kind: 'note' }], at: -1 });
+    });
+  });
+
+  describe('closing several', () => {
+    const three = () =>
+      openNote(openNote(openNote(NO_TABS, 'a.md'), 'b.md', { newTab: true }), 'c.md', {
+        newTab: true,
+      });
+
+    it('closes the others and brings the one kept to the front', () => {
+      const state = three();
+      const next = closeOthers(state, state.tabs[0]!.id);
+      expect(next.tabs.map((tab) => tab.rel)).toEqual(['a.md']);
+      expect(next.active).toBe(state.tabs[0]!.id);
+    });
+
+    it('closes those to the right, handing over when the one in front goes', () => {
+      const state = three();
+      const next = closeToRight(state, state.tabs[0]!.id);
+      expect(next.tabs.map((tab) => tab.rel)).toEqual(['a.md']);
+      expect(next.active).toBe(state.tabs[0]!.id);
+    });
+
+    it('leaves the one in front alone when it stays', () => {
+      const state = activate(three(), three().tabs[0]!.id);
+      const next = closeToRight(state, state.tabs[1]!.id);
+      expect(next.tabs.map((tab) => tab.rel)).toEqual(['a.md', 'b.md']);
+      expect(next.active).toBe(state.tabs[0]!.id);
+    });
+
+    it('closes all of them', () => {
+      expect(closeAll(three())).toMatchObject({ tabs: [], active: null });
+    });
+  });
+
+  describe('moving', () => {
+    const three = () =>
+      openNote(openNote(openNote(NO_TABS, 'a.md'), 'b.md', { newTab: true }), 'c.md', {
+        newTab: true,
+      });
+    const order = (state: ReturnType<typeof three>) => state.tabs.map((tab) => tab.rel);
+
+    it('moves a tab rightwards into a gap', () => {
+      const state = three();
+      expect(order(moveTab(state, state.tabs[0]!.id, 2))).toEqual(['b.md', 'a.md', 'c.md']);
+      expect(order(moveTab(state, state.tabs[0]!.id, 3))).toEqual(['b.md', 'c.md', 'a.md']);
+    });
+
+    it('moves a tab leftwards into a gap', () => {
+      const state = three();
+      expect(order(moveTab(state, state.tabs[2]!.id, 0))).toEqual(['c.md', 'a.md', 'b.md']);
+    });
+
+    it('leaves it where it is when dropped next to itself', () => {
+      const state = three();
+      expect(order(moveTab(state, state.tabs[1]!.id, 1))).toEqual(['a.md', 'b.md', 'c.md']);
+      expect(order(moveTab(state, state.tabs[1]!.id, 2))).toEqual(['a.md', 'b.md', 'c.md']);
+    });
+
+    it('keeps the same tab in front', () => {
+      const state = three();
+      expect(moveTab(state, state.tabs[0]!.id, 3).active).toBe(state.active);
+    });
   });
 });

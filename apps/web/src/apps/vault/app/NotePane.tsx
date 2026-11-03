@@ -1,4 +1,4 @@
-import { BookOpen, PencilLine, Trash2 } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, PencilLine, Trash2 } from 'lucide-react';
 import { useRef } from 'react';
 
 import { openInCode } from '@/system/open';
@@ -31,6 +31,8 @@ interface NotePaneProps {
   onRename: (name: string) => Promise<void>;
   backlinks: number;
   onShowBacklinks: () => void;
+  onBack: () => void;
+  onForward: () => void;
 }
 
 /** One note: its path, how it's saving, whatever's wrong, and the note itself. */
@@ -47,6 +49,8 @@ export function NotePane({
   onRename,
   backlinks,
   onShowBacklinks,
+  onBack,
+  onForward,
 }: NotePaneProps) {
   const { store, index, io, root } = engine;
   const { rel, mode } = tab;
@@ -63,27 +67,37 @@ export function NotePane({
   return (
     <div className={styles.note}>
       <header className={styles.noteBar}>
+        <button
+          type="button"
+          className={styles.noteBarButton}
+          aria-label="Back"
+          title="Back (⌘[)"
+          disabled={!tab.back.length}
+          onClick={onBack}
+        >
+          <ChevronLeft size={15} />
+        </button>
+        <button
+          type="button"
+          className={styles.noteBarButton}
+          aria-label="Forward"
+          title="Forward (⌘])"
+          disabled={!tab.forward.length}
+          onClick={onForward}
+        >
+          <ChevronRight size={15} />
+        </button>
         <Breadcrumb rel={rel} onRevealFolder={onRevealFolder} />
-        <div className={styles.segment} role="group" aria-label="Reading or editing">
-          <button
-            type="button"
-            aria-pressed={mode === 'read'}
-            className={mode === 'read' ? styles.on : undefined}
-            disabled={!ready}
-            onClick={() => onModeChange('read')}
-          >
-            <BookOpen size={13} /> Read
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === 'edit'}
-            className={mode === 'edit' ? styles.on : undefined}
-            disabled={!ready}
-            onClick={() => onModeChange('edit')}
-          >
-            <PencilLine size={13} /> Edit
-          </button>
-        </div>
+        <button
+          type="button"
+          className={styles.noteBarButton}
+          aria-label={mode === 'read' ? 'Edit' : 'Read'}
+          title={mode === 'read' ? 'Edit (⌘E)' : 'Read (⌘E)'}
+          disabled={!ready}
+          onClick={() => onModeChange(mode === 'read' ? 'edit' : 'read')}
+        >
+          {mode === 'read' ? <PencilLine size={14} /> : <BookOpen size={14} />}
+        </button>
       </header>
 
       {doc.saveError !== null && !doc.conflict && (

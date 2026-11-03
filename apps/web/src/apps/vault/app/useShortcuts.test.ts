@@ -21,6 +21,7 @@ describe('shortcutFor', () => {
 
   it('uses Option+Shift for what the browser keeps for itself', () => {
     expect(shortcutFor(key('KeyN', { altKey: true, shiftKey: true }))).toBe('newNote');
+    expect(shortcutFor(key('KeyT', { altKey: true, shiftKey: true }))).toBe('newTab');
     expect(shortcutFor(key('KeyW', { altKey: true, shiftKey: true }))).toBe('closeTab');
   });
 

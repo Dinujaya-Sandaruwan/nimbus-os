@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Network, PanelLeft, PanelRight } from 'lucide-react';
+import { Network, PanelLeft, PanelRight } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { useAppMenus, type MenuBarMenu } from '@/shell/menubar/app-menus';
@@ -13,13 +13,18 @@ import { TabBar } from '../features/tabs/TabBar';
 import {
   activate,
   activeTab,
+  closeAll,
+  closeOthers,
   closeTab,
+  closeToRight,
   cycleTab,
   fromStored,
   goBack,
   goForward,
+  moveTab,
   NO_TABS,
   openGraph,
+  openHome,
   openNote,
   setMode,
   toStored,
@@ -134,7 +139,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   // The graph and links keep talking about the last note shown, even with the graph in front.
   const [lastNote, setLastNote] = useState<string | null>(null);
   if (activeNote && activeNote !== lastNote) setLastNote(activeNote);
-  const contextRel = activeNote ?? (active ? lastNote : null);
+  const contextRel = activeNote ?? (active?.kind === 'graph' ? lastNote : null);
 
   useEffect(() => {
     if (activeNote) update((current) => ({ recents: withRecent(current.recents, activeNote) }));
@@ -182,6 +187,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     if (active) setTabs((state) => closeTab(state, active.id));
   };
   const showGraph = () => setTabs(openGraph);
+  const newTab = () => setTabs(openHome);
   const back = () => setTabs(goBack);
   const forward = () => setTabs(goForward);
   const saveNow = () => {
@@ -217,6 +223,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     forward,
     newNote: () => void newNote(),
     closeTab: closeActive,
+    newTab,
     nextTab: () => setTabs((state) => cycleTab(state, 1)),
     previousTab: () => setTabs((state) => cycleTab(state, -1)),
     graph: showGraph,
@@ -229,6 +236,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
         entries: [
           { label: 'New Note', shortcut: '⌥⇧N', onSelect: () => void newNote() },
           { label: 'New Folder', onSelect: () => void newFolder() },
+          { label: 'New Tab', shortcut: '⌥⇧T', onSelect: () => setTabs(openHome) },
           { label: 'Open Note…', shortcut: '⌘O', onSelect: () => setSwitcherOpen(true) },
           { type: 'separator' },
           { label: 'Open Another Vault…', onSelect: () => void openAnotherVault() },
@@ -422,31 +430,20 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               <PanelLeft size={15} />
             </button>
           )}
-          <button
-            type="button"
-            className={styles.barButton}
-            aria-label="Back"
-            title="Back"
-            disabled={!active?.back.length}
-            onClick={back}
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <button
-            type="button"
-            className={styles.barButton}
-            aria-label="Forward"
-            title="Forward"
-            disabled={!active?.forward.length}
-            onClick={forward}
-          >
-            <ChevronRight size={16} />
-          </button>
           <TabBar
             state={tabs}
             store={store}
-            onActivate={(id) => setTabs((state) => activate(state, id))}
-            onClose={(id) => setTabs((state) => closeTab(state, id))}
+            actions={{
+              activate: (id) => setTabs((state) => activate(state, id)),
+              close: (id) => setTabs((state) => closeTab(state, id)),
+              closeOthers: (id) => setTabs((state) => closeOthers(state, id)),
+              closeToRight: (id) => setTabs((state) => closeToRight(state, id)),
+              closeAll: () => setTabs(closeAll),
+              move: (id, place) => setTabs((state) => moveTab(state, id, place)),
+              newTab,
+              reveal: (rel) => revealInTree(rel, false),
+              showInFiles: (rel) => tree.reveal(rel),
+            }}
           />
           <button
             type="button"
@@ -472,7 +469,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
         </div>
         <div className={styles.pane}>
           {busy > 0 && <ProgressBar />}
-          {!active &&
+          {(!active || active.kind === 'home') &&
             (listed || !restored) &&
             (restored ? (
               <HomePane
@@ -502,6 +499,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               onRename={(name) => tree.rename(active.rel, name, false)}
               backlinks={links.backlinks.get(active.rel)?.length ?? 0}
               onShowBacklinks={() => update({ rightOpen: true, rightTab: 'backlinks' })}
+              onBack={back}
+              onForward={forward}
             />
           )}
           {active?.kind === 'graph' && (

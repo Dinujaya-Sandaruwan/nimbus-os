@@ -11,6 +11,7 @@ export interface ShortcutActions {
   forward: () => void;
   newNote: () => void;
   closeTab: () => void;
+  newTab: () => void;
   nextTab: () => void;
   previousTab: () => void;
   graph: () => void;
@@ -47,6 +48,8 @@ export function shortcutFor(
         return 'closeTab';
       case 'KeyG':
         return 'graph';
+      case 'KeyT':
+        return 'newTab';
       case 'BracketLeft':
         return 'previousTab';
       case 'BracketRight':
