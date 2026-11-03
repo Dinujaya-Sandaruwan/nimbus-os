@@ -109,6 +109,23 @@ was renamed, and what was skipped and why. Exact copies, PDFs under 10 pages and
 unreadable files are left out; locked (DRM) EPUBs are flagged. Pass `--dry-run`
 to get the report without writing a pack.
 
+## The documents pack (local only)
+
+`pnpm image:documents` packs the owner's folders, named in
+`tools/image/scripts/documents.mjs`, into `apps/web/.documents-pack`, and machines
+add them to `~/Documents` when they next start. Files already in a machine are
+never replaced, and the source folders are only ever read.
+
+**Documents are local only.** They hold agreements, coursework and private notes.
+Like the books, the pack is git-ignored, only the development and preview servers
+serve it, at `/images/documents/`, and `pnpm build` leaves it out. Never copy it
+to a public server. A locked folder hides these files from people using the desktop,
+but the pack's files are not encrypted: anyone who can reach the server can fetch them.
+
+`tools/image/documents-report.txt`, also git-ignored, lists what stayed behind:
+credentials such as `.env` files, installed dependencies, version history and files
+over 100 MB. Pass `--dry-run` to get the report without writing a pack.
+
 ## Run the relay
 
 Run it from the repository checkout (it needs its `node_modules`):

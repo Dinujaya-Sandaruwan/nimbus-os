@@ -18,6 +18,9 @@ tools/image/projects-report.txt
 # The owner's own books: never commit or publish these (docs/deploy.md)
 apps/web/.books-pack/
 tools/image/books-report.txt
+# The owner's own documents, likewise
+apps/web/.documents-pack/
+tools/image/documents-report.txt
 
 # Test output
 coverage/
