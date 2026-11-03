@@ -1,10 +1,12 @@
-import { Check, FolderOpen, Minus, Plus, Upload } from 'lucide-react';
+import { Check, FolderOpen, Minus, Plus, RotateCcw, Upload } from 'lucide-react';
 import { useRef } from 'react';
 
 import { showOpenDialog } from '@/stores/file-dialogs';
 import { fs } from '@/system/fs';
 
 import {
+  isPlainSubtitles,
+  PLAIN_SUBTITLES,
   usePrefs,
   type SubtitleBackdrop,
   type SubtitleColor,
@@ -121,6 +123,7 @@ export function SubtitleMenu({ subtitles, windowId }: Props) {
   const font = usePrefs((state) => state.subtitleFont);
   const outline = usePrefs((state) => state.subtitleOutline);
   const update = usePrefs((state) => state.update);
+  const plain = usePrefs(isPlainSubtitles) && delay === 0;
   const input = useRef<HTMLInputElement>(null);
 
   const chooseInMachine = async () => {
@@ -287,6 +290,18 @@ export function SubtitleMenu({ subtitles, windowId }: Props) {
             </button>
           ))}
         </div>
+      </div>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          disabled={plain}
+          onClick={() => {
+            update(PLAIN_SUBTITLES);
+            setDelay(0);
+          }}
+        >
+          <RotateCcw size={12} /> Reset
+        </button>
       </div>
     </div>
   );

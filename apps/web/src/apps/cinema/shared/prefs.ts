@@ -56,6 +56,30 @@ export function migratePrefs(saved: Partial<PrefsState>, version: number): Parti
   return version < 2 && saved.subtitleLift === 0.06 ? { ...saved, subtitleLift: 0 } : saved;
 }
 
+/** How subtitles look before anyone changes it, which is what Reset goes back to. */
+export const PLAIN_SUBTITLES = {
+  subtitleSize: 1,
+  subtitleColor: 'white',
+  subtitleBackdrop: 'shadow',
+  subtitleBoxOpacity: 0.72,
+  subtitleFont: 'system',
+  subtitleOutline: 'none',
+  subtitleLift: 0,
+} satisfies Partial<PrefsData>;
+
+/** Whether subtitles look as they did to begin with. Steps of a tenth don't add up exactly. */
+export function isPlainSubtitles(prefs: PrefsData): boolean {
+  return (
+    Math.abs(prefs.subtitleSize - PLAIN_SUBTITLES.subtitleSize) < 0.001 &&
+    Math.abs(prefs.subtitleBoxOpacity - PLAIN_SUBTITLES.subtitleBoxOpacity) < 0.001 &&
+    Math.abs(prefs.subtitleLift - PLAIN_SUBTITLES.subtitleLift) < 0.001 &&
+    prefs.subtitleColor === PLAIN_SUBTITLES.subtitleColor &&
+    prefs.subtitleBackdrop === PLAIN_SUBTITLES.subtitleBackdrop &&
+    prefs.subtitleFont === PLAIN_SUBTITLES.subtitleFont &&
+    prefs.subtitleOutline === PLAIN_SUBTITLES.subtitleOutline
+  );
+}
+
 export const usePrefs = create<PrefsState>()(
   persist(
     (set) => ({
@@ -65,13 +89,7 @@ export const usePrefs = create<PrefsState>()(
       fit: 'fit',
       soundPreset: 'normal',
       librarySort: 'name',
-      subtitleSize: 1,
-      subtitleColor: 'white',
-      subtitleBackdrop: 'shadow',
-      subtitleBoxOpacity: 0.72,
-      subtitleFont: 'system',
-      subtitleOutline: 'none',
-      subtitleLift: 0,
+      ...PLAIN_SUBTITLES,
       subtitleLanguage: 'off',
       subtitleSecondLanguage: 'off',
       places: {},
