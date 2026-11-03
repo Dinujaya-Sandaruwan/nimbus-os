@@ -2,7 +2,7 @@
  * Keyboard shortcuts for system actions.
  *
  * Browsers reserve most Ctrl/⌘ combinations (new tab, close tab, quit),
- * so Nimbus uses Alt (⌥) as its primary modifier and Ctrl for a few
+ * so Pepol uses Alt (⌥) as its primary modifier and Ctrl for a few
  * global actions such as Search. Every binding can be changed in
  * Settings; this module holds the defaults and parsing/matching helpers.
  */

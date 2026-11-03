@@ -11,7 +11,7 @@ export interface OpenAction {
 
 /**
  * How to open an installed package: in a window of its own when it has a
- * Linux app Nimbus knows about, otherwise its command in Terminal.
+ * Linux app Pepol knows about, otherwise its command in Terminal.
  */
 export function useOpenAction(listing: Listing): OpenAction | null {
   // Linux apps turn up once the installed programs have been scanned.

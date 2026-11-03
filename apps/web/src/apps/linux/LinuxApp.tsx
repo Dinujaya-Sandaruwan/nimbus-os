@@ -17,7 +17,7 @@ import { useSurface } from './useSurface';
 /** How long a program gets to close its window (it may ask to save first). */
 const CLOSE_WAIT = 5000;
 
-/** A Linux program's X window, shown and driven as a Nimbus window. */
+/** A Linux program's X window, shown and driven as a Pepol window. */
 export default function LinuxApp({ windowId, args }: AppProps) {
   const xid = typeof args?.xid === 'number' ? args.xid : null;
   const info = useLinuxStore((state) => (xid === null ? undefined : state.windows[xid]?.info));

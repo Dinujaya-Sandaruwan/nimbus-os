@@ -23,7 +23,7 @@ describe('reloadOnce', () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
-  it('may reload again once Nimbus has reached the screen', () => {
+  it('may reload again once Pepol has reached the screen', () => {
     const reload = vi.fn();
     reloadOnce(reload);
     clearReloadFlag();

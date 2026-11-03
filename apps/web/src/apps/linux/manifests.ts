@@ -1,5 +1,5 @@
 /**
- * Installed Linux programs as Nimbus apps: one per desktop entry, listed in
+ * Installed Linux programs as Pepol apps: one per desktop entry, listed in
  * the Launcher, and one per unknown window class, shown in the Dock while
  * its windows are open.
  */

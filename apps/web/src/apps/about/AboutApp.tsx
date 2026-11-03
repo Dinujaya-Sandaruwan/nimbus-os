@@ -7,7 +7,7 @@ import { machine } from '@/system/vm/machine';
 
 import styles from './About.module.css';
 
-/** "About Nimbus", or "About <App>" when launched from an app's menu. */
+/** "About Pepol", or "About <App>" when launched from an app's menu. */
 export default function AboutApp({ args }: AppProps) {
   const app = typeof args?.app === 'string' ? getApp(args.app) : undefined;
   const info = machine.info;

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 import { LinuxLayer } from '@/apps/linux/LinuxLayer';
 import { SaanoLayer } from '@/apps/saano/app/SaanoLayer';
+import { PRODUCT_NAME, TAGLINE } from '@/components/brand/brand';
 import { notify } from '@/stores/notifications';
 import { useGlobalShortcuts } from '@/system/shortcut-manager';
 import { settingsHydrated, useSettingsStore } from '@/stores/settings';
@@ -85,7 +86,7 @@ function useUpdateNotice() {
       notify({
         appId: 'settings',
         title: 'A newer Linux system is available',
-        body: 'This machine still runs the system it started with. To switch, reset Nimbus in System Settings → General. Resetting erases your files, so copy anything you need first.',
+        body: 'This machine still runs the system it started with. To switch, reset Pepol in System Settings → General. Resetting erases your files, so copy anything you need first.',
         onClick: () => launchApp('settings', { pane: 'general' }),
       });
     }, 2500);
@@ -104,8 +105,8 @@ function useWelcome() {
         settings.update({ welcomed: true });
         notify({
           appId: 'system',
-          title: 'Welcome to Nimbus',
-          body: 'This desktop runs a real Alpine Linux system. Open Terminal from the dock to explore it.',
+          title: `Welcome to ${PRODUCT_NAME}`,
+          body: `${TAGLINE}. This desktop runs a real Alpine Linux system. Open Terminal from the dock to explore it.`,
           onClick: () => launchApp('terminal'),
         });
       });

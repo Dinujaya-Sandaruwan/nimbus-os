@@ -33,7 +33,7 @@ describe('RootBoundary', () => {
     const reset = screen.getByRole('button', { name: 'Reset settings and restart' });
     fireEvent.click(reset);
     expect(reset.className).toContain('is-pending');
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Restart Nimbus' }).disabled).toBe(
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Restart Pepol' }).disabled).toBe(
       true,
     );
   });

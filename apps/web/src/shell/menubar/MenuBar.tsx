@@ -35,7 +35,7 @@ export function MenuBar() {
   // Rebuilt whenever a menu opens so labels reflect the current state.
   const menus = useMemo(
     () => [
-      { label: 'Nimbus', entries: systemMenu(focused) },
+      { label: 'Pepol', entries: systemMenu(focused) },
       ...mergeMenus(defaultMenus(focused), extra),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -100,7 +100,7 @@ export function MenuBar() {
             data-open={open?.index === index || undefined}
             aria-haspopup="menu"
             aria-expanded={open?.index === index}
-            aria-label={index === 0 ? 'Nimbus menu' : undefined}
+            aria-label={index === 0 ? 'Pepol menu' : undefined}
             onPointerDown={(event) => {
               event.preventDefault();
               if (open?.index === index) setOpen(null);

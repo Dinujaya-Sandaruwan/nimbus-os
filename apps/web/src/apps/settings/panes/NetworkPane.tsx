@@ -49,10 +49,10 @@ export function NetworkPane() {
           }
           description={
             state === 'online'
-              ? 'Linux reaches the internet through the Nimbus relay.'
+              ? 'Linux reaches the internet through the Pepol relay.'
               : state === 'disabled'
-                ? 'This copy of Nimbus was built without a network relay.'
-                : 'The relay could not be reached. Nimbus keeps trying in the background.'
+                ? 'This copy of Pepol was built without a network relay.'
+                : 'The relay could not be reached. Pepol keeps trying in the background.'
           }
         >
           <Button onClick={() => setVersion((v) => v + 1)}>Refresh</Button>

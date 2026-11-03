@@ -1,4 +1,4 @@
-/** Nimbus's defaults for VS Code settings; the user's settings.json overrides any. */
+/** Pepol's defaults for VS Code settings; the user's settings.json overrides any. */
 export const DEFAULT_SETTINGS = {
   'workbench.colorTheme': 'Default Dark Modern',
   // Light or dark with the desktop (see colorScheme.ts).
@@ -20,7 +20,7 @@ export const DEFAULT_SETTINGS = {
   'terminal.integrated.defaultProfile.osx': 'sh',
   'terminal.integrated.defaultProfile.windows': 'sh',
   'window.menuBarVisibility': 'classic',
-  // The Nimbus window's title.
+  // The Pepol window's title.
   'window.title': '${dirty}${activeEditorShort}${separator}${rootName}',
   'extensions.ignoreRecommendations': true,
   'telemetry.telemetryLevel': 'off',

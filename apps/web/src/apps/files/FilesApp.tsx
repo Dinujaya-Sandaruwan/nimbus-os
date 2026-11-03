@@ -112,7 +112,7 @@ export default function FilesApp({ args }: AppProps) {
   const title = query
     ? `Searching “${query}”`
     : path === '/'
-      ? 'Nimbus Disk'
+      ? 'Pepol Disk'
       : path === trashFilesDir(home)
         ? 'Trash'
         : basename(path) || '/';
@@ -427,7 +427,7 @@ export default function FilesApp({ args }: AppProps) {
             { label: 'Desktop', onSelect: () => navigate(join(home, 'Desktop')) },
             { label: 'Documents', onSelect: () => navigate(join(home, 'Documents')) },
             { label: 'Downloads', onSelect: () => navigate(join(home, 'Downloads')) },
-            { label: 'Nimbus Disk', onSelect: () => navigate('/') },
+            { label: 'Pepol Disk', onSelect: () => navigate('/') },
             { label: 'Trash', onSelect: () => navigate(trashFilesDir(home)) },
           ],
         },
@@ -505,7 +505,7 @@ export default function FilesApp({ args }: AppProps) {
     const target = event.target as HTMLElement;
     if (target.isContentEditable || target.closest('input, textarea, select')) return;
     if (target.closest('button') && (event.key === 'Enter' || event.key === ' ')) return;
-    // Alt is Nimbus' primary modifier; Ctrl and ⌘ work too. Codes rather than
+    // Alt is Pepol's primary modifier; Ctrl and ⌘ work too. Codes rather than
     // keys, because Alt changes the typed character on some layouts.
     const mod = event.altKey || event.ctrlKey || event.metaKey;
     const code = event.code;

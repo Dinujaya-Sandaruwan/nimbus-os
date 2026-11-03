@@ -100,7 +100,7 @@ export function WallpaperPane() {
           );
         })}
       </div>
-      <Group title="Nimbus">
+      <Group title="Pepol">
         <div className={styles.wallpaperGrid}>
           {WALLPAPERS.map((wallpaper) => (
             <button

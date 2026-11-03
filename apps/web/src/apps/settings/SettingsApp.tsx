@@ -79,7 +79,7 @@ export default function SettingsApp({ args }: AppProps) {
           <Avatar name={displayName} size={36} />
           <span>
             <strong>{displayName}</strong>
-            <small>Nimbus Account</small>
+            <small>Pepol Account</small>
           </span>
         </button>
         <div className={styles.paneList}>

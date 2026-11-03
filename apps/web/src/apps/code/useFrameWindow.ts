@@ -1,5 +1,5 @@
 /**
- * Makes a workbench iframe behave like the rest of its Nimbus window: a click
+ * Makes a workbench iframe behave like the rest of its Pepol window: a click
  * inside focuses the window, system shortcuts still work while it has the
  * keyboard, and its page title becomes the window's.
  */

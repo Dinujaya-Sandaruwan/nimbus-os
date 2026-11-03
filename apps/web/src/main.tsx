@@ -42,7 +42,7 @@ function failedToLoad(error: unknown): void {
   console.error(error);
   if (reloadOnce()) return;
   showBootFailure({
-    title: "Nimbus OS couldn't load",
+    title: "Pepol OS couldn't load",
     message: 'Part of it failed to download. Check that the server is still running, then reload.',
     detail: String(error),
   });
@@ -54,7 +54,7 @@ async function showDesktop(carried = false): Promise<void> {
   let hideSlowNotice = (): void => undefined;
   const slow = setTimeout(() => {
     hideSlowNotice = showBootFailure({
-      title: 'Nimbus OS is taking a long time',
+      title: 'Pepol OS is taking a long time',
       message: "It's still loading and may yet get there. Reloading can help if it seems stuck.",
     });
   }, DESKTOP_PATIENCE_MS);

@@ -63,7 +63,7 @@ export async function start(): Promise<void> {
       defaultLayout: target.file ? { editors: [{ uri: target.file }], force: true } : undefined,
       productConfiguration: {
         nameShort: 'Code',
-        // Also an empty window's title, which the Nimbus window shows.
+        // Also an empty window's title, which the Pepol window shows.
         nameLong: 'Code',
         extensionsGallery: {
           serviceUrl: `${OPEN_VSX}/gallery`,

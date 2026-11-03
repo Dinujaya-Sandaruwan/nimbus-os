@@ -19,12 +19,12 @@ export interface Listing {
   /**
    * Linux apps that may open it in a window of its own, best first: its
    * desktop entries, then its programs (for classic X programs, which have
-   * none). Only those Nimbus knows about can be launched.
+   * none). Only those Pepol knows about can be launched.
    */
   apps: string[];
   /** What to run in Terminal to open it. */
   command: string | null;
-  /** Part of the base system; removing it would break Nimbus. */
+  /** Part of the base system; removing it would break Pepol. */
   system: boolean;
 }
 

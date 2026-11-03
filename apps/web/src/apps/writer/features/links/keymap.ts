@@ -34,7 +34,7 @@ export function followLink(view: EditorView, link: LinkRun): void {
     notify({
       appId: 'writer',
       title: 'There’s no e-mail app',
-      body: `Nimbus can’t send mail to ${link.href.replace(/^mailto:/i, '').split('?')[0] ?? ''}.`,
+      body: `Pepol can’t send mail to ${link.href.replace(/^mailto:/i, '').split('?')[0] ?? ''}.`,
     });
     return;
   }

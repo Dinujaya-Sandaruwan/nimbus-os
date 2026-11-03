@@ -7,7 +7,7 @@ import { linuxWindow } from '@/system/linux/store';
 const INTERVAL = 40;
 
 /**
- * Keeps the X window where its Nimbus window shows it: X gets the page
+ * Keeps the X window where its Pepol window shows it: X gets the page
  * position and size of `host` whenever the window moves or resizes,
  * including every step of a drag. Scaled windows (opening, minimising,
  * Overview) are left alone until they are back to normal.

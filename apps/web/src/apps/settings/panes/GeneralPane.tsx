@@ -29,9 +29,9 @@ export function GeneralPane() {
 
   const reset = async () => {
     const ok = await showDialog({
-      title: 'Reset Nimbus to its original state?',
+      title: 'Reset Pepol to its original state?',
       message:
-        'Your files, installed packages and settings in Linux will be erased, and Nimbus will restart from a fresh system. You can’t undo this.',
+        'Your files, installed packages and settings in Linux will be erased, and Pepol will restart from a fresh system. You can’t undo this.',
       windowId: window.id,
       buttons: [
         { label: 'Cancel', value: false, role: 'cancel' },
@@ -65,7 +65,7 @@ export function GeneralPane() {
       </Group>
       <Group
         title="Session"
-        footer="Nimbus also saves automatically every few minutes and when you leave the page."
+        footer="Pepol also saves automatically every few minutes and when you leave the page."
       >
         <Row
           label="Saved session"
@@ -89,7 +89,7 @@ export function GeneralPane() {
           </Button>
         </Row>
         <Row
-          label="Reset Nimbus"
+          label="Reset Pepol"
           description={
             info?.outdated
               ? 'Start again from a fresh system. A newer system is available, and resetting installs it.'

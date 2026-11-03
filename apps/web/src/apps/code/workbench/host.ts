@@ -3,6 +3,6 @@ import type { CodeHost } from '../host/types';
 
 export function getHost(): CodeHost {
   const host = window.parent === window ? undefined : window.parent.nimbusCodeHost;
-  if (!host) throw new Error('Code runs inside a Nimbus window; open it from the desktop.');
+  if (!host) throw new Error('Code runs inside a Pepol window; open it from the desktop.');
   return host;
 }

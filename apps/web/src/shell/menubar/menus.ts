@@ -20,7 +20,7 @@ export function systemMenu(focused: WindowEntry | null): MenuEntry[] {
   const user = useSessionStore.getState().displayName;
   const focusedApp = focused ? getApp(focused.appId) : undefined;
   return [
-    { label: 'About Nimbus', onSelect: () => launchApp('about') },
+    { label: 'About Pepol', onSelect: () => launchApp('about') },
     { type: 'separator' },
     {
       label: 'Settings…',
@@ -190,7 +190,7 @@ export function defaultMenus(focused: WindowEntry | null): MenuBarMenu[] {
   const help: MenuBarMenu = {
     label: 'Help',
     entries: [
-      { label: 'Nimbus Help', disabled: true },
+      { label: 'Pepol Help', disabled: true },
       {
         label: 'Keyboard Shortcuts',
         disabled: !available('settings'),

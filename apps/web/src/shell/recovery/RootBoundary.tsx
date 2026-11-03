@@ -9,7 +9,7 @@ function CrashScreen({ error }: { error: Error }) {
   const [pending, setPending] = useState<Pending>(null);
   return (
     <div className="boot-screen" role="alert">
-      <h1 className="boot-title">Nimbus ran into a problem</h1>
+      <h1 className="boot-title">Pepol ran into a problem</h1>
       <p className="boot-text">
         Restarting usually clears it. If it comes back, resetting forgets your desktop settings and
         icon positions, which can be what&apos;s stuck. Your files stay as they are.
@@ -39,7 +39,7 @@ function CrashScreen({ error }: { error: Error }) {
             window.location.reload();
           }}
         >
-          Restart Nimbus
+          Restart Pepol
         </button>
       </div>
       <details className="boot-details">

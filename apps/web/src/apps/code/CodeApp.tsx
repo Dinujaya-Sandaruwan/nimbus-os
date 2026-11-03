@@ -1,5 +1,5 @@
 /**
- * Code: VS Code's workbench in a Nimbus window. The workbench runs in its
+ * Code: VS Code's workbench in a Pepol window. The workbench runs in its
  * own page (code.html) inside an iframe and reaches the machine through the
  * host installed here.
  */

@@ -177,14 +177,14 @@ describe('WAV', () => {
     const samples = new Float32Array(22050);
     const wav = encodeWav([samples, samples], 22050, {
       title: 'Tide',
-      artist: 'Nimbus',
+      artist: 'Pepol',
       album: 'Sessions',
       track: 2,
       year: 2026,
     });
     expect(readTags({ head: wav, size: wav.length })).toEqual({
       title: 'Tide',
-      artist: 'Nimbus',
+      artist: 'Pepol',
       album: 'Sessions',
       track: 2,
       year: 2026,

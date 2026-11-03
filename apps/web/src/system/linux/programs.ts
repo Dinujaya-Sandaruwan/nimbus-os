@@ -1,7 +1,7 @@
 /**
  * Starting installed Linux programs from their desktop entries. Terminal
  * programs open in the Terminal app; the rest run under X, and their
- * windows turn up as Nimbus windows once they open (see session.ts).
+ * windows turn up as Pepol windows once they open (see session.ts).
  */
 import { notify } from '@/stores/notifications';
 import { useSessionStore } from '@/stores/session';

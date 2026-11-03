@@ -25,7 +25,7 @@ interface LinuxIconProps extends IconProps {
 }
 
 /**
- * An installed program's icon on a Nimbus plate, so Linux apps sit in the
+ * An installed program's icon on a Pepol plate, so Linux apps sit in the
  * Dock like the others; the first letter of its name when it has none.
  */
 export function LinuxIcon({ appId, entryId, name, size = 64, className }: LinuxIconProps) {

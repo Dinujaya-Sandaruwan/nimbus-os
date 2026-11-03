@@ -73,7 +73,7 @@ export function PackageDetail({
               </button>
             )}
             {listing.installed && listing.system && (
-              <span className={styles.rowMeta}>Part of Nimbus</span>
+              <span className={styles.rowMeta}>Part of Pepol</span>
             )}
             {listing.installed && !listing.explicit && !listing.system && (
               <span className={styles.rowMeta}>Installed as a dependency</span>

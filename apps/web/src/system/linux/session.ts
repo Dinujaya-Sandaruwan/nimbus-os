@@ -1,6 +1,6 @@
 /**
  * Linux apps at run time: starts X and nimbus-wm with the desktop (or
- * when a program first launches), and turns the X windows the window manager reports into Nimbus
+ * when a program first launches), and turns the X windows the window manager reports into Pepol
  * windows at the same place on the page (see protocol.ts).
  */
 import { useLayoutStore } from '@/stores/layout';
@@ -24,9 +24,9 @@ import {
 } from './protocol';
 import { linuxWindow, updateWindow, useLinuxStore } from './store';
 
-/** Height of a Nimbus title bar (--titlebar-height in WindowChrome). */
+/** Height of a Pepol title bar (--titlebar-height in WindowChrome). */
 export const TITLEBAR_HEIGHT = 38;
-/** The smallest window Nimbus makes, whatever the program allows. */
+/** The smallest window Pepol makes, whatever the program allows. */
 const MIN_SIZE = { width: 120, height: 60 };
 /** Tries to attach while the window manager is still starting. */
 const ATTACH =
@@ -209,7 +209,7 @@ function handle(event: WmEvent): void {
   }
 }
 
-/** The Nimbus window bounds that show an X window's contents at its place. */
+/** The Pepol window bounds that show an X window's contents at its place. */
 function boundsFor(info: XWindowInfo): Bounds {
   const bar = info.decorated ? TITLEBAR_HEIGHT : 0;
   return { x: info.x, y: info.y - bar, width: info.w, height: info.h + bar };
@@ -350,11 +350,11 @@ function requested(event: Extract<WmEvent, { t: 'request' }>): void {
   }
 }
 
-/** Forgets a window that went away, closing its Nimbus window. */
+/** Forgets a window that went away, closing its Pepol window. */
 function drop(xid: number): void {
   const window = linuxWindow(xid);
   if (window) {
-    // Removed first, so closing the Nimbus window does not ask X again.
+    // Removed first, so closing the Pepol window does not ask X again.
     useLinuxStore.setState((state) => {
       const { [xid]: _gone, ...windows } = state.windows;
       return { windows };
@@ -372,7 +372,7 @@ function drop(xid: number): void {
   goneWaiters.delete(xid);
 }
 
-/** Forgets a window whose Nimbus window was closed without asking it. */
+/** Forgets a window whose Pepol window was closed without asking it. */
 export function forget(xid: number): void {
   send({ kind: 'kill', id: xid });
   drop(xid);

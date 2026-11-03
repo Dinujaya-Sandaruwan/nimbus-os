@@ -22,7 +22,7 @@ import './comments.css';
 /** Inserts a comment. */
 export const COMMENT_KEY = 'Mod-Alt-m';
 
-/** Whoever is signed in to Nimbus writes the comments. */
+/** Whoever is signed in to Pepol writes the comments. */
 export function currentAuthor(): Author {
   const name = useSessionStore.getState().displayName;
   return { name, initials: initialsOf(name) };

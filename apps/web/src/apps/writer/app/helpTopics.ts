@@ -107,7 +107,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       { label: 'Endnote', keys: 'Mod-Alt-d' },
       {
         label: 'Footnote',
-        text: 'References ▸ Insert Footnote. Ctrl+Alt+F is Nimbus full screen.',
+        text: 'References ▸ Insert Footnote. Ctrl+Alt+F is Pepol full screen.',
       },
       { label: 'Date', keys: DATE_KEY },
       { label: 'Time', keys: TIME_KEY },

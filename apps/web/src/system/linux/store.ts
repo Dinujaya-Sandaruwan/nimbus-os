@@ -13,7 +13,7 @@ export interface LinuxWindow {
   info: XWindowInfo;
   /** The app it belongs to (see matchApp). */
   appId: string;
-  /** Its Nimbus window, once opened. */
+  /** Its Pepol window, once opened. */
   windowId: string | null;
 }
 
@@ -67,7 +67,7 @@ export function linuxWindow(xid: number): LinuxWindow | undefined {
   return useLinuxStore.getState().windows[xid];
 }
 
-/** The X window shown in a Nimbus window, if it shows one. */
+/** The X window shown in a Pepol window, if it shows one. */
 export function xidOf(windowId: string): number | null {
   for (const window of Object.values(useLinuxStore.getState().windows)) {
     if (window.windowId === windowId) return window.info.id;

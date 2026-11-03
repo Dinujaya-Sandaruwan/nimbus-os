@@ -1,6 +1,6 @@
 /**
  * Fonts. Decks name Office's fonts; here each draws in the metric-compatible
- * face Nimbus bundles when the machine doesn't have the real one, so lines
+ * face Pepol bundles when the machine doesn't have the real one, so lines
  * break where PowerPoint breaks them.
  */
 import '@fontsource/carlito/400.css';

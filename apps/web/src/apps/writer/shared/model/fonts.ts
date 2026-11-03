@@ -17,7 +17,7 @@ export interface FontInfo {
   lineHeight?: number;
 }
 
-/** Metric-compatible faces bundled with Nimbus. */
+/** Metric-compatible faces bundled with Pepol. */
 export const BUNDLED_FONTS = ['Carlito', 'Caladea', 'Tinos', 'Arimo', 'Cousine'] as const;
 
 /**

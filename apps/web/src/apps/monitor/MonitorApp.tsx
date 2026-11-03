@@ -306,7 +306,7 @@ export default function MonitorApp(_props: AppProps) {
     if (isProtected(process)) {
       await showDialog({
         title: `“${process.name}” can’t be stopped.`,
-        message: 'It keeps Nimbus running.',
+        message: 'It keeps Pepol running.',
         windowId: window.id,
         buttons: [{ label: 'OK', value: null, role: 'default' }],
       });

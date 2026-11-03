@@ -46,7 +46,7 @@ export function sidebarSections(home: string): { title: string; items: SidebarIt
     {
       title: 'Locations',
       items: [
-        { label: 'Nimbus Disk', path: '/', icon: <HardDrive size={15} /> },
+        { label: 'Pepol Disk', path: '/', icon: <HardDrive size={15} /> },
         { label: 'Applications', path: '/usr/bin', icon: <AppWindow size={15} /> },
         { label: 'Trash', path: trashFilesDir(home), icon: <Trash2 size={15} /> },
       ],

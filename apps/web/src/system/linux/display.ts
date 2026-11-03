@@ -68,7 +68,7 @@ export async function startX(user: string, size: ScreenSize): Promise<StartResul
       unsupported: true,
       message:
         'This machine was created with an older system that cannot run Linux apps in windows. ' +
-        'Resetting Nimbus in Settings installs the newer system.',
+        'Resetting Pepol in Settings installs the newer system.',
     };
   }
   return {
@@ -81,7 +81,7 @@ export async function startX(user: string, size: ScreenSize): Promise<StartResul
 /** Read by login shells, so programs started in the Terminal find X. */
 const PROFILE = '/etc/profile.d/nimbus-x.sh';
 const PROFILE_TEXT =
-  '# Written by Nimbus while X runs, so programs started from a shell find it.\n' +
+  '# Written by Pepol while X runs, so programs started from a shell find it.\n' +
   'export DISPLAY=:0\n' +
   'export XENVIRONMENT=/etc/X11/Xresources\n';
 

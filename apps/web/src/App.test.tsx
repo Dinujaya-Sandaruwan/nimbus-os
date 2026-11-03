@@ -9,6 +9,6 @@ describe('App', () => {
   it('starts on the boot screen', () => {
     render(<App />);
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Nimbus' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Pepol OS' })).toBeInTheDocument();
   });
 });

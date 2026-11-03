@@ -154,7 +154,7 @@ function Panel({ dialog }: { dialog: OpenFileDialog }) {
 
   const places = [
     ...(sidebarSections(home)[0]?.items ?? []),
-    { label: 'Nimbus Disk', path: '/', icon: <HardDrive size={15} /> },
+    { label: 'Pepol Disk', path: '/', icon: <HardDrive size={15} /> },
   ];
   const confirmLabel = dialog.acceptLabel ?? (saving ? 'Save' : 'Open');
   const canAccept = saving
@@ -201,7 +201,7 @@ function Panel({ dialog }: { dialog: OpenFileDialog }) {
         <div className={styles.crumbs} aria-label="Location">
           {ancestors(dir, home).map((path) => (
             <button key={path} type="button" onClick={() => navigate(path)}>
-              {path === '/' ? 'Nimbus Disk' : path === home ? 'Home' : basename(path)}
+              {path === '/' ? 'Pepol Disk' : path === home ? 'Home' : basename(path)}
             </button>
           ))}
         </div>

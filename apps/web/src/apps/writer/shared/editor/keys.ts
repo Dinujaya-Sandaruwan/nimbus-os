@@ -2,7 +2,7 @@ import type { Command } from 'prosemirror-state';
 
 /**
  * Word's shortcuts are Ctrl shortcuts. ProseMirror's `Mod` is ⌘ on a Mac
- * host, so every `Mod-` binding also answers to Ctrl, as Nimbus's other
+ * host, so every `Mod-` binding also answers to Ctrl, as Pepol's other
  * apps do.
  */
 export function withCtrl(bindings: Record<string, Command>): Record<string, Command> {

@@ -1,6 +1,6 @@
 /**
  * The desktop's appearance in place of the browser's, so VS Code's
- * automatic light and dark themes follow the Nimbus Appearance setting.
+ * automatic light and dark themes follow the Pepol Appearance setting.
  */
 import { Emitter } from '@codingame/monaco-vscode-api/vscode/vs/base/common/event';
 import { Disposable } from '@codingame/monaco-vscode-api/vscode/vs/base/common/lifecycle';

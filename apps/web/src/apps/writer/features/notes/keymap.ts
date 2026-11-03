@@ -7,7 +7,7 @@ import { insertNote } from './notes';
 
 /**
  * Word's shortcuts for a new footnote, Alt+Ctrl+F, and endnote, Alt+Ctrl+D.
- * Nimbus takes Ctrl+Alt+F for full screen first, so the footnote's only
+ * Pepol takes Ctrl+Alt+F for full screen first, so the footnote's only
  * reaches Writer once that is bound to another key in Settings.
  */
 export function noteKeymap(): Plugin {

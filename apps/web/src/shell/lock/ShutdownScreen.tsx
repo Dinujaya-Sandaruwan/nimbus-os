@@ -18,7 +18,7 @@ export function ShutdownScreen({ onPowerOn }: { onPowerOn: () => void }) {
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1, transition: { delay: 0.8, duration: 0.6 } }}
         whileTap={{ scale: 0.94 }}
-        aria-label="Start Nimbus"
+        aria-label="Start Pepol"
       >
         <Power size={26} />
       </motion.button>

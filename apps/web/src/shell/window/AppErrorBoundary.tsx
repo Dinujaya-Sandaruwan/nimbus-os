@@ -37,7 +37,7 @@ export class AppErrorBoundary extends Component<Props, State> {
     return (
       <div className={styles.crash} role="alert">
         <h2 className={styles.title}>{name} quit unexpectedly</h2>
-        <p className={styles.message}>The rest of Nimbus is still running.</p>
+        <p className={styles.message}>The rest of Pepol is still running.</p>
         <details className={styles.details}>
           <summary>Details</summary>
           <pre>{error.message}</pre>

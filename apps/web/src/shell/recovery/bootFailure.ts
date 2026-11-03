@@ -1,5 +1,5 @@
 /**
- * The way out when Nimbus can't reach the screen. This runs before anything
+ * The way out when Pepol can't reach the screen. This runs before anything
  * else has loaded and for when something else failed to, so it uses plain DOM,
  * imports nothing and is styled by the inline rules in index.html.
  */
@@ -38,7 +38,7 @@ export function reloadOnce(reload: () => void = () => window.location.reload()):
   return true;
 }
 
-/** Nimbus reached the screen: a later failure may reload by itself again. */
+/** Pepol reached the screen: a later failure may reload by itself again. */
 export function clearReloadFlag(): void {
   try {
     sessionStorage.removeItem(RELOADED_KEY);

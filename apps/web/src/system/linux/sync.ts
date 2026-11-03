@@ -1,5 +1,5 @@
 /**
- * Keeps X in step with the Nimbus windows showing Linux windows: stacking,
+ * Keeps X in step with the Pepol windows showing Linux windows: stacking,
  * keyboard focus, and which windows are mapped (minimised windows and those
  * on other desktops are hidden, so they neither draw nor take input).
  */

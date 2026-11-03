@@ -140,7 +140,7 @@ function cell(info: string, area: Area, ctx: CallContext): Value {
       return value === null ? 'b' : typeof value === 'string' ? 'l' : 'v';
     }
     case 'filename':
-      // A workbook in Nimbus has no file path; Excel gives "" until one is saved.
+      // A workbook in Pepol has no file path; Excel gives "" until one is saved.
       return '';
     case 'format':
       return formatCode(look().numFmt).code;

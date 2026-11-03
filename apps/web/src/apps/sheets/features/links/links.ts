@@ -128,7 +128,7 @@ export function followHyperlink(store: SheetsStore, link: Hyperlink): void {
     notify({
       appId: 'sheets',
       title: 'There’s no e-mail app',
-      body: `Nimbus can’t send mail to ${address.replace(/^mailto:/i, '').split('?')[0] ?? ''}.`,
+      body: `Pepol can’t send mail to ${address.replace(/^mailto:/i, '').split('?')[0] ?? ''}.`,
     });
   else if (address.startsWith('/')) void openPath(address);
   else showAlert(store, CANNOT_OPEN);

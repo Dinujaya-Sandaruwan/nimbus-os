@@ -109,7 +109,7 @@ function BootError({ message, onShowDetails }: { message: string; onShowDetails:
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <h1>Nimbus couldn’t start</h1>
+      <h1>Pepol couldn’t start</h1>
       <p>{message}</p>
       <div className={styles.errorActions}>
         <button type="button" className={styles.button} onClick={retryStartup}>
