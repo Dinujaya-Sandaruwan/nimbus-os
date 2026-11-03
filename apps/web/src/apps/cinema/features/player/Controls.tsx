@@ -199,16 +199,16 @@ export function Controls({
         >
           <Captions size={20} />
         </IconButton>
-        {hasChapters && (
-          <IconButton
-            label="Chapters"
-            className={styles.wide}
-            pressed={panel === 'chapters'}
-            onClick={() => onPanel('chapters')}
-          >
-            <ListVideo size={20} />
-          </IconButton>
-        )}
+        {/* Always here, so the buttons either side stay put from one film to the next. */}
+        <IconButton
+          label={hasChapters ? 'Chapters' : 'No chapters in this video'}
+          className={styles.wide}
+          pressed={panel === 'chapters'}
+          disabled={!hasChapters}
+          onClick={() => onPanel('chapters')}
+        >
+          <ListVideo size={20} />
+        </IconButton>
         <IconButton
           label="Settings"
           pressed={panel === 'settings'}
