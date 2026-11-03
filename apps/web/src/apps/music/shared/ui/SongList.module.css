@@ -1,0 +1,274 @@
+.list {
+  container: songs / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.header,
+.row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 3fr) minmax(0, 2fr) 28px 44px 28px;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 28px;
+  padding: 0 8px;
+  border-bottom: 0.5px solid var(--separator);
+  background: var(--surface-raised);
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.header button:hover {
+  color: var(--text-primary);
+}
+
+.head_title {
+  grid-column: 1 / 3;
+  padding-left: 52px;
+}
+
+.head_album {
+  grid-column: 3;
+}
+
+.head_duration {
+  grid-column: 4 / 6;
+  text-align: right;
+}
+
+.row {
+  position: relative;
+  height: 52px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  outline: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.row[aria-selected='true'] {
+  background: var(--active);
+}
+
+.row:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.row[data-drop]::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: 8px;
+  left: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.art {
+  position: relative;
+  width: 40px;
+  height: 40px;
+}
+
+.cover {
+  width: 40px;
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 0.5px var(--separator);
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.state,
+.rowPlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-xs);
+  color: #fff;
+}
+
+.state:not([data-on]) {
+  display: none;
+}
+
+.state[data-on] {
+  background: rgb(0 0 0 / 48%);
+}
+
+.rowPlay {
+  background: rgb(0 0 0 / 48%);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.row:hover .rowPlay {
+  opacity: 1;
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.names strong,
+.names span,
+.album {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.names strong {
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.names span,
+.album {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.row[data-current] .names strong {
+  color: var(--wash-ink, var(--accent));
+  font-weight: 600;
+}
+
+.row[data-dead] .names strong,
+.row[data-dead] .cover {
+  opacity: 0.45;
+}
+
+.names .refused {
+  display: flex;
+  gap: 8px;
+  color: var(--text-tertiary);
+}
+
+.refused a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.refused a:hover {
+  text-decoration: underline;
+}
+
+.heart {
+  display: flex;
+  justify-content: center;
+}
+
+.heart button:not([data-on]) {
+  opacity: 0;
+}
+
+.row:hover .heart button,
+.row:focus-within .heart button {
+  opacity: 1;
+}
+
+.time {
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--text-secondary);
+  opacity: 0;
+}
+
+.row:hover .more,
+.row:focus-within .more,
+.row[aria-selected='true'] .more {
+  opacity: 1;
+}
+
+.more:hover {
+  background: var(--hover);
+}
+
+@container songs (max-width: 560px) {
+  .header,
+  .row {
+    grid-template-columns: 40px minmax(0, 1fr) 28px 44px 28px;
+  }
+
+  .album,
+  .head_album {
+    display: none;
+  }
+
+  .head_duration {
+    grid-column: 3 / 5;
+  }
+}
+
+@container songs (max-width: 340px) {
+  .header,
+  .row {
+    grid-template-columns: 40px minmax(0, 1fr) 28px 28px;
+    column-gap: 8px;
+  }
+
+  .time,
+  .head_duration {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .heart button,
+  .more {
+    opacity: 1;
+  }
+}

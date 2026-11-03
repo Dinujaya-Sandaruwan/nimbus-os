@@ -61,11 +61,17 @@ export interface Album {
   tracks: Track[];
 }
 
+/** Which album a song belongs to, so same-named albums by different artists stay apart. */
+export function albumKeyOf(track: Track): string {
+  const artist = track.albumArtist ?? track.artist;
+  return `${track.album}\u0000${track.album === 'Unknown Album' ? artist : (track.albumArtist ?? '')}`;
+}
+
 export function groupAlbums(tracks: Track[]): Album[] {
   const albums = new Map<string, Album>();
   for (const track of tracks) {
     const artist = track.albumArtist ?? track.artist;
-    const key = `${track.album}\u0000${track.album === 'Unknown Album' ? artist : (track.albumArtist ?? '')}`;
+    const key = albumKeyOf(track);
     let album = albums.get(key);
     if (!album) {
       album = { key, name: track.album, artist, tracks: [] };

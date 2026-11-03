@@ -1,0 +1,134 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 20px 16px;
+  min-width: 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  outline: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 200px;
+}
+
+.tile:focus-visible .art {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.tile strong,
+.tile > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tile strong {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.tile > span {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.tile[data-current] strong {
+  color: var(--wash-ink, var(--accent));
+}
+
+.tile[data-dead] .cover {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.art {
+  position: relative;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration-md) var(--ease-out),
+    box-shadow var(--duration-md) var(--ease-out);
+}
+
+.art[data-round] {
+  border-radius: var(--radius-round);
+}
+
+.tile:hover .art {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.tile[aria-selected='true'] .art {
+  box-shadow: 0 0 0 2px var(--wash-ink, var(--accent));
+}
+
+.cover {
+  width: 100%;
+}
+
+.state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 42%);
+  color: #fff;
+}
+
+.play {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding-left: 2px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: rgb(255 255 255 / 92%);
+  box-shadow: var(--shadow-sm);
+  color: #111;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.art[data-round] .play {
+  right: 50%;
+  bottom: 50%;
+  transform: translate(50%, 50%);
+}
+
+.tile:hover .play,
+.play:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.tile:hover .art[data-round] .play {
+  transform: translate(50%, 50%);
+}
+
+.play:active {
+  transform: scale(0.94);
+}
+
+@media (hover: none) {
+  .play {
+    opacity: 1;
+    transform: none;
+  }
+}
