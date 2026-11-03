@@ -81,7 +81,6 @@ export function TemplatePicker({ files, folder, onChoose, onClose }: TemplatePic
           role="option"
           aria-selected={index === current}
           className={`${styles.row} ${index === current ? styles.picked : ''}`}
-          onMouseEnter={() => setPicked(index)}
           onClick={() => choose(index)}
         >
           <FileText size={13} className={styles.icon} aria-hidden />

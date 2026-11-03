@@ -60,7 +60,6 @@ export function CommandPalette({ commands, recents, onRun, onClose }: CommandPal
           role="option"
           aria-selected={index === current}
           className={`${styles.row} ${index === current ? styles.picked : ''}`}
-          onMouseEnter={() => setPicked(index)}
           onClick={() => choose(index)}
         >
           <span className={styles.title}>

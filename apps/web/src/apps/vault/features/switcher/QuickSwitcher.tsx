@@ -89,7 +89,6 @@ export function QuickSwitcher({
           role="option"
           aria-selected={index === current}
           className={`${styles.row} ${index === current ? styles.picked : ''}`}
-          onMouseEnter={() => setPicked(index)}
           onClick={(event) => choose(index, event.metaKey || event.ctrlKey)}
         >
           <FileText size={14} className={styles.icon} />
@@ -106,7 +105,6 @@ export function QuickSwitcher({
           aria-selected={current === notes.length}
           aria-busy={pending}
           className={`${styles.row} ${current === notes.length ? styles.picked : ''}`}
-          onMouseEnter={() => setPicked(notes.length)}
           onClick={() => choose(notes.length, false)}
         >
           {pending ? <Spinner size={14} /> : <FilePlus2 size={14} className={styles.icon} />}

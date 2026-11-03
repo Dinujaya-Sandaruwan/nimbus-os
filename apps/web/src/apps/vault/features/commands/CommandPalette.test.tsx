@@ -21,7 +21,7 @@ function setup() {
       onClose={onClose}
     />,
   );
-  return { onRun, onClose, graph, sidebar, input: screen.getByLabelText('Command name') };
+  return { onRun, onClose, graph, sidebar, back, input: screen.getByLabelText('Command name') };
 }
 
 describe('CommandPalette', () => {
@@ -62,6 +62,20 @@ describe('CommandPalette', () => {
     expect(screen.getByText('No commands match')).toBeInTheDocument();
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onRun).not.toHaveBeenCalled();
+  });
+
+  it('picks a row when the mouse moves over it, and not when it’s still under the box', () => {
+    const { input, onRun, sidebar, back } = setup();
+    const row = screen.getByRole('option', { name: /Back/ });
+    // What a browser sends when the box appears under a mouse that hasn't moved.
+    fireEvent.mouseMove(row, { screenX: 10, screenY: 10 });
+    fireEvent.mouseMove(row, { screenX: 10, screenY: 10 });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onRun).toHaveBeenLastCalledWith(expect.objectContaining({ id: sidebar.id }));
+
+    fireEvent.mouseMove(row, { screenX: 11, screenY: 10 });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onRun).toHaveBeenLastCalledWith(expect.objectContaining({ id: back.id }));
   });
 
   it('closes on Escape', () => {

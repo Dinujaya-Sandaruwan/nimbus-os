@@ -1,4 +1,11 @@
-import { useContext, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useContext,
+  useEffect,
+  useRef,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 
 import { WindowContext } from '@/shell/window/WindowContext';
 
@@ -65,6 +72,23 @@ export function Palette({
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [current]);
 
+  /**
+   * The mouse picks a row only by moving. A browser also reports a move when something
+   * appears or scrolls under a still mouse, which mustn't take the selection from the keys.
+   */
+  const lastMouse = useRef<{ x: number; y: number } | null>(null);
+  const mouseMove = (event: MouseEvent<HTMLUListElement>) => {
+    const { screenX: x, screenY: y } = event;
+    const before = lastMouse.current;
+    lastMouse.current = { x, y };
+    if (!before || (before.x === x && before.y === y)) return;
+    if (!(event.target instanceof Element)) return;
+    const row = event.target.closest('[role="option"]');
+    if (!row) return;
+    const index = [...event.currentTarget.querySelectorAll('[role="option"]')].indexOf(row);
+    if (index !== current) onPick(index);
+  };
+
   const keyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -110,7 +134,13 @@ export function Palette({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
         />
-        <ul ref={list} className={styles.list} role="listbox" aria-label={listLabel}>
+        <ul
+          ref={list}
+          className={styles.list}
+          role="listbox"
+          aria-label={listLabel}
+          onMouseMove={mouseMove}
+        >
           {children}
         </ul>
         <div className={styles.hint}>{hint}</div>
