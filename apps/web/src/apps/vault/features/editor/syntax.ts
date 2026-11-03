@@ -1,0 +1,161 @@
+import { defineLanguageFacet, Language, languageDataProp } from '@codemirror/language';
+import { syntaxHighlighting } from '@codemirror/language';
+import type { Text } from '@codemirror/state';
+import { tags as t } from '@lezer/highlight';
+import {
+  GFM,
+  parseCode,
+  parser as commonmark,
+  type InlineContext,
+  type MarkdownConfig,
+} from '@lezer/markdown';
+
+import { parserForFence } from '../../shared/highlight/engine';
+import { codeHighlighter } from '../../shared/highlight/tags';
+import { parseFrontmatter, type Frontmatter } from '../../shared/markdown/frontmatter';
+
+const OPEN_BRACKET = 91;
+const BANG = 33;
+const EQUALS = 61;
+const HASH = 35;
+
+/** Where a [[ ]] starting at `open` ends, on the same line and with something in it. */
+function closingBrackets(cx: InlineContext, open: number): number {
+  const rest = cx.slice(open, cx.end);
+  const lineBreak = rest.indexOf('\n');
+  const line = lineBreak === -1 ? rest : rest.slice(0, lineBreak);
+  const close = line.indexOf(']]');
+  return close <= 0 ? -1 : open + close;
+}
+
+const PUNCTUATION = /[!-/:-@[-`{-~\p{P}\p{S}]/u;
+const HIGHLIGHT_DELIMITER = { resolve: 'Highlight', mark: 'HighlightMark' };
+const TAG = /^#[\p{L}\p{M}\p{N}_/-]+/u;
+
+/** What Obsidian adds to Markdown that the stock parser reads as plain text. */
+const vaultSyntax: MarkdownConfig = {
+  defineNodes: [
+    { name: 'WikiLink', style: t.link },
+    { name: 'WikiEmbed', style: t.link },
+    { name: 'WikiMark', style: t.processingInstruction },
+    { name: 'Highlight' },
+    { name: 'HighlightMark', style: t.processingInstruction },
+    { name: 'Tag', style: t.meta },
+  ],
+  parseInline: [
+    {
+      name: 'WikiLink',
+      before: 'Link',
+      parse(cx, next, pos) {
+        if (next !== OPEN_BRACKET || cx.char(pos + 1) !== OPEN_BRACKET) return -1;
+        const close = closingBrackets(cx, pos + 2);
+        if (close === -1) return -1;
+        return cx.addElement(
+          cx.elt('WikiLink', pos, close + 2, [
+            cx.elt('WikiMark', pos, pos + 2),
+            cx.elt('WikiMark', close, close + 2),
+          ]),
+        );
+      },
+    },
+    {
+      name: 'WikiEmbed',
+      before: 'Image',
+      parse(cx, next, pos) {
+        if (next !== BANG || cx.char(pos + 1) !== OPEN_BRACKET) return -1;
+        if (cx.char(pos + 2) !== OPEN_BRACKET) return -1;
+        const close = closingBrackets(cx, pos + 3);
+        if (close === -1) return -1;
+        return cx.addElement(
+          cx.elt('WikiEmbed', pos, close + 2, [
+            cx.elt('WikiMark', pos, pos + 3),
+            cx.elt('WikiMark', close, close + 2),
+          ]),
+        );
+      },
+    },
+    {
+      name: 'Highlight',
+      after: 'Emphasis',
+      parse(cx, next, pos) {
+        if (next !== EQUALS || cx.char(pos + 1) !== EQUALS || cx.char(pos + 2) === EQUALS) {
+          return -1;
+        }
+        const before = cx.slice(pos - 1, pos);
+        const after = cx.slice(pos + 2, pos + 3);
+        const spaceBefore = /\s|^$/.test(before);
+        const spaceAfter = /\s|^$/.test(after);
+        const markBefore = PUNCTUATION.test(before);
+        const markAfter = PUNCTUATION.test(after);
+        return cx.addDelimiter(
+          HIGHLIGHT_DELIMITER,
+          pos,
+          pos + 2,
+          !spaceAfter && (!markAfter || spaceBefore || markBefore),
+          !spaceBefore && (!markBefore || spaceAfter || markAfter),
+        );
+      },
+    },
+    {
+      name: 'Tag',
+      parse(cx, next, pos) {
+        if (next !== HASH) return -1;
+        const before = cx.slice(pos - 1, pos);
+        // The same places the reader takes a tag: "a#b" and "#2" stay text.
+        if (before && !/[\s([{,;]/.test(before)) return -1;
+        const match = TAG.exec(cx.slice(pos, cx.end));
+        if (!match || !/[^\d/-]/.test(match[0].slice(1))) return -1;
+        return cx.addElement(cx.elt('Tag', pos, pos + match[0].length));
+      },
+    },
+  ],
+};
+
+const data = defineLanguageFacet({ commentTokens: { block: { open: '<!--', close: '-->' } } });
+
+/**
+ * Markdown with the vault's own syntax, and fenced code handed to the same
+ * parsers the reader colours with, so a block looks the same in both.
+ */
+export const noteLanguage = new Language(
+  data,
+  commonmark.configure([
+    GFM,
+    vaultSyntax,
+    parseCode({ codeParser: parserForFence }),
+    { props: [languageDataProp.add({ Document: data })] },
+  ]),
+  [],
+  'markdown',
+);
+
+/**
+ * Colours code only: the note's own structure is drawn by the live preview, and
+ * the shared palette would otherwise paint markup like a program.
+ */
+export const codeColours = syntaxHighlighting({
+  style: (tags) => codeHighlighter.style(tags),
+  scope: (type) => type.prop(languageDataProp) !== data,
+});
+
+export interface FrontmatterBlock extends Frontmatter {
+  /** The end of the closing line, before its line break. */
+  to: number;
+}
+
+/**
+ * The YAML block at the top of a note. Read from the text, not the parse tree:
+ * Markdown sees a rule and a heading there, and the parser can't look back at
+ * the start of the document.
+ */
+export function frontmatterOf(doc: Text): FrontmatterBlock | null {
+  if (doc.line(1).text.trimEnd() !== '---') return null;
+  const lines: string[] = [];
+  for (const line of doc.iterLines()) {
+    lines.push(line);
+    if (lines.length > 1 && /^(---|\.\.\.)\s*$/.test(line)) break;
+  }
+  const parsed = parseFrontmatter(lines);
+  if (!parsed) return null;
+  return { ...parsed, to: doc.line(parsed.endLine + 1).to };
+}
