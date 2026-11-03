@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The Terminal has a new look. Each window opens with a welcome, the prompt shows
+  your folder and Git branch on its own line, and it turns red with the exit code
+  when a command fails. Messages and errors share one tidy layout, in both the
+  light and dark themes. The account is now Dinujaya, on existing machines too.
 - The light and dark themes each have their own wallpaper, Dunes and Midnight
   Dunes by default. Nimbus follows the theme of your computer until you pick one
   in Appearance, and Settings > Wallpaper sets the picture for each theme. Both
@@ -476,6 +480,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The genie effect is slower, about 0.9 seconds to minimise and 0.8 to restore,
+  and a dropped frame no longer skips part of it, so you can follow a window
+  into the dock.
 - Code replaces Editor, and opens the files Editor used to.
 
 - Commands from other systems' package and service managers (`apt`,
@@ -491,6 +498,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A window restored from the dock takes keyboard focus again, so a Terminal can
+  be typed in without clicking it first.
 - Clicking a window, or choosing it in the dock, brings it to the front. Windows
   used to stay stacked in the order they were opened.
 - Sheets, Writer and Slides take the keyboard as soon as their window opens or
