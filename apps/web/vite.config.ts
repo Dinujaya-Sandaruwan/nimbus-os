@@ -73,6 +73,7 @@ export default defineConfig({
     lazyApps(),
     localPack(fileURLToPath(new URL('./.books-pack', import.meta.url)), 'books'),
     localPack(fileURLToPath(new URL('./.documents-pack', import.meta.url)), 'documents'),
+    localPack(fileURLToPath(new URL('./.videos-pack', import.meta.url)), 'videos'),
     react(),
   ],
   // One page with no client-side routes, so no index.html fallback: missing

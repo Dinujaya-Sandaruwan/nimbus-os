@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { localPack, packMiddleware } from './local-pack-plugin';
 
 const BLOB = `${'ab12'.repeat(6)}.bin.zst`;
+const VIDEO = `${'cd34'.repeat(6)}.mkv`;
 
 let root: string;
 let server: Server;
@@ -23,6 +24,7 @@ beforeAll(async () => {
   writeFileSync(join(pack, 'version.txt'), 'abcdef0123456789\n');
   writeFileSync(join(pack, 'index.json.gz'), 'not really gzip');
   writeFileSync(join(pack, BLOB), 'blob bytes');
+  writeFileSync(join(pack, VIDEO), '0123456789');
   writeFileSync(join(pack, 'report.txt'), 'never served');
   writeFileSync(join(root, 'secret.txt'), 'never served');
 
@@ -40,6 +42,47 @@ beforeAll(async () => {
 afterAll(() => {
   server.close();
   rmSync(root, { recursive: true, force: true });
+});
+
+describe('seeking in a video', () => {
+  const url = () => `${origin}/images/books/${VIDEO}`;
+
+  it('answers a range with just those bytes', async () => {
+    const response = await fetch(url(), { headers: { Range: 'bytes=2-5' } });
+    expect(response.status).toBe(206);
+    expect(response.headers.get('content-range')).toBe('bytes 2-5/10');
+    expect(response.headers.get('content-length')).toBe('4');
+    expect(await response.text()).toBe('2345');
+  });
+
+  it('answers an open range to the end of the file', async () => {
+    const response = await fetch(url(), { headers: { Range: 'bytes=7-' } });
+    expect(await response.text()).toBe('789');
+  });
+
+  it('answers the last bytes of a file, where containers keep their index', async () => {
+    const response = await fetch(url(), { headers: { Range: 'bytes=-2' } });
+    expect(await response.text()).toBe('89');
+  });
+
+  it('refuses a range past the end', async () => {
+    const response = await fetch(url(), { headers: { Range: 'bytes=50-60' } });
+    expect(response.status).toBe(416);
+    expect(response.headers.get('content-range')).toBe('bytes */10');
+  });
+
+  it('says it takes ranges and what the file is', async () => {
+    const response = await fetch(url());
+    expect(response.status).toBe(200);
+    expect(response.headers.get('accept-ranges')).toBe('bytes');
+    expect(response.headers.get('content-type')).toBe('video/x-matroska');
+    expect(response.headers.get('cache-control')).toContain('immutable');
+  });
+
+  it('still serves only names of the pack', async () => {
+    const response = await fetch(`${origin}/images/books/film.mkv`);
+    expect(response.status).toBe(404);
+  });
 });
 
 describe('serving the pack', () => {

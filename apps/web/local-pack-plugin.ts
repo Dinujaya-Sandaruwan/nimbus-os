@@ -5,11 +5,40 @@ import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
 /** Everything a pack holds, in one flat folder. Nothing else is ever served. */
-const PACK_FILE = /^(?:version\.txt|index\.json\.gz|[0-9a-f]{24}\.bin\.zst)$/;
+const PACK_FILE = /^(?:version\.txt|index\.json\.gz|[0-9a-f]{24}\.(?:bin\.zst|mkv|mp4|m4v|webm|mov))$/;
+
+/** Videos are kept as they are, because a browser plays them straight from here. */
+const VIDEO_TYPES: Record<string, string> = {
+  mkv: 'video/x-matroska',
+  mp4: 'video/mp4',
+  m4v: 'video/mp4',
+  webm: 'video/webm',
+  mov: 'video/quicktime',
+};
 
 /** A blob's name is its hash, so a blob never changes; the other two do. */
 function cacheControl(name: string): string {
-  return name.endsWith('.bin.zst') ? 'public, max-age=31536000, immutable' : 'no-cache';
+  return /^[0-9a-f]{24}\./.test(name) ? 'public, max-age=31536000, immutable' : 'no-cache';
+}
+
+function contentType(name: string): string {
+  if (name === 'version.txt') return 'text/plain';
+  return VIDEO_TYPES[name.slice(name.lastIndexOf('.') + 1)] ?? 'application/octet-stream';
+}
+
+/**
+ * The bytes a Range header asks for, or null when it can't be met. One range
+ * only: that's all a video element or a machine asks for.
+ */
+export function parseRange(header: string, size: number): { start: number; end: number } | null {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!match) return null;
+  const [, first = '', last = ''] = match;
+  if (!first && !last) return null;
+  // "bytes=-500" means the last 500 bytes.
+  const start = first ? Number(first) : Math.max(0, size - Number(last));
+  const end = first && last ? Math.min(Number(last), size - 1) : size - 1;
+  return start > end || start >= size ? null : { start, end };
 }
 
 /** Answers for the files of a pack, and passes on anything else. */
@@ -28,17 +57,30 @@ export function packMiddleware(dir: string, route: string) {
       return;
     }
     // Sent as they are: machines unpack these themselves, so no Content-Encoding.
-    res.setHeader(
-      'Content-Type',
-      name === 'version.txt' ? 'text/plain' : 'application/octet-stream',
-    );
-    res.setHeader('Content-Length', stats.size);
+    res.setHeader('Content-Type', contentType(name));
     res.setHeader('Cache-Control', cacheControl(name));
+    res.setHeader('Accept-Ranges', 'bytes');
+    const asked = req.headers.range;
+    const range = asked ? parseRange(asked, stats.size) : null;
+    if (asked && !range) {
+      res.statusCode = 416;
+      res.setHeader('Content-Range', `bytes */${stats.size}`);
+      res.end();
+      return;
+    }
+    if (range) {
+      res.statusCode = 206;
+      res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${stats.size}`);
+    }
+    res.setHeader('Content-Length', range ? range.end - range.start + 1 : stats.size);
     if (req.method === 'HEAD') {
       res.end();
       return;
     }
-    createReadStream(file).pipe(res);
+    const stream = createReadStream(file, range ?? {});
+    // A video element drops its request whenever the viewer seeks.
+    res.on('close', () => stream.destroy());
+    stream.pipe(res);
   };
 }
 
