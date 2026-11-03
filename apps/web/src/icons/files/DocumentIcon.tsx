@@ -2,7 +2,13 @@ import { useId } from 'react';
 
 import type { FileCategory } from '@/system/fs/types';
 
+import { Monogram, type MonogramLetters } from '../Monogram';
+
 import { AliasBadge } from './FolderIcon';
+
+const WRITER_BLUE = '#1c66dc';
+const SHEETS_GREEN = '#0f8f55';
+const SLIDES_RED = '#e3522a';
 
 const BAND: Partial<Record<FileCategory, string>> = {
   text: '#8b95a7',
@@ -13,14 +19,14 @@ const BAND: Partial<Record<FileCategory, string>> = {
   ebook: '#b45309',
   audio: '#ec4899',
   video: '#f97316',
-  'video-project': '#7c3aed',
+  'video-project': '#a03fc2',
   archive: '#a16207',
   web: '#0ea5e9',
   image: '#10b981',
-  design: '#2f6fed',
-  document: '#2b579a',
-  spreadsheet: '#217346',
-  presentation: '#c43e1c',
+  design: '#0e7fa6',
+  document: WRITER_BLUE,
+  spreadsheet: SHEETS_GREEN,
+  presentation: SLIDES_RED,
   executable: '#111827',
   unknown: '#9ca3af',
 };
@@ -79,6 +85,49 @@ export function DocumentIcon({ size = 64, category, label, alias = false }: Docu
   );
 }
 
+/** The office apps' tile, small: a saturated square with a white initial. */
+function InitialTile({ letter, color }: { letter: MonogramLetters; color: string }) {
+  return (
+    <>
+      <rect x="15.5" y="18.5" width="20" height="20" rx="3.5" fill={color} />
+      <Monogram
+        letters={letter}
+        cx={25.5}
+        cy={28.5}
+        capHeight={letter === 'W' ? 10.5 : 12}
+        fill="#fff"
+      />
+    </>
+  );
+}
+
+/** The creative apps' plate, small: dark with a bright border and two letters. */
+function AppBadge({
+  letters,
+  color,
+  plate,
+}: {
+  letters: MonogramLetters;
+  color: string;
+  plate: string;
+}) {
+  return (
+    <>
+      <rect
+        x="19.5"
+        y="17.5"
+        width="25"
+        height="23"
+        rx="4.5"
+        fill={plate}
+        stroke={color}
+        strokeWidth="1"
+      />
+      <Monogram letters={letters} cx={32} cy={29} capHeight={11} fill={color} />
+    </>
+  );
+}
+
 function Glyph({ category }: { category: FileCategory }) {
   const stroke = {
     fill: 'none',
@@ -101,25 +150,7 @@ function Glyph({ category }: { category: FileCategory }) {
     case 'video':
       return <path d="M21 22h14v14H21zm14 5 7-4v12l-7-4" stroke={BAND.video} {...stroke} />;
     case 'video-project':
-      return (
-        <>
-          <rect
-            x="19"
-            y="20"
-            width="26"
-            height="12"
-            rx="1.5"
-            stroke={BAND['video-project']}
-            {...stroke}
-          />
-          <path
-            d="M24 32l-2 4m8-4-2 4m8-4-2 4m8-4-2 4"
-            stroke={BAND['video-project']}
-            {...stroke}
-          />
-          <path d="M20 40h10m3 0h11" stroke={BAND['video-project']} {...stroke} />
-        </>
-      );
+      return <AppBadge letters="Mt" color="#ef8bff" plate="#260a3a" />;
     case 'archive':
       return <path d="M32 12v4m0 3v4m0 3v4m-3 2h6v5h-6z" stroke={BAND.archive} {...stroke} />;
     case 'executable':
@@ -156,37 +187,37 @@ function Glyph({ category }: { category: FileCategory }) {
         </>
       );
     case 'design':
-      return (
-        <>
-          <path d="M32 21l12 6-12 6-12-6z" stroke={BAND.design} {...stroke} fill="#dbe7ff" />
-          <path d="M20 32l12 6 12-6" stroke={BAND.design} {...stroke} />
-        </>
-      );
+      return <AppBadge letters="St" color="#4fd9ff" plate="#07222f" />;
     case 'document':
       return (
         <>
-          <path d="M20 21l3 12 3-9 3 9 3-12" stroke={BAND.document} {...stroke} strokeWidth={1.8} />
+          <InitialTile letter="W" color={WRITER_BLUE} />
           <g stroke="#b6bfcd" strokeWidth="2" strokeLinecap="round">
-            <path d="M36 22h8M36 27h8M36 32h8M20 38h24" />
+            <path d="M40 22h7M40 28h7M40 34h7" />
           </g>
         </>
       );
     case 'presentation':
       return (
         <>
-          <rect x="19" y="20" width="26" height="17" rx="1.5" fill="#fbe7df" stroke={BAND.presentation} strokeWidth="1.2" />
-          <path d="M22 25h20M22 29h14" stroke={BAND.presentation} strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M32 37v4m-4 0h8" stroke={BAND.presentation} strokeWidth="1.4" strokeLinecap="round" />
+          <InitialTile letter="S" color={SLIDES_RED} />
+          <g fill={SLIDES_RED}>
+            <rect x="39" y="32" width="2.6" height="6" rx="0.6" />
+            <rect x="43" y="27" width="2.6" height="11" rx="0.6" />
+            <rect x="47" y="21" width="2.6" height="17" rx="0.6" />
+          </g>
         </>
       );
     case 'spreadsheet':
       return (
         <>
-          <rect x="19" y="20" width="26" height="19" rx="1.5" fill="#e3f1e8" />
-          <path d="M19 20h26v5H19z" fill={BAND.spreadsheet} />
-          <g stroke={BAND.spreadsheet} strokeWidth="1.2">
-            <path d="M19 31.5h26M28 25v14M37 25v14" />
-            <rect x="19.6" y="20.6" width="24.8" height="17.8" rx="1.2" fill="none" />
+          <InitialTile letter="S" color={SHEETS_GREEN} />
+          <g fill={SHEETS_GREEN} fillOpacity="0.45">
+            {[20, 25.5, 31].flatMap((y) =>
+              [39.5, 44.5].map((x) => (
+                <rect key={`${x}-${y}`} x={x} y={y} width="3.8" height="4.2" rx="0.6" />
+              )),
+            )}
           </g>
         </>
       );
