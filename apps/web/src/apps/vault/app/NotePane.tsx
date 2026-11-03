@@ -1,8 +1,11 @@
 import { BookOpen, PencilLine, Trash2 } from 'lucide-react';
+import { useRef } from 'react';
+
 import { openInCode } from '@/system/open';
 
 import { NoteEditor } from '../features/editor/NoteEditor';
 import { Breadcrumb } from '../features/note/Breadcrumb';
+import { InlineTitle } from '../features/note/InlineTitle';
 import { NoteReader } from '../features/reader/NoteReader';
 import type { Tab, TabMode } from '../features/tabs/tabs';
 import { useDocument } from '../shared/data/useDocument';
@@ -24,6 +27,7 @@ interface NotePaneProps {
   onModeChange: (mode: TabMode) => void;
   onCloseTab: () => void;
   onRevealFolder: (folder: string) => void;
+  onRename: (name: string) => Promise<void>;
 }
 
 /** One note: its path, how it's saving, whatever's wrong, and the note itself. */
@@ -37,6 +41,7 @@ export function NotePane({
   onModeChange,
   onCloseTab,
   onRevealFolder,
+  onRename,
 }: NotePaneProps) {
   const { store, index, io, root } = engine;
   const { rel, mode } = tab;
@@ -44,6 +49,7 @@ export function NotePane({
   const place = `${root}:${tab.id}:${rel}`;
   const onScrollRatio = (ratio: number) => rememberScroll(place, ratio);
   const ready = doc.status === 'ready';
+  const body = useRef<HTMLDivElement>(null);
 
   return (
     <div className={styles.note}>
@@ -103,7 +109,8 @@ export function NotePane({
         </div>
       )}
 
-      <div className={styles.noteBody}>
+      <div ref={body} className={styles.noteBody}>
+        {ready && <InlineTitle key={rel} rel={rel} host={body} view={mode} onRename={onRename} />}
         {doc.status === 'loading' && (
           <div className={styles.noteLoading} role="status" aria-label="Opening the note">
             <ProgressBar />

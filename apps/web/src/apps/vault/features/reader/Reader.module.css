@@ -9,7 +9,7 @@
   box-sizing: border-box;
   max-width: 760px;
   margin: 0 auto;
-  padding: 28px 36px 96px;
+  padding: var(--note-title-height, 28px) 36px 96px;
   color: var(--text-primary);
   font-size: 15px;
   line-height: 1.65;
@@ -223,6 +223,12 @@
   font-size: var(--text-xs);
 }
 
+.codeActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .copy {
   display: grid;
   place-items: center;
@@ -249,6 +255,7 @@
   font-size: 12.5px;
   line-height: 1.55;
   overflow-wrap: normal;
+  tab-size: 4;
   white-space: pre;
 }
 

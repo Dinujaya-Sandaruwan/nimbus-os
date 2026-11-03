@@ -499,6 +499,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               onModeChange={changeMode}
               onCloseTab={closeActive}
               onRevealFolder={(folder) => revealInTree(folder, true)}
+              onRename={(name) => tree.rename(active.rel, name, false)}
             />
           )}
           {active?.kind === 'graph' && (

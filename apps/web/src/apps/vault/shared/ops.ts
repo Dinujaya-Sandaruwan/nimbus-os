@@ -64,7 +64,12 @@ export async function renameEntry(
   isFolder: boolean,
 ): Promise<string | null> {
   let wanted = name.trim();
-  if (!wanted || wanted.includes('/')) return null;
+  if (!wanted) return null;
+  // Slashes make a path, and Obsidian won't name anything with these either.
+  if (/[\\/:]/.test(wanted)) {
+    reportError('Couldn’t rename', new Error('A name can’t contain /, \\ or :.'));
+    return null;
+  }
   if (!isFolder && isNote(rel) && !isNote(wanted)) wanted += '.md';
   if (wanted === fileName(rel)) return null;
   const folder = folderOf(rel);

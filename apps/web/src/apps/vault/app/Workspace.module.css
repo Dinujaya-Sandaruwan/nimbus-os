@@ -303,6 +303,12 @@
   min-height: 0;
 }
 
+/* Room for the title floating over whichever view of the note is showing. */
+.noteBody textarea[aria-label='Note text'],
+.noteBody :global(.cm-scroller) :global(.cm-content) {
+  padding-top: var(--note-title-height, 0px);
+}
+
 .noteLoading {
   position: absolute;
   inset: 0;
