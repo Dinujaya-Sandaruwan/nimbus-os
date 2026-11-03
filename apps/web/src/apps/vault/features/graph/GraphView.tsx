@@ -12,12 +12,13 @@ import {
   buildGraph,
   neighbourhood,
   nodeAt,
-  nodeRadius,
   Simulation,
   type GraphData,
   type GraphInput,
   type GraphNode,
 } from './simulation';
+import { fitted, zoomedAt, type View } from './view';
+import { paintGraph, readColours, type Colours } from './paint';
 import styles from './GraphView.module.css';
 
 interface GraphViewProps {
@@ -29,44 +30,12 @@ interface GraphViewProps {
   nav: VaultNavigator;
 }
 
-interface View {
-  x: number;
-  y: number;
-  scale: number;
-}
-
 type Scope = 'global' | 'local';
 
 const LOCAL_HOPS = 2;
 const CLICK_SLOP = 4;
-const MIN_SCALE = 0.1;
-const MAX_SCALE = 6;
 /** Steps worked through per frame; a very large vault takes fewer. */
 const STEPS_PER_FRAME = 1;
-const LABELS_AT_SCALE = 0.85;
-
-interface Colours {
-  node: string;
-  ghost: string;
-  active: string;
-  edge: string;
-  edgeLit: string;
-  text: string;
-}
-
-/** Colours come from the theme, whichever is on. */
-function readColours(element: HTMLElement): Colours {
-  const style = getComputedStyle(element);
-  const token = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
-  return {
-    node: token('--text-secondary', '#888'),
-    ghost: token('--text-tertiary', '#aaa'),
-    active: token('--accent', '#3b82f6'),
-    edge: token('--separator', '#ccc'),
-    edgeLit: token('--accent', '#3b82f6'),
-    text: token('--text-primary', '#222'),
-  };
-}
 
 function gatherGraph(files: GraphViewProps['files'], links: LinkGraph) {
   const inputs: GraphInput[] = [];
@@ -120,6 +89,7 @@ export function GraphView({ files, links, activeRel, reading, nav }: GraphViewPr
   const needsDraw = useRef(true);
   const fitPending = useRef(true);
   const draw = useRef<() => void>(() => undefined);
+  const fitAll = useRef<() => void>(() => undefined);
   const schedule = useRef<() => void>(() => undefined);
 
   useEffect(() => {
@@ -130,85 +100,21 @@ export function GraphView({ files, links, activeRel, reading, nav }: GraphViewPr
 
     colours.current = readColours(element);
 
+    const fitNow = () => {
+      const { width, height } = element.getBoundingClientRect();
+      const fit = fitted(graph.current?.nodes ?? [], width, height);
+      if (fit) view.current = fit;
+    };
+    fitAll.current = fitNow;
+
     const paint = () => {
       const data = graph.current;
       const palette = colours.current;
       if (!data || !palette) return;
-      const { width, height } = element.getBoundingClientRect();
-      const ratio = window.devicePixelRatio || 1;
-      const wantWidth = Math.round(width * ratio);
-      const wantHeight = Math.round(height * ratio);
-      if (element.width !== wantWidth) element.width = wantWidth;
-      if (element.height !== wantHeight) element.height = wantHeight;
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.clearRect(0, 0, width, height);
-      const { x, y, scale } = view.current;
-      context.translate(width / 2 + x, height / 2 + y);
-      context.scale(scale, scale);
-
-      const lit = hover.current;
-      const litIndex = lit ? data.nodes.indexOf(lit) : -1;
-      const lines = new Path2D();
-      const litLines = new Path2D();
-      const litNodes = new Set<number>();
-      for (const { from, to } of data.edges) {
-        const a = data.nodes[from];
-        const b = data.nodes[to];
-        if (!a || !b) continue;
-        const isLit = from === litIndex || to === litIndex;
-        const path = isLit ? litLines : lines;
-        path.moveTo(a.x, a.y);
-        path.lineTo(b.x, b.y);
-        if (isLit) {
-          litNodes.add(from);
-          litNodes.add(to);
-        }
-      }
-      context.lineWidth = 0.8 / Math.max(scale, 0.5);
-      context.strokeStyle = palette.edge;
-      context.globalAlpha = lit ? 0.35 : 1;
-      context.stroke(lines);
-      context.globalAlpha = 1;
-      context.strokeStyle = palette.edgeLit;
-      context.lineWidth = 1.2 / Math.max(scale, 0.5);
-      context.stroke(litLines);
-
-      const active = latestActive.current;
-      data.nodes.forEach((node, index) => {
-        const radius = nodeRadius(node);
-        const isActive = node.id === active;
-        const dim = lit && index !== litIndex && !litNodes.has(index);
-        context.globalAlpha = dim ? 0.3 : node.ghost ? 0.55 : 1;
-        context.beginPath();
-        context.arc(node.x, node.y, isActive ? radius + 1.5 : radius, 0, Math.PI * 2);
-        context.fillStyle =
-          isActive || index === litIndex
-            ? palette.active
-            : node.ghost
-              ? palette.ghost
-              : palette.node;
-        context.fill();
+      paintGraph(context, element, data, view.current, palette, {
+        active: latestActive.current,
+        lit: hover.current,
       });
-      context.globalAlpha = 1;
-
-      // Names come in as you zoom, and always for what's hovered and around it.
-      context.fillStyle = palette.text;
-      context.textAlign = 'center';
-      context.textBaseline = 'top';
-      context.font = `${11 / Math.max(scale, 0.7)}px system-ui, sans-serif`;
-      data.nodes.forEach((node, index) => {
-        const named =
-          scale >= LABELS_AT_SCALE ||
-          index === litIndex ||
-          litNodes.has(index) ||
-          node.id === active;
-        if (!named) return;
-        const dim = lit && index !== litIndex && !litNodes.has(index);
-        context.globalAlpha = dim ? 0.3 : 0.9;
-        const label = node.label.length > 34 ? `${node.label.slice(0, 33)}…` : node.label;
-        context.fillText(label, node.x, node.y + nodeRadius(node) + 3);
-      });
-      context.globalAlpha = 1;
     };
     draw.current = paint;
 
@@ -219,9 +125,7 @@ export function GraphView({ files, links, activeRel, reading, nav }: GraphViewPr
       if (moving) {
         for (let i = 0; i < STEPS_PER_FRAME; i++) running.step();
         needsDraw.current = true;
-        if (fitPending.current && graph.current) {
-          fitView(graph.current, element, view.current);
-        }
+        if (fitPending.current) fitNow();
       }
       if (needsDraw.current) {
         needsDraw.current = false;
@@ -356,14 +260,12 @@ export function GraphView({ files, links, activeRel, reading, nav }: GraphViewPr
 
   const wheel = (event: WheelEvent<HTMLCanvasElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    const current = view.current;
-    const factor = Math.exp(-event.deltaY * 0.0015);
-    const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, current.scale * factor));
-    const px = event.clientX - box.left - box.width / 2;
-    const py = event.clientY - box.top - box.height / 2;
-    current.x = px - ((px - current.x) * scale) / current.scale;
-    current.y = py - ((py - current.y) * scale) / current.scale;
-    current.scale = scale;
+    view.current = zoomedAt(
+      view.current,
+      event.clientX - box.left - box.width / 2,
+      event.clientY - box.top - box.height / 2,
+      Math.exp(-event.deltaY * 0.0015),
+    );
     fitPending.current = false;
     schedule.current();
   };
@@ -415,8 +317,7 @@ export function GraphView({ files, links, activeRel, reading, nav }: GraphViewPr
           aria-label="Fit to window"
           title="Fit to window"
           onClick={() => {
-            const element = canvas.current;
-            if (element && graph.current) fitView(graph.current, element, view.current);
+            fitAll.current();
             schedule.current();
           }}
         >
@@ -430,35 +331,4 @@ export function GraphView({ files, links, activeRel, reading, nav }: GraphViewPr
       </div>
     </div>
   );
-}
-
-/** Scales and centres the view so every node fits. */
-function fitView(graph: GraphData, element: HTMLElement, view: View): void {
-  if (!graph.nodes.length) return;
-  let left = Infinity;
-  let right = -Infinity;
-  let top = Infinity;
-  let bottom = -Infinity;
-  for (const node of graph.nodes) {
-    left = Math.min(left, node.x);
-    right = Math.max(right, node.x);
-    top = Math.min(top, node.y);
-    bottom = Math.max(bottom, node.y);
-  }
-  const { width, height } = element.getBoundingClientRect();
-  const margin = 48;
-  const scale = Math.min(
-    MAX_SCALE,
-    Math.max(
-      MIN_SCALE,
-      Math.min(
-        (width - margin * 2) / Math.max(1, right - left),
-        (height - margin * 2) / Math.max(1, bottom - top),
-        1.6,
-      ),
-    ),
-  );
-  view.scale = scale;
-  view.x = (-(left + right) / 2) * scale;
-  view.y = (-(top + bottom) / 2) * scale;
 }
