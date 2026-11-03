@@ -13,6 +13,7 @@ import { SearchPanel } from '../features/search/SearchPanel';
 import { HoverPreviewHost } from '../features/reader/HoverPreview';
 import { QuickSwitcher } from '../features/switcher/QuickSwitcher';
 import { TabBar } from '../features/tabs/TabBar';
+import { TemplatePicker } from '../features/templates/TemplatePicker';
 import {
   activate,
   activeTab,
@@ -50,6 +51,7 @@ import { Sidebar } from './Sidebar';
 import { loadStored, saveStored } from './storage';
 import type { Engine } from './useEngine';
 import { PANEL_LIMITS, useLayout, withRecent } from './useLayout';
+import { useInsertTemplate } from './useInsertTemplate';
 import { useShortcuts } from './useShortcuts';
 import { useVaultActions } from './useVaultActions';
 import { VaultProblem } from './VaultProblem';
@@ -79,7 +81,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
 
   const { layout, update } = useLayout(root);
   const [tabs, setTabs] = useState<TabsState>(NO_TABS);
-  const [palette, setPalette] = useState<'notes' | 'commands' | null>(null);
+  const [palette, setPalette] = useState<'notes' | 'commands' | 'templates' | null>(null);
   const [query, setQuery] = useState('');
   const [searchFocus, setSearchFocus] = useState(0);
   const [busy, setBusy] = useState(0);
@@ -113,6 +115,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       })),
     [update],
   );
+  const templates = useInsertTemplate(engine, track);
   const { nav, tree, newNoteIn, openToday } = useVaultActions(engine, {
     setTabs,
     track,
@@ -563,6 +566,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               ))}
             {active?.kind === 'note' && (
               <NotePane
+                editor={templates.editor}
                 tab={active}
                 engine={engine}
                 nav={nav}
@@ -601,6 +605,9 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                     showInFiles: (rel) => tree.reveal(rel),
                     duplicate: (rel) => void tree.duplicate(rel),
                     trash: (rel) => void tree.trash(rel, false),
+                    insertTemplate: (rel) => {
+                      void templates.prepare(rel).then(() => setPalette('templates'));
+                    },
                     nextTab: () => setTabs((state) => cycleTab(state, 1)),
                     previousTab: () => setTabs((state) => cycleTab(state, -1)),
                     closeOthers: () => active && setTabs((state) => closeOthers(state, active.id)),
@@ -614,6 +621,17 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                     recentCommands: withRecent(current.recentCommands, chosen.id),
                   }));
                   chosen.run();
+                }}
+                onClose={() => setPalette(null)}
+              />
+            )}
+            {palette === 'templates' && templates.picking && (
+              <TemplatePicker
+                files={[...files.keys()]}
+                folder={templates.picking.settings.templatesFolder}
+                onChoose={(rel) => {
+                  setPalette(null);
+                  templates.insert(rel);
                 }}
                 onClose={() => setPalette(null)}
               />

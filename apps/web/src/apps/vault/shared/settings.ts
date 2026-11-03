@@ -23,6 +23,9 @@ export interface GraphColorGroup {
 export interface VaultSettings {
   alwaysUpdateLinks: boolean;
   templatesFolder: string;
+  /** How {{date}} and {{time}} are written when a template doesn't say. */
+  templateDateFormat: string;
+  templateTimeFormat: string;
   daily: DailySettings;
   graphGroups: GraphColorGroup[];
 }
@@ -32,6 +35,8 @@ export const DEFAULT_DAILY_FORMAT = 'YYYY-MM-DD';
 export const DEFAULT_SETTINGS: VaultSettings = {
   alwaysUpdateLinks: true,
   templatesFolder: 'Templates',
+  templateDateFormat: DEFAULT_DAILY_FORMAT,
+  templateTimeFormat: 'HH:mm',
   daily: { folder: '', format: DEFAULT_DAILY_FORMAT, template: '' },
   graphGroups: [],
 };
@@ -110,6 +115,12 @@ export async function readVaultSettings(io: VaultIo, root: string): Promise<Vaul
     alwaysUpdateLinks: !(isObject(app) && app.alwaysUpdateLinks === false),
     templatesFolder:
       (isObject(templates) && cleanPath(templates.folder)) || DEFAULT_SETTINGS.templatesFolder,
+    templateDateFormat:
+      (isObject(templates) && text(templates.dateFormat).trim()) ||
+      DEFAULT_SETTINGS.templateDateFormat,
+    templateTimeFormat:
+      (isObject(templates) && text(templates.timeFormat).trim()) ||
+      DEFAULT_SETTINGS.templateTimeFormat,
     daily,
     graphGroups: groupsFrom(graph),
   };

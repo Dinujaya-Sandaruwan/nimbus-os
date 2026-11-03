@@ -12,6 +12,7 @@ interface ExtraCommandsContext {
   showInFiles: (rel: string) => void;
   duplicate: (rel: string) => void;
   trash: (rel: string) => void;
+  insertTemplate: (rel: string) => void;
   nextTab: () => void;
   previousTab: () => void;
   closeOthers: () => void;
@@ -52,6 +53,7 @@ export function extraCommands(context: ExtraCommandsContext): Command[] {
     ...(tabCount > 0 ? [command('Tabs: Close All Tabs', context.closeAll)] : []),
     ...(note
       ? [
+          command('Templates: Insert Template', () => context.insertTemplate(note)),
           command('Note: Reveal in File Tree', () => context.revealInTree(note)),
           command('Note: Show in Files', () => context.showInFiles(note)),
           command('Note: Duplicate', () => context.duplicate(note)),

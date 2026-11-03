@@ -274,4 +274,42 @@ describe('Workspace', () => {
     expect(screen.getByLabelText('Command name')).toBeInTheDocument();
     expect(screen.queryByLabelText('Note name')).not.toBeInTheDocument();
   });
+
+  describe('Insert Template', () => {
+    const WITH_TEMPLATE = {
+      ...TREE,
+      '/v/Templates/Meeting.md': '---\nkind: log\n---\nAbout {{title}}\n',
+    };
+
+    async function insertInto(mode: 'read' | 'edit') {
+      const io = open(WITH_TEMPLATE);
+      fireEvent.click(await noteRow('Beta'));
+      await screen.findByText('Beta body');
+      if (mode === 'edit') {
+        fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+        await screen.findByRole('textbox', { name: 'Note text' });
+      }
+      fireEvent.keyDown(window, { code: 'KeyP', altKey: true });
+      const box = screen.getByLabelText('Command name');
+      fireEvent.change(box, { target: { value: 'insert template' } });
+      fireEvent.keyDown(box, { key: 'Enter' });
+      const picker = await screen.findByLabelText('Template name');
+      await screen.findByRole('option', { name: 'Meeting' });
+      fireEvent.keyDown(picker, { key: 'Enter' });
+      return io;
+    }
+
+    it('puts one into a note being edited, its properties at the top', async () => {
+      const io = await insertInto('edit');
+      await waitFor(() => expect(io.text('/v/Beta.md')).toContain('About Beta'), { timeout: 4000 });
+      expect(io.text('/v/Beta.md')).toMatch(/^---\nkind: log\n---\n/);
+      expect(screen.queryByLabelText('Template name')).toBeNull();
+    });
+
+    it('adds it to the end of a note being read', async () => {
+      const io = await insertInto('read');
+      await waitFor(() => expect(io.text('/v/Beta.md')).toContain('About Beta'), { timeout: 4000 });
+      expect(io.text('/v/Beta.md')).toBe('---\nkind: log\n---\nBeta body\nAbout Beta\n');
+    });
+  });
 });

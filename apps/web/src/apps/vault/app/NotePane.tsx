@@ -1,9 +1,10 @@
 import { BookOpen, ChevronLeft, ChevronRight, PencilLine, Trash2 } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, type RefObject } from 'react';
 
 import { openInCode } from '@/system/open';
 
 import { LazyNoteEditor } from '../features/editor/LazyNoteEditor';
+import type { NoteEditorHandle } from '../features/editor/NoteEditor';
 import { preloadNoteEditor } from '../features/editor/preload';
 import { Breadcrumb } from '../features/note/Breadcrumb';
 import { InlineTitle } from '../features/note/InlineTitle';
@@ -34,6 +35,7 @@ interface NotePaneProps {
   onShowBacklinks: () => void;
   onBack: () => void;
   onForward: () => void;
+  editor: RefObject<NoteEditorHandle | null>;
 }
 
 /** One note: its path, how it's saving, whatever's wrong, and the note itself. */
@@ -52,6 +54,7 @@ export function NotePane({
   onShowBacklinks,
   onBack,
   onForward,
+  editor,
 }: NotePaneProps) {
   const { store, index, io, root } = engine;
   const { rel, mode } = tab;
@@ -208,6 +211,7 @@ export function NotePane({
             nav={nav}
             resolve={(linked) => resolver.resolve(linked, rel)}
             listed={listed}
+            handle={editor}
           />
         )}
       </div>

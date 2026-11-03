@@ -74,3 +74,16 @@ describe('readVaultSettings', () => {
     ]);
   });
 });
+
+describe('template date formats', () => {
+  it('follow templates.json, and stay Obsidian’s own when it says nothing', async () => {
+    const custom = await read({
+      '/v/.obsidian/templates.json': '{"folder":"T","dateFormat":"DD/MM","timeFormat":"h:mm"}',
+    });
+    expect(custom.templateDateFormat).toBe('DD/MM');
+    expect(custom.templateTimeFormat).toBe('h:mm');
+    const plain = await read({ '/v/.obsidian/templates.json': '{"folder":"T"}' });
+    expect(plain.templateDateFormat).toBe('YYYY-MM-DD');
+    expect(plain.templateTimeFormat).toBe('HH:mm');
+  });
+});

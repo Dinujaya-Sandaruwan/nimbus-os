@@ -21,7 +21,12 @@ function weekday(date: Date, day: number): Date {
  */
 export function applyTemplate(
   template: string,
-  { title, now, dateFormat = 'YYYY-MM-DD' }: { title: string; now: Date; dateFormat?: string },
+  {
+    title,
+    now,
+    dateFormat = 'YYYY-MM-DD',
+    timeFormat = 'HH:mm',
+  }: { title: string; now: Date; dateFormat?: string; timeFormat?: string },
 ): string {
   return template.replace(
     /\{\{\s*([a-zA-Z]+)\s*(?::([^}]*?))?\s*\}\}/g,
@@ -31,7 +36,7 @@ export function applyTemplate(
       const written = given?.trim() === '' ? undefined : given?.trim();
       const stamp = (date: Date, fallback = dateFormat) => formatMoment(date, written ?? fallback);
       if (key === 'date') return stamp(now);
-      if (key === 'time') return stamp(now, 'HH:mm');
+      if (key === 'time') return stamp(now, timeFormat);
       if (key === 'yesterday') return stamp(plusDays(now, -1));
       if (key === 'tomorrow') return stamp(plusDays(now, 1));
       const day = DAY_NAMES.indexOf(key);
