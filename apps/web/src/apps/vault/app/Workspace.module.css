@@ -23,6 +23,7 @@
 }
 
 .shell {
+  container: vault-window / inline-size;
   position: absolute;
   inset: 0;
   display: flex;
@@ -48,8 +49,10 @@
 
 .left {
   display: flex;
-  flex: none;
+  /* A window drawn in on panels set wide takes it from them, down to their least. */
+  flex: 0 1 auto;
   position: relative;
+  min-width: 180px;
   z-index: 1;
   flex-direction: column;
   min-height: 0;
@@ -57,6 +60,13 @@
   background: var(--glass-bg);
   backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
   -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
+  animation: panelIn 120ms ease-out;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+  }
 }
 
 .leftBar {
@@ -248,7 +258,8 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  min-width: 0;
+  /* What ResizeHandle leaves a note when dragging; a smaller window gets all there is. */
+  min-width: min(320px, 100cqw);
   min-height: 0;
   background: var(--surface);
 }
@@ -523,15 +534,76 @@
 
 .right {
   position: relative;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 200px;
   min-height: 0;
   overflow: hidden;
   border-left: 0.5px solid var(--separator);
   background: var(--surface-raised);
+  animation: panelIn 120ms ease-out;
+}
+
+/*
+ * Too narrow to sit beside the note, a panel slides over it when asked for and
+ * takes no room when not. These widths are the ones in useSidePanels.
+ */
+.scrim {
+  position: absolute;
+  z-index: 2;
+  inset: 40px 0 0;
+  background: rgb(0 0 0 / 24%);
+  animation: panelIn 140ms ease-out;
+}
+
+@container vault-window (width < 900px) {
+  .right {
+    position: absolute;
+    z-index: 3;
+    inset: 40px 0 0 auto;
+    max-width: 80cqw;
+    box-shadow: var(--shadow-lg);
+    animation: slideFromRight 140ms ease-out;
+  }
+}
+
+@container vault-window (width < 640px) {
+  /* Opaque, as nothing should show through the words of a note under it. */
+  .left {
+    position: absolute;
+    z-index: 3;
+    inset: 0 auto 0 0;
+    max-width: 80cqw;
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: slideFromLeft 140ms ease-out;
+  }
+}
+
+@keyframes slideFromRight {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .meterUnknown {
+  .meterUnknown,
+  .left,
+  .right,
+  .scrim {
     animation: none;
+  }
+
+  .meterFill {
+    transition: none;
   }
 }

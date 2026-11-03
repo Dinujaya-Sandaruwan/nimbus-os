@@ -52,6 +52,7 @@ import { Sidebar } from './Sidebar';
 import { loadStored, saveStored } from './storage';
 import type { Engine } from './useEngine';
 import { PANEL_LIMITS, useLayout, withRecent } from './useLayout';
+import { useSidePanels } from './useSidePanels';
 import { useInsertTemplate } from './useInsertTemplate';
 import { useShortcuts } from './useShortcuts';
 import { useVaultActions } from './useVaultActions';
@@ -67,9 +68,6 @@ interface WorkspaceProps {
 }
 
 const OPEN_COMMANDS = 'View: Command Palette…';
-
-/** Below this the links panel gives way, as a note needs the room more. */
-const WIDE_ENOUGH_FOR_LINKS = 900;
 
 const isDragArea = (target: EventTarget) =>
   !(target as HTMLElement).closest('button, input, [role="tab"]');
@@ -89,6 +87,19 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   const [busy, setBusy] = useState(0);
   const [treeReveal, setTreeReveal] = useState<string | null>(null);
 
+  const active = activeTab(tabs);
+  const activeNote = active?.kind === 'note' ? active.rel : null;
+  const shell = useRef<HTMLDivElement>(null);
+  const panels = useSidePanels({
+    shell,
+    layout,
+    update,
+    showing: `${active?.id ?? ''}${activeNote ?? ''}`,
+    focused: win.focused,
+    measureAgain: status,
+  });
+  const { show: showPanel, toggle: togglePanel } = panels;
+
   const track = useCallback(<T,>(work: Promise<T>): Promise<T> => {
     setBusy((count) => count + 1);
     return work.finally(() => setBusy((count) => count - 1));
@@ -98,9 +109,10 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     (next: string) => {
       setQuery(next);
       setSearchFocus((count) => count + 1);
-      update({ leftOpen: true, leftPanel: 'search' });
+      update({ leftPanel: 'search' });
+      showPanel('left');
     },
-    [update],
+    [update, showPanel],
   );
   const onExpandFolder = useCallback(
     (folder: string) =>
@@ -155,9 +167,6 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     for (const rel of held.current) if (!now.has(rel)) store.release(rel);
     held.current = now;
   }, [tabs, store]);
-
-  const active = activeTab(tabs);
-  const activeNote = active?.kind === 'note' ? active.rel : null;
 
   // The graph and links keep talking about the last note shown, even with the graph in front.
   const [lastNote, setLastNote] = useState<string | null>(null);
@@ -218,24 +227,23 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   };
   const showSearch = () => {
     setSearchFocus((count) => count + 1);
-    update({ leftOpen: true, leftPanel: 'search' });
+    update({ leftPanel: 'search' });
+    showPanel('left');
   };
   /** Opens the file tree down to a file or folder and points it out. */
   const revealInTree = useCallback(
     (rel: string, isFolder: boolean) => {
       setTreeReveal(rel);
+      showPanel('left');
       update((current) => ({
-        leftOpen: true,
         leftPanel: 'files',
         expanded: [
           ...new Set([...current.expanded, ...ancestors(rel), ...(isFolder ? [rel] : [])]),
         ],
       }));
     },
-    [update],
+    [update, showPanel],
   );
-  const toggleLeft = () => update((current) => ({ leftOpen: !current.leftOpen }));
-  const toggleRight = () => update((current) => ({ rightOpen: !current.rightOpen }));
 
   useShortcuts(win.focused, {
     switcher: () => setPalette((open) => (open === 'notes' ? null : 'notes')),
@@ -301,13 +309,13 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
           { type: 'separator' },
           {
             label: 'Sidebar',
-            checked: layout.leftOpen,
-            onSelect: () => update((current) => ({ leftOpen: !current.leftOpen })),
+            checked: panels.leftShown,
+            onSelect: () => togglePanel('left'),
           },
           {
             label: 'Links Panel',
-            checked: layout.rightOpen,
-            onSelect: () => update((current) => ({ rightOpen: !current.rightOpen })),
+            checked: panels.rightShown,
+            onSelect: () => togglePanel('right'),
           },
         ],
       },
@@ -323,7 +331,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
             shortcut: '⌘⇧F',
             onSelect: () => {
               setSearchFocus((count) => count + 1);
-              update({ leftOpen: true, leftPanel: 'search' });
+              update({ leftPanel: 'search' });
+              showPanel('left');
             },
           },
         ],
@@ -332,8 +341,10 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     [
       active,
       activeNote,
-      layout.leftOpen,
-      layout.rightOpen,
+      panels.leftShown,
+      panels.rightShown,
+      togglePanel,
+      showPanel,
       newNote,
       newFolder,
       openAnotherVault,
@@ -348,20 +359,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
 
   /* ---------------------------------------------------------------- width */
 
-  const [wide, setWide] = useState(true);
-  const shell = useRef<HTMLDivElement>(null);
   const leftPanel = useRef<HTMLElement>(null);
   const rightPanel = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const element = shell.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setWide(entry.contentRect.width >= WIDE_ENOUGH_FOR_LINKS);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-    // The shell only appears once the vault's been found.
-  }, [status]);
 
   /* ---------------------------------------------------------------- views */
 
@@ -385,7 +384,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   }
 
   const expanded = new Set(layout.expanded);
-  const graphRight = layout.rightOpen && wide;
+  // In a narrow window the sidebar comes and goes over the note, leaving the bar as it was.
+  const sidebarBeside = panels.leftShown && !panels.leftFloats;
   const startDrag = (event: React.PointerEvent<HTMLElement>) => {
     if (isDragArea(event.target)) win.startDrag(event);
   };
@@ -403,7 +403,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       listed={listed}
     >
       <div ref={shell} className={styles.shell} data-vault-shell>
-        {layout.leftOpen && (
+        {panels.floating && <div className={styles.scrim} onClick={panels.closeFloating} />}
+        {panels.leftShown && (
           <aside
             ref={leftPanel}
             className={styles.left}
@@ -420,7 +421,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                 className={styles.barButton}
                 aria-label="Hide the sidebar"
                 title="Hide the sidebar"
-                onClick={toggleLeft}
+                onClick={() => togglePanel('left')}
               >
                 <PanelLeft size={15} />
               </button>
@@ -488,30 +489,32 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                 />
               )}
             </Sidebar>
-            <ResizeHandle
-              label="Resize the sidebar"
-              edge="right"
-              panel={leftPanel}
-              width={layout.leftWidth}
-              {...PANEL_LIMITS.left}
-              onResize={(leftWidth) => update({ leftWidth })}
-            />
+            {!panels.leftFloats && (
+              <ResizeHandle
+                label="Resize the sidebar"
+                edge="right"
+                panel={leftPanel}
+                width={layout.leftWidth}
+                {...PANEL_LIMITS.left}
+                onResize={(leftWidth) => update({ leftWidth })}
+              />
+            )}
           </aside>
         )}
 
         <main className={styles.main}>
           <div
-            className={`${styles.mainBar} ${layout.leftOpen ? '' : styles.clearLights}`}
+            className={`${styles.mainBar} ${sidebarBeside ? '' : styles.clearLights}`}
             onPointerDown={startDrag}
             onDoubleClick={toggleMaximize}
           >
-            {!layout.leftOpen && (
+            {!sidebarBeside && (
               <button
                 type="button"
                 className={styles.barButton}
                 aria-label="Show the sidebar"
                 title="Show the sidebar"
-                onClick={toggleLeft}
+                onClick={() => togglePanel('left')}
               >
                 <PanelLeft size={15} />
               </button>
@@ -541,17 +544,15 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
             >
               <Network size={15} />
             </button>
-            {wide && (
-              <button
-                type="button"
-                className={styles.barButton}
-                aria-label={layout.rightOpen ? 'Hide the links panel' : 'Show the links panel'}
-                title={layout.rightOpen ? 'Hide the links panel' : 'Show the links panel'}
-                onClick={toggleRight}
-              >
-                <PanelRight size={15} />
-              </button>
-            )}
+            <button
+              type="button"
+              className={styles.barButton}
+              aria-label={panels.rightShown ? 'Hide the links panel' : 'Show the links panel'}
+              title={panels.rightShown ? 'Hide the links panel' : 'Show the links panel'}
+              onClick={() => togglePanel('right')}
+            >
+              <PanelRight size={15} />
+            </button>
           </div>
           <div className={styles.pane}>
             {busy > 0 && <ProgressBar />}
@@ -588,7 +589,10 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                 onRevealFolder={(folder) => revealInTree(folder, true)}
                 onRename={(name) => tree.rename(active.rel, name, false)}
                 backlinks={links.backlinks.get(active.rel)?.length ?? 0}
-                onShowBacklinks={() => update({ rightOpen: true, rightTab: 'backlinks' })}
+                onShowBacklinks={() => {
+                  update({ rightTab: 'backlinks' });
+                  showPanel('right');
+                }}
                 onBack={back}
                 onForward={forward}
               />
@@ -667,21 +671,23 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
           </div>
         </main>
 
-        {graphRight && (
+        {panels.rightShown && (
           <aside
             ref={rightPanel}
             className={styles.right}
             style={{ width: layout.rightWidth }}
             aria-label="Links and outline"
           >
-            <ResizeHandle
-              label="Resize the links panel"
-              edge="left"
-              panel={rightPanel}
-              width={layout.rightWidth}
-              {...PANEL_LIMITS.right}
-              onResize={(rightWidth) => update({ rightWidth })}
-            />
+            {!panels.rightFloats && (
+              <ResizeHandle
+                label="Resize the links panel"
+                edge="left"
+                panel={rightPanel}
+                width={layout.rightWidth}
+                {...PANEL_LIMITS.right}
+                onResize={(rightWidth) => update({ rightWidth })}
+              />
+            )}
             <LinksPanel
               tab={layout.rightTab}
               onTabChange={(rightTab) => update({ rightTab })}

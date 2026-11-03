@@ -312,4 +312,84 @@ describe('Workspace', () => {
       expect(io.text('/v/Beta.md')).toBe('---\nkind: log\n---\nBeta body\nAbout Beta\n');
     });
   });
+
+  describe('in a narrow window', () => {
+    function narrow(width: number) {
+      const watching: { element: Element; callback: ResizeObserverCallback }[] = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(private readonly callback: ResizeObserverCallback) {}
+          observe(element: Element) {
+            watching.push({ element, callback: this.callback });
+          }
+          disconnect() {
+            return undefined;
+          }
+        },
+      );
+      return async () => {
+        await screen.findByRole('button', { name: 'Graph' });
+        const shell = watching.find(({ element }) => element.hasAttribute('data-vault-shell'));
+        act(() =>
+          shell?.callback(
+            [{ contentRect: { width } } as ResizeObserverEntry],
+            {} as ResizeObserver,
+          ),
+        );
+      };
+    }
+
+    it('keeps the sidebar out of the way until asked, then floats it over the note', async () => {
+      const resize = narrow(500);
+      open();
+      await resize();
+      expect(screen.queryByRole('complementary', { name: /Files, search/ })).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show the sidebar' }));
+      fireEvent.click(await noteRow('Alpha'));
+      await screen.findByRole('heading', { name: 'Alpha heading' });
+      // Choosing a note is what it was asked for, so it goes.
+      expect(screen.queryByRole('complementary', { name: /Files, search/ })).toBeNull();
+    });
+
+    it('lets one panel float at a time, shut by Escape', async () => {
+      const resize = narrow(500);
+      open();
+      await resize();
+      fireEvent.click(screen.getByRole('button', { name: 'Show the sidebar' }));
+      expect(screen.getByRole('complementary', { name: /Files, search/ })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show the links panel' }));
+      expect(screen.queryByRole('complementary', { name: /Files, search/ })).toBeNull();
+      expect(screen.getByRole('complementary', { name: /Links and outline/ })).toBeInTheDocument();
+
+      fireEvent.keyDown(window, { key: 'Escape' });
+      await waitFor(() =>
+        expect(screen.queryByRole('complementary', { name: /Links and outline/ })).toBeNull(),
+      );
+    });
+
+    it('keeps the sidebar beside the note, and floats only the links panel, at a middling width', async () => {
+      const resize = narrow(760);
+      open();
+      await resize();
+      expect(screen.getByRole('complementary', { name: /Files, search/ })).toBeInTheDocument();
+      expect(screen.queryByRole('complementary', { name: /Links and outline/ })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Show the links panel' }));
+      expect(screen.getByRole('complementary', { name: /Links and outline/ })).toBeInTheDocument();
+      expect(screen.queryByRole('separator', { name: 'Resize the links panel' })).toBeNull();
+    });
+
+    it('remembers the wide window’s choice while panels are borrowed', async () => {
+      const resize = narrow(500);
+      open();
+      await resize();
+      const saved = () => JSON.stringify(Object.entries(localStorage));
+      const before = saved();
+      fireEvent.click(screen.getByRole('button', { name: 'Show the sidebar' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Hide the sidebar' }));
+      expect(saved()).toBe(before);
+    });
+  });
 });
