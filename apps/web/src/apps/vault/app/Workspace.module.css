@@ -1,3 +1,27 @@
+/*
+ * Vault's own purple, from Obsidian's family and close to the Dracula theme the
+ * owner's vault uses. The desktop's accent tokens are re-pointed only inside
+ * this element, so everything in Vault follows and nothing outside it changes.
+ */
+.shell,
+.waiting {
+  --vault-accent: #6f52d9;
+  --vault-accent-contrast: #ffffff;
+  --accent: var(--vault-accent);
+  --accent-soft: color-mix(in srgb, var(--vault-accent) 14%, transparent);
+  --accent-contrast: var(--vault-accent-contrast);
+}
+
+:global(:root[data-theme='dark']) .shell,
+:global(:root[data-theme='dark']) .waiting {
+  --vault-accent: #bd93f9;
+  --vault-accent-contrast: #1c1d22;
+}
+
+.shell ::selection {
+  background: color-mix(in srgb, var(--vault-accent) 30%, transparent);
+}
+
 .shell {
   position: absolute;
   inset: 0;
