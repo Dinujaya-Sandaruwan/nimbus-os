@@ -1,5 +1,6 @@
 /** Telling footnote links from other links, and reading a footnote's words. */
 import { attrLocal, collapseSpace } from '../../shared/epub/markup';
+import { fragmentTarget } from './locate';
 
 const NOTE_MARKER = /^[[(]?(\d{1,4}|[*†‡§]+|[a-z]|[ivxlc]{1,5})[\])]?[.:]?$/i;
 const NOTE_TYPES = /\b(footnote|endnote|rearnote|note)\b/;
@@ -35,4 +36,27 @@ export function noteParagraphs(target: Element): string[] {
   if (useful.length > 0) return useful;
   const text = collapseSpace(block.textContent);
   return text ? [text] : [];
+}
+
+/**
+ * The note a link points to, if it is one. Converters that split long files can leave an
+ * empty copy of a note at the end of one chapter with its words in the next, under the
+ * same id, so an empty note is looked for once more there.
+ */
+export async function findNote(
+  link: Element,
+  spine: number,
+  fragment: string,
+  chapterDocument: (spine: number) => Promise<Document>,
+  chapters: number,
+): Promise<{ spine: number; paragraphs: string[] } | null> {
+  for (const at of [spine, spine + 1]) {
+    if (at >= chapters) break;
+    const target = fragmentTarget(await chapterDocument(at), fragment);
+    if (!target) return null;
+    if (!isNoteLink(link) && !isNoteTarget(target)) return null;
+    const paragraphs = noteParagraphs(target);
+    if (paragraphs.length > 0) return { spine: at, paragraphs };
+  }
+  return null;
 }

@@ -23,10 +23,10 @@ import { IconButton, MessageScreen, Spinner } from '../../shared/ui';
 import { useDelayed } from '../../shared/usePending';
 
 import { AppearancePopover } from './AppearancePopover';
-import { isNoteLink, isNoteTarget, noteParagraphs } from './footnote';
+import { findNote } from './footnote';
 import { FootnotePopover, type Footnote } from './FootnotePopover';
 import type { BookFrame } from './frame';
-import { excerptAt, fragmentTarget } from './locate';
+import { excerptAt } from './locate';
 import { paintFrame, type Marks } from './paintFrame';
 import { ReadAloudDock } from './ReadAloud';
 import { timeLeft } from './stats';
@@ -267,15 +267,13 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
       void jump({ spine });
       return;
     }
-    void book.chapterDocument(spine).then((doc) => {
-      const target = fragmentTarget(doc, fragment);
-      const paragraphs = target && (isNoteLink(link) || isNoteTarget(target)) ? noteParagraphs(target) : [];
-      if (paragraphs.length === 0) {
+    void findNote(link, spine, fragment, (at) => book.chapterDocument(at), book.spine.length).then((note) => {
+      if (!note) {
         void jump({ spine, fragment });
         return;
       }
       const box = toStage(frame, new DOMRect(event.clientX, event.clientY, 0, 16));
-      setFootnote({ paragraphs, x: box?.left ?? 0, y: box?.top ?? 0, spine, fragment });
+      setFootnote({ paragraphs: note.paragraphs, x: box?.left ?? 0, y: box?.top ?? 0, spine: note.spine, fragment });
     });
   }
 
