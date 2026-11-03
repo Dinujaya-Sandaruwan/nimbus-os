@@ -53,10 +53,13 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
   const { setTabs, track, onSearch, onExpandFolder, onMoved } = wiring;
 
   return useMemo(() => {
-    const showNew = (rel: string) => {
+    const showNew = (rel: string, options: OpenOptions = {}) => {
       // A new note is there to be written in.
       setTabs((state) => {
-        const opened = openNote(state, rel);
+        const opened = openNote(state, rel, {
+          newTab: options.newTab,
+          target: targetOf(options),
+        });
         const tab = activeTab(opened);
         return tab ? setMode(opened, tab.id, 'edit') : opened;
       });
@@ -101,7 +104,7 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
           });
         creating.set(key, making);
         const rel = await making;
-        if (rel) await open(rel, options);
+        if (rel) showNew(rel, options);
       },
       search: onSearch,
     };

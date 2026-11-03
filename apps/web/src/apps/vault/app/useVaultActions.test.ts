@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useNotificationsStore } from '@/stores/notifications';
 
+import { activeTab, NO_TABS, openNote, type TabsState } from '../features/tabs/tabs';
 import { DocumentStore } from '../shared/data/DocumentStore';
 import { FakeIo } from '../shared/data/fake-io';
 import { VaultIndex } from '../shared/data/VaultIndex';
@@ -15,6 +16,7 @@ import { useVaultActions } from './useVaultActions';
 const moves = vi.hoisted(() => ({
   rename: null as ((rel: string, name: string) => string | null) | null,
   move: null as ((rel: string, folder: string) => string | null) | null,
+  create: null as ((target: string) => string | null) | null,
 }));
 vi.mock('../shared/ops', async (actual) => ({
   ...(await actual<typeof Ops>()),
@@ -22,6 +24,8 @@ vi.mock('../shared/ops', async (actual) => ({
     Promise.resolve(moves.rename?.(rel, name) ?? null),
   moveEntry: (_root: string, rel: string, folder: string) =>
     Promise.resolve(moves.move?.(rel, folder) ?? null),
+  createLinkedNote: (_root: string, target: string) =>
+    Promise.resolve(moves.create?.(target) ?? null),
 }));
 
 async function setup(tree: Record<string, string>) {
@@ -59,7 +63,20 @@ async function setup(tree: Record<string, string>) {
       onMoved,
     }),
   );
-  return { io, store, onMoved, onExpandFolder, setTabs, tree: result.current.tree };
+  moves.create = (target) => {
+    const next = `${target}.md`;
+    io.put(`/v/${next}`, '');
+    return next;
+  };
+  return {
+    io,
+    store,
+    onMoved,
+    onExpandFolder,
+    setTabs,
+    tree: result.current.tree,
+    nav: result.current.nav,
+  };
 }
 
 const toasts = () => useNotificationsStore.getState().items.map(({ title }) => title);
@@ -69,6 +86,40 @@ beforeEach(() => {
 });
 afterEach(() => {
   moves.rename = null;
+});
+
+describe('following a link', () => {
+  /** What the tabs come to, from one note being read, once the link has been followed. */
+  function tabsAfter(setTabs: ReturnType<typeof vi.fn>) {
+    const start = openNote(NO_TABS, 'Here.md');
+    return setTabs.mock.calls.reduce<TabsState>(
+      (state, [update]) => (update as (from: TabsState) => TabsState)(state),
+      start,
+    );
+  }
+
+  it('opens a note that’s there just as it was', async () => {
+    const { nav, setTabs } = await setup({ '/v/Here.md': '[[There]]', '/v/There.md': 'text' });
+    await act(() => nav.follow('There', 'Here.md'));
+    expect(activeTab(tabsAfter(setTabs))).toMatchObject({ rel: 'There.md', mode: 'read' });
+  });
+
+  it('opens one it had to make ready for writing', async () => {
+    const { io, nav, setTabs } = await setup({ '/v/Here.md': '[[Missing]]' });
+    await act(() => nav.follow('Missing', 'Here.md'));
+    expect(io.text('/v/Missing.md')).toBe('');
+    expect(activeTab(tabsAfter(setTabs))).toMatchObject({ rel: 'Missing.md', mode: 'edit' });
+  });
+
+  it('keeps to a new tab when that’s what was asked for', async () => {
+    const { nav, setTabs } = await setup({ '/v/Here.md': '[[Missing]]' });
+    await act(() => nav.follow('Missing', 'Here.md', { newTab: true }));
+    const tabs = tabsAfter(setTabs);
+    expect(tabs.tabs.map(({ rel, mode }) => [rel, mode])).toEqual([
+      ['Here.md', 'read'],
+      ['Missing.md', 'edit'],
+    ]);
+  });
 });
 
 describe('renaming a note', () => {
