@@ -9,6 +9,7 @@ import {
   secondSource,
   sourceFromFile,
   sourceFromPath,
+  withDistinctLabel,
   type SubtitleSource,
 } from './tracks';
 import { useCueTrack } from './useCueTrack';
@@ -86,7 +87,9 @@ export function useSubtitles(film: FilmSource): SubtitlesState {
   const add = useCallback(
     (source: SubtitleSource) => {
       setSources((known) =>
-        known.some((other) => other.id === source.id) ? known : [...known, source],
+        known.some((other) => other.id === source.id)
+          ? known
+          : [...known, withDistinctLabel(source, known)],
       );
       choose(source, false);
     },

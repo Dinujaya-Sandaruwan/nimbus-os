@@ -15,6 +15,8 @@ export interface SubtitleSource {
   path: string | null;
   /** Lines already read, for a file dropped from the computer. */
   cues: Cue[] | null;
+  /** The name of a file added by hand, to tell it from a track with the same language. */
+  fileName?: string;
 }
 
 const SUBTITLE_FILE = /\.(srt|vtt|ass|ssa)$/i;
@@ -138,12 +140,21 @@ export async function sourceFromFile(file: File): Promise<SubtitleSource> {
     language: inSinhala ? 'si' : named.language,
     path: null,
     cues,
+    fileName: stemOf(file.name),
   };
 }
 
 /** A subtitle file from elsewhere in the machine, say dragged from Files. */
 export function sourceFromPath(path: string): SubtitleSource {
-  return { id: path, ...describeName(basename(path)), path, cues: null };
+  const name = basename(path);
+  return { id: path, ...describeName(name), path, cues: null, fileName: stemOf(name) };
+}
+
+/** A file added by hand, named after the file if the list already has that label. */
+export function withDistinctLabel(source: SubtitleSource, known: SubtitleSource[]): SubtitleSource {
+  const taken = known.some((other) => other.id !== source.id && other.label === source.label);
+  if (!taken || !source.fileName) return source;
+  return { ...source, label: `${source.label} (${source.fileName})` };
 }
 
 /** The source to show beside `first`, from the language wanted. It never repeats the first. */

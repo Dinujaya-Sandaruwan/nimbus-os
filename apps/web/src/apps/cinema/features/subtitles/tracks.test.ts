@@ -7,6 +7,7 @@ import {
   sortSources,
   sourceFromName,
   stemOf,
+  withDistinctLabel,
 } from './tracks';
 
 const named = (name: string, film = 'Some Film (2016)') =>
@@ -105,5 +106,30 @@ describe('secondSource', () => {
   it('gives nothing when it is off or the film lacks that language', () => {
     expect(secondSource([english, sinhala], 'off', english)).toBeNull();
     expect(secondSource([english], 'si', english)).toBeNull();
+  });
+});
+
+describe('withDistinctLabel', () => {
+  const inFolder = {
+    id: 'a',
+    label: 'English',
+    language: 'en',
+    machine: false,
+    path: '/a',
+    cues: null,
+  };
+  const added = { ...inFolder, id: 'b', path: '/b', fileName: 'Some Film.en' };
+
+  it('names a file after itself when the list already has its label', () => {
+    expect(withDistinctLabel(added, [inFolder]).label).toBe('English (Some Film.en)');
+  });
+
+  it('leaves a label nothing else uses', () => {
+    expect(withDistinctLabel(added, []).label).toBe('English');
+    expect(withDistinctLabel({ ...added, label: 'Sinhala' }, [inFolder]).label).toBe('Sinhala');
+  });
+
+  it('leaves a track with no file name', () => {
+    expect(withDistinctLabel({ ...inFolder, id: 'c' }, [inFolder]).label).toBe('English');
   });
 });
