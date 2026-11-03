@@ -57,8 +57,8 @@ function useDocument(path: string | null): Loaded {
         const type = typeOfEntry(entry);
         const data = await fs.read(path);
         if (type.category === 'pdf') {
-          const { pdfjs } = await import('@/lib/pdf');
-          const loading = pdfjs.getDocument({ data });
+          const { loadPdf } = await import('@/lib/pdf');
+          const loading = loadPdf(data);
           task = loading;
           const doc = await loading.promise;
           if (!run.cancelled) setLoaded({ kind: 'pdf', doc, entry });

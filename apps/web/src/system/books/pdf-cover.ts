@@ -32,8 +32,8 @@ function toWebp(canvas: HTMLCanvasElement): Promise<Blob | null> {
  * if nothing shows, or if it can't be drawn. Takes over `data`'s buffer.
  */
 export async function pdfCover(data: Uint8Array, signal?: AbortSignal): Promise<Blob | null> {
-  const { pdfjs } = await import('@/lib/pdf');
-  const task = pdfjs.getDocument({ data });
+  const { loadPdf } = await import('@/lib/pdf');
+  const task = loadPdf(data);
   const stop = () => void task.destroy();
   signal?.addEventListener('abort', stop, { once: true });
   try {

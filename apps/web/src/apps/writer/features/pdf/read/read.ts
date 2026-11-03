@@ -44,9 +44,9 @@ function properties(info: PdfInfoDictionary): DocProperties {
 }
 
 export async function readPdf(bytes: Uint8Array): Promise<PMNode> {
-  const { pdfjs } = await import('@/lib/pdf');
+  const { loadPdf } = await import('@/lib/pdf');
   // pdf.js takes the buffer over, so it's given a copy.
-  const task = pdfjs.getDocument({ data: bytes.slice() });
+  const task = loadPdf(bytes.slice());
   try {
     const pdf = await task.promise;
     const pages: PdfPage[] = [];
