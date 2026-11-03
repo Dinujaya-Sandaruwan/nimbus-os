@@ -6,6 +6,7 @@ import {
   EMPTY_FOLDERS,
   fileSkipReason,
   folderSkipReason,
+  looseFilesIn,
   MAX_FILE,
 } from './documents.mjs';
 
@@ -18,6 +19,16 @@ test('takes the folders the owner named, under the names they gave', () => {
   assert.equal(sources[1].from, '/d/My-Notess');
   assert.equal(sources[5].from, '/d/User Files (Dinujaya)/For Univercity');
   assert.deepEqual(EMPTY_FOLDERS, ['Aventrix Digital', 'IEEE Society']);
+});
+
+test('reads a list of single files, one path per line', () => {
+  const list = '# books\n~/Some Folder/a file.pdf\n\n  /elsewhere/b.pdf  \n~other/c.pdf\n';
+  assert.deepEqual(looseFilesIn(list, '/home/me'), [
+    '/home/me/Some Folder/a file.pdf',
+    '/elsewhere/b.pdf',
+    '~other/c.pdf',
+  ]);
+  assert.deepEqual(looseFilesIn('', '/home/me'), []);
 });
 
 test('keeps a vault settings folder but not version history or installed code', () => {

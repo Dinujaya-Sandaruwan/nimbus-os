@@ -134,7 +134,8 @@ you deploy publicly, rather than relying on this lock.
 `pnpm image:documents` packs the owner's folders, named in
 `tools/image/scripts/documents.mjs`, into `apps/web/.documents-pack`, and machines
 add them to `~/Documents` when they next start. Files already in a machine are
-never replaced, and the source folders are only ever read.
+never replaced, and the source folders are only ever read. Single files go in
+`tools/image/documents-files.txt`, git-ignored, one path per line.
 
 **Documents are local only.** They hold agreements, coursework and private notes.
 Like the books, the pack is git-ignored, only the development and preview servers

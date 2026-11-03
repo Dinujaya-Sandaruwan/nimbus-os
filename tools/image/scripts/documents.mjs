@@ -20,6 +20,19 @@ export function documentSources(documents) {
   ];
 }
 
+/**
+ * The single files named in a list, one path per line. A blank line or one starting
+ * with # is skipped, and ~ means the home folder. The list stays out of git, because
+ * these names are the owner's.
+ */
+export function looseFilesIn(text, home) {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+    .map((line) => (line === '~' || line.startsWith('~/') ? join(home, line.slice(1)) : line));
+}
+
 /** Folders the owner asked for that start empty. */
 export const EMPTY_FOLDERS = ['Aventrix Digital', 'IEEE Society'];
 

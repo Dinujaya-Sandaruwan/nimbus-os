@@ -3,7 +3,10 @@
 // (system/vm/worker/merge-tree.ts). They hold agreements, coursework and private
 // notes, for this machine alone: docs/deploy.md says why.
 //
-// Usage: pnpm image:documents [--documents=<folder>] [--out=<folder>] [--report=<file>] [--dry-run]
+// Usage: pnpm image:documents [--documents=<folder>] [--files=<list>] [--out=<folder>] [--report=<file>] [--dry-run]
+//
+// Besides the folders in documents.mjs, the files named in tools/image/documents-files.txt
+// (one path per line, ignored by git) land directly in ~/Documents.
 //
 // The source folders are only ever read. Files are handled one at a time so a
 // big pack doesn't crowd out everything else on the computer.
@@ -15,10 +18,16 @@
 // and what stayed behind to tools/image/documents-report.txt, also ignored.
 import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { documentSources, EMPTY_FOLDERS, fileSkipReason, folderSkipReason } from './documents.mjs';
+import {
+  documentSources,
+  EMPTY_FOLDERS,
+  fileSkipReason,
+  folderSkipReason,
+  looseFilesIn,
+} from './documents.mjs';
 import { blobStore, OWNER_ID, packIndex, S_IFDIR, S_IFREG, writeIndex } from './pack-common.mjs';
 import { COMPRESSED } from './project-filter.mjs';
 
@@ -32,6 +41,7 @@ const dryRun = process.argv.includes('--dry-run');
 const documents = resolve(option('documents') ?? join(homedir(), 'Documents'));
 const outDir = resolve(option('out') ?? join(webApp, '.documents-pack'));
 const reportPath = resolve(option('report') ?? join(here, '..', 'documents-report.txt'));
+const fileList = resolve(option('files') ?? join(here, '..', 'documents-files.txt'));
 const BLOB_PREFIX = '../documents/';
 
 const inside = (parent, path) => {
@@ -144,6 +154,17 @@ for (const { name, from } of sources) {
   }
   const folder = await packFolder(name, from);
   if (folder) fsroot.push(folder);
+}
+const listed = await readFile(fileList, 'utf8').catch(() => '');
+for (const path of looseFilesIn(listed, homedir())) {
+  const st = await lstat(path).catch(() => null);
+  const reason = st?.isFile() ? fileSkipReason(basename(path), st.size) : 'missing source file';
+  if (reason) {
+    leave(reason, path);
+    continue;
+  }
+  const file = await packFile(basename(path), path, st);
+  if (file) fsroot.push(file);
 }
 // A fixed time, so that these two don't change the version on every run.
 for (const name of EMPTY_FOLDERS) fsroot.push(folderNode(name, 0, []));
