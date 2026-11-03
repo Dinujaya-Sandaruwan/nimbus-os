@@ -25,6 +25,7 @@ import { Panels } from './Panels';
 import { PillNav, Sidebar } from './Sidebar';
 import { useMusicMenus } from './useMusicMenus';
 import { useOpenRequest } from './useOpenRequest';
+import { useSessionPersistence } from './useSessionPersistence';
 import { useShortcuts } from './useShortcuts';
 import { Views } from './Views';
 import styles from './Shell.module.css';
@@ -100,11 +101,12 @@ export function Shell({ args }: { args: Record<string, unknown> | undefined }) {
     track?.artist ?? '',
   );
 
-  useOpenRequest(args, catalogue);
+  const opening = useOpenRequest(args, catalogue);
+  useSessionPersistence(catalogue, opening);
   useMusicMenus(windowControls.id, catalogue.folder);
   const onKeyDown = useShortcuts(root);
 
-  // Quitting Music stops the music.
+  // Quitting Music stops the music, after the hook above has saved where it was.
   useEffect(() => () => stop('music'), []);
 
   const { setTitle, focused } = windowControls;
