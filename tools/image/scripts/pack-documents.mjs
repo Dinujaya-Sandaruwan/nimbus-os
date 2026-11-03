@@ -81,6 +81,19 @@ const folderNode = (name, mtime, children) => [
   children,
 ];
 
+/** A file's node in v86's tree format, or null when it can't be read. */
+async function packFile(name, path, st) {
+  const data = await readFile(path).catch(() => null);
+  if (!data) {
+    leave('unreadable', path);
+    return null;
+  }
+  const content = await blobs.store(data, name);
+  counts.files++;
+  counts.bytes += data.length;
+  return [name, data.length, seconds(st), S_IFREG | 0o644, OWNER_ID, OWNER_ID, content];
+}
+
 /** A folder's node in v86's tree format, or null when it can't be read. */
 async function packFolder(name, path) {
   const st = await lstat(path);
@@ -110,23 +123,8 @@ async function packFolder(name, path) {
       if (reason) {
         leave(reason, childPath);
       } else {
-        const data = await readFile(childPath).catch(() => null);
-        if (!data) {
-          leave('unreadable', childPath);
-          continue;
-        }
-        const content = await blobs.store(data, childName);
-        children.push([
-          childName,
-          data.length,
-          seconds(childStat),
-          S_IFREG | 0o644,
-          OWNER_ID,
-          OWNER_ID,
-          content,
-        ]);
-        counts.files++;
-        counts.bytes += data.length;
+        const file = await packFile(childName, childPath, childStat);
+        if (file) children.push(file);
       }
     } else {
       leave('link or special file', childPath);
