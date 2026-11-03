@@ -10,7 +10,7 @@ import tseslint from 'typescript-eslint';
 /**
  * An app built in layers: shared <- features <- app, and features never
  * import each other. Everything outside the app (system, stores, shell, lib,
- * components) is Nimbus's platform, open to all three.
+ * components) is Pepol's platform, open to all three.
  * @param {string} name the app's folder under apps/web/src/apps
  */
 function layeredApp(name) {

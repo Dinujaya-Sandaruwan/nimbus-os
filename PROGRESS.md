@@ -82,7 +82,7 @@ grid), Overview (window overview), Search (system search), App Center
       worker into an OffscreenCanvas, with an absolute pointer through the
       kernel's vmmouse driver, the host cursor, resizing to the window
       and a shared clipboard
-- [ ] Display: seamless mode, with each X window in its own Nimbus window
+- [ ] Display: seamless mode, with each X window in its own Pepol window
 - [x] Studio, a layered image editor: layers, masks and styles, 25
       tools with an options bar, adjustments and adjustment layers, 34
       filters, and the Navigator, Histogram, Color, Swatches, Properties,

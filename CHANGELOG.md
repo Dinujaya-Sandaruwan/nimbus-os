@@ -37,15 +37,15 @@ All notable changes to this project are documented here. The format follows
   when a command fails. Messages and errors share one tidy layout, in both the
   light and dark themes. The account is now Dinujaya, on existing machines too.
 - The light and dark themes each have their own wallpaper, Dunes and Midnight
-  Dunes by default. Nimbus follows the theme of your computer until you pick one
+  Dunes by default. Pepol follows the theme of your computer until you pick one
   in Appearance, and Settings > Wallpaper sets the picture for each theme. Both
   choices are saved.
-- Nimbus now opens in a 3D programmer's room. The PC stays dark until
+- Pepol now opens in a 3D programmer's room. The PC stays dark until
   it is turned on. Click anywhere on its case: the button clicks and its ring
   blinks at once, then the build climbs from dark to full colour over about three
   and a half seconds, each fan's ring a colour wheel chasing round it as it spins
   up, then the parts inside lit by their own LEDs, the LED strips and a soft glow
-  on the wall behind it, in a slow rainbow wave. The monitor then wakes to the Nimbus logo, and the camera flies into it and Nimbus boots on it. Linux starts during the
+  on the wall behind it, in a slow rainbow wave. The monitor then wakes to the Pepol logo, and the camera flies into it and Pepol boots on it. Linux starts during the
   fly-in, so the desktop is ready sooner. The power button's ring is always
   lit, so it is easy to find, and a chalk note on the wall points to it.
   The notice board can be read up close: a handwritten note explains why
@@ -69,7 +69,7 @@ All notable changes to this project are documented here. The format follows
   frame now costs about a third of what it did. On weaker graphics
   cards it drops the least visible effects first, steps down further on
   its own when frames stay slow, and remembers that for the next visit.
-  Where the room can't be drawn at all, Nimbus goes straight to the
+  Where the room can't be drawn at all, Pepol goes straight to the
   desktop with a short notice. `?quality=low` or `?quality=medium`
   forces a lighter room.
 - Saano, a friendly gamer who plays your games for you:
@@ -319,7 +319,7 @@ All notable changes to this project are documented here. The format follows
   - **Speed:** a 12-megapixel canvas paints and pans at 60 frames a second,
     undo takes about 20 ms, and big blurs run three times faster.
 - Display, an app that shows the Linux graphical desktop (X11 with the JWM
-  window manager) so X programs run in Nimbus. Open a terminal there with
+  window manager) so X programs run in Pepol. Open a terminal there with
   Ctrl+Alt+T or the right-click menu. The desktop follows the window's
   size at one screen pixel per pixel, the pointer goes exactly where you
   point without being captured, and copy and paste work between the
@@ -332,7 +332,7 @@ All notable changes to this project are documented here. The format follows
   Tools, Editors, Utilities, Files, Internet, Games, Multimedia, Graphics
   & Photos, Productivity, Education, Science & Math and System. Discover
   has a Featured Apps row of desktop apps.
-- Installed desktop apps open from App Center in Nimbus windows of their
+- Installed desktop apps open from App Center in Pepol windows of their
   own.
 - An app's download in App Center can be stopped: its progress ring is a
   stop button. App Center downloads everything first and installs after,
@@ -531,7 +531,7 @@ All notable changes to this project are documented here. The format follows
   used to stay stacked in the order they were opened.
 - Sheets, Writer and Slides take the keyboard as soon as their window opens or
   comes to the front, so you can start typing without clicking first.
-- Nimbus could sit on a black page while it loaded or after a failure. A
+- Pepol could sit on a black page while it loaded or after a failure. A
   splash now shows straight away, a file that won't load or a desktop that
   crashes ends in a message with a way back, and the room's curtain can no
   longer stay down over nothing.

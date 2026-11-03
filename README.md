@@ -1,6 +1,8 @@
-# Nimbus OS
+# Pepol OS
 
-Nimbus is a browser-based desktop operating system. It pairs a modern,
+ගන්න අපේ දේ
+
+Pepol is a browser-based desktop operating system. It pairs a modern,
 glass-styled desktop shell written in React with a real Alpine Linux system
 running inside the [v86](https://github.com/copy/v86) WebAssembly x86
 emulator. Files you see in the desktop are files on the Linux filesystem,
@@ -46,7 +48,7 @@ the unzipped folder run:
 node start.mjs
 ```
 
-That is all: Nimbus opens in your browser at http://127.0.0.1:4747. The
+That is all: Pepol opens in your browser at http://127.0.0.1:4747. The
 package contains the built desktop, the Linux image and the network relay,
 so the only requirement is Node.js 20 or newer. `node start.mjs --help`
 lists the options.
@@ -72,7 +74,7 @@ kernel). `sudo pnpm image:build --skip-kernel` reuses the kernel. See
 [tools/image/README.md](./tools/image/README.md) for details.
 
 The image is a build output, so it is not in the repository or in source
-archives; without it the desktop stops at “Nimbus couldn’t start” with a
+archives; without it the desktop stops at “Pepol couldn’t start” with a
 message that the image is missing. The build runs 32-bit x86 programs in a
 chroot. On macOS (Apple Silicon too) or Windows, `pnpm image:build:docker`
 runs the same build in a privileged linux/amd64 container (Docker Desktop,
@@ -80,7 +82,7 @@ OrbStack or Podman; no sudo needed). Otherwise build it in an x86-64 Linux
 virtual machine or WSL 2, or copy a prebuilt image (the contents of
 `apps/web/public/images/` from another checkout) into
 `apps/web/public/images/`. Then run `pnpm dev` as usual. To just use
-Nimbus, a release package is simpler (see “Run it” above).
+Pepol, a release package is simpler (see “Run it” above).
 
 `pnpm dev` also starts the network relay on port 8787, which the dev
 server proxies under `/relay/`; the virtual machine gets internet access

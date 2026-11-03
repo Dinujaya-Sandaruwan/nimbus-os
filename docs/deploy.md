@@ -1,4 +1,4 @@
-# Deploying Nimbus OS
+# Deploying Pepol OS
 
 A deployment has two parts:
 
@@ -129,7 +129,7 @@ A systemd unit, for example `/etc/systemd/system/pepol-relay.service`:
 
 ```ini
 [Unit]
-Description=Nimbus OS network relay
+Description=Pepol OS network relay
 After=network-online.target
 Wants=network-online.target
 
@@ -257,7 +257,7 @@ a new image. It still reads files it has not changed from
 copy the new build over the old one without deleting files in
 `images/rootfs/` (for example `rsync` without `--delete`). Old and new
 files never clash because they are named by content. Visitors get the new
-system with System Settings → General → Reset Nimbus, or automatically
+system with System Settings → General → Reset Pepol, or automatically
 when the emulator settings in `manifest.json` (memory size, kernel command
 line) change.
 

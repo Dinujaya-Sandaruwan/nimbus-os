@@ -1,4 +1,4 @@
-# Contributing to Nimbus OS
+# Contributing to Pepol OS
 
 Thanks for helping! This document describes how the project is organised and
 the conventions every change follows.

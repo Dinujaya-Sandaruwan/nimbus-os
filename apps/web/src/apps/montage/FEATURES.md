@@ -1,6 +1,6 @@
 # Montage — feature list
 
-Montage is Nimbus's video editor, modelled on Adobe Premiere Pro. This list
+Montage is Pepol's video editor, modelled on Adobe Premiere Pro. This list
 maps Premiere's features onto Montage and tracks what is built. Ticked items
 are done; the phases are the build order. "How the ticks were proven", at the
 end, says which ones were driven in a real browser and which were not.

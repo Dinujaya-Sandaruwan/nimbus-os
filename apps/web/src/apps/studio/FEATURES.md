@@ -1,6 +1,6 @@
 # Studio — feature list
 
-Studio is Nimbus's image editor, modelled on Photoshop. The bar is that someone
+Studio is Pepol's image editor, modelled on Photoshop. The bar is that someone
 can retouch a photo or make a poster here without reaching for the real thing,
 on a 12-megapixel canvas, without it feeling slow.
 

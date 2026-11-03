@@ -1,6 +1,6 @@
 # Writer — feature list
 
-Writer is Nimbus's word processor, modelled on Microsoft Word (Microsoft 365,
+Writer is Pepol's word processor, modelled on Microsoft Word (Microsoft 365,
 2022). It is the first app in the Launcher's Office folder. This list maps
 Word's features onto Writer and tracks what is built. Ticked items are done;
 the phases are the build order, and what was left out is under Cut at the end.

@@ -1,6 +1,6 @@
 # Slides — feature list
 
-Slides is Nimbus's presentation app, modelled on Microsoft PowerPoint. It sits
+Slides is Pepol's presentation app, modelled on Microsoft PowerPoint. It sits
 beside Writer and Sheets in the Launcher's Office folder and shares their ribbon,
 dialogs and colour palette. A deck is a model of slides, layouts and masters in
 points (960 × 540 by default), the same structure as a `.pptx`, which is the

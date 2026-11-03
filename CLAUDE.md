@@ -1,4 +1,4 @@
-# Nimbus OS — agent guide
+# Pepol OS — agent guide
 
 ## Commits: small, one change each
 

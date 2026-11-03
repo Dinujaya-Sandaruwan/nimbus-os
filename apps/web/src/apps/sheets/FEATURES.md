@@ -1,6 +1,6 @@
 # Sheets — feature list
 
-Sheets is Nimbus's spreadsheet, modelled on Microsoft Excel (Microsoft 365,
+Sheets is Pepol's spreadsheet, modelled on Microsoft Excel (Microsoft 365,
 2022). It sits next to Writer in the Launcher's Office folder. This list maps
 Excel's features onto Sheets and tracks what is built. Ticked items are done;
 the phases are the build order.
