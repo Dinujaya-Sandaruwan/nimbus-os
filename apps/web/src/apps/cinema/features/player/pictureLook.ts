@@ -105,10 +105,18 @@ export function pictureHeight(
   objectFit: CSSProperties['objectFit'],
   bakedBars = 0,
 ): number {
-  if (look.aspect === 'auto' && objectFit !== 'contain') return box.height;
+  const drawn = look.rotate % 180 === 0 ? 1 - 2 * bakedBars : 1;
+  if (look.aspect === 'auto' && objectFit !== 'contain') {
+    if (bakedBars === 0) return box.height;
+    // Filling the window can push the frame past its top and bottom, and the bars with it.
+    const frame =
+      objectFit === 'cover' && film.width > 0
+        ? Math.max(box.height, (box.width * film.height) / film.width)
+        : box.height;
+    return Math.min(box.height, frame * look.zoom * drawn);
+  }
   const ratio = look.aspect === 'auto' ? film.width / film.height : RATIOS[look.aspect];
   if (!Number.isFinite(ratio) || ratio <= 0) return box.height;
   const across = look.rotate % 180 === 0 ? ratio : 1 / ratio;
-  const drawn = look.aspect === 'auto' && look.rotate % 180 === 0 ? 1 - 2 * bakedBars : 1;
   return Math.min(box.height, Math.min(box.height, box.width / across) * look.zoom * drawn);
 }

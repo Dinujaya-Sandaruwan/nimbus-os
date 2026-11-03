@@ -6,6 +6,7 @@ import {
   lookStyle,
   pictureHeight,
   PLAIN_LOOK,
+  type PictureAspect,
   rotated,
 } from './pictureLook';
 
@@ -81,7 +82,31 @@ describe('pictureHeight', () => {
     const coded = { width: 1920, height: 1080 };
     expect(pictureHeight(box, coded, PLAIN_LOOK, 'contain')).toBeCloseTo(630, 0);
     expect(pictureHeight(box, coded, PLAIN_LOOK, 'contain', 0.12)).toBeCloseTo(478.8, 0);
-    expect(pictureHeight(box, coded, PLAIN_LOOK, 'cover', 0.12)).toBe(680);
+  });
+
+  it('leaves them out whatever shape the picture is given', () => {
+    const coded = { width: 1920, height: 1080 };
+    const shaped = (aspect: PictureAspect) => ({ ...PLAIN_LOOK, aspect });
+    expect(pictureHeight(box, coded, shaped('16:9'), 'contain', 0.12)).toBeCloseTo(478.8, 0);
+    expect(pictureHeight(box, coded, shaped('21:9'), 'contain', 0.12)).toBeCloseTo(364.8, 0);
+  });
+
+  it('leaves them out of a film cut to fit or stretched', () => {
+    const coded = { width: 1920, height: 1080 };
+    expect(pictureHeight(box, coded, PLAIN_LOOK, 'fill', 0.12)).toBeCloseTo(516.8, 0);
+    expect(pictureHeight(box, coded, PLAIN_LOOK, 'cover', 0.12)).toBeCloseTo(516.8, 0);
+    const tall = { width: 800, height: 760 };
+    expect(pictureHeight(tall, coded, PLAIN_LOOK, 'cover', 0.12)).toBeCloseTo(577.6, 0);
+    const wide = { width: 1600, height: 400 };
+    expect(pictureHeight(wide, coded, PLAIN_LOOK, 'cover', 0.12)).toBe(400);
+  });
+
+  it('keeps side bars out of a quarter-turned picture', () => {
+    const coded = { width: 1920, height: 1080 };
+    const turned = { ...PLAIN_LOOK, rotate: 90 as const };
+    expect(pictureHeight(box, coded, turned, 'contain', 0.12)).toBe(
+      pictureHeight(box, coded, turned, 'contain'),
+    );
   });
 
   it('fills the height for a film cut to fit or stretched', () => {
