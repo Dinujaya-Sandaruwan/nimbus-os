@@ -43,6 +43,7 @@ On a Linux machine with the requirements from the README:
 ```sh
 pnpm install --frozen-lockfile
 sudo pnpm image:build            # Linux kernel, root filesystem and boot snapshot
+pnpm image:projects              # optional: the Development Tools projects
 pnpm build                       # apps/web/dist and apps/relay/dist
 ```
 
@@ -50,6 +51,39 @@ pnpm build                       # apps/web/dist and apps/relay/dist
 build, so build the image first. To use a relay on another origin, build
 with `VITE_RELAY_URL=https://relay.example.com pnpm build`, or with
 `VITE_RELAY_URL=off` for an offline build without networking.
+
+## The projects pack
+
+`pnpm image:projects` packs the folders listed in
+`tools/image/projects.config.json` into `apps/web/public/images/projects`.
+Machines add them to `~/Development Tools` when they next start. Contents
+are fetched only when a file is first read, and files already in a machine
+are never replaced.
+
+**Everything in `apps/web/public/images` goes out with `pnpm build`, so a
+public deploy publishes the pack to anyone who asks for it.** Before
+deploying, decide whether you want that:
+
+```sh
+node tools/image/scripts/pack-projects.mjs --dry-run --list=/tmp/pack.txt
+```
+
+`/tmp/pack.txt` lists every file that would go in, and
+`tools/image/projects-report.txt` lists everything left out or changed. The
+pack leaves out browser profiles, credential files, databases, logs, dumps
+and archives, and removes credentials it recognises from source files. These
+rules go by names and patterns, so they can miss things: read both lists. A
+secret that was ever published must be changed where it's used. To deploy
+without the pack, delete `apps/web/public/images/projects` before building.
+
+The pack is currently about 3.2 GB in about 50,000 files. Most of that is
+`React/Caissa` (3.3 GB raw, mostly PNGs) and `Python/akshi-robot-main`.
+
+Projects carry no `node_modules`, and their databases and archives stay
+behind, so a project may need `npm install` or a migration before it runs.
+Installing every project's dependencies into the pack isn't realistic: it
+would add millions of files, and native modules would have to be built for
+32-bit Linux. Install on first open, one project at a time, if this is needed.
 
 ## Run the relay
 
@@ -184,12 +218,13 @@ server {
 
 ## Caching
 
-| Path               | Changes                           | Cache                   |
-| ------------------ | --------------------------------- | ----------------------- |
-| `/assets/*`        | never (file names contain a hash) | one year, `immutable`   |
-| `/images/rootfs/*` | never (named by content)          | one year, `immutable`   |
-| `/images/*` other  | with every image build            | `no-cache` (revalidate) |
-| `/index.html`      | with every web build              | `no-cache`              |
+| Path                         | Changes                           | Cache                   |
+| ---------------------------- | --------------------------------- | ----------------------- |
+| `/assets/*`                  | never (file names contain a hash) | one year, `immutable`   |
+| `/images/rootfs/*`           | never (named by content)          | one year, `immutable`   |
+| `/images/projects/*.bin.zst` | never (named by content)          | one year, `immutable`   |
+| `/images/*` other            | with every image build            | `no-cache` (revalidate) |
+| `/index.html`                | with every web build              | `no-cache`              |
 
 Visitors keep their own machine in the browser (OPFS or IndexedDB), and a
 saved machine keeps running the system it started with after you deploy
@@ -219,9 +254,17 @@ Each part is needed:
   `connect-src` (as `https://relay.example.com` and
   `wss://relay.example.com`).
 
-Pages shown in the Web app always run in a sandboxed, opaque origin: the
-relay sends them with `Content-Security-Policy: sandbox`, and the app's
-frames are sandboxed too. They cannot reach the desktop's storage.
+Pages from the internet shown in the Web app always run in a sandboxed,
+opaque origin: the relay sends them with `Content-Security-Policy: sandbox`,
+and the app's frames are sandboxed too. They cannot reach the desktop's
+storage.
+
+Pages served from inside the machine are different. `http://localhost:<port>`
+in the Web app is carried by the service worker `guest-sw.js` under
+`/__guest/<port>/`, on the desktop's own origin, so that projects behave as
+they do on a real machine. Such a page can reach the desktop's storage, so run
+only code you trust inside the machine. `guest-sw.js` has to be served from
+the site root, with no long-lived cache, or it can't control `/__guest/`.
 
 ## HTTPS
 
