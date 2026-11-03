@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { prefetchFolders } from '@/system/fs';
 
-import styles from './Files.module.css';
+import styles from './Sidebar.module.css';
 import { sidebarSections } from './sidebar-items';
 
 interface SidebarProps {

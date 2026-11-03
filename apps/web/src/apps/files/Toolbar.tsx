@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, FolderPlus, LayoutGrid, List, Search, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import styles from './Files.module.css';
+import styles from './Toolbar.module.css';
 
 export type ViewMode = 'grid' | 'list';
 
