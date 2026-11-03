@@ -4,6 +4,7 @@ import { typeOfEntry } from '@/system/fs/types';
 
 import { DocumentIcon } from './DocumentIcon';
 import styles from './FileIcon.module.css';
+import { folderImageFor } from './folder-images';
 import { FolderIcon } from './FolderIcon';
 import { specialFolderFor } from './special';
 
@@ -20,6 +21,19 @@ export function FileIcon({ entry, size = 64, thumbnail, home }: FileIconProps) {
   const type = typeOfEntry(entry);
   const alias = entry.type === 'symlink';
   if (type.category === 'folder') {
+    const image = alias ? undefined : folderImageFor(entry.path);
+    if (image) {
+      return (
+        <img
+          className={styles.folderImage}
+          src={image}
+          alt=""
+          width={size}
+          height={size}
+          draggable={false}
+        />
+      );
+    }
     return <FolderIcon size={size} special={specialFolderFor(entry.path, home)} alias={alias} />;
   }
   if (thumbnail) {
