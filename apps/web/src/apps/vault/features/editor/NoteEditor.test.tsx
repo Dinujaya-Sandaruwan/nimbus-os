@@ -83,6 +83,20 @@ const caretAtEnd = () => {
 };
 
 describe('NoteEditor', () => {
+  it('takes the focus, unless the note’s title is being typed', () => {
+    show('text');
+    expect(document.activeElement).toBe(content());
+    cleanup();
+
+    const title = document.createElement('textarea');
+    title.setAttribute('data-note-title', '');
+    document.body.append(title);
+    title.focus();
+    show('text');
+    expect(document.activeElement).toBe(title);
+    title.remove();
+  });
+
   it('is a labelled text box holding the note', () => {
     show('hello');
     expect(doc()).toBe('hello');

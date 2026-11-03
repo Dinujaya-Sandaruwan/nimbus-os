@@ -17,10 +17,12 @@ const moves = vi.hoisted(() => ({
   rename: null as ((rel: string, name: string) => string | null) | null,
   move: null as ((rel: string, folder: string) => string | null) | null,
   create: null as ((target: string) => string | null) | null,
+  createNote: null as (() => string | null) | null,
 }));
 vi.mock('../shared/ops', async (actual) => ({
   ...(await actual<typeof Ops>()),
   renameProblem: () => Promise.resolve(null),
+  createNote: () => Promise.resolve(moves.createNote?.() ?? null),
   renameEntry: (_root: string, rel: string, name: string) =>
     Promise.resolve(moves.rename?.(rel, name) ?? null),
   moveEntry: (_root: string, rel: string, folder: string) =>
@@ -55,6 +57,7 @@ async function setup(tree: Record<string, string>) {
   const onMoved = vi.fn();
   const onExpandFolder = vi.fn();
   const setTabs = vi.fn();
+  const onNameNote = vi.fn();
   const { result } = renderHook(() =>
     useVaultActions(engine, {
       setTabs,
@@ -62,6 +65,7 @@ async function setup(tree: Record<string, string>) {
       onSearch: vi.fn(),
       onExpandFolder,
       onMoved,
+      onNameNote,
     }),
   );
   moves.create = (target) => {
@@ -75,6 +79,8 @@ async function setup(tree: Record<string, string>) {
     onMoved,
     onExpandFolder,
     setTabs,
+    onNameNote,
+    newNoteIn: result.current.newNoteIn,
     tree: result.current.tree,
     nav: result.current.nav,
   };
@@ -87,6 +93,22 @@ beforeEach(() => {
 });
 afterEach(() => {
   moves.rename = null;
+});
+
+describe('making a note', () => {
+  it('offers a name to be typed only when it wasn’t given one', async () => {
+    const { newNoteIn, onNameNote, io } = await setup({ '/v/Here.md': 'text' });
+    moves.createNote = () => {
+      io.put('/v/Untitled.md', '');
+      return 'Untitled.md';
+    };
+    await newNoteIn('');
+    expect(onNameNote).toHaveBeenCalledWith('Untitled.md');
+    onNameNote.mockClear();
+    await newNoteIn('', 'Named.md');
+    expect(onNameNote).not.toHaveBeenCalled();
+    moves.createNote = null;
+  });
 });
 
 describe('following a link', () => {

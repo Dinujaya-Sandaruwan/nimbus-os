@@ -46,12 +46,14 @@ interface Wiring {
   onExpandFolder: (folder: string) => void;
   /** After a file or folder has a new path, for whatever else remembers paths. */
   onMoved: (from: string, to: string) => void;
+  /** A note made with no name of its own, whose title should be offered for typing over. */
+  onNameNote: (rel: string) => void;
 }
 
 /** Everything that opens, creates or moves things, however it was asked for. */
 export function useVaultActions(engine: Engine, wiring: Wiring) {
   const { root, index, store, io } = engine;
-  const { setTabs, track, onSearch, onExpandFolder, onMoved } = wiring;
+  const { setTabs, track, onSearch, onExpandFolder, onMoved, onNameNote } = wiring;
 
   return useMemo(() => {
     const showNew = (rel: string, options: OpenOptions = {}) => {
@@ -118,6 +120,7 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
       await announce(rel);
       if (folder) onExpandFolder(folder);
       showNew(rel);
+      if (!name) onNameNote(rel);
     };
 
     /** Saves first so the latest text moves, then brings along all that points at the old path. */
@@ -225,5 +228,17 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
     };
 
     return { nav, tree, newNoteIn, openToday };
-  }, [engine, root, index, store, io, setTabs, track, onSearch, onExpandFolder, onMoved]);
+  }, [
+    engine,
+    root,
+    index,
+    store,
+    io,
+    setTabs,
+    track,
+    onSearch,
+    onExpandFolder,
+    onMoved,
+    onNameNote,
+  ]);
 }

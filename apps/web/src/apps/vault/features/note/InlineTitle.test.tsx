@@ -4,11 +4,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { InlineTitle } from './InlineTitle';
 
-function Harness({ onRename }: { onRename: (name: string) => Promise<string | null> }) {
+function Harness({
+  onRename,
+  naming,
+  onNamed,
+}: {
+  onRename: (name: string) => Promise<string | null>;
+  naming?: boolean;
+  onNamed?: () => void;
+}) {
   const host = useRef<HTMLDivElement>(null);
   return (
     <div ref={host} data-testid="host">
-      <InlineTitle rel="Dir/Idea.md" host={host} view="read" onRename={onRename} />
+      <InlineTitle
+        rel="Dir/Idea.md"
+        host={host}
+        view="read"
+        onRename={onRename}
+        naming={naming}
+        onNamed={onNamed}
+      />
       <div data-note-scroller="" data-testid="scroller" />
     </div>
   );
@@ -115,6 +130,15 @@ describe('InlineTitle', () => {
     fireEvent.blur(field());
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(field().value).toBe('Idea');
+  });
+
+  it('offers a new note’s name to be typed over, and says when it has', () => {
+    const onNamed = vi.fn();
+    render(<Harness onRename={vi.fn()} naming onNamed={onNamed} />);
+    expect(document.activeElement).toBe(field());
+    expect(field().selectionStart).toBe(0);
+    expect(field().selectionEnd).toBe('Idea'.length);
+    expect(onNamed).toHaveBeenCalled();
   });
 
   it('moves with the scroller, ignoring other things that scroll inside the note', () => {

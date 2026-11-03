@@ -33,6 +33,9 @@ interface NotePaneProps {
   onRevealFolder: (folder: string) => void;
   /** Says what's wrong with the name, if it's one that can't be had. */
   onRename: (name: string) => Promise<string | null>;
+  /** This note's just been made and its name is ready to be typed over. */
+  naming: boolean;
+  onNamed: () => void;
   backlinks: number;
   onShowBacklinks: () => void;
   onBack: () => void;
@@ -53,6 +56,8 @@ export function NotePane({
   onCloseTab,
   onRevealFolder,
   onRename,
+  naming,
+  onNamed,
   backlinks,
   onShowBacklinks,
   onBack,
@@ -154,7 +159,17 @@ export function NotePane({
       )}
 
       <div ref={body} className={styles.noteBody}>
-        {ready && <InlineTitle key={rel} rel={rel} host={body} view={mode} onRename={onRename} />}
+        {ready && (
+          <InlineTitle
+            key={rel}
+            rel={rel}
+            host={body}
+            view={mode}
+            onRename={onRename}
+            naming={naming}
+            onNamed={onNamed}
+          />
+        )}
         {doc.status === 'loading' && (
           <div className={styles.noteLoading} role="status" aria-label="Opening the note">
             <ProgressBar />

@@ -136,12 +136,15 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   );
   const templates = useInsertTemplate(engine, track);
   const [topLine] = useState(() => new TopLine());
+  const [naming, setNaming] = useState<string | null>(null);
+  const named = useCallback(() => setNaming(null), []);
   const { nav, tree, newNoteIn, openToday } = useVaultActions(engine, {
     setTabs,
     track,
     onSearch,
     onExpandFolder,
     onMoved,
+    onNameNote: setNaming,
   });
 
   /* ------------------------------------------------------- tabs over time */
@@ -610,6 +613,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                 onCloseTab={closeActive}
                 onRevealFolder={(folder) => revealInTree(folder, true)}
                 onRename={(name) => tree.rename(active.rel, name, false)}
+                naming={naming === active.rel}
+                onNamed={named}
                 backlinks={links.backlinks.get(active.rel)?.length ?? 0}
                 onShowBacklinks={() => {
                   update({ rightTab: 'backlinks' });

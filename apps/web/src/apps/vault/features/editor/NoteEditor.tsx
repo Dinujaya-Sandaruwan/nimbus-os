@@ -234,7 +234,8 @@ export function NoteEditor(props: NoteEditorProps) {
     const onScroll = () => latest.current.onTopLine?.(readingLine(view));
     scroller.addEventListener('scroll', onScroll, { passive: true });
     latest.current.onTopLine?.(readingLine(view));
-    view.focus();
+    // A note that's just been made is having its name typed, and an editor arriving mustn't end that.
+    if (!view.dom.ownerDocument.activeElement?.matches('[data-note-title]')) view.focus();
 
     return () => {
       cancelAnimationFrame(frame);

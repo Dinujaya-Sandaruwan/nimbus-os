@@ -15,6 +15,9 @@ interface InlineTitleProps {
   view: string;
   /** Says what's wrong with the name, if it's one that can't be had. */
   onRename: (name: string) => Promise<string | null>;
+  /** The note's just been made, so its name is ready to be typed over. */
+  naming?: boolean;
+  onNamed?: () => void;
 }
 
 /** Reading and both editors each scroll their own element; these are those. */
@@ -29,7 +32,7 @@ const PROBLEM_MS = 5000;
  * them. The views leave room for it (`--note-title-height`) and it moves with
  * their scrolling, so it reads as the first line of the page.
  */
-export function InlineTitle({ rel, host, view, onRename }: InlineTitleProps) {
+export function InlineTitle({ rel, host, view, onRename, naming, onNamed }: InlineTitleProps) {
   const title = noteTitle(rel);
   const [draft, setDraft] = useState(title);
   const [problem, setProblem] = useState<string | null>(null);
@@ -82,6 +85,13 @@ export function InlineTitle({ rel, host, view, onRename }: InlineTitleProps) {
     };
   }, [host, view]);
 
+  useEffect(() => {
+    if (!naming) return;
+    field.current?.focus();
+    field.current?.select();
+    onNamed?.();
+  }, [naming, onNamed]);
+
   const commit = () => {
     const name = draft.trim();
     const wasCancelled = cancelled.current;
@@ -130,6 +140,7 @@ export function InlineTitle({ rel, host, view, onRename }: InlineTitleProps) {
           value={draft}
           readOnly={pending}
           aria-label="Note title"
+          data-note-title=""
           aria-invalid={problem !== null}
           spellCheck={false}
           onChange={(event) => {
