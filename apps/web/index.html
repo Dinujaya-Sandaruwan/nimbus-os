@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#000000" />
     <meta
       name="description"
-      content="A programmer's room at night. Press the power button to boot Nimbus OS, a full operating system that runs in your browser."
+      content="A programmer's room at night. Press the power button to boot Pepol OS, a full operating system that runs in your browser."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Nimbus OS</title>
+    <title>Pepol OS · ගන්න අපේ දේ</title>
     <!--
       Everything here works with nothing else loaded. A first visit to the dev server can spend a
       long while bundling, and a load can fail, and neither may look like a blank page. The room's
@@ -176,13 +176,13 @@
     </style>
   </head>
   <body>
-    <main id="intro" aria-label="Nimbus OS intro">
-      <h1 class="sr-only">Nimbus OS: an operating system in your browser</h1>
+    <main id="intro" aria-label="Pepol OS intro">
+      <h1 class="sr-only">Pepol OS: an operating system in your browser</h1>
     </main>
     <div id="root"></div>
     <div id="preboot" class="boot-screen" role="status">
       <div class="boot-spinner"></div>
-      <p class="boot-text" id="preboot-text">Starting Nimbus OS…</p>
+      <p class="boot-text" id="preboot-text">Starting Pepol OS…</p>
       <div class="boot-buttons" id="preboot-help" hidden>
         <a class="boot-button" href="/?skip-intro">Skip the 3D room</a>
         <a class="boot-button boot-button-primary" href="">Reload</a>
@@ -205,12 +205,12 @@
         window.addEventListener(
           'error',
           function () {
-            stuck('Part of Nimbus OS failed to load.');
+            stuck('Part of Pepol OS failed to load.');
           },
           true,
         );
         window.addEventListener('unhandledrejection', function () {
-          stuck('Part of Nimbus OS failed to load.');
+          stuck('Part of Pepol OS failed to load.');
         });
       })();
     </script>
@@ -224,7 +224,7 @@
             sans-serif;
         "
       >
-        Nimbus OS runs a full operating system inside your browser and needs JavaScript.
+        Pepol OS runs a full operating system inside your browser and needs JavaScript.
       </p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
