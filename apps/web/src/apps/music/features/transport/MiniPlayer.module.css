@@ -1,0 +1,181 @@
+.bar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 1.3fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  height: 76px;
+  padding: 0 14px;
+  border-top: 0.5px solid var(--separator);
+  background: color-mix(in srgb, var(--wash) 12%, var(--glass-bg-strong));
+  backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
+}
+
+.hairline {
+  position: absolute;
+  top: -0.5px;
+  left: 0;
+  display: none;
+  height: 2px;
+  background: var(--wash-ink);
+}
+
+.now {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.art {
+  position: relative;
+  flex: none;
+  width: 52px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.artHint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 40%);
+  color: #fff;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.art:hover .artHint,
+.art:focus-visible .artHint {
+  opacity: 1;
+}
+
+.idleArt {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-tertiary);
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.names strong,
+.names span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.names strong {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.names span {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.centre {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.scrub {
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.right {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.tool {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.tool:hover {
+  background: var(--hover);
+}
+
+.tool[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--wash-ink) 18%, transparent);
+  color: var(--wash-ink);
+}
+
+.volume {
+  flex: 0 1 128px;
+  min-width: 0;
+  margin-left: 4px;
+}
+
+@container music (max-width: 900px) {
+  .volume {
+    display: none;
+  }
+}
+
+/* Narrow: the song, its play button and the panels. Progress becomes a hairline. */
+@container music (max-width: 620px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+    height: 64px;
+    padding: 0 10px;
+  }
+
+  .hairline {
+    display: block;
+  }
+
+  .art,
+  .idleArt {
+    width: 44px;
+    height: 44px;
+  }
+
+  .scrub {
+    display: none;
+  }
+}
+
+@container music (max-width: 460px) {
+  .right :nth-child(n + 2) {
+    display: none;
+  }
+}
