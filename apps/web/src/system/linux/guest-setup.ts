@@ -10,6 +10,7 @@ import welcome from '../../../../../tools/image/overlay/usr/local/libexec/nimbus
 import services from '../../../../../tools/image/overlay/usr/local/lib/nimbus/command-help/services.sh?raw';
 import profile from '../../../../../tools/image/overlay/etc/profile.d/nimbus.sh?raw';
 
+import { enforceLocks } from '../locks';
 import { getAccount, type UserAccount } from '../users';
 import { machine } from '../vm/machine';
 
@@ -156,6 +157,12 @@ export async function addDeployedFiles(account: UserAccount): Promise<void> {
   } catch (error) {
     console.warn('Could not add the documents', error);
   }
+  try {
+    // The packs may have just added some of the protected folders.
+    await enforceLocks(account.home);
+  } catch (error) {
+    console.warn('Could not lock the protected folders', error);
+  }
 }
 
 /**
@@ -169,6 +176,7 @@ export async function prepareGuest(): Promise<UserAccount | null> {
     await machine.agent.exec(renameAccountScript());
     const account = await getAccount(OWNER.name);
     if (account) {
+      await enforceLocks(account.home);
       await machine.agent.exec(retitleWelcomeScript(account.home), { user: account.name });
       await machine.agent.exec(renameSamplesScript(account.home), { user: account.name });
     }
