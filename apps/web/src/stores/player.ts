@@ -1,8 +1,7 @@
 /**
- * The audio player: one audio element shared by Music, Podcasts, Control
- * Center and the browser's media keys (via the Media Session API).
- * Songs are read from the Linux file system into blob URLs as they play;
- * tracks with a web address stream from it instead.
+ * The audio player: one queue shared by Music, Podcasts, Control Center and
+ * the browser's media keys (via the Media Session API). The sound itself
+ * comes from an engine, a plain audio element unless the app brings its own.
  */
 import { create } from 'zustand';
 
@@ -50,6 +49,8 @@ export interface PlayOptions {
   onEnded?: (track: Track) => void;
   /** Called for "next track", instead of moving on through the queue. */
   onNext?: () => void;
+  /** What makes the sound; a plain audio element when left out. */
+  engine?: PlayerEngine;
 }
 
 interface PlayerState {
@@ -120,12 +121,53 @@ export function currentTrack(state: PlayerState = usePlayerStore.getState()): Tr
   return state.queue[state.order[state.position] ?? -1] ?? null;
 }
 
-/* ------------------------------------------------------------ audio */
+/* ---------------------------------------------------------- engines */
 
-let audio: HTMLAudioElement | null = null;
-let objectUrl: string | null = null;
-/** Bumped on every load so a slow read cannot start a song that was skipped. */
-let loadToken = 0;
+/** How an engine tells the player what the sound is doing. */
+export interface EngineEvents {
+  time: (seconds: number) => void;
+  duration: (seconds: number) => void;
+  /** Sound is coming out. */
+  playing: () => void;
+  paused: () => void;
+  /** Waiting for data, with the intention of playing. */
+  buffering: () => void;
+  ended: () => void;
+  failed: (track: Track, options?: { quiet?: boolean }) => void;
+}
+
+/** What to start, for `PlayerEngine.load`. */
+export interface LoadRequest {
+  autoplay: boolean;
+  /** Seconds to begin from. */
+  startAt?: number | undefined;
+  rate: number;
+  /** The song before it finished by itself, so the two may run together. */
+  natural: boolean;
+}
+
+/** Makes the sound for a queue. The default is one plain audio element. */
+export interface PlayerEngine {
+  /** Called when the engine takes over, and given how to report back. */
+  connect: (events: EngineEvents) => void;
+  load: (track: Track, request: LoadRequest) => void;
+  /** Whether a track is loaded and `play` can resume it. */
+  hasMedia: () => boolean;
+  play: () => void;
+  pause: () => void;
+  /** Back to the start of the loaded track, playing. */
+  replay: () => void;
+  seek: (seconds: number) => void;
+  /** Where playback is, in seconds. */
+  currentTime: () => number;
+  /** The loaded track's length, if known. */
+  totalTime: () => number | null;
+  setRate: (rate: number) => void;
+  setVolume: (volume: number) => void;
+  /** Stops and lets go of the loaded track. */
+  unload: () => void;
+}
+
 /** Songs that failed in a row, so a queue of unplayable files stops. */
 let failures = 0;
 /** How the app that owns the queue wants it played. */
@@ -136,59 +178,180 @@ function outputVolume(): number {
   return muted ? 0 : volume * usePlayerStore.getState().volume;
 }
 
-function element(): HTMLAudioElement {
-  if (audio) return audio;
-  const a = new Audio();
-  a.preload = 'auto';
-  a.volume = outputVolume();
-  a.addEventListener('timeupdate', () => usePlayerStore.setState({ time: a.currentTime }));
-  a.addEventListener('durationchange', () => {
-    if (Number.isFinite(a.duration)) usePlayerStore.setState({ duration: a.duration });
-  });
-  a.addEventListener('playing', () => {
+const events: EngineEvents = {
+  time: (seconds) => usePlayerStore.setState({ time: seconds }),
+  duration: (seconds) => {
+    if (Number.isFinite(seconds)) usePlayerStore.setState({ duration: seconds });
+  },
+  playing: () => {
     failures = 0;
     usePlayerStore.setState({ status: 'playing' });
-  });
-  a.addEventListener('pause', () => {
-    if (usePlayerStore.getState().status === 'playing')
-      usePlayerStore.setState({ status: 'paused' });
-  });
-  a.addEventListener('ended', () => {
+  },
+  paused: () => {
+    const { status } = usePlayerStore.getState();
+    if (status === 'playing' || status === 'loading') usePlayerStore.setState({ status: 'paused' });
+  },
+  buffering: () => usePlayerStore.setState({ status: 'loading' }),
+  ended: () => {
     const track = currentTrack();
     if (track && session.onEnded) session.onEnded(track);
     else advance(true);
-  });
-  a.addEventListener('error', () => {
-    const track = currentTrack();
-    if (!track || !a.src) return;
-    failed(track);
-  });
-  useSettingsStore.subscribe(() => (a.volume = outputVolume()));
-  usePlayerStore.subscribe((s, p) => {
-    if (s.volume !== p.volume) a.volume = outputVolume();
-  });
-  audio = a;
-  return a;
+  },
+  failed,
+};
+
+/**
+ * The plain engine: one audio element. Songs are read from the Linux file
+ * system into blob URLs as they play; tracks with a web address stream from
+ * it instead.
+ */
+function createAudioElementEngine(): PlayerEngine {
+  let audio: HTMLAudioElement | null = null;
+  let objectUrl: string | null = null;
+  /** Bumped on every load so a slow read cannot start a song that was skipped. */
+  let loadToken = 0;
+  let report: EngineEvents | null = null;
+
+  const element = (): HTMLAudioElement => {
+    if (audio) return audio;
+    const a = new Audio();
+    a.preload = 'auto';
+    a.volume = outputVolume();
+    a.addEventListener('timeupdate', () => report?.time(a.currentTime));
+    a.addEventListener('durationchange', () => report?.duration(a.duration));
+    a.addEventListener('playing', () => report?.playing());
+    a.addEventListener('pause', () => {
+      // Loading a new song pauses the old one, which is not the listener pausing.
+      if (usePlayerStore.getState().status === 'playing') report?.paused();
+    });
+    a.addEventListener('ended', () => report?.ended());
+    a.addEventListener('error', () => {
+      const track = currentTrack();
+      if (!track || !a.src) return;
+      report?.failed(track);
+    });
+    audio = a;
+    return a;
+  };
+
+  const releaseUrl = () => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+  };
+
+  const start = async (track: Track, request: LoadRequest) => {
+    const a = element();
+    const token = ++loadToken;
+    if (track.url) {
+      releaseUrl();
+      a.src = track.url;
+    } else {
+      let bytes: Uint8Array<ArrayBuffer>;
+      try {
+        bytes = await fs.read(track.path);
+      } catch {
+        if (token === loadToken) report?.failed(track);
+        return;
+      }
+      if (token !== loadToken) return;
+      releaseUrl();
+      objectUrl = URL.createObjectURL(new Blob([bytes], { type: typeOfName(track.path).mime }));
+      a.src = objectUrl;
+    }
+    // A new source resets the speed to the default one.
+    a.defaultPlaybackRate = a.playbackRate = request.rate;
+    // Before the file has loaded this sets where playback begins.
+    if (request.startAt) a.currentTime = request.startAt;
+    if (request.autoplay) {
+      a.play().catch((error: unknown) => {
+        // AbortError just means another song was chosen before this one started.
+        if (
+          token === loadToken &&
+          !(error instanceof DOMException && error.name === 'AbortError')
+        ) {
+          usePlayerStore.setState({ status: 'paused' });
+        }
+      });
+    } else {
+      usePlayerStore.setState({ status: 'paused' });
+    }
+  };
+
+  return {
+    connect: (next) => {
+      report = next;
+    },
+    load: (track, request) => void start(track, request),
+    hasMedia: () => Boolean(audio?.src),
+    play: () =>
+      void element()
+        .play()
+        .catch(() => undefined),
+    pause: () => audio?.pause(),
+    replay: () => {
+      if (!audio) return;
+      audio.currentTime = 0;
+      void audio.play();
+    },
+    seek: (seconds) => {
+      if (audio?.src) audio.currentTime = Math.max(0, seconds);
+    },
+    currentTime: () => audio?.currentTime ?? 0,
+    totalTime: () => (audio && Number.isFinite(audio.duration) ? audio.duration : null),
+    setRate: (rate) => {
+      if (audio) audio.defaultPlaybackRate = audio.playbackRate = rate;
+    },
+    setVolume: (volume) => {
+      if (audio) audio.volume = volume;
+    },
+    unload: () => {
+      loadToken++;
+      if (audio) {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+      }
+      releaseUrl();
+    },
+  };
 }
 
-function failed(track: Track): void {
+const defaultEngine = createAudioElementEngine();
+let engine: PlayerEngine = defaultEngine;
+defaultEngine.connect(events);
+
+/** Hands the sound over to `next`, silencing whatever was playing. */
+function switchEngine(next: PlayerEngine): void {
+  if (next === engine) return;
+  engine.unload();
+  engine = next;
+  engine.connect(events);
+  engine.setVolume(outputVolume());
+}
+
+useSettingsStore.subscribe(() => engine.setVolume(outputVolume()));
+usePlayerStore.subscribe((s, p) => {
+  if (s.volume !== p.volume) engine.setVolume(outputVolume());
+});
+
+function failed(track: Track, options: { quiet?: boolean } = {}): void {
   failures++;
-  notify({
-    appId: session.owner ?? 'music',
-    title: `Can’t play this ${session.noun ?? 'song'}`,
-    body: track.url
-      ? `“${track.title}” could not be loaded. Check your connection, or try again later.`
-      : `“${track.title}” could not be played. It may be damaged or in an unsupported format.`,
-  });
+  if (!options.quiet) {
+    notify({
+      appId: session.owner ?? 'music',
+      title: `Can’t play this ${session.noun ?? 'song'}`,
+      body: track.url
+        ? `“${track.title}” could not be loaded. Check your connection, or try again later.`
+        : `“${track.title}” could not be played. It may be damaged or in an unsupported format.`,
+    });
+  }
   const { queue } = usePlayerStore.getState();
   if (failures < queue.length) advance(false);
   else stop();
 }
 
-async function load(autoplay: boolean): Promise<void> {
+function load(autoplay: boolean, natural = false): void {
   const track = currentTrack();
-  const a = element();
-  const token = ++loadToken;
   if (!track) return;
   usePlayerStore.setState({
     status: 'loading',
@@ -196,37 +359,12 @@ async function load(autoplay: boolean): Promise<void> {
     duration: track.duration ?? 0,
   });
   updateMediaSession(track);
-  if (track.url) {
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = null;
-    a.src = track.url;
-  } else {
-    let bytes: Uint8Array<ArrayBuffer>;
-    try {
-      bytes = await fs.read(track.path);
-    } catch {
-      if (token === loadToken) failed(track);
-      return;
-    }
-    if (token !== loadToken) return;
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = URL.createObjectURL(new Blob([bytes], { type: typeOfName(track.path).mime }));
-    a.src = objectUrl;
-  }
-  // A new source resets the speed to the default one.
-  a.defaultPlaybackRate = a.playbackRate = usePlayerStore.getState().rate;
-  // Before the file has loaded this sets where playback begins.
-  if (track.startAt) a.currentTime = track.startAt;
-  if (autoplay) {
-    a.play().catch((error: unknown) => {
-      // AbortError just means another song was chosen before this one started.
-      if (token === loadToken && !(error instanceof DOMException && error.name === 'AbortError')) {
-        usePlayerStore.setState({ status: 'paused' });
-      }
-    });
-  } else {
-    usePlayerStore.setState({ status: 'paused' });
-  }
+  engine.load(track, {
+    autoplay,
+    startAt: track.startAt,
+    rate: usePlayerStore.getState().rate,
+    natural,
+  });
 }
 
 /** Repeat as it applies to the queue that is playing. */
@@ -239,16 +377,15 @@ function advance(ended: boolean): void {
   if (next === null) {
     // Back to the first song, ready to play again.
     usePlayerStore.setState({ position: 0 });
-    void load(false);
+    load(false);
     return;
   }
-  if (next === position && audio) {
-    audio.currentTime = 0;
-    void audio.play();
+  if (next === position) {
+    engine.replay();
     return;
   }
   usePlayerStore.setState({ position: next });
-  void load(true);
+  load(true, ended);
 }
 
 /* ----------------------------------------------------------- actions */
@@ -258,6 +395,7 @@ export function playTracks(tracks: Track[], start = 0, options: PlayOptions = {}
   const shuffle = !options.inOrder && usePlayerStore.getState().shuffle;
   failures = 0;
   session = options;
+  switchEngine(options.engine ?? defaultEngine);
   usePlayerStore.setState({
     queue: tracks,
     order: playOrder(tracks.length, start, shuffle),
@@ -265,16 +403,15 @@ export function playTracks(tracks: Track[], start = 0, options: PlayOptions = {}
     owner: options.owner ?? 'music',
     rate: clampRate(options.rate ?? 1),
   });
-  void load(true);
+  load(true);
 }
 
 export function togglePlay(): void {
   const state = usePlayerStore.getState();
   if (!currentTrack(state)) return;
-  const a = element();
-  if (state.status === 'playing') a.pause();
-  else if (!a.src) void load(true);
-  else void a.play().catch(() => undefined);
+  if (state.status === 'playing') engine.pause();
+  else if (!engine.hasMedia()) load(true);
+  else engine.play();
 }
 
 export function next(): void {
@@ -292,20 +429,21 @@ export function previous(): void {
     return;
   }
   usePlayerStore.setState({ position: target });
-  void load(usePlayerStore.getState().status !== 'paused');
+  load(usePlayerStore.getState().status !== 'paused');
 }
 
 export function seek(seconds: number): void {
-  if (!audio?.src) return;
-  audio.currentTime = Math.max(0, seconds);
-  usePlayerStore.setState({ time: audio.currentTime });
+  if (!engine.hasMedia()) return;
+  engine.seek(seconds);
+  usePlayerStore.setState({ time: engine.currentTime() });
 }
 
 /** Jumps `seconds` forward (or back, when negative), staying within the track. */
 export function skip(seconds: number): void {
-  if (!audio?.src) return;
-  const target = audio.currentTime + seconds;
-  seek(Number.isFinite(audio.duration) ? Math.min(target, audio.duration) : target);
+  if (!engine.hasMedia()) return;
+  const target = engine.currentTime() + seconds;
+  const total = engine.totalTime();
+  seek(total === null ? target : Math.min(target, total));
 }
 
 export const MIN_RATE = 0.5;
@@ -319,7 +457,7 @@ function clampRate(rate: number): number {
 export function setRate(rate: number): void {
   const clamped = clampRate(rate);
   usePlayerStore.setState({ rate: clamped });
-  if (audio) audio.defaultPlaybackRate = audio.playbackRate = clamped;
+  engine.setRate(clamped);
 }
 
 export function setVolume(volume: number): void {
@@ -353,15 +491,9 @@ export function cycleRepeat(): void {
  */
 export function stop(owner?: string): void {
   if (owner !== undefined && owner !== usePlayerStore.getState().owner) return;
-  loadToken++;
   session = {};
-  if (audio) {
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
-  }
-  if (objectUrl) URL.revokeObjectURL(objectUrl);
-  objectUrl = null;
+  engine.unload();
+  switchEngine(defaultEngine);
   usePlayerStore.setState({
     queue: [],
     order: [],
