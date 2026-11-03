@@ -37,6 +37,11 @@ function useContent(entry: FileEntry): Content {
           truncated: data.length > TEXT_LIMIT,
         };
       }
+      if (type.category === 'video') {
+        // A film held outside memory plays from its own address, however big it is.
+        const direct = await fs.streamUrl(entry.path);
+        if (direct) return { kind: 'media', url: direct, type: 'video' };
+      }
       if (
         (type.category === 'image' || type.category === 'audio' || type.category === 'video') &&
         entry.size <= MEDIA_LIMIT
