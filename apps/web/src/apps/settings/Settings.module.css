@@ -642,6 +642,10 @@
   font-size: var(--text-xl);
 }
 
+.about small {
+  display: block;
+}
+
 .profile small,
 .about small {
   color: var(--text-tertiary);

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 
 import { getApp } from '@/apps/registry';
-import { NimbusLogo } from '@/components/brand/NimbusLogo';
+import { PepolLogo } from '@/components/brand/PepolLogo';
 import { answerDialog, useDialogStore } from '@/stores/dialogs';
 import { useLayoutStore } from '@/stores/layout';
 import { useWindowsStore } from '@/stores/windows';
@@ -89,7 +89,7 @@ export function DialogLayer() {
             transition={{ type: 'spring', stiffness: 460, damping: 34 }}
             onKeyDown={onKeyDown}
           >
-            <div className={styles.icon}>{App ? <App size={52} /> : <NimbusLogo size={52} />}</div>
+            <div className={styles.icon}>{App ? <App size={52} /> : <PepolLogo size={52} />}</div>
             <h2 id={`dialog-${dialog.id}-title`} className={styles.title}>
               {dialog.title}
             </h2>

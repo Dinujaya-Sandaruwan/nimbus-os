@@ -15,7 +15,8 @@
   height: 112px;
   place-items: center;
   border-radius: 28px;
-  background: linear-gradient(145deg, #1e1b4b, #0f172a);
+  color: #fff;
+  background: #181818;
   box-shadow: var(--shadow-md);
 }
 
@@ -61,4 +62,10 @@
 .specs dd {
   margin: 0;
   text-align: left;
+}
+
+.tagline {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: var(--text-lg);
 }

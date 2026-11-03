@@ -1,4 +1,5 @@
 import '@fontsource-variable/inter';
+import '@fontsource/noto-sans-sinhala/sinhala-400.css';
 import './styles/global.css';
 
 import { lazy, StrictMode, Suspense } from 'react';

@@ -1,6 +1,7 @@
 import { getApp } from '@/apps/registry';
 import type { AppProps } from '@/apps/types';
-import { NimbusLogo } from '@/components/brand/NimbusLogo';
+import { PRODUCT_NAME, TAGLINE } from '@/components/brand/brand';
+import { PepolLogo } from '@/components/brand/PepolLogo';
 import { formatBytes } from '@/lib/format';
 import { machine } from '@/system/vm/machine';
 
@@ -18,7 +19,9 @@ export default function AboutApp({ args }: AppProps) {
         <Icon size={96} />
         <h1>{app.name}</h1>
         <p className={styles.subtitle}>{app.description}</p>
-        <p className={styles.version}>Nimbus OS {__APP_VERSION__}</p>
+        <p className={styles.version}>
+          {PRODUCT_NAME} {__APP_VERSION__}
+        </p>
       </div>
     );
   }
@@ -34,9 +37,12 @@ export default function AboutApp({ args }: AppProps) {
   return (
     <div className={styles.about}>
       <div className={styles.logo}>
-        <NimbusLogo size={88} />
+        <PepolLogo size={88} />
       </div>
-      <h1>Nimbus OS</h1>
+      <h1>{PRODUCT_NAME}</h1>
+      <p className={styles.tagline} lang="si">
+        {TAGLINE}
+      </p>
       <p className={styles.subtitle}>A desktop in your browser, powered by real Linux.</p>
       <dl className={styles.specs}>
         {rows.map(([label, value]) => (

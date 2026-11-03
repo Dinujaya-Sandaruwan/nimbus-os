@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Search, SlidersHorizontal, Wifi, WifiOff } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { NimbusGlyph } from '@/components/brand/NimbusLogo';
+import { PepolGlyph } from '@/components/brand/PepolLogo';
 import { useNow } from '@/hooks/useNow';
 import { formatClock, formatMenuBarDate } from '@/lib/time';
 import { networkLabel, useNetworkStore } from '@/stores/network';
@@ -116,7 +116,7 @@ export function MenuBar() {
               }
             }}
           >
-            {index === 0 ? <NimbusGlyph size={12} /> : menu.label}
+            {index === 0 ? <PepolGlyph size={16} /> : menu.label}
           </button>
         ))}
       </div>

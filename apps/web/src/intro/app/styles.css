@@ -64,7 +64,7 @@ body.in-room {
 }
 
 .intro-curtain-mark {
-  filter: drop-shadow(0 0 28px rgb(160 180 255 / 0.28));
+  filter: drop-shadow(0 0 28px rgb(255 255 255 / 0.14));
   animation: intro-curtain-mark 0.45s ease-out 0.2s both;
 }
 

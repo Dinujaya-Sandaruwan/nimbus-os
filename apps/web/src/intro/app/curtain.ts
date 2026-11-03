@@ -1,14 +1,14 @@
+import {
+  BOOT_LOCKUP_HEIGHT,
+  LOCKUP_HEIGHT,
+  LOCKUP_PIECES,
+  LOCKUP_WIDTH,
+} from '@/intro/shared/brandArt';
 import { config } from '@/intro/shared/config';
 
-/**
- * The boot screen's mark. The intro imports nothing from the OS, so these are
- * copies of the shapes and layout in `components/brand/NimbusLogo.tsx` and
- * `shell/boot/BootScreen.tsx`.
- */
-const MARK = `<svg width="92" height="92" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-  <circle cx="21" cy="38" r="12" /><circle cx="35.5" cy="28" r="16.5" /><circle cx="48.5" cy="39.5" r="10" />
-  <rect x="9" y="37" width="49.5" height="18" rx="9" />
-  <path d="M52 6.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z" />
+/** The boot screen's lockup, at the size `shell/boot/BootScreen.tsx` draws it. */
+const MARK = `<svg width="${(BOOT_LOCKUP_HEIGHT * LOCKUP_WIDTH) / LOCKUP_HEIGHT}" height="${BOOT_LOCKUP_HEIGHT}" viewBox="0 0 ${LOCKUP_WIDTH} ${LOCKUP_HEIGHT}" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+  ${LOCKUP_PIECES.map(({ x, y, d }) => `<path transform="translate(${x} ${y})" d="${d}" />`).join('')}
 </svg>`;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

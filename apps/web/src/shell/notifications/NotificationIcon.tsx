@@ -1,5 +1,5 @@
 import { getApp } from '@/apps/registry';
-import { NimbusLogo } from '@/components/brand/NimbusLogo';
+import { PepolLogo } from '@/components/brand/PepolLogo';
 
 import styles from './Notifications.module.css';
 
@@ -11,7 +11,7 @@ export function NotificationIcon({ appId, size = 32 }: { appId: string; size?: n
   }
   return (
     <span className={styles.systemIcon} style={{ width: size, height: size }}>
-      <NimbusLogo size={size * 0.72} />
+      <PepolLogo size={size * 0.72} />
     </span>
   );
 }

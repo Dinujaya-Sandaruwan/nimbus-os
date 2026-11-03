@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { NimbusLogo } from '@/components/brand/NimbusLogo';
+import { PRODUCT_NAME, TAGLINE } from '@/components/brand/brand';
+import { PepolLogo } from '@/components/brand/PepolLogo';
 import { formatBytes } from '@/lib/format';
 import { useWindow } from '@/shell/window/WindowContext';
 import { showDialog } from '@/stores/dialogs';
@@ -49,9 +50,10 @@ export function GeneralPane() {
   return (
     <>
       <div className={styles.about}>
-        <NimbusLogo size={72} />
+        <PepolLogo size={72} />
         <div>
-          <strong>Nimbus OS</strong>
+          <strong>{PRODUCT_NAME}</strong>
+          <small lang="si">{TAGLINE}</small>
           <small>Version {__APP_VERSION__}</small>
         </div>
       </div>

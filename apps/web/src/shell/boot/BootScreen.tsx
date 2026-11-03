@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 
-import { NimbusLogo } from '@/components/brand/NimbusLogo';
+import { PepolLockup } from '@/components/brand/PepolLogo';
 import { useSessionStore } from '@/stores/session';
 import { retryStartup } from '@/system/startup';
 import { machine } from '@/system/vm/machine';
@@ -15,6 +15,9 @@ import { ProgressBar } from './ProgressBar';
  * not the machine, which is usually ready by then.
  */
 const CARRIED_PROGRESS = 0.3;
+
+/** The room's curtain draws the logo at this height too (`intro/shared/brandArt.ts`). */
+const BOOT_LOCKUP_HEIGHT = 170;
 
 interface BootScreenProps {
   onFinished: () => void;
@@ -56,7 +59,7 @@ export function BootScreen({ onFinished, carried = false }: BootScreenProps) {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
         >
-          <NimbusLogo variant="mono" size={92} />
+          <PepolLockup size={BOOT_LOCKUP_HEIGHT} />
         </motion.div>
 
         {error ? (

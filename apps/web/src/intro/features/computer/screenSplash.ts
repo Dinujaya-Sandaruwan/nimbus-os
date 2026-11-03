@@ -1,31 +1,24 @@
 import { type Texture } from 'three';
 
+import {
+  BOOT_LOCKUP_HEIGHT,
+  LOCKUP_HEIGHT,
+  LOCKUP_PIECES,
+  LOCKUP_WIDTH,
+} from '@/intro/shared/brandArt';
 import { MONITOR } from '@/intro/shared/layout';
 import { canvasTexture, createCanvas } from '@/intro/shared/textures/canvas';
 
 /**
- * The Nimbus mark, in a 64 by 64 box. The intro imports nothing from the OS, so
- * this is a copy of the shapes in `components/brand/NimbusLogo.tsx`.
- */
-const CLOUD_CIRCLES = [
-  [21, 38, 12],
-  [35.5, 28, 16.5],
-  [48.5, 39.5, 10],
-] as const;
-const CLOUD_BASE = { x: 9, y: 37, width: 49.5, height: 18, radius: 9 };
-const SPARKLE =
-  'M52 6.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z';
-
-/**
- * Sizes on the 1024-wide panel, in the boot screen's proportions (a 92-pixel
- * mark, 62 pixels above a 220 by 5 bar), so a curtain of it lies exactly over this.
+ * Sizes on the 1024-wide panel, in the boot screen's proportions (the lockup
+ * 62 pixels above a 220 by 5 bar), so a curtain of it lies exactly over this.
  */
 const PANEL_WIDTH = 1024;
-const MARK_SIZE = 56;
-const BOOT_MARK_SIZE = 92;
-const BAR_WIDTH = (220 * MARK_SIZE) / BOOT_MARK_SIZE;
-const BAR_HEIGHT = (5 * MARK_SIZE) / BOOT_MARK_SIZE;
-const BAR_GAP = (62 * MARK_SIZE) / BOOT_MARK_SIZE;
+const SHARE_OF_BOOT = 56 / 92;
+const MARK_SIZE = BOOT_LOCKUP_HEIGHT * SHARE_OF_BOOT;
+const BAR_WIDTH = 220 * SHARE_OF_BOOT;
+const BAR_HEIGHT = 5 * SHARE_OF_BOOT;
+const BAR_GAP = 62 * SHARE_OF_BOOT;
 const STACK_HEIGHT = 0.46;
 const BAR_START = 0.06;
 
@@ -38,7 +31,7 @@ export function splashMarkOnPage(pixelsPerMetre: number): { above: number; scale
   const panelPixels = (MONITOR.screenWidth * pixelsPerMetre) / PANEL_WIDTH;
   return {
     above: (0.5 - STACK_HEIGHT) * MONITOR.screenHeight * pixelsPerMetre,
-    scale: (MARK_SIZE * panelPixels) / BOOT_MARK_SIZE,
+    scale: SHARE_OF_BOOT * panelPixels,
   };
 }
 
@@ -74,19 +67,17 @@ export function screenSplashTexture(): Texture {
   // The mark and the bar, centred together a little above the middle like the boot screen's.
   const stack = MARK_SIZE + BAR_GAP + BAR_HEIGHT;
   const top = height * STACK_HEIGHT - stack / 2;
-  const scale = MARK_SIZE / 64;
+  const scale = MARK_SIZE / LOCKUP_HEIGHT;
   ctx.save();
-  ctx.translate(width / 2 - MARK_SIZE / 2, top);
+  ctx.translate(width / 2 - (LOCKUP_WIDTH * scale) / 2, top);
   ctx.scale(scale, scale);
   ctx.fillStyle = 'rgb(236,239,246)';
-  ctx.beginPath();
-  for (const [cx, cy, r] of CLOUD_CIRCLES) {
-    ctx.moveTo(cx + r, cy);
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  for (const { x, y, d } of LOCKUP_PIECES) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fill(new Path2D(d), 'evenodd');
+    ctx.restore();
   }
-  ctx.roundRect(CLOUD_BASE.x, CLOUD_BASE.y, CLOUD_BASE.width, CLOUD_BASE.height, CLOUD_BASE.radius);
-  ctx.fill();
-  ctx.fill(new Path2D(SPARKLE));
   ctx.restore();
 
   const barX = width / 2 - BAR_WIDTH / 2;
