@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Password-protected folders. Files marks them with a padlock and asks for the
+  password before opening one, and they can't be moved, copied or deleted while shut.
+  The password comes from the `PEPOL_LOCKED_FOLDERS_PASSWORD` environment setting
+  and only its hash reaches the page. This keeps out people using the desktop, not
+  someone with a terminal or the server's files: `docs/deploy.md` says more.
+- An address bar at the foot of Files. Click a folder in the path to go there, its
+  arrow to see the folders inside, or an empty part of the bar to type a path with
+  suggestions. Option+G and Go > Go to Folder… do the same.
 - Vault, an app for a folder of linked Markdown notes. It opens `~/Documents/My Notes`
   or any folder holding a `.obsidian` folder, which double-clicking in Files now opens.
   A file tree, tabs, a quick switcher, full-text search, wikilinks, embeds, callouts,
@@ -538,10 +546,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Files fits a window of any width, down to 320 px. In a narrow window the sidebar
+  becomes a drawer, list columns give way, and search folds to an icon.
+- Files shows a folder as loading, never as empty, and reads ahead so most open at once.
 - New icons for the main apps. Writer, Sheets and Slides are one office family of
   a letter tile over layered pages, Studio and Montage are dark tiles with a bright
-  two-letter mark, Code is a folded blue bracket, Terminal a dark window with a bright
-  prompt, System Monitor a gauge and Viewer a landscape. Web is simpler, and document
+  two-letter mark, Code is a folded blue bracket, Terminal a silver-edged black screen with a white prompt, System Monitor a gauge and Viewer a landscape. Web is simpler, and document
   files carry the tile or badge of the app that opens them.
 - The dock now holds the main apps out of the box. Saved docks gain the new apps once
   and keep your own pins and order, and anything you unpin later stays out. Dock icons
