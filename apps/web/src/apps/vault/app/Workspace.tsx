@@ -28,6 +28,7 @@ import {
 } from '../features/tabs/tabs';
 import { TagsPanel } from '../features/tags/TagsPanel';
 import { FileTree } from '../features/tree/FileTree';
+import { ancestors } from '../features/tree/model';
 import { buildLinkGraph, tagTree } from '../shared/links';
 import { isNote, Resolver } from '../shared/resolve';
 import { ProgressBar, Skeleton } from '../shared/ui';
@@ -69,6 +70,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   const [query, setQuery] = useState('');
   const [searchFocus, setSearchFocus] = useState(0);
   const [busy, setBusy] = useState(0);
+  const [treeReveal, setTreeReveal] = useState<string | null>(null);
 
   const track = useCallback(<T,>(work: Promise<T>): Promise<T> => {
     setBusy((count) => count + 1);
@@ -189,6 +191,20 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     setSearchFocus((count) => count + 1);
     update({ leftOpen: true, leftPanel: 'search' });
   };
+  /** Opens the file tree down to a file or folder and points it out. */
+  const revealInTree = useCallback(
+    (rel: string, isFolder: boolean) => {
+      setTreeReveal(rel);
+      update((current) => ({
+        leftOpen: true,
+        leftPanel: 'files',
+        expanded: [
+          ...new Set([...current.expanded, ...ancestors(rel), ...(isFolder ? [rel] : [])]),
+        ],
+      }));
+    },
+    [update],
+  );
   const toggleLeft = () => update((current) => ({ leftOpen: !current.leftOpen }));
   const toggleRight = () => update((current) => ({ rightOpen: !current.rightOpen }));
 
@@ -368,6 +384,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                 actions={tree}
                 expanded={expanded}
                 onExpandedChange={(next) => update({ expanded: [...next] })}
+                reveal={treeReveal}
+                onRevealed={() => setTreeReveal(null)}
               />
             )}
             {layout.leftPanel === 'search' && (
@@ -480,6 +498,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               notes={notes}
               onModeChange={changeMode}
               onCloseTab={closeActive}
+              onRevealFolder={(folder) => revealInTree(folder, true)}
             />
           )}
           {active?.kind === 'graph' && (

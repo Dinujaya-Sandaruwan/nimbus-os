@@ -2,10 +2,11 @@ import { BookOpen, PencilLine, Trash2 } from 'lucide-react';
 import { openInCode } from '@/system/open';
 
 import { NoteEditor } from '../features/editor/NoteEditor';
+import { Breadcrumb } from '../features/note/Breadcrumb';
 import { NoteReader } from '../features/reader/NoteReader';
 import type { Tab, TabMode } from '../features/tabs/tabs';
 import { useDocument } from '../shared/data/useDocument';
-import { folderOf, noteTitle, type Resolver } from '../shared/resolve';
+import type { Resolver } from '../shared/resolve';
 import type { VaultNavigator } from '../shared/types';
 import { PendingButton, ProgressBar, Skeleton } from '../shared/ui';
 
@@ -22,6 +23,7 @@ interface NotePaneProps {
   notes: readonly string[];
   onModeChange: (mode: TabMode) => void;
   onCloseTab: () => void;
+  onRevealFolder: (folder: string) => void;
 }
 
 /** One note: its path, how it's saving, whatever's wrong, and the note itself. */
@@ -34,22 +36,19 @@ export function NotePane({
   notes,
   onModeChange,
   onCloseTab,
+  onRevealFolder,
 }: NotePaneProps) {
   const { store, index, io, root } = engine;
   const { rel, mode } = tab;
   const doc = useDocument(store, rel);
   const place = `${root}:${tab.id}:${rel}`;
   const onScrollRatio = (ratio: number) => rememberScroll(place, ratio);
-  const folder = folderOf(rel);
   const ready = doc.status === 'ready';
 
   return (
     <div className={styles.note}>
       <header className={styles.noteBar}>
-        <div className={styles.crumbs} title={rel}>
-          {folder && <span className={styles.crumbFolder}>{folder.replaceAll('/', ' / ')} /</span>}
-          <span className={styles.crumbName}>{noteTitle(rel)}</span>
-        </div>
+        <Breadcrumb rel={rel} onRevealFolder={onRevealFolder} />
         <SaveStatus saving={doc.saving} dirty={doc.dirty} failed={doc.saveError !== null} />
         <div className={styles.segment} role="group" aria-label="Reading or editing">
           <button

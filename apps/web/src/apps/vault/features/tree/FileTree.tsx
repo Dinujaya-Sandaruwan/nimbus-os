@@ -37,6 +37,9 @@ interface FileTreeProps {
   actions: TreeActions;
   expanded: ReadonlySet<string>;
   onExpandedChange: (next: ReadonlySet<string>) => void;
+  /** A file or folder to scroll to and point out, once its row is showing. */
+  reveal?: string | null;
+  onRevealed?: () => void;
 }
 
 const INDENT = 14;
@@ -48,6 +51,8 @@ export function FileTree({
   actions,
   expanded,
   onExpandedChange,
+  reveal = null,
+  onRevealed,
 }: FileTreeProps) {
   const { folders, files, filesVersion } = snapshot;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the maps change in place; the version says when
@@ -77,6 +82,19 @@ export function FileTree({
     revealWanted.current = false;
     activeRow.current.scrollIntoView({ block: 'nearest' });
   }, [activeRel, expanded, filesVersion]);
+
+  // Asked to show something: scroll to its row and flash it so the eye lands there.
+  const treeRoot = useRef<HTMLDivElement>(null);
+  const [flashing, setFlashing] = useState<string | null>(null);
+  const latestRevealed = useLatest(onRevealed);
+  useEffect(() => {
+    if (reveal === null) return;
+    const row = treeRoot.current?.querySelector(`[data-rel="${CSS.escape(reveal)}"]`);
+    if (!row) return;
+    row.scrollIntoView({ block: 'nearest' });
+    setFlashing(reveal);
+    latestRevealed.current?.();
+  }, [reveal, expanded, filesVersion, latestRevealed]);
 
   const toggle = (rel: string) => {
     const next = new Set(expanded);
@@ -176,7 +194,9 @@ export function FileTree({
         aria-selected={isActive}
         aria-level={depth + 1}
         title={file.rel}
-        className={`${styles.row} ${isActive ? styles.active : ''} ${file.isNote ? '' : styles.attachment}`}
+        data-rel={file.rel}
+        className={`${styles.row} ${isActive ? styles.active : ''} ${file.isNote ? '' : styles.attachment} ${flashing === file.rel ? styles.flash : ''}`}
+        onAnimationEnd={() => setFlashing(null)}
         style={{ paddingLeft: 8 + depth * INDENT + 16 }}
         onClick={(event) => void nav.open(file.rel, { newTab: event.metaKey || event.ctrlKey })}
         onContextMenu={(event) => menuFor(event, file.rel, false)}
@@ -214,7 +234,9 @@ export function FileTree({
                 role="treeitem"
                 aria-expanded={open}
                 aria-level={depth + 1}
-                className={`${styles.row} ${styles.folder}`}
+                data-rel={folder.rel}
+                className={`${styles.row} ${styles.folder} ${flashing === folder.rel ? styles.flash : ''}`}
+                onAnimationEnd={() => setFlashing(null)}
                 style={{ paddingLeft: 8 + depth * INDENT }}
                 onClick={() => toggle(folder.rel)}
                 onContextMenu={(event) => menuFor(event, folder.rel, true)}
@@ -250,6 +272,7 @@ export function FileTree({
 
   return (
     <div
+      ref={treeRoot}
       className={styles.tree}
       role="tree"
       aria-label="Files"

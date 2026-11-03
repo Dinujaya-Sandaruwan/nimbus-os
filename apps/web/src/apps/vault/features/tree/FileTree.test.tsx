@@ -130,6 +130,25 @@ describe('FileTree', () => {
     );
   });
 
+  it('scrolls to a row it is asked to show, then says it has', () => {
+    const onRevealed = vi.fn();
+    scrollIntoView.mockClear();
+    render(
+      <FileTree
+        snapshot={snapshot}
+        activeRel={null}
+        nav={nav}
+        actions={actions()}
+        expanded={new Set(['Dir'])}
+        onExpandedChange={vi.fn()}
+        reveal="Dir"
+        onRevealed={onRevealed}
+      />,
+    );
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(onRevealed).toHaveBeenCalledTimes(1);
+  });
+
   describe('keeping the current note in view', () => {
     const tree = snapshotOf(['Dir/Inner.md', 'Other/Far.md', 'Home.md'], ['Dir', 'Other']);
     const scrolled = () => scrollIntoView.mock.calls.length;

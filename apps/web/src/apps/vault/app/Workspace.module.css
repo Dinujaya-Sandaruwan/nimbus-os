@@ -225,30 +225,6 @@
   font-size: var(--text-sm);
 }
 
-.crumbs {
-  display: flex;
-  flex: 1;
-  gap: 5px;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.crumbFolder {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text-tertiary);
-  text-overflow: ellipsis;
-}
-
-.crumbName {
-  flex: none;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .saveStatus {
   display: inline-flex;
   flex: none;
