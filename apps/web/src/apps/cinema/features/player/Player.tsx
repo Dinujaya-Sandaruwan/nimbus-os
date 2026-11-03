@@ -464,6 +464,7 @@ export function Player({
       className={styles.player}
       data-fullscreen={fullscreen || undefined}
       data-idle={!controlsShowing || undefined}
+      data-chrome-idle={!controlsShowing || undefined}
       data-dragging={dragging || undefined}
       tabIndex={-1}
       onKeyDown={takeKey}

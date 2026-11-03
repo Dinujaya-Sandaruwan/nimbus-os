@@ -64,6 +64,12 @@
 
 .window[data-titlebar='overlay'] .titlebar > :first-child {
   pointer-events: auto;
+  transition: opacity 0.2s ease;
+}
+
+/* An app showing a film hides its own controls, and these would stay lit over the picture. */
+.window[data-titlebar='overlay']:has([data-chrome-idle]) .titlebar > :first-child:not(:hover) {
+  opacity: 0;
 }
 
 .window[data-titlebar='none'] .titlebar {
