@@ -1,7 +1,6 @@
 import { ExternalLink, FileText, Paperclip } from 'lucide-react';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
 
-import { decodeNote } from '../../shared/decode';
 import { parseNote, sliceBlock, sliceHeading } from '../../shared/markdown/blocks';
 import { imageSize, type NoteRef } from '../../shared/markdown/inline';
 import { fileName, isNote, noteTitle } from '../../shared/resolve';
@@ -13,6 +12,7 @@ import { ReaderContext, useReaderEnv, type ReaderEnv } from './env';
 import { footnoteNumbers } from './footnotes';
 import { isImagePath } from './images';
 import { NoteLink } from './Inlines';
+import { useNoteText } from './useNoteText';
 import { VaultImage } from './VaultImage';
 import styles from './Reader.module.css';
 
@@ -68,29 +68,7 @@ function NoteEmbed({ to, noteRef }: { to: string; noteRef: NoteRef }) {
   const looped = to === env.rel || env.stack.includes(to);
   const tooDeep = env.stack.length >= MAX_EMBED_DEPTH;
 
-  // The index's copy stays current as the note changes; until it has one, read it here.
-  const held = useSyncExternalStore(env.index.subscribe, () => env.index.textOf(to));
-  const [read, setRead] = useState<{ to: string; text: string | null } | null>(null);
-  const need = held === null && read?.to !== to && !looped && !tooDeep;
-  const { io, root } = env;
-  useEffect(() => {
-    if (!need) return;
-    let cancelled = false;
-    io.read(`${root}/${to}`).then(
-      (bytes) => {
-        if (!cancelled) setRead({ to, text: decodeNote(bytes)?.text ?? null });
-      },
-      () => {
-        if (!cancelled) setRead({ to, text: null });
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [need, io, root, to]);
-
-  const text = held ?? (read?.to === to ? read.text : null);
-  const loading = held === null && read?.to !== to;
+  const { text, loading } = useNoteText(to, env, looped || tooDeep);
 
   const part = useMemo(() => {
     if (text === null) return null;
