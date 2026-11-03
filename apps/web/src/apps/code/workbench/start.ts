@@ -22,6 +22,7 @@ import { NimbusFileSystemProvider } from './fs/provider';
 import { getHost } from './host';
 import { registerLanguageServers } from './languages/extension';
 import { registerRunButton } from './run/extension';
+import { registerExtensionRunner } from './run/folder-extension';
 import { workbenchServices } from './services';
 import { supportShellTasks } from './tasks';
 import { reopenWith, resolveTarget, workspacePath } from './workspace';
@@ -79,6 +80,7 @@ export async function start(): Promise<void> {
   await Promise.all([
     exposeWorkbench(),
     registerRunButton(host),
+    registerExtensionRunner(host),
     registerLanguageServers(host),
     supportShellTasks(),
   ]);
