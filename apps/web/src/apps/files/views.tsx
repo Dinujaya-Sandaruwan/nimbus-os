@@ -8,6 +8,7 @@ import { typeOfEntry } from '@/system/fs/types';
 
 import { BookCover } from './BookCover';
 import styles from './Files.module.css';
+import { LockBadge, type LockState } from './locks/LockBadge';
 import { RenameField } from './RenameField';
 import { isShelf } from './shelf';
 import type { SortKey, SortOrder } from './sort';
@@ -24,6 +25,7 @@ export interface ItemHandlers {
   cutPaths: Set<string>;
   thumbnails: Map<string, string>;
   home: string;
+  lockOf: (entry: FileEntry) => LockState | null;
   onItemPointerDown: (entry: FileEntry, event: React.PointerEvent) => void;
   onItemOpen: (entry: FileEntry) => void;
   onItemHover: (entry: FileEntry) => void;
@@ -55,6 +57,20 @@ function itemProps(entry: FileEntry, handlers: ItemHandlers) {
   };
 }
 
+/** The padlock, if this is a password-protected folder. */
+function Padlock({
+  entry,
+  handlers,
+  inline,
+}: {
+  entry: FileEntry;
+  handlers: ItemHandlers;
+  inline?: boolean;
+}) {
+  const state = handlers.lockOf(entry);
+  return state && <LockBadge state={state} inline={inline} />;
+}
+
 export function GridView({ entries, handlers }: { entries: FileEntry[]; handlers: ItemHandlers }) {
   const shelf = isShelf(entries);
   return (
@@ -84,6 +100,7 @@ export function GridView({ entries, handlers }: { entries: FileEntry[]; handlers
                 thumbnail={handlers.thumbnails.get(entry.path)}
               />
             )}
+            <Padlock entry={entry} handlers={handlers} />
           </div>
           {handlers.renaming === entry.path ? (
             <RenameField
@@ -173,6 +190,7 @@ export function ListView({
               ) : (
                 <span className={styles.listNameText}>{entry.name}</span>
               )}
+              <Padlock entry={entry} handlers={handlers} inline />
             </span>
             <span data-column="modified">{dateFormat.format(entry.mtime)}</span>
             <span data-column="size">

@@ -58,6 +58,9 @@ export function whyProtected(path: string, home: string): string | null {
   return null;
 }
 
+/** False until a password has been set in the environment file. */
+export const canUnlockFolders = (): boolean => __LOCK_VERIFIER__ !== null;
+
 export type UnlockResult = 'unlocked' | 'wrong' | 'no-password' | 'failed';
 
 const WRONG_PASSWORD_PAUSE_MS = 600;

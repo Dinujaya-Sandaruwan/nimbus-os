@@ -1,0 +1,210 @@
+/* The padlock on a protected folder. */
+.badge {
+  position: absolute;
+  right: 8px;
+  bottom: 3px;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: #24242b;
+  box-shadow:
+    0 0 0 1.5px rgb(255 255 255 / 0.92),
+    0 1px 3px rgb(0 0 0 / 0.35);
+  color: #fff;
+  pointer-events: auto;
+}
+
+.badge[data-state='unlocked'] {
+  background: #1d7a4c;
+}
+
+.badge[data-inline] {
+  position: static;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  box-shadow: none;
+}
+
+/* In place of a shut folder's contents. */
+.panel {
+  display: grid;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 24px 16px;
+  place-items: center;
+}
+
+.card {
+  display: flex;
+  width: min(320px, 100%);
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.card[data-shake] {
+  animation: refuse 0.32s ease;
+}
+
+@keyframes refuse {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+
+.icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hover);
+  color: var(--text-secondary);
+}
+
+.name {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.about {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.entry {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+}
+
+.input {
+  min-width: 0;
+  height: 32px;
+  flex: 1;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.input[aria-invalid] {
+  border-color: #d64545;
+}
+
+.unlock {
+  position: relative;
+  display: grid;
+  height: 32px;
+  flex: none;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  place-items: center;
+}
+
+.unlock:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Waits a moment, so a quick check doesn't flash; the button keeps its size meanwhile. */
+.unlock[data-busy] {
+  pointer-events: none;
+}
+
+.unlock[data-busy] .unlockLabel {
+  animation: fade-out 0.01s linear 0.12s forwards;
+}
+
+.spinner {
+  position: absolute;
+  opacity: 0;
+}
+
+.unlock[data-busy] .spinner {
+  animation:
+    fade-in 0.01s linear 0.12s forwards,
+    spin 0.8s linear infinite;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.unset {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.unset code {
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+/* Keeps its line even when empty, so that nothing moves when a message appears. */
+.error {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  color: #d64545;
+  font-size: var(--text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-shake] {
+    animation: none;
+  }
+
+  .unlock[data-busy] .spinner {
+    animation: fade-in 0.01s linear 0.12s forwards;
+  }
+}

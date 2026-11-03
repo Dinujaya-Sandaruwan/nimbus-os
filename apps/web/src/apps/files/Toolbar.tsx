@@ -17,6 +17,8 @@ interface ToolbarProps {
   view: ViewMode;
   onViewChange: (view: ViewMode) => void;
   onNewFolder: () => void;
+  /** New folders can't be made here, as in a password-protected folder that's still shut. */
+  readOnly: boolean;
   query: string;
   onQueryChange: (query: string) => void;
 }
@@ -64,7 +66,7 @@ export function Toolbar(props: ToolbarProps) {
             <List size={16} />
           </ToolButton>
         </div>
-        <ToolButton label="New Folder" onClick={props.onNewFolder}>
+        <ToolButton label="New Folder" disabled={props.readOnly} onClick={props.onNewFolder}>
           <FolderPlus size={16} />
         </ToolButton>
         <label className={styles.search}>

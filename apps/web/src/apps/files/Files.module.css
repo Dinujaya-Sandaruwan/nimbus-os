@@ -228,6 +228,7 @@
 }
 
 .gridIcon {
+  position: relative;
   display: grid;
   width: 76px;
   height: 72px;

@@ -7,6 +7,7 @@ import { useSessionStore } from '@/stores/session';
 import type { FileEntry } from '@/system/fs';
 import { dirname, displayPath } from '@/system/fs/paths';
 import { typeOfEntry } from '@/system/fs/types';
+import { isLockedRoot, useLocks } from '@/system/locks';
 
 import styles from './Files.module.css';
 import { modeString } from './permissions';
@@ -22,6 +23,7 @@ export function GetInfo({ entry, home, onClose }: GetInfoProps) {
   const type = typeOfEntry(entry);
   useEscape(onClose);
   const session = useSessionStore();
+  const open = useLocks((locks) => locks.unlocked.has(entry.path));
   const owner =
     entry.uid === 0 ? 'root' : entry.uid === session.uid ? session.user : `uid ${entry.uid}`;
   const rows: [string, string][] = [
@@ -38,6 +40,9 @@ export function GetInfo({ entry, home, onClose }: GetInfoProps) {
     ['Owner', owner],
   ];
   if (entry.target) rows.splice(3, 0, ['Original', entry.target]);
+  if (isLockedRoot(entry.path, home)) {
+    rows.push(['Protection', open ? 'Password protected, unlocked for now' : 'Password protected']);
+  }
 
   return (
     <motion.div

@@ -8,6 +8,7 @@ import {
   FilePlus,
   FolderOpen,
   FolderPlus,
+  Lock,
   Pencil,
   Scissors,
   SquareTerminal,
@@ -41,11 +42,20 @@ import {
 import { basename, dirname, displayPath, join } from '@/system/fs/paths';
 import { restoreFromTrash, trashFilesDir } from '@/system/fs/trash';
 import { launchApp } from '@/system/launch';
+import {
+  isLockedRoot,
+  isShut,
+  lockedRootOf,
+  lockFolder,
+  useLocks,
+  whyProtected,
+} from '@/system/locks';
 import { appsFor, openInCode, openPath, openWith } from '@/system/open';
 
 import styles from './Files.module.css';
 import { FolderSkeleton } from './FolderSkeleton';
 import { GetInfo } from './GetInfo';
+import { LockedFolder } from './locks/LockedFolder';
 import { QuickLook } from './QuickLook';
 import { gridColumns } from './shelf';
 import { Sidebar } from './Sidebar';
@@ -78,7 +88,11 @@ export default function FilesApp({ args }: AppProps) {
   const uploadRef = useRef<HTMLInputElement>(null);
   const clipboard = useFileClipboard();
 
-  const directory = useDirectory(query ? null : path);
+  // A shut folder isn't even asked for its contents, and the password panel stands in for them.
+  const unlocked = useLocks((locks) => locks.unlocked);
+  const lockedRoot = lockedRootOf(path, home);
+  const shut = lockedRoot !== null && !unlocked.has(lockedRoot);
+  const directory = useDirectory(query || shut ? null : path);
   const inTrash = path === trashFilesDir(home);
   const searching = Boolean(query.trim()) && searchResults === null;
 
@@ -166,6 +180,7 @@ export default function FilesApp({ args }: AppProps) {
     entry && !selection.selected.has(entry.path) ? [entry.path] : [...selection.selected];
 
   const createFolder = async () => {
+    if (shut) return;
     const created = await newFolder(path);
     if (created) {
       selection.set([created], created);
@@ -174,7 +189,7 @@ export default function FilesApp({ args }: AppProps) {
   };
 
   const paste = async () => {
-    if (!clipboard.paths.length) return;
+    if (shut || !clipboard.paths.length) return;
     const done = await transfer(clipboard.paths, path, clipboard.mode === 'cut' ? 'move' : 'copy');
     if (clipboard.mode === 'cut') clipboard.clear();
     selection.set(done, done[0] ?? null);
@@ -203,6 +218,8 @@ export default function FilesApp({ args }: AppProps) {
     const single = paths.length === 1;
     const openWithApps = appsFor(entry);
     const trashed = inTrash;
+    const held = paths.some((p) => whyProtected(p, home) !== null);
+    const closed = isShut(entry.path, home, unlocked);
     return [
       { label: 'Open', icon: <FolderOpen size={14} />, onSelect: () => open(entry) },
       ...(openWithApps.length > 1 && single
@@ -233,32 +250,57 @@ export default function FilesApp({ args }: AppProps) {
             {
               label: 'Move to Trash',
               icon: <Trash2 size={14} />,
+              disabled: held,
               onSelect: () => void remove(paths),
             },
           ]),
       { type: 'separator' },
+      ...(isLockedRoot(entry.path, home) && !closed
+        ? [
+            {
+              label: 'Lock Folder',
+              icon: <Lock size={14} />,
+              onSelect: () => void lockFolder(entry.path),
+            },
+          ]
+        : []),
       { label: 'Get Info', onSelect: () => setInfo(entry) },
       {
         label: 'Rename',
         icon: <Pencil size={14} />,
-        disabled: !single,
+        disabled: !single || held,
         onSelect: () => setRenaming(entry.path),
       },
-      { label: 'Duplicate', onSelect: () => void duplicate(paths).then((d) => selection.set(d)) },
+      {
+        label: 'Duplicate',
+        disabled: held,
+        onSelect: () => void duplicate(paths).then((d) => selection.set(d)),
+      },
       { type: 'separator' },
-      { label: 'Copy', icon: <Copy size={14} />, onSelect: () => clipboard.set(paths, 'copy') },
-      { label: 'Cut', icon: <Scissors size={14} />, onSelect: () => clipboard.set(paths, 'cut') },
+      {
+        label: 'Copy',
+        icon: <Copy size={14} />,
+        disabled: held,
+        onSelect: () => clipboard.set(paths, 'copy'),
+      },
+      {
+        label: 'Cut',
+        icon: <Scissors size={14} />,
+        disabled: held,
+        onSelect: () => clipboard.set(paths, 'cut'),
+      },
       { label: 'Copy Path', onSelect: () => void navigator.clipboard.writeText(paths.join('\n')) },
       { type: 'separator' },
       {
         label: 'Download',
         icon: <Download size={14} />,
-        disabled: !single || entry.type === 'directory',
+        disabled: !single || entry.type === 'directory' || held,
         onSelect: () => void download(entry.path),
       },
       {
         label: 'Open in Terminal',
         icon: <SquareTerminal size={14} />,
+        disabled: closed,
         onSelect: () =>
           launchApp('terminal', {
             path: entry.type === 'directory' ? entry.path : dirname(entry.path),
@@ -270,6 +312,7 @@ export default function FilesApp({ args }: AppProps) {
             {
               label: 'Open in Code',
               icon: <CodeXml size={14} />,
+              disabled: closed,
               onSelect: () => openInCode(entry.path),
             },
           ]),
@@ -277,6 +320,16 @@ export default function FilesApp({ args }: AppProps) {
   };
 
   const backgroundMenu = (): MenuEntry[] => [
+    ...(lockedRoot
+      ? [
+          {
+            label: `Lock “${basename(lockedRoot)}”`,
+            icon: <Lock size={14} />,
+            onSelect: () => void lockFolder(lockedRoot),
+          },
+          { type: 'separator' as const },
+        ]
+      : []),
     { label: 'New Folder', icon: <FolderPlus size={14} />, onSelect: () => void createFolder() },
     {
       label: 'New Text File',
@@ -339,9 +392,14 @@ export default function FilesApp({ args }: AppProps) {
         {
           label: 'File',
           entries: [
-            { label: 'New Folder', shortcut: '⌥⇧N', onSelect: () => void createFolder() },
-            { label: 'New Text File', onSelect: () => void newTextFile(path) },
-            { label: 'Upload Files…', onSelect: () => uploadRef.current?.click() },
+            {
+              label: 'New Folder',
+              shortcut: '⌥⇧N',
+              disabled: shut,
+              onSelect: () => void createFolder(),
+            },
+            { label: 'New Text File', disabled: shut, onSelect: () => void newTextFile(path) },
+            { label: 'Upload Files…', disabled: shut, onSelect: () => uploadRef.current?.click() },
             { type: 'separator' },
             {
               label: 'Open',
@@ -388,7 +446,7 @@ export default function FilesApp({ args }: AppProps) {
             {
               label: 'Paste',
               shortcut: '⌥V',
-              disabled: clipboard.paths.length === 0,
+              disabled: shut || clipboard.paths.length === 0,
               onSelect: () => void paste(),
             },
             { label: 'Select All', shortcut: '⌥A', onSelect: selection.all },
@@ -443,7 +501,7 @@ export default function FilesApp({ args }: AppProps) {
     // The entries' handlers read the latest render's state; these are the
     // values that change what the menus show.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [view, showHidden, path, home, selection.selected, clipboard.paths, inTrash],
+    [view, showHidden, path, home, selection.selected, clipboard.paths, inTrash, shut],
   );
   useAppMenus(window.id, menus);
 
@@ -465,6 +523,8 @@ export default function FilesApp({ args }: AppProps) {
     cutPaths: new Set(clipboard.mode === 'cut' ? clipboard.paths : []),
     thumbnails,
     home,
+    lockOf: (entry) =>
+      isLockedRoot(entry.path, home) ? (unlocked.has(entry.path) ? 'unlocked' : 'locked') : null,
     onItemPointerDown: (entry, event) => {
       if (event.button === 2 && selection.selected.has(entry.path)) return;
       if (event.button !== 0 && event.button !== 2) return;
@@ -476,7 +536,9 @@ export default function FilesApp({ args }: AppProps) {
     },
     onItemOpen: open,
     onItemHover: (entry) => {
-      if (entry.type === 'directory') prefetchFolders([entry.path]);
+      if (entry.type === 'directory' && !isShut(entry.path, home, unlocked)) {
+        prefetchFolders([entry.path]);
+      }
     },
     onItemContextMenu: (entry, event) => openContextMenu(event, itemMenu(entry)),
     onRenameCommit: (entry, name) => {
@@ -488,11 +550,16 @@ export default function FilesApp({ args }: AppProps) {
     onRenameCancel: () => setRenaming(null),
     onItemDragStart: (entry, event) => {
       const paths = targets(entry);
+      if (paths.some((p) => whyProtected(p, home))) {
+        event.preventDefault();
+        return;
+      }
       setDraggedPaths(event.dataTransfer, paths);
     },
     onItemDragOver: (entry, event) => {
       const folder = entry.type === 'directory' || entry.targetType === 'directory';
       if (!folder || !canAccept(event) || selection.selected.has(entry.path)) return;
+      if (isShut(entry.path, home, unlocked)) return;
       event.preventDefault();
       event.stopPropagation();
       event.dataTransfer.dropEffect = event.altKey || event.ctrlKey ? 'copy' : 'move';
@@ -552,8 +619,9 @@ export default function FilesApp({ args }: AppProps) {
     else if (event.key === 'Enter' && first) {
       event.preventDefault();
       open(first);
-    } else if (event.key === 'F2' && first) setRenaming(first.path);
-    else if (event.key === ' ' && first) {
+    } else if (event.key === 'F2' && first) {
+      if (!whyProtected(first.path, home)) setRenaming(first.path);
+    } else if (event.key === ' ' && first) {
       event.preventDefault();
       setPreview((p) => (p ? null : first));
     } else if ((event.key === 'Delete' || event.key === 'Backspace') && selection.selected.size) {
@@ -578,9 +646,11 @@ export default function FilesApp({ args }: AppProps) {
 
   /* ---------------------------------------------------------- render */
 
-  const statusText = `${entries.length} item${entries.length === 1 ? '' : 's'}${
-    selection.selected.size ? `, ${selection.selected.size} selected` : ''
-  }`;
+  const statusText = shut
+    ? 'Locked'
+    : `${entries.length} item${entries.length === 1 ? '' : 's'}${
+        selection.selected.size ? `, ${selection.selected.size} selected` : ''
+      }`;
 
   return (
     <div className={styles.files} onKeyDown={onKeyDown}>
@@ -604,6 +674,7 @@ export default function FilesApp({ args }: AppProps) {
           view={view}
           onViewChange={setView}
           onNewFolder={() => void createFolder()}
+          readOnly={shut}
           query={query}
           onQueryChange={(q) => {
             setQuery(q);
@@ -615,10 +686,13 @@ export default function FilesApp({ args }: AppProps) {
           className={styles.content}
           tabIndex={0}
           data-drop-target={dropTarget === path || undefined}
-          onPointerDown={onBackgroundPointerDown}
-          onContextMenu={(event) => openContextMenu(event, backgroundMenu())}
+          onPointerDown={shut ? undefined : onBackgroundPointerDown}
+          onContextMenu={(event) => {
+            if (shut) event.preventDefault();
+            else openContextMenu(event, backgroundMenu());
+          }}
           onDragOver={(event) => {
-            if (!canAccept(event) || query) return;
+            if (shut || !canAccept(event) || query) return;
             event.preventDefault();
             event.dataTransfer.dropEffect =
               event.dataTransfer.types.includes('Files') || event.altKey ? 'copy' : 'move';
@@ -629,7 +703,9 @@ export default function FilesApp({ args }: AppProps) {
           }}
           onDrop={(event) => void dropInto(event, path)}
         >
-          {directory.error && !query ? (
+          {shut ? (
+            <LockedFolder key={lockedRoot} root={lockedRoot} />
+          ) : directory.error && !query ? (
             <div className={styles.message}>{directory.error}</div>
           ) : searching || (directory.loading && !query) ? (
             <FolderSkeleton
@@ -652,6 +728,7 @@ export default function FilesApp({ args }: AppProps) {
             />
           )}
           {entries.length === 0 &&
+            !shut &&
             !searching &&
             (query || (!directory.loading && !directory.error)) && (
               <div className={styles.message}>
