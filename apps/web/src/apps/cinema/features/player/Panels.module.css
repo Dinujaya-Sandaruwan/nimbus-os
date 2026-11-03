@@ -376,3 +376,59 @@
   line-height: 1.35;
   color: rgb(255 255 255 / 52%);
 }
+
+/* --- What small windows take out of the controls --- */
+
+.narrowExtras,
+.narrowVolume {
+  display: none;
+}
+
+.narrowButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.narrowButtons button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 27px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+
+.narrowButtons button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 18%);
+}
+
+.narrowButtons button:disabled {
+  opacity: 0.4;
+}
+
+/* The same widths at which Player.module.css hides them. */
+@container player (max-width: 620px) {
+  .narrowExtras {
+    display: grid;
+    gap: 8px;
+  }
+}
+
+@container player (max-width: 500px) {
+  .narrowVolume {
+    display: block;
+  }
+}
+
+.narrowExtras + h3 {
+  margin-top: 0;
+}

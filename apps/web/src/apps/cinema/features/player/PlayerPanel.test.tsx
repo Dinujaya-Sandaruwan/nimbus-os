@@ -8,6 +8,16 @@ import { PlayerPanel } from './PlayerPanel';
 const SETTINGS: SettingsProps = {
   speed: 1,
   onSpeed: vi.fn(),
+  narrow: {
+    volume: 1,
+    onVolume: vi.fn(),
+    onPrevious: undefined,
+    onNext: undefined,
+    hasChapters: false,
+    onChapters: vi.fn(),
+    canFloat: false,
+    onFloat: vi.fn(),
+  },
   look: PLAIN_LOOK,
   onLook: vi.fn(),
   loop: { a: null, b: null },

@@ -7,6 +7,7 @@ import type { Chapter, FilmMeta, FilmSource } from '../../shared/film';
 import { chapterAt, clock } from '../../shared/time';
 
 import { KEY_HELP, SPEEDS, type LoopRange } from './keys';
+import { NarrowExtras, type NarrowExtrasProps } from './NarrowExtras';
 import { PanelSlider } from './PanelSlider';
 import styles from './Panels.module.css';
 import { PictureControls } from './PictureControls';
@@ -42,6 +43,7 @@ export interface SettingsProps {
   onAudioTrack: (id: string) => void;
   audioDelay: number;
   onAudioDelay: (seconds: number) => void;
+  narrow: NarrowExtrasProps;
 }
 
 export function SettingsPanel({
@@ -62,6 +64,7 @@ export function SettingsPanel({
   onAudioTrack,
   audioDelay,
   onAudioDelay,
+  narrow,
 }: SettingsProps) {
   const loopLabel =
     loop.a === null
@@ -72,6 +75,7 @@ export function SettingsPanel({
 
   return (
     <div className={styles.panelBody}>
+      <NarrowExtras {...narrow} />
       <h3>Speed</h3>
       <div className={styles.speeds}>
         {SPEEDS.map((value) => (
