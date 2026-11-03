@@ -6,6 +6,8 @@
   position: absolute;
   inset: 0;
   container: music / size;
+  /* The window controls sit above an app, so no layer in here may cover them. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   overflow: hidden;
