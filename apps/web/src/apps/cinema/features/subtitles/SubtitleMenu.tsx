@@ -110,10 +110,11 @@ export function SubtitleMenu({ subtitles, windowId }: Props) {
         ))}
       </div>
       {problem && <p className={styles.problem}>{problem}</p>}
-      {active?.machine && (
+      {/* Whichever row is picked, so the rows above don't move under the pointer. */}
+      {sources.some((source) => source.machine) && (
         <p className={styles.note}>
-          Made by a translation model, so it can be rough. A file a person wrote is better: drop one
-          on the player.
+          A machine translation can be rough. A file a person wrote is better: drop one on the
+          player.
         </p>
       )}
       <div className={styles.actions}>
