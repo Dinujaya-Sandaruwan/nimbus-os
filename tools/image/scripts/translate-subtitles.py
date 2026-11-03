@@ -1,19 +1,24 @@
 # Turns an English .srt into a Sinhala one, on this computer, with Meta's NLLB model.
 # The result is a machine's translation: it follows the sense, not the craft of a person's.
 # Run with:
-#   uv run --with 'transformers>=4.50,<5' --with torch --with sentencepiece \
+#   uv run --with 'transformers>=4.50,<5' --with torch --with sentencepiece --with ctranslate2 \
 #     python -I tools/image/scripts/translate-subtitles.py <in.en.srt> <out.si.srt>
 # The model is fetched once, from Hugging Face. Nothing about the film leaves the machine.
 # Stopped halfway, it picks up from where <out>.partial got to.
+#
+# The model runs through CTranslate2 at 8-bit on the CPU: on a computer with 8 GB of memory the
+# full model on the GPU fills swap and stalls, and even at its best would take hours for a film.
 import os
 import re
 import sys
 
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+import ctranslate2
+from transformers import AutoTokenizer
 
 MODEL = "facebook/nllb-200-distilled-600M"
-BATCH = 8
+CONVERTED = os.path.expanduser("~/.cache/pepol-os/nllb-200-distilled-600M-int8")
+TARGET = "sin_Sinh"
+BATCH = 16
 source, out = sys.argv[1], sys.argv[2]
 partial = out + ".partial"
 
@@ -42,22 +47,29 @@ if os.path.exists(partial):
     with open(partial, encoding="utf-8") as file:
         done = file.read().split("\n")[:-1]
 
-device = "mps" if torch.backends.mps.is_available() else "cpu"
+if not os.path.exists(os.path.join(CONVERTED, "model.bin")):
+    ctranslate2.converters.TransformersConverter(MODEL).convert(CONVERTED, quantization="int8", force=True)
+
 tokenizer = AutoTokenizer.from_pretrained(MODEL, src_lang="eng_Latn")
-model = AutoModelForSeq2SeqLM.from_pretrained(MODEL).to(device)
-model.eval()
-target = tokenizer.convert_tokens_to_ids("sin_Sinh")
+translator = ctranslate2.Translator(CONVERTED, device="cpu", compute_type="int8", intra_threads=4)
+
+
+def translate(texts):
+    tokens = [tokenizer.convert_ids_to_tokens(tokenizer.encode(text, truncation=True, max_length=200)) for text in texts]
+    made = translator.translate_batch(
+        tokens, target_prefix=[[TARGET]] * len(tokens), beam_size=2, max_decoding_length=120
+    )
+    return [
+        tokenizer.decode(tokenizer.convert_tokens_to_ids(result.hypotheses[0][1:]), skip_special_tokens=True)
+        for result in made
+    ]
+
 
 with open(partial, "a", encoding="utf-8") as file:
     for start in range(len(done), len(cues), BATCH):
         texts = [speakable(text) for _, text in cues[start : start + BATCH]]
         wanted = [text for text in texts if text]
-        results = iter([])
-        if wanted:
-            tokens = tokenizer(wanted, return_tensors="pt", padding=True, truncation=True, max_length=200).to(device)
-            with torch.no_grad():
-                made = model.generate(**tokens, forced_bos_token_id=target, max_new_tokens=120, num_beams=2)
-            results = iter(tokenizer.batch_decode(made, skip_special_tokens=True))
+        results = iter(translate(wanted) if wanted else [])
         for text in texts:
             line = next(results).replace("\n", " ").strip() if text else ""
             file.write(line + "\n")
