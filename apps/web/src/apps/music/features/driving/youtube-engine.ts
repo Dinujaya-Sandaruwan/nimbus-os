@@ -121,7 +121,7 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
         stopWatchdog();
         deps.notice(null);
         sample();
-        if (!poll) poll = setInterval(sample, POLL_MS);
+        poll ??= setInterval(sample, POLL_MS);
         events?.playing();
         break;
       case STATE.paused:

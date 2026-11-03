@@ -296,7 +296,7 @@ export function FavouritesView() {
 const when = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
 
 /** "2 hours ago", for headings over the history. */
-export function playedAgo(at: number, now = Date.now()): string {
+function playedAgo(at: number, now = Date.now()): string {
   const minutes = Math.round((at - now) / 60_000);
   if (Math.abs(minutes) < 60) return when.format(minutes, 'minute');
   const hours = Math.round(minutes / 60);

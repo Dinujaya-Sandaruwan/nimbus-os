@@ -14,8 +14,8 @@ export function LyricsPanel({ lyrics }: { lyrics: Lyrics }) {
     const box = list.current;
     const line = box?.querySelector<HTMLElement>('[data-active]');
     if (!box || !line) return;
-    const quiet = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    box.scrollTo?.({
+    const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollTo({
       top: line.offsetTop - box.clientHeight / 2 + line.offsetHeight / 2,
       behavior: quiet ? 'auto' : 'smooth',
     });

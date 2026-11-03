@@ -176,7 +176,7 @@ export function lookupCover(query: CoverQuery): Promise<string | null> {
   if (!key) return Promise.resolve(null);
   const cached = cachedCover(query);
   if (cached !== undefined) return Promise.resolve(cached);
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(null);
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return Promise.resolve(null);
   const running = inFlight.get(key);
   if (running) return running;
   const job = chain

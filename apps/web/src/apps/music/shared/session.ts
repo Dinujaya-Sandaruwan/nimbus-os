@@ -39,14 +39,14 @@ export function resolveSavedQueue(
   const order: number[] = [];
   let position = 0;
   let currentKept = false;
-  saved.order.forEach((index, at) => {
+  for (const [at, index] of saved.order.entries()) {
     const target = moved.get(index);
     if (at === saved.position) {
       position = order.length;
       currentKept = target !== undefined;
     }
     if (target !== undefined) order.push(target);
-  });
+  }
   if (!order.length) return null;
   return {
     tracks,

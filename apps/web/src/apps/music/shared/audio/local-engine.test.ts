@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import type { EngineEvents, LoadRequest, Track } from '@/stores/player';
 
@@ -27,18 +27,22 @@ const flush = async () => {
   for (let i = 0; i < 5; i++) await Promise.resolve();
 };
 
+/** Its controls are spies, which can be looked at without being called. */
+type FakeAudio = Omit<HTMLAudioElement, 'play' | 'pause' | 'load'> &
+  Record<'play' | 'pause' | 'load', Mock>;
+
 function setup(settings: { crossfade?: number; gapless?: boolean } = {}) {
-  const elements: HTMLAudioElement[] = [];
+  const elements: FakeAudio[] = [];
   const faders: (Fader & { ramp: ReturnType<typeof vi.fn>; set: ReturnType<typeof vi.fn> })[] = [];
   const scheduled: { run: () => void; ms: number; cancelled: boolean }[] = [];
   const read = vi.fn((path: string) => {
     if (path.includes('broken')) return Promise.reject(new Error('gone'));
-    return Promise.resolve(new Uint8Array([1, 2, 3]) as Uint8Array<ArrayBuffer>);
+    return Promise.resolve(new Uint8Array([1, 2, 3]));
   });
   const deps: LocalEngineDeps = {
     createElement: () => {
       const element = document.createElement('audio');
-      elements.push(element);
+      elements.push(element as unknown as FakeAudio);
       let paused = true;
       Object.defineProperty(element, 'paused', { get: () => paused });
       element.play = vi.fn(() => {
@@ -167,7 +171,7 @@ describe('local engine', () => {
     engine.load(song('one'), request());
     await flush();
     setNext(song('two'));
-    const first = elements[0] as HTMLAudioElement;
+    const first = elements[0]!;
 
     place(first, 200, 180);
     await flush();
@@ -190,7 +194,7 @@ describe('local engine', () => {
     engine.load(song('one'), request());
     await flush();
     setNext(song('two'));
-    const first = elements[0] as HTMLAudioElement;
+    const first = elements[0]!;
     place(first, 200, 180);
     await flush();
     place(first, 200, 196);
@@ -200,7 +204,7 @@ describe('local engine', () => {
     first.dispatchEvent(new Event('ended'));
     expect(events.time).not.toHaveBeenCalled();
     expect(events.ended).not.toHaveBeenCalled();
-    (elements[1] as HTMLAudioElement).dispatchEvent(new Event('ended'));
+    elements[1]!.dispatchEvent(new Event('ended'));
     expect(events.ended).toHaveBeenCalled();
   });
 
@@ -209,7 +213,7 @@ describe('local engine', () => {
     engine.load(song('one'), request());
     await flush();
     setNext(song('two'));
-    const first = elements[0] as HTMLAudioElement;
+    const first = elements[0]!;
     place(first, 200, 180);
     await flush();
     place(first, 200, 199.8);
@@ -225,7 +229,7 @@ describe('local engine', () => {
     engine.load(song('one'), request());
     await flush();
     setNext(song('two'));
-    const first = elements[0] as HTMLAudioElement;
+    const first = elements[0]!;
     place(first, 200, 180);
     await flush();
     place(first, 200, 199.8);
@@ -241,7 +245,7 @@ describe('local engine', () => {
     engine.load(song('one'), request());
     await flush();
     setNext(song('two'));
-    const first = elements[0] as HTMLAudioElement;
+    const first = elements[0]!;
     place(first, 200, 199.9);
     await flush();
     expect(events.peekNext).not.toHaveBeenCalled();
@@ -254,9 +258,9 @@ describe('local engine', () => {
     engine.load(song('one'), request());
     await flush();
     setNext(song('two'));
-    place(elements[0] as HTMLAudioElement, 200, 180);
+    place(elements[0]!, 200, 180);
     await flush();
-    place(elements[0] as HTMLAudioElement, 200, 196);
+    place(elements[0]!, 200, 196);
     await flush();
     engine.pause();
     expect(scheduled.at(-1)?.cancelled).toBe(true);
@@ -275,11 +279,12 @@ describe('local engine', () => {
   });
 
   it('lets go of everything when unloaded', async () => {
+    const revoke = vi.spyOn(URL, 'revokeObjectURL');
     const { engine } = setup();
     engine.load(song('one'), request());
     await flush();
     engine.unload();
     expect(engine.hasMedia()).toBe(false);
-    expect(URL.revokeObjectURL).toHaveBeenCalled();
+    expect(revoke).toHaveBeenCalled();
   });
 });

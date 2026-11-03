@@ -25,13 +25,13 @@ export function parseLrc(source: string): Lyrics {
   const timed: LyricLine[] = [];
   const plain: LyricLine[] = [];
   let offset = 0;
-  for (const raw of source.replace(/^﻿/, '').split(/\r?\n/)) {
+  for (const raw of source.replace(/^\uFEFF/, '').split(/\r?\n/)) {
     const line = raw.trim();
     const stamps = [...line.matchAll(STAMP)];
     if (stamps.length) {
       const text = line.replace(STAMP, '').trim();
-      for (const [, minutes, whole, fraction] of stamps) {
-        timed.push({ time: seconds(minutes!, whole!, fraction), text });
+      for (const [, minutes = '0', whole = '0', fraction] of stamps) {
+        timed.push({ time: seconds(minutes, whole, fraction), text });
       }
       continue;
     }
@@ -50,8 +50,8 @@ export function parseLrc(source: string): Lyrics {
         .sort((a, b) => a.time - b.time),
     };
   }
-  while (plain.length && !plain[0]!.text) plain.shift();
-  while (plain.length && !plain[plain.length - 1]!.text) plain.pop();
+  while (plain[0]?.text === '') plain.shift();
+  while (plain.at(-1)?.text === '') plain.pop();
   return { timed: false, lines: plain };
 }
 

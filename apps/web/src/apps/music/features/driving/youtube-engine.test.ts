@@ -87,7 +87,7 @@ function setup(over: Partial<YouTubeEngineDeps> = {}) {
     deps,
     Player,
     host,
-    options: () => options as YouTubeOptions,
+    options: () => options!,
     goOnline: () => online?.(),
   };
 }
@@ -215,7 +215,7 @@ describe('the YouTube engine', () => {
 
   it('offers a retry when the API cannot be loaded', async () => {
     const api = vi.fn(() => Promise.reject(new Error('blocked')));
-    const { engine, deps, events } = setup({ api: api as YouTubeEngineDeps['api'] });
+    const { engine, deps, events } = setup({ api: api });
     engine.load(song('one'), request());
     await flush();
     const notice = vi.mocked(deps.notice).mock.lastCall?.[0];

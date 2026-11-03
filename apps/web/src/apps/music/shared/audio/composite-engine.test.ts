@@ -26,7 +26,7 @@ function fakeEngine() {
     setVolume: vi.fn(),
     unload: vi.fn(),
   } satisfies PlayerEngine;
-  return { engine, events: () => reported as EngineEvents };
+  return { engine, events: () => reported! };
 }
 
 function setup(following: Track | null = null) {

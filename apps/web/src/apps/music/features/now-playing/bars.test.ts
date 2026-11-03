@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { barRanges } from './Visualizer';
+import { barRanges } from './bars';
 
 describe('barRanges', () => {
   const ranges = barRanges(1024, 48000, 48);

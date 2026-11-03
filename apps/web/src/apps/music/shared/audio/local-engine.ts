@@ -131,8 +131,8 @@ export function createLocalEngine(deps: LocalEngineDeps = browserDeps()): Player
     return decks;
   };
 
-  const current = (): Deck => allDecks()[active] as Deck;
-  const other = (): Deck => allDecks()[1 - active] as Deck;
+  const current = (): Deck => (active === 0 ? allDecks()[0] : allDecks()[1]);
+  const other = (): Deck => (active === 0 ? allDecks()[1] : allDecks()[0]);
 
   function makeDeck(index: number): Deck {
     const element = deps.createElement();
@@ -212,7 +212,7 @@ export function createLocalEngine(deps: LocalEngineDeps = browserDeps()): Player
     if (fade <= 0 && !deps.gapless()) return;
     const following = events?.peekNext() ?? null;
     if (!following) return;
-    if (!preparing || preparing.path !== following.path) {
+    if (preparing?.path !== following.path) {
       const standby = other();
       preparing = { path: following.path, done: prepare(standby, following) };
     }

@@ -93,7 +93,7 @@ describe('playing a list', () => {
     expect(usePlayerStore.getState().queue.map((t) => t.title)).toEqual(['a', 'c']);
     playList(list, 1);
     expect(current()?.title).toBe('b');
-    expect(isUnplayable(list[1] as Track)).toBe(false);
+    expect(isUnplayable(list[1]!)).toBe(false);
   });
 
   it('ignores a second double-click while the song is starting', () => {

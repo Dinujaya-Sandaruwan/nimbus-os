@@ -110,12 +110,10 @@ export function parseMemory(raw: string | null): MusicMemory {
     eq: {
       enabled: eq.enabled === true,
       preset: typeof eq.preset === 'string' ? eq.preset : null,
-      bands: bands.length === EQ_BANDS ? (bands as number[]) : base.eq.bands,
+      bands: bands.length === EQ_BANDS ? bands : base.eq.bands,
       preamp: typeof eq.preamp === 'number' ? eq.preamp : 0,
     },
-    shuffleBySource: isRecord(saved.shuffleBySource)
-      ? (saved.shuffleBySource as MusicMemory['shuffleBySource'])
-      : {},
+    shuffleBySource: isRecord(saved.shuffleBySource) ? saved.shuffleBySource : {},
     layout: saved.layout === 'list' ? 'list' : 'grid',
     sort: isRecord(saved.sort)
       ? {
