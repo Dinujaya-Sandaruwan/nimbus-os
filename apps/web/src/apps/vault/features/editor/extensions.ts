@@ -34,7 +34,8 @@ const sourceMode = StateField.define<boolean>({
   },
 });
 
-export const isSourceMode = (state: EditorState) => state.field(sourceMode);
+/** A kept session can predate a hot update of this module, so a missing field isn't fatal. */
+export const isSourceMode = (state: EditorState) => state.field(sourceMode, false) ?? false;
 
 const live = new Compartment();
 const LIVE_PREVIEW: Extension = [livePreview, blockWidgets, codeColours];
