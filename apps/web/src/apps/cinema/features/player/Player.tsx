@@ -159,6 +159,13 @@ export function Player({
     [],
   );
 
+  // A film started from the library has no pointer over it yet, so playing starts the wait too.
+  useEffect(() => {
+    if (!state.playing) return;
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setShown(false), HIDE_AFTER_MS);
+  }, [state.playing]);
+
   const controlsShowing =
     shown || !state.playing || panel !== null || scrubbing || state.errorCode !== null;
 
