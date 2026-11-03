@@ -28,8 +28,13 @@ function metaText(info: unknown, key: string): string {
 }
 
 /** Producers fill the title with file names and tool output, which read worse than the file's name. */
-function usableTitle(title: string): boolean {
-  return title.length > 1 && !/\.(pdf|docx?|indd|qxd|tex|dvi|ps)$/i.test(title) && !/^untitled/i.test(title);
+export function usableTitle(title: string): boolean {
+  return (
+    title.length > 1 &&
+    !/\.(pdf|docx?|indd|qxd|tex|dvi|ps)$/i.test(title) &&
+    !/^(untitled|microsoft word\b)/i.test(title) &&
+    !/\boutput$/i.test(title)
+  );
 }
 
 export async function openPdf(path: string): Promise<PdfBook> {
@@ -57,13 +62,15 @@ export async function openPdf(path: string): Promise<PdfBook> {
   }
   const { info } = await doc.getMetadata().catch(() => ({ info: null }));
   const title = metaText(info, 'Title');
+  const named = usableTitle(title);
   const { width, height } = (await doc.getPage(1)).getViewport({ scale: 1 });
   return {
     lib: pdfjs,
     doc,
     firstSize: { width, height },
-    title: usableTitle(title) ? title : nameOf(path),
-    author: metaText(info, 'Author'),
+    title: named ? title : nameOf(path),
+    // Whoever filled in a tool's name as the title was naming themselves here, not the writer.
+    author: named ? metaText(info, 'Author') : '',
     pageCount: doc.numPages,
     dispose: () => {
       void task.destroy();
