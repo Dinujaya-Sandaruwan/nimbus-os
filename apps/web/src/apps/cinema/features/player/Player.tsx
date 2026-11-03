@@ -611,7 +611,13 @@ export function Player({
       )}
 
       {stats && (
-        <StatsOverlay video={video} meta={meta} bufferedTo={state.bufferedTo} time={state.time} />
+        <StatsOverlay
+          film={film}
+          video={video}
+          meta={meta}
+          bufferedTo={state.bufferedTo}
+          time={state.time}
+        />
       )}
 
       {resumed !== null && (

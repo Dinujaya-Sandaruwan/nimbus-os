@@ -1,7 +1,9 @@
 import { Check, Image as ImageIcon, Moon, Repeat, Activity, Keyboard } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import type { Chapter, FilmMeta } from '../../shared/film';
+import { fs } from '@/system/fs';
+
+import type { Chapter, FilmMeta, FilmSource } from '../../shared/film';
 import { chapterAt, clock } from '../../shared/time';
 
 import { KEY_HELP, SPEEDS, type LoopRange } from './keys';
@@ -10,6 +12,7 @@ import styles from './Panels.module.css';
 import { PictureControls } from './PictureControls';
 import type { PictureLook } from './pictureLook';
 import { SoundControls } from './SoundControls';
+import { bitrateLabel, containerOf } from './stats';
 
 /** Minutes, or 'end' for the end of the film. */
 export type SleepChoice = number | 'end' | null;
@@ -178,15 +181,39 @@ export function HelpPanel() {
 }
 
 interface StatsProps {
+  film: FilmSource;
   video: HTMLVideoElement | null;
   meta: FilmMeta | null;
   bufferedTo: number;
   time: number;
 }
 
+/** How big the film's file is, once it's known. */
+function useFileSize(film: FilmSource): number | null {
+  const [stated, setStated] = useState<{ path: string; size: number } | null>(null);
+  const { path } = film;
+
+  useEffect(() => {
+    if (!path) return undefined;
+    const run = { cancelled: false };
+    fs.stat(path)
+      .then((entry) => {
+        if (!run.cancelled && entry) setStated({ path, size: entry.size });
+      })
+      .catch(() => undefined);
+    return () => {
+      run.cancelled = true;
+    };
+  }, [path]);
+
+  if (film.file) return film.file.size;
+  return stated?.path === path ? stated.size : null;
+}
+
 /** A readout for when something looks wrong: what's playing and how it's keeping up. */
-export function StatsOverlay({ video, meta, bufferedTo, time }: StatsProps) {
+export function StatsOverlay({ film, video, meta, bufferedTo, time }: StatsProps) {
   const [quality, setQuality] = useState({ dropped: 0, total: 0 });
+  const size = useFileSize(film);
 
   useEffect(() => {
     if (!video) return undefined;
@@ -199,20 +226,26 @@ export function StatsOverlay({ video, meta, bufferedTo, time }: StatsProps) {
     return () => clearInterval(timer);
   }, [video]);
 
-  const rows: [string, string][] = [
-    ['Picture', video ? `${video.videoWidth} × ${video.videoHeight}` : 'None'],
-    ['Format', meta?.codec ? meta.codec.toUpperCase() : 'Not known'],
+  // Only what's known. The sound's codec isn't: neither the packed facts nor the browser say.
+  const name = film.file?.name ?? film.path ?? '';
+  const rows: [string, string | null][] = [
+    ['Picture', video?.videoWidth ? `${video.videoWidth} × ${video.videoHeight}` : null],
+    ['Video codec', meta?.codec ? meta.codec.toUpperCase() : null],
+    ['Container', containerOf(name)],
+    ['Average bitrate', bitrateLabel(size, video?.duration ?? 0)],
     ['Loaded ahead', `${Math.max(0, Math.round(bufferedTo - time))} s`],
     ['Frames dropped', `${quality.dropped} of ${quality.total}`],
   ];
   return (
     <dl className={styles.stats}>
-      {rows.map(([label, value]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
+      {rows.map(([label, value]) =>
+        value === null ? null : (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ),
+      )}
     </dl>
   );
 }
