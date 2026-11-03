@@ -278,8 +278,7 @@ export function PdfReader({ id, book, onClose }: { id: string; book: PdfBook; on
     else if (key === '+' || key === '=') zoomBy(1.2);
     else if (key === '-') zoomBy(1 / 1.2);
     else if (key === '0') setZoom({ fit: 'auto' });
-    else if (key === 'r') rotate(90);
-    else if (key === 'R') rotate(-90);
+    else if (code === 'KeyR') rotate(event.shiftKey ? -90 : 90);
     else if (key === 'd') toggleDark();
     else if (key === 't') setPanel(panel === 'pages' ? null : 'pages');
     else if (key === '/') setPanel('search');
