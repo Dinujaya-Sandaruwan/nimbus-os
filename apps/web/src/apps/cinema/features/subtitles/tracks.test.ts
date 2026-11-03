@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { delayLabel, describeName, sortSources, sourceFromName, stemOf } from './tracks';
+import {
+  delayLabel,
+  describeName,
+  secondSource,
+  sortSources,
+  sourceFromName,
+  stemOf,
+} from './tracks';
 
 const named = (name: string, film = 'Some Film (2016)') =>
   sourceFromName(name, `/x/${name}`, film)!;
@@ -80,5 +87,23 @@ describe('stemOf', () => {
     expect(stemOf('a.b.mkv')).toBe('a.b');
     expect(stemOf('.hidden')).toBe('.hidden');
     expect(stemOf('plain')).toBe('plain');
+  });
+});
+
+describe('secondSource', () => {
+  const english = named('Some Film (2016).en.srt');
+  const sinhala = named('Some Film (2016).si.machine.srt');
+
+  it('finds the language wanted', () => {
+    expect(secondSource([english, sinhala], 'si', english)).toBe(sinhala);
+  });
+
+  it('never picks what the first line already shows', () => {
+    expect(secondSource([english, sinhala], 'si', sinhala)).toBeNull();
+  });
+
+  it('gives nothing when it is off or the film lacks that language', () => {
+    expect(secondSource([english, sinhala], 'off', english)).toBeNull();
+    expect(secondSource([english], 'si', english)).toBeNull();
   });
 });

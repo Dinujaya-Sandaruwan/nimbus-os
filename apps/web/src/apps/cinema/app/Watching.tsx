@@ -46,7 +46,7 @@ export function Watching({ film, onPlay, onBack }: Props) {
     };
   }, [entries, film.path]);
 
-  const { addFile, addPath, cues, delay, active, cycle, setDelay } = subtitles;
+  const { addFile, addPath, cues, delay, active, second, secondCues, cycle, setDelay } = subtitles;
 
   const onDropFiles = useCallback(
     (data: DataTransfer) => {
@@ -75,6 +75,7 @@ export function Watching({ film, onPlay, onBack }: Props) {
         cues={cues}
         delay={delay}
         language={active?.language ?? null}
+        second={second ? { cues: secondCues, language: second.language } : null}
         view={view}
       />
     ),

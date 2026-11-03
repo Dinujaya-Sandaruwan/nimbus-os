@@ -9,11 +9,20 @@ import styles from './Subtitles.module.css';
 /** Often enough that a line never looks late, rarely enough to cost nothing. */
 const CHECK_MS = 80;
 
+const NO_CUES: Cue[] = [];
+
+export interface SecondLine {
+  cues: Cue[];
+  language: string | null;
+}
+
 interface Props {
   video: HTMLVideoElement | null;
   cues: Cue[];
   delay: number;
   language: string | null;
+  /** Another language shown with the first, smaller and above it. */
+  second: SecondLine | null;
   view: SubtitleView;
 }
 
@@ -21,12 +30,11 @@ const SAMPLES: Record<string, string> = {
   si: 'උපසිරැසි මේ විදිහට පෙනේ',
 };
 
-/** The current line over the picture. It's its own element so that its look is ours to set. */
-export function SubtitleLayer({ video, cues, delay, language, view }: Props) {
-  const size = usePrefs((state) => state.subtitleSize);
-  const color = usePrefs((state) => state.subtitleColor);
-  const backdrop = usePrefs((state) => state.subtitleBackdrop);
-  const lift = usePrefs((state) => state.subtitleLift);
+const sampleIn = (language: string | null) =>
+  (language ? SAMPLES[language] : undefined) ?? 'Subtitles will look like this';
+
+/** What's being said at the film's current time. */
+function useSpoken(video: HTMLVideoElement | null, cues: Cue[], delay: number): string {
   const [text, setText] = useState('');
 
   useEffect(() => {
@@ -42,11 +50,44 @@ export function SubtitleLayer({ video, cues, delay, language, view }: Props) {
     return () => clock.clearInterval(timer);
   }, [video, cues, delay]);
 
-  const sample = view.sample
-    ? ((language ? SAMPLES[language] : undefined) ?? 'Subtitles will look like this')
-    : '';
-  const shown = text || sample;
-  if (cues.length === 0 || !shown) return null;
+  return text;
+}
+
+interface LineProps {
+  text: string;
+  language: string | null;
+  second?: boolean;
+}
+
+function Line({ text, language, second }: LineProps) {
+  return (
+    <p
+      className={styles.line}
+      data-second={second || undefined}
+      lang={language ?? undefined}
+      dir="auto"
+    >
+      {text.split('\n').map((line, index) => (
+        <span key={index} className={styles.row}>
+          {language === 'si' ? spaceSentences(line) : line}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** The current lines over the picture. It's its own element so that their look is ours to set. */
+export function SubtitleLayer({ video, cues, delay, language, second, view }: Props) {
+  const size = usePrefs((state) => state.subtitleSize);
+  const color = usePrefs((state) => state.subtitleColor);
+  const backdrop = usePrefs((state) => state.subtitleBackdrop);
+  const lift = usePrefs((state) => state.subtitleLift);
+  const firstText = useSpoken(video, cues, delay);
+  const secondText = useSpoken(video, second?.cues ?? NO_CUES, delay);
+
+  const shown = firstText || (view.sample ? sampleIn(language) : '');
+  const shownSecond = second ? secondText || (view.sample ? sampleIn(second.language) : '') : '';
+  if (cues.length === 0 || (!shown && !shownSecond)) return null;
   return (
     <div
       className={styles.layer}
@@ -62,13 +103,9 @@ export function SubtitleLayer({ video, cues, delay, language, view }: Props) {
         } as React.CSSProperties
       }
     >
-      <p className={styles.line} lang={language ?? undefined} dir="auto">
-        {shown.split('\n').map((line, index) => (
-          <span key={index} className={styles.row}>
-            {language === 'si' ? spaceSentences(line) : line}
-          </span>
-        ))}
-      </p>
+      {/* Above, so that the first line stays where it is as the second comes and goes. */}
+      {shownSecond && <Line text={shownSecond} language={second?.language ?? null} second />}
+      {shown && <Line text={shown} language={language} />}
     </div>
   );
 }

@@ -27,6 +27,8 @@ interface PrefsData {
   subtitleLift: number;
   /** The language last chosen, or 'off'. A new film starts in it. */
   subtitleLanguage: string;
+  /** The language shown above it, or 'off'. */
+  subtitleSecondLanguage: string;
   places: Record<string, Place>;
 }
 
@@ -48,6 +50,7 @@ export const usePrefs = create<PrefsState>()(
       subtitleBackdrop: 'shadow',
       subtitleLift: 0.06,
       subtitleLanguage: 'off',
+      subtitleSecondLanguage: 'off',
       places: {},
       update: (patch) => set(patch),
       savePlace: (id, place) => set((state) => ({ places: { ...state.places, [id]: place } })),

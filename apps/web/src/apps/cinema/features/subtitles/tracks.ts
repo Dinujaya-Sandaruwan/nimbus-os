@@ -145,3 +145,12 @@ export async function sourceFromFile(file: File): Promise<SubtitleSource> {
 export function sourceFromPath(path: string): SubtitleSource {
   return { id: path, ...describeName(basename(path)), path, cues: null };
 }
+
+/** The source to show beside `first`, from the language wanted. It never repeats the first. */
+export function secondSource(
+  sources: SubtitleSource[],
+  wanted: string,
+  first: SubtitleSource | null,
+): SubtitleSource | null {
+  return sources.find((source) => source.language === wanted && source.id !== first?.id) ?? null;
+}

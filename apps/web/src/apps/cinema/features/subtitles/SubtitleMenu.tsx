@@ -46,6 +46,33 @@ function Stepper({ label, value, onLess, onMore }: StepperProps) {
   );
 }
 
+interface ChoiceRowProps {
+  label: string;
+  checked: boolean;
+  busy?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}
+
+function ChoiceRow({ label, checked, busy, disabled, onClick }: ChoiceRowProps) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      aria-busy={busy}
+      disabled={disabled}
+      className={styles.row}
+      onClick={onClick}
+    >
+      <span className={styles.tick}>
+        {busy ? <span className={styles.spinner} /> : checked && <Check size={14} />}
+      </span>
+      {label}
+    </button>
+  );
+}
+
 interface Props {
   subtitles: SubtitlesState;
   windowId: string;
@@ -53,8 +80,20 @@ interface Props {
 
 /** Which subtitles show and how they look. */
 export function SubtitleMenu({ subtitles, windowId }: Props) {
-  const { sources, active, loading, delay, problem, select, setDelay, addFile, addPath } =
-    subtitles;
+  const {
+    sources,
+    active,
+    loading,
+    second,
+    secondLoading,
+    delay,
+    problem,
+    select,
+    selectSecond,
+    setDelay,
+    addFile,
+    addPath,
+  } = subtitles;
   const size = usePrefs((state) => state.subtitleSize);
   const color = usePrefs((state) => state.subtitleColor);
   const backdrop = usePrefs((state) => state.subtitleBackdrop);
@@ -78,35 +117,15 @@ export function SubtitleMenu({ subtitles, windowId }: Props) {
     <div className={styles.menu}>
       <h3>Subtitles</h3>
       <div role="radiogroup" aria-label="Subtitles" className={styles.list}>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={active === null}
-          className={styles.row}
-          onClick={() => select(null)}
-        >
-          <span className={styles.tick}>{active === null && <Check size={14} />}</span>
-          Off
-        </button>
+        <ChoiceRow label="Off" checked={active === null} onClick={() => select(null)} />
         {sources.map((source) => (
-          <button
+          <ChoiceRow
             key={source.id}
-            type="button"
-            role="radio"
-            aria-checked={active?.id === source.id}
-            aria-busy={loading === source.id}
-            className={styles.row}
+            label={source.label}
+            checked={active?.id === source.id}
+            busy={loading === source.id}
             onClick={() => select(source)}
-          >
-            <span className={styles.tick}>
-              {loading === source.id ? (
-                <span className={styles.spinner} />
-              ) : (
-                active?.id === source.id && <Check size={14} />
-              )}
-            </span>
-            {source.label}
-          </button>
+          />
         ))}
       </div>
       {problem && <p className={styles.problem}>{problem}</p>}
@@ -136,6 +155,30 @@ export function SubtitleMenu({ subtitles, windowId }: Props) {
           }}
         />
       </div>
+      {sources.length > 1 && (
+        <>
+          <hr />
+          <h3>Second language</h3>
+          <div role="radiogroup" aria-label="Second language" className={styles.list}>
+            <ChoiceRow
+              label="Off"
+              checked={second === null}
+              disabled={active === null}
+              onClick={() => selectSecond(null)}
+            />
+            {sources.map((source) => (
+              <ChoiceRow
+                key={source.id}
+                label={source.label}
+                checked={second?.id === source.id}
+                busy={secondLoading === source.id}
+                disabled={active === null || active.id === source.id}
+                onClick={() => selectSecond(source)}
+              />
+            ))}
+          </div>
+        </>
+      )}
 
       <hr />
       <Stepper

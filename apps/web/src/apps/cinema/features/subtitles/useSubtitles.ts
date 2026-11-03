@@ -4,8 +4,16 @@ import type { FilmSource } from '../../shared/film';
 import { usePrefs } from '../../shared/prefs';
 
 import type { Cue } from './parse';
-import { findSubtitles, sourceFromFile, sourceFromPath, type SubtitleSource } from './tracks';
+import {
+  findSubtitles,
+  secondSource,
+  sourceFromFile,
+  sourceFromPath,
+  type SubtitleSource,
+} from './tracks';
 import { useCueTrack } from './useCueTrack';
+
+const NO_CUES: Cue[] = [];
 
 export interface SubtitlesState {
   sources: SubtitleSource[];
@@ -13,23 +21,35 @@ export interface SubtitlesState {
   /** The source being read, so its row can show that it's working. */
   loading: string | null;
   cues: Cue[];
-  /** Seconds added to the film's clock when finding a line. */
+  /** Showing with the first, in another language. Never the same source, and never on its own. */
+  second: SubtitleSource | null;
+  secondLoading: string | null;
+  secondCues: Cue[];
+  /** Seconds added to the film's clock when finding a line. Both languages move together. */
   delay: number;
   problem: string | null;
   select: (source: SubtitleSource | null) => void;
+  selectSecond: (source: SubtitleSource | null) => void;
   cycle: () => string;
   setDelay: (delay: number) => void;
   addFile: (file: File) => Promise<void>;
   addPath: (path: string) => void;
 }
 
-/** The subtitles a film has, and which of them is showing. */
+/** The subtitles a film has, and which of them are showing. */
 export function useSubtitles(film: FilmSource): SubtitlesState {
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [sources, setSources] = useState<SubtitleSource[]>([]);
   const [delay, setDelay] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
   const { active, loading, cues, choose: show, abandon } = useCueTrack(setProblem);
+  const {
+    active: chosenSecond,
+    loading: secondLoading,
+    cues: chosenSecondCues,
+    choose: showSecond,
+    abandon: abandonSecond,
+  } = useCueTrack(setProblem);
 
   const choose = useCallback(
     (source: SubtitleSource | null, remember: boolean) => {
@@ -46,20 +66,22 @@ export function useSubtitles(film: FilmSource): SubtitlesState {
   useEffect(() => {
     const run = { cancelled: false };
     abandon();
+    abandonSecond();
     void (film.path ? findSubtitles(film.path) : Promise.resolve([])).then((found) => {
       if (run.cancelled) return;
       setLoadedFor(film.id);
       setSources(found);
       show(null);
       setDelay(0);
-      const wanted = usePrefs.getState().subtitleLanguage;
-      const first = found.find((source) => source.language === wanted);
+      const { subtitleLanguage, subtitleSecondLanguage } = usePrefs.getState();
+      const first = found.find((source) => source.language === subtitleLanguage);
       if (first) choose(first, false);
+      showSecond(secondSource(found, subtitleSecondLanguage, first ?? null));
     });
     return () => {
       run.cancelled = true;
     };
-  }, [film, choose, show, abandon]);
+  }, [film, choose, show, abandon, showSecond, abandonSecond]);
 
   const add = useCallback(
     (source: SubtitleSource) => {
@@ -85,6 +107,16 @@ export function useSubtitles(film: FilmSource): SubtitlesState {
   const addPath = useCallback((path: string) => add(sourceFromPath(path)), [add]);
   const select = useCallback((source: SubtitleSource | null) => choose(source, true), [choose]);
 
+  const selectSecond = useCallback(
+    (source: SubtitleSource | null) => {
+      usePrefs.getState().update({
+        subtitleSecondLanguage: source ? (source.language ?? 'other') : 'off',
+      });
+      showSecond(source);
+    },
+    [showSecond],
+  );
+
   const current = useMemo(
     () => (loadedFor === film.id ? sources : []),
     [loadedFor, film.id, sources],
@@ -98,14 +130,21 @@ export function useSubtitles(film: FilmSource): SubtitlesState {
     return next ? `Subtitles: ${next.label}` : 'Subtitles off';
   }, [active, current, choose]);
 
+  // It stays chosen while hidden, and comes back when the first line moves off that language.
+  const second = active && chosenSecond && chosenSecond.id !== active.id ? chosenSecond : null;
+
   return {
     sources: current,
     active,
     loading,
     cues,
+    second,
+    secondLoading,
+    secondCues: second ? chosenSecondCues : NO_CUES,
     delay,
     problem,
     select,
+    selectSecond,
     cycle,
     setDelay,
     addFile,

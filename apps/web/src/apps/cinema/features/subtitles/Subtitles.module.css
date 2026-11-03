@@ -5,7 +5,9 @@
   inset: auto 4cqw var(--subtitle-lift, 6cqh);
   z-index: 3;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4cqh;
   pointer-events: none;
   transition:
     transform 0.24s ease,
@@ -39,11 +41,16 @@
   font-family:
     'Inter Variable', Inter, 'Noto Sans Sinhala', 'Sinhala Sangam MN', 'Sinhala MN', 'Iskoola Pota',
     'Nirmala UI', system-ui, sans-serif;
-  font-size: calc(clamp(15px, 3.6cqh, 52px) * var(--subtitle-size, 1));
+  font-size: calc(clamp(15px, 3.6cqh, 52px) * var(--subtitle-size, 1) * var(--subtitle-share, 1));
   font-weight: 500;
   line-height: 1.32;
   color: #fff;
   white-space: pre-wrap;
+}
+
+/* Second language: a little smaller, so the first line still reads as the main one. */
+.line[data-second] {
+  --subtitle-share: 0.84;
 }
 
 /* Sinhala's marks sit above and below the line and need more room to stay clear. */
@@ -127,6 +134,11 @@
 
 .menu .row:hover {
   background: rgb(255 255 255 / 10%);
+}
+
+.menu .row:disabled {
+  opacity: 0.4;
+  background: transparent;
 }
 
 .tick {
