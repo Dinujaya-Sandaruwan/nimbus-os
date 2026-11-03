@@ -42,7 +42,7 @@ export function createControls(container: HTMLElement, options: ControlsOptions)
   root.className = 'controls';
   root.innerHTML = `
     <nav class="controls__skip" aria-label="Intro actions">
-      <button type="button" class="controls__skip-item" data-action="power">Turn on the computer and start Nimbus OS</button>
+      <button type="button" class="controls__skip-item" data-action="power">Turn on the computer and start Pepol OS</button>
       <a class="controls__skip-item" data-action="developer" target="_blank" rel="noopener">About the developer (lightweight page)</a>
     </nav>
     <p class="controls__tip" aria-hidden="true">Drag to look around</p>

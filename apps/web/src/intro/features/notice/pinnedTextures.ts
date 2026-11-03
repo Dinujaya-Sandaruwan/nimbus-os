@@ -223,14 +223,14 @@ export function indexCardTexture(): Texture {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.font = `700 40px ${HAND_FONT}`;
-  ctx.fillText('how nimbus boots', 24, 54);
+  ctx.fillText('how pepol boots', 24, 54);
   ctx.font = `600 32px ${HAND_FONT}`;
   sketchBox(ctx, rng, 24, 104, 150, 70, 'browser');
   sketchBox(ctx, rng, 226, 104, 140, 70, 'v86');
   sketchBox(ctx, rng, 420, 104, 150, 70, 'Linux');
   sketchArrow(ctx, 178, 140, 220, 140);
   sketchArrow(ctx, 370, 140, 414, 140);
-  sketchBox(ctx, rng, 330, 252, 240, 70, 'Nimbus desktop');
+  sketchBox(ctx, rng, 330, 252, 240, 70, 'Pepol desktop');
   sketchArrow(ctx, 495, 180, 470, 246);
   ctx.font = `600 28px ${HAND_FONT}`;
   ctx.fillText('WASM x86 emulator', 186, 214);

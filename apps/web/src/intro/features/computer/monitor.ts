@@ -31,7 +31,7 @@ function logoTexture() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.letterSpacing = '18px';
-  ctx.fillText('NIMBUS', 256 + 9, 34);
+  ctx.fillText('PEPOL', 256 + 9, 34);
   return canvasTexture(canvas);
 }
 

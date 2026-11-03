@@ -9,7 +9,7 @@ export function createLoader(container: HTMLElement) {
   root.setAttribute('role', 'status');
   root.innerHTML = `
     <div class="loader__inner">
-      <p class="loader__brand">NIMBUS<span>OS</span></p>
+      <p class="loader__brand">PEPOL<span>OS</span></p>
       <p class="loader__label">Switching off the big light…</p>
       <div class="loader__bar" aria-hidden="true"><span></span></div>
     </div>`;

@@ -170,7 +170,7 @@ export function fanStickerTexture(): Texture {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '700 17px "Inter Variable", sans-serif';
-  ctx.fillText('NIMBUS', c, c - 6);
+  ctx.fillText('PEPOL', c, c - 6);
   ctx.fillStyle = '#7d838c';
   ctx.font = '500 10px "JetBrains Mono Variable", monospace';
   ctx.fillText('DC12V 0.20A', c, c + 13);
@@ -191,6 +191,6 @@ export function radiatorSideTexture(): Texture {
   ctx.fillStyle = '#9aa0a8';
   ctx.font = '700 13px "Inter Variable", sans-serif';
   ctx.textBaseline = 'middle';
-  ctx.fillText('NIMBUS  FLOW 240', 190, 25);
+  ctx.fillText('PEPOL  FLOW 240', 190, 25);
   return canvasTexture(canvas);
 }

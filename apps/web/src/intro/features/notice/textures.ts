@@ -21,7 +21,7 @@ const LINK_HOVER = [33, 78, 214] as const;
 
 const GREETING = 'Hey there,';
 const BODY =
-  'before you press that power button, a quick heads-up. Behind this room is Nimbus OS, a whole operating system (real Linux in an emulator) running in your browser. Only about 8 MB comes down before it boots; the rest streams in as needed. The real work is your computer pretending to be another machine, which leans hard on your CPU and memory, so older or low-end machines feel slow and phones struggle. A recent laptop or desktop with Chrome, Edge, Firefox or Safari works best. Thanks for your patience!';
+  'before you press that power button, a quick heads-up. Behind this room is Pepol OS, a whole operating system (real Linux in an emulator) running in your browser. Only about 8 MB comes down before it boots; the rest streams in as needed. The real work is your computer pretending to be another machine, which leans hard on your CPU and memory, so older or low-end machines feel slow and phones struggle. A recent laptop or desktop with Chrome, Edge, Firefox or Safari works best. Thanks for your patience!';
 const SIGNATURE = '— Dinujaya';
 const LINK_LEAD = 'Only here to meet me?';
 const LINK_TEXT = 'Take the light page →';
@@ -118,20 +118,25 @@ function handUnderline(
   ctx.restore();
 }
 
-/** A little cloud doodle, the kind drawn in a margin without lifting the pen much. */
-function cloudDoodle(ctx: CanvasRenderingContext2D, x: number, y: number, color: string): void {
+/** A little papaya with a bite out of it and a leaf, the kind drawn in a margin. */
+function papayaDoodle(ctx: CanvasRenderingContext2D, x: number, y: number, color: string): void {
   ctx.save();
   ctx.strokeStyle = color;
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.bezierCurveTo(x - 22, y, x - 22, y - 26, x - 2, y - 26);
-  ctx.bezierCurveTo(x + 2, y - 48, x + 34, y - 50, x + 40, y - 30);
-  ctx.bezierCurveTo(x + 50, y - 46, x + 76, y - 36, x + 70, y - 18);
-  ctx.bezierCurveTo(x + 88, y - 16, x + 86, y + 2, x + 68, y + 1);
-  ctx.lineTo(x + 2, y + 1);
+  // The fruit, from its stalk clockwise, with the bite on its right.
+  ctx.moveTo(x + 14, y - 38);
+  ctx.bezierCurveTo(x + 20, y - 38, x + 26, y - 32, x + 28, y - 26);
+  ctx.quadraticCurveTo(x + 20, y - 22, x + 32, y - 14);
+  ctx.bezierCurveTo(x + 36, y - 4, x + 26, y + 6, x + 14, y + 6);
+  ctx.bezierCurveTo(x + 2, y + 6, x - 6, y - 6, x - 2, y - 18);
+  ctx.bezierCurveTo(x + 1, y - 28, x + 6, y - 38, x + 14, y - 38);
+  // The leaf.
+  ctx.moveTo(x + 14, y - 38);
+  ctx.quadraticCurveTo(x + 14, y - 50, x + 26, y - 54);
+  ctx.quadraticCurveTo(x + 28, y - 42, x + 14, y - 38);
   ctx.stroke();
   ctx.restore();
 }
@@ -200,12 +205,12 @@ export function noticeTexture(): {
       handLine(ctx, rng, words, WRITE_X + (index === 0 ? 30 : 0), baseline(row++), INK);
     }
 
-    // Signature, pushed right, with a cloud for Nimbus beside it.
+    // Signature, pushed right, with a papaya for Pepol beside it.
     ctx.font = `700 ${FONT_SIZE + 4}px ${HAND_FONT}`;
     const signWidth = ctx.measureText(SIGNATURE).width;
     const signX = WRITE_RIGHT - signWidth - 120;
     handLine(ctx, rng, [SIGNATURE], signX, baseline(row), INK);
-    cloudDoodle(ctx, signX + signWidth + 34, baseline(row) - 4, 'rgba(28,36,78,0.75)');
+    papayaDoodle(ctx, signX + signWidth + 34, baseline(row) - 4, 'rgba(28,36,78,0.75)');
     row += 2;
 
     // The way out: the lead-in, then the link itself, underlined by hand.

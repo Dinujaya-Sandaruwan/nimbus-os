@@ -30,12 +30,12 @@ export function showSkipNotice(reason: string): SkipNotice {
   root.setAttribute('role', 'status');
   root.innerHTML = `
     <div class="skip-notice__card">
-      <p class="skip-notice__eyebrow">NIMBUS OS</p>
+      <p class="skip-notice__eyebrow">PEPOL OS</p>
       <h2 class="skip-notice__title">Going straight to the desktop</h2>
       <p class="skip-notice__body"></p>
       <p class="skip-notice__status">
         <span class="skip-notice__spinner" aria-hidden="true"></span>
-        Starting Nimbus OS…
+        Starting Pepol OS…
       </p>
     </div>`;
   find(root, '.skip-notice__body', HTMLElement).textContent = reason;

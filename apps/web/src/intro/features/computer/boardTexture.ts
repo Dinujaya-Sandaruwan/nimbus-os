@@ -219,7 +219,7 @@ export function motherboardTexture(): Texture {
   // Model name, printed in the lower corner.
   ctx.fillStyle = 'rgba(214, 218, 224, 0.72)';
   ctx.font = '700 22px "Inter Variable", sans-serif';
-  ctx.fillText('NIMBUS FORGE Z890', cx(BOARD.back + 0.03), cy(0.225));
+  ctx.fillText('PEPOL FORGE Z890', cx(BOARD.back + 0.03), cy(0.225));
   ctx.font = '500 11px "Inter Variable", sans-serif';
   ctx.fillText('WIFI 7  ·  DDR5  ·  PCIe 5.0', cx(BOARD.back + 0.03), cy(0.218));
 
