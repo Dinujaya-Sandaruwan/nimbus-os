@@ -119,8 +119,11 @@
   max-width: 190px;
   max-height: 176px;
   margin: 0;
-  padding: 0;
+  padding: 2px;
   overflow-y: auto;
+  border-radius: var(--radius-sm);
+  /* Notes pass under the key, and its words must stay readable over them. */
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
   list-style: none;
 }
 

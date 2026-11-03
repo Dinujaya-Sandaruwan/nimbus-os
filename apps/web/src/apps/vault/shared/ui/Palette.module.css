@@ -7,6 +7,7 @@
   justify-content: center;
   padding: 72px 16px 16px;
   background: color-mix(in srgb, black 12%, transparent);
+  animation: paletteFade 90ms ease-out;
 }
 
 .panel {
@@ -19,6 +20,27 @@
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: var(--shadow-lg);
+  animation: paletteRise 110ms ease-out;
+}
+
+@keyframes paletteFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes paletteRise {
+  from {
+    transform: translateY(-6px) scale(0.99);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .panel {
+    animation: none;
+  }
 }
 
 .input {

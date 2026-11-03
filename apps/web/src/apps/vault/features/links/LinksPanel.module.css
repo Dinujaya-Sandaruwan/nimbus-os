@@ -145,10 +145,25 @@
   transform: rotate(90deg);
 }
 
+/* What each tab shows is drawn anew on being chosen, so this runs just for the change. */
+.body > * {
+  animation: bodyIn 90ms ease-out;
+}
+
+@keyframes bodyIn {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chevron,
   .chevronOpen {
     transition: none;
+  }
+
+  .body > * {
+    animation: none;
   }
 }
 

@@ -147,6 +147,11 @@
   overflow: auto;
 }
 
+/* Each panel is drawn anew on being chosen, so this runs just for the change. */
+.panelBody > * {
+  animation: panelIn 90ms ease-out;
+}
+
 .sideFooter {
   flex: none;
   padding: 6px 12px 10px;
@@ -597,6 +602,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .meterUnknown,
+  .panelBody > *,
   .left,
   .right,
   .scrim {

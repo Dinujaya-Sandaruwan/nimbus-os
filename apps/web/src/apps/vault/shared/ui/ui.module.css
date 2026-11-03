@@ -178,4 +178,9 @@
   .progress::after {
     animation-duration: 2.4s;
   }
+
+  /* A spinner has to keep saying it's working; a skeleton says so by being there. */
+  .skeleton span {
+    animation: none;
+  }
 }
