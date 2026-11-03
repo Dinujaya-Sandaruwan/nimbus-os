@@ -28,6 +28,29 @@ function table1D(from, to, step, fn) {
   };
 }
 
+/**
+ * A table read through a Catmull-Rom curve, so its slope has no steps. The sheet's
+ * path needs this: a step in slope is a step in how densely the sheet is seen, and
+ * steps at every table entry draw an even comb of stripes on a foreshortened fold.
+ */
+function curveTable(from, to, step, fn) {
+  const n = Math.ceil((to - from) / step) + 1;
+  const values = new Float32Array(n);
+  for (let i = 0; i < n; i++) values[i] = fn(from + i * step);
+  return (x) => {
+    const f = (x - from) / step;
+    const i = Math.floor(f);
+    if (i < 1) return values[0] + (values[1] - values[0]) * f;
+    if (i >= n - 2) return values[n - 1];
+    const t = f - i;
+    const a = values[i - 1];
+    const b = values[i];
+    const c = values[i + 1];
+    const d = values[i + 2];
+    return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+  };
+}
+
 /** A small gaussian blur along each row, which is the direction rays can be sampled too thinly. */
 function softenHorizontally(buffer, W, H, sigma) {
   const radius = Math.ceil(sigma * 3);
@@ -52,6 +75,55 @@ function softenHorizontally(buffer, W, H, sigma) {
   }
 }
 
+/** A very wide, soft copy of a buffer: averaged down to a coarse grid, then interpolated back. */
+function wideGlow(buffer, W, H, cell) {
+  const cw = Math.ceil(W / cell) + 1;
+  const ch = Math.ceil(H / cell) + 1;
+  let grid = new Float32Array(cw * ch);
+  const counts = new Float32Array(cw * ch);
+  for (let y = 0; y < H; y++) {
+    const cy = Math.floor(y / cell);
+    for (let x = 0; x < W; x++) {
+      const i = cy * cw + Math.floor(x / cell);
+      grid[i] += buffer[y * W + x];
+      counts[i]++;
+    }
+  }
+  for (let i = 0; i < grid.length; i++) grid[i] /= counts[i] || 1;
+  // A few passes of a small tent filter stand in for a gaussian several cells wide.
+  for (let pass = 0; pass < 14; pass++) {
+    const next = new Float32Array(cw * ch);
+    for (let y = 0; y < ch; y++) {
+      for (let x = 0; x < cw; x++) {
+        const xa = Math.max(0, x - 1);
+        const xb = Math.min(cw - 1, x + 1);
+        const ya = Math.max(0, y - 1);
+        const yb = Math.min(ch - 1, y + 1);
+        next[y * cw + x] =
+          0.5 * grid[y * cw + x] + 0.125 * (grid[y * cw + xa] + grid[y * cw + xb] + grid[ya * cw + x] + grid[yb * cw + x]);
+      }
+    }
+    grid = next;
+  }
+  const out = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const fy = y / cell - 0.5;
+    const y0 = Math.max(0, Math.floor(fy));
+    const y1 = Math.min(ch - 1, y0 + 1);
+    const ty = Math.max(0, fy - y0);
+    for (let x = 0; x < W; x++) {
+      const fx = x / cell - 0.5;
+      const x0 = Math.max(0, Math.floor(fx));
+      const x1 = Math.min(cw - 1, x0 + 1);
+      const tx = Math.max(0, fx - x0);
+      const a = grid[y0 * cw + x0] + (grid[y0 * cw + x1] - grid[y0 * cw + x0]) * tx;
+      const b = grid[y1 * cw + x0] + (grid[y1 * cw + x1] - grid[y1 * cw + x0]) * tx;
+      out[y * W + x] = a + (b - a) * ty;
+    }
+  }
+  return out;
+}
+
 /**
  * One auroral arc: a long curve on the ground that a sheet of light stands on.
  * It advances along a line and folds back on itself like a hanging curtain, which
@@ -62,11 +134,16 @@ function makeArc({ seed, from, to, fold, period, wander, brightness, base }) {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const ux = (to[0] - from[0]) / length;
   const uz = (to[1] - from[1]) / length;
-  const drift = table1D(0, length, 2, (t) => wander * fbm2(t * 0.0021 + s, s * 0.37, 3));
-  const swing = table1D(0, length, 2, (t) => 0.42 + 0.95 * (0.5 + 0.5 * fbm2(t * 0.0026 + s + 4.1, s * 0.61, 2)));
-  const turn = table1D(0, length, 2, (t) => (t / period + 0.5 * fbm2(t * 0.0034 + s + 8.3, s * 0.13, 2)) * Math.PI * 2);
-  const wobble = table1D(0, length, 0.25, (t) => 18 * fbm2(t * 0.019 + s, s + 3.1, 3, 0.5) + 2.4 * fbm2(t * 0.11 + s, s + 7.7, 3));
-  const shift = table1D(0, length, 0.25, (t) => 18 * fbm2(t * 0.017 + s + 2.7, s + 5.9, 3, 0.5));
+  const drift = curveTable(0, length, 2, (t) => wander * fbm2(t * 0.0021 + s, s * 0.37, 3));
+  const swing = curveTable(0, length, 2, (t) => 0.42 + 0.95 * (0.5 + 0.5 * fbm2(t * 0.0026 + s + 4.1, s * 0.61, 2)));
+  const turn = curveTable(0, length, 2, (t) => (t / period + 0.5 * fbm2(t * 0.0034 + s + 8.3, s * 0.13, 2)) * Math.PI * 2);
+  // Read on slanted lines through the noise with a stretching coordinate: a straight run
+  // along its axis is a regular ripple, and one this fine combs the sheet where it foreshortens.
+  const wobble = curveTable(0, length, 0.25, (t) => {
+    const w = t + 7 * perlin2(t * 0.047 + s, t * 0.0293 + s + 1.2);
+    return 18 * fbm2(t * 0.019 + s, t * 0.0118 + s + 3.1, 3, 0.5) + 2.4 * fbm2(w * 0.11 + s, w * 0.0687 + s + 7.7, 2, 0.4);
+  });
+  const shift = curveTable(0, length, 0.25, (t) => 18 * fbm2(t * 0.017 + s + 2.7, t * 0.0107 + s + 5.9, 3, 0.5));
   /** Where the sheet stands at a distance along the arc, written to out as [x, z]. */
   function at(t, out) {
     const phase = turn(t);
@@ -80,31 +157,45 @@ function makeArc({ seed, from, to, fold, period, wander, brightness, base }) {
   const SPAN = 9000;
   const rays = table1D(0, SPAN, 0.05, (a) => {
     const contrast = smoothstep(-0.25, 0.3, fbm2(a * 0.0085 + s, s * 1.7, 2));
-    // A warped coordinate, so rays bunch and spread instead of falling on noise's even lattice.
+    // A warped coordinate, so rays bunch and spread, read along a slanted line through
+    // the noise, because a straight run along its axis would hit the lattice at even steps.
     const q = a + 16 * fbm2(a * 0.021 + s + 6.6, s * 0.43, 3) + 4 * fbm2(a * 0.13 + s + 1.4, s * 0.77, 2);
-    const b = 0.5 + 0.5 * perlin2(q * 0.083 + s, s * 2.1);
-    const c = 0.5 + 0.5 * perlin2(q * 0.27 + s, s * 3.3);
+    const b = 0.5 + 0.5 * perlin2(q * 0.083 + s, q * 0.0517 + s * 2.1);
+    // Noise read along a line sits at one frequency and looks evenly spaced, so the fine
+    // rays get a coordinate that stretches and squeezes by several of their own widths.
+    const qc = q + 6.5 * perlin2(q * 0.067 + s + 2.2, q * 0.0413 + s * 1.3) + 2.6 * perlin2(q * 0.171 + s + 7.9, q * 0.1063 + s * 2.7);
+    const c = 0.5 + 0.5 * perlin2(qc * 0.27 + s, qc * 0.1687 + s * 3.3);
     // The finest rays come and go in patches.
     const patch = smoothstep(-0.05, 0.3, fbm2(a * 0.031 + s + 3.9, s * 1.3, 2));
-    const d = 0.5 + 0.5 * perlin2(q * 0.79 + s, s * 4.7);
-    return 1 + contrast * (b * b * b * 2.1 + c * c * c * 1.5 * (0.35 + 0.65 * patch) + d * d * 0.42 * patch - 0.62);
+    const qd = qc + 1.1 * perlin2(q * 0.37 + s + 4.3, q * 0.2311 + s * 5.1);
+    const d = 0.5 + 0.5 * perlin2(qd * 0.79 + s, qd * 0.4937 + s * 4.7);
+    return 1 + 0.8 * contrast * (b * b * b * 1.7 + c * c * c * 0.5 * (0.12 + 0.88 * patch) + d * d * 0.05 * patch - 0.5);
   });
   const reach = table1D(0, SPAN, 0.5, (a) => {
-    const b = 0.5 + 0.5 * fbm2(a * 0.014 + s + 2.2, s * 0.9, 3);
+    const b = 0.5 + 0.5 * fbm2(a * 0.0052 + s + 2.2, a * 0.0031 + s * 0.9, 3);
     // Neighbouring rays stop at different heights, so they never read as a row of equal bars.
-    const c = 0.5 + 0.5 * perlin2(a * 0.21 + s + 9.4, s * 1.9);
-    return (20 + 74 * b * b) * (0.55 + 0.95 * c);
+    const c = 0.5 + 0.5 * perlin2(a * 0.21 + s + 9.4, a * 0.1313 + s * 1.9);
+    return (28 + 230 * b * b) * (0.7 + 0.6 * c);
   });
   const strength = table1D(0, SPAN, 0.5, (a) => {
     const n = 0.5 + 0.5 * fbm2(a * 0.0036 + s + 4.4, s * 0.21, 3);
-    return 0.32 + 0.68 * smoothstep(0.24, 0.68, n);
+    return 0.16 + 0.84 * smoothstep(0.3, 0.72, n);
   });
   const lower = table1D(0, SPAN, 0.2, (a) =>
-    base + 7 * perlin2(a * 0.011 + s, s + 2.4) + 2 * perlin2(a * 0.06 + s, s + 5.4) + 0.6 * perlin2(a * 0.3 + s, s + 7.4),
+    base + 30 * fbm2(a * 0.0042 + s, a * 0.0027 + s + 2.4, 2) + 3 * perlin2(a * 0.03 + s, a * 0.0187 + s + 5.4),
   );
+  // Each bundle of rays ends at its own height, so the border is frayed and never one cut line.
+  const fray = table1D(0, SPAN, 0.2, (a) => {
+    const q = a + 9 * perlin2(a * 0.041 + s + 3.1, a * 0.0257 + s + 8.2);
+    return 11 * perlin2(q * 0.067 + s + 6.3, q * 0.0417 + s + 2.8) + 3 * perlin2(q * 0.19 + s + 1.9, q * 0.119 + s + 4.6);
+  });
+  // How sharp the lower border is: a bright ribbon in some stretches, in others it just dissolves.
+  const edge = table1D(0, SPAN, 0.5, (a) => smoothstep(-0.42, -0.08, fbm2(a * 0.0075 + s + 5.2, a * 0.0047 + s * 0.8, 3)));
+  // Field lines splay a little, so neighbouring bundles of rays never run quite parallel.
+  const splay = table1D(0, SPAN, 0.5, (a) => 0.13 * fbm2(a * 0.016 + s + 1.7, s * 1.1, 2));
   const waveA = table1D(0, SPAN, 0.2, (a) => 6.3 * fbm2(a * 0.012 + s, s + 9.1, 2));
   const waveB = table1D(0, SPAN, 0.2, (a) => 6.3 * fbm2(a * 0.031 + s, s + 1.9, 2));
-  return { length, at, rays, reach, strength, lower, waveA, waveB, brightness };
+  return { length, at, turn, rays, reach, strength, lower, fray, edge, splay, waveA, waveB, brightness };
 }
 
 function mountains(x, z) {
@@ -125,7 +216,7 @@ export const aurora = {
   tone: 'dark',
   nearLossless: true,
   ss: 2,
-  film: { exposure: 1.0, glare: 0.075, vignette: 0.16, grain: 0.8 },
+  film: { exposure: 1.0, glare: 0.075, vignette: 0.16, grain: 0.45 },
   createPasses({ W, H, ss, fb }) {
     const focal = W * 0.62;
     const horizon = Math.round(H * 0.71);
@@ -133,8 +224,8 @@ export const aurora = {
     const pixel = 1 / focal;
 
     // Rays follow the field lines, which lean away towards the magnetic zenith above the frame.
-    const LEAN_X = -0.03;
-    const LEAN_Z = 0.42;
+    const LEAN_X = 0.3;
+    const LEAN_Z = 0.62;
 
     const moon = direction(-118, 21);
     const moonLight = hexToLinear('#b8caff').map((c) => c * 0.42);
@@ -152,8 +243,8 @@ export const aurora = {
      */
     function curtains() {
       const arcs = [
-        makeArc({ seed: 3, from: [-1500, 1120], to: [1060, 470], fold: 74, period: 210, wander: 150, brightness: 1.5, base: 100 }),
-        makeArc({ seed: 8, from: [-1700, 1050], to: [2000, 1000], fold: 90, period: 340, wander: 140, brightness: 0.4, base: 108 }),
+        makeArc({ seed: 3, from: [-1500, 1120], to: [1180, 640], fold: 74, period: 210, wander: 150, brightness: 1.5, base: 100 }),
+        makeArc({ seed: 8, from: [-1700, 1050], to: [2000, 1000], fold: 90, period: 340, wander: 140, brightness: 0.6, base: 108 }),
       ];
       const R = new Float32Array(W * horizon);
       const G = new Float32Array(W * horizon);
@@ -190,19 +281,24 @@ export const aurora = {
           if (Z0 < 40) continue;
           const lean = (Z0 + LEAN_Z * 150) * 0.806 * 1.35;
           if (Math.abs(X0) > lean + 260) continue;
-          const st = arc.strength(a) * arc.brightness;
-          const lowerAlt = arc.lower(a);
+          // The curtain gathers to the right and thins to almost nothing on the left, where icons sit.
+          const st = arc.strength(a) * arc.brightness * (0.1 + 0.9 * smoothstep(0.1, 0.55, t / arc.length));
+          // The border dips and climbs with each fold, so it winds across the sky as one line.
+          const lowerAlt = arc.lower(a) + 20 * Math.sin(arc.turn(t)) + arc.fray(a);
+          const edge = arc.edge(a);
+          const soft = mix(60, 26, edge);
+          const splay = arc.splay(a);
           const reach = arc.reach(a);
           const wA = arc.waveA(a);
           const wB = arc.waveB(a);
           const dist0 = Math.hypot(X0, Z0);
           const dAlt = Math.max(0.1, (1.2 * dist0) / focal);
-          const top = Math.min(lowerAlt + 260, 330);
-          for (let alt = lowerAlt - 44 + dAlt * u1; alt < top; alt += dAlt) {
+          const top = Math.min(lowerAlt + 420, 540);
+          for (let alt = lowerAlt - 64 + dAlt * u1; alt < top; alt += dAlt) {
             // Rays are never ruled lines: the sheet ripples a little on its way up.
             const up = alt - 100;
-            const sway = 1.1 * Math.sin(alt * 0.026 + wA) + 0.3 * Math.sin(alt * 0.071 + wB);
-            const X = X0 + LEAN_X * up + nz * sway * -1;
+            const sway = 6.5 * Math.sin(alt * 0.017 + wA) + 0.9 * Math.sin(alt * 0.049 + wB);
+            const X = X0 + (LEAN_X + splay) * up + nz * sway * -1;
             const Z = Z0 + LEAN_Z * up + nx * sway;
             if (Z < 30) continue;
             const s2 = X * X + Z * Z;
@@ -215,14 +311,14 @@ export const aurora = {
             if (row >= horizon - 1 || col < 0 || col >= W - 1) continue;
             const v = alt - lowerAlt;
             // A ray drifts along the sheet as it climbs, and blurs into the glow above.
-            const rayV = mix(arc.rays(a + 0.05 * Math.max(0, v) * sway), 1, smoothstep(10, 150, v) * 0.55);
-            const rise = smoothstep(-2.2, 1.6, v) + 0.05 * Math.exp(Math.min(0, v) / 9);
+            const rayV = mix(arc.rays(a + 0.05 * Math.max(0, v) * sway), 1, smoothstep(6, 110, v) * 0.8);
+            const rise = smoothstep(-soft, soft, v) ** 1.5 + 0.03 * Math.exp(Math.min(0, v) / 12);
             const fall = Math.exp(-Math.max(0, v - 3) / reach);
             // The lower border is the brightest part of a real curtain: a thin folded ribbon.
-            const hem = 1.5 * Math.exp(-Math.max(0, v) / 2.6);
-            const green = (fall + hem) * smoothstep(320, 215, alt);
-            const red = Math.exp(-(((alt - 232) / 56) ** 2)) * (0.04 + 0.07 * rayV * rayV);
-            const pink = Math.exp(-Math.max(0, v) / 2.0) * 0.14;
+            const hem = 0.42 * edge * edge * Math.exp(-Math.max(0, v) / 7);
+            const green = (fall + hem) * smoothstep(380, 210, alt);
+            const red = Math.exp(-(((alt - 270) / 100) ** 2)) * (0.05 + 0.08 * rayV * rayV);
+            const pink = Math.exp(-Math.max(0, v) / 4) * 0.1 * edge;
             const dist2 = s2 + alt * alt;
             const e = (rise * rayV * st * seg * dAlt * focal * focal) / dist2;
             const er = e * (GREEN[0] * green + RED[0] * red + PINK[0] * pink);
@@ -253,16 +349,20 @@ export const aurora = {
         }
       }
       // Air and a long exposure soften every ray a little.
-      const sigma = 1.6 * (W / 3840);
+      const sigma = 3.4 * (W / 3840);
       for (const buffer of [R, G, B]) softenHorizontally(buffer, W, horizon, sigma);
-      const gain = 0.34;
+      // Thin high cloud and the air itself spread the light far beyond the curtains,
+      // so the sky under an arc glows too and never ends in a hard line.
+      const scale = 32 * Math.max(1, Math.round(W / 3840));
+      const glow = [R, G, B].map((buffer) => wideGlow(buffer, W, horizon, scale));
+      const gain = 0.27;
       for (let i = 0; i < W * horizon; i++) {
         const k = i * 4;
         const cover = fb[k + 3];
         if (cover <= 0) continue;
-        fb[k] += R[i] * gain * cover;
-        fb[k + 1] += G[i] * gain * cover;
-        fb[k + 2] += B[i] * gain * cover;
+        fb[k] += (R[i] + glow[0][i] * 0.34) * gain * cover;
+        fb[k + 1] += (G[i] + glow[1][i] * 0.34) * gain * cover;
+        fb[k + 2] += (B[i] + glow[2][i] * 0.34) * gain * cover;
       }
     }
 
@@ -298,14 +398,14 @@ export const aurora = {
       const rockN = fbm2(x * 0.004, z * 0.004 + 3.3, 5);
       const snow = smoothstep(420, 780, altitude) * (1 - smoothstep(0.2 + 0.1 * rockN, 0.52 + 0.1 * rockN, steep));
       const forest = (1 - smoothstep(330, 700, altitude)) * smoothstep(0.1, 0.5, 0.5 + 0.6 * rockN);
-      let albedo = mix(0.1, 0.8, snow);
-      albedo = mix(albedo, 0.06, forest);
+      let albedo = mix(0.1, 0.46, snow);
+      albedo = mix(albedo, 0.085, forest);
       const moonDiffuse = Math.max(0, nx * moon[0] + ny * moon[1] + nz * moon[2]);
       const aOcc = 0.6 + 0.4 * ny;
       const wash = 0.65 + 0.35 * (-nz * 0.8 + 0.2);
-      out[0] = albedo * (moonLight[0] * moonDiffuse + aOcc * skyUp[0] * 1.2 + glowColor[0] * 0.34 * wash);
-      out[1] = albedo * (moonLight[1] * moonDiffuse + aOcc * skyUp[1] * 1.2 + glowColor[1] * 0.34 * wash);
-      out[2] = albedo * (moonLight[2] * moonDiffuse + aOcc * skyUp[2] * 1.2 + glowColor[2] * 0.34 * wash);
+      out[0] = albedo * (moonLight[0] * moonDiffuse + aOcc * skyUp[0] * 1.2 + glowColor[0] * 0.6 * wash);
+      out[1] = albedo * (moonLight[1] * moonDiffuse + aOcc * skyUp[1] * 1.2 + glowColor[1] * 0.6 * wash);
+      out[2] = albedo * (moonLight[2] * moonDiffuse + aOcc * skyUp[2] * 1.2 + glowColor[2] * 0.6 * wash);
       const density = t * 0.00006;
       const tR = Math.exp(-density * 0.7);
       const tG = Math.exp(-density * 0.95);
@@ -317,9 +417,9 @@ export const aurora = {
 
     // The tree line: spruce silhouettes in depth layers, drawn per sample.
     const treeLayers = [
-      { spacing: 4, height: 18, seed: 3, tint: [0.0062, 0.0125, 0.0165], bank: 15, density: 0.98 },
-      { spacing: 7, height: 34, seed: 11, tint: [0.0034, 0.0072, 0.0092], bank: 14, density: 0.95 },
-      { spacing: 23, height: 74, seed: 23, tint: [0.0019, 0.0036, 0.0048], bank: 10, density: 0.42 },
+      { spacing: 4, height: 18, seed: 3, tint: [0.0082, 0.017, 0.021], bank: 15, density: 0.98 },
+      { spacing: 7, height: 26, seed: 11, tint: [0.0048, 0.0105, 0.0128], bank: 14, density: 0.95 },
+      { spacing: 23, height: 46, seed: 23, tint: [0.0028, 0.0056, 0.007], bank: 10, density: 0.3 },
     ];
 
     /** How much forest stands at this stretch of shore: it frames the sides. */
@@ -350,7 +450,7 @@ export const aurora = {
         // Each whorl of branches juts out and droops around a dense crown.
         const spread = (0.56 + 0.44 * (1 - w) ** 1.4) * (1 - f) ** 0.8;
         const ragged = 0.55 + 0.9 * hash2(Math.floor(saw), c + 5);
-        const half = treeH * (0.1 + 0.07 * h3) * spread * ragged + 0.5;
+        const half = treeH * (0.17 + 0.1 * h3) * spread * ragged + 0.5;
         if (Math.abs(px - cx) < half) return true;
       }
       return false;
@@ -425,7 +525,7 @@ export const aurora = {
       const cosT = slope / Math.sqrt(1 + slope * slope);
       const fresnel = Math.min(0.72, (0.02 + 0.98 * (1 - cosT) ** 5) * 1.3);
       const scaleLake = W / 3840;
-      const samples = 15;
+      const samples = 21;
       for (let col = 0; col < W; col++) {
         let r = 0;
         let g = 0;
@@ -439,19 +539,23 @@ export const aurora = {
           const n1 = fbm2(wx * 0.45 + 2.2, distance * (2.2 + nudge * 0.2) + 1.1, 4);
           const n2 = perlin2(wx * 0.06 + 7.1, distance * 0.28 + 3.3);
           const tilt = (n1 * 0.62 + n2 * 0.38) * (0.028 + 0.03 * paw);
-          const sideways = n2 * 0.006 + nudge * 0.012 * paw + n1 * 0.008;
+          const sideways = n2 * 0.003 + nudge * 0.005 * paw + n1 * 0.0012;
+          // Wavelets tilt sideways too, so a reflected edge is never ruled straight down.
+          const across = ((k * 0.6180339887) % 1) - 0.5;
           const spread = nudge * (scaleLake * (26 + Math.min(260, below * 0.5 / scaleLake)) + scaleLake * 150 * paw);
           const ry = horizon - below + tilt * focal * 0.55 + spread;
-          const rx = col + 0.5 + sideways * focal * 0.2;
+          const rx = col + 0.5 + sideways * focal * 0.2 + across * scaleLake * (3 + below * 0.035 / scaleLake);
           r += sampleFb(rx, ry, 0);
           g += sampleFb(rx, ry, 1);
           b += sampleFb(rx, ry, 2);
         }
         const idx = (row * W + col) * 4;
-        const mirror = fresnel * (1 - 0.34 * paw);
-        fb[idx] = (r / samples) * mirror + 0.0014 * (1 - mirror);
-        fb[idx + 1] = (g / samples) * mirror + 0.0024 * (1 - mirror);
-        fb[idx + 2] = (b / samples) * mirror + 0.0034 * (1 - mirror);
+        // Under the far shore the water holds only the ridge's dark, so no sky slips in as a sliver.
+        const open = smoothstep(26, 125, below / scaleLake + 50 * perlin2(wx * 0.004 + 1.7, 4.4));
+        const mirror = fresnel * (1 - 0.34 * paw) * open;
+        fb[idx] = (r / samples) * mirror + 0.0034 * (1 - mirror);
+        fb[idx + 1] = (g / samples) * mirror + 0.0068 * (1 - mirror);
+        fb[idx + 2] = (b / samples) * mirror + 0.0072 * (1 - mirror);
       }
     }
 
