@@ -279,16 +279,18 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
   color: #fff;
+}
 
-  .stepper button:disabled {
-    opacity: 0.4;
-    background: rgb(255 255 255 / 10%);
-  }
+/* Greyed out where it stands, so the rows below don't move as Behind changes. */
+.stepper button:disabled,
+.stepper button:disabled:hover {
+  opacity: 0.35;
+  background: rgb(255 255 255 / 10%);
+}
 
-  .setting[data-off] > span,
-  .setting[data-off] output {
-    opacity: 0.5;
-  }
+.setting[data-off] > span,
+.setting[data-off] output {
+  opacity: 0.45;
 }
 
 .segments {
