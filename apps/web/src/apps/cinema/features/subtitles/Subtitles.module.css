@@ -98,12 +98,11 @@
     'Iskoola Pota', 'Nirmala UI', serif;
 }
 
-/* Sinhala's own letters come first, and Latin falls back to the usual ones. */
+/* Another Sinhala face. Latin has none of its letters to borrow here, as they'd come out wide. */
 .layer[data-font='sinhala'] .line {
   font-family:
-    'Noto Sans Sinhala', 'Sinhala Sangam MN', 'Sinhala MN', 'Iskoola Pota', 'Nirmala UI',
-    'Inter Variable', Inter, system-ui, sans-serif;
-  line-height: 1.6;
+    'Inter Variable', Inter, 'Iskoola Pota', 'Sinhala MN', 'Noto Sans Sinhala', 'Sinhala Sangam MN',
+    'Nirmala UI', system-ui, sans-serif;
 }
 
 /* The padding is there with or without a box, so that choosing one doesn't re-wrap the line. */
