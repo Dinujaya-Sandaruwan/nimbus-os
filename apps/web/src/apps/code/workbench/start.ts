@@ -18,7 +18,7 @@ import * as vscode from 'vscode';
 import { exposeWorkbench } from './bridge';
 import { acceptDroppedPaths } from './drop';
 import { DEFAULT_KEYBINDINGS, DEFAULT_SETTINGS } from './defaults';
-import { NimbusFileSystemProvider } from './fs/provider';
+import { PepolFileSystemProvider } from './fs/provider';
 import { getHost } from './host';
 import { registerLanguageServers } from './languages/extension';
 import { registerRunButton } from './run/extension';
@@ -37,7 +37,7 @@ export async function start(): Promise<void> {
   document.documentElement.style.background = host.isDark() ? '#1f1f1f' : '#ffffff';
 
   // The machine's files, in place of the browser-only default.
-  registerFileSystemOverlay(1, new NimbusFileSystemProvider(host));
+  registerFileSystemOverlay(1, new PepolFileSystemProvider(host));
   // The user's settings, keybindings, snippets and the like, in IndexedDB.
   await createIndexedDBProviders();
   await initUserKeybindings(JSON.stringify(DEFAULT_KEYBINDINGS, null, 2));

@@ -20,7 +20,7 @@ import type { PtySession } from '@/system/vm/agent';
 
 import { launchLine, SHELL, SIGNALS, untilMarker } from './shell';
 
-class NimbusTerminalProcess extends SimpleTerminalProcess implements ITerminalChildProcess {
+class PepolTerminalProcess extends SimpleTerminalProcess implements ITerminalChildProcess {
   private pty: PtySession | null = null;
   private readonly exit = new Emitter<number | undefined>();
   override onProcessExit = this.exit.event;
@@ -89,7 +89,7 @@ class NimbusTerminalProcess extends SimpleTerminalProcess implements ITerminalCh
   }
 }
 
-export class NimbusTerminalBackend extends SimpleTerminalBackend {
+export class PepolTerminalBackend extends SimpleTerminalBackend {
   private nextId = 1;
 
   constructor(private readonly host: CodeHost) {
@@ -110,7 +110,7 @@ export class NimbusTerminalBackend extends SimpleTerminalBackend {
     rows: number,
   ): Promise<ITerminalChildProcess> =>
     Promise.resolve(
-      new NimbusTerminalProcess(this.nextId++, cwd, this.host, new Emitter(), config, {
+      new PepolTerminalProcess(this.nextId++, cwd, this.host, new Emitter(), config, {
         cols,
         rows,
       }),

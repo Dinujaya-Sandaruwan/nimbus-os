@@ -60,7 +60,7 @@ function fail(message: string, code: FileSystemProviderErrorCode): never {
   throw createFileSystemProviderError(message, code);
 }
 
-export class NimbusFileSystemProvider
+export class PepolFileSystemProvider
   extends Disposable
   implements
     IFileSystemProviderWithFileReadWriteCapability,

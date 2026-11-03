@@ -49,8 +49,8 @@ import { SyncDescriptor } from '@codingame/monaco-vscode-api/vscode/vs/platform/
 import { IHostColorSchemeService } from '@codingame/monaco-vscode-api/vscode/vs/workbench/services/themes/common/hostColorSchemeService.service';
 
 import type { CodeHost } from '../host/types';
-import { NimbusColorSchemeService } from './colorScheme';
-import { NimbusTerminalBackend } from './terminal';
+import { PepolColorSchemeService } from './colorScheme';
+import { PepolTerminalBackend } from './terminal';
 
 /** The workbench's services: every part of VS Code that works in a browser. */
 export function workbenchServices(host: CodeHost): IEditorOverrideServices {
@@ -84,7 +84,7 @@ export function workbenchServices(host: CodeHost): IEditorOverrideServices {
     ...getSnippetServiceOverride(),
     ...getOutputServiceOverride(),
     // Shells run in the Linux machine.
-    ...getTerminalServiceOverride(new NimbusTerminalBackend(host)),
+    ...getTerminalServiceOverride(new PepolTerminalBackend(host)),
     ...getSearchServiceOverride(),
     ...getMarkersServiceOverride(),
     ...getAccessibilityServiceOverride(),
@@ -111,7 +111,7 @@ export function workbenchServices(host: CodeHost): IEditorOverrideServices {
     ...getSecretStorageServiceOverride(),
     // Themes follow the desktop's appearance rather than the browser's.
     [IHostColorSchemeService.toString()]: new SyncDescriptor(
-      NimbusColorSchemeService,
+      PepolColorSchemeService,
       [host],
       true,
     ),

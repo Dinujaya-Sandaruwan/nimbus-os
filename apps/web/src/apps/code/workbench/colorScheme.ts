@@ -8,7 +8,7 @@ import type { IHostColorSchemeService } from '@codingame/monaco-vscode-api/vscod
 
 import type { CodeHost } from '../host/types';
 
-export class NimbusColorSchemeService extends Disposable implements IHostColorSchemeService {
+export class PepolColorSchemeService extends Disposable implements IHostColorSchemeService {
   declare readonly _serviceBrand: undefined;
 
   private readonly changed = this._register(new Emitter<void>());
