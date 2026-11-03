@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { IndexSnapshot, VaultFile, VaultNavigator } from '../../shared/types';
 
@@ -69,7 +69,8 @@ function Harness({
   );
 }
 
-Element.prototype.scrollIntoView = vi.fn();
+const scrollIntoView = vi.fn();
+Element.prototype.scrollIntoView = scrollIntoView;
 
 afterEach(cleanup);
 
@@ -127,5 +128,36 @@ describe('FileTree', () => {
       'aria-selected',
       'true',
     );
+  });
+
+  describe('keeping the current note in view', () => {
+    const tree = snapshotOf(['Dir/Inner.md', 'Other/Far.md', 'Home.md'], ['Dir', 'Other']);
+    const scrolled = () => scrollIntoView.mock.calls.length;
+
+    beforeEach(() => {
+      scrollIntoView.mockClear();
+    });
+
+    it('scrolls to it when it becomes current, once its folders are open', () => {
+      render(<Harness snapshot={tree} activeRel="Dir/Inner.md" />);
+      expect(screen.getByRole('treeitem', { name: 'Inner' })).toBeInTheDocument();
+      expect(scrolled()).toBe(1);
+    });
+
+    it('leaves the tree alone when a folder is opened or closed', () => {
+      render(<Harness snapshot={tree} activeRel="Dir/Inner.md" />);
+      const before = scrolled();
+      fireEvent.click(screen.getByRole('treeitem', { name: 'Other' }));
+      expect(screen.getByRole('treeitem', { name: 'Far' })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('treeitem', { name: 'Other' }));
+      expect(scrolled()).toBe(before);
+    });
+
+    it('scrolls again when another note becomes current', () => {
+      const { rerender } = render(<Harness snapshot={tree} activeRel="Dir/Inner.md" />);
+      const before = scrolled();
+      rerender(<Harness snapshot={tree} activeRel="Other/Far.md" />);
+      expect(scrolled()).toBe(before + 1);
+    });
   });
 });

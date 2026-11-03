@@ -65,9 +65,18 @@ export function FileTree({
     if (needed.length) latestChange.current(new Set([...latestExpanded.current, ...needed]));
   }, [activeRel, latestExpanded, latestChange]);
 
+  // Scrolls only when a different note comes to the front. The row may not exist
+  // until its folders have opened, so the wish waits for that, but opening or
+  // closing some other folder must leave the tree where the person put it.
+  const revealWanted = useRef(false);
   useEffect(() => {
-    activeRow.current?.scrollIntoView({ block: 'nearest' });
-  }, [activeRel, expanded]);
+    revealWanted.current = activeRel !== null;
+  }, [activeRel]);
+  useEffect(() => {
+    if (!revealWanted.current || !activeRow.current) return;
+    revealWanted.current = false;
+    activeRow.current.scrollIntoView({ block: 'nearest' });
+  }, [activeRel, expanded, filesVersion]);
 
   const toggle = (rel: string) => {
     const next = new Set(expanded);
