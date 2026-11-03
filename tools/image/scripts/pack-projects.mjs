@@ -17,16 +17,24 @@
 //   <hash>.bin.zst file contents, stored once each and fetched when first read
 // and the list of what was left out to tools/image/projects-report.txt.
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { lstat, mkdir, readFile, readdir, readlink, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { constants, gzipSync, zstdCompress } from 'node:zlib';
 
 import { scanHistory } from './history-scan.mjs';
+import {
+  blobStore,
+  limiter,
+  OWNER_ID,
+  packIndex,
+  S_IFDIR,
+  S_IFLNK,
+  S_IFREG,
+  writeIndex,
+} from './pack-common.mjs';
 import {
   COMPRESSED,
   GENERATED_DIRS,
@@ -38,7 +46,6 @@ import {
 } from './project-filter.mjs';
 
 const run = promisify(execFile);
-const zstd = promisify(zstdCompress);
 const here = dirname(fileURLToPath(import.meta.url));
 const dryRun = process.argv.includes('--dry-run');
 const listPath = process.argv.find((arg) => arg.startsWith('--list='))?.slice('--list='.length);
@@ -60,16 +67,11 @@ const MAX_FILE = 20 * 1024 * 1024;
 const MAX_HISTORY_FILE = 100 * 1024 * 1024;
 /** Credentials live in small files; don't read a dataset looking for them. */
 const MAX_SCANNED = 2 * 1024 * 1024;
-/** The guest's account owns everything in its home folder. */
-const OWNER_ID = 1000;
-const S_IFDIR = 0o040000;
-const S_IFREG = 0o100000;
-const S_IFLNK = 0o120000;
 /** v86 resolves content names against the root filesystem's folder. */
 const BLOB_PREFIX = '../projects/';
 const CONCURRENT = availableParallelism() * 2;
 
-const stats = { files: 0, bytes: 0, stored: 0, storedBytes: 0 };
+const stats = { files: 0, bytes: 0 };
 const report = {
   browserProfiles: [],
   secretFiles: [],
@@ -79,40 +81,13 @@ const report = {
   tooLarge: [],
   unreadable: [],
 };
-const seen = new Set();
-const waiting = [];
-let running = 0;
-
-/** Runs at most CONCURRENT jobs at once, the rest in the order they asked. */
-async function limit(job) {
-  if (running < CONCURRENT) running++;
-  else await new Promise((start) => waiting.push(start));
-  try {
-    return await job();
-  } finally {
-    const next = waiting.shift();
-    if (next) next();
-    else running--;
-  }
-}
-
-/** Stores the contents once, and returns the name v86 fetches them by. */
-async function store(data, name) {
-  const short = createHash('sha256').update(data).digest('hex').slice(0, 24);
-  const fileName = `${short}.bin.zst`;
-  const target = join(outDir, fileName);
-  if (!seen.has(short)) {
-    seen.add(short);
-    if (!dryRun && !existsSync(target)) {
-      const level = COMPRESSED.test(name) ? 1 : 6;
-      const packed = await zstd(data, { params: { [constants.ZSTD_c_compressionLevel]: level } });
-      await writeFile(target, packed);
-      stats.stored++;
-      stats.storedBytes += packed.length;
-    }
-  }
-  return `${BLOB_PREFIX}${fileName}`;
-}
+const limit = limiter(CONCURRENT);
+const blobs = blobStore({
+  outDir,
+  prefix: BLOB_PREFIX,
+  dryRun,
+  isCompressed: (name) => COMPRESSED.test(name),
+});
 
 /** The node for a regular file, or null when it stays behind. */
 async function packFile(path, name, st, inHistory) {
@@ -146,7 +121,7 @@ async function packFile(path, name, st, inHistory) {
   stats.files++;
   stats.bytes += data.length;
   const mode = S_IFREG | (st.mode & 0o111 ? 0o755 : 0o644);
-  const content = await store(data, name);
+  const content = await blobs.store(data, name);
   return [name, data.length, Math.floor(st.mtimeMs / 1000), mode, OWNER_ID, OWNER_ID, content];
 }
 
@@ -286,9 +261,8 @@ for (const name of config.folders) {
   console.log(`${name}: ${stats.files - before} files`);
 }
 
-const tree = JSON.stringify({ fsroot, version: 3, size: stats.bytes });
-const version = createHash('sha256').update(tree).digest('hex').slice(0, 16);
-const index = gzipSync(tree);
+const packed = packIndex(fsroot, stats.bytes);
+const { tree, version, index } = packed;
 
 const lines = [
   `Browser profiles left out (${report.browserProfiles.length}):`,
@@ -324,14 +298,11 @@ function listing(nodes, parent = '') {
 }
 if (listPath) await writeFile(listPath, `${listing(fsroot).join('\n')}\n`);
 
-if (!dryRun) {
-  await writeFile(join(outDir, 'index.json.gz'), index);
-  await writeFile(join(outDir, 'version.txt'), `${version}\n`);
-}
+if (!dryRun) await writeIndex(outDir, packed);
 
 const mb = (n) => `${(n / 1e6).toFixed(0)} MB`;
 console.log(
-  `${stats.files} files, ${mb(stats.bytes)}; ${stats.stored} new blobs, ${mb(stats.storedBytes)}; ` +
+  `${stats.files} files, ${mb(stats.bytes)}; ${blobs.stored} new blobs, ${mb(blobs.storedBytes)}; ` +
     `index ${(index.length / 1e6).toFixed(1)} MB (${(tree.length / 1e6).toFixed(1)} MB unpacked); version ${version}`,
 );
 console.log(
