@@ -1,37 +1,30 @@
 import { AppIcon, type IconProps } from '../AppIcon';
 
+/** A landscape photograph filling the plate: sky, sun and two ridges of hills. */
 export function ViewerIcon(props: IconProps) {
   return (
     <AppIcon
       {...props}
       label="Viewer"
-      background={['#f5f7fb', '#dfe4ee']}
+      background={['#2a6cf0', '#5cb8ff', '#ffd9b0']}
       defs={(id) => (
-        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7cc4ff" />
-          <stop offset="1" stopColor="#c8e7ff" />
-        </linearGradient>
+        <>
+          <linearGradient id={`${id}-far`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#4c63d8" />
+            <stop offset="1" stopColor="#7f8ff0" />
+          </linearGradient>
+          <linearGradient id={`${id}-near`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#24c78a" />
+            <stop offset="1" stopColor="#0b7f63" />
+          </linearGradient>
+        </>
       )}
     >
       {(id) => (
         <>
-          <rect
-            x="22"
-            y="26"
-            width="56"
-            height="42"
-            rx="5"
-            fill="#fff"
-            stroke="#c9d0dc"
-            transform="rotate(-8 50 47)"
-          />
-          <g transform="rotate(4 50 52)">
-            <rect x="20" y="30" width="60" height="46" rx="5" fill="#fff" stroke="#b8c1cf" />
-            <rect x="24" y="34" width="52" height="38" rx="3" fill={`url(#${id}-sky)`} />
-            <circle cx="63" cy="44" r="5" fill="#ffd166" />
-            <path d="M24 72V62l12-11 10 9 9-7 21 17v2z" fill="#36b37e" />
-            <path d="M24 72l18-15 16 15z" fill="#2a9467" />
-          </g>
+          <circle cx="68" cy="33" r="11" fill="#ffe27a" />
+          <path d="M0 68l26-27 19 18 14-10 41 34v17H0z" fill={`url(#${id}-far)`} />
+          <path d="M0 80l32-20 28 15 18-8 22 12v21H0z" fill={`url(#${id}-near)`} />
         </>
       )}
     </AppIcon>
