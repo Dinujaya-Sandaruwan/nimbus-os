@@ -84,7 +84,24 @@ export const DEFAULT_SETTINGS: SettingsData = {
   dockMagnifiedSize: 84,
   dockPosition: 'bottom',
   dockAutohide: false,
-  dockApps: ['files', 'launcher', 'terminal', 'editor', 'appcenter', 'web', 'settings'],
+  dockApps: [
+    'files',
+    'launcher',
+    'web',
+    'writer',
+    'sheets',
+    'slides',
+    'studio',
+    'montage',
+    'viewer',
+    'music',
+    'books',
+    'editor',
+    'terminal',
+    'monitor',
+    'appcenter',
+    'settings',
+  ],
   welcomed: false,
   shortcuts: {},
 };
@@ -92,22 +109,52 @@ export const DEFAULT_SETTINGS: SettingsData = {
 /** The wallpaper everyone had before the two themes got their own. */
 const OLD_DEFAULT_WALLPAPER = 'aurora';
 
+/** The dock everyone started with before it was filled. */
+const OLD_DEFAULT_DOCK = [
+  'files',
+  'launcher',
+  'terminal',
+  'editor',
+  'appcenter',
+  'web',
+  'settings',
+];
+
+/**
+ * Brings a saved dock up to the fuller default. A dock nobody changed takes the
+ * new default as it is. A customised one keeps its pins and order, and each new
+ * app goes after its nearest default neighbour. Apps from the old default that
+ * are missing stay out: the user removed those on purpose.
+ */
+function addNewDockPins(saved: string[]): string[] {
+  if (saved.join() === OLD_DEFAULT_DOCK.join()) return DEFAULT_SETTINGS.dockApps;
+  const pins = [...saved];
+  DEFAULT_SETTINGS.dockApps.forEach((id, index, defaults) => {
+    if (OLD_DEFAULT_DOCK.includes(id) || pins.includes(id)) return;
+    const neighbour = defaults.slice(0, index).findLast((other) => pins.includes(other));
+    pins.splice(neighbour ? pins.indexOf(neighbour) + 1 : 0, 0, id);
+  });
+  return pins;
+}
+
 /**
  * Settings saved before version 2 hold one wallpaper for both themes. The old
  * default moves to the new pair, a picture the user chose stays in both themes,
  * and Dunes keeps the night version it already turned into in the dark.
+ *
+ * Settings saved before version 3 get the new dock pins. This runs once, so an
+ * app the user unpins afterwards stays unpinned.
  */
 export function migrateSettings(saved: unknown, version: number): SettingsData {
   const { wallpaper, ...data } = saved as SettingsData & { wallpaper?: string };
-  if (version >= 2 || !wallpaper || wallpaper === OLD_DEFAULT_WALLPAPER) {
-    return { ...DEFAULT_SETTINGS, ...data };
+  const migrated: SettingsData = { ...DEFAULT_SETTINGS, ...data };
+  if (version < 2 && wallpaper && wallpaper !== OLD_DEFAULT_WALLPAPER) {
+    migrated.wallpaperLight = wallpaper;
+    migrated.wallpaperDark =
+      wallpaper === DEFAULT_WALLPAPERS.light ? DEFAULT_WALLPAPERS.dark : wallpaper;
   }
-  return {
-    ...DEFAULT_SETTINGS,
-    ...data,
-    wallpaperLight: wallpaper,
-    wallpaperDark: wallpaper === DEFAULT_WALLPAPERS.light ? DEFAULT_WALLPAPERS.dark : wallpaper,
-  };
+  if (version < 3) migrated.dockApps = addNewDockPins(migrated.dockApps);
+  return migrated;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -119,7 +166,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'nimbus.settings',
-      version: 2,
+      version: 3,
       migrate: migrateSettings,
       storage: createJSONStorage(() => idbStorage),
       partialize: ({ update: _update, reset: _reset, ...data }) => data,
