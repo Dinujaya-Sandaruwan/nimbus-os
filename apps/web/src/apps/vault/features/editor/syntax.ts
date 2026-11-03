@@ -18,6 +18,11 @@ const OPEN_BRACKET = 91;
 const BANG = 33;
 const EQUALS = 61;
 const HASH = 35;
+const PERCENT = 37;
+const CARET = 94;
+
+const FOOTNOTE_REF = /^\[\^[^\]\s]+\]/;
+const FOOTNOTE_MARK = /^\[\^[^\]\s]+\]:[ \t]*/;
 
 /** Where a [[ ]] starting at `open` ends, on the same line and with something in it. */
 function closingBrackets(cx: InlineContext, open: number): number {
@@ -41,8 +46,59 @@ const vaultSyntax: MarkdownConfig = {
     { name: 'Highlight' },
     { name: 'HighlightMark', style: t.processingInstruction },
     { name: 'Tag', style: t.meta },
+    { name: 'VaultComment', style: t.comment },
+    { name: 'FootnoteRef' },
+    { name: 'FootnoteDef', block: true },
+    { name: 'FootnoteMark', style: t.processingInstruction },
+  ],
+  parseBlock: [
+    {
+      name: 'FootnoteDef',
+      before: 'LinkReference',
+      // The reader lets a definition cut a paragraph short, so it starts here too.
+      endLeaf: (_cx, line) => FOOTNOTE_MARK.test(line.text.slice(line.pos)),
+      parse(cx, line) {
+        const mark = FOOTNOTE_MARK.exec(line.text.slice(line.pos));
+        if (!mark || line.indent - line.baseIndent >= 4) return false;
+        const from = cx.lineStart + line.pos;
+        const markEnd = from + mark[0].length;
+        const children = [
+          cx.elt('FootnoteMark', from, markEnd),
+          ...cx.parser.parseInline(line.text.slice(line.pos + mark[0].length), markEnd),
+        ];
+        let to = cx.lineStart + line.text.length;
+        const { depth } = cx;
+        // Text indented under it belongs to it, not to a code block.
+        while (cx.nextLine() && line.depth >= depth && line.next !== -1) {
+          if (line.indent - line.baseIndent < 4) break;
+          children.push(
+            ...cx.parser.parseInline(line.text.slice(line.pos), cx.lineStart + line.pos),
+          );
+          to = cx.lineStart + line.text.length;
+        }
+        cx.addElement(cx.elt('FootnoteDef', from, to, children));
+        return true;
+      },
+    },
   ],
   parseInline: [
+    {
+      name: 'VaultComment',
+      parse(cx, next, pos) {
+        if (next !== PERCENT || cx.char(pos + 1) !== PERCENT) return -1;
+        const close = cx.slice(pos + 2, cx.end).indexOf('%%');
+        return close === -1 ? -1 : cx.addElement(cx.elt('VaultComment', pos, pos + close + 4));
+      },
+    },
+    {
+      name: 'FootnoteRef',
+      before: 'Link',
+      parse(cx, next, pos) {
+        if (next !== OPEN_BRACKET || cx.char(pos + 1) !== CARET) return -1;
+        const match = FOOTNOTE_REF.exec(cx.slice(pos, cx.end));
+        return match ? cx.addElement(cx.elt('FootnoteRef', pos, pos + match[0].length)) : -1;
+      },
+    },
     {
       name: 'WikiLink',
       before: 'Link',

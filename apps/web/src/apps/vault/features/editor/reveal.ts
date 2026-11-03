@@ -153,8 +153,9 @@ export function isEmbedRevealed(state: EditorState, from: number, to: number): b
 }
 
 /** The marker at the start of a line, once the syntax tree has said there is one there. */
-const LEAD = /^\s*(?:>\s?)*(?:#{1,6}\s|[-*+]\s(?:\[.\]\s)?|\d+[.)]\s(?:\[.\]\s)?)?/;
-const MARKERS = new Set(['HeaderMark', 'ListMark', 'QuoteMark']);
+const LEAD =
+  /^\s*(?:>\s?)*(?:#{1,6}\s|[-*+]\s(?:\[.\]\s)?|\d+[.)]\s(?:\[.\]\s)?|\[\^[^\]\s]+\]:[ \t]*)?/;
+const MARKERS = new Set(['HeaderMark', 'ListMark', 'QuoteMark', 'FootnoteMark']);
 
 /** Where the text of a line starts, past a hidden marker. Null if it has no marker. */
 export function textStart(state: EditorState, pos: number): number | null {

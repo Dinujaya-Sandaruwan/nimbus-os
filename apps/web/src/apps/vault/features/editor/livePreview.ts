@@ -13,6 +13,7 @@ import type { SyntaxNodeRef } from '@lezer/common';
 import { parseInline, parseRef } from '../../shared/markdown/inline';
 
 import { editorEnv, refreshPreview } from './env';
+import { FootnoteNumberWidget, footnoteNumbersOf, FootnoteRefWidget } from './footnotes';
 import {
   isEmbedRevealed,
   isFinding,
@@ -52,6 +53,8 @@ const WIKI = Decoration.mark({ class: 'cm-vWiki' });
 const WIKI_MISSING = Decoration.mark({ class: 'cm-vWiki cm-vUnresolved' });
 const TAG = Decoration.mark({ class: 'cm-vTag' });
 const ORDERED_MARK = Decoration.mark({ class: 'cm-vOrderedMark' });
+const COMMENT = Decoration.mark({ class: 'cm-vComment' });
+const FOOTNOTE = Decoration.mark({ class: 'cm-vFootnoteSource' });
 
 const HEADING = /^ATXHeading([1-6])$/;
 const SETEXT = /^SetextHeading([12])$/;
@@ -174,10 +177,62 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
         hidePiece(node.from, node.to, node.from, node.from + 1);
         return false;
 
+      case 'Comment':
+      case 'VaultComment': {
+        const { from: a, to: b } = node;
+        const wholeLine = doc.lineAt(a).from === a && doc.lineAt(b).to === b;
+        if (isSpanRevealed(state, a, b) || (wholeLine && isEmbedRevealed(state, a, b))) {
+          out.push(COMMENT.range(a, b));
+        } else {
+          eachLine(a, b, (lineFrom, lineTo) => {
+            hide(Math.max(a, lineFrom), Math.min(b, lineTo));
+          });
+        }
+        return false;
+      }
+
+      case 'FootnoteRef': {
+        if (isSpanRevealed(state, node.from, node.to)) {
+          out.push(FOOTNOTE.range(node.from, node.to));
+          return false;
+        }
+        const id = doc.sliceString(node.from + 2, node.to - 1);
+        const label = String(footnoteNumbersOf(doc).get(id) ?? id);
+        out.push(
+          Decoration.replace({ widget: new FootnoteRefWidget(id, label) }).range(
+            node.from,
+            node.to,
+          ),
+        );
+        return false;
+      }
+
+      case 'FootnoteDef':
+        eachLine(node.from, node.to, (lineFrom) => {
+          styleOf(lineFrom).classes.add('cm-vFootnoteDef');
+        });
+        return;
+
+      case 'FootnoteMark': {
+        if (isMarkerRevealed(state, node.from, node.to)) {
+          out.push(FOOTNOTE.range(node.from, node.to));
+          return false;
+        }
+        const id = /^\[\^([^\]\s]+)\]/.exec(doc.sliceString(node.from, node.to))?.[1] ?? '';
+        const label = String(footnoteNumbersOf(doc).get(id) ?? id);
+        out.push(
+          Decoration.replace({ widget: new FootnoteNumberWidget(label) }).range(node.from, node.to),
+        );
+        return false;
+      }
+
       case 'Link': {
         const marks = node.node.getChildren('LinkMark');
         const hasDestination = node.node.getChild('URL') !== null;
-        out.push(LINK.range(node.from, node.to));
+        // "[!note]" and "[word]" are brackets until they lead somewhere, as in the reader.
+        if (hasDestination || node.node.getChild('LinkLabel')) {
+          out.push(LINK.range(node.from, node.to));
+        }
         const open = marks[0];
         const close = marks[1];
         if (hasDestination && open && close) {

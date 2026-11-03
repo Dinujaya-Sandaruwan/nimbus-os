@@ -198,6 +198,32 @@
   vertical-align: super;
 }
 
+/* A footnote as the reader draws one: its number raised, not a bracket to read past. */
+.editor :global(.cm-content) :global(.cm-vFootnoteRef) {
+  color: var(--accent);
+  font-size: 0.75em;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.editor :global(.cm-content) :global(.cm-vFootnoteSource) {
+  color: var(--text-tertiary);
+}
+
+.editor :global(.cm-content) :global(.cm-vFootnoteDef) {
+  color: var(--text-secondary);
+  font-size: 0.9em;
+}
+
+.editor :global(.cm-content) :global(.cm-vFootnoteNumber) {
+  margin-right: 0.5em;
+  color: var(--text-tertiary);
+}
+
+.editor :global(.cm-content) :global(.cm-vComment) {
+  color: var(--text-tertiary);
+}
+
 /* Waits out a quick open before it pulses, so instant links don't flicker. */
 .editor :global(.cm-content) :global(.cm-vPending) {
   animation: vaultEditorPulse 0.9s ease-in-out 120ms infinite alternate;
