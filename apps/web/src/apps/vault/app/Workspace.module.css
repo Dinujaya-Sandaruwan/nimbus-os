@@ -561,7 +561,7 @@
   animation: panelIn 140ms ease-out;
 }
 
-@container vault-window (width < 900px) {
+@container vault-window (width < 1100px) {
   .right {
     position: absolute;
     z-index: 3;

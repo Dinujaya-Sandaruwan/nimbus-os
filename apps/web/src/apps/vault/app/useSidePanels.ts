@@ -11,7 +11,7 @@ export type Side = 'left' | 'right';
  * here because which button shows and what they change depends on them too.
  */
 const SIDEBAR_FLOATS_BELOW = 640;
-const LINKS_FLOAT_BELOW = 900;
+const LINKS_FLOAT_BELOW = 1100;
 
 interface SidePanelsOptions {
   shell: RefObject<HTMLElement | null>;
