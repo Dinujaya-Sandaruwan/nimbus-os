@@ -1,8 +1,6 @@
 import { motion, useMotionValueEvent, useSpring } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 
-import styles from './BootScreen.module.css';
-
 const SPRING = { stiffness: 60, damping: 20, restDelta: 0.001 };
 /** The bar carried over from the 3D room: already moving, with the machine usually ready. */
 const CARRIED_SPRING = { stiffness: 130, damping: 26, restDelta: 0.001 };
@@ -38,13 +36,13 @@ export function ProgressBar({ value, from = 0, onComplete }: ProgressBarProps) {
 
   return (
     <div
-      className={styles.track}
+      className="boot-track"
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(value * 100)}
     >
-      <motion.div className={styles.fill} style={{ scaleX: progress }} />
+      <motion.div className="boot-fill" style={{ scaleX: progress }} />
     </div>
   );
 }

@@ -1,15 +1,5 @@
-import {
-  BOOT_LOCKUP_HEIGHT,
-  LOCKUP_HEIGHT,
-  LOCKUP_PIECES,
-  LOCKUP_WIDTH,
-} from '@/intro/shared/brandArt';
+import { BOOT_CHASE, BOOT_MARK, bootPhase } from '@/intro/shared/bootArt';
 import { config } from '@/intro/shared/config';
-
-/** The boot screen's lockup, at the size `shell/boot/BootScreen.tsx` draws it. */
-const MARK = `<svg width="${(BOOT_LOCKUP_HEIGHT * LOCKUP_WIDTH) / LOCKUP_HEIGHT}" height="${BOOT_LOCKUP_HEIGHT}" viewBox="0 0 ${LOCKUP_WIDTH} ${LOCKUP_HEIGHT}" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
-  ${LOCKUP_PIECES.map(({ x, y, d }) => `<path transform="translate(${x} ${y})" d="${d}" />`).join('')}
-</svg>`;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -33,13 +23,15 @@ export function dropCurtain(panel: PanelMark): {
   lift(): Promise<void>;
 } {
   const curtain = document.createElement('div');
-  curtain.className = 'intro-curtain';
+  curtain.className = 'boot-stage intro-curtain';
+  curtain.style.setProperty('--boot-phase', bootPhase());
   curtain.style.setProperty('--panel-above', `${-panel.above}px`);
   curtain.style.setProperty('--panel-scale', String(panel.scale));
   curtain.innerHTML = `<div class="intro-curtain-stack">
-    <div class="intro-curtain-mark">${MARK}</div>
-    <div class="intro-curtain-track"><div class="intro-curtain-fill"></div></div>
-  </div>`;
+    ${BOOT_MARK}
+    <div class="boot-track"><div class="boot-fill intro-curtain-fill"></div></div>
+  </div>
+  <div class="boot-status intro-curtain-status">${BOOT_CHASE}<p class="boot-status-text"></p></div>`;
   document.body.append(curtain);
   curtain.getBoundingClientRect();
   curtain.classList.add('is-down');

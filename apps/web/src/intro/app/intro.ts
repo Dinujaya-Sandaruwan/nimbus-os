@@ -104,7 +104,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     }
   };
   const loader = createLoader(document.body);
-  loader.progress('Finding the light switch', 0.02);
+  loader.progress('Starting Pepol OS', 0.02);
   await Promise.all([loadFonts(), loadStickerArt()]);
 
   // `?webgl=fail` tries a GPU context that cannot be made, in development.
@@ -146,14 +146,14 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   const room = roomSteps(quality);
   const total = room.steps.length + 3;
   for (const [index, [label, run]] of room.steps.entries()) {
-    loader.progress(label, (index + 0.5) / total);
+    loader.progress('Preparing the room', (index + 0.5) / total);
     await nextPaint();
     timed(label, run);
   }
-  loader.progress('Pinning up the notice', (room.steps.length + 0.5) / total);
+  loader.progress('Preparing the room', (room.steps.length + 0.5) / total);
   await nextPaint();
   const notice = timed('notice', buildNotice);
-  loader.progress('Plugging in the PC', (room.steps.length + 1.5) / total);
+  loader.progress('Preparing the computer', (room.steps.length + 1.5) / total);
   await nextPaint();
   const computer = timed('computer', buildComputer);
   // The camera frames the room before the note is chalked, so its arrow can aim
@@ -163,7 +163,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   const hint = createHint(computer.powerButtonPosition(new Vector3()), rig.homePose().position);
   scene.add(room.group, notice.group, computer.group, hint.group);
 
-  loader.progress('Warming up the GPU', (room.steps.length + 2.5) / total);
+  loader.progress('Preparing the graphics', (room.steps.length + 2.5) / total);
   await nextPaint();
   const fairyLights = {
     color: '#ffb566',

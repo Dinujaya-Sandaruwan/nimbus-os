@@ -1,11 +1,6 @@
+/* Drawn by the boot screen's rules in index.html. */
 .loader {
-  position: fixed;
-  inset: 0;
   z-index: 10;
-  display: grid;
-  place-items: center;
-  background: #030305;
-  color: #c9cfdb;
   transition: opacity 0.9s ease;
 }
 
@@ -14,77 +9,6 @@
   pointer-events: none;
 }
 
-.loader__inner {
-  width: min(280px, 70vw);
-  text-align: center;
-}
-
-.loader__brand {
-  margin: 0 0 18px;
-  font:
-    800 15px/1 'Inter Variable',
-    system-ui,
-    sans-serif;
-  letter-spacing: 0.42em;
-  color: #eef1f7;
-}
-
-.loader__brand span {
-  margin-left: 0.5em;
-  color: #7d8bff;
-}
-
-.loader__label {
-  margin: 0 0 14px;
-  min-height: 1.4em;
-  font:
-    500 12px/1.4 'JetBrains Mono Variable',
-    ui-monospace,
-    monospace;
-  color: #8a91a0;
-}
-
-.loader__bar {
-  position: relative;
-  height: 2px;
-  background: #15171d;
-  overflow: hidden;
-  border-radius: 2px;
-}
-
-/*
- * A glint that keeps sweeping along the bar. It only animates transform, so
- * the compositor runs it even while a build step holds the main thread and
- * the bar itself can't move.
- */
-.loader__bar::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 55%), transparent);
-  transform: translateX(-100%);
-  animation: loader-glint 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  will-change: transform;
-}
-
-@keyframes loader-glint {
-  to {
-    transform: translateX(250%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .loader__bar::after {
-    animation-duration: 3s;
-  }
-}
-
-.loader__bar span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #6a5cff, #35e8ff);
-  transform: scaleX(0);
-  transform-origin: left;
+.loader .boot-fill {
   transition: transform 0.35s ease;
 }

@@ -34,17 +34,18 @@ body.in-room {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
-  display: grid;
-  place-items: center;
-  background: #000;
-  color: #f5f7ff;
   opacity: 0;
   pointer-events: none;
   /* As long as `curtainDownMs` in config.ts. */
   transition: opacity 0.3s ease-in;
 }
 
-/* Laid out as BootScreen.module.css, which replaces it underneath. */
+/* The dots wait for the panel's mark to have settled: the panel has none. */
+.intro-curtain-status {
+  animation: boot-appear 0.35s ease-out 0.4s both;
+}
+
+/* Laid out as .boot-center in index.html, which replaces it underneath. */
 .intro-curtain-stack {
   display: flex;
   flex-direction: column;
@@ -63,36 +64,7 @@ body.in-room {
   }
 }
 
-.intro-curtain-mark {
-  filter: drop-shadow(0 0 28px rgb(255 255 255 / 0.14));
-  animation: intro-curtain-mark 0.45s ease-out 0.2s both;
-}
-
-/* The panel draws its mark greyer than the page's white: rise to it, not jump. */
-@keyframes intro-curtain-mark {
-  from {
-    opacity: 0.78;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.intro-curtain-track {
-  position: relative;
-  width: min(220px, 56vw);
-  height: 5px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.22);
-}
-
 .intro-curtain-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: #fff;
-  transform-origin: left center;
   animation: intro-curtain-fill 0.45s cubic-bezier(0.45, 0, 0.25, 1) 0.2s both;
 }
 
@@ -112,36 +84,6 @@ body.in-room {
   cursor: none;
 }
 
-/* The desktop usually arrives first; if it hasn't, the wait isn't left to look broken. */
-.intro-curtain.is-down::after {
-  content: '';
-  position: absolute;
-  top: calc(50% - 4vh + 104px);
-  left: calc(50% - 11px);
-  width: 22px;
-  height: 22px;
-  border: 2px solid #ffffff24;
-  border-top-color: #8fd3ff;
-  border-radius: 50%;
-  opacity: 0;
-  animation:
-    intro-curtain-spin 0.8s linear infinite,
-    intro-curtain-wait 0.3s 1.6s forwards;
-}
-
-@keyframes intro-curtain-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes intro-curtain-wait {
-  to {
-    opacity: 1;
-  }
-}
-
-/* As long as `curtainFadeMs` in config.ts. */
 .intro-curtain.is-lifting {
   transition-duration: 0.35s;
   transition-timing-function: ease-out;

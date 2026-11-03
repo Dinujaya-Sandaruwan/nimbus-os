@@ -1,25 +1,29 @@
 import './loader.css';
 
+import { BOOT_CHASE, BOOT_MARK, bootPhase } from '@/intro/shared/bootArt';
 import { find } from '@/intro/shared/dom';
 
-/** Full-screen loading card with a progress bar; fades away once the room is ready. */
+/** The boot screen, taking over from index.html's splash; fades away once the room is ready. */
 export function createLoader(container: HTMLElement) {
   const root = document.createElement('div');
-  root.className = 'loader';
-  root.setAttribute('role', 'status');
+  root.className = 'boot-stage loader';
+  root.style.setProperty('--boot-phase', bootPhase());
   root.innerHTML = `
-    <div class="loader__inner">
-      <p class="loader__brand">PEPOL<span>OS</span></p>
-      <p class="loader__label">Switching off the big light…</p>
-      <div class="loader__bar" aria-hidden="true"><span></span></div>
+    <div class="boot-center">
+      ${BOOT_MARK}
+      <div class="boot-track" aria-hidden="true"><div class="boot-fill"></div></div>
+    </div>
+    <div class="boot-status">
+      ${BOOT_CHASE}
+      <p class="boot-status-text" role="status"></p>
     </div>`;
   container.append(root);
-  const label = find(root, '.loader__label', HTMLElement);
-  const bar = find(root, '.loader__bar span', HTMLElement);
+  const label = find(root, '.boot-status-text', HTMLElement);
+  const bar = find(root, '.boot-fill', HTMLElement);
 
   return {
     progress(text: string, fraction: number): void {
-      label.textContent = `${text}…`;
+      label.textContent = text;
       bar.style.transform = `scaleX(${Math.min(Math.max(fraction, 0), 1)})`;
     },
     done(): Promise<void> {

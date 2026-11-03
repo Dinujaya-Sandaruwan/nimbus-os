@@ -1,11 +1,13 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import type { CSSProperties } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-import { PepolLockup } from '@/components/brand/PepolLogo';
 import { useSessionStore } from '@/stores/session';
 import { retryStartup } from '@/system/startup';
 import { machine } from '@/system/vm/machine';
 
+import { BootChase, BootMark } from './BootArt';
+import { bootPhase } from './bootPhase';
 import styles from './BootScreen.module.css';
 import { ProgressBar } from './ProgressBar';
 
@@ -16,8 +18,8 @@ import { ProgressBar } from './ProgressBar';
  */
 const CARRIED_PROGRESS = 0.3;
 
-/** The room's curtain draws the logo at this height too (`intro/shared/brandArt.ts`). */
-const BOOT_LOCKUP_HEIGHT = 170;
+/** A page's first boot takes over from the splash or the curtain, so it has nothing left to enter with. */
+let followsSplash = true;
 
 interface BootScreenProps {
   onFinished: () => void;
@@ -31,6 +33,12 @@ export function BootScreen({ onFinished, carried = false }: BootScreenProps) {
   const error = useSessionStore((s) => s.bootError);
   const [showConsole, setShowConsole] = useState(false);
   const [showMessage, setShowMessage] = useState(false);
+  const [entering] = useState(() => !carried && !followsSplash);
+  const [phase] = useState(bootPhase);
+
+  useEffect(() => {
+    followsSplash = false;
+  }, []);
 
   // Fast boots stay clean; the status line and hint appear only if boot takes a while.
   useEffect(() => {
@@ -48,50 +56,39 @@ export function BootScreen({ onFinished, carried = false }: BootScreenProps) {
 
   return (
     <motion.div
-      className={styles.screen}
+      className={`boot-stage ${styles.screen} ${entering ? 'boot-enter' : ''}`}
+      style={{ '--boot-phase': phase } as CSSProperties}
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.4, 0, 0.2, 1] } }}
     >
-      <div className={styles.center}>
-        <motion.div
-          className={styles.logo}
-          initial={carried ? false : { opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <PepolLockup size={BOOT_LOCKUP_HEIGHT} />
-        </motion.div>
+      <div className="boot-center">
+        <BootMark />
 
         {error ? (
           <BootError message={error} onShowDetails={() => setShowConsole(true)} />
         ) : (
-          <motion.div
-            className={styles.bar}
-            initial={carried ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35, duration: 0.6 }}
-          >
-            <ProgressBar
-              value={progress}
-              from={carried ? CARRIED_PROGRESS : 0}
-              onComplete={onFinished}
-            />
-            <AnimatePresence>
-              {showMessage && progress < 1 && (
-                <motion.p
-                  key="message"
-                  className={styles.message}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  {message}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </motion.div>
+          <ProgressBar
+            value={progress}
+            from={carried ? CARRIED_PROGRESS : 0}
+            onComplete={onFinished}
+          />
         )}
       </div>
+
+      {!error && !showConsole && (
+        <div className="boot-status">
+          <BootChase />
+          {/* Always there, holding its line, so the dots don't move when it shows. */}
+          <motion.p
+            className="boot-status-text"
+            role="status"
+            initial={false}
+            animate={{ opacity: showMessage && progress < 1 ? 1 : 0 }}
+          >
+            {message}
+          </motion.p>
+        </div>
+      )}
 
       {showConsole ? (
         <BootConsole />
