@@ -88,7 +88,8 @@ export function Player({
   const fit = usePrefs((prefs) => prefs.fit);
   const update = usePrefs((prefs) => prefs.update);
   const soundPreset = usePrefs((prefs) => prefs.soundPreset);
-  useAudioBoost(video, volume, muted, soundPreset);
+  const [audioDelay, setAudioDelay] = useState(0);
+  useAudioBoost(video, volume, muted, soundPreset, audioDelay);
 
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [shown, setShown] = useState(true);
@@ -166,6 +167,7 @@ export function Player({
       setCountdown(null);
       setResumed(null);
       setLook(lookForNextFilm);
+      setAudioDelay(0);
       // What it showed was about the last film, which may have chapters where this one has none.
       setPanel(null);
     };
@@ -713,6 +715,8 @@ export function Player({
               onScreenshot={() => void screenshot()}
               onStats={() => setStats((was) => !was)}
               onHelp={() => setPanel('help')}
+              audioDelay={audioDelay}
+              onAudioDelay={setAudioDelay}
               audioTracks={audioTracks}
               onAudioTrack={(id) => {
                 if (video) chooseAudioTrack(video, id);

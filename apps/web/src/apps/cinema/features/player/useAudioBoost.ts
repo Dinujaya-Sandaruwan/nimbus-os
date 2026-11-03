@@ -3,12 +3,12 @@ import { useEffect } from 'react';
 import type { SoundPreset } from '../../shared/prefs';
 
 import { setSound } from './media';
-import { needsAudioGraph } from './sound';
+import { MAX_AUDIO_DELAY, needsAudioGraph } from './sound';
 
 interface Graph {
   context: AudioContext;
-  /** Where the film's sound comes out, before it's shaped. */
-  input: AudioNode;
+  /** The film's sound, held back as far as asked, before it's shaped. */
+  delay: DelayNode;
   voices: BiquadFilterNode;
   night: DynamicsCompressorNode;
   gain: GainNode;
@@ -20,16 +20,16 @@ interface Graph {
 const graphs = new WeakMap<HTMLVideoElement, Graph>();
 
 function route(graph: Graph, preset: SoundPreset) {
-  const { input, voices, night, gain } = graph;
-  input.disconnect();
+  const { delay, voices, night, gain } = graph;
+  delay.disconnect();
   voices.disconnect();
   night.disconnect();
   const shaper = preset === 'voices' ? voices : preset === 'night' ? night : null;
   if (shaper) {
-    input.connect(shaper);
+    delay.connect(shaper);
     shaper.connect(gain);
   } else {
-    input.connect(gain);
+    delay.connect(gain);
   }
   graph.preset = preset;
 }
@@ -38,6 +38,9 @@ function graphFor(video: HTMLVideoElement): Graph {
   const known = graphs.get(video);
   if (known) return known;
   const context = new AudioContext();
+
+  const delay = context.createDelay(MAX_AUDIO_DELAY);
+  context.createMediaElementSource(video).connect(delay);
 
   // Speech is carried in the middle of the range, so a lift there lifts it above the rest.
   const voices = context.createBiquadFilter();
@@ -63,7 +66,7 @@ function graphFor(video: HTMLVideoElement): Graph {
 
   const graph: Graph = {
     context,
-    input: context.createMediaElementSource(video),
+    delay,
     voices,
     night,
     gain,
@@ -85,17 +88,19 @@ export function useAudioBoost(
   volume: number,
   muted: boolean,
   preset: SoundPreset,
+  delay: number,
 ) {
   useEffect(() => {
     if (!video) return;
     setSound(video, volume, muted);
-    if (needsAudioGraph(volume, preset) || graphs.has(video)) {
+    if (needsAudioGraph(volume, preset, delay) || graphs.has(video)) {
       const graph = graphFor(video);
       graph.gain.gain.value = Math.max(1, volume);
       if (graph.preset !== preset) route(graph, preset);
+      graph.delay.delayTime.value = delay;
       void graph.context.resume();
     }
-  }, [video, volume, muted, preset]);
+  }, [video, volume, muted, preset, delay]);
 }
 
 /** Lets a video's sound go when the player is done with it. */

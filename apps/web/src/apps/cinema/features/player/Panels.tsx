@@ -37,6 +37,8 @@ interface SettingsProps {
   onHelp: () => void;
   audioTracks: { id: string; label: string; enabled: boolean }[];
   onAudioTrack: (id: string) => void;
+  audioDelay: number;
+  onAudioDelay: (seconds: number) => void;
 }
 
 export function SettingsPanel({
@@ -54,6 +56,8 @@ export function SettingsPanel({
   onHelp,
   audioTracks,
   onAudioTrack,
+  audioDelay,
+  onAudioDelay,
 }: SettingsProps) {
   const loopLabel =
     loop.a === null
@@ -87,7 +91,12 @@ export function SettingsPanel({
         onChange={onSpeed}
       />
       <PictureControls look={look} onLook={onLook} />
-      <SoundControls tracks={audioTracks} onTrack={onAudioTrack} />
+      <SoundControls
+        tracks={audioTracks}
+        onTrack={onAudioTrack}
+        delay={audioDelay}
+        onDelay={onAudioDelay}
+      />
       <h3>
         <Moon size={12} /> Stop playing after
       </h3>

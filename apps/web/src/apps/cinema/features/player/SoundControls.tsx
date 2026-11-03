@@ -1,15 +1,19 @@
 import { usePrefs } from '../../shared/prefs';
 
 import styles from './Panels.module.css';
-import { SOUND_PRESETS } from './sound';
+import { PanelSlider } from './PanelSlider';
+import { MAX_AUDIO_DELAY, SOUND_PRESETS } from './sound';
 
 interface Props {
   tracks: { id: string; label: string; enabled: boolean }[];
   onTrack: (id: string) => void;
+  /** Seconds the sound runs behind the picture, for a film whose sound comes early. */
+  delay: number;
+  onDelay: (seconds: number) => void;
 }
 
 /** How the film's sound is treated, and which of its tracks plays. */
-export function SoundControls({ tracks, onTrack }: Props) {
+export function SoundControls({ tracks, onTrack, delay, onDelay }: Props) {
   const preset = usePrefs((state) => state.soundPreset);
   const update = usePrefs((state) => state.update);
   return (
@@ -27,6 +31,15 @@ export function SoundControls({ tracks, onTrack }: Props) {
           </button>
         ))}
       </div>
+      <PanelSlider
+        label="Delay"
+        shown={delay === 0 ? 'None' : `${delay.toFixed(2)} s`}
+        value={delay}
+        min={0}
+        max={MAX_AUDIO_DELAY}
+        step={0.05}
+        onChange={onDelay}
+      />
       {tracks.length > 1 && (
         <div className={styles.chips} role="group" aria-label="Sound track">
           {tracks.map((track) => (
