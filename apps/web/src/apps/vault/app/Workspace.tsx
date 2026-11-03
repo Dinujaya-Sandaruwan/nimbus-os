@@ -8,6 +8,7 @@ import { showOpenDialog } from '@/stores/file-dialogs';
 import { CommandPalette } from '../features/commands/CommandPalette';
 import { commandsFromMenus } from '../features/commands/commands';
 import { GraphView } from '../features/graph/GraphView';
+import { linkMention } from '../features/links/linkMention';
 import { LinksPanel } from '../features/links/LinksPanel';
 import { SearchPanel } from '../features/search/SearchPanel';
 import { HoverPreviewHost } from '../features/reader/HoverPreview';
@@ -680,6 +681,10 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               index={index}
               nav={nav}
               reading={reading}
+              notes={notes}
+              onLinkMention={(place) =>
+                contextRel ? linkMention(engine, resolver, contextRel, place) : Promise.resolve()
+              }
             />
           </aside>
         )}

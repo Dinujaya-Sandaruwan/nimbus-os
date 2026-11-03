@@ -13,6 +13,7 @@ const TEXTS: Record<string, string> = {
   'Home.md': '# One\n## Two\n[[Plan]] and [[Ghost]] and [[pic.png]]',
   'Plan.md': 'back to [[Home]]\nagain [[Home#One]]',
   'Lone.md': 'alone',
+  'Teller.md': 'first\nthe home of it, and home again\n[[Home]] is not a mention here',
 };
 const FACTS = new Map(Object.entries(TEXTS).map(([rel, text]) => [rel, extractFacts(text)]));
 const GRAPH = buildLinkGraph([...Object.keys(TEXTS), 'pic.png'], FACTS);
@@ -21,6 +22,7 @@ function setup(tab: LinksTab, rel: string | null = 'Home.md', reading = false) {
   const open = vi.fn(() => Promise.resolve());
   const follow = vi.fn(() => Promise.resolve());
   const onTabChange = vi.fn();
+  const onLinkMention = vi.fn(() => Promise.resolve());
   render(
     <LinksPanel
       tab={tab}
@@ -31,9 +33,11 @@ function setup(tab: LinksTab, rel: string | null = 'Home.md', reading = false) {
       index={{ textOf: (at) => TEXTS[at] ?? null }}
       nav={{ open, follow, search: vi.fn() }}
       reading={reading}
+      notes={Object.keys(TEXTS)}
+      onLinkMention={onLinkMention}
     />,
   );
-  return { open, follow, onTabChange };
+  return { open, follow, onTabChange, onLinkMention };
 }
 
 describe('LinksPanel', () => {
@@ -57,6 +61,8 @@ describe('LinksPanel', () => {
           index={{ textOf: (at) => TEXTS[at] ?? null }}
           nav={{ open: vi.fn(), follow: vi.fn(), search: vi.fn() }}
           reading={false}
+          notes={[]}
+          onLinkMention={vi.fn()}
         />
       </PreviewContext.Provider>,
     );
@@ -94,5 +100,68 @@ describe('LinksPanel', () => {
   it('asks for a note when none is open', () => {
     setup('backlinks', null);
     expect(screen.getByText(/Open a note/)).toBeInTheDocument();
+  });
+
+  it('lights up the link in each snippet', () => {
+    setup('backlinks');
+    const lit = [...document.querySelectorAll('mark')].map((mark) => mark.textContent);
+    expect(lit).toEqual(['[[Home]]', '[[Home#One]]', '[[Home]]']);
+  });
+
+  it('shows two links on one line as one snippet, counted twice', () => {
+    TEXTS['Twice.md'] = '[[Home]] and [[home]]';
+    const facts = new Map(FACTS).set('Twice.md', extractFacts(TEXTS['Twice.md']));
+    const graph = buildLinkGraph(Object.keys(TEXTS), facts);
+    render(
+      <LinksPanel
+        tab="backlinks"
+        onTabChange={vi.fn()}
+        rel="Home.md"
+        graph={graph}
+        facts={facts.get('Home.md')}
+        index={{ textOf: (at) => TEXTS[at] ?? null }}
+        nav={{ open: vi.fn(), follow: vi.fn(), search: vi.fn() }}
+        reading={false}
+        notes={Object.keys(TEXTS)}
+        onLinkMention={vi.fn()}
+      />,
+    );
+    delete TEXTS['Twice.md'];
+    const row = screen.getByRole('button', { name: /^Twice/ });
+    expect(row).toHaveTextContent('2');
+    expect(screen.getAllByRole('button', { name: '[[Home]] and [[home]]' })).toHaveLength(1);
+  });
+
+  it('keeps unlinked mentions folded until asked, then offers to link each', async () => {
+    const { onLinkMention, open } = setup('backlinks');
+    expect(screen.queryByText(/the home of it/)).not.toBeInTheDocument();
+    const fold = screen.getByRole('button', { name: 'Unlinked mentions' });
+    expect(fold).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(fold);
+
+    // One row for each time it's said, as each can be linked on its own.
+    const said = screen.getAllByRole('button', { name: 'the home of it, and home again' });
+    expect(said).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Link' })).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Teller2' })).toBeInTheDocument();
+    fireEvent.click(said[0]!);
+    expect(open).toHaveBeenCalledWith('Teller.md', { newTab: false, line: 1 });
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Link' })[1]!);
+    await waitFor(() => {
+      expect(onLinkMention).toHaveBeenCalledWith({
+        from: 'Teller.md',
+        line: 1,
+        start: 20,
+        end: 24,
+        written: 'home',
+      });
+    });
+  });
+
+  it('says so when nothing mentions the note', () => {
+    setup('backlinks', 'Lone.md');
+    fireEvent.click(screen.getByRole('button', { name: 'Unlinked mentions' }));
+    expect(screen.getByText('No other notes mention this one by name.')).toBeInTheDocument();
   });
 });

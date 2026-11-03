@@ -10,6 +10,7 @@ import { Spinner } from '../../shared/ui';
 import { usePending } from '../../shared/ui/usePending';
 
 import { Backlinks } from './Backlinks';
+import type { MentionPlace } from './linkMention';
 import styles from './LinksPanel.module.css';
 import { NoteRow, Stillreading } from './rows';
 
@@ -27,6 +28,8 @@ interface LinksPanelProps {
   nav: VaultNavigator;
   /** Still reading notes: anything not found so far may be found yet. */
   reading: boolean;
+  notes: readonly string[];
+  onLinkMention: (place: MentionPlace) => Promise<void>;
 }
 
 const TAB_NAMES: [LinksTab, string][] = [
@@ -45,6 +48,8 @@ export function LinksPanel({
   index,
   nav,
   reading,
+  notes,
+  onLinkMention,
 }: LinksPanelProps) {
   return (
     <div className={styles.panel}>
@@ -66,7 +71,16 @@ export function LinksPanel({
         {rel === null ? (
           <p className={styles.empty}>Open a note to see what connects to it.</p>
         ) : tab === 'backlinks' ? (
-          <Backlinks rel={rel} graph={graph} index={index} nav={nav} reading={reading} />
+          <Backlinks
+            rel={rel}
+            graph={graph}
+            facts={facts}
+            notes={notes}
+            index={index}
+            nav={nav}
+            reading={reading}
+            onLinkMention={onLinkMention}
+          />
         ) : tab === 'outgoing' ? (
           <Outgoing rel={rel} graph={graph} nav={nav} reading={reading} />
         ) : (

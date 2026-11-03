@@ -111,6 +111,85 @@
   white-space: nowrap;
 }
 
+/* A heading that folds what's under it. */
+.section {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 2px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+}
+
+.section:hover {
+  background: var(--hover);
+}
+
+.chevron,
+.chevronOpen {
+  flex: none;
+  color: var(--text-tertiary);
+  transition: transform var(--duration-fast) ease;
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .chevronOpen {
+    transition: none;
+  }
+}
+
+.hit {
+  border-radius: 2px;
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.mention {
+  position: relative;
+}
+
+/* Overlays the end of the snippet only when wanted, so the words keep the full width. */
+.linkIt {
+  display: inline-flex;
+  position: absolute;
+  top: 0;
+  right: 2px;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-xs);
+  opacity: 0;
+}
+
+.mention:hover .linkIt,
+.linkIt:focus-visible,
+.linkIt[aria-busy='true'] {
+  opacity: 1;
+}
+
+.linkIt:hover {
+  color: var(--text-primary);
+}
+
 .context {
   display: -webkit-box;
   padding: 2px 8px 4px 16px;
