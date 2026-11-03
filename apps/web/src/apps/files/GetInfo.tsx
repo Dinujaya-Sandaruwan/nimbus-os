@@ -10,6 +10,7 @@ import { typeOfEntry } from '@/system/fs/types';
 import { isLockedRoot, useLocks } from '@/system/locks';
 
 import styles from './Files.module.css';
+import { modifiedText } from './modified';
 import { modeString } from './permissions';
 
 interface GetInfoProps {
@@ -35,7 +36,7 @@ export function GetInfo({ entry, home, onClose }: GetInfoProps) {
         : `${formatBytes(entry.size)} (${entry.size.toLocaleString()} bytes)`,
     ],
     ['Where', displayPath(dirname(entry.path), home)],
-    ['Modified', new Date(entry.mtime).toLocaleString()],
+    ['Modified', modifiedText(entry.mtime, (date) => date.toLocaleString())],
     ['Permissions', modeString(entry.mode)],
     ['Owner', owner],
   ];

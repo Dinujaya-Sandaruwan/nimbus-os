@@ -9,6 +9,7 @@ import { typeOfEntry } from '@/system/fs/types';
 import { BookCover } from './BookCover';
 import styles from './Files.module.css';
 import { LockBadge, type LockState } from './locks/LockBadge';
+import { modifiedText } from './modified';
 import { RenameField } from './RenameField';
 import { isShelf } from './shelf';
 import type { SortKey, SortOrder } from './sort';
@@ -192,7 +193,9 @@ export function ListView({
               )}
               <Padlock entry={entry} handlers={handlers} inline />
             </span>
-            <span data-column="modified">{dateFormat.format(entry.mtime)}</span>
+            <span data-column="modified">
+              {modifiedText(entry.mtime, (date) => dateFormat.format(date))}
+            </span>
             <span data-column="size">
               {type.category === 'folder' ? '--' : formatBytes(entry.size)}
             </span>
