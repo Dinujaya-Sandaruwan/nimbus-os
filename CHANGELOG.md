@@ -520,6 +520,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- New icons for the main apps. Writer, Sheets and Slides are one office family of
+  a letter tile over layered pages, Studio and Montage are dark tiles with a bright
+  two-letter mark, Code is a folded blue bracket, Terminal a dark window with a bright
+  prompt, System Monitor a gauge and Viewer a landscape. Web is simpler, and document
+  files carry the tile or badge of the app that opens them.
+- The dock now holds the main apps out of the box. Saved docks gain the new apps once
+  and keep your own pins and order, and anything you unpin later stays out. Dock icons
+  shrink to fit when the window can't hold them all at the size you chose.
 - The notice board in the intro room swaps its dark polaroid and tick sticker for
   GitHub, Postman, Microsoft, Git, npm, Docker and University of Colombo stickers,
   and The 48 Laws of Power on the shelf now has its red and blue cover.
