@@ -1,0 +1,125 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 72px 16px 16px;
+  background: color-mix(in srgb, black 12%, transparent);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: min(460px, 100%);
+  overflow: hidden;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+.input {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 0.5px solid var(--separator);
+  outline: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-lg);
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 5px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 30px;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: var(--text-md);
+  cursor: default;
+}
+
+.picked {
+  background: var(--accent-soft);
+}
+
+.icon {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title mark {
+  background: none;
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.alias {
+  margin-left: 8px;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.folder {
+  flex: 0 1 40%;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 22px;
+  color: var(--text-tertiary);
+  font-size: var(--text-md);
+}
+
+.hint {
+  display: flex;
+  flex: none;
+  gap: 14px;
+  padding: 6px 13px;
+  border-top: 0.5px solid var(--separator);
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.hint span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
