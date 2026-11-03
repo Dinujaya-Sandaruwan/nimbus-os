@@ -22,6 +22,8 @@
     "test": "pnpm -r test",
     "image:build": "bash tools/image/build.sh",
     "image:build:docker": "bash tools/image/docker/build.sh",
+    "image:projects": "node tools/image/scripts/pack-projects.mjs",
+    "image:test": "node --test \"tools/image/scripts/*.test.mjs\"",
     "package": "pnpm --filter @nimbus/release package"
   },
   "devDependencies": {

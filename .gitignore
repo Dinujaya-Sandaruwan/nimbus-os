@@ -13,6 +13,7 @@ apps/web/public/v86/
 apps/web/public/images/
 tools/image/.cache/
 tools/image/out/
+tools/image/projects-report.txt
 
 # Test output
 coverage/
