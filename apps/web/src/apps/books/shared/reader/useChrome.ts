@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 
 const IDLE_MS = 2800;
 
@@ -53,4 +53,15 @@ export function useChromeFade(hold: boolean) {
   }, [arm]);
 
   return { shown: shown || hold, focus, poke, toggle, toggleFocus };
+}
+
+/**
+ * Keys reach a reader through its root element, so it takes the focus whenever
+ * nothing else has it: when a book opens from a cover that's now out of reach,
+ * or when the button that was clicked has just gone away.
+ */
+export function useKeepFocus(root: RefObject<HTMLElement | null>, active: boolean): void {
+  useEffect(() => {
+    if (active && document.activeElement === document.body) root.current?.focus({ preventScroll: true });
+  });
 }

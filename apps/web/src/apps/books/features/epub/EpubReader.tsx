@@ -15,7 +15,7 @@ import { ContentsList, SearchPanel, Sidebar, type OutlineRow } from '../../share
 import { NoteEditor, SelectionBar, type StageRect } from '../../shared/reader/popovers';
 import { ReaderFrame } from '../../shared/reader/ReaderFrame';
 import { Scrubber } from '../../shared/reader/Scrubber';
-import { useChromeFade } from '../../shared/reader/useChrome';
+import { useChromeFade, useKeepFocus } from '../../shared/reader/useChrome';
 import { useReaderTheme } from '../../shared/reader/useReaderTheme';
 import { useBookState, useBooksStore } from '../../shared/store';
 import { newId, type EpubLocation, type Highlight, type HighlightColor } from '../../shared/types';
@@ -75,6 +75,7 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
 
   const hold = panel !== null || appearance || selected !== null || editing !== null;
   const { shown, focus, poke, toggle, toggleFocus } = useChromeFade(hold);
+  useKeepFocus(root, win.focused);
   const search = useBookSearch(book);
   const { highlights, bookmarks } = state;
 
