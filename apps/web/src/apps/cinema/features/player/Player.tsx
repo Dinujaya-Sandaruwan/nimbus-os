@@ -489,7 +489,7 @@ export function Player({
       )}
 
       {flash && (
-        <div key={flash.key} className={styles.flash} aria-hidden>
+        <div key={`flash-${flash.key}`} className={styles.flash} aria-hidden>
           {flash.playing ? (
             <Play size={40} fill="currentColor" />
           ) : (
@@ -499,7 +499,7 @@ export function Player({
       )}
 
       {osd && (
-        <div key={osd.key} className={styles.osd} role="status">
+        <div key={`osd-${osd.key}`} className={styles.osd} role="status">
           {osd.text}
         </div>
       )}
