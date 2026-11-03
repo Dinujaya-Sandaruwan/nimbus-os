@@ -1,7 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createFakeFs } from './fake-fs.test-util';
-import { fetchPackVersion, fetchTree, installPack, mergeTree, systemFolders } from './merge-tree';
+import {
+  ensureHomeFolder,
+  fetchPackVersion,
+  fetchTree,
+  installPack,
+  mergeTree,
+  systemFolders,
+} from './merge-tree';
 import type { V86TreeNode } from './v86-internals';
 
 const dir = (name: string, children: V86TreeNode[]): V86TreeNode => [
@@ -167,6 +174,14 @@ describe('installPack', () => {
     const { fs, homeId, target } = setUp(null);
     await expect(installPack(fs, target)).resolves.toBeNull();
     expect(fs.GetInode(homeId).direntries.has('Shelf')).toBe(false);
+  });
+
+  it('makes a missing folder just once, and leaves it alone after', () => {
+    const { fs, homeId } = setUp(null);
+    expect(ensureHomeFolder(fs, '/home/ana', 'Shelf')).toBe(true);
+    const shelf = fs.GetInode(homeId).direntries.get('Shelf');
+    expect(ensureHomeFolder(fs, '/home/ana', 'Shelf')).toBe(false);
+    expect(fs.GetInode(homeId).direntries.get('Shelf')).toBe(shelf);
   });
 
   it('keeps what the owner already has in the folder', async () => {

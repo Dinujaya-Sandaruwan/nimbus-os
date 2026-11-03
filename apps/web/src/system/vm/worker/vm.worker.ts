@@ -32,7 +32,7 @@ import type {
   WorkerApi,
   WorkerEvents,
 } from './types';
-import { fetchTree, installPack, mergeTree, systemFolders } from './merge-tree';
+import { ensureHomeFolder, fetchTree, installPack, mergeTree, systemFolders } from './merge-tree';
 import type { V86Emulator } from './v86-internals';
 import { pendingRequests, whenRequestsAnswered } from './virtio-9p';
 
@@ -50,6 +50,7 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   pause,
   resume,
   installProjects,
+  installBooks,
   addSystemFiles,
   displayState: () => screen().current,
   displayKeys: (codes: number[]) => screen().keys(codes),
@@ -380,6 +381,23 @@ async function installProjects(installed: string, home: string): Promise<string 
   const base = new URL('projects/', imagesUrl).href;
   const version = await installPack(fs, { base, home, folder: PROJECTS_FOLDER, installed });
   if (version) emit('fs', { dirs: [home, `${home}/${PROJECTS_FOLDER}`], files: [] });
+  return version;
+}
+
+/** The owner's books, for machines of a deployment that has them (see docs/deploy.md). */
+const BOOKS_FOLDER = 'Books';
+
+async function installBooks(installed: string, home: string): Promise<string | null> {
+  const fs = emulator?.fs9p;
+  if (!fs) throw new Error('The file system is not available yet');
+  // Until books have arrived the shelf is empty, not missing: Files links to it.
+  // Once they have, a folder the owner removed stays removed.
+  if (!installed && ensureHomeFolder(fs, home, BOOKS_FOLDER)) {
+    emit('fs', { dirs: [home], files: [] });
+  }
+  const base = new URL('books/', imagesUrl).href;
+  const version = await installPack(fs, { base, home, folder: BOOKS_FOLDER, installed });
+  if (version) emit('fs', { dirs: [home, `${home}/${BOOKS_FOLDER}`], files: [] });
   return version;
 }
 

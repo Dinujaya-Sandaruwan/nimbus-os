@@ -22,6 +22,7 @@ const OLD_FULL_NAME = 'Nimbus User';
 const STAMP = '/etc/nimbus/shell-files';
 const SYSTEM_STAMP = '/etc/nimbus/system-files';
 const PROJECTS_STAMP = '/etc/nimbus/projects';
+const BOOKS_STAMP = '/etc/nimbus/books';
 
 interface GuestFile {
   path: string;
@@ -92,18 +93,25 @@ async function onceForVersion(
 }
 
 /**
- * Brings the deployment's tools and projects to this machine. They load in the
- * background, so that a start never waits for them.
+ * Brings the deployment's tools, projects and books to this machine. Trouble
+ * with the projects says nothing about the books, so each gets its own try.
  */
-function addDeployedFiles(account: UserAccount): void {
-  void (async () => {
+export async function addDeployedFiles(account: UserAccount): Promise<void> {
+  try {
     await onceForVersion(SYSTEM_STAMP, (installed) => machine.call('addSystemFiles', installed));
     await onceForVersion(PROJECTS_STAMP, (installed) =>
       machine.call('installProjects', installed, account.home),
     );
-  })().catch((error: unknown) => {
+  } catch (error) {
     console.warn('Could not add the projects', error);
-  });
+  }
+  try {
+    await onceForVersion(BOOKS_STAMP, (installed) =>
+      machine.call('installBooks', installed, account.home),
+    );
+  } catch (error) {
+    console.warn('Could not add the books', error);
+  }
 }
 
 /**
@@ -115,7 +123,8 @@ export async function prepareGuest(): Promise<UserAccount | null> {
     await installShellFiles();
     await machine.agent.exec(renameAccountScript());
     const account = await getAccount(OWNER.name);
-    if (account) addDeployedFiles(account);
+    // In the background, so that a start never waits for them.
+    if (account) void addDeployedFiles(account);
     return account;
   } catch (error) {
     console.warn('Could not update the machine', error);

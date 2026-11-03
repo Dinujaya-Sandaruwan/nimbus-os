@@ -1,8 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../vm/machine', () => ({ machine: {} }));
+const { exec, call } = vi.hoisted(() => ({ exec: vi.fn(), call: vi.fn() }));
 
-import { OWNER, renameAccountScript, SHELL_FILES, shellFilesStamp } from './guest-setup';
+vi.mock('../vm/machine', () => ({ machine: { agent: { exec }, call } }));
+
+import {
+  addDeployedFiles,
+  OWNER,
+  renameAccountScript,
+  SHELL_FILES,
+  shellFilesStamp,
+} from './guest-setup';
+import type { UserAccount } from '../users';
 
 describe('the shell files', () => {
   it('includes the prompt, greeting and messages from the image', () => {
@@ -35,5 +44,54 @@ describe('renaming the account', () => {
 
   it('leaves a link for paths apps have saved', () => {
     expect(renameAccountScript()).toContain(`ln -s ${OWNER.name} /home/user`);
+  });
+});
+
+describe('adding what the deployment has', () => {
+  const account = { home: '/home/ana' } as UserAccount;
+
+  /** A machine whose stamps hold these versions, and which notes what's written to them. */
+  const setUp = (stamps: Record<string, string> = {}) => {
+    const written: Record<string, string> = {};
+    exec.mockReset();
+    call.mockReset();
+    exec.mockImplementation((command: string, options?: { stdin?: string }) => {
+      const stamp = command.split(' ').at(-1) ?? '';
+      const read = command.split(' ')[1] ?? '';
+      if (options?.stdin) written[stamp] = options.stdin;
+      return Promise.resolve({ stdout: stamps[read] ?? '' });
+    });
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    return written;
+  };
+
+  it('stamps the books apart from the projects', async () => {
+    const written = setUp({ '/etc/nimbus/books': 'oldbooks\n' });
+    call.mockImplementation((step: string) =>
+      Promise.resolve(step === 'installBooks' ? 'newbooks' : null),
+    );
+    await addDeployedFiles(account);
+    expect(call).toHaveBeenCalledWith('installBooks', 'oldbooks', '/home/ana');
+    expect(written).toEqual({ '/etc/nimbus/books': 'newbooks\n' });
+  });
+
+  it('writes no stamp on a deployment without books', async () => {
+    const written = setUp();
+    call.mockResolvedValue(null);
+    await addDeployedFiles(account);
+    expect(call).toHaveBeenCalledWith('installBooks', '', '/home/ana');
+    expect(written).toEqual({});
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it('still adds the books when the projects fail', async () => {
+    const written = setUp();
+    call.mockImplementation((step: string) =>
+      step === 'installBooks'
+        ? Promise.resolve('newbooks')
+        : Promise.reject(new Error('no projects')),
+    );
+    await addDeployedFiles(account);
+    expect(written).toEqual({ '/etc/nimbus/books': 'newbooks\n' });
   });
 });
