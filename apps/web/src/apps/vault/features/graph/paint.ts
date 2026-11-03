@@ -2,15 +2,26 @@ import type { GraphData, GraphNode } from './simulation';
 import { nodeRadius } from './simulation';
 import type { View } from './view';
 
-const LABELS_AT_SCALE = 0.85;
+/** How far names have faded in between these zooms. */
+const LABELS_FROM_SCALE = 0.6;
+const LABELS_BY_SCALE = 1;
+const LABEL_PX = 12;
+const LONGEST_LABEL = 34;
+/** However far out you zoom, a note is still this big on screen. */
+const SMALLEST_RADIUS_PX = 2.5;
+const EDGE_ALPHA = 0.55;
+const GHOST_ALPHA = 0.55;
+/** How much of itself the rest of the graph loses around a hovered note. */
+const DIMMED_BY = 0.85;
 
 export interface Colours {
   node: string;
   ghost: string;
-  active: string;
+  accent: string;
   edge: string;
-  edgeLit: string;
   text: string;
+  /** Behind names that have to read over lines. */
+  surface: string;
 }
 
 /** Colours come from the theme, whichever is on. */
@@ -20,10 +31,10 @@ export function readColours(element: HTMLElement): Colours {
   return {
     node: token('--text-secondary', '#888'),
     ghost: token('--text-tertiary', '#aaa'),
-    active: token('--accent', '#3b82f6'),
-    edge: token('--separator', '#ccc'),
-    edgeLit: token('--accent', '#3b82f6'),
+    accent: token('--accent', '#3b82f6'),
+    edge: token('--text-tertiary', '#aaa'),
     text: token('--text-primary', '#222'),
+    surface: token('--surface', '#fff'),
   };
 }
 
@@ -31,8 +42,36 @@ export interface Scene {
   /** The note in front. */
   active: string | null;
   /** The node under the pointer. */
-  lit: GraphNode | null;
+  hovered: GraphNode | null;
+  /** The hovered node and those linked to it, kept while the dimming fades back out. */
+  near: ReadonlySet<GraphNode>;
+  /** How far the rest of the graph has dimmed: 0 not at all, 1 fully. */
+  dim: number;
 }
+
+/** How visible names are at a zoom: none when far out, all when close. */
+export const labelOpacity = (scale: number) =>
+  Math.min(1, Math.max(0, (scale - LABELS_FROM_SCALE) / (LABELS_BY_SCALE - LABELS_FROM_SCALE)));
+
+/** A node's size in the graph's own units at a zoom. */
+export const shownRadius = (node: Pick<GraphNode, 'degree'>, scale: number) =>
+  Math.max(nodeRadius(node), SMALLEST_RADIUS_PX / scale);
+
+/** A node and those it links to. */
+export function around(graph: GraphData, node: GraphNode): Set<GraphNode> {
+  const near = new Set([node]);
+  for (const { from, to } of graph.edges) {
+    const a = graph.nodes[from];
+    const b = graph.nodes[to];
+    if (!a || !b) continue;
+    if (a === node) near.add(b);
+    if (b === node) near.add(a);
+  }
+  return near;
+}
+
+const shortened = (label: string) =>
+  label.length > LONGEST_LABEL ? `${label.slice(0, LONGEST_LABEL - 1)}…` : label;
 
 /** Draws one frame. It asks for nothing but what it's given, so it can be called any time. */
 export function paintGraph(
@@ -41,7 +80,7 @@ export function paintGraph(
   data: GraphData,
   { x, y, scale }: View,
   palette: Colours,
-  { active, lit }: Scene,
+  { active, hovered, near, dim }: Scene,
 ): void {
   const { width, height } = element.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
@@ -54,62 +93,76 @@ export function paintGraph(
   context.translate(width / 2 + x, height / 2 + y);
   context.scale(scale, scale);
 
-  const litIndex = lit ? data.nodes.indexOf(lit) : -1;
+  // Only what's in the window gets drawn, which is most of the saving when zoomed in.
+  const slack = 160 / scale;
+  const left = (-width / 2 - x) / scale - slack;
+  const right = (width / 2 - x) / scale + slack;
+  const top = (-height / 2 - y) / scale - slack;
+  const bottom = (height / 2 - y) / scale + slack;
+  const inView = ({ x: nx, y: ny }: GraphNode) =>
+    nx >= left && nx <= right && ny >= top && ny <= bottom;
+
   const lines = new Path2D();
   const litLines = new Path2D();
-  const litNodes = new Set<number>();
   for (const { from, to } of data.edges) {
     const a = data.nodes[from];
     const b = data.nodes[to];
-    if (!a || !b) continue;
-    const isLit = from === litIndex || to === litIndex;
-    const path = isLit ? litLines : lines;
+    if (!a || !b || !(inView(a) || inView(b))) continue;
+    const path = hovered && (a === hovered || b === hovered) ? litLines : lines;
     path.moveTo(a.x, a.y);
     path.lineTo(b.x, b.y);
-    if (isLit) {
-      litNodes.add(from);
-      litNodes.add(to);
-    }
   }
-  context.lineWidth = 0.8 / Math.max(scale, 0.5);
+  context.lineWidth = 0.8 / scale;
   context.strokeStyle = palette.edge;
-  context.globalAlpha = lit ? 0.35 : 1;
+  context.globalAlpha = EDGE_ALPHA * (1 - dim * DIMMED_BY);
   context.stroke(lines);
-  context.globalAlpha = 1;
-  context.strokeStyle = palette.edgeLit;
-  context.lineWidth = 1.2 / Math.max(scale, 0.5);
+  context.globalAlpha = Math.max(EDGE_ALPHA, dim);
+  context.strokeStyle = palette.accent;
+  context.lineWidth = 1.3 / scale;
   context.stroke(litLines);
 
-  data.nodes.forEach((node, index) => {
-    const radius = nodeRadius(node);
-    const isActive = node.id === active;
-    const dim = lit && index !== litIndex && !litNodes.has(index);
-    context.globalAlpha = dim ? 0.3 : node.ghost ? 0.55 : 1;
-    context.beginPath();
-    context.arc(node.x, node.y, isActive ? radius + 1.5 : radius, 0, Math.PI * 2);
-    context.fillStyle =
-      isActive || index === litIndex
-        ? palette.active
-        : node.ghost
-          ? palette.ghost
-          : (node.color ?? palette.node);
-    context.fill();
-  });
-  context.globalAlpha = 1;
+  const fade = (node: GraphNode) => (near.has(node) ? 1 : 1 - dim * DIMMED_BY);
 
-  // Names come in as you zoom, and always for what's hovered and around it.
-  context.fillStyle = palette.text;
+  for (const node of data.nodes) {
+    if (!inView(node)) continue;
+    const radius = shownRadius(node, scale);
+    context.globalAlpha = fade(node) * (node.ghost ? GHOST_ALPHA : 1);
+    context.fillStyle = node.ghost ? palette.ghost : (node.color ?? palette.node);
+    context.beginPath();
+    context.arc(node.x, node.y, radius, 0, Math.PI * 2);
+    context.fill();
+    if (node.id === active || node === hovered) {
+      // A ring rather than a new fill, so the note keeps the colour that says where it lives.
+      context.globalAlpha = fade(node);
+      context.strokeStyle = palette.accent;
+      context.lineWidth = 1.5 / scale;
+      context.beginPath();
+      context.arc(node.x, node.y, radius + 2.5 / scale, 0, Math.PI * 2);
+      context.stroke();
+    }
+  }
+
+  // Names come in as you zoom, and always for the note in front and what's hovered.
+  const zoomed = labelOpacity(scale);
   context.textAlign = 'center';
   context.textBaseline = 'top';
-  context.font = `${11 / Math.max(scale, 0.7)}px system-ui, sans-serif`;
-  data.nodes.forEach((node, index) => {
-    const named =
-      scale >= LABELS_AT_SCALE || index === litIndex || litNodes.has(index) || node.id === active;
-    if (!named) return;
-    const dim = lit && index !== litIndex && !litNodes.has(index);
-    context.globalAlpha = dim ? 0.3 : 0.9;
-    const label = node.label.length > 34 ? `${node.label.slice(0, 33)}…` : node.label;
-    context.fillText(label, node.x, node.y + nodeRadius(node) + 3);
-  });
+  context.lineJoin = 'round';
+  context.font = `${LABEL_PX / scale}px system-ui, sans-serif`;
+  for (const node of data.nodes) {
+    if (!inView(node)) continue;
+    const called = node.id === active ? 1 : near.has(node) ? dim : 0;
+    const alpha = Math.max(zoomed, called) * fade(node);
+    if (alpha < 0.02) continue;
+    const label = shortened(node.label);
+    const labelY = node.y + shownRadius(node, scale) + 4 / scale;
+    context.globalAlpha = alpha;
+    if (called) {
+      context.strokeStyle = palette.surface;
+      context.lineWidth = 3 / scale;
+      context.strokeText(label, node.x, labelY);
+    }
+    context.fillStyle = palette.text;
+    context.fillText(label, node.x, labelY);
+  }
   context.globalAlpha = 1;
 }

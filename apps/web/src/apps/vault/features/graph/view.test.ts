@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitted, MAX_SCALE, MIN_SCALE, zoomedAt } from './view';
+import { approach, fitted, MAX_SCALE, MIN_SCALE, zoomedAt } from './view';
 
 describe('fitted', () => {
   it('centres the points and zooms them to the window', () => {
@@ -38,5 +38,16 @@ describe('zoomedAt', () => {
     const view = { x: 0, y: 0, scale: 1 };
     expect(zoomedAt(view, 0, 0, 1000).scale).toBe(MAX_SCALE);
     expect(zoomedAt(view, 0, 0, 0.001).scale).toBe(MIN_SCALE);
+  });
+});
+
+describe('approach', () => {
+  it('moves part of the way each frame and lands exactly', () => {
+    let value = 0;
+    value = approach(value, 1, 16);
+    expect(value).toBeGreaterThan(0);
+    expect(value).toBeLessThan(1);
+    for (let frame = 0; frame < 30; frame++) value = approach(value, 1, 16);
+    expect(value).toBe(1);
   });
 });

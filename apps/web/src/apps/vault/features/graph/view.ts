@@ -48,3 +48,12 @@ export function zoomedAt(view: View, px: number, py: number, factor: number): Vi
     y: py - ((py - view.y) * scale) / view.scale,
   };
 }
+
+/** How much a value moving smoothly takes off what's left, for a frame this long. */
+const smoothing = (ms: number, tau: number) => 1 - Math.exp(-ms / tau);
+
+/** A number on its way to a target, getting there in about a tenth of a second. */
+export function approach(value: number, target: number, ms: number, tau = 45): number {
+  const next = value + (target - value) * smoothing(ms, tau);
+  return Math.abs(target - next) < 0.004 ? target : next;
+}

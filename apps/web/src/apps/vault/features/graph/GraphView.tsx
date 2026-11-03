@@ -18,8 +18,8 @@ import {
   type GraphNode,
 } from './simulation';
 import { colourer, type GraphGroup } from './colours';
-import { fitted, zoomedAt, type View } from './view';
-import { paintGraph, readColours, type Colours } from './paint';
+import { approach, fitted, zoomedAt, type View } from './view';
+import { around, paintGraph, readColours, type Colours } from './paint';
 import styles from './GraphView.module.css';
 
 interface GraphViewProps {
@@ -41,6 +41,9 @@ const LOCAL_HOPS = 2;
 const CLICK_SLOP = 4;
 /** Steps worked through per frame; a very large vault takes fewer. */
 const STEPS_PER_FRAME = 1;
+
+/** Someone who has asked for less movement gets the end of a fade without the fade. */
+const isStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function gatherGraph(
   files: GraphViewProps['files'],
@@ -96,6 +99,8 @@ export function GraphView({
   const simulation = useRef<Simulation | null>(null);
   const view = useRef<View>({ x: 0, y: 0, scale: 1 });
   const hover = useRef<GraphNode | null>(null);
+  const near = useRef<ReadonlySet<GraphNode>>(new Set());
+  const dim = useRef(0);
   const drag = useRef<{
     node: GraphNode | null;
     startX: number;
@@ -134,16 +139,30 @@ export function GraphView({
       if (!data || !palette) return;
       paintGraph(context, element, data, view.current, palette, {
         active: latestActive.current,
-        lit: hover.current,
+        hovered: hover.current,
+        near: near.current,
+        dim: dim.current,
       });
     };
     draw.current = paint;
 
-    const tick = () => {
+    let lastFrame = 0;
+    const tick = (now: number) => {
       frame.current = 0;
+      const elapsed = lastFrame ? Math.min(now - lastFrame, 50) : 16;
+      lastFrame = now;
       const running = simulation.current;
-      const moving = running && !running.settled;
-      if (moving) {
+      const settling = running && !running.settled;
+
+      const dimTo = hover.current ? 1 : 0;
+      const dimming = dim.current !== dimTo;
+      if (dimming) {
+        dim.current = isStill() ? dimTo : approach(dim.current, dimTo, elapsed);
+        needsDraw.current = true;
+      }
+      if (!hover.current && dim.current === 0) near.current = new Set();
+
+      if (settling) {
         for (let i = 0; i < STEPS_PER_FRAME; i++) running.step();
         needsDraw.current = true;
         if (fitPending.current) fitNow();
@@ -153,7 +172,8 @@ export function GraphView({
         paint();
       }
       // It stops asking for frames when there's nothing moving, so an idle graph costs nothing.
-      if (moving) frame.current = requestAnimationFrame(tick);
+      if (settling || dimming) frame.current = requestAnimationFrame(tick);
+      else lastFrame = 0;
     };
     schedule.current = () => {
       needsDraw.current = true;
@@ -189,6 +209,8 @@ export function GraphView({
     simulation.current = running;
     if (previous) running.wake(0.4);
     hover.current = null;
+    near.current = new Set();
+    dim.current = 0;
     schedule.current();
   }, [shownInputs, shownPairs]);
 
@@ -210,6 +232,13 @@ export function GraphView({
       x: (clientX - (box?.left ?? 0) - (box?.width ?? 0) / 2 - x) / scale,
       y: (clientY - (box?.top ?? 0) - (box?.height ?? 0) / 2 - y) / scale,
     };
+  };
+
+  const setHovered = (node: GraphNode | null) => {
+    hover.current = node;
+    // Left as it is when leaving, so what was lit stays lit as the dimming fades back.
+    if (node && graph.current) near.current = around(graph.current, node);
+    schedule.current();
   };
 
   const pointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
@@ -257,9 +286,8 @@ export function GraphView({
       ? nodeAt(graph.current, spot.x, spot.y, 4 / view.current.scale)
       : null;
     if (over !== hover.current) {
-      hover.current = over;
+      setHovered(over);
       event.currentTarget.style.cursor = over ? 'pointer' : 'grab';
-      schedule.current();
     }
   };
 
@@ -304,10 +332,7 @@ export function GraphView({
         onPointerUp={pointerUp}
         onPointerCancel={pointerUp}
         onPointerLeave={() => {
-          if (hover.current && !drag.current) {
-            hover.current = null;
-            schedule.current();
-          }
+          if (hover.current && !drag.current) setHovered(null);
         }}
         onWheel={wheel}
       />
