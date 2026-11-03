@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  BookOpen,
   Download,
   FileText,
   FolderCode,
@@ -36,6 +37,7 @@ export function sidebarSections(home: string): { title: string; items: SidebarIt
           path: join(home, 'Development Tools'),
           icon: <FolderCode size={15} />,
         },
+        { label: 'Books', path: join(home, 'Books'), icon: <BookOpen size={15} /> },
         { label: 'Pictures', path: join(home, 'Pictures'), icon: <Image size={15} /> },
         { label: 'Music', path: join(home, 'Music'), icon: <Music size={15} /> },
         { label: 'Videos', path: join(home, 'Videos'), icon: <Video size={15} /> },

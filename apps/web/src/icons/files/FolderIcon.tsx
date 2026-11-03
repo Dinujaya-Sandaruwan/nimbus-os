@@ -5,6 +5,7 @@ export type SpecialFolder =
   | 'desktop'
   | 'documents'
   | 'downloads'
+  | 'books'
   | 'music'
   | 'pictures'
   | 'videos'
@@ -18,6 +19,7 @@ const GLYPHS: Record<SpecialFolder, string> = {
   desktop: 'M4 6h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm5 13h6M12 17v2',
   documents: 'M7 4h7l4 4v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm2 8h6m-6 3h6',
   downloads: 'M12 4v11m-5-5 5 5 5-5M5 20h14',
+  books: 'M12 7c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5.5C17 5 14 5.5 12 7zm0 0v12.5',
   music:
     'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
   pictures: 'M4 6h16v12H4zm0 9 4.5-4.5L13 15l3-3 4 4M15.5 9.5h.01',

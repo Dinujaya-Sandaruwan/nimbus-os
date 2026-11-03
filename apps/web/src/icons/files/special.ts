@@ -1,6 +1,7 @@
 import type { SpecialFolder } from './FolderIcon';
 
 const SPECIAL_NAMES: Record<string, SpecialFolder> = {
+  Books: 'books',
   Desktop: 'desktop',
   Documents: 'documents',
   Downloads: 'downloads',
