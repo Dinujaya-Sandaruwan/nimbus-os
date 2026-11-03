@@ -264,6 +264,9 @@ importers:
       '@lezer/highlight':
         specifier: ^1.2.5
         version: 1.2.5
+      '@lezer/markdown':
+        specifier: ^1.8.1
+        version: 1.8.1
       '@xterm/addon-fit':
         specifier: ^0.11.0
         version: 0.11.0
