@@ -1,3 +1,6 @@
+import { realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 
 import react from '@vitejs/plugin-react';
@@ -5,6 +8,13 @@ import { defineConfig, type Plugin } from 'vite';
 
 import { booksPack } from './books-pack-plugin.ts';
 import pkg from './package.json' with { type: 'json' };
+
+// The speech runtime Books serves itself rather than fetching from a CDN. It is a
+// dependency of a dependency, whose `exports` hide the files, so it's found by location.
+const speechRuntime = join(
+  dirname(realpathSync(createRequire(import.meta.url).resolve('kokoro-js'))),
+  '../../@huggingface/transformers/dist',
+);
 
 // The network relay (apps/relay) is served under /relay/ in development and
 // preview, so the app can reach it on its own origin.
@@ -70,6 +80,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '#ort': speechRuntime,
     },
     // The workbench and its extensions must share one copy of the API.
     dedupe: ['vscode'],
@@ -92,6 +103,7 @@ export default defineConfig({
     // pre-bundling it up front avoids a full page reload on first boot.
     // The workbench is thousands of modules; unbundled, the browser hangs.
     // The last two stop a full reload when its first workers start.
+    // The speech model's runtime is only imported from Books' voice worker, equally late.
     include: [
       'v86',
       '@codingame/monaco-vscode-api',
@@ -100,6 +112,7 @@ export default defineConfig({
       'vscode/localExtensionHost',
       '@codingame/monaco-vscode-language-detection-worker-service-override > @vscode/vscode-languagedetection',
       '@codingame/monaco-vscode-api > marked',
+      'kokoro-js',
     ],
     // The local extension host is pre-bundled, so it is patched here too.
     rolldownOptions: {
