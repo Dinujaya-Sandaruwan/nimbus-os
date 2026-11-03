@@ -81,6 +81,20 @@ export function rankNotes(
   return scored.slice(0, LIMIT).map(({ note }) => note);
 }
 
+/**
+ * Whether Return can make a new note without surprising anyone: no note shares a word
+ * with what was typed. If one does, it's likelier that note was meant, misremembered.
+ */
+export function createIsExpected(query: string, files: Iterable<VaultFile>): boolean {
+  const wordsOf = (text: string) =>
+    (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((word) => word.length >= 3);
+  const typed = new Set(wordsOf(query));
+  for (const { rel, isNote } of files) {
+    if (isNote && wordsOf(noteTitle(rel)).some((word) => typed.has(word))) return false;
+  }
+  return true;
+}
+
 /** Whether no note has exactly this name, so offering to create one makes sense. */
 export function canCreate(query: string, notes: readonly RankedNote[]): boolean {
   const name = query.trim().toLowerCase();

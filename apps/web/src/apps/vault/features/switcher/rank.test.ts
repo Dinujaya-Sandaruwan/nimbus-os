@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { NO_FACTS, type NoteFacts } from '../../shared/markdown/facts';
 import type { VaultFile } from '../../shared/types';
 
-import { canCreate, rankNotes } from './rank';
+import { canCreate, createIsExpected, rankNotes } from './rank';
 
 const file = (rel: string, mtime = 0): VaultFile => ({
   rel,
@@ -68,6 +68,21 @@ describe('words in any order', () => {
 
   it('counts a folder’s name as one of the words', () => {
     expect(words('plan work')).toEqual(['Project plan']);
+  });
+});
+
+describe('createIsExpected', () => {
+  it('is so when nothing shares a word with what was typed', () => {
+    expect(createIsExpected('Garden diary', FILES)).toBe(true);
+  });
+
+  it('isn’t when a note does, as that’s probably what was meant', () => {
+    expect(createIsExpected('budget plan', FILES)).toBe(false);
+  });
+
+  it('doesn’t count small words, or files that aren’t notes', () => {
+    expect(createIsExpected('an unrelated', [file('An other.md')])).toBe(true);
+    expect(createIsExpected('photo', [file('photo.png')])).toBe(true);
   });
 });
 

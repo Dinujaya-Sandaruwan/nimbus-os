@@ -40,6 +40,8 @@ interface PaletteProps {
   current: number;
   onPick: (index: number) => void;
   onChoose: (index: number, newTab: boolean) => void;
+  /** What Shift+Return does, when it does anything. */
+  onShiftChoose?: () => void;
   onClose: () => void;
   /** The rows. */
   children: ReactNode;
@@ -58,6 +60,7 @@ export function Palette({
   current,
   onPick,
   onChoose,
+  onShiftChoose,
   onClose,
   children,
   hint,
@@ -94,10 +97,13 @@ export function Palette({
       event.preventDefault();
       if (!count) return;
       const by = event.key === 'ArrowDown' ? 1 : -1;
-      onPick((current + by + count) % count);
+      // Nothing may be picked to begin with, when that's safest.
+      onPick(current < 0 && by < 0 ? count - 1 : (current + by + count) % count);
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      if (!event.nativeEvent.isComposing) onChoose(current, event.metaKey || event.ctrlKey);
+      if (event.nativeEvent.isComposing) return;
+      if (event.shiftKey && onShiftChoose) onShiftChoose();
+      else onChoose(current, event.metaKey || event.ctrlKey);
     } else if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();

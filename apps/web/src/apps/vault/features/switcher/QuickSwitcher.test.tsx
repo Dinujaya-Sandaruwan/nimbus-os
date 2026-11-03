@@ -67,6 +67,44 @@ describe('QuickSwitcher', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
+  it('creates on Return when nothing is like what was typed', async () => {
+    const { input, onCreate } = setup();
+    fireEvent.change(input, { target: { value: 'Gamma' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(onCreate).toHaveBeenCalledWith('Gamma'));
+  });
+
+  it('won’t create on Return when a note shares a word with what was typed', async () => {
+    const { input, onCreate, onOpen, onClose } = setup();
+    fireEvent.change(input, { target: { value: 'Alpha budget' } });
+    expect(screen.getByText('No note has all of those words')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Create/ })).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onCreate).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(screen.getByRole('option', { name: /Create/ })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(onCreate).toHaveBeenCalledWith('Alpha budget'));
+  });
+
+  it('creates on Shift+Return whatever else matched, unless the name is taken', async () => {
+    const { input, onCreate, onOpen } = setup();
+    fireEvent.change(input, { target: { value: 'Alpha' } });
+    fireEvent.keyDown(input, { key: 'Enter', shiftKey: true });
+    expect(onCreate).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: 'Alp' } });
+    fireEvent.keyDown(input, { key: 'Enter', shiftKey: true });
+    await waitFor(() => expect(onCreate).toHaveBeenCalledWith('Alp'));
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
   it('does not offer to create what may simply not be found yet', () => {
     const { input } = setup(true);
     fireEvent.change(input, { target: { value: 'Gamma zz' } });

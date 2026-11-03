@@ -8,7 +8,7 @@ import { Highlighted, Palette } from '../../shared/ui/Palette';
 import styles from '../../shared/ui/Palette.module.css';
 import { usePending } from '../../shared/ui/usePending';
 
-import { canCreate, rankNotes } from './rank';
+import { canCreate, createIsExpected, rankNotes } from './rank';
 
 interface QuickSwitcherProps {
   files: ReadonlyMap<string, VaultFile>;
@@ -33,7 +33,7 @@ export function QuickSwitcher({
   onClose,
 }: QuickSwitcherProps) {
   const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
   const { pending, run } = usePending();
 
   const notes = useMemo(
@@ -42,18 +42,25 @@ export function QuickSwitcher({
   );
   const creatable = !listing && canCreate(query, notes);
   const count = notes.length + (creatable ? 1 : 0);
-  const current = Math.min(picked, Math.max(0, count - 1));
+  // With nothing found, Return only creates if that can't be a note misremembered.
+  const nearMiss = creatable && !notes.length && !createIsExpected(query, files.values());
+  const current = picked === null ? (nearMiss ? -1 : 0) : Math.min(picked, count - 1);
+
+  const create = () => {
+    if (!creatable) return;
+    run(async () => {
+      await onCreate(query.trim());
+      onClose();
+    });
+  };
 
   const choose = (index: number, newTab: boolean) => {
     const note = notes[index];
     if (note) {
       onOpen(note.rel, newTab);
       onClose();
-    } else if (creatable) {
-      run(async () => {
-        await onCreate(query.trim());
-        onClose();
-      });
+    } else if (index === notes.length) {
+      create();
     }
   };
 
@@ -66,12 +73,13 @@ export function QuickSwitcher({
       query={query}
       onQueryChange={(next) => {
         setQuery(next);
-        setPicked(0);
+        setPicked(null);
       }}
       count={count}
       current={current}
       onPick={setPicked}
       onChoose={choose}
+      onShiftChoose={create}
       onClose={onClose}
       hint={
         <>
@@ -79,6 +87,7 @@ export function QuickSwitcher({
             <CornerDownLeft size={11} /> Open
           </span>
           <span>⌘↵ New tab</span>
+          {creatable && <span>⇧↵ Create</span>}
           <span>esc Close</span>
         </>
       }
@@ -99,6 +108,7 @@ export function QuickSwitcher({
           {note.folder && <span className={styles.folder}>{note.folder}</span>}
         </li>
       ))}
+      {nearMiss && <li className={styles.empty}>No note has all of those words</li>}
       {creatable && (
         <li
           role="option"
@@ -109,6 +119,7 @@ export function QuickSwitcher({
         >
           {pending ? <Spinner size={14} /> : <FilePlus2 size={14} className={styles.icon} />}
           <span className={styles.title}>Create “{query.trim()}”</span>
+          <kbd className={styles.keys}>⇧↵</kbd>
         </li>
       )}
       {count === 0 && (
