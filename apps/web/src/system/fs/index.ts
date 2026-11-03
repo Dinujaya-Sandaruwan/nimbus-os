@@ -11,6 +11,7 @@ import { useSessionStore } from '@/stores/session';
 import { machine } from '../vm/machine';
 import type { Credentials, FileEntry, FsChanges } from '../vm/worker/types';
 
+import { listingCache } from './listing-cache';
 import { normalize } from './paths';
 
 export type { FileEntry, FsChanges };
@@ -22,7 +23,15 @@ function who(): Credentials {
 
 /** Change notifications, re-emitted from the machine. */
 export const fsEvents = new Emitter<{ change: FsChanges }>();
-machine.events.on('fs', (changes) => fsEvents.emit('change', changes));
+machine.events.on('fs', (changes) => {
+  listingCache.apply(changes);
+  fsEvents.emit('change', changes);
+});
+
+// What one account may see says nothing about the next.
+useSessionStore.subscribe((session, before) => {
+  if (session.uid !== before.uid) listingCache.clear();
+});
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -58,37 +67,63 @@ export const fs = {
 
 export interface DirectoryState {
   entries: FileEntry[];
+  /** True only while there's nothing to show yet, so an empty result is never a guess. */
   loading: boolean;
   error: string | null;
   refresh: () => void;
 }
 
-/** Lists a folder and keeps the listing up to date as files change. */
+const NOTHING: FileEntry[] = [];
+
+/** Whether a new listing would draw the same as the old one. */
+function sameListing(a: FileEntry[], b: FileEntry[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((entry, index) => {
+      const other = b[index];
+      return (
+        other?.id === entry.id &&
+        other.name === entry.name &&
+        other.mtime === entry.mtime &&
+        other.size === entry.size &&
+        other.mode === entry.mode &&
+        other.uid === entry.uid
+      );
+    })
+  );
+}
+
+/**
+ * Lists a folder and keeps the listing up to date as files change. A folder
+ * seen before draws at once from the cache, then checks for news; another
+ * folder's files are never shown while this one's are on their way.
+ */
 export function useDirectory(path: string | null): DirectoryState {
-  const [state, setState] = useState<{
+  const target = path === null ? null : normalize(path);
+  const [loaded, setLoaded] = useState<{
+    path: string;
     entries: FileEntry[];
     error: string | null;
-    loading: boolean;
-  }>({
-    entries: [],
-    error: null,
-    loading: true,
-  });
+  } | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    if (!path) return;
+    if (target === null) return;
     let cancelled = false;
-    fs.list(path).then(
+    fs.list(target).then(
       (entries) => {
-        if (!cancelled) setState({ entries, error: null, loading: false });
+        const known = listingCache.get(target);
+        const next = known && sameListing(known, entries) ? known : entries;
+        listingCache.set(target, next);
+        if (!cancelled) setLoaded({ path: target, entries: next, error: null });
       },
       (error: unknown) => {
+        listingCache.forget(target);
         if (!cancelled) {
-          setState({
-            entries: [],
+          setLoaded({
+            path: target,
+            entries: NOTHING,
             error: error instanceof Error ? error.message : String(error),
-            loading: false,
           });
         }
       },
@@ -96,18 +131,77 @@ export function useDirectory(path: string | null): DirectoryState {
     return () => {
       cancelled = true;
     };
-  }, [path, version]);
+  }, [target, version]);
+
+  const current = loaded?.path === target ? loaded : null;
+  const cached = !current && target !== null ? listingCache.get(target) : null;
+  const entries = current?.entries ?? cached ?? NOTHING;
 
   useEffect(() => {
-    if (!path) return;
-    const target = normalize(path);
+    if (target === null) return;
     return fsEvents.on('change', (changes) => {
       const ids = new Set(changes.files);
-      if (changes.dirs.includes(target) || state.entries.some((entry) => ids.has(entry.id))) {
+      if (changes.dirs.includes(target) || entries.some((entry) => ids.has(entry.id))) {
         setVersion((v) => v + 1);
       }
     });
-  }, [path, state.entries]);
+  }, [target, entries]);
 
-  return { ...state, refresh: () => setVersion((v) => v + 1) };
+  return {
+    entries,
+    error: current?.error ?? null,
+    loading: !current && !cached,
+    refresh: () => setVersion((v) => v + 1),
+  };
+}
+
+/* ---------------------------------------------------------- reading ahead */
+
+const QUEUE_LIMIT = 200;
+const waiting: { path: string; depth: number }[] = [];
+let reading = false;
+
+async function readAhead(): Promise<void> {
+  if (reading) return;
+  reading = true;
+  for (let next = waiting.shift(); next; next = waiting.shift()) {
+    if (next.depth === 0 && listingCache.has(next.path)) continue;
+    try {
+      const entries = await fs.list(next.path);
+      listingCache.set(next.path, entries);
+      if (next.depth > 0) {
+        const depth = next.depth - 1;
+        waiting.push(...foldersIn(entries).map((folder) => ({ path: folder, depth })));
+        waiting.length = Math.min(waiting.length, QUEUE_LIMIT);
+      }
+    } catch {
+      // A folder it can't read has nothing to remember. Opening it will say why.
+    }
+  }
+  reading = false;
+}
+
+/** The folders in a listing worth reading ahead: not hidden ones. */
+export function foldersIn(entries: FileEntry[]): string[] {
+  return entries
+    .filter((entry) => entry.type === 'directory' && !entry.name.startsWith('.'))
+    .map((entry) => entry.path);
+}
+
+/**
+ * Reads folders into the cache ahead of time, most recently asked for first,
+ * one at a time so a slow machine isn't kept any busier. `depth` goes on into
+ * the folders found inside, that many levels down.
+ */
+export function prefetchFolders(paths: string[], depth = 0): void {
+  const wanted = paths
+    .map(normalize)
+    .filter((path) => depth > 0 || !listingCache.has(path))
+    .map((path) => ({ path, depth }));
+  if (!wanted.length) return;
+  const asked = new Set(wanted.map((item) => item.path));
+  const others = waiting.filter((item) => !asked.has(item.path));
+  waiting.splice(0, waiting.length, ...wanted, ...others);
+  waiting.length = Math.min(waiting.length, QUEUE_LIMIT);
+  void readAhead();
 }

@@ -695,7 +695,7 @@ export default function FilesApp({ args }: AppProps) {
               }
             />
           )}
-          {entries.length === 0 && !directory.loading && !directory.error && (
+          {entries.length === 0 && (query || (!directory.loading && !directory.error)) && (
             <div className={styles.message}>
               {query ? 'No Results' : inTrash ? 'The Trash is empty' : 'This folder is empty'}
             </div>
