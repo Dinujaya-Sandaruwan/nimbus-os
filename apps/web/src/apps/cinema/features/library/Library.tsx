@@ -103,20 +103,22 @@ function Card({ entry, facts, onPlay }: CardProps) {
           </span>
         )}
       </span>
-      <strong title={title}>{nameOf(title)}</strong>
-      <span className={styles.facts}>
-        {[year, meta && runtime(meta.duration)].filter(Boolean).join(' · ')}
-      </span>
-      <span className={styles.badges}>
-        {sizeBadge(meta) && <em>{sizeBadge(meta)}</em>}
-        {facts?.languages.map(
-          (language) =>
-            LANGUAGE_BADGES[language] && (
-              <em key={language} lang={language}>
-                {LANGUAGE_BADGES[language]}
-              </em>
-            ),
-        )}
+      <span className={styles.cardText}>
+        <strong title={title}>{nameOf(title)}</strong>
+        <span className={styles.facts}>
+          {[year, meta && runtime(meta.duration)].filter(Boolean).join(' · ')}
+        </span>
+        <span className={styles.badges}>
+          {sizeBadge(meta) && <em>{sizeBadge(meta)}</em>}
+          {facts?.languages.map(
+            (language) =>
+              LANGUAGE_BADGES[language] && (
+                <em key={language} lang={language}>
+                  {LANGUAGE_BADGES[language]}
+                </em>
+              ),
+          )}
+        </span>
       </span>
     </button>
   );
@@ -248,12 +250,14 @@ export function Library({ onPlay, languagesOf }: Props) {
         )}
 
         {loading && films.length === 0 && (
-          <div className={styles.grid} aria-label="Loading your videos">
+          <div className={`${styles.grid} ${styles.skeletons}`} aria-label="Loading your videos">
             {[0, 1, 2, 3].map((index) => (
               <div key={index} className={styles.skeleton}>
                 <span />
-                <i />
-                <i />
+                <div>
+                  <i />
+                  <i />
+                </div>
               </div>
             ))}
           </div>
@@ -273,7 +277,9 @@ export function Library({ onPlay, languagesOf }: Props) {
 
         {films.length > 0 && (
           <>
-            <h3 className={styles.heading}>All videos</h3>
+            <div className={styles.tools}>
+              <h3 className={styles.heading}>All videos</h3>
+            </div>
             <div className={styles.grid}>
               {films.map((entry) => (
                 <Card

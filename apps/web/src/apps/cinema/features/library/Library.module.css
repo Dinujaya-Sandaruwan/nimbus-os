@@ -2,7 +2,7 @@
   position: absolute;
   inset: 0;
   isolation: isolate;
-  container: library / inline-size;
+  container: library / size;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -58,19 +58,24 @@
 }
 
 .scroll {
+  /* A card's height, from the window's: all of the rest of the page is measured from it. */
+  --card-h: clamp(120px, 25cqh, 240px);
+
   flex: 1;
   min-height: 0;
   overflow: hidden auto;
-  padding-bottom: 28px;
+  padding-bottom: 20px;
 }
 
+/* Whatever's left once the first row of cards has its room, and a little of the next row shows.
+   It's from the window alone, so that nothing below moves as a search narrows the cards. */
 .hero {
   position: relative;
   display: flex;
   align-items: flex-end;
-  height: clamp(250px, 46cqw, 440px);
+  height: clamp(128px, calc(100cqh - 52px - var(--card-h) - 44px), 68cqh);
   overflow: hidden;
-  background: linear-gradient(120deg, #2a1c3b, #16121f 55%, #0d0d10);
+  background: linear-gradient(120deg, #4a2f6a, #2a2140 55%, #14121c);
 }
 
 .hero img {
@@ -80,6 +85,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center 30%;
+  filter: brightness(1.2) saturate(1.1);
 }
 
 .hero::after {
@@ -87,8 +93,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to top, #0d0d10 0%, rgb(13 13 16 / 0%) 62%),
-    linear-gradient(to right, rgb(13 13 16 / 78%), rgb(13 13 16 / 0%) 66%);
+    linear-gradient(to top, #0d0d10 0%, rgb(13 13 16 / 0%) 38%),
+    linear-gradient(to right, rgb(13 13 16 / 55%), rgb(13 13 16 / 0%) 55%);
 }
 
 .heroText {
@@ -100,6 +106,7 @@
   gap: 6px;
   padding: 0 28px 22px;
   max-width: min(620px, 100%);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 60%);
 }
 
 .kicker {
@@ -124,6 +131,7 @@
 }
 
 .heroPlay {
+  text-shadow: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -165,64 +173,72 @@
   background: #ff9d4d;
 }
 
-.heading {
-  margin: 18px 28px 12px;
-  font-size: 15px;
-  font-weight: 600;
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
 }
 
+.heading {
+  margin: 0 auto 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A poster with its text beside it, as wide as the row lets it be. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 22px 18px;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--card-h) * 2 / 3 + 130px), 1fr));
+  gap: 18px;
   padding: 0 28px;
 }
 
 .card {
   display: flex;
-  flex-direction: column;
   align-items: stretch;
-  gap: 3px;
   min-width: 0;
+  min-height: var(--card-h);
   padding: 0;
+  overflow: hidden;
   border: 0;
-  background: transparent;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 6%);
   color: #fff;
   font: inherit;
   text-align: left;
   cursor: default;
+  transition:
+    background 0.14s ease,
+    transform 0.12s ease;
+}
+
+.card:hover {
+  background: rgb(255 255 255 / 11%);
+}
+
+.card:active {
+  transform: scale(0.99);
 }
 
 .card:focus-visible {
-  outline: none;
-}
-
-.card:focus-visible .poster {
   outline: 2px solid #ff9d4d;
   outline-offset: 2px;
 }
 
 .poster {
   position: relative;
-  display: block;
-  aspect-ratio: 2 / 3;
-  margin-bottom: 6px;
+  flex: none;
+  width: calc(var(--card-h) * 2 / 3);
   overflow: hidden;
-  border-radius: 10px;
   background: #1b1b21;
-  box-shadow: 0 8px 22px rgb(0 0 0 / 45%);
-  transition: transform 0.16s ease;
-}
-
-.card:hover .poster {
-  transform: translateY(-3px);
-}
-
-.card:active .poster {
-  transform: scale(0.98);
 }
 
 .poster img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -230,10 +246,10 @@
 }
 
 .blank {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  width: 100%;
-  height: 100%;
   background: linear-gradient(150deg, #2a2233, #15151a);
   color: rgb(255 255 255 / 38%);
 }
@@ -265,55 +281,84 @@
   background: #ff9d4d;
 }
 
+.cardText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+}
+
 .card strong {
+  display: -webkit-box;
   overflow: hidden;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .facts {
   min-height: 1.3em;
   font-size: 12px;
-  color: rgb(255 255 255 / 62%);
+  color: rgb(255 255 255 / 66%);
 }
 
+/* At the card's foot, so they line up along a row of cards. */
 .badges {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 3px;
+  margin-top: auto;
+  padding-top: 5px;
 }
 
 .badges em {
-  padding: 1px 5px;
-  border: 1px solid rgb(255 255 255 / 22%);
-  border-radius: 4px;
-  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 14%);
+  font-size: 12px;
   font-style: normal;
   line-height: 1.35;
-  color: rgb(255 255 255 / 76%);
+  color: rgb(255 255 255 / 92%);
 }
 
-.skeleton span,
+/* With no hero yet, the bar would otherwise sit on top of it. */
+.skeletons {
+  margin-top: 64px;
+}
+
+.skeleton {
+  display: flex;
+  gap: 12px;
+  min-height: var(--card-h);
+}
+
+.skeleton > span {
+  flex: none;
+  width: calc(var(--card-h) * 2 / 3);
+  border-radius: 12px;
+}
+
+.skeleton > div {
+  flex: 1;
+  padding-top: 10px;
+}
+
+.skeleton > span,
 .skeleton i {
   display: block;
-  border-radius: 6px;
   background: linear-gradient(90deg, #1b1b21 25%, #2a2a32 50%, #1b1b21 75%);
   background-size: 200% 100%;
   animation: shimmer 1.3s linear infinite;
 }
 
-.skeleton span {
-  aspect-ratio: 2 / 3;
-  margin-bottom: 9px;
-  border-radius: 10px;
-}
-
 .skeleton i {
   height: 11px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  border-radius: 6px;
 }
 
 .skeleton i:last-child {
@@ -355,17 +400,54 @@
     padding-inline: 18px;
   }
 
+  .tools {
+    padding-inline: 18px;
+  }
+
   .heading {
-    margin-inline: 18px;
+    display: none;
   }
 
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-    gap: 16px 12px;
+    gap: 12px;
     padding-inline: 18px;
   }
 
   .bar h2 {
     display: none;
+  }
+}
+
+/* A short window keeps the name and the button: the hero is only a strip by then. */
+@container library (max-height: 420px) {
+  .kicker,
+  .heroText p,
+  .heroProgress {
+    display: none;
+  }
+
+  .heroText {
+    gap: 2px;
+    width: 100%;
+    padding-bottom: 8px;
+  }
+
+  .heroText h1 {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 19px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .heroPlay {
+    min-height: 28px;
+    margin-top: 2px;
+    padding: 0 12px 0 10px;
+    font-size: 12.5px;
+  }
+
+  .cardText {
+    padding: 7px 10px;
   }
 }
