@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 
 import { bookFromName, coverUrl, generatedCover } from '@/system/books/covers';
 import { fs, type FileEntry } from '@/system/fs';
+import { dirname, join } from '@/system/fs/paths';
 import { typeOfEntry } from '@/system/fs/types';
 
 /** Larger images are not read just to draw a thumbnail. */
@@ -19,28 +20,36 @@ function key(entry: FileEntry): string {
   return `${entry.path}:${entry.mtime}:${entry.size}`;
 }
 
-/** Object URLs for image files, loaded lazily and cached across views. */
+/** The file holding a thumbnail: an image itself, or a video's poster beside it, if any. */
+function pictureOf(entry: FileEntry): string | null {
+  const { category } = typeOfEntry(entry);
+  if (category === 'image') return entry.size <= MAX_BYTES ? entry.path : null;
+  if (category !== 'video') return null;
+  const stem = entry.name.replace(/\.[^.]+$/, '');
+  return join(dirname(entry.path), '.meta', `${stem}.jpg`);
+}
+
+/** Object URLs for image files and video posters, loaded lazily and cached across views. */
 export function useThumbnails(entries: FileEntry[]): Map<string, string> {
   const [, setVersion] = useState(0);
 
   useEffect(() => {
     const run = { cancelled: false };
-    const images = entries.filter(
-      (entry) =>
-        typeOfEntry(entry).category === 'image' &&
-        entry.size <= MAX_BYTES &&
-        !cache.has(key(entry)),
-    );
+    const images = entries.filter((entry) => pictureOf(entry) && !cache.has(key(entry)));
     void (async () => {
       for (const entry of images) {
         if (run.cancelled) return;
         try {
-          const data = await fs.read(entry.path);
-          const url = URL.createObjectURL(new Blob([data], { type: typeOfEntry(entry).mime }));
+          const picture = pictureOf(entry);
+          if (!picture) continue;
+          const isImage = picture === entry.path;
+          const data = await fs.read(picture);
+          const type = isImage ? typeOfEntry(entry).mime : 'image/jpeg';
+          const url = URL.createObjectURL(new Blob([data], { type }));
           cache.set(key(entry), url);
           setVersion((v) => v + 1);
         } catch {
-          // Unreadable images simply keep their generic icon.
+          // Unreadable images, and videos with no poster, simply keep their generic icon.
         }
       }
     })();
