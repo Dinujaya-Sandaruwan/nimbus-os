@@ -25,7 +25,7 @@ const snapshot = (over: Partial<IndexSnapshot> = {}): IndexSnapshot =>
     error: null,
     isVault: true,
     listed: true,
-    folders: new Set(['Work', 'Work/Old']),
+    folders: new Set(['', 'Work', 'Work/Old']),
     files: new Map([
       file('Top.md', Date.now() - 1000),
       file('Work/Plan.md', Date.now() - 3 * 60_000),

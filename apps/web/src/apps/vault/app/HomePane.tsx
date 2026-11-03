@@ -72,7 +72,7 @@ export function HomePane({
         {listed ? (
           <dl className={styles.homeStats} aria-label="This vault">
             <Stat value={noteCount} one="note" />
-            <Stat value={folders.size} one="folder" />
+            <Stat value={[...folders].filter(Boolean).length} one="folder" />
             <Stat value={links.tags.size} one="tag" />
             <Stat value={linkCount} one="link" />
           </dl>
