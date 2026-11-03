@@ -1,7 +1,10 @@
 /** Creating, renaming and binning things in a vault, by their paths from its root. */
 import { fs } from '@/system/fs';
-import { reportError, trash } from '@/system/fs/operations';
+import { reportError } from '@/system/fs/operations';
 import { uniqueName } from '@/system/fs/paths';
+import { moveToTrash, restoreFromTrash } from '@/system/fs/trash';
+import { whyProtected } from '@/system/locks';
+import { playSound } from '@/system/sounds';
 
 import { fileName, folderOf, isNote } from './resolve';
 
@@ -149,6 +152,35 @@ export async function duplicateEntry(root: string, rel: string): Promise<string 
 }
 
 /** Moves to the desktop's Trash, not the vault's hidden one, so Files can bring it back. */
-export function trashEntry(root: string, rel: string): Promise<void> {
-  return trash([abs(root, rel)]);
+/**
+ * Moves it to the desktop's Trash, saying so if it can't. Returns the name it has there, which
+ * the shared `trash` doesn't give back and putting it back needs.
+ */
+export async function trashEntry(root: string, rel: string): Promise<string | null> {
+  const path = abs(root, rel);
+  const title = 'Couldn’t move to the Trash';
+  const reason = whyProtected(path, fs.home());
+  if (reason) {
+    reportError(title, new Error(reason));
+    return null;
+  }
+  try {
+    const [moved] = await moveToTrash([path]);
+    playSound('trash');
+    return moved?.slice(moved.lastIndexOf('/') + 1) ?? null;
+  } catch (error) {
+    reportError(title, error);
+    return null;
+  }
+}
+
+/** Puts something back from the Trash, returning where it now is in this vault, if it still is. */
+export async function restoreEntry(root: string, trashed: string): Promise<string | null> {
+  try {
+    const path = await restoreFromTrash(trashed);
+    return path.startsWith(`${root}/`) ? path.slice(root.length + 1) : null;
+  } catch (error) {
+    reportError('Couldn’t put it back', error);
+    return null;
+  }
 }

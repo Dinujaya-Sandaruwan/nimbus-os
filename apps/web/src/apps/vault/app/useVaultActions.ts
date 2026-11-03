@@ -24,10 +24,11 @@ import {
   moveEntry,
   renameEntry,
   renameProblem,
+  restoreEntry,
   trashEntry,
   writeNewNote,
 } from '../shared/ops';
-import { isNote, Resolver } from '../shared/resolve';
+import { fileName, isNote, noteTitle, Resolver } from '../shared/resolve';
 import { readVaultSettings } from '../shared/settings';
 import type { NoteTarget, OpenOptions, VaultNavigator } from '../shared/types';
 
@@ -155,6 +156,13 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
         })(),
       );
 
+    const putBack = async (trashed: string) => {
+      const rel = await restoreEntry(root, trashed);
+      if (!rel) return;
+      await announce(rel);
+      if (isNote(rel)) await open(rel);
+    };
+
     const tree: TreeActions = {
       newNote: (folder) => newNoteIn(folder),
       newFolder: async (parent) => {
@@ -187,8 +195,20 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
               );
               return;
             }
-            await trashEntry(root, rel);
+            const trashed = await trashEntry(root, rel);
+            if (!trashed) return;
             setTabs((state) => removePath(state, rel));
+            let tookBack = false;
+            notify({
+              appId: 'vault',
+              title: `“${isNote(rel) ? noteTitle(rel) : fileName(rel)}” moved to the Trash`,
+              body: 'Click to put it back.',
+              onClick: () => {
+                if (tookBack) return;
+                tookBack = true;
+                void track(putBack(trashed));
+              },
+            });
           })(),
         );
       },

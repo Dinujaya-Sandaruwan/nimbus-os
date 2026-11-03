@@ -18,11 +18,16 @@ const moves = vi.hoisted(() => ({
   move: null as ((rel: string, folder: string) => string | null) | null,
   create: null as ((target: string) => string | null) | null,
   createNote: null as (() => string | null) | null,
+  trash: null as ((rel: string) => string | null) | null,
+  restore: null as ((trashed: string) => string | null) | null,
 }));
 vi.mock('../shared/ops', async (actual) => ({
   ...(await actual<typeof Ops>()),
   renameProblem: () => Promise.resolve(null),
   createNote: () => Promise.resolve(moves.createNote?.() ?? null),
+  trashEntry: (_root: string, rel: string) => Promise.resolve(moves.trash?.(rel) ?? null),
+  restoreEntry: (_root: string, trashed: string) =>
+    Promise.resolve(moves.restore?.(trashed) ?? null),
   renameEntry: (_root: string, rel: string, name: string) =>
     Promise.resolve(moves.rename?.(rel, name) ?? null),
   moveEntry: (_root: string, rel: string, folder: string) =>
@@ -108,6 +113,49 @@ describe('making a note', () => {
     await newNoteIn('', 'Named.md');
     expect(onNameNote).not.toHaveBeenCalled();
     moves.createNote = null;
+  });
+});
+
+describe('moving a note to the Trash', () => {
+  afterEach(() => {
+    moves.trash = null;
+    moves.restore = null;
+  });
+
+  function binning(io: Awaited<ReturnType<typeof setup>>['io']) {
+    moves.trash = (rel) => {
+      io.remove(`/v/${rel}`);
+      return rel;
+    };
+    moves.restore = vi.fn((trashed: string) => {
+      io.put(`/v/${trashed}`, 'back');
+      return trashed;
+    });
+  }
+
+  const offer = () => useNotificationsStore.getState().items[0];
+
+  it('says so, and clicking that puts the note back and opens it, once', async () => {
+    const { io, tree, setTabs } = await setup({ '/v/Here.md': 'text' });
+    binning(io);
+    await tree.trash('Here.md', false);
+    expect(offer()?.title).toBe('“Here” moved to the Trash');
+    setTabs.mockClear();
+
+    offer()?.onClick?.();
+    offer()?.onClick?.();
+    await vi.waitFor(() => expect(setTabs).toHaveBeenCalled());
+    expect(moves.restore).toHaveBeenCalledTimes(1);
+    expect(io.text('/v/Here.md')).toBe('back');
+  });
+
+  it('leaves the tab and says nothing more when it didn’t go', async () => {
+    const { tree, setTabs } = await setup({ '/v/Here.md': 'text' });
+    moves.trash = () => null;
+    setTabs.mockClear();
+    await tree.trash('Here.md', false);
+    expect(setTabs).not.toHaveBeenCalled();
+    expect(offer()).toBeUndefined();
   });
 });
 
