@@ -191,6 +191,33 @@ describe('NoteEditor', () => {
     expect(screen.getByRole('button', { name: 'Source' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('does what’s asked of it from outside, and keeps the keys', () => {
+    const onChange = vi.fn();
+    const handle = createRef<NoteEditorHandle>();
+    render(
+      <NoteEditor
+        {...propsFor('text', `test-${String(++sessions)}`)}
+        onChange={onChange}
+        handle={handle}
+      />,
+    );
+    act(() => handle.current?.run('task'));
+    expect(onChange).toHaveBeenLastCalledWith('- [ ] text');
+    expect(document.activeElement).toBe(content());
+
+    act(() => handle.current?.run('find'));
+    expect(document.querySelector('.cm-vFind')).not.toBeNull();
+    expect(document.activeElement?.closest('.cm-vFind')).not.toBeNull();
+  });
+
+  it('does as it appears what was asked for before there was a view', () => {
+    render(
+      <NoteEditor {...propsFor('text', `test-${String(++sessions)}`)} takeAction={() => 'find'} />,
+    );
+    expect(document.querySelector('.cm-vFind')).not.toBeNull();
+    expect(document.activeElement?.closest('.cm-vFind')).not.toBeNull();
+  });
+
   it('continues a list on Enter', () => {
     const { onChange } = show('- item');
     caretAtEnd();

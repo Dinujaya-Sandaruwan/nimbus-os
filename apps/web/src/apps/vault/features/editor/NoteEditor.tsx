@@ -32,7 +32,9 @@ import {
   externalEdit,
   isSourceMode,
   rememberSource,
+  runEditorAction,
   toggleSource,
+  type EditorAction,
 } from './extensions';
 import styles from './NoteEditor.module.css';
 import { keepSession, minimalChange, takeSession } from './sessions';
@@ -48,6 +50,7 @@ export interface NoteEditorHandle {
       selection: { from: number; to: number; code: CodeBlockSpan | null },
     ) => readonly { from: number; to: number; insert: string; tail?: number }[],
   ): void;
+  run(action: EditorAction): void;
 }
 
 export interface NoteEditorProps {
@@ -73,6 +76,8 @@ export interface NoteEditorProps {
   /** Draws what the reader draws, for the blocks shown in place of their source. */
   draw?: BlockDrawer | undefined;
   handle?: RefObject<NoteEditorHandle | null> | undefined;
+  /** Something asked for before this view existed, to do as it appears. */
+  takeAction?: (() => EditorAction | null) | undefined;
 }
 
 /** Embeds and link colours needn't follow every note the index reads as it starts. */
@@ -161,6 +166,9 @@ export function NoteEditor(props: NoteEditorProps) {
         });
         view.focus();
       },
+      run(action) {
+        if (viewRef.current) runEditorAction(viewRef.current, action);
+      },
     }),
     [rel],
   );
@@ -236,6 +244,8 @@ export function NoteEditor(props: NoteEditorProps) {
     latest.current.onTopLine?.(readingLine(view));
     // A note that's just been made is having its name typed, and an editor arriving mustn't end that.
     if (!view.dom.ownerDocument.activeElement?.matches('[data-note-title]')) view.focus();
+    const waiting = latest.current.takeAction?.();
+    if (waiting) runEditorAction(view, waiting);
 
     return () => {
       cancelAnimationFrame(frame);

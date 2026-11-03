@@ -47,6 +47,7 @@ import { TopLine } from '../shared/topLine';
 import { ProgressBar, Skeleton } from '../shared/ui';
 import { focusPane } from '../shared/ui/focus';
 
+import { editMenu } from './editMenu';
 import { extraCommands } from './extraCommands';
 import { HomePane } from './HomePane';
 import { NotePane } from './NotePane';
@@ -56,6 +57,7 @@ import { loadStored, saveStored } from './storage';
 import type { Engine } from './useEngine';
 import { PANEL_LIMITS, useLayout, withRecent } from './useLayout';
 import { useSidePanels } from './useSidePanels';
+import { useEditorActions } from './useEditorActions';
 import { useInsertTemplate } from './useInsertTemplate';
 import { useShortcuts } from './useShortcuts';
 import { useVaultActions } from './useVaultActions';
@@ -266,6 +268,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     today: () => void openToday(),
   });
 
+  const editorActions = useEditorActions(templates.editor);
   const menus = useMemo<MenuBarMenu[]>(
     () => [
       {
@@ -293,6 +296,15 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
           },
         ],
       },
+      editMenu({
+        tab: active?.kind === 'note' ? active.mode : null,
+        run: editorActions.run,
+        findFromRead: () => {
+          if (!active) return;
+          editorActions.whenOpen('find');
+          setTabs((state) => setMode(state, active.id, 'edit'));
+        },
+      }),
       {
         label: 'View',
         entries: [
@@ -350,6 +362,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       openAnotherVault,
       openToday,
       store,
+      editorActions,
       track,
       tree,
     ],
@@ -602,6 +615,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
             {active?.kind === 'note' && (
               <NotePane
                 editor={templates.editor}
+                takeEditorAction={editorActions.take}
                 onTopLine={topLine.set}
                 tab={active}
                 engine={engine}
@@ -647,6 +661,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                     showInFiles: (rel) => tree.reveal(rel),
                     duplicate: (rel) => void tree.duplicate(rel),
                     trash: (rel) => void tree.trash(rel, false),
+                    rename: setNaming,
                     insertTemplate: (rel) => {
                       void templates.prepare(rel).then(() => setPalette('templates'));
                     },

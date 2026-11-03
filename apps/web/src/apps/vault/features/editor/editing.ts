@@ -243,3 +243,17 @@ export function insertLink(text: string, selection: Selection): Edit {
   const caret = isAddress || !inner ? start + 1 : start + inner.length + 3;
   return { from: start, to: end, text: inserted, select: { start: caret, end: caret } };
 }
+
+const TASK_LINE = /^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+)\[(.)\](\s.*|$)/;
+const LIST_LINE = /^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+)(.*)$/;
+const PLAIN_LINE = /^(\s*(?:>\s*)*)(.*)$/;
+
+/** A line one step on: plain or a list item becomes a task, and a task is ticked or unticked. */
+export function toggledTask(line: string): string {
+  const task = TASK_LINE.exec(line);
+  if (task) return `${task[1] ?? ''}[${task[2] === ' ' ? 'x' : ' '}]${task[3] ?? ''}`;
+  const listed = LIST_LINE.exec(line);
+  if (listed) return `${listed[1] ?? ''}[ ] ${listed[2] ?? ''}`;
+  const plain = PLAIN_LINE.exec(line);
+  return `${plain?.[1] ?? ''}- [ ] ${plain?.[2] ?? ''}`;
+}

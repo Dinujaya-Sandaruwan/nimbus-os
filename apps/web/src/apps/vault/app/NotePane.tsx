@@ -4,6 +4,7 @@ import { useMemo, useRef, type RefObject } from 'react';
 import { openInCode } from '@/system/open';
 
 import { LazyNoteEditor } from '../features/editor/LazyNoteEditor';
+import type { EditorAction } from '../features/editor/extensions';
 import type { NoteEditorHandle } from '../features/editor/NoteEditor';
 import { preloadNoteEditor } from '../features/editor/preload';
 import { Breadcrumb } from '../features/note/Breadcrumb';
@@ -41,6 +42,7 @@ interface NotePaneProps {
   onBack: () => void;
   onForward: () => void;
   editor: RefObject<NoteEditorHandle | null>;
+  takeEditorAction: () => EditorAction | null;
   onTopLine: (line: number) => void;
 }
 
@@ -63,6 +65,7 @@ export function NotePane({
   onBack,
   onForward,
   editor,
+  takeEditorAction,
   onTopLine,
 }: NotePaneProps) {
   const { store, index, io, root } = engine;
@@ -248,6 +251,7 @@ export function NotePane({
             listed={listed}
             draw={draw}
             handle={editor}
+            takeAction={takeEditorAction}
             onTopLine={onTopLine}
           />
         )}

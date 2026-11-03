@@ -278,6 +278,21 @@ describe('Workspace', () => {
     expect(screen.queryByRole('dialog', { name: 'Commands' })).not.toBeInTheDocument();
   });
 
+  it('offers Rename from the palette while reading, and leaves Bold for editing', async () => {
+    open();
+    fireEvent.click(await noteRow('Alpha'));
+    await screen.findByRole('textbox', { name: 'Note title' });
+    fireEvent.keyDown(window, { code: 'KeyP', altKey: true });
+    const names = screen.getAllByRole('option').map((row) => row.textContent);
+    expect(names).toContain('Note: Rename…');
+    expect(names).toContain('Edit: Find in Note⌘F');
+    expect(names.some((name) => name.startsWith('Edit: Bold'))).toBe(false);
+
+    fireEvent.click(screen.getByRole('option', { name: 'Note: Rename…' }));
+    const title = await screen.findByRole('textbox', { name: 'Note title' });
+    await waitFor(() => expect(document.activeElement).toBe(title));
+  });
+
   it('opens the vault switcher from the bottom corner, and remembers this vault', async () => {
     localStorage.clear();
     open();

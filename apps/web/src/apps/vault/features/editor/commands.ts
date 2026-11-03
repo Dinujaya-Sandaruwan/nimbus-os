@@ -3,7 +3,14 @@ import { EditorSelection, type EditorState, type StateCommand } from '@codemirro
 
 import type { SyntaxNode } from '@lezer/common';
 
-import { continueList, indentLines, insertLink, wrapSelection, type Edit } from './editing';
+import {
+  continueList,
+  indentLines,
+  insertLink,
+  toggledTask,
+  wrapSelection,
+  type Edit,
+} from './editing';
 
 function apply({ state, dispatch }: Parameters<StateCommand>[0], edit: Edit | null): boolean {
   if (!edit) return false;
@@ -74,6 +81,32 @@ const wrap =
     dispatch(state.update(transaction, { userEvent: 'input', scrollIntoView: true }));
     return true;
   };
+
+/** Every line the selection touches becomes a task, or is ticked or unticked. */
+export const toggleTaskLines: StateCommand = ({ state, dispatch }) => {
+  const seen = new Set<number>();
+  const changes = state.selection.ranges.flatMap((range) => {
+    const lines = [];
+    const last = state.doc.lineAt(range.to).number;
+    for (let at = state.doc.lineAt(range.from).number; at <= last; at++) {
+      if (seen.has(at)) continue;
+      seen.add(at);
+      const line = state.doc.line(at);
+      lines.push({ from: line.from, to: line.to, insert: toggledTask(line.text) });
+    }
+    return lines;
+  });
+  const set = state.changes(changes);
+  dispatch(
+    state.update({
+      changes: set,
+      selection: state.selection.map(set, 1),
+      userEvent: 'input',
+      scrollIntoView: true,
+    }),
+  );
+  return true;
+};
 
 export const toggleBold = wrap('**');
 export const toggleItalic = wrap('*');

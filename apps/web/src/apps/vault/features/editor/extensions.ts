@@ -12,7 +12,15 @@ import {
 import { EditorView, keymap, type Command } from '@codemirror/view';
 
 import { blockWidgets } from './blockWidgets';
-import { addLink, enterInList, indentLess, indentMore, toggleBold, toggleItalic } from './commands';
+import {
+  addLink,
+  enterInList,
+  indentLess,
+  indentMore,
+  toggleBold,
+  toggleItalic,
+  toggleTaskLines,
+} from './commands';
 import { editorEnv, type EnvRef } from './env';
 import { linkBrackets } from './linkBrackets';
 import { linkHovers } from './linkHover';
@@ -37,6 +45,9 @@ const sourceMode = StateField.define<boolean>({
 });
 
 /** A kept session can predate a hot update of this module, so a missing field isn't fatal. */
+/** What can be asked of the editor from outside it, by a menu or the palette. */
+export type EditorAction = 'find' | 'bold' | 'italic' | 'link' | 'task';
+
 export const isSourceMode = (state: EditorState) => state.field(sourceMode, false) ?? false;
 
 const live = new Compartment();
@@ -52,6 +63,20 @@ export const toggleSource: Command = (view) => {
   });
   return true;
 };
+
+const ACTIONS: Record<EditorAction, Command> = {
+  find: openSearchPanel,
+  bold: toggleBold,
+  italic: toggleItalic,
+  link: addLink,
+  task: toggleTaskLines,
+};
+
+export function runEditorAction(view: EditorView, action: EditorAction) {
+  ACTIONS[action](view);
+  // The Find bar has taken the keys for itself.
+  if (action !== 'find') view.focus();
+}
 
 const SOURCE_KEY = 'vault.editor.source';
 

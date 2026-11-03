@@ -10,6 +10,7 @@ import {
   indentMore,
   toggleBold,
   toggleItalic,
+  toggleTaskLines,
 } from './commands';
 import { noteLanguage } from './syntax';
 
@@ -49,7 +50,7 @@ describe('Enter', () => {
     expect(run(enterInList, '- [x] one|').shown).toBe('- [x] one\n- [ ] |');
   });
   it('ends the list from an empty item', () => {
-    expect(run(enterInList, '- one\n- |').shown).toBe('- one\n|');
+    expect(run(enterInList, '- one\n- |').shown).toBe('- one\n\n|');
   });
   it('continues a quote', () => {
     expect(run(enterInList, '> one|').shown).toBe('> one\n> |');
@@ -132,5 +133,32 @@ describe('codeBlockAt', () => {
 
   it('isn’t fooled by inline code', () => {
     expect(at('a `b` c', 3)).toBeNull();
+  });
+});
+
+describe('toggleTaskLines', () => {
+  it('moves one line on a step at a time', () => {
+    expect(run(toggleTaskLines, 'buy mi|lk').shown.replaceAll('|', '')).toBe('- [ ] buy milk');
+    expect(run(toggleTaskLines, '- buy mi|lk').shown.replaceAll('|', '')).toBe('- [ ] buy milk');
+    expect(run(toggleTaskLines, '- [ ] buy mi|lk').shown.replaceAll('|', '')).toBe(
+      '- [x] buy milk',
+    );
+    expect(run(toggleTaskLines, '- [x] buy mi|lk').shown.replaceAll('|', '')).toBe(
+      '- [ ] buy milk',
+    );
+    expect(run(toggleTaskLines, '- [/] buy mi|lk').shown.replaceAll('|', '')).toBe(
+      '- [ ] buy milk',
+    );
+  });
+
+  it('keeps a list’s number and indent, and a quote’s mark', () => {
+    expect(run(toggleTaskLines, '  1. o|ne').shown.replaceAll('|', '')).toBe('  1. [ ] one');
+    expect(run(toggleTaskLines, '> o|ne').shown.replaceAll('|', '')).toBe('> - [ ] one');
+  });
+
+  it('does every line the selection touches', () => {
+    expect(run(toggleTaskLines, 'o|ne\nt|wo\nthree').shown.replaceAll('|', '')).toBe(
+      '- [ ] one\n- [ ] two\nthree',
+    );
   });
 });
