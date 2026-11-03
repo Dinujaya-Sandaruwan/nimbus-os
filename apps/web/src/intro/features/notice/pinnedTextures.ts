@@ -59,7 +59,8 @@ export function cheatSheetTexture(): Texture {
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 34px ${SANS}`;
   ctx.fillText('Neovim', 32, 88);
-  ctx.font =   ctx.fillText('normal mode · leader = space', 166, 87);
+  ctx.font = `500 19px ${SANS}`;
+  ctx.fillText('normal mode · leader: space', 168, 86);
 
   const rows: [string[], string][] = [
     [['␣', 'f', 'f'], 'Find a file'],
