@@ -142,7 +142,6 @@ export function ChaptersPanel({ chapters, time, onPick }: ChaptersProps) {
   const current = chapterAt(chapters, time);
   return (
     <div className={styles.panelBody}>
-      <h3>Chapters</h3>
       <div className={styles.rows}>
         {chapters.map((chapter) => (
           <button
@@ -165,7 +164,6 @@ export function ChaptersPanel({ chapters, time, onPick }: ChaptersProps) {
 export function HelpPanel() {
   return (
     <div className={styles.panelBody}>
-      <h3>Keyboard keys</h3>
       <dl className={styles.keys}>
         {KEY_HELP.map(({ keys, what }) => (
           <div key={keys}>

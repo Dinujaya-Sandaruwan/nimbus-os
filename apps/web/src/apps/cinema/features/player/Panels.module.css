@@ -4,9 +4,10 @@
   bottom: 96px;
   z-index: 6;
   width: min(330px, calc(100cqw - 28px));
+  display: flex;
+  flex-direction: column;
   max-height: calc(100cqh - 160px);
-  padding: 12px;
-  overflow: auto;
+  overflow: hidden;
   border: 1px solid rgb(255 255 255 / 10%);
   border-radius: 14px;
   background: rgb(22 22 27 / 90%);
@@ -22,12 +23,31 @@
   }
 }
 
+.panelHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 6px 12px;
+}
+
+.panelHeader h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.panelScroll {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 12px 12px;
+  overflow: auto;
+}
+
 .panelClose {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 1;
   display: grid;
+  flex: none;
   place-items: center;
   width: 24px;
   height: 24px;
@@ -60,8 +80,6 @@
 
 .panelBody h3:first-child {
   margin-top: 0;
-  font-size: 13px;
-  color: #fff;
 }
 
 .panelBody hr {

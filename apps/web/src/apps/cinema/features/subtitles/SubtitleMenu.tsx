@@ -137,7 +137,6 @@ export function SubtitleMenu({ subtitles, windowId }: Props) {
 
   return (
     <div className={styles.menu}>
-      <h3>Subtitles</h3>
       <div role="radiogroup" aria-label="Subtitles" className={styles.list}>
         <ChoiceRow label="Off" checked={active === null} onClick={() => select(null)} />
         {sources.map((source) => (
