@@ -16,14 +16,14 @@ import { quote } from '../shell';
 import { processTransports } from './transport';
 import { SERVERS, serverFor, type LanguageServer } from './servers';
 
-const SECTION = 'nimbus.languageServers';
-const RESTART = 'nimbus.languageServers.restart';
+const SECTION = 'pepol.languageServers';
+const RESTART = 'pepol.languageServers.restart';
 
 export async function registerLanguageServers(host: CodeHost): Promise<void> {
   const extension = registerExtension(
     {
       name: 'language-servers',
-      publisher: 'nimbus',
+      publisher: 'pepol',
       displayName: 'Language Servers',
       version: '1.0.0',
       engines: { vscode: '*' },

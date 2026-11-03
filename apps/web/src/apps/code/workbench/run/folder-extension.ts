@@ -15,7 +15,7 @@ import type * as vscode from 'vscode';
 import type { CodeHost, CodeHostFs } from '../../host/types';
 import { isCarried, readManifest } from './folder-manifest';
 
-const RUN = 'nimbus.runFolderExtension';
+const RUN = 'pepol.runFolderExtension';
 const ON_MANIFEST = 'resourceFilename == package.json';
 
 /** What's running now, to take away before the next run. */
@@ -25,7 +25,7 @@ export async function registerExtensionRunner(host: CodeHost): Promise<void> {
   const extension = registerExtension(
     {
       name: 'run-folder-extension',
-      publisher: 'nimbus',
+      publisher: 'pepol',
       displayName: 'Run Folder as Extension',
       version: '1.0.0',
       engines: { vscode: '*' },

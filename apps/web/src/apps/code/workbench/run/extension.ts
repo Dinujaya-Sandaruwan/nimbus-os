@@ -11,7 +11,7 @@ import type { CodeHost } from '../../host/types';
 import { missingPackages } from '../packages';
 import { RUNNABLE, runLine, runnerFor } from './runners';
 
-const RUN = 'nimbus.runFile';
+const RUN = 'pepol.runFile';
 const TERMINAL = 'Run';
 
 // Runs reuse one terminal while its shell lives.
@@ -23,7 +23,7 @@ export async function registerRunButton(host: CodeHost): Promise<void> {
   const extension = registerExtension(
     {
       name: 'run',
-      publisher: 'nimbus',
+      publisher: 'pepol',
       displayName: 'Run',
       version: '1.0.0',
       engines: { vscode: '*' },
