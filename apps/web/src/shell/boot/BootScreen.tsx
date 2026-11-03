@@ -136,7 +136,9 @@ function BootConsole() {
 
   return (
     <pre ref={ref} className={styles.console} aria-label="Boot log">
-      {lines.length ? lines.join('\n') : 'Restoring from snapshot — no kernel messages.'}
+      {lines.length
+        ? lines.join('\n').replaceAll('nimbus', 'pepol')
+        : 'Restoring from snapshot — no kernel messages.'}
     </pre>
   );
 }
