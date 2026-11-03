@@ -24,6 +24,11 @@ const SYSTEM_STAMP = '/etc/nimbus/system-files';
 const PROJECTS_STAMP = '/etc/nimbus/projects';
 const BOOKS_STAMP = '/etc/nimbus/books';
 
+/** The machine's name, and what images built before the OS was renamed call it. */
+const HOST = 'pepol';
+const OLD_HOST = 'nimbus';
+const OLD_WELCOME_TITLE = '# Welcome to Nimbus OS';
+
 interface GuestFile {
   path: string;
   mode: string;
@@ -82,6 +87,28 @@ export function renameAccountScript(): string {
   ].join('\n');
 }
 
+/**
+ * The shell script that gives a machine the OS's name, in the shell's prompt
+ * and on the next start. A name its owner chose instead stays.
+ */
+export function renameHostScript(): string {
+  return [
+    `[ "$(cat /etc/hostname 2>/dev/null)" = ${OLD_HOST} ] || exit 0`,
+    `echo ${HOST} > /etc/hostname`,
+    `sed -i 's/ ${OLD_HOST}$/ ${HOST}/' /etc/hosts`,
+    `hostname ${HOST}`,
+  ].join('\n');
+}
+
+/** Retitles the welcome note, only while its title is the one the image gave it. */
+export function retitleWelcomeScript(home: string): string {
+  const note = `${home}/Documents/Welcome.md`;
+  return [
+    `[ "$(head -n 1 ${note} 2>/dev/null)" = '${OLD_WELCOME_TITLE}' ] || exit 0`,
+    `sed -i '1s/Nimbus OS/Pepol OS/' ${note}`,
+  ].join('\n');
+}
+
 /** Runs a step that only needs doing once per version, recording the version in the guest. */
 async function onceForVersion(
   stamp: string,
@@ -121,8 +148,12 @@ export async function addDeployedFiles(account: UserAccount): Promise<void> {
 export async function prepareGuest(): Promise<UserAccount | null> {
   try {
     await installShellFiles();
+    await machine.agent.exec(renameHostScript());
     await machine.agent.exec(renameAccountScript());
     const account = await getAccount(OWNER.name);
+    if (account) {
+      await machine.agent.exec(retitleWelcomeScript(account.home), { user: account.name });
+    }
     // In the background, so that a start never waits for them.
     if (account) void addDeployedFiles(account);
     return account;

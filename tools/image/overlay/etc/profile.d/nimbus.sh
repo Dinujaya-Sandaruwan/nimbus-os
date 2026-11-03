@@ -1,4 +1,4 @@
-# Interactive shell defaults for Nimbus OS.
+# Interactive shell defaults for Pepol OS.
 
 export EDITOR=vi
 export PAGER=less

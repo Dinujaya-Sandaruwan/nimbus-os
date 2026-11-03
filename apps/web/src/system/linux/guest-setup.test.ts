@@ -8,6 +8,8 @@ import {
   addDeployedFiles,
   OWNER,
   renameAccountScript,
+  renameHostScript,
+  retitleWelcomeScript,
   SHELL_FILES,
   shellFilesStamp,
 } from './guest-setup';
@@ -44,6 +46,29 @@ describe('renaming the account', () => {
 
   it('leaves a link for paths apps have saved', () => {
     expect(renameAccountScript()).toContain(`ln -s ${OWNER.name} /home/user`);
+  });
+});
+
+describe('renaming the machine', () => {
+  it('only touches a machine still using the old name', () => {
+    expect(renameHostScript().split('\n')[0]).toBe(
+      '[ "$(cat /etc/hostname 2>/dev/null)" = nimbus ] || exit 0',
+    );
+  });
+
+  it('changes the name now, and for the next start', () => {
+    const script = renameHostScript();
+    expect(script).toContain('echo pepol > /etc/hostname');
+    expect(script).toContain("sed -i 's/ nimbus$/ pepol/' /etc/hosts");
+    expect(script).toContain('hostname pepol');
+  });
+
+  it('retitles the welcome note only if its title is still the original', () => {
+    const [check, edit] = retitleWelcomeScript('/home/ana').split('\n');
+    expect(check).toBe(
+      '[ "$(head -n 1 /home/ana/Documents/Welcome.md 2>/dev/null)" = \'# Welcome to Nimbus OS\' ] || exit 0',
+    );
+    expect(edit).toBe("sed -i '1s/Nimbus OS/Pepol OS/' /home/ana/Documents/Welcome.md");
   });
 });
 

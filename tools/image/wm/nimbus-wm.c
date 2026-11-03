@@ -1,9 +1,9 @@
 /*
- * nimbus-wm — the window manager behind Linux apps in Nimbus.
+ * nimbus-wm — the window manager behind Linux apps in Pepol.
  *
- * Every top-level X window becomes a Nimbus window. X runs on one screen
+ * Every top-level X window becomes a Pepol window. X runs on one screen
  * the size of the page, which is never shown as a whole: the desktop shows
- * each window's part of it in a Nimbus window at the same place. This
+ * each window's part of it in a Pepol window at the same place. This
  * window manager draws nothing itself. It reports windows to the desktop
  * and applies what the desktop does to them (moving, resizing, stacking,
  * focus, hiding and closing), so the X screen always matches the page and
@@ -675,7 +675,7 @@ static void setup_x(void)
     XChangeProperty(dpy, check_win, atoms[NET_SUPPORTING_WM_CHECK], XA_WINDOW, 32, PropModeReplace,
                     (unsigned char *)&check_win, 1);
     XChangeProperty(dpy, check_win, atoms[NET_WM_NAME], atoms[UTF8_STRING], 8, PropModeReplace,
-                    (unsigned char *)"Nimbus", 6);
+                    (unsigned char *)"Pepol", 5);
     Atom supported[] = {
         atoms[NET_SUPPORTING_WM_CHECK], atoms[NET_CLIENT_LIST], atoms[NET_ACTIVE_WINDOW],
         atoms[NET_CLOSE_WINDOW], atoms[NET_WM_NAME], atoms[NET_WM_ICON], atoms[NET_WM_PID],

@@ -1,4 +1,4 @@
-# Welcome to Nimbus OS
+# Welcome to Pepol OS
 
 Everything you see on this desktop is backed by a real Alpine Linux system
 running inside your browser.

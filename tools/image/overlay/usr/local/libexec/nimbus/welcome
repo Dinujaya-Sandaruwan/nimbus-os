@@ -27,7 +27,7 @@ done </proc/meminfo
 # The wordmark runs blue to pink, which reads on the dark and the light theme.
 mark=
 step=0
-for letter in N I M B U S ' ' O S; do
+for letter in P E P O L ' ' O S; do
 	red=$((59 + step * 21))
 	green=$((130 - step * 8))
 	blue=$((246 - step * 13))

@@ -175,7 +175,7 @@ job() {
 }
 
 power() {
-	intro='Restart or shut down Nimbus from the desktop instead.'
+	intro='Restart or shut down Pepol from the desktop instead.'
 	instead
 }
 
