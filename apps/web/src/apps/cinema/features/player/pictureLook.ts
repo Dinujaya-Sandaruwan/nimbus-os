@@ -95,17 +95,20 @@ export function lookStyle(look: PictureLook, objectFit: CSSProperties['objectFit
 
 /**
  * How much of the box's height the picture takes, once its shape, fit, turn and zoom are applied.
- * The rest is the black bars above and below it.
+ * The rest is the black bars above and below it, including any drawn into the film itself:
+ * `bakedBars` is the share of the frame's height each of those takes.
  */
 export function pictureHeight(
   box: { width: number; height: number },
   film: { width: number; height: number },
   look: PictureLook,
   objectFit: CSSProperties['objectFit'],
+  bakedBars = 0,
 ): number {
   if (look.aspect === 'auto' && objectFit !== 'contain') return box.height;
   const ratio = look.aspect === 'auto' ? film.width / film.height : RATIOS[look.aspect];
   if (!Number.isFinite(ratio) || ratio <= 0) return box.height;
   const across = look.rotate % 180 === 0 ? ratio : 1 / ratio;
-  return Math.min(box.height, Math.min(box.height, box.width / across) * look.zoom);
+  const drawn = look.aspect === 'auto' && look.rotate % 180 === 0 ? 1 - 2 * bakedBars : 1;
+  return Math.min(box.height, Math.min(box.height, box.width / across) * look.zoom * drawn);
 }

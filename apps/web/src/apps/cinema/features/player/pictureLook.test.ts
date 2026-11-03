@@ -77,6 +77,13 @@ describe('pictureHeight', () => {
     expect(pictureHeight(box, film, PLAIN_LOOK, 'contain')).toBeCloseTo(469, 0);
   });
 
+  it('leaves out bars drawn into the frames', () => {
+    const coded = { width: 1920, height: 1080 };
+    expect(pictureHeight(box, coded, PLAIN_LOOK, 'contain')).toBeCloseTo(630, 0);
+    expect(pictureHeight(box, coded, PLAIN_LOOK, 'contain', 0.12)).toBeCloseTo(478.8, 0);
+    expect(pictureHeight(box, coded, PLAIN_LOOK, 'cover', 0.12)).toBe(680);
+  });
+
   it('fills the height for a film cut to fit or stretched', () => {
     expect(pictureHeight(box, film, PLAIN_LOOK, 'cover')).toBe(680);
     expect(pictureHeight(box, film, PLAIN_LOOK, 'fill')).toBe(680);

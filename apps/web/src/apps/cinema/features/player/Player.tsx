@@ -44,6 +44,7 @@ import { PlayerPanel } from './PlayerPanel';
 import { saveFrame } from './screenshot';
 import { SeekBar } from './SeekBar';
 import { releaseAudio, useAudioBoost } from './useAudioBoost';
+import { useBakedBars } from './useBakedBars';
 import { useFilmSource } from './useFilmSource';
 import { useFullScreen } from './useFullScreen';
 import { useMediaSession } from './useMediaSession';
@@ -232,6 +233,7 @@ export function Player({
   }, [video, resumed]);
 
   useSavedPlace(video, film.id);
+  const bakedBars = useBakedBars(video, state.playing, film.id);
 
   useEffect(() => {
     if (!video) return undefined;
@@ -485,6 +487,7 @@ export function Player({
       { width: video?.videoWidth ?? 0, height: video?.videoHeight ?? 0 },
       look,
       objectFit,
+      bakedBars,
     );
   const chapter = chapterAt(chapters, state.time);
   const problem = loaded?.problem ?? null;
