@@ -185,7 +185,17 @@
   border: 2px solid rgb(255 255 255 / 25%);
   border-top-color: #fff;
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  opacity: 0;
+  animation:
+    spin 0.8s linear infinite,
+    appear 0.15s ease 0.12s forwards;
+}
+
+/* Held back a moment, so a track that reads at once doesn't flash it. */
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes spin {
