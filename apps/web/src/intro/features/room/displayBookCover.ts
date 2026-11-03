@@ -6,12 +6,12 @@ import { createRng } from '@/intro/shared/textures/noise';
 /** Cover canvas height; tall enough that the title stays sharp right up at the shelf. */
 const HEIGHT = 1024;
 
-/** Lining figures (Georgia's old-style 4 would drop below the 8). */
 const DISPLAY = 'Didot, "Bodoni 72", "Times New Roman", Times, serif';
 const TEXT = '"Times New Roman", Times, Georgia, serif';
 
-const INK = '#1b1714';
-const RED = '#a5201c';
+const RED = '#d4401f';
+const BLUE = '#2a3d8f';
+const GOLD = '#d8b566';
 
 /** Text centred on x with extra space between the letters, measured by hand for every browser. */
 function spaced(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, gap: number) {
@@ -27,133 +27,19 @@ function spaced(ctx: CanvasRenderingContext2D, text: string, x: number, y: numbe
   ctx.textAlign = 'center';
 }
 
-/** Aged paper: a warm cream that browns towards the edges, flecked and faintly fibrous. */
-function parchment(ctx: CanvasRenderingContext2D, w: number, h: number, rng: () => number) {
-  ctx.fillStyle = '#ecdcb6';
+/** Printed card: the ink a little uneven, darker towards the edges. */
+function field(ctx: CanvasRenderingContext2D, w: number, h: number, rng: () => number) {
+  ctx.fillStyle = RED;
   ctx.fillRect(0, 0, w, h);
-  const glow = ctx.createRadialGradient(w * 0.5, h * 0.45, h * 0.08, w * 0.5, h * 0.5, h * 0.72);
-  glow.addColorStop(0, 'rgba(250,240,214,0.75)');
-  glow.addColorStop(0.6, 'rgba(236,220,182,0)');
-  glow.addColorStop(1, 'rgba(150,108,58,0.38)');
-  ctx.fillStyle = glow;
+  const shade = ctx.createRadialGradient(w / 2, h * 0.45, h * 0.1, w / 2, h / 2, h * 0.75);
+  shade.addColorStop(0, 'rgba(255,140,90,0.12)');
+  shade.addColorStop(0.65, 'rgba(0,0,0,0)');
+  shade.addColorStop(1, 'rgba(60,8,0,0.28)');
+  ctx.fillStyle = shade;
   ctx.fillRect(0, 0, w, h);
-  // Long, faint fibres and mottling.
-  for (let n = 0; n < 900; n++) {
-    const dark = rng() > 0.45;
-    ctx.fillStyle = dark
-      ? `rgba(130,96,54,${0.04 + rng() * 0.06})`
-      : `rgba(255,248,228,${0.05 + rng() * 0.08})`;
-    ctx.fillRect(rng() * w, rng() * h, 2 + rng() * 26, 1 + rng() * 1.6);
-  }
-  // Foxing: a few small brown spots.
-  for (let n = 0; n < 26; n++) {
-    const r = 1.5 + rng() * 5;
-    ctx.fillStyle = `rgba(140,92,40,${0.08 + rng() * 0.14})`;
-    ctx.beginPath();
-    ctx.arc(rng() * w, rng() * h, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-/** Thin black rules either side of a red one, with a small diamond at each corner. */
-function border(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  const rule = (inset: number, color: string, width: number) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
-  };
-  rule(30, INK, 3);
-  rule(40, RED, 5);
-  rule(50, INK, 1.6);
-  ctx.fillStyle = RED;
-  for (const [x, y] of [
-    [40, 40],
-    [w - 40, 40],
-    [40, h - 40],
-    [w - 40, h - 40],
-  ] as const) {
-    ctx.beginPath();
-    ctx.moveTo(x, y - 13);
-    ctx.lineTo(x + 13, y);
-    ctx.lineTo(x, y + 13);
-    ctx.lineTo(x - 13, y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-}
-
-/** A thin rule with a lozenge in its middle, between the lines of type. */
-function divider(ctx: CanvasRenderingContext2D, cx: number, y: number, half: number) {
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx - half, y);
-  ctx.lineTo(cx - 14, y);
-  ctx.moveTo(cx + 14, y);
-  ctx.lineTo(cx + half, y);
-  ctx.stroke();
-  ctx.fillStyle = RED;
-  ctx.beginPath();
-  ctx.moveTo(cx, y - 7);
-  ctx.lineTo(cx + 9, y);
-  ctx.lineTo(cx, y + 7);
-  ctx.lineTo(cx - 9, y);
-  ctx.closePath();
-  ctx.fill();
-}
-
-/** A laurel wreath, open at the top, around a small red crown: the classical device at the foot. */
-function emblem(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
-  ctx.fillStyle = INK;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.5;
-  for (const side of [-1, 1]) {
-    // The stem sweeps up from the tie at the bottom, leaves alternating out and in.
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, Math.PI / 2, Math.PI / 2 + side * 2.4, side < 0);
-    ctx.stroke();
-    for (let i = 0; i < 7; i++) {
-      const a = Math.PI / 2 + side * (0.35 + i * 0.3);
-      const out = i % 2 === 0 ? 1 : -1;
-      const x = cx + Math.cos(a) * (r + out * 7);
-      const y = cy + Math.sin(a) * (r + out * 7);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(a + (side * Math.PI) / 2 + out * side * 0.5);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 4.5, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-  // The ribbon tying the two branches.
-  ctx.beginPath();
-  ctx.arc(cx, cy + r, 5, 0, Math.PI * 2);
-  ctx.fill();
-  // A three-pointed crown inside.
-  const s = r * 0.52;
-  ctx.fillStyle = RED;
-  ctx.beginPath();
-  ctx.moveTo(cx - s, cy + s * 0.55);
-  ctx.lineTo(cx - s, cy - s * 0.35);
-  ctx.lineTo(cx - s * 0.5, cy + s * 0.05);
-  ctx.lineTo(cx, cy - s * 0.6);
-  ctx.lineTo(cx + s * 0.5, cy + s * 0.05);
-  ctx.lineTo(cx + s, cy - s * 0.35);
-  ctx.lineTo(cx + s, cy + s * 0.55);
-  ctx.closePath();
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = INK;
-  ctx.fillRect(cx - s, cy + s * 0.55, s * 2, s * 0.22);
-  for (const x of [-s, 0, s]) {
-    ctx.beginPath();
-    ctx.arc(cx + x, cy - (x === 0 ? s * 0.6 : s * 0.35) - 5, 5, 0, Math.PI * 2);
-    ctx.fill();
+  for (let n = 0; n < 700; n++) {
+    ctx.fillStyle = rng() > 0.5 ? 'rgba(255,190,150,0.035)' : 'rgba(70,10,0,0.04)';
+    ctx.fillRect(rng() * w, rng() * h, 2 + rng() * 20, 1 + rng() * 1.5);
   }
 }
 
@@ -181,11 +67,11 @@ function wear(ctx: CanvasRenderingContext2D, w: number, h: number, rng: () => nu
 }
 
 /**
- * The front cover of The 48 Laws of Power, drawn in the spirit of the
- * familiar paperback rather than copied from it: aged parchment inside a
- * thin black and red frame, the author across the head, the title in big
- * high-contrast serif with a red 48 filling the middle, and a laurel-wreathed
- * crown at the foot. `aspect` is width over height.
+ * The front cover of The 48 Laws of Power, in the colours its paperback is
+ * known by: a red-orange card with a deep blue band down the middle and the
+ * title in gold, POWER stacked a letter at a time. Drawn here, not a picture
+ * of the printed cover, with no publisher's mark or seal. `aspect` is width
+ * over height.
  */
 export function powerCoverTexture(aspect: number): Texture {
   const h = HEIGHT;
@@ -193,39 +79,26 @@ export function powerCoverTexture(aspect: number): Texture {
   const cx = w / 2;
   const { canvas, ctx } = createCanvas(w, h);
   const rng = createRng(48);
-  parchment(ctx, w, h, rng);
-  border(ctx, w, h);
+  field(ctx, w, h, rng);
+
+  const band = w * 0.36;
+  ctx.fillStyle = BLUE;
+  ctx.fillRect(cx - band / 2, 0, band, h);
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = INK;
-  ctx.font = `600 46px ${TEXT}`;
-  spaced(ctx, 'ROBERT GREENE', cx, 140, 7);
-  divider(ctx, cx, 180, w * 0.3);
+  ctx.fillStyle = GOLD;
+  ctx.font = `600 27px ${TEXT}`;
+  ctx.fillText('THE 48 LAWS OF', cx, 60, band - 20);
 
-  // THE in red, setting up the 48 beneath it.
-  ctx.fillStyle = RED;
-  ctx.font = `600 58px ${DISPLAY}`;
-  spaced(ctx, 'THE', cx, 262, 14);
+  ctx.font = `500 168px ${DISPLAY}`;
+  Array.from('POWER').forEach((letter, index) => {
+    ctx.fillText(letter, cx, 226 + index * 160, band - 16);
+  });
 
-  // The 48, red with a black keyline and a faint drop shadow, as large as the frame allows.
-  ctx.font = `700 330px ${DISPLAY}`;
-  ctx.fillStyle = 'rgba(60,30,20,0.28)';
-  ctx.fillText('48', cx + 6, 556 + 6, w - 150);
-  ctx.fillStyle = RED;
-  ctx.fillText('48', cx, 556, w - 150);
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 3;
-  ctx.strokeText('48', cx, 556, w - 150);
-
-  ctx.fillStyle = INK;
-  ctx.font = `600 86px ${DISPLAY}`;
-  spaced(ctx, 'LAWS OF', cx, 664, 10);
-  ctx.font = `700 118px ${DISPLAY}`;
-  spaced(ctx, 'POWER', cx, 782, 8);
-
-  divider(ctx, cx, 822, w * 0.3);
-  emblem(ctx, cx, 898, 52);
+  ctx.font = `600 28px ${TEXT}`;
+  spaced(ctx, 'ROBERT', cx, 950, 3);
+  spaced(ctx, 'GREENE', cx, 986, 3);
   wear(ctx, w, h, rng);
   return canvasTexture(canvas);
 }
