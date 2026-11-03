@@ -1,35 +1,43 @@
 import { AppIcon, type IconProps } from '../AppIcon';
 
-/** A dark window with a title strip, a bright prompt and a block cursor. */
+/** A black screen set in a brushed silver bezel, with a plain white prompt on it. */
 export function TerminalIcon(props: IconProps) {
   return (
     <AppIcon
       {...props}
       label="Terminal"
-      background={['#14181f', '#0a0c11', '#05060a']}
+      background={['#f6f7f9', '#d3d7dd', '#9fa6b0']}
       defs={(id) => (
-        <linearGradient id={`${id}-strip`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5a6070" />
-          <stop offset="1" stopColor="#343844" />
-        </linearGradient>
+        <>
+          <linearGradient id={`${id}-screen`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#2b303b" />
+            <stop offset="0.5" stopColor="#14171d" />
+            <stop offset="1" stopColor="#090a0e" />
+          </linearGradient>
+          <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.14" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+        </>
       )}
     >
       {(id) => (
         <>
-          <rect x="0" y="0" width="100" height="28" fill={`url(#${id}-strip)`} />
-          <rect x="0" y="28" width="100" height="1" fill="#000" fillOpacity="0.6" />
-          <circle cx="21" cy="18" r="3.4" fill="#ff6259" />
-          <circle cx="32" cy="18" r="3.4" fill="#ffc53d" />
-          <circle cx="43" cy="18" r="3.4" fill="#35d07a" />
+          <rect x="12" y="13" width="76" height="74" rx="9" fill="#5d636e" />
+          <rect x="13.5" y="14.5" width="73" height="71" rx="7.5" fill={`url(#${id}-screen)`} />
           <path
-            d="M23 47l15 13-15 13"
+            d="M13.5 22a7.5 7.5 0 0 1 7.5-7.5h58a7.5 7.5 0 0 1 7.5 7.5v18c-22 7-51 7-73 0z"
+            fill={`url(#${id}-glass)`}
+          />
+          <path
+            d="M27 38l17 13-17 13"
             fill="none"
-            stroke="#5dffa8"
-            strokeWidth="8"
+            stroke="#fff"
+            strokeWidth="8.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <rect x="46" y="47" width="14" height="27" rx="1.5" fill="#f2fff8" />
+          <rect x="49" y="60" width="24" height="8.5" rx="2.5" fill="#fff" />
         </>
       )}
     </AppIcon>
