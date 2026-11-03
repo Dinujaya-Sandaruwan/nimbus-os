@@ -384,10 +384,10 @@
 }
 
 .fontList {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin: 0 calc(var(--space-2) * -1);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin: 0 calc(var(--space-1) * -1);
 }
 
 .fontItem {
@@ -400,8 +400,9 @@
   border-radius: var(--radius-xs);
   background: transparent;
   color: var(--text-primary);
-  font-size: 15px;
+  font-size: 14px;
   cursor: default;
+  white-space: nowrap;
 }
 
 .fontItem:hover {
