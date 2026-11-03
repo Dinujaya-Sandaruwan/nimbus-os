@@ -50,6 +50,7 @@ import { gridColumns } from './shelf';
 import { Sidebar } from './Sidebar';
 import { sortEntries, type SortKey, type SortOrder } from './sort';
 import { Toolbar, type ViewMode } from './Toolbar';
+import { useMarquee } from './useMarquee';
 import { useSelection } from './useSelection';
 import { useThumbnails } from './useThumbnails';
 import { GridView, ListView, type ItemHandlers } from './views';
@@ -69,12 +70,6 @@ export default function FilesApp({ args }: AppProps) {
   const [preview, setPreview] = useState<FileEntry | null>(null);
   const [info, setInfo] = useState<FileEntry | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
-  const [marquee, setMarquee] = useState<{
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  } | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const clipboard = useFileClipboard();
@@ -106,6 +101,7 @@ export default function FilesApp({ args }: AppProps) {
 
   const order = useMemo(() => entries.map((e) => e.path), [entries]);
   const selection = useSelection(order);
+  const { marquee, onBackgroundPointerDown } = useMarquee(contentRef, selection);
   const thumbnails = useThumbnails(entries);
   const selectedEntries = entries.filter((e) => selection.selected.has(e.path));
 
@@ -564,65 +560,6 @@ export default function FilesApp({ args }: AppProps) {
     } else if (event.key === 'Escape') {
       selection.clear();
     }
-  };
-
-  /* ------------------------------------------------ marquee selection */
-
-  const onBackgroundPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (
-      event.button !== 0 ||
-      (event.target !== event.currentTarget.firstElementChild &&
-        event.target !== event.currentTarget)
-    )
-      return;
-    const container = contentRef.current;
-    if (!container) return;
-    container.focus({ preventScroll: true });
-    const additive = event.shiftKey || event.ctrlKey || event.metaKey;
-    const initial = additive ? new Set(selection.selected) : new Set<string>();
-    if (!additive) selection.clear();
-    const origin = container.getBoundingClientRect();
-    const start = {
-      x: event.clientX - origin.left + container.scrollLeft,
-      y: event.clientY - origin.top + container.scrollTop,
-    };
-    const element = event.currentTarget;
-    element.setPointerCapture(event.pointerId);
-
-    const onMove = (e: PointerEvent) => {
-      const x = e.clientX - origin.left + container.scrollLeft;
-      const y = e.clientY - origin.top + container.scrollTop;
-      const rect = {
-        x: Math.min(start.x, x),
-        y: Math.min(start.y, y),
-        width: Math.abs(x - start.x),
-        height: Math.abs(y - start.y),
-      };
-      setMarquee(rect);
-      const hits = new Set(initial);
-      container.querySelectorAll<HTMLElement>('[data-path]').forEach((item) => {
-        const r = item.getBoundingClientRect();
-        const ix = r.left - origin.left + container.scrollLeft;
-        const iy = r.top - origin.top + container.scrollTop;
-        if (
-          ix < rect.x + rect.width &&
-          ix + r.width > rect.x &&
-          iy < rect.y + rect.height &&
-          iy + r.height > rect.y
-        ) {
-          const itemPath = item.dataset.path;
-          if (itemPath) hits.add(itemPath);
-        }
-      });
-      selection.set(hits);
-    };
-    const onUp = () => {
-      element.removeEventListener('pointermove', onMove);
-      element.removeEventListener('pointerup', onUp);
-      setMarquee(null);
-    };
-    element.addEventListener('pointermove', onMove);
-    element.addEventListener('pointerup', onUp);
   };
 
   /* ---------------------------------------------------------- render */
