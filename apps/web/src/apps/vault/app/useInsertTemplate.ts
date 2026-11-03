@@ -53,10 +53,7 @@ export function useInsertTemplate(
         // Being read, the note has no caret, so it goes on the end.
         const { text } = store.get(note);
         const end = { from: text.length, to: text.length };
-        store.edit(
-          note,
-          applyChanges(text, templateChanges(text, end, rendered, { ownLine: true })),
-        );
+        store.edit(note, applyChanges(text, templateChanges(text, end, rendered)));
       };
       void track(
         work().catch((error: unknown) => reportError('Couldn’t insert the template', error)),

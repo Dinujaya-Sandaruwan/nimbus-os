@@ -2,7 +2,15 @@ import { ensureSyntaxTree } from '@codemirror/language';
 import { EditorSelection, EditorState, type StateCommand } from '@codemirror/state';
 import { describe, expect, it } from 'vitest';
 
-import { addLink, enterInList, indentLess, indentMore, toggleBold, toggleItalic } from './commands';
+import {
+  addLink,
+  codeBlockAt,
+  enterInList,
+  indentLess,
+  indentMore,
+  toggleBold,
+  toggleItalic,
+} from './commands';
 import { noteLanguage } from './syntax';
 
 /** Runs a command on text where | marks the caret, or two of them a selection. */
@@ -89,5 +97,40 @@ describe('Cmd+K', () => {
   });
   it('starts an empty link at its text', () => {
     expect(run(addLink, 'a |').shown).toBe('a [|]()');
+  });
+});
+
+describe('codeBlockAt', () => {
+  const at = (doc: string, pos: number) => {
+    const state = EditorState.create({ doc, extensions: noteLanguage });
+    ensureSyntaxTree(state, doc.length, 5000);
+    return codeBlockAt(state, pos);
+  };
+
+  it('finds the fenced block around a place, and knows it closes', () => {
+    const doc = 'a\n```js\nconst b = 1;\n\nc\n```\nd';
+    const block = { from: 2, to: 27, closed: true };
+    expect(at(doc, 10)).toEqual(block);
+    expect(at(doc, 22)).toEqual(block);
+    expect(at(doc, 27)).toEqual(block);
+    expect(at(doc, 1)).toBeNull();
+    expect(at(doc, 28)).toBeNull();
+  });
+
+  it('knows when a fence never closes', () => {
+    const doc = 'a\n```\nb\n\nc';
+    expect(at(doc, 7)).toEqual({ from: 2, to: doc.length, closed: false });
+    expect(at(doc, doc.length)).toEqual({ from: 2, to: doc.length, closed: false });
+    expect(at('```', 3)).toEqual({ from: 0, to: 3, closed: false });
+  });
+
+  it('finds an indented block and one in a list', () => {
+    expect(at('a\n\n    code\n\nb', 8)).toEqual({ from: 7, to: 11, closed: true });
+    const listed = '- a\n\n  ```\n  b\n  ```\n';
+    expect(at(listed, 13)).toMatchObject({ closed: true });
+  });
+
+  it('isn’t fooled by inline code', () => {
+    expect(at('a `b` c', 3)).toBeNull();
   });
 });

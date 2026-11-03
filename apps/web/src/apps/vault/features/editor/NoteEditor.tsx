@@ -25,6 +25,7 @@ import {
 import { NOTE_END, READING_LINE } from '../../shared/topLine';
 import type { NoteTarget, VaultIo, VaultNavigator } from '../../shared/types';
 
+import { codeBlockAt, type CodeBlockSpan } from './commands';
 import { refreshPreview, type EditorEnv, type EnvRef } from './env';
 import {
   createNoteState,
@@ -44,8 +45,8 @@ export interface NoteEditorHandle {
   edit(
     build: (
       text: string,
-      selection: { from: number; to: number },
-    ) => readonly { from: number; to: number; insert: string }[],
+      selection: { from: number; to: number; code: CodeBlockSpan | null },
+    ) => readonly { from: number; to: number; insert: string; tail?: number }[],
   ): void;
 }
 
@@ -141,11 +142,17 @@ export function NoteEditor(props: NoteEditorProps) {
       edit(build) {
         const view = viewRef.current;
         if (!view) return;
-        const { from, to } = view.state.selection.main;
-        const changes = view.state.changes(build(view.state.doc.toString(), { from, to }));
+        const { state } = view;
+        const { from, to } = state.selection.main;
+        const code = codeBlockAt(state, to) ?? codeBlockAt(state, from);
+        const built = build(state.doc.toString(), { from, to, code });
+        const changes = state.changes(built);
+        const main = built.find((change) => change.tail !== undefined);
         view.dispatch({
           changes,
-          selection: { anchor: changes.mapPos(to, 1) },
+          selection: {
+            anchor: main ? changes.mapPos(main.to, 1) - (main.tail ?? 0) : changes.mapPos(to, 1),
+          },
           scrollIntoView: true,
           userEvent: 'input.paste',
         });

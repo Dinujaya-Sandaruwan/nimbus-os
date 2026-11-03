@@ -240,6 +240,25 @@ describe('writing in from outside', () => {
     });
     expect(doc()).toBe('one two');
   });
+
+  it('says when the caret is in code, and leaves it where it’s told', () => {
+    const handle = createRef<NoteEditorHandle>();
+    const text = 'a\n```\nb\n```\nc';
+    const props = propsFor(text, `test-${String(++sessions)}`);
+    render(<NoteEditor {...props} handle={handle} />);
+    act(() => {
+      viewOf().dispatch({ selection: { anchor: 7 } });
+      handle.current?.edit((_, { code }) => {
+        expect(code).toEqual({ from: 2, to: 11, closed: true });
+        return [
+          { from: 0, to: 0, insert: 'top\n' },
+          { from: 12, to: 12, insert: 'X\n', tail: 1 },
+        ];
+      });
+    });
+    expect(doc()).toBe('top\na\n```\nb\n```\nX\nc');
+    expect(viewOf().state.selection.main.head).toBe(doc().indexOf('X') + 1);
+  });
 });
 
 describe('telling the outline where the reading is', () => {

@@ -2,6 +2,15 @@ export interface TextChange {
   from: number;
   to: number;
   insert: string;
+  /** On what the caret should follow: how much of the end of `insert` comes after it. */
+  tail?: number;
+}
+
+/** Where a template is to go: the selection, and the code block it's in, if any. */
+export interface TemplateSpot {
+  from: number;
+  to: number;
+  code?: { from: number; to: number; closed: boolean } | null;
 }
 
 const FRONTMATTER = /^---\n(?:([\s\S]*?)\n)?---[ \t]*(?:\n|$)/;
@@ -18,17 +27,37 @@ function properties(front: string): { key: string; text: string }[] {
   return found;
 }
 
+const lineStart = (text: string, at: number) => text.lastIndexOf('\n', at - 1) + 1;
+
+function lineEnd(text: string, at: number): number {
+  const end = text.indexOf('\n', at);
+  return end === -1 ? text.length : end;
+}
+
+/**
+ * Where a template's text goes: over what's selected, or else by the caret, without
+ * cutting the line it's on in two. Out of a code block, it follows the block, unless
+ * the block never closes, when anything after it would still be code.
+ */
+function placeBody(note: string, spot: TemplateSpot, floor: number) {
+  const { code } = spot;
+  if (code) {
+    const at = code.closed ? lineEnd(note, code.to) : lineStart(note, code.from);
+    return { from: Math.max(at, floor), to: Math.max(at, floor) };
+  }
+  const from = Math.max(spot.from, floor);
+  const to = Math.max(spot.to, floor);
+  if (from !== to || from === lineStart(note, from)) return { from, to };
+  const end = lineEnd(note, from);
+  return { from: end, to: end };
+}
+
 /**
  * What putting a template into a note changes. A template's properties join the
  * note's own at the top, those it already has staying as they are, as Obsidian does,
- * and the rest goes at the caret, which can't be inside the properties.
+ * and the rest goes on lines of its own by the caret, outside the properties.
  */
-export function templateChanges(
-  note: string,
-  at: { from: number; to: number },
-  rendered: string,
-  { ownLine = false }: { ownLine?: boolean } = {},
-): TextChange[] {
+export function templateChanges(note: string, at: TemplateSpot, rendered: string): TextChange[] {
   const template = FRONTMATTER.exec(rendered);
   const own = FRONTMATTER.exec(note);
   const changes: TextChange[] = [];
@@ -49,14 +78,10 @@ export function templateChanges(
 
   const body = template ? rendered.slice(template[0].length) : rendered;
   if (body) {
-    const floor = own?.[0].length ?? 0;
-    const from = Math.max(at.from, floor);
-    const needsLine = ownLine && from > 0 && note[from - 1] !== '\n';
-    changes.push({
-      from,
-      to: Math.max(at.to, floor),
-      insert: needsLine ? `\n${body}` : body,
-    });
+    const { from, to } = placeBody(note, at, own?.[0].length ?? 0);
+    const before = from > 0 && note[from - 1] !== '\n' ? '\n' : '';
+    const after = to < note.length && note[to] !== '\n' && !body.endsWith('\n') ? '\n' : '';
+    changes.push({ from, to, insert: before + body + after, tail: after.length });
   }
   return changes;
 }

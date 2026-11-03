@@ -23,19 +23,29 @@ const mainSelection = (state: EditorState) => ({
   end: state.selection.main.to,
 });
 
-function inCode(state: EditorState, pos: number): boolean {
+export interface CodeBlockSpan {
+  from: number;
+  to: number;
+  /** A fence with no closing fence runs on to the end of the note. */
+  closed: boolean;
+}
+
+export function codeBlockAt(state: EditorState, pos: number): CodeBlockSpan | null {
   let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, -1);
   for (; node; node = node.parent) {
-    if (node.name === 'FencedCode' || node.name === 'CodeBlock') return true;
+    if (node.name === 'CodeBlock') return { from: node.from, to: node.to, closed: true };
+    if (node.name === 'FencedCode') {
+      return { from: node.from, to: node.to, closed: node.getChildren('CodeMark').length > 1 };
+    }
   }
-  return false;
+  return null;
 }
 
 /** Enter carries a list on, except in code, where "- " is just text. */
 export const enterInList: StateCommand = (target) => {
   const { state } = target;
   if (state.selection.ranges.length > 1 || !state.selection.main.empty) return false;
-  if (inCode(state, state.selection.main.head)) return false;
+  if (codeBlockAt(state, state.selection.main.head)) return false;
   return apply(target, continueList(state.doc.toString(), mainSelection(state)));
 };
 
