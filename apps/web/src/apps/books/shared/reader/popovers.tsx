@@ -1,6 +1,6 @@
 /** Floating controls both readers share: the selection bar, note editor and theme row. */
 import { Clipboard, Pencil, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { usePrefs } from '../prefs';
 import styles from '../panels.module.css';
@@ -106,13 +106,24 @@ export function NoteEditor({
 }) {
   const [text, setText] = useState(initial);
   const area = useRef<HTMLTextAreaElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    area.current?.focus();
+    area.current?.focus({ preventScroll: true });
   }, []);
   const left = Math.max(8, Math.min(stageWidth - 288, rect.left + rect.width / 2 - 140));
-  const top = Math.max(60, rect.top + rect.height + 8);
+  const below = Math.max(60, rect.top + rect.height + 8);
+  // Near the foot of the stage it opens above the text, so that Save isn't cut off.
+  useLayoutEffect(() => {
+    const element = box.current;
+    const stage = element?.parentElement;
+    if (!element || !stage) return;
+    const height = element.offsetHeight;
+    if (below + height <= stage.clientHeight - 8) return;
+    const above = rect.top - height - 8;
+    element.style.top = `${String(Math.max(60, Math.min(above, stage.clientHeight - height - 8)))}px`;
+  }, [below, rect.top]);
   return (
-    <div className={`${styles.popover} ${styles.noteEditor}`} style={{ left, top }}>
+    <div ref={box} className={`${styles.popover} ${styles.noteEditor}`} style={{ left, top: below }}>
       <textarea
         ref={area}
         value={text}
