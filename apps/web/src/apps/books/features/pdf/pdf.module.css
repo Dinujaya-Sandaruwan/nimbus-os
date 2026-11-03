@@ -172,7 +172,7 @@
 }
 
 /* Under the text, this stops a drag over the gaps from selecting everything after it. */
-.endOfContent {
+.textLayer .endOfContent {
   display: block;
   position: absolute;
   inset: 100% 0 0;
@@ -181,7 +181,7 @@
   user-select: none;
 }
 
-.selecting .endOfContent {
+.textLayer.selecting .endOfContent {
   top: 0;
 }
 
