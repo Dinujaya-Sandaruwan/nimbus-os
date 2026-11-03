@@ -1,0 +1,201 @@
+import {
+  Captions,
+  ListVideo,
+  Maximize,
+  Minimize,
+  Pause,
+  PictureInPicture2,
+  Play,
+  RotateCcw,
+  RotateCw,
+  Settings,
+  SkipBack,
+  SkipForward,
+  Volume1,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+
+import { clock } from '../../shared/time';
+
+import styles from './Player.module.css';
+
+export type PanelId = 'subtitles' | 'settings' | 'chapters' | 'help';
+
+interface IconButtonProps {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+  className?: string;
+  pressed?: boolean;
+  disabled?: boolean;
+}
+
+function IconButton({ label, onClick, children, className, pressed, disabled }: IconButtonProps) {
+  return (
+    <button
+      type="button"
+      className={`${styles.icon} ${className ?? ''}`}
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+interface Props {
+  playing: boolean;
+  time: number;
+  duration: number;
+  volume: number;
+  muted: boolean;
+  fullscreen: boolean;
+  panel: PanelId | null;
+  subtitlesOn: boolean;
+  hasChapters: boolean;
+  canPip: boolean;
+  onToggle: () => void;
+  onSeekBy: (by: number) => void;
+  onPrevious?: (() => void) | undefined;
+  onNext?: (() => void) | undefined;
+  onVolume: (volume: number) => void;
+  onMute: () => void;
+  onPanel: (panel: PanelId) => void;
+  onPip: () => void;
+  onFullscreen: () => void;
+}
+
+/** The row of buttons under the timeline. */
+export function Controls({
+  playing,
+  time,
+  duration,
+  volume,
+  muted,
+  fullscreen,
+  panel,
+  subtitlesOn,
+  hasChapters,
+  canPip,
+  onToggle,
+  onSeekBy,
+  onPrevious,
+  onNext,
+  onVolume,
+  onMute,
+  onPanel,
+  onPip,
+  onFullscreen,
+}: Props) {
+  const [remaining, setRemaining] = useState(false);
+  const silent = muted || volume === 0;
+  const VolumeIcon = silent ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+
+  return (
+    <div className={styles.buttons}>
+      <div className={styles.group}>
+        <IconButton
+          label={playing ? 'Pause' : 'Play'}
+          className={styles.playButton}
+          onClick={onToggle}
+        >
+          {playing ? (
+            <Pause size={22} fill="currentColor" />
+          ) : (
+            <Play size={22} fill="currentColor" />
+          )}
+        </IconButton>
+        {(onPrevious ?? onNext) && (
+          <>
+            <IconButton
+              label="Previous video"
+              className={styles.wide}
+              disabled={!onPrevious}
+              onClick={() => onPrevious?.()}
+            >
+              <SkipBack size={18} />
+            </IconButton>
+            <IconButton
+              label="Next video"
+              className={styles.wide}
+              disabled={!onNext}
+              onClick={() => onNext?.()}
+            >
+              <SkipForward size={18} />
+            </IconButton>
+          </>
+        )}
+        <IconButton label="Back 10 seconds" onClick={() => onSeekBy(-10)}>
+          <RotateCcw size={18} />
+        </IconButton>
+        <IconButton label="Forward 10 seconds" onClick={() => onSeekBy(10)}>
+          <RotateCw size={18} />
+        </IconButton>
+        <div className={styles.volume}>
+          <IconButton label={silent ? 'Sound on' : 'Mute'} onClick={onMute}>
+            <VolumeIcon size={19} />
+          </IconButton>
+          <input
+            type="range"
+            aria-label="Volume"
+            min={0}
+            max={2}
+            step={0.01}
+            value={silent ? 0 : volume}
+            style={{ '--level': `${((silent ? 0 : volume) / 2) * 100}%` } as React.CSSProperties}
+            onChange={(event) => onVolume(Number(event.target.value))}
+          />
+        </div>
+        <button
+          type="button"
+          className={styles.time}
+          title="Show time left or time passed"
+          onClick={() => setRemaining((was) => !was)}
+        >
+          {remaining ? `−${clock(duration - time)}` : clock(time)}
+          <span> / {clock(duration)}</span>
+        </button>
+      </div>
+      <div className={styles.group}>
+        <IconButton
+          label="Subtitles"
+          pressed={panel === 'subtitles'}
+          className={subtitlesOn ? styles.lit : undefined}
+          onClick={() => onPanel('subtitles')}
+        >
+          <Captions size={20} />
+        </IconButton>
+        {hasChapters && (
+          <IconButton
+            label="Chapters"
+            className={styles.wide}
+            pressed={panel === 'chapters'}
+            onClick={() => onPanel('chapters')}
+          >
+            <ListVideo size={20} />
+          </IconButton>
+        )}
+        <IconButton
+          label="Settings"
+          pressed={panel === 'settings'}
+          onClick={() => onPanel('settings')}
+        >
+          <Settings size={19} />
+        </IconButton>
+        {canPip && (
+          <IconButton label="Picture in picture" className={styles.wide} onClick={onPip}>
+            <PictureInPicture2 size={19} />
+          </IconButton>
+        )}
+        <IconButton label={fullscreen ? 'Leave full screen' : 'Full screen'} onClick={onFullscreen}>
+          {fullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+        </IconButton>
+      </div>
+    </div>
+  );
+}
