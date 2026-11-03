@@ -128,7 +128,7 @@ describe('sanitizeChapter', () => {
 
   it('treats a chapter title linked back to the contents as a title', async () => {
     const opening = await sanitizeChapter(
-      page('<p><a href="two.xhtml"><span>4</span> The Title</a></p><p>Prose with <a href="two.xhtml">a link</a> in it.</p>'),
+      page(`<p><a href="two.xhtml"><span>4</span> The Title</a></p>${'<p>Prose with a note.<sup><a href="two.xhtml">1</a></sup></p>'.repeat(6)}`),
       ctx,
     );
     expect(opening.body.match(/data-nb-title/g)).toHaveLength(1);

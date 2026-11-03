@@ -126,6 +126,8 @@ async function cleanElement(el: Element, ctx: ChapterContext): Promise<void> {
 /** How far into a chapter a title can start, and how many a chapter can have. */
 const TITLE_REACH = 200;
 const TITLE_LIMIT = 4;
+/** Note marks are links alone in a `sup` too, so the link must have a whole line to itself. */
+const TITLE_LINE = 'p,div,li,center,section,header';
 
 /**
  * Books often link a chapter's title back to the contents, in a plain paragraph rather
@@ -135,7 +137,8 @@ const TITLE_LIMIT = 4;
 function markTitleLinks(root: Element): void {
   const whole = [...root.querySelectorAll('a[data-nb-spine],a[data-nb-url]')].filter((link) => {
     const text = link.textContent.trim();
-    return text !== '' && link.parentElement?.textContent.trim() === text;
+    const line = link.parentElement;
+    return text !== '' && line?.matches(TITLE_LINE) === true && line.textContent.trim() === text;
   });
   if (whole.length === 0 || whole.length > TITLE_LIMIT) return;
   const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
