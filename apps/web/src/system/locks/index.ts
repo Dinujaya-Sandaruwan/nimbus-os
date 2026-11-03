@@ -82,6 +82,7 @@ export async function unlockFolder(root: string, password: string): Promise<Unlo
   } catch {
     return 'failed';
   }
+  listingCache.forget(root);
   setUnlocked(root, true);
   return 'unlocked';
 }

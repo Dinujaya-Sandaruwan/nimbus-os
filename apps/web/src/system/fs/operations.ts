@@ -14,9 +14,23 @@ import {
   trashCount,
   trashFilesDir,
 } from '@/system/fs/trash';
+import { isShut, whyProtected } from '@/system/locks';
 
 export function reportError(title: string, error: unknown): void {
   notify({ appId: 'files', title, body: error instanceof Error ? error.message : String(error) });
+}
+
+/** Says so if any of these is protected from being moved, copied or deleted. */
+function refused(paths: string[], title: string): boolean {
+  const home = fs.home();
+  for (const path of paths) {
+    const reason = whyProtected(path, home);
+    if (reason) {
+      reportError(title, new Error(reason));
+      return true;
+    }
+  }
+  return false;
 }
 
 async function namesIn(dir: string): Promise<string[]> {
@@ -48,6 +62,7 @@ export async function newTextFile(dir: string): Promise<string | null> {
 export async function renameItem(path: string, name: string): Promise<string | null> {
   const trimmed = name.trim();
   if (!trimmed || trimmed === basename(path)) return null;
+  if (refused([path], 'Couldn’t rename')) return null;
   if (trimmed.includes('/')) {
     reportError('Couldn’t rename', new Error('Names can’t contain “/”.'));
     return null;
@@ -64,6 +79,7 @@ export async function renameItem(path: string, name: string): Promise<string | n
 
 export async function duplicate(paths: string[]): Promise<string[]> {
   const created: string[] = [];
+  if (refused(paths, 'Couldn’t duplicate')) return created;
   for (const path of paths) {
     try {
       const dir = dirname(path);
@@ -84,6 +100,12 @@ export async function transfer(
   mode: 'copy' | 'move',
 ): Promise<string[]> {
   const done: string[] = [];
+  const title = `Couldn’t ${mode}`;
+  if (refused(paths, title)) return done;
+  if (isShut(dir, fs.home())) {
+    reportError(title, new Error('That folder is password protected. Unlock it first.'));
+    return done;
+  }
   for (const path of paths) {
     if (mode === 'move' && dirname(path) === dir) continue;
     if (dir === path || dir.startsWith(`${path}/`)) {
@@ -110,6 +132,7 @@ export async function transfer(
 }
 
 export async function trash(paths: string[]): Promise<void> {
+  if (refused(paths, 'Couldn’t move to the Trash')) return;
   try {
     await moveToTrash(paths);
     playSound('trash');
@@ -182,6 +205,7 @@ export async function importEntries(entries: FileSystemEntry[], dir: string): Pr
 
 /** Saves a file from Linux to the host computer's downloads. */
 export async function download(path: string): Promise<void> {
+  if (refused([path], 'Couldn’t download')) return;
   try {
     const data = await fs.read(path);
     const url = URL.createObjectURL(new Blob([data]));
@@ -202,7 +226,7 @@ const IRREVERSIBLE = 'You can’t undo this action.';
  * Trash record too. Returns whether anything was deleted.
  */
 export async function deletePermanently(paths: string[], windowId?: string): Promise<boolean> {
-  if (!paths.length) return false;
+  if (!paths.length || refused(paths, 'Couldn’t delete')) return false;
   const ok = await confirm({
     title:
       paths.length === 1
