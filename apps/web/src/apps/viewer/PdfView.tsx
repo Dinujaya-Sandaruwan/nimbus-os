@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import { useNearScreen } from '@/hooks/useNearScreen';
+import { usePageCanvas } from '@/hooks/usePageCanvas';
 import type { PDFDocumentProxy, PDFPageProxy } from '@/lib/pdf';
 
 import styles from './Viewer.module.css';
@@ -9,42 +11,6 @@ import type { Zoom } from './ImageView';
 interface PageSize {
   width: number;
   height: number;
-}
-
-/** Renders one page into a canvas at the given scale, sharp on HiDPI screens. */
-function usePageCanvas(page: PDFPageProxy | null, scale: number, visible: boolean) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!page || !canvas || !visible) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const viewport = page.getViewport({ scale: scale * ratio });
-    canvas.width = Math.floor(viewport.width);
-    canvas.height = Math.floor(viewport.height);
-    const task = page.render({ canvas, viewport });
-    task.promise.catch(() => undefined);
-    return () => task.cancel();
-  }, [page, scale, visible]);
-  return canvasRef;
-}
-
-/** Tracks whether an element is on (or near) screen. */
-function useNearScreen(root: HTMLElement | null, margin: string) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || !root) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry) setNear(entry.isIntersecting);
-      },
-      { root, rootMargin: margin },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [root, margin]);
-  return [ref, near] as const;
 }
 
 function Page({
