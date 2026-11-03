@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { booksPack, packMiddleware } from './books-pack-plugin';
+import { localPack, packMiddleware } from './local-pack-plugin';
 
 const BLOB = `${'ab12'.repeat(6)}.bin.zst`;
 
@@ -26,7 +26,7 @@ beforeAll(async () => {
   writeFileSync(join(pack, 'report.txt'), 'never served');
   writeFileSync(join(root, 'secret.txt'), 'never served');
 
-  const handle = packMiddleware(pack);
+  const handle = packMiddleware(pack, '/images/books/');
   server = createServer((req, res) =>
     handle(req, res, () => {
       res.statusCode = 404;
@@ -86,7 +86,7 @@ describe('serving the pack', () => {
   });
 
   it('has nothing to serve when there is no pack', () => {
-    const handle = packMiddleware(join(root, 'no-such-pack'));
+    const handle = packMiddleware(join(root, 'no-such-pack'), '/images/books/');
     let passedOn = false;
     handle(
       { method: 'GET', url: '/images/books/version.txt' } as never,
@@ -111,7 +111,7 @@ describe('building', () => {
       root: dir,
       configFile: false,
       logLevel: 'silent',
-      plugins: [booksPack(join(root, '.books-pack'))],
+      plugins: [localPack(join(root, '.books-pack'), 'books')],
       build: { outDir: join(dir, 'dist') },
     });
     return readdirSync(join(dir, 'dist'), { recursive: true }).map(String);
@@ -123,9 +123,9 @@ describe('building', () => {
     expect(files.filter((file) => /books|version\.txt|\.bin\.zst/.test(file))).toEqual([]);
   });
 
-  it('refuses to publish books left in public/', async () => {
+  it('refuses to publish a pack left in public/', async () => {
     const dir = site('careless');
     mkdirSync(join(dir, 'public', 'images', 'books'), { recursive: true });
-    await expect(buildSite(dir)).rejects.toThrow(/publish the books/);
+    await expect(buildSite(dir)).rejects.toThrow(/publish the owner's files/);
   });
 });

@@ -4,9 +4,6 @@ import { join } from 'node:path';
 
 import type { Plugin } from 'vite';
 
-/** Where machines look for the pack, beside the other images. */
-const ROUTE = '/images/books/';
-
 /** Everything a pack holds, in one flat folder. Nothing else is ever served. */
 const PACK_FILE = /^(?:version\.txt|index\.json\.gz|[0-9a-f]{24}\.bin\.zst)$/;
 
@@ -16,10 +13,10 @@ function cacheControl(name: string): string {
 }
 
 /** Answers for the files of a pack, and passes on anything else. */
-export function packMiddleware(dir: string) {
+export function packMiddleware(dir: string, route: string) {
   return (req: IncomingMessage, res: ServerResponse, next: () => void): void => {
     const pathname = (req.url ?? '').split('?')[0] ?? '';
-    const name = pathname.startsWith(ROUTE) ? pathname.slice(ROUTE.length) : '';
+    const name = pathname.startsWith(route) ? pathname.slice(route.length) : '';
     if ((req.method !== 'GET' && req.method !== 'HEAD') || !PACK_FILE.test(name)) {
       next();
       return;
@@ -46,30 +43,34 @@ export function packMiddleware(dir: string) {
 }
 
 /**
- * Serves the owner's books at /images/books/ from the development and preview
- * servers only. They are commercial books (docs/deploy.md), so they stay out of
- * `public/`, whose contents every build publishes, and a build refuses to run
- * if a copy has found its way in there.
+ * Serves a pack of the owner's files at /images/<folder>/, where machines look
+ * for it, from the development and preview servers only. These files aren't for
+ * publishing (docs/deploy.md), so they stay out of `public/`, whose contents
+ * every build publishes, and a build refuses to run if a copy has found its way
+ * in there.
  */
-export function booksPack(dir: string): Plugin {
+export function localPack(dir: string, folder: string): Plugin {
+  const route = `/images/${folder}/`;
   let publicDir = '';
   let building = false;
   return {
-    name: 'nimbus:books-pack',
+    name: `nimbus:${folder}-pack`,
     config: () => ({ server: { watch: { ignored: [`${dir}/**`] } } }),
     configResolved(config) {
       publicDir = config.publicDir;
       building = config.command === 'build';
     },
     configureServer(server) {
-      server.middlewares.use(packMiddleware(dir));
+      server.middlewares.use(packMiddleware(dir, route));
     },
     configurePreviewServer(server) {
-      server.middlewares.use(packMiddleware(dir));
+      server.middlewares.use(packMiddleware(dir, route));
     },
     buildStart() {
-      if (building && publicDir && existsSync(join(publicDir, 'images', 'books'))) {
-        this.error('public/images/books would publish the books: move it out before building');
+      if (building && publicDir && existsSync(join(publicDir, 'images', folder))) {
+        this.error(
+          `public/images/${folder} would publish the owner's files: move it out before building`,
+        );
       }
     },
   };

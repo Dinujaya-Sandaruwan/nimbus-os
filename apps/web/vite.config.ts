@@ -6,7 +6,7 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
-import { booksPack } from './books-pack-plugin.ts';
+import { localPack } from './local-pack-plugin.ts';
 import pkg from './package.json' with { type: 'json' };
 
 // The speech runtime Books serves itself rather than fetching from a CDN. It is a
@@ -68,7 +68,7 @@ export default defineConfig({
   plugins: [
     vscodeCssAsString,
     extensionTerminals,
-    booksPack(fileURLToPath(new URL('./.books-pack', import.meta.url))),
+    localPack(fileURLToPath(new URL('./.books-pack', import.meta.url)), 'books'),
     react(),
   ],
   // One page with no client-side routes, so no index.html fallback: missing
