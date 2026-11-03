@@ -25,6 +25,7 @@ import { registerRunButton } from './run/extension';
 import { registerExtensionRunner } from './run/folder-extension';
 import { workbenchServices } from './services';
 import { supportShellTasks } from './tasks';
+import { installWatermark } from './watermark';
 import { reopenWith, resolveTarget, workspacePath } from './workspace';
 
 const OPEN_VSX = 'https://open-vsx.org/vscode';
@@ -77,6 +78,7 @@ export async function start(): Promise<void> {
     { userHome: vscode.Uri.file(host.who().home) },
   );
   acceptDroppedPaths(host);
+  installWatermark();
   await Promise.all([
     exposeWorkbench(),
     registerRunButton(host),
