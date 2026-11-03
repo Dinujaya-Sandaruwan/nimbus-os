@@ -102,7 +102,14 @@ export class Machine {
     return this.consoleLines;
   }
 
-  async boot(options: { resume?: boolean; network?: BootOptions['network'] } = {}) {
+  async boot(
+    options: {
+      resume?: boolean;
+      network?: BootOptions['network'];
+      /** Run once the guest answers, before anything is told it's running. */
+      prepare?: () => Promise<void>;
+    } = {},
+  ) {
     if (this._status === 'booting' || this._status === 'running') return;
     this.setStatus('booting');
 
@@ -168,6 +175,7 @@ export class Machine {
         image: details.image,
         outdated: details.outdated,
       };
+      await options.prepare?.();
       this.events.emit('progress', { value: 1, message: 'Ready' });
       this.setStatus('running');
     } catch (error) {

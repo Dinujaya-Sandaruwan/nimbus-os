@@ -1,0 +1,95 @@
+/**
+ * Brings a machine up to date as it starts: the shell's prompt, greeting and
+ * messages, and the name of its account. A saved machine keeps the files it
+ * was created with when a newer image changes them, so these are put in place
+ * from here, on fresh and saved machines alike. The copies in the image's
+ * overlay are the originals.
+ */
+import commandHelp from '../../../../../tools/image/overlay/usr/local/libexec/nimbus/command-help?raw';
+import welcome from '../../../../../tools/image/overlay/usr/local/libexec/nimbus/welcome?raw';
+import services from '../../../../../tools/image/overlay/usr/local/lib/nimbus/command-help/services.sh?raw';
+import profile from '../../../../../tools/image/overlay/etc/profile.d/nimbus.sh?raw';
+
+import { getAccount, type UserAccount } from '../users';
+import { machine } from '../vm/machine';
+
+/** The machine's account. */
+export const OWNER = { name: 'dinujaya', fullName: 'Dinujaya' } as const;
+/** What images built before the account had a name called it. */
+const OLD_NAME = 'user';
+const OLD_FULL_NAME = 'Nimbus User';
+
+const STAMP = '/etc/nimbus/shell-files';
+
+interface GuestFile {
+  path: string;
+  mode: string;
+  text: string;
+}
+
+export const SHELL_FILES: GuestFile[] = [
+  { path: '/etc/profile.d/nimbus.sh', mode: '644', text: profile },
+  { path: '/usr/local/libexec/nimbus/welcome', mode: '755', text: welcome },
+  { path: '/usr/local/libexec/nimbus/command-help', mode: '755', text: commandHelp },
+  { path: '/usr/local/lib/nimbus/command-help/services.sh', mode: '644', text: services },
+];
+
+/** Changes when any of the files does, so a machine is only written to once per version. */
+export function shellFilesStamp(files: GuestFile[]): string {
+  let hash = 0x811c9dc5;
+  for (const { path, mode, text } of files) {
+    for (const char of `${path}\0${mode}\0${text}\0`) {
+      hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 0x01000193);
+    }
+  }
+  return (hash >>> 0).toString(16);
+}
+
+async function installShellFiles(): Promise<void> {
+  const stamp = shellFilesStamp(SHELL_FILES);
+  const { stdout } = await machine.agent.exec(`cat ${STAMP} 2>/dev/null`);
+  if (stdout.trim() === stamp) return;
+  for (const { path, mode, text } of SHELL_FILES) {
+    const folder = path.slice(0, path.lastIndexOf('/'));
+    const { code, stderr } = await machine.agent.exec(
+      `mkdir -p ${folder} && cat > ${path} && chmod ${mode} ${path}`,
+      { stdin: text },
+    );
+    if (code !== 0) throw new Error(stderr);
+  }
+  await machine.agent.exec(`mkdir -p ${STAMP.slice(0, STAMP.lastIndexOf('/'))} && cat > ${STAMP}`, {
+    stdin: `${stamp}\n`,
+  });
+}
+
+/**
+ * The shell script that renames the old account, keeping its id, files and any
+ * full name its owner chose. Does nothing once done or if there's no such
+ * account. The old home folder stays as a link, for paths apps have saved.
+ */
+export function renameAccountScript(): string {
+  const { name, fullName } = OWNER;
+  return [
+    `grep -q '^${name}:' /etc/passwd && exit 0`,
+    `grep -q '^${OLD_NAME}:' /etc/passwd || exit 0`,
+    `sed -i -E -e 's|^${OLD_NAME}:(.*):/home/${OLD_NAME}:|${name}:\\1:/home/${name}:|' -e '/^${name}:/s|:${OLD_FULL_NAME}(,[^:]*)?:|:${fullName}:|' /etc/passwd`,
+    `sed -i 's|^${OLD_NAME}:|${name}:|' /etc/shadow`,
+    `sed -i -E -e 's/^${OLD_NAME}:/${name}:/' -e 's/([:,])${OLD_NAME}(,|$)/\\1${name}\\2/' /etc/group`,
+    `if [ -d /home/${OLD_NAME} ] && [ ! -e /home/${name} ]; then mv /home/${OLD_NAME} /home/${name} && ln -s ${name} /home/${OLD_NAME}; fi`,
+  ].join('\n');
+}
+
+/**
+ * Puts the files and account right, and returns the account to sign in to.
+ * Null when that fails: a machine that can't be updated must still start.
+ */
+export async function prepareGuest(): Promise<UserAccount | null> {
+  try {
+    await installShellFiles();
+    await machine.agent.exec(renameAccountScript());
+    return await getAccount(OWNER.name);
+  } catch (error) {
+    console.warn('Could not update the machine', error);
+    return null;
+  }
+}

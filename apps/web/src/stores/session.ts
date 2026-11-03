@@ -27,8 +27,8 @@ interface SessionState {
 
 export const useSessionStore = create<SessionState>()((set) => ({
   phase: 'boot',
-  user: 'user',
-  displayName: 'Nimbus User',
+  user: 'dinujaya',
+  displayName: 'Dinujaya',
   uid: 1000,
   gids: [1000],
   bootProgress: 0,
