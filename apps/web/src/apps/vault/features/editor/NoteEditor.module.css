@@ -51,7 +51,7 @@
 
 .editor :global(.cm-vSource) :global(.cm-content) {
   font-family: var(--font-mono), var(--font-sans);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -142,7 +142,7 @@
   border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--accent) 9%, var(--surface-sunken));
   font-family: var(--font-mono), var(--font-sans);
-  font-size: 0.86em;
+  font-size: 0.875em;
 }
 
 .editor :global(.cm-content) :global(.cm-vWiki),
@@ -357,7 +357,7 @@
   padding: 0 14px;
   background: var(--surface-sunken);
   font-family: var(--font-mono), var(--font-sans);
-  font-size: 12.5px;
+  font-size: 0.875em;
   line-height: 1.55;
 }
 
@@ -419,7 +419,7 @@
 
 .editor :global(.cm-content) :global(.cm-vTableSource) {
   font-family: var(--font-mono), var(--font-sans);
-  font-size: 13px;
+  font-size: 0.875em;
 }
 
 /* Tables. Padding, not margins, which CM can't count when it measures a block. */
