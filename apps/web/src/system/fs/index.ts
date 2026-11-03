@@ -61,7 +61,7 @@ export const fs = {
   remove: (path: string) => machine.call('fsRemove', normalize(path), who()),
   chmod: (path: string, mode: number) => machine.call('fsChmod', normalize(path), mode, who()),
   search: (query: string, roots: string[], limit = 50) =>
-    machine.call('fsSearch', query, roots, limit),
+    machine.call('fsSearch', query, roots, limit, who()),
   usage: () => machine.call('fsUsage'),
 };
 

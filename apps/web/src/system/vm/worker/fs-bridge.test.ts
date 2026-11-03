@@ -109,7 +109,7 @@ describe('FsBridge', () => {
     bridge.mkdir('/home/user/docs', user);
     await bridge.write('/home/user/docs/Holiday Photos.txt', text(''), user);
     await bridge.write('/home/user/docs/.hidden-photos', text(''), user);
-    const found = bridge.search('photos', ['/home/user']);
+    const found = bridge.search('photos', ['/home/user'], user);
     expect(found.map((f) => f.path)).toEqual(['/home/user/docs/Holiday Photos.txt']);
   });
 
@@ -118,7 +118,44 @@ describe('FsBridge', () => {
     bridge.mkdir('/home/user/Books/.covers', user);
     await bridge.write('/home/user/Books/Quiet Rivers.epub', text(''), user);
     await bridge.write('/home/user/Books/.covers/Quiet Rivers.epub.webp', text(''), user);
-    const found = bridge.search('rivers', ['/home/user']);
+    const found = bridge.search('rivers', ['/home/user'], user);
     expect(found.map((f) => f.path)).toEqual(['/home/user/Books/Quiet Rivers.epub']);
+  });
+
+  describe('inside a folder only root may open', () => {
+    beforeEach(async () => {
+      bridge.mkdir('/home/user/Private', user);
+      bridge.mkdir('/home/user/Private/Deep', user);
+      await bridge.write('/home/user/Private/Deep/secret plan.txt', text('plan'), user);
+      const fs = (bridge as unknown as { fs: ReturnType<typeof createFakeFs> }).fs;
+      const inode = fs.GetInode(bridge.list('/home/user', user)[0]?.id ?? -1);
+      inode.uid = 0;
+      inode.gid = 0;
+      inode.mode = (inode.mode & ~0o777) | 0o700;
+    });
+
+    const denied = { code: 'EACCES' };
+
+    it('turns away reading and listing, even by a full path', async () => {
+      expect(() => bridge.list('/home/user/Private', user)).toThrow();
+      expect(() => bridge.list('/home/user/Private/Deep', user)).toThrow();
+      await expect(
+        bridge.read('/home/user/Private/Deep/secret plan.txt', user),
+      ).rejects.toMatchObject(denied);
+    });
+
+    it('turns away changes to what is inside', async () => {
+      const inside = '/home/user/Private/Deep/secret plan.txt';
+      await expect(bridge.write(inside, text('x'), user)).rejects.toMatchObject(denied);
+      await expect(bridge.remove(inside, user)).rejects.toMatchObject(denied);
+      await expect(bridge.rename(inside, '/home/user/out.txt', user)).rejects.toMatchObject(denied);
+      await expect(bridge.copy(inside, '/home/user/out.txt', user)).rejects.toMatchObject(denied);
+      expect(() => bridge.mkdir('/home/user/Private/Deep/new', user)).toThrow();
+    });
+
+    it('finds nothing inside by searching, but root still can', () => {
+      expect(bridge.search('plan', ['/home/user'], user)).toEqual([]);
+      expect(bridge.search('plan', ['/home/user'], root)).toHaveLength(1);
+    });
   });
 });

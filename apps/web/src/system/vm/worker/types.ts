@@ -141,6 +141,6 @@ export interface WorkerApi {
   fsCopy(from: string, to: string, who: Credentials): Promise<FileEntry>;
   fsRemove(path: string, who: Credentials): Promise<void>;
   fsChmod(path: string, mode: number, who: Credentials): FileEntry;
-  fsSearch(query: string, roots: string[], limit: number): FileEntry[];
+  fsSearch(query: string, roots: string[], limit: number, who: Credentials): FileEntry[];
   fsUsage(): number;
 }

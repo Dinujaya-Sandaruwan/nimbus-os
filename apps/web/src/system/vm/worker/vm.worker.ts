@@ -73,7 +73,8 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   fsCopy: (from: string, to: string, who: Credentials) => files().copy(from, to, who),
   fsRemove: (path: string, who: Credentials) => files().remove(path, who),
   fsChmod: (path: string, mode: number, who: Credentials) => files().chmod(path, mode, who),
-  fsSearch: (query: string, roots: string[], limit: number) => files().search(query, roots, limit),
+  fsSearch: (query: string, roots: string[], limit: number, who: Credentials) =>
+    files().search(query, roots, who, limit),
   fsUsage: () => files().usage(),
 } satisfies WorkerApi);
 

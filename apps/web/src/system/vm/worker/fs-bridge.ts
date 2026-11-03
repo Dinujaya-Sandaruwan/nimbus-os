@@ -160,6 +160,19 @@ export class FsBridge {
     return (inode.mode & bit) !== 0;
   }
 
+  /** A file can only be reached through folders its reader may pass through, as in Linux. */
+  private requireReachable(path: string, who: Credentials) {
+    if (who.uid === 0) return;
+    let current = '';
+    for (const part of dirname(normalize(path)).split('/').filter(Boolean)) {
+      current += `/${part}`;
+      const id = this.tryResolve(current);
+      if (id !== null && !this.allowed(this.fs.GetInode(id), who, 1)) {
+        throw new FsError('EACCES', `You don’t have permission to open “${part}”.`);
+      }
+    }
+  }
+
   private requireWritableDir(dirId: number, path: string, who: Credentials) {
     const inode = this.fs.GetInode(dirId);
     if ((inode.mode & S_IFMT) !== S_IFDIR) throw new FsError('ENOTDIR', `${path} is not a folder`);
@@ -180,6 +193,7 @@ export class FsBridge {
 
   list(path: string, who: Credentials): FileEntry[] {
     const dir = normalize(path);
+    this.requireReachable(dir, who);
     const id = this.resolve(dir);
     const inode = this.fs.GetInode(id);
     if ((inode.mode & S_IFMT) !== S_IFDIR) throw new FsError('ENOTDIR', `${dir} is not a folder`);
@@ -206,6 +220,7 @@ export class FsBridge {
     who: Credentials,
     range?: { offset: number; length: number },
   ): Promise<Uint8Array<ArrayBuffer>> {
+    this.requireReachable(path, who);
     const id = this.resolve(path);
     const inode = this.fs.GetInode(id);
     if ((inode.mode & S_IFMT) === S_IFDIR) throw new FsError('EISDIR', `${path} is a folder`);
@@ -223,6 +238,7 @@ export class FsBridge {
 
   async write(path: string, data: Uint8Array, who: Credentials): Promise<FileEntry> {
     const target = normalize(path);
+    this.requireReachable(target, who);
     const existing = this.tryResolve(target);
     const now = Math.floor(Date.now() / 1000);
     if (existing !== null) {
@@ -254,6 +270,7 @@ export class FsBridge {
 
   mkdir(path: string, who: Credentials): FileEntry {
     const target = normalize(path);
+    this.requireReachable(target, who);
     if (this.tryResolve(target, false) !== null) {
       throw new FsError('EEXIST', `“${basename(target)}” already exists.`);
     }
@@ -274,6 +291,8 @@ export class FsBridge {
   async rename(from: string, to: string, who: Credentials): Promise<FileEntry> {
     const source = normalize(from);
     const target = normalize(to);
+    this.requireReachable(source, who);
+    this.requireReachable(target, who);
     if (target === source) return this.entry(this.resolve(source, false), basename(source), source);
     if (target.startsWith(`${source}/`)) {
       throw new FsError('EINVAL', `A folder can’t be moved into itself.`);
@@ -294,6 +313,7 @@ export class FsBridge {
   async remove(path: string, who: Credentials): Promise<void> {
     const target = normalize(path);
     if (target === '/') throw new FsError('EACCES', 'The root folder can’t be deleted.');
+    this.requireReachable(target, who);
     const parent = this.resolve(dirname(target));
     this.requireWritableDir(parent, dirname(target), who);
     await this.removeRecursive(parent, basename(target), target, who);
@@ -320,6 +340,8 @@ export class FsBridge {
   async copy(from: string, to: string, who: Credentials): Promise<FileEntry> {
     const source = normalize(from);
     const target = normalize(to);
+    this.requireReachable(source, who);
+    this.requireReachable(target, who);
     if (target.startsWith(`${source}/`))
       throw new FsError('EINVAL', 'A folder can’t be copied into itself.');
     if (this.tryResolve(target, false) !== null) {
@@ -366,10 +388,10 @@ export class FsBridge {
 
   /**
    * Finds files whose name contains every word of the query, walking the
-   * tree breadth-first from `roots`. Hidden files and virtual trees are
-   * skipped.
+   * tree breadth-first from `roots`. Hidden files, virtual trees and folders
+   * the user may not open are skipped.
    */
-  search(query: string, roots: string[], limit = 50): FileEntry[] {
+  search(query: string, roots: string[], who: Credentials, limit = 50): FileEntry[] {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return [];
     const results: FileEntry[] = [];
@@ -383,6 +405,7 @@ export class FsBridge {
     while (queue.length && results.length < limit && visited < 200_000) {
       const [id, path] = queue.shift() ?? [0, '/'];
       const inode = this.fs.GetInode(id);
+      if (!this.allowed(inode, who, 4) || !this.allowed(inode, who, 1)) continue;
       for (const [name, child] of inode.direntries) {
         if (name === '.' || name === '..' || name.startsWith('.')) continue;
         visited++;
