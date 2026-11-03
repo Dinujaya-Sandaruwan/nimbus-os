@@ -57,10 +57,14 @@ describe('parseAddress', () => {
       kind: 'file',
       path: '/home/user/index.html',
     });
-    expect(parseAddress('nimbus:start')).toEqual({ kind: 'internal', page: 'start' });
-    expect(parseAddress('nimbus://history/')).toEqual({ kind: 'internal', page: 'history' });
+    expect(parseAddress('pepol:start')).toEqual({ kind: 'internal', page: 'start' });
+    expect(parseAddress('pepol://history/')).toEqual({ kind: 'internal', page: 'history' });
     expect(parseAddress('about:blank')).toEqual({ kind: 'internal', page: 'start' });
-    expect(parseAddress('nimbus:nope')?.kind).toBe('search');
+    expect(parseAddress('pepol:nope')?.kind).toBe('search');
+  });
+
+  it('still opens addresses from before the rename', () => {
+    expect(parseAddress('nimbus:history')).toEqual({ kind: 'internal', page: 'history' });
   });
 
   it('ignores empty input', () => {
@@ -73,7 +77,7 @@ describe('displayAddress', () => {
     expect(displayAddress('https://example.org/')).toBe('example.org');
     expect(displayAddress('https://example.org/a/')).toBe('example.org/a/');
     expect(displayAddress('http://localhost:8080/')).toBe('http://localhost:8080/');
-    expect(displayAddress('nimbus:start')).toBe('');
+    expect(displayAddress('pepol:start')).toBe('');
   });
 });
 

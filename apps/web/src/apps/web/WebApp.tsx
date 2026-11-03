@@ -25,7 +25,7 @@ import { AddressBar } from './AddressBar';
 import { ErrorView, Favicon, HistoryPage, StartPage } from './pages';
 import styles from './Web.module.css';
 
-const START = 'nimbus:start';
+const START = 'pepol:start';
 
 interface Entry {
   url: string;
@@ -51,12 +51,12 @@ interface Tab {
 let nextId = 1;
 
 function isInternal(url: string): boolean {
-  return url.startsWith('nimbus:');
+  return url.startsWith('pepol:');
 }
 
 function titleFor(url: string): string {
   if (url === START) return 'Start Page';
-  if (url === 'nimbus:history') return 'History';
+  if (url === 'pepol:history') return 'History';
   if (url.startsWith('file:')) return basename(decodeURIComponent(new URL(url).pathname));
   return hostOf(url);
 }
@@ -196,7 +196,7 @@ export default function WebApp({ args }: AppProps) {
       address.kind === 'file'
         ? `file://${encodeURI(address.path)}`
         : address.kind === 'internal'
-          ? `nimbus:${address.page}`
+          ? `pepol:${address.page}`
           : address.url;
     update(id, (tab) => goTo(tab, url, 'push'));
   };
@@ -430,7 +430,7 @@ export default function WebApp({ args }: AppProps) {
             onSelect: () => active && navigate(active.id, START),
           },
           { type: 'separator' },
-          { label: 'Show All History', shortcut: '⌥Y', onSelect: () => openTab('nimbus:history') },
+          { label: 'Show All History', shortcut: '⌥Y', onSelect: () => openTab('pepol:history') },
         ],
       },
       {
@@ -466,7 +466,7 @@ export default function WebApp({ args }: AppProps) {
     else if (code === 'BracketRight') forward();
     else if (code === 'KeyH' && event.shiftKey) {
       if (active) navigate(active.id, START);
-    } else if (code === 'KeyY' && !event.shiftKey) openTab('nimbus:history');
+    } else if (code === 'KeyY' && !event.shiftKey) openTab('pepol:history');
     else if (/^Digit[1-9]$/.test(code)) {
       const tab = code === 'Digit9' ? tabs.at(-1) : tabs[Number(code.slice(5)) - 1];
       if (tab) setActiveId(tab.id);
@@ -622,7 +622,7 @@ export default function WebApp({ args }: AppProps) {
             <div key={tab.id} className={styles.view} hidden={!shown}>
               {e.url === START ? (
                 <StartPage direct={direct} onOpen={(url) => navigate(tab.id, url)} />
-              ) : e.url === 'nimbus:history' ? (
+              ) : e.url === 'pepol:history' ? (
                 <HistoryPage onOpen={(url) => navigate(tab.id, url)} />
               ) : tab.frame.src ? (
                 <iframe

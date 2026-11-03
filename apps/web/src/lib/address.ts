@@ -37,7 +37,7 @@ export function parseAddress(input: string, home = '/root'): Address | null {
   const text = input.trim();
   if (!text) return null;
 
-  const internal = /^nimbus:(?:\/\/)?([a-z]+)\/?$/i.exec(text);
+  const internal = /^(?:pepol|nimbus):(?:\/\/)?([a-z]+)\/?$/i.exec(text);
   if (internal) {
     const page = internal[1]?.toLowerCase() ?? '';
     return INTERNAL_PAGES.has(page) ? { kind: 'internal', page } : search(text);
@@ -73,7 +73,7 @@ export function parseAddress(input: string, home = '/root'): Address | null {
 
 /** The address as shown in the address bar. */
 export function displayAddress(url: string): string {
-  if (url.startsWith('nimbus:')) return '';
+  if (url.startsWith('pepol:')) return '';
   return url.replace(/^https:\/\//, '').replace(/^([^/?#]+)\/$/, '$1');
 }
 

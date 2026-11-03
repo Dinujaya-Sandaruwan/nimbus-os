@@ -63,7 +63,7 @@ export function AddressBar({ url, focusToken, onNavigate, onDone }: AddressBarPr
         autoCorrect="off"
         value={shown}
         onFocus={(event) => {
-          setDraft(url.startsWith('nimbus:') ? '' : url);
+          setDraft(url.startsWith('pepol:') ? '' : url);
           const target = event.currentTarget;
           requestAnimationFrame(() => target.select());
         }}
