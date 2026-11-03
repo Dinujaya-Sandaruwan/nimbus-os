@@ -10,6 +10,7 @@ export type SubtitleFont = 'system' | 'serif' | 'sinhala';
 export type SubtitleOutline = 'none' | 'thin' | 'thick';
 export type PictureFit = 'fit' | 'fill' | 'stretch';
 export type SoundPreset = 'normal' | 'voices' | 'night';
+export type LibrarySort = 'name' | 'recent' | 'length';
 
 export interface Place {
   time: number;
@@ -24,6 +25,7 @@ interface PrefsData {
   speed: number;
   fit: PictureFit;
   soundPreset: SoundPreset;
+  librarySort: LibrarySort;
   subtitleSize: number;
   subtitleColor: SubtitleColor;
   subtitleBackdrop: SubtitleBackdrop;
@@ -57,6 +59,7 @@ export const usePrefs = create<PrefsState>()(
       speed: 1,
       fit: 'fit',
       soundPreset: 'normal',
+      librarySort: 'name',
       subtitleSize: 1,
       subtitleColor: 'white',
       subtitleBackdrop: 'shadow',

@@ -15,17 +15,23 @@ import {
   type FilmMeta,
   type FilmSource,
 } from '../../shared/film';
-import { usePrefs } from '../../shared/prefs';
+import { usePrefs, type LibrarySort } from '../../shared/prefs';
 import { clock, runtime, worthResuming } from '../../shared/time';
 import { usePicture } from '../../shared/usePicture';
 
 import styles from './Library.module.css';
-import { matchesSearch } from './sorting';
+import { matchesSearch, sortFilms } from './sorting';
 
 interface Facts {
   meta: FilmMeta | null;
   languages: string[];
 }
+
+const SORTS: { id: LibrarySort; label: string }[] = [
+  { id: 'name', label: 'Name' },
+  { id: 'recent', label: 'Recent' },
+  { id: 'length', label: 'Length' },
+];
 
 const LANGUAGE_BADGES: Record<string, string> = { en: 'English', si: 'සිංහල' };
 
@@ -179,6 +185,9 @@ export function Library({ onPlay, languagesOf }: Props) {
   const folder = useMemo(() => `${fs.home()}/Videos`, []);
   const { entries, loading, error } = useDirectory(folder);
   const places = usePrefs((state) => state.places);
+  const watched = usePrefs((state) => state.watched);
+  const sort = usePrefs((state) => state.librarySort);
+  const update = usePrefs((state) => state.update);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
 
@@ -191,13 +200,18 @@ export function Library({ onPlay, languagesOf }: Props) {
   );
   const facts = useFacts(films, languagesOf);
 
-  const shown = useMemo(
-    () =>
-      films.filter((film) =>
-        matchesSearch(`${film.name} ${facts.get(film.path)?.meta?.title ?? ''}`, query),
-      ),
-    [films, facts, query],
-  );
+  // Lengths arrive one film at a time. The cards wait for them all, rather than shuffle meanwhile.
+  const measuring = sort === 'length' && films.some((film) => !facts.has(film.path));
+
+  const shown = useMemo(() => {
+    const found = films.filter((film) =>
+      matchesSearch(`${film.name} ${facts.get(film.path)?.meta?.title ?? ''}`, query),
+    );
+    return sortFilms(found, measuring ? 'name' : sort, {
+      durationOf: (path) => facts.get(path)?.meta?.duration ?? places[path]?.duration ?? null,
+      seenAt: (path) => Math.max(places[path]?.at ?? 0, watched[path] ?? 0),
+    });
+  }, [films, facts, query, sort, measuring, places, watched]);
 
   const lead = useMemo(() => {
     const started = films
@@ -311,6 +325,20 @@ export function Library({ onPlay, languagesOf }: Props) {
                   }}
                 />
               </label>
+              <div className={styles.sort} role="group" aria-label="Sort videos">
+                {SORTS.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={sort === id}
+                    aria-busy={id === 'length' && measuring}
+                    onClick={() => update({ librarySort: id })}
+                  >
+                    {label}
+                    {id === 'length' && measuring && <span className={styles.spinner} />}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className={styles.grid}>
               {shown.map((entry) => (
