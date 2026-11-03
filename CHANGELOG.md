@@ -520,6 +520,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The notice board in the intro room swaps its dark polaroid and tick sticker for
+  GitHub, Postman, Microsoft, Git, npm, Docker and University of Colombo stickers,
+  and The 48 Laws of Power on the shelf now has its red and blue cover.
 - The OS is now Pepol OS, with the tagline ගන්න අපේ දේ. A papaya logo replaces the
   cloud on the boot screen, menu bar, About, Settings, browser tab and in the room
   of the intro. Every menu, dialog, message and document it writes uses the new
