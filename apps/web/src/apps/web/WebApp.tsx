@@ -12,6 +12,13 @@ import { useSessionStore } from '@/stores/session';
 import { fs } from '@/system/fs';
 import { basename } from '@/system/fs/paths';
 import { typeOfName } from '@/system/fs/types';
+import {
+  GUEST_PREFIX,
+  guestAddress,
+  guestPath,
+  isGuestAddress,
+  prepareGuestWeb,
+} from '@/system/network/guest-web';
 import { frameUrl, webAccess } from '@/system/network/web-access';
 
 import { AddressBar } from './AddressBar';
@@ -124,6 +131,19 @@ async function resolveFrame(
       };
     }
   }
+  if (isGuestAddress(url)) {
+    try {
+      await prepareGuestWeb();
+      return { src: guestPath(url) };
+    } catch (error) {
+      return {
+        error: {
+          title: 'The page can’t be shown',
+          message: error instanceof Error ? error.message : String(error),
+        },
+      };
+    }
+  }
   return { src: frameUrl(await webAccess(), url) };
 }
 
@@ -219,7 +239,7 @@ export default function WebApp({ args }: AppProps) {
       void resolveFrame(pending).then((result) => {
         resolving.current.delete(key);
         if ('src' in result && result.src.startsWith('blob:')) blobs.current.set(key, result.src);
-        if ('src' in result && /^https?:/.test(pending)) {
+        if ('src' in result && /^https?:/.test(pending) && !isGuestAddress(pending)) {
           setDirect(!result.src.includes('?url='));
         }
         setTabs((list) =>
@@ -259,6 +279,46 @@ export default function WebApp({ args }: AppProps) {
     };
   }, []);
 
+  /** A page says where it is and what it's called. */
+  const pageReported = (tab: Tab, url: string, title: string, icon: string | null) => {
+    if (tab.expectReport || url === current(tab).url) {
+      if (tab.expectReport) recordVisit(url, title);
+      else updateTitle(url, title);
+      update(tab.id, (t) => ({
+        ...t,
+        expectReport: false,
+        icon,
+        entries: t.entries.map((e, i) =>
+          i === t.index ? { url, title: title || titleFor(url) } : e,
+        ),
+      }));
+    } else {
+      // The page navigated by itself (a form post): a new entry, same frame.
+      recordVisit(url, title);
+      update(tab.id, (t) => ({
+        ...t,
+        icon,
+        entries: [...t.entries.slice(0, t.index + 1), { url, title: title || titleFor(url) }],
+        index: t.index + 1,
+      }));
+    }
+  };
+
+  /** Pages from the machine can't report for themselves, but their frame can be read. */
+  const onFrameLoad = (tab: Tab, frame: HTMLIFrameElement) => {
+    update(tab.id, (t) => ({ ...t, loading: false }));
+    if (!tab.frame.src?.startsWith(GUEST_PREFIX)) return;
+    const page = frame.contentWindow;
+    if (!page) return;
+    const { pathname, search, hash } = page.location;
+    const url = guestAddress(pathname + search + hash);
+    if (url) pageReported(tab, url, page.document.title.trim(), null);
+    // Show that a link inside the page is loading, as the app does for its own.
+    page.addEventListener('beforeunload', () => {
+      update(tab.id, (t) => ({ ...t, loading: true }));
+    });
+  };
+
   // Messages from pages, which only the frame they came from can send.
   const onMessage = useLatest((event: MessageEvent) => {
     const data = event.data as Record<string, unknown> | null;
@@ -275,28 +335,7 @@ export default function WebApp({ args }: AppProps) {
         if (!url || !/^https?:/.test(url)) return;
         const title = typeof data.title === 'string' ? data.title.trim() : '';
         const icon = typeof data.icon === 'string' && /^https?:/.test(data.icon) ? data.icon : null;
-        const known = current(tab).url;
-        if (tab.expectReport || url === known) {
-          if (tab.expectReport) recordVisit(url, title);
-          else updateTitle(url, title);
-          update(tab.id, (t) => ({
-            ...t,
-            expectReport: false,
-            icon,
-            entries: t.entries.map((e, i) =>
-              i === t.index ? { url, title: title || titleFor(url) } : e,
-            ),
-          }));
-        } else {
-          // The page navigated by itself (a form post): a new entry, same frame.
-          recordVisit(url, title);
-          update(tab.id, (t) => ({
-            ...t,
-            icon,
-            entries: [...t.entries.slice(0, t.index + 1), { url, title: title || titleFor(url) }],
-            index: t.index + 1,
-          }));
-        }
+        pageReported(tab, url, title, icon);
         break;
       }
       case 'navigate':
@@ -350,7 +389,9 @@ export default function WebApp({ args }: AppProps) {
   }, [entry.title, window_]);
 
   const openExternally = () => {
-    if (/^https?:/.test(entry.url)) window.open(entry.url, '_blank', 'noopener,noreferrer');
+    if (!/^https?:/.test(entry.url)) return;
+    const target = isGuestAddress(entry.url) ? guestPath(entry.url) : entry.url;
+    window.open(target, '_blank', 'noopener,noreferrer');
   };
 
   const menus = useMemo<MenuBarMenu[]>(
@@ -593,10 +634,15 @@ export default function WebApp({ args }: AppProps) {
                   className={styles.frame}
                   title={e.title}
                   src={tab.frame.src}
-                  // No allow-same-origin: pages never share the desktop's origin.
-                  sandbox="allow-scripts allow-forms allow-popups allow-modals"
+                  // No allow-same-origin: web pages never share the desktop's origin.
+                  // The machine's own pages must, or the service worker can't serve them.
+                  sandbox={
+                    tab.frame.src.startsWith(GUEST_PREFIX)
+                      ? 'allow-scripts allow-forms allow-popups allow-modals allow-same-origin'
+                      : 'allow-scripts allow-forms allow-popups allow-modals'
+                  }
                   referrerPolicy="no-referrer"
-                  onLoad={() => update(tab.id, (t) => ({ ...t, loading: false }))}
+                  onLoad={(event) => onFrameLoad(tab, event.currentTarget)}
                 />
               ) : null}
               {tab.error && (
