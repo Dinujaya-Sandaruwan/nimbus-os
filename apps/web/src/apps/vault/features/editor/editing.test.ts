@@ -6,6 +6,7 @@ import {
   indentLines,
   linkHeadingQueryAt,
   linkQueryAt,
+  tagQueryAt,
   wrapSelection,
   type Edit,
 } from './editing';
@@ -95,6 +96,24 @@ describe('wrapSelection', () => {
     const edit = wrapSelection('ab', caretAt(1), '*');
     expect(apply('ab', edit)).toBe('a**b');
     expect(edit.select).toEqual(caretAt(2));
+  });
+});
+
+describe('tags being typed', () => {
+  it('notices a # where a tag can start', () => {
+    expect(tagQueryAt('see #ta', 7)).toEqual({ from: 4, query: 'ta' });
+    expect(tagQueryAt('#ta', 3)).toEqual({ from: 0, query: 'ta' });
+    expect(tagQueryAt('see (#', 6)).toEqual({ from: 5, query: '' });
+    expect(tagQueryAt('see #area/su', 12)).toEqual({ from: 4, query: 'area/su' });
+  });
+
+  it('leaves alone a heading, a link and text with a # in it', () => {
+    expect(tagQueryAt('#', 1)).toBeNull();
+    expect(tagQueryAt('## ta', 5)).toBeNull();
+    expect(tagQueryAt('##ta', 4)).toBeNull();
+    expect(tagQueryAt('a#ta', 4)).toBeNull();
+    expect(tagQueryAt('[[Plan#ta', 9)).toBeNull();
+    expect(tagQueryAt('#done now', 9)).toBeNull();
   });
 });
 

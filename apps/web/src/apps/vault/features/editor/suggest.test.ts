@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { headingKey } from '../../shared/markdown/blocks';
 
 import { editorEnv, type EditorEnv } from './env';
-import { headingAsTarget, suggestNotes, wikilinkSource } from './suggest';
+import { headingAsTarget, suggestNotes, suggestTags, tagSource, wikilinkSource } from './suggest';
 import { noteLanguage } from './syntax';
 
 const NOTES = ['Plan.md', 'Area/Plain Notes.md', 'Other.md'];
@@ -29,6 +29,54 @@ describe('suggestNotes', () => {
   it('keeps the list short', () => {
     const many = Array.from({ length: 20 }, (_, i) => `Note ${i}.md`);
     expect(suggestNotes('', many)).toHaveLength(8);
+  });
+});
+
+describe('tags after #', () => {
+  const FACTS = new Map([
+    ['a.md', { tags: ['task', 'area/sub'] }],
+    ['b.md', { tags: ['Task', 'talk'] }],
+    ['c.md', { tags: ['tall'] }],
+  ]);
+  const resultAt = (doc: string) =>
+    tagSource(
+      new CompletionContext(
+        EditorState.create({
+          doc,
+          extensions: [
+            noteLanguage,
+            editorEnv.of({
+              current: { index: { getSnapshot: () => ({ facts: FACTS }) } } as unknown as EditorEnv,
+            }),
+          ],
+        }),
+        doc.length,
+        false,
+      ),
+    );
+
+  it('counts a tag however it is capitalised, and puts the most used first', () => {
+    expect(suggestTags('', FACTS)[0]).toEqual({ tag: 'task', count: 2 });
+    expect(suggestTags('ta', FACTS).map(({ tag }) => tag)).toContain('talk');
+    expect(suggestTags('zz', FACTS)).toEqual([]);
+  });
+
+  it('offers tags from the #, to be replaced with a space after them', () => {
+    const result = resultAt('see #tas');
+    expect(result?.from).toBe(4);
+    expect(result?.options[0]).toMatchObject({ label: '#task', detail: '2', apply: '#task ' });
+  });
+
+  it('stays quiet in a heading, a link and in code', () => {
+    expect(resultAt('# ta')).toBeNull();
+    expect(resultAt('[[Plan#ta')).toBeNull();
+    const inline = 'a `b #ta c`';
+    const state = EditorState.create({
+      doc: inline,
+      extensions: [noteLanguage, editorEnv.of({ current: {} as unknown as EditorEnv })],
+    });
+    ensureSyntaxTree(state, inline.length, 5000);
+    expect(tagSource(new CompletionContext(state, 8, false))).toBeNull();
   });
 });
 

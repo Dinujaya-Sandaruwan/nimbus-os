@@ -146,6 +146,19 @@ export function linkQueryAt(text: string, caret: number): LinkQuery | null {
 }
 
 /** Finishes a [[link being typed with a note's name. */
+/**
+ * A tag being typed. `from` is its `#`. In the same places the reader takes a tag; a
+ * bare `#` opening a line is more likely a heading on its way.
+ */
+export function tagQueryAt(text: string, caret: number): LinkQuery | null {
+  const start = lineStart(text, caret);
+  const match = /(?:^|[\s([{,;])#([\p{L}\p{M}\p{N}_/-]*)$/u.exec(text.slice(start, caret));
+  if (!match) return null;
+  const query = match[1] ?? '';
+  const from = caret - query.length - 1;
+  return !query && from === start ? null : { from, query };
+}
+
 export interface HeadingQuery extends LinkQuery {
   /** The note the heading is in. Empty for the note being written. */
   target: string;

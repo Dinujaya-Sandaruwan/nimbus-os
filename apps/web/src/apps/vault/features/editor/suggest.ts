@@ -15,7 +15,13 @@ import { fuzzyMatch } from '../../shared/fuzzy';
 import { extractFacts, type NoteHeading } from '../../shared/markdown/facts';
 import { folderOf, noteTitle } from '../../shared/resolve';
 
-import { completeLink, linkHeadingQueryAt, linkQueryAt, type LinkQuery } from './editing';
+import {
+  completeLink,
+  linkHeadingQueryAt,
+  linkQueryAt,
+  tagQueryAt,
+  type LinkQuery,
+} from './editing';
 import { editorEnv, type EditorEnv } from './env';
 import { inLiteralText } from './linkBrackets';
 
@@ -45,6 +51,30 @@ export function suggestHeadings(query: string, headings: readonly NoteHeading[])
   }
   scored.sort((a, b) => b.score - a.score || a.heading.line - b.heading.line);
   return scored.slice(0, MAX_HEADINGS).map(({ heading }) => heading);
+}
+
+/** The vault's tags that one being typed could mean, best match first, then the most used. */
+export function suggestTags(
+  query: string,
+  facts: ReadonlyMap<string, { tags: readonly string[] }>,
+): { tag: string; count: number }[] {
+  const counts = new Map<string, { tag: string; count: number }>();
+  for (const { tags } of facts.values()) {
+    for (const tag of tags) {
+      // "Work" and "work" are the same tag, spelled as first seen.
+      const key = tag.toLowerCase();
+      const known = counts.get(key);
+      if (known) known.count++;
+      else counts.set(key, { tag, count: 1 });
+    }
+  }
+  const scored: { tag: string; count: number; score: number }[] = [];
+  for (const entry of counts.values()) {
+    const match = fuzzyMatch(query, entry.tag);
+    if (match) scored.push({ ...entry, score: match.score });
+  }
+  scored.sort((a, b) => b.score - a.score || b.count - a.count || a.tag.localeCompare(b.tag));
+  return scored.slice(0, MAX_SUGGESTIONS).map(({ tag, count }) => ({ tag, count }));
 }
 
 /** A heading as a link can spell it: these would end the link or start another part of it. */
@@ -112,10 +142,28 @@ export function wikilinkSource(context: CompletionContext): CompletionResult | n
   };
 }
 
-/** Suggestions after [[ and [[Note#. Escape closes them without reaching the window around the editor. */
+export function tagSource(context: CompletionContext): CompletionResult | null {
+  const env = context.state.facet(editorEnv).current;
+  if (!env || inLiteralText(context.state, context.pos)) return null;
+  const line = context.state.doc.lineAt(context.pos);
+  const query = tagQueryAt(line.text, context.pos - line.from);
+  if (!query) return null;
+  return {
+    from: line.from + query.from,
+    filter: false,
+    options: suggestTags(query.query, env.index.getSnapshot().facts).map(({ tag, count }) => ({
+      label: `#${tag}`,
+      detail: String(count),
+      // With a space, to carry straight on writing as Obsidian does.
+      apply: `#${tag} `,
+    })),
+  };
+}
+
+/** Suggestions after [[, [[Note# and #. Escape closes them without reaching the window around the editor. */
 export const linkSuggestions: Extension = [
   autocompletion({
-    override: [wikilinkSource],
+    override: [wikilinkSource, tagSource],
     icons: false,
     defaultKeymap: false,
     tooltipClass: () => 'cm-vSuggest',
