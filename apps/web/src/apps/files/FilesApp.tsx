@@ -40,7 +40,7 @@ import {
   transfer,
   trash,
 } from '@/system/fs/operations';
-import { basename, dirname, displayPath } from '@/system/fs/paths';
+import { basename, dirname } from '@/system/fs/paths';
 import { restoreFromTrash, trashFilesDir } from '@/system/fs/trash';
 import { launchApp } from '@/system/launch';
 import {
@@ -65,6 +65,7 @@ import { Sidebar } from './Sidebar';
 import { sortEntries, type SortKey, type SortOrder } from './sort';
 import { Toolbar, type ViewMode } from './Toolbar';
 import { useMarquee } from './useMarquee';
+import { PathBar } from './pathbar/PathBar';
 import { useSelection } from './useSelection';
 import { useThumbnails } from './useThumbnails';
 import { GridView, ListView, type ItemHandlers } from './views';
@@ -87,6 +88,7 @@ export default function FilesApp({ args }: AppProps) {
   const [query, setQuery] = useState('');
   const [searchResults, setSearchResults] = useState<FileEntry[] | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
+  const [editingPath, setEditingPath] = useState(false);
   const [preview, setPreview] = useState<FileEntry | null>(null);
   const [info, setInfo] = useState<FileEntry | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
@@ -170,6 +172,23 @@ export default function FilesApp({ args }: AppProps) {
   useEffect(() => {
     clearSelection();
   }, [path, clearSelection]);
+
+  // A file typed into the address bar: go to its folder, then select it once it's listed.
+  const setSelection = selection.set;
+  const [revealing, setRevealing] = useState<string | null>(null);
+  useEffect(() => {
+    if (!revealing || !order.includes(revealing)) return;
+    setSelection([revealing], revealing);
+    contentRef.current
+      ?.querySelector(`[data-path="${CSS.escape(revealing)}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+    queueMicrotask(() => setRevealing(null));
+  }, [revealing, order, setSelection]);
+  const reveal = (file: string) => {
+    navigate(dirname(file));
+    if (basename(file).startsWith('.')) setShowHidden(true);
+    setRevealing(file);
+  };
 
   const showOrOpen = (entry: FileEntry) => {
     if (isFolderEntry(entry)) navigate(entry.path);
@@ -433,6 +452,7 @@ export default function FilesApp({ args }: AppProps) {
         remove,
         goBack,
         goForward,
+        goToFolder: () => setEditingPath(true),
         navigate,
       });
     },
@@ -515,6 +535,11 @@ export default function FilesApp({ args }: AppProps) {
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (renaming) return;
+    if ((event.altKey || event.ctrlKey || event.metaKey) && event.code === 'KeyG') {
+      event.preventDefault();
+      setEditingPath(true);
+      return;
+    }
     // Keys typed into fields (search, rename) are theirs; buttons in the
     // sidebar and toolbar keep Enter and Space but let shortcuts through.
     const target = event.target as HTMLElement;
@@ -686,8 +711,20 @@ export default function FilesApp({ args }: AppProps) {
           )}
         </div>
         <footer className={styles.status}>
-          <span className={styles.statusPath}>{displayPath(path, home)}</span>
-          <span>
+          <PathBar
+            path={path}
+            home={home}
+            editing={editingPath}
+            onEditingChange={(editing) => {
+              setEditingPath(editing);
+              if (!editing) contentRef.current?.focus({ preventScroll: true });
+            }}
+            onNavigate={navigate}
+            onReveal={reveal}
+            canDrop={canAccept}
+            onDrop={(event, dir) => void dropInto(event, dir)}
+          />
+          <span className={styles.statusText}>
             {statusText}
             {selectedEntries.length === 1 && selectedEntries[0]?.type === 'file'
               ? ` — ${formatBytes(selectedEntries[0].size)}`

@@ -33,6 +33,7 @@ export interface MenuBarContext {
   remove: (paths: string[]) => Promise<void>;
   goBack: () => void;
   goForward: () => void;
+  goToFolder: () => void;
   navigate: (path: string) => void;
 }
 
@@ -59,6 +60,7 @@ export function filesMenuBar({
   remove,
   goBack,
   goForward,
+  goToFolder,
   navigate,
 }: MenuBarContext): MenuBarMenu[] {
   const paths = [...selection.selected];
@@ -163,6 +165,7 @@ export function filesMenuBar({
           shortcut: '⌥↑',
           onSelect: () => navigate(dirname(path)),
         },
+        { label: 'Go to Folder…', shortcut: '⌥G', onSelect: goToFolder },
         { type: 'separator' },
         { label: 'Home', onSelect: () => navigate(home) },
         { label: 'Desktop', onSelect: () => navigate(join(home, 'Desktop')) },
