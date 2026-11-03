@@ -16,6 +16,8 @@ export interface GraphNode {
   degree: number;
   /** A link to a note not created yet. */
   ghost: boolean;
+  /** Its own colour, if it has one rather than the plain one. */
+  color: string | null;
   /** Held in place while it's being dragged. */
   pinned: boolean;
 }
@@ -34,6 +36,7 @@ export interface GraphInput {
   id: string;
   label: string;
   ghost?: boolean;
+  color?: string | null;
 }
 
 const REPEL_RANGE = 160;
@@ -66,6 +69,7 @@ export function buildGraph(
       vy: old?.vy ?? 0,
       degree: 0,
       ghost: input.ghost ?? false,
+      color: input.color ?? null,
       pinned: old?.pinned ?? false,
     };
   });

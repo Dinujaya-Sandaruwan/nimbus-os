@@ -88,7 +88,11 @@ export function paintGraph(
     context.beginPath();
     context.arc(node.x, node.y, isActive ? radius + 1.5 : radius, 0, Math.PI * 2);
     context.fillStyle =
-      isActive || index === litIndex ? palette.active : node.ghost ? palette.ghost : palette.node;
+      isActive || index === litIndex
+        ? palette.active
+        : node.ghost
+          ? palette.ghost
+          : (node.color ?? palette.node);
     context.fill();
   });
   context.globalAlpha = 1;

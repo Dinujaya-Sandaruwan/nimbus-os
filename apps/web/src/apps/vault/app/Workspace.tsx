@@ -7,7 +7,6 @@ import { showOpenDialog } from '@/stores/file-dialogs';
 
 import { CommandPalette } from '../features/commands/CommandPalette';
 import { commandsFromMenus } from '../features/commands/commands';
-import { GraphView } from '../features/graph/GraphView';
 import { linkMention } from '../features/links/linkMention';
 import { LinksPanel } from '../features/links/LinksPanel';
 import { SearchPanel } from '../features/search/SearchPanel';
@@ -56,6 +55,7 @@ import { PANEL_LIMITS, useLayout, withRecent } from './useLayout';
 import { useInsertTemplate } from './useInsertTemplate';
 import { useShortcuts } from './useShortcuts';
 import { useVaultActions } from './useVaultActions';
+import { VaultGraph } from './VaultGraph';
 import { VaultProblem } from './VaultProblem';
 import styles from './Workspace.module.css';
 
@@ -594,7 +594,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               />
             )}
             {active?.kind === 'graph' && (
-              <GraphView
+              <VaultGraph
+                engine={engine}
                 files={files}
                 links={links}
                 activeRel={contextRel}

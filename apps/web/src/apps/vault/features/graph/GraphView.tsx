@@ -17,6 +17,7 @@ import {
   type GraphInput,
   type GraphNode,
 } from './simulation';
+import { colourer, type GraphGroup } from './colours';
 import { fitted, zoomedAt, type View } from './view';
 import { paintGraph, readColours, type Colours } from './paint';
 import styles from './GraphView.module.css';
@@ -28,7 +29,11 @@ interface GraphViewProps {
   /** Still reading notes, so links are still being found. */
   reading: boolean;
   nav: VaultNavigator;
+  /** The vault's own colour groups, which win over folder colours. */
+  groups?: readonly GraphGroup[];
 }
+
+const NO_GROUPS: readonly GraphGroup[] = [];
 
 type Scope = 'global' | 'local';
 
@@ -37,10 +42,16 @@ const CLICK_SLOP = 4;
 /** Steps worked through per frame; a very large vault takes fewer. */
 const STEPS_PER_FRAME = 1;
 
-function gatherGraph(files: GraphViewProps['files'], links: LinkGraph) {
+function gatherGraph(
+  files: GraphViewProps['files'],
+  links: LinkGraph,
+  groups: readonly GraphGroup[],
+) {
   const inputs: GraphInput[] = [];
-  for (const file of files.values()) {
-    if (isNote(file.rel)) inputs.push({ id: file.rel, label: noteTitle(file.rel) });
+  const notes = [...files.keys()].filter(isNote);
+  const colourOf = colourer(notes, groups);
+  for (const rel of notes) {
+    inputs.push({ id: rel, label: noteTitle(rel), color: colourOf(rel) });
   }
   const pairs: [string, string][] = [];
   for (const [from, outgoing] of links.outgoing) {
@@ -55,13 +66,23 @@ function gatherGraph(files: GraphViewProps['files'], links: LinkGraph) {
 }
 
 /** Every note and how they link, as a picture to move around and click through. */
-export function GraphView({ files, links, activeRel, reading, nav }: GraphViewProps) {
+export function GraphView({
+  files,
+  links,
+  activeRel,
+  reading,
+  nav,
+  groups = NO_GROUPS,
+}: GraphViewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scope, setScope] = useState<Scope>('global');
   const latestNav = useLatest(nav);
   const latestActive = useLatest(activeRel);
 
-  const { inputs, pairs } = useMemo(() => gatherGraph(files, links), [files, links]);
+  const { inputs, pairs } = useMemo(
+    () => gatherGraph(files, links, groups),
+    [files, links, groups],
+  );
   const { shownInputs, shownPairs } = useMemo(() => {
     if (scope === 'global' || !activeRel) return { shownInputs: inputs, shownPairs: pairs };
     const near = neighbourhood(activeRel, pairs, LOCAL_HOPS);
