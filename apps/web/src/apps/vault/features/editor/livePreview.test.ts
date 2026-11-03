@@ -72,28 +72,28 @@ const classesOnLine = (state: EditorState, line: number) => {
     .join(' ');
 };
 
-describe('which lines hide their markup', () => {
+describe('which markup is hidden', () => {
   const doc = '**one**\n**two**\n**three**';
 
   it('hides every line of a note just opened, even with the caret at the top', () => {
     expect(hidden(stateOf(doc))).toEqual(['**', '**', '**', '**', '**', '**']);
   });
 
-  it('shows only the line with the caret', () => {
+  it('shows only the span with the caret', () => {
     expect(hidden(withCaret(doc, doc.indexOf('two')))).toEqual(['**', '**', '**', '**']);
     const state = withCaret(doc, doc.indexOf('two'));
     const shown = drawn(state).filter((item) => !item.className && item.from < 16 && item.from > 7);
     expect(shown).toEqual([]);
   });
 
-  it('shows every line a selection touches', () => {
+  it('shows the spans at each end of a selection', () => {
     const state = stateOf(doc).update({
       selection: EditorSelection.single(2, doc.indexOf('two') + 1),
     }).state;
     expect(hidden(state)).toEqual(['**', '**']);
   });
 
-  it('shows the lines of each cursor', () => {
+  it('shows the span at each cursor', () => {
     const state = EditorState.create({
       doc,
       extensions: [noteLanguage, revealField, EditorState.allowMultipleSelections.of(true)],
@@ -106,6 +106,63 @@ describe('which lines hide their markup', () => {
     expect(hidden(state)).toEqual(['**', '**']);
   });
 
+  it('shows one span of several on a line, not the others', () => {
+    const line = 'a **bold** b *em* c ==mark== d `code` e ~~gone~~';
+    const state = withCaret(line, line.indexOf('bold') + 1);
+    expect(hidden(state)).toEqual(['*', '*', '==', '==', '`', '`', '~~', '~~']);
+  });
+
+  it('leaves a span alone when the caret is next to it but not touching', () => {
+    const line = 'word **bold** word';
+    expect(hidden(withCaret(line, 2))).toEqual(['**', '**']);
+    expect(hidden(withCaret(line, line.indexOf('**')))).toEqual([]);
+  });
+
+  it('moves no text on a click, then opens the span at the first key', () => {
+    const line = 'a **bold** b';
+    const clicked = stateOf(line).update({
+      selection: { anchor: 5 },
+      userEvent: 'select.pointer',
+    }).state;
+    expect(hidden(clicked)).toEqual(['**', '**']);
+    const key = clicked.update({ selection: { anchor: 6 }, userEvent: 'select' }).state;
+    expect(hidden(key)).toEqual([]);
+    const typed = clicked.update({
+      changes: { from: 5, insert: 'x' },
+      selection: { anchor: 6 },
+      userEvent: 'input.type',
+    }).state;
+    expect(hidden(typed)).toEqual([]);
+  });
+
+  it('keeps a span closed through the mouse going down and up on it', () => {
+    const line = 'a **bold** b';
+    const down = stateOf(line).update({ effects: setPointerDown.of(true) }).state;
+    const clicked = down.update({ selection: { anchor: 5 }, userEvent: 'select.pointer' }).state;
+    const up = clicked.update({ effects: setPointerDown.of(false) }).state;
+    expect(hidden(up)).toEqual(['**', '**']);
+  });
+
+  it('shows no markup for a Find match in the text of a span or task', () => {
+    const found = (doc: string, word: string) =>
+      stateOf(doc).update({
+        selection: { anchor: doc.indexOf(word), head: doc.indexOf(word) + word.length },
+        userEvent: 'select.search',
+      }).state;
+    expect(hidden(found('a **bold** b', 'bold'))).toEqual(['**', '**']);
+    const task = found('- [ ] buy milk', 'milk');
+    expect(drawn(task).some((item) => item.widget instanceof CheckboxWidget)).toBe(true);
+  });
+
+  it('shows the markup a Find match is itself part of', () => {
+    const doc = 'a **bold** b';
+    const state = stateOf(doc).update({
+      selection: { anchor: 2, head: 4 },
+      userEvent: 'select.search',
+    }).state;
+    expect(hidden(state)).toEqual(['**']);
+  });
+
   it('holds still while the mouse is down, then reveals where it landed', () => {
     const opened = stateOf(doc);
     const down = opened.update({ effects: setPointerDown.of(true) }).state;
@@ -115,7 +172,7 @@ describe('which lines hide their markup', () => {
     expect(hidden(up)).toHaveLength(4);
   });
 
-  it('keeps the same reveal when the caret moves within a line', () => {
+  it('keeps the same lines when the caret moves within a line', () => {
     const state = withCaret(doc, 1);
     const moved = state.update({ selection: { anchor: 3 } }).state;
     expect(moved.field(revealField).lines).toBe(state.field(revealField).lines);
@@ -216,7 +273,7 @@ describe('headings', () => {
 
   it('keeps the size when revealed, so the line does not jump', () => {
     const doc = 'text\n\n## Title';
-    const state = withCaret(doc, doc.length);
+    const state = withCaret(doc, doc.indexOf('# Title'));
     expect(hidden(state)).toEqual([]);
     expect(classesOnLine(state, 3)).toContain('cm-vh2');
   });
@@ -248,9 +305,10 @@ describe('lists', () => {
     expect(classesOnLine(state, 1)).toContain('cm-vBulleted');
   });
 
-  it('shows the marker on the line being edited', () => {
-    const state = withCaret('- one\n- two', 3);
-    expect(drawn(state).filter((item) => item.text === '- ')).toHaveLength(1);
+  it('keeps the bullet while typing in its text, and shows the marker with the caret in it', () => {
+    const doc = '- one\n- two';
+    expect(drawn(withCaret(doc, 3)).filter((item) => item.text === '- ')).toHaveLength(2);
+    expect(drawn(withCaret(doc, 1)).filter((item) => item.text === '- ')).toHaveLength(1);
   });
 
   it('keeps ordered markers showing everywhere', () => {
@@ -294,9 +352,13 @@ describe('tasks', () => {
     expect(classesOnLine(state, 2)).toContain('cm-vTaskDone');
   });
 
-  it('shows the raw marker while the line is being edited', () => {
-    const state = withCaret('- [ ] todo', 7);
-    expect(drawn(state).some((item) => item.widget instanceof CheckboxWidget)).toBe(false);
+  it('keeps the box while typing in the text, and shows the marker with the caret in it', () => {
+    const doc = '- [ ] todo';
+    const hasBox = (caret: number) =>
+      drawn(withCaret(doc, caret)).some((item) => item.widget instanceof CheckboxWidget);
+    expect(hasBox(7)).toBe(true);
+    expect(hasBox(6)).toBe(true);
+    expect(hasBox(4)).toBe(false);
   });
 
   it.each([

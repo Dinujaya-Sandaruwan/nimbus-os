@@ -284,6 +284,8 @@ export function NoteEditor(props: NoteEditorProps) {
     view.dispatch({
       selection: { anchor: pos },
       effects: EditorView.scrollIntoView(pos, { y: 'center' }),
+      // A place to go to, like a Find match, so it doesn't open up what's there.
+      userEvent: 'select.search',
     });
   }, [target]);
 

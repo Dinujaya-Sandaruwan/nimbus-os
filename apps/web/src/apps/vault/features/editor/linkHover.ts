@@ -5,7 +5,7 @@ import { isNote } from '../../shared/resolve';
 
 import { editorEnv, type EditorEnv } from './env';
 import { isWidgetLink, linkAt, linkElement } from './links';
-import { isRevealed } from './reveal';
+import { isSpanRevealed } from './reveal';
 
 /** Where a link under the pointer goes, if that's a note to preview. */
 function placeOf(view: EditorView, element: HTMLElement, env: EditorEnv) {
@@ -21,7 +21,7 @@ function placeOf(view: EditorView, element: HTMLElement, env: EditorEnv) {
   if (isWidgetLink(element)) return null;
   const pos = view.posAtDOM(element);
   // A link showing its brackets is being edited, and a popover would only cover the work.
-  if (isRevealed(view.state, pos, pos)) return null;
+  if (isSpanRevealed(view.state, pos, pos)) return null;
   const hit = linkAt(view.state, pos);
   if (hit?.kind !== 'note') return null;
   return {

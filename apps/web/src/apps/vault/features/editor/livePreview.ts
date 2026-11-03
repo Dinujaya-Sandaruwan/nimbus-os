@@ -13,7 +13,15 @@ import type { SyntaxNodeRef } from '@lezer/common';
 import { parseInline, parseRef } from '../../shared/markdown/inline';
 
 import { editorEnv, refreshPreview } from './env';
-import { isRevealed, revealedLines } from './reveal';
+import {
+  isEmbedRevealed,
+  isFinding,
+  isMarkerRevealed,
+  isPieceRevealed,
+  isRevealed,
+  isSpanRevealed,
+  revealField,
+} from './reveal';
 import { frontmatterOf } from './syntax';
 import {
   BulletWidget,
@@ -91,8 +99,9 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
   const hide = (a: number, b: number) => {
     if (oneLine(a, b)) out.push(HIDE.range(a, b));
   };
-  const hideUnlessShown = (a: number, b: number) => {
-    if (!isRevealed(state, a, b)) hide(a, b);
+  /** One piece of a span's markup, showing while the caret is on the span. */
+  const hidePiece = (spanFrom: number, spanTo: number, a: number, b: number) => {
+    if (!isPieceRevealed(state, spanFrom, spanTo, a, b)) hide(a, b);
   };
   /** Also takes the space after a marker, which would otherwise indent the text. */
   const pastSpace = (at: number) => {
@@ -114,15 +123,14 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
           .classes.add('cm-vh')
           .add(`cm-vh${heading[1] ?? ''}`);
       });
-      if (!isRevealed(state, node.from, node.to)) {
-        for (const mark of node.node.getChildren('HeaderMark')) {
-          if (mark.from === node.from) {
-            hide(mark.from, pastSpace(mark.to));
-          } else {
-            let lead = mark.from;
-            while (lead > node.from && /[ \t]/.test(doc.sliceString(lead - 1, lead))) lead--;
-            hide(lead, mark.to);
-          }
+      for (const mark of node.node.getChildren('HeaderMark')) {
+        if (mark.from === node.from) {
+          const end = pastSpace(mark.to);
+          if (!isMarkerRevealed(state, mark.from, end)) hide(mark.from, end);
+        } else {
+          let lead = mark.from;
+          while (lead > node.from && /[ \t]/.test(doc.sliceString(lead - 1, lead))) lead--;
+          hidePiece(lead, mark.to, lead, mark.to);
         }
       }
       return;
@@ -148,18 +156,22 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
     const styled = MARKS[name];
     if (styled) {
       out.push(styled.mark.range(node.from, node.to));
-      for (const mark of node.node.getChildren(styled.marker)) hideUnlessShown(mark.from, mark.to);
+      for (const mark of node.node.getChildren(styled.marker)) {
+        hidePiece(node.from, node.to, mark.from, mark.to);
+      }
       return;
     }
 
     switch (name) {
       case 'InlineCode':
         out.push(INLINE_CODE.range(node.from, node.to));
-        for (const mark of node.node.getChildren('CodeMark')) hideUnlessShown(mark.from, mark.to);
+        for (const mark of node.node.getChildren('CodeMark')) {
+          hidePiece(node.from, node.to, mark.from, mark.to);
+        }
         return false;
 
       case 'Escape':
-        hideUnlessShown(node.from, node.from + 1);
+        hidePiece(node.from, node.to, node.from, node.from + 1);
         return false;
 
       case 'Link': {
@@ -169,14 +181,16 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
         const open = marks[0];
         const close = marks[1];
         if (hasDestination && open && close) {
-          hideUnlessShown(open.from, open.to);
-          hideUnlessShown(close.from, node.to);
+          hidePiece(node.from, node.to, open.from, open.to);
+          hidePiece(node.from, node.to, close.from, node.to);
         }
         return;
       }
 
       case 'Autolink': {
-        for (const mark of node.node.getChildren('LinkMark')) hideUnlessShown(mark.from, mark.to);
+        for (const mark of node.node.getChildren('LinkMark')) {
+          hidePiece(node.from, node.to, mark.from, mark.to);
+        }
         return;
       }
 
@@ -191,7 +205,7 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
         const ref = parseRef(inner);
         const missing = env?.listed && !env.resolve(ref.target);
         out.push((missing ? WIKI_MISSING : WIKI).range(node.from, node.to));
-        if (!isRevealed(state, node.from, node.to)) {
+        if (!isSpanRevealed(state, node.from, node.to)) {
           const body = node.from + 2;
           const bar = inner.search(/\\?\|/);
           const hash = inner.indexOf('#');
@@ -212,7 +226,7 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
         if (!oneLine(node.from, node.to)) return false;
         const ref = parseRef(doc.sliceString(node.from + 3, node.to - 2));
         const widget = embedWidget(env, ref);
-        if (isRevealed(state, node.from, node.to)) {
+        if (isEmbedRevealed(state, node.from, node.to)) {
           out.push(Decoration.widget({ widget, side: 1 }).range(node.to));
         } else {
           out.push(Decoration.replace({ widget }).range(node.from, node.to));
@@ -231,7 +245,7 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
         } else {
           return false;
         }
-        if (isRevealed(state, node.from, node.to)) {
+        if (isEmbedRevealed(state, node.from, node.to)) {
           out.push(Decoration.widget({ widget, side: 1 }).range(node.to));
         } else {
           out.push(Decoration.replace({ widget }).range(node.from, node.to));
@@ -252,9 +266,11 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
         });
         return;
 
-      case 'QuoteMark':
-        hideUnlessShown(node.from, pastSpace(node.to));
+      case 'QuoteMark': {
+        const end = pastSpace(node.to);
+        if (!isMarkerRevealed(state, node.from, end)) hide(node.from, end);
         return false;
+      }
 
       case 'ListItem': {
         listDepth++;
@@ -284,11 +300,10 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
             style.classes.add(ordered ? 'cm-vOrdered' : 'cm-vBulleted');
           }
           if (mark) {
-            const shown = isRevealed(state, first, first);
             if (marker) {
-              if (!shown) {
+              const end = pastSpace(marker.to);
+              if (!isMarkerRevealed(state, mark.from, end)) {
                 const checked = !doc.sliceString(marker.from, marker.to).includes('[ ]');
-                const end = pastSpace(marker.to);
                 if (oneLine(mark.from, end)) {
                   out.push((checked ? CHECKED : UNCHECKED).range(mark.from, end));
                 }
@@ -297,7 +312,7 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
               }
             } else if (ordered) {
               out.push(ORDERED_MARK.range(mark.from, mark.to));
-            } else if (!shown) {
+            } else if (!isMarkerRevealed(state, mark.from, pastSpace(mark.to))) {
               out.push(BULLET.range(mark.from, pastSpace(mark.to)));
             }
           }
@@ -314,9 +329,13 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
       }
 
       case 'FencedCode': {
-        const shown = isRevealed(state, node.from, node.to);
         const firstLine = doc.lineAt(node.from);
         const lastLine = doc.lineAt(node.to);
+        // A match in the code itself is already there to see, with no need for the fences.
+        const shown = isFinding(state)
+          ? isRevealed(state, firstLine.from, firstLine.to) ||
+            isRevealed(state, lastLine.from, lastLine.to)
+          : isRevealed(state, node.from, node.to);
         const marks = node.node.getChildren('CodeMark');
         const closed = marks.length > 1 && lastLine.number > firstLine.number;
         eachLine(node.from, node.to, (lineFrom) => {
@@ -326,7 +345,8 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
           if (lineFrom === lastLine.from) style.classes.add('cm-vCodeClose');
         });
         for (const mark of node.node.getChildren('QuoteMark')) {
-          hideUnlessShown(mark.from, pastSpace(mark.to));
+          const end = pastSpace(mark.to);
+          if (!isMarkerRevealed(state, mark.from, end)) hide(mark.from, end);
         }
         if (!shown) {
           if (firstLine.from >= from) {
@@ -424,7 +444,7 @@ export const livePreview = ViewPlugin.fromClass(
         update.docChanged ||
         update.viewportChanged ||
         syntaxTree(update.startState) !== syntaxTree(update.state) ||
-        revealedLines(update.startState) !== revealedLines(update.state) ||
+        update.startState.field(revealField) !== update.state.field(revealField) ||
         update.transactions.some((tr) => tr.effects.some((effect) => effect.is(refreshPreview)))
       ) {
         this.decorations = this.build();

@@ -14,7 +14,7 @@ import { openUrl } from '@/system/open';
 import { parseInline, parseRef, safeHref, type NoteRef } from '../../shared/markdown/inline';
 
 import { editorEnv, type EditorEnv } from './env';
-import { isRevealed } from './reveal';
+import { isSpanRevealed } from './reveal';
 
 export type LinkHit = (
   { kind: 'note'; ref: NoteRef } | { kind: 'url'; href: string } | { kind: 'tag'; tag: string }
@@ -141,7 +141,7 @@ export function linkClicks(): Extension {
     const pos = element
       ? view.posAtDOM(element)
       : view.posAtCoords({ x: event.clientX, y: event.clientY });
-    if (pos === null || (!modified && isRevealed(view.state, pos, pos))) return null;
+    if (pos === null || (!modified && isSpanRevealed(view.state, pos, pos))) return null;
     const hit = linkAt(view.state, pos);
     return hit && { element, hit };
   };

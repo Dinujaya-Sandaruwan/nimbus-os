@@ -17,7 +17,7 @@ import { editorEnv, type EnvRef } from './env';
 import { linkHovers } from './linkHover';
 import { linkClicks } from './links';
 import { livePreview } from './livePreview';
-import { pointerWatch, revealField } from './reveal';
+import { caretPastMarkers, pointerWatch, revealField } from './reveal';
 import { findInNote } from './searchPanel';
 import { linkSuggestions } from './suggest';
 import { codeColours, noteLanguage } from './syntax';
@@ -112,6 +112,7 @@ export function createNoteState(text: string, env: EnvRef): EditorState {
     extensions: [
       noteLanguage,
       revealField,
+      caretPastMarkers,
       editorEnv.of(env),
       sourceMode.init(() => source),
       EditorView.editorAttributes.compute([sourceMode], (state) => ({
