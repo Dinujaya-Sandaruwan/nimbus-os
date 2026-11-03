@@ -1,0 +1,90 @@
+/** Where the listener is in Music, and what it has to tell them right now. */
+import { create } from 'zustand';
+
+export type View =
+  | { kind: 'driving' }
+  | { kind: 'mine' }
+  | { kind: 'songs' }
+  | { kind: 'albums' }
+  | { kind: 'album'; key: string }
+  | { kind: 'artists' }
+  | { kind: 'artist'; name: string }
+  | { kind: 'favourites' }
+  | { kind: 'recents' }
+  | { kind: 'playlist'; id: string };
+
+export type Panel = 'queue' | 'lyrics' | 'sound';
+
+export interface Notice {
+  text: string;
+  action?: { label: string; run: () => void };
+}
+
+interface NavState {
+  view: View;
+  query: string;
+  nowPlaying: boolean;
+  /** The side panel, or null when closed. */
+  panel: Panel | null;
+  /** Something the listener has to act on or wait for, until it clears. */
+  notice: Notice | null;
+  /** A short confirmation that goes away by itself. */
+  flash: string | null;
+  /** The playlist whose name is being edited. */
+  renaming: string | null;
+}
+
+export const useNavStore = create<NavState>()(() => ({
+  view: { kind: 'driving' },
+  query: '',
+  nowPlaying: false,
+  panel: null,
+  notice: null,
+  flash: null,
+  renaming: null,
+}));
+
+export function goTo(view: View): void {
+  useNavStore.setState({ view, query: '', nowPlaying: false });
+}
+
+export function setQuery(query: string): void {
+  useNavStore.setState({ query });
+}
+
+export function setNowPlaying(nowPlaying: boolean): void {
+  useNavStore.setState({ nowPlaying });
+}
+
+/** Opens a panel, or closes it if it's already showing. */
+export function togglePanel(panel: Panel): void {
+  useNavStore.setState((s) => ({ panel: s.panel === panel ? null : panel }));
+}
+
+export function setPanel(panel: Panel | null): void {
+  useNavStore.setState({ panel });
+}
+
+export function setNotice(notice: Notice | null): void {
+  useNavStore.setState({ notice });
+}
+
+export function setRenaming(id: string | null): void {
+  useNavStore.setState({ renaming: id });
+}
+
+const FLASH_MS = 2400;
+let flashTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function flash(text: string): void {
+  clearTimeout(flashTimer);
+  useNavStore.setState({ flash: text });
+  flashTimer = setTimeout(() => useNavStore.setState({ flash: null }), FLASH_MS);
+}
+
+/** Whether a view is one of a section's pages, for marking it in the sidebar. */
+export function sectionOf(view: View): View['kind'] {
+  if (view.kind === 'album') return 'albums';
+  if (view.kind === 'artist') return 'artists';
+  return view.kind;
+}
