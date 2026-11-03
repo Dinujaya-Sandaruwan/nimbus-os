@@ -27,7 +27,11 @@ function linesTouched(state: EditorState): LineRange[] {
 }
 
 const sameLines = (a: readonly LineRange[], b: readonly LineRange[]) =>
-  a.length === b.length && a.every((line, i) => line.from === b[i]?.from && line.to === b[i]?.to);
+  a.length === b.length &&
+  a.every((line, i) => {
+    const other = b[i];
+    return other?.from === line.from && other.to === line.to;
+  });
 
 function mapped(lines: readonly LineRange[], tr: Transaction): LineRange[] {
   return lines.map((line) => ({

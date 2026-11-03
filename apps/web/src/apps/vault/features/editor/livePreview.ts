@@ -382,8 +382,8 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
 
   // The first text in a note starts the page, with no heading gap above it.
   let top = start <= doc.length ? doc.lineAt(start) : null;
-  while (top && top.text.trim() === '' && top.number < doc.lines) top = doc.line(top.number + 1);
-  if (top && lines.has(top.from)) lines.get(top.from)?.classes.add('cm-vFirst');
+  while (top?.text.trim() === '' && top.number < doc.lines) top = doc.line(top.number + 1);
+  if (top) lines.get(top.from)?.classes.add('cm-vFirst');
 
   for (const [lineFrom, style] of lines) {
     if (style.listed && !style.classes.has('cm-vCode')) {
