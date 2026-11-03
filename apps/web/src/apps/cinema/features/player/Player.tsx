@@ -375,9 +375,11 @@ export function Player({
         break;
       case 'next':
         if (next) onPlay(next);
+        else say('No next video');
         break;
       case 'previous':
         if (previous) onPlay(previous);
+        else say('No previous video');
         break;
       case 'chapter': {
         const current = chapterAt(chapters, video.currentTime);

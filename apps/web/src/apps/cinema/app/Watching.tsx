@@ -7,6 +7,7 @@ import { dirname } from '@/system/fs/paths';
 import { typeOfEntry } from '@/system/fs/types';
 
 import { Player, type SubtitleHooks } from '../features/player/Player';
+import { useFilmOrder } from '../features/library/useFilmOrder';
 import type { PlayerAction } from '../features/player/keys';
 import { SubtitleLayer } from '../features/subtitles/SubtitleLayer';
 import { SubtitleMenu } from '../features/subtitles/SubtitleMenu';
@@ -31,20 +32,19 @@ export function Watching({ film, onPlay, onBack }: Props) {
   const poster = usePicture(film.path ? posterPath(film.path) : null);
   const { entries } = useDirectory(film.path ? dirname(film.path) : null);
 
-  const { previous, next } = useMemo(() => {
-    if (!film.path) return { previous: undefined, next: undefined };
-    const videos = entries
-      .filter((entry) => typeOfEntry(entry).category === 'video')
-      .sort((a, b) => a.name.localeCompare(b.name));
-    const at = videos.findIndex((entry) => entry.path === film.path);
-    if (at < 0) return { previous: undefined, next: undefined };
-    const before = videos[at - 1];
-    const after = videos[at + 1];
-    return {
-      previous: before ? filmOfPath(before.path) : undefined,
-      next: after ? filmOfPath(after.path) : undefined,
-    };
-  }, [entries, film.path]);
+  const videos = useMemo(
+    () => entries.filter((entry) => typeOfEntry(entry).category === 'video'),
+    [entries],
+  );
+  const around = useFilmOrder(videos, film.path);
+  const previous = useMemo(
+    () => (around.previous ? filmOfPath(around.previous.path) : undefined),
+    [around.previous],
+  );
+  const next = useMemo(
+    () => (around.next ? filmOfPath(around.next.path) : undefined),
+    [around.next],
+  );
 
   const { addFile, addPath, cues, delay, active, second, secondCues, cycle, setDelay } = subtitles;
 
