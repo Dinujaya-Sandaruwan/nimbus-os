@@ -5,6 +5,8 @@ import { useAppMenus, type MenuBarMenu } from '@/shell/menubar/app-menus';
 import { useWindow } from '@/shell/window/WindowContext';
 import { showOpenDialog } from '@/stores/file-dialogs';
 
+import { CommandPalette } from '../features/commands/CommandPalette';
+import { commandsFromMenus } from '../features/commands/commands';
 import { GraphView } from '../features/graph/GraphView';
 import { LinksPanel } from '../features/links/LinksPanel';
 import { SearchPanel } from '../features/search/SearchPanel';
@@ -40,6 +42,7 @@ import { buildLinkGraph, tagTree } from '../shared/links';
 import { isNote, Resolver } from '../shared/resolve';
 import { ProgressBar, Skeleton } from '../shared/ui';
 
+import { extraCommands } from './extraCommands';
 import { HomePane } from './HomePane';
 import { NotePane } from './NotePane';
 import { ResizeHandle } from './ResizeHandle';
@@ -59,6 +62,8 @@ interface WorkspaceProps {
   onOpenVault: (path: string) => Promise<void>;
 }
 
+const OPEN_COMMANDS = 'View: Command Palette…';
+
 /** Below this the links panel gives way, as a note needs the room more. */
 const WIDE_ENOUGH_FOR_LINKS = 900;
 
@@ -74,7 +79,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
 
   const { layout, update } = useLayout(root);
   const [tabs, setTabs] = useState<TabsState>(NO_TABS);
-  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [palette, setPalette] = useState<'notes' | 'commands' | null>(null);
   const [query, setQuery] = useState('');
   const [searchFocus, setSearchFocus] = useState(0);
   const [busy, setBusy] = useState(0);
@@ -218,7 +223,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   const toggleRight = () => update((current) => ({ rightOpen: !current.rightOpen }));
 
   useShortcuts(win.focused, {
-    switcher: () => setSwitcherOpen((open) => !open),
+    switcher: () => setPalette((open) => (open === 'notes' ? null : 'notes')),
+    commands: () => setPalette((open) => (open === 'commands' ? null : 'commands')),
     toggleMode,
     save: saveNow,
     search: showSearch,
@@ -241,7 +247,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
           { label: 'New Note', shortcut: '⌥⇧N', onSelect: () => void newNote() },
           { label: 'New Folder', onSelect: () => void newFolder() },
           { label: 'New Tab', shortcut: '⌥⇧T', onSelect: () => setTabs(openHome) },
-          { label: 'Open Note…', shortcut: '⌘O', onSelect: () => setSwitcherOpen(true) },
+          { label: 'Open Note…', shortcut: '⌘O', onSelect: () => setPalette('notes') },
           { type: 'separator' },
           { label: 'Open Another Vault…', onSelect: () => void openAnotherVault() },
           { label: 'Show Vault in Files', onSelect: () => tree.reveal('') },
@@ -263,6 +269,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       {
         label: 'View',
         entries: [
+          { label: 'Command Palette…', shortcut: '⌥P', onSelect: () => setPalette('commands') },
+          { type: 'separator' },
           {
             label: 'Editing',
             shortcut: '⌘E',
@@ -534,7 +542,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                   links={links}
                   recents={layout.recents}
                   nav={nav}
-                  onSwitcher={() => setSwitcherOpen(true)}
+                  onSwitcher={() => setPalette('notes')}
                   onNewNote={newNote}
                   onToday={openToday}
                 />
@@ -571,21 +579,51 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                 nav={nav}
               />
             )}
-            {switcherOpen && (
+            {palette === 'commands' && (
+              <CommandPalette
+                commands={[
+                  ...commandsFromMenus(menus).filter(({ id }) => id !== OPEN_COMMANDS),
+                  ...extraCommands({
+                    activeNote,
+                    tabCount: tabs.tabs.length,
+                    folders: [...snapshot.folders].filter(Boolean),
+                    update,
+                    revealInTree: (rel) => revealInTree(rel, false),
+                    showInFiles: (rel) => tree.reveal(rel),
+                    duplicate: (rel) => void tree.duplicate(rel),
+                    trash: (rel) => void tree.trash(rel, false),
+                    nextTab: () => setTabs((state) => cycleTab(state, 1)),
+                    previousTab: () => setTabs((state) => cycleTab(state, -1)),
+                    closeOthers: () => active && setTabs((state) => closeOthers(state, active.id)),
+                    closeAll: () => setTabs(closeAll),
+                  }),
+                ]}
+                recents={layout.recentCommands}
+                onRun={(chosen) => {
+                  setPalette(null);
+                  update((current) => ({
+                    recentCommands: withRecent(current.recentCommands, chosen.id),
+                  }));
+                  chosen.run();
+                }}
+                onClose={() => setPalette(null)}
+              />
+            )}
+            {palette === 'notes' && (
               <QuickSwitcher
                 files={files}
                 facts={facts}
                 recents={layout.recents}
                 listing={!listed}
                 onOpen={(rel, newTab) => {
-                  setSwitcherOpen(false);
+                  setPalette(null);
                   void nav.open(rel, { newTab });
                 }}
                 onCreate={async (name) => {
                   await nav.follow(name, '');
-                  setSwitcherOpen(false);
+                  setPalette(null);
                 }}
-                onClose={() => setSwitcherOpen(false)}
+                onClose={() => setPalette(null)}
               />
             )}
           </div>

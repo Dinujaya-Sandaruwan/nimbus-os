@@ -238,4 +238,40 @@ describe('Workspace', () => {
     expect(await screen.findByText('Beta body')).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /Gone/ })).not.toBeInTheDocument();
   });
+
+  it('runs anything from the command palette on Option+P, keeping the latest on top', async () => {
+    open();
+    await noteRow('Alpha');
+    const press = () => fireEvent.keyDown(window, { code: 'KeyP', altKey: true });
+
+    press();
+    fireEvent.change(screen.getByLabelText('Command name'), { target: { value: 'graph' } });
+    const row = screen.getByRole('option', { name: /View: Graph/ });
+    expect(row).toHaveTextContent('⌥⇧G');
+    fireEvent.click(row);
+
+    expect(screen.queryByRole('dialog', { name: 'Commands' })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('tablist', { name: 'Open notes' })).getByRole('tab', {
+        name: /Graph/,
+      }),
+    ).toHaveAttribute('aria-selected', 'true');
+
+    press();
+    expect(screen.getAllByRole('option')[0]).toHaveTextContent('View: Graph');
+    // Pressing it again puts it away, and nothing lists the palette as a command of its own.
+    expect(screen.queryByRole('option', { name: /Command Palette/ })).not.toBeInTheDocument();
+    press();
+    expect(screen.queryByRole('dialog', { name: 'Commands' })).not.toBeInTheDocument();
+  });
+
+  it('shows one palette at a time', async () => {
+    open();
+    await noteRow('Alpha');
+    fireEvent.keyDown(window, { code: 'KeyO', metaKey: true });
+    expect(screen.getByLabelText('Note name')).toBeInTheDocument();
+    fireEvent.keyDown(window, { code: 'KeyP', altKey: true });
+    expect(screen.getByLabelText('Command name')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Note name')).not.toBeInTheDocument();
+  });
 });

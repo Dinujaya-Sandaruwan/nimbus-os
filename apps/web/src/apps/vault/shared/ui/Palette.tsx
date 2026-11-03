@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 import styles from './Palette.module.css';
 
@@ -53,6 +53,16 @@ export function Palette({
   hint,
 }: PaletteProps) {
   const list = useRef<HTMLUListElement>(null);
+
+  // Back to where the caret was when dismissed, so typing carries on in the note.
+  // Read while rendering, as by the time effects run the input has taken focus.
+  const [before] = useState(() => document.activeElement);
+  useEffect(
+    () => () => {
+      if (before instanceof HTMLElement && before.isConnected) before.focus();
+    },
+    [before],
+  );
 
   useEffect(() => {
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });

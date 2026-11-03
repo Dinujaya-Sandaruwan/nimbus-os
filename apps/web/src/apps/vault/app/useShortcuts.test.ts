@@ -25,6 +25,12 @@ describe('shortcutFor', () => {
     expect(shortcutFor(key('KeyW', { altKey: true, shiftKey: true }))).toBe('closeTab');
   });
 
+  it('opens the commands on Option+P, whatever letter that types on the keyboard', () => {
+    expect(shortcutFor(key('KeyP', { altKey: true, key: 'π' }))).toBe('commands');
+    expect(shortcutFor(key('KeyP', { metaKey: true }))).toBeNull();
+    expect(shortcutFor(key('KeyP', { altKey: true, shiftKey: true }))).toBeNull();
+  });
+
   it('leaves plain typing and other shortcuts alone', () => {
     expect(shortcutFor(key('KeyO'))).toBeNull();
     expect(shortcutFor(key('KeyF', { metaKey: true }))).toBeNull();

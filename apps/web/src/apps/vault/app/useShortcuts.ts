@@ -4,6 +4,7 @@ import { useLatest } from '@/hooks/useLatest';
 
 export interface ShortcutActions {
   switcher: () => void;
+  commands: () => void;
   toggleMode: () => void;
   save: () => void;
   search: () => void;
@@ -40,6 +41,7 @@ export function shortcutFor(
         return null;
     }
   }
+  if (event.altKey && !event.shiftKey && !mod) return event.code === 'KeyP' ? 'commands' : null;
   // The browser keeps Cmd+N, Cmd+W and Ctrl+Tab for itself, so these use Option+Shift.
   if (event.altKey && event.shiftKey && !mod) {
     switch (event.code) {

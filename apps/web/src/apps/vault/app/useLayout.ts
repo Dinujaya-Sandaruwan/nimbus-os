@@ -17,6 +17,8 @@ export interface Layout {
   treeSort: TreeSort;
   expanded: readonly string[];
   recents: readonly string[];
+  /** Commands run lately, latest first. */
+  recentCommands: readonly string[];
 }
 
 export const PANEL_LIMITS = {
@@ -34,6 +36,7 @@ const DEFAULTS: Layout = {
   treeSort: 'name-asc',
   expanded: [],
   recents: [],
+  recentCommands: [],
 };
 
 const RECENTS_KEPT = 30;
@@ -70,10 +73,11 @@ export function readLayout(stored: unknown): Layout {
       : DEFAULTS.treeSort,
     expanded: strings(raw.expanded) ?? DEFAULTS.expanded,
     recents: strings(raw.recents) ?? DEFAULTS.recents,
+    recentCommands: strings(raw.recentCommands) ?? DEFAULTS.recentCommands,
   };
 }
 
-/** Puts a note at the front of the recent ones. */
+/** Puts a note or command at the front of the recent ones. */
 export const withRecent = (recents: readonly string[], rel: string): string[] =>
   [rel, ...recents.filter((other) => other !== rel)].slice(0, RECENTS_KEPT);
 

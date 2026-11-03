@@ -98,6 +98,14 @@
   white-space: nowrap;
 }
 
+.keys {
+  flex: none;
+  color: var(--text-tertiary);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+}
+
 .empty {
   display: flex;
   align-items: center;
