@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build everything the browser needs to run Nimbus OS:
+# Build everything the browser needs to run Pepol OS:
 #
 #   bios/seabios.bin, bios/vgabios.bin   v86 firmware
 #   bzImage                              the guest kernel

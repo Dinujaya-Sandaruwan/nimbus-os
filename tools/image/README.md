@@ -1,4 +1,4 @@
-# Nimbus image tools
+# Pepol image tools
 
 Everything needed to produce the Linux system that runs inside the browser.
 
@@ -41,7 +41,7 @@ Output lands in `tools/image/out/` and is copied to
   configuration to `/run/nimbus-display/`, next to `Xorg.log`. xterm is
   styled in `overlay/etc/X11/Xresources`.
 - **Window manager** — `wm/` is `nimbus-wm`, which draws nothing: it
-  places each X window where the desktop shows it in a Nimbus window,
+  places each X window where the desktop shows it in a Pepol window,
   follows the desktop's stacking and focus, and reports windows, titles,
   icons, popups and cursors back as JSON lines. The desktop talks to it
   over `/tmp/.nimbus-wm` through `nimbus-wm attach`; `nimbus-wm.c` lists

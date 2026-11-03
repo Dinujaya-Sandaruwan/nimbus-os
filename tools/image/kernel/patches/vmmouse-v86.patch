@@ -5,7 +5,7 @@
  	X86_HYPER_VMWARE,
  	X86_HYPER_KVM,
 +	/*
-+	 * Nimbus: the v86 emulator provides the VMware backdoor but no
++	 * Pepol: the v86 emulator provides the VMware backdoor but no
 +	 * hypervisor CPUID leaf, so it looks like bare metal. vmmouse_detect()
 +	 * still checks that the backdoor answers.
 +	 */

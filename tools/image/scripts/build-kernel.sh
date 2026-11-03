@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Nimbus guest kernel (32-bit x86 bzImage) for the v86 emulator.
+# Build the Pepol guest kernel (32-bit x86 bzImage) for the v86 emulator.
 #
 # Usage: build-kernel.sh <output-bzImage>
 #

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Nimbus image inside a Linux container (Docker, OrbStack, Podman).
+# Build the Pepol image inside a Linux container (Docker, OrbStack, Podman).
 #
 # Usage: tools/image/docker/build.sh [build.sh options]
 #

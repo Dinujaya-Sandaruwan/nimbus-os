@@ -1,5 +1,5 @@
 /*
- * nimbus-agent — guest side of the Nimbus desktop <-> Linux bridge.
+ * nimbus-agent — guest side of the Pepol desktop <-> Linux bridge.
  *
  * The agent runs as root inside the Alpine guest and talks to the browser
  * over a serial port using a line based protocol. Every message is one line

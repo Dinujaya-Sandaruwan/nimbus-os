@@ -2,7 +2,7 @@
   "name": "@nimbus/image-tools",
   "version": "0.7.1",
   "private": true,
-  "description": "Builds the Alpine Linux image, kernel and boot snapshot for Nimbus OS",
+  "description": "Builds the Alpine Linux image, kernel and boot snapshot for Pepol OS",
   "type": "module",
   "dependencies": {
     "v86": "0.5.462"

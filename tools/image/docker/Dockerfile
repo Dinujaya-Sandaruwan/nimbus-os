@@ -1,4 +1,4 @@
-# Build environment for the Nimbus image on hosts that are not x86-64 Linux
+# Build environment for the Pepol image on hosts that are not x86-64 Linux
 # (macOS, Windows, ARM machines). See tools/image/docker/build.sh.
 FROM --platform=linux/amd64 node:22-bookworm
 

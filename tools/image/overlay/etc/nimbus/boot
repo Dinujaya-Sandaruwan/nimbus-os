@@ -1,5 +1,5 @@
 #!/bin/sh
-# Early userspace initialisation for Nimbus OS.
+# Early userspace initialisation for Pepol OS.
 #
 # OpenRC is thorough but slow inside an emulator, so boot only does what the
 # desktop needs. Progress lines are written to the console because the boot

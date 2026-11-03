@@ -1,5 +1,5 @@
-! X resources for the Nimbus graphical desktop (nimbus-display points
-! XENVIRONMENT here, so no xrdb is needed). Colours follow the Nimbus dark
+! X resources for the Pepol graphical desktop (nimbus-display points
+! XENVIRONMENT here, so no xrdb is needed). Colours follow the Pepol dark
 ! theme.
 XTerm*faceName: DejaVu Sans Mono
 XTerm*faceSize: 10

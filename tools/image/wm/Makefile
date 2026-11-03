@@ -1,4 +1,4 @@
-# Builds nimbus-wm, the window manager behind Linux apps in Nimbus.
+# Builds nimbus-wm, the window manager behind Linux apps in Pepol.
 #
 # It links against the image's own X libraries, so build-rootfs.sh runs this
 # inside the Alpine root filesystem it assembles, with their headers

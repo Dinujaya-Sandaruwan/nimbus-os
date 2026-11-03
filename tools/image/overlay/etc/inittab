@@ -1,4 +1,4 @@
-# /etc/inittab for Nimbus OS
+# /etc/inittab for Pepol OS
 #
 # BusyBox init starts the minimal boot script instead of OpenRC, keeps the
 # desktop bridge (nimbus-agent) alive on the second serial port and offers

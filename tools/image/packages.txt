@@ -1,4 +1,4 @@
-# Alpine packages preinstalled in the Nimbus image (one per line).
+# Alpine packages preinstalled in the Pepol image (one per line).
 # They are only installed when the Alpine mirrors are reachable at build
 # time; the image still builds from the bare minirootfs otherwise.
 ca-certificates
@@ -8,7 +8,7 @@ htop
 less
 file
 tzdata
-# Linux apps in Nimbus windows: X on the emulated VGA card (modesetting is
+# Linux apps in Pepol windows: X on the emulated VGA card (modesetting is
 # built into xorg-server), PS/2 input through evdev, the absolute pointer
 # from the kernel's vmmouse driver, the X libraries nimbus-wm is built
 # against, and xclip for sharing the clipboard with the host.

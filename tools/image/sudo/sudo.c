@@ -1,5 +1,5 @@
 /*
- * sudo for Nimbus OS: lets administrators (members of the wheel group) run
+ * sudo for Pepol OS: lets administrators (members of the wheel group) run
  * commands as root, or as another user, like sudo on other systems.
  *
  *   sudo [-u user] command [arg ...]    run a command

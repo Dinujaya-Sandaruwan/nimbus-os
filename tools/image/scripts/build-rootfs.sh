@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Assemble the Nimbus root filesystem from the Alpine x86 minirootfs.
+# Assemble the Pepol root filesystem from the Alpine x86 minirootfs.
 #
 # Usage: build-rootfs.sh <staging-dir> <agent-binary> <sudo-binary>
 #
@@ -132,7 +132,7 @@ else
   warn "package mirror unreachable: skipping ${packages[*]}"
 fi
 
-# --- 3. Nimbus configuration ------------------------------------------------------
+# --- 3. Pepol configuration ------------------------------------------------------
 log "applying overlay"
 # Owned by root inside the image, whoever owns the checkout (a host uid of
 # 1000 would otherwise make them the desktop user's).
