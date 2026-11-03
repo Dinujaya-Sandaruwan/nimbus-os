@@ -129,6 +129,25 @@
   color: var(--text-primary);
 }
 
+.sort {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.sort:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
 .sectionHeading {
   display: flex;
   align-items: center;

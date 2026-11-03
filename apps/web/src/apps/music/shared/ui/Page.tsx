@@ -1,11 +1,13 @@
 /** What every page of Music has at the top, and the buttons that start a whole list. */
-import { LayoutGrid, List, Play, Shuffle } from 'lucide-react';
+import { ArrowDownUp, LayoutGrid, List, Play, Shuffle } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
+import { openContextMenu } from '@/shell/menu/context-menu';
 import { usePlayerStore, type Track } from '@/stores/player';
 
+import type { SortKey } from '../model';
 import { playInOrder, shufflePlay } from '../playback';
-import { setLayout, useMusicStore } from '../store';
+import { setLayout, setSort, useMusicStore } from '../store';
 import { useDelayed } from '../usePending';
 
 import { Spinner } from './Spinner';
@@ -152,4 +154,34 @@ export function EmptyState({
   );
 }
 
-export const pageStyles = styles;
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: 'title', label: 'Title' },
+  { key: 'artist', label: 'Artist' },
+  { key: 'album', label: 'Album' },
+  { key: 'duration', label: 'Time' },
+];
+
+export function SortMenu() {
+  const sort = useMusicStore((s) => s.sort);
+  const name = SORTS.find((s) => s.key === sort.key)?.label ?? 'Title';
+  return (
+    <button
+      type="button"
+      className={styles.sort}
+      aria-haspopup="menu"
+      onClick={(event) =>
+        openContextMenu(
+          event,
+          SORTS.map(({ key, label }) => ({
+            label,
+            checked: sort.key === key,
+            onSelect: () => setSort(key),
+          })),
+        )
+      }
+    >
+      <ArrowDownUp size={13} /> {name}
+      {sort.descending ? ' (reversed)' : ''}
+    </button>
+  );
+}
