@@ -50,6 +50,26 @@ describe('matchNote', () => {
     );
   });
 
+  it('shows a tag’s lines when found by the tag, marking only that tag', () => {
+    const found = hit('tag:work', 'Intro\nSome #workshop\nThe #work/deep bit\nAnd #work', 'N.md', [
+      'work',
+    ]);
+    expect(found?.count).toBe(2);
+    expect(found?.snippets).toEqual([
+      { line: 2, text: 'The #work/deep bit', ranges: [[4, 9]] },
+      { line: 3, text: 'And #work', ranges: [[4, 9]] },
+    ]);
+  });
+
+  it('shows how a note starts when filters found it and there’s no line to point at', () => {
+    const text = '---\ntags: [work]\n---\n\n## The **start**\nMore';
+    expect(hit('path:daily', text, 'Daily/1.md')?.snippets).toEqual([
+      { line: 4, text: 'The start', ranges: [] },
+    ]);
+    expect(hit('tag:work', text, 'N.md', ['work'])?.snippets[0]?.line).toBe(4);
+    expect(hit('path:daily', '', 'Daily/1.md')?.snippets).toEqual([]);
+  });
+
   it('shows no more than a few lines, while counting them all', () => {
     const found = hit('x', Array(9).fill('x').join('\n'));
     expect(found?.snippets).toHaveLength(3);

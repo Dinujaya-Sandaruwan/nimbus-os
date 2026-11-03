@@ -106,6 +106,48 @@ function cut(line: string, ranges: [number, number][]): Omit<Snippet, 'line'> {
   };
 }
 
+/** Where a tag is written in a line, not counting longer tags that start the same. */
+function tagRanges(line: string, tags: readonly string[]): [number, number][] {
+  const lower = line.toLowerCase();
+  return rangesIn(
+    line,
+    tags.map((tag) => `#${tag}`),
+  ).filter(([, to]) => !/[\p{L}\p{N}_-]/u.test(lower.charAt(to)));
+}
+
+/** Where a note's own words start, after any properties at the top. */
+function bodyStart(lines: readonly string[]): number {
+  if (lines[0]?.trim() !== '---') return 0;
+  const end = lines.findIndex((line, index) => index > 0 && line.trim() === '---');
+  return end === -1 ? 0 : end + 1;
+}
+
+/**
+ * Something to show for a note found by filters alone: the lines with the tag, or else the
+ * start of the note, so that it isn't only a name.
+ */
+function contextOf(query: SearchQuery, text: string): Pick<SearchHit, 'snippets' | 'count'> {
+  const lines = text.split('\n');
+  const snippets: Snippet[] = [];
+  let count = 0;
+  if (query.tags.length) {
+    for (const [index, line] of lines.entries()) {
+      if (!tagRanges(line, query.tags).length) continue;
+      count++;
+      if (snippets.length < MAX_SNIPPETS) {
+        const shown = plainLine(line);
+        snippets.push({ line: index, ...cut(shown, tagRanges(shown, query.tags)) });
+      }
+    }
+  }
+  if (snippets.length) return { snippets, count };
+  for (let index = bodyStart(lines); index < lines.length; index++) {
+    const shown = plainLine(lines[index] ?? '');
+    if (shown) return { snippets: [{ line: index, ...cut(shown, []) }], count: 0 };
+  }
+  return { snippets: [], count: 0 };
+}
+
 /** Whether a note passes a query's filters, which need no text. */
 export function passesFilters(query: SearchQuery, rel: string, facts: NoteFacts | undefined) {
   const path = rel.toLowerCase();
@@ -147,8 +189,8 @@ export function matchNote(
 ): SearchHit | null {
   if (!noteMatches(query, rel, text, facts)) return null;
   const wanted = wantedTerms(query);
-  if (!wanted.length) return { rel, snippets: [], count: 0 };
   if (text === null) return { rel, snippets: [], count: 0 };
+  if (!wanted.length) return { rel, ...contextOf(query, text) };
 
   const snippets: Snippet[] = [];
   let count = 0;
