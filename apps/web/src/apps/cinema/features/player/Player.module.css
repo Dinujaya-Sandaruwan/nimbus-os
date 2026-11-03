@@ -156,9 +156,18 @@
 
 .icon:focus-visible,
 .time:focus-visible,
-.back:focus-visible {
+.back:focus-visible,
+.volume input:focus-visible,
+.panel button:focus-visible,
+.resume button:focus-visible,
+.upNext button:focus-visible,
+.failure button:focus-visible {
   outline: 2px solid #ff9d4d;
   outline-offset: 1px;
+}
+
+.volume input:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .lit {

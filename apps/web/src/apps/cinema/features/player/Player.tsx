@@ -442,6 +442,15 @@ export function Player({
 
   useKeyboardOnFront(root, () => root.current?.focus());
 
+  // A closing panel takes the focus with it, and the keys would then reach nothing at all.
+  const panelOpen = panel !== null;
+  const front = win.focused;
+  useEffect(() => {
+    if (!panelOpen && front && !root.current?.contains(document.activeElement)) {
+      root.current?.focus({ preventScroll: true });
+    }
+  }, [panelOpen, front]);
+
   const objectFit = fit === 'fill' ? 'cover' : fit === 'stretch' ? 'fill' : 'contain';
   const chapter = chapterAt(chapters, state.time);
   const problem = loaded?.problem ?? null;
@@ -460,6 +469,14 @@ export function Player({
       onKeyDown={takeKey}
       onPointerMove={wake}
       onPointerDown={wake}
+      onPointerUp={(event) => {
+        // A button the pointer pressed mustn't keep the focus: Space would press it again rather
+        // than pause. Tabbing to a button still leaves it there, for those who steer by keyboard.
+        const typing = (event.target as Element).closest(
+          'input:not([type="range"]), textarea, select',
+        );
+        if (!typing) root.current?.focus({ preventScroll: true });
+      }}
       onDragOver={(event) => {
         event.preventDefault();
         setDragging(true);
