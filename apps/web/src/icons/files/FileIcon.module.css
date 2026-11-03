@@ -1,5 +1,7 @@
 .thumbnail {
   display: inline-grid;
+  /* Fixed tracks, or the picture's percentages below grow the box with a tall picture. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
 }
 
