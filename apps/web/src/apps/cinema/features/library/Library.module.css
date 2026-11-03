@@ -316,6 +316,11 @@
   padding: 0 28px;
 }
 
+/* A search keeps its empty columns, so one match stays the size of a card. */
+.grid[data-searching] {
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--card-h) * 2 / 3 + 130px), 1fr));
+}
+
 .card {
   display: flex;
   align-items: stretch;

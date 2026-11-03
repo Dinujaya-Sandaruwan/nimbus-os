@@ -340,7 +340,7 @@ export function Library({ onPlay, languagesOf }: Props) {
                 ))}
               </div>
             </div>
-            <div className={styles.grid}>
+            <div className={styles.grid} data-searching={query.trim() !== '' || undefined}>
               {shown.map((entry) => (
                 <Card
                   key={entry.path}
