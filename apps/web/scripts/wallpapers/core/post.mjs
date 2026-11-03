@@ -87,6 +87,41 @@ function pixelHash(x, y, c) {
 }
 
 /**
+ * Lifts local contrast in linear light, the way a raw developer's clarity slider does.
+ * A ratio, not a difference, so it can't dig black holes in the dark parts of a frame.
+ * radius is in pixels of a 3840 wide frame; amount is the power on the local ratio.
+ */
+export function clarity(fb, W, H, { radius: base, amount, floor = 0.55, ceiling = 1.8 }) {
+  const radius = Math.max(1, Math.round((base * W) / 3840));
+  const size = 2 * radius + 1;
+  const blur = new Float32Array(W * H);
+  const line = new Float32Array(Math.max(W, H));
+  for (let c = 0; c < 3; c++) {
+    for (let y = 0; y < H; y++) {
+      let sum = 0;
+      for (let x = -radius; x <= radius; x++) sum += fb[(y * W + Math.min(W - 1, Math.max(0, x))) * 4 + c];
+      for (let x = 0; x < W; x++) {
+        line[x] = sum / size;
+        sum += fb[(y * W + Math.min(W - 1, x + radius + 1)) * 4 + c] - fb[(y * W + Math.max(0, x - radius)) * 4 + c];
+      }
+      blur.set(line.subarray(0, W), y * W);
+    }
+    for (let x = 0; x < W; x++) {
+      let sum = 0;
+      for (let y = -radius; y <= radius; y++) sum += blur[Math.min(H - 1, Math.max(0, y)) * W + x];
+      for (let y = 0; y < H; y++) {
+        line[y] = sum / size;
+        sum += blur[Math.min(H - 1, y + radius + 1) * W + x] - blur[Math.max(0, y - radius) * W + x];
+      }
+      for (let y = 0; y < H; y++) {
+        const k = (y * W + x) * 4 + c;
+        fb[k] *= Math.min(ceiling, Math.max(floor, (Math.max(0, fb[k]) / Math.max(1e-5, line[y])) ** amount));
+      }
+    }
+  }
+}
+
+/**
  * Turns the linear HDR framebuffer (RGBA floats) into 8-bit sRGB.
  *
  * @param {Float32Array} fb RGBA floats
