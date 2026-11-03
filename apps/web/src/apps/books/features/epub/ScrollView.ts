@@ -54,7 +54,7 @@ export class ScrollView implements BookView {
   ) {
     this.scroller = document.createElement('div');
     this.scroller.style.cssText =
-      'position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;outline:0';
+      'position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;outline:0';
     host.appendChild(this.scroller);
     this.scroller.addEventListener('scroll', this.onScroll, { passive: true });
   }
@@ -77,23 +77,31 @@ export class ScrollView implements BookView {
     };
   }
 
-  private async makeSection(spine: number): Promise<Section> {
+  /**
+   * Loads a chapter in the place it will have. A frame only loads once it's in the page and
+   * reloads if it's moved, so it goes in straight away, taking no room until `settle`.
+   */
+  private async makeSection(spine: number, before: Section | undefined): Promise<Section> {
     const chapter = await this.ctx.book.chapter(spine);
     const element = document.createElement('div');
     element.style.cssText = 'position:relative;margin:0 auto';
     element.dataset.spine = String(spine);
     const geometry = this.geometry();
     element.style.width = `${String(geometry.width)}px`;
-    // Off in its own holder until measured, so nothing jumps while it loads.
-    const frame = await createFrame(
-      element,
-      frameDocument(chapter, '', this.ctx.book.language),
-      spine,
-      buildUserCss(this.ctx.prefs(), this.ctx.theme(), geometry),
-    );
-    frame.el.style.position = 'static';
+    this.scroller.insertBefore(element, before?.element ?? null);
+    let frame: BookFrame;
+    try {
+      frame = await createFrame(
+        element,
+        frameDocument(chapter, '', this.ctx.book.language),
+        spine,
+        buildUserCss(this.ctx.prefs(), this.ctx.theme(), geometry),
+      );
+    } catch (error) {
+      element.remove();
+      throw error;
+    }
     frame.el.style.width = '100%';
-    frame.el.style.visibility = 'visible';
     wireFrame(frame, this.ctx.handlers);
     const section: Section = {
       spine,
@@ -116,9 +124,13 @@ export class ScrollView implements BookView {
     if (above) this.scroller.scrollTop += height - current;
   }
 
-  private attach(section: Section, before: Section | undefined): void {
-    this.scroller.insertBefore(section.element, before?.element ?? null);
-    section.observer.observe(section.frame.doc.body);
+  /** Brings a loaded frame into the stack at the height of its text. */
+  private settle(section: Section): void {
+    const { el, doc } = section.frame;
+    el.style.height = `${String(Math.ceil(doc.documentElement.scrollHeight))}px`;
+    el.style.position = 'static';
+    el.style.visibility = 'visible';
+    section.observer.observe(doc.body);
   }
 
   private drop(section: Section): void {
@@ -137,17 +149,16 @@ export class ScrollView implements BookView {
     try {
       let section = this.sections.find((s) => s.spine === target.spine);
       if (!section) {
-        section = await this.makeSection(target.spine);
+        section = await this.makeSection(target.spine, undefined);
         if (this.stale(token)) {
-          section.frame.dispose();
+          this.drop(section);
           return;
         }
         this.clear();
         // A book's first chapter leaves room under the title bar.
         this.scroller.style.paddingTop = `${String(TOP_MARGIN)}px`;
-        this.attach(section, undefined);
+        this.settle(section);
         this.sections = [section];
-        this.fit(section);
         this.ctx.onFrame(section.frame);
       }
       this.scrollToTarget(section, target);
@@ -199,14 +210,13 @@ export class ScrollView implements BookView {
           if (spine === null) {
             if (above >= LOAD_MARGIN || book.neighbour(first.spine, -1) === null) return;
           } else {
-            const section = await this.makeSection(spine);
+            const section = await this.makeSection(spine, undefined);
             if (this.stale(token)) {
-              section.frame.dispose();
+              this.drop(section);
               return;
             }
-            this.attach(section, undefined);
+            this.settle(section);
             this.sections.push(section);
-            this.fit(section);
             this.ctx.onFrame(section.frame);
             this.trim();
             continue;
@@ -215,17 +225,15 @@ export class ScrollView implements BookView {
         if (above < LOAD_MARGIN) {
           const spine = book.neighbour(first.spine, -1);
           if (spine === null) return;
-          const section = await this.makeSection(spine);
+          const section = await this.makeSection(spine, first);
           if (this.stale(token)) {
-            section.frame.dispose();
+            this.drop(section);
             return;
           }
-          const height = () => section.element.offsetHeight;
           const before = this.scroller.scrollTop;
-          this.attach(section, first);
+          this.settle(section);
           this.sections.unshift(section);
-          section.frame.el.style.height = `${String(section.frame.doc.documentElement.scrollHeight)}px`;
-          this.scroller.scrollTop = before + height();
+          this.scroller.scrollTop = before + section.element.offsetHeight;
           this.ctx.onFrame(section.frame);
           this.trim();
           continue;
