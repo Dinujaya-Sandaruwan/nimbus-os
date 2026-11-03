@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { actionForKey, stepLoop, stepSeekRun, stepSpeed } from './keys';
+import { actionForKey, KEY_HINTS, stepLoop, stepSeekRun, stepSpeed } from './keys';
 
 describe('actionForKey', () => {
   it('maps the usual player keys', () => {
@@ -55,5 +55,26 @@ describe('stepLoop', () => {
 
   it('takes an end before the start as a new start', () => {
     expect(stepLoop({ a: 10, b: null }, 5)).toEqual({ a: 5, b: null });
+  });
+});
+
+describe('KEY_HINTS', () => {
+  /** A hint as the key press it describes. */
+  const press = (hint: string) => {
+    const shifted = hint.startsWith('Shift ');
+    const name = shifted ? hint.slice('Shift '.length) : hint;
+    return { key: name === 'Space' ? ' ' : name, shiftKey: shifted };
+  };
+
+  it('names the key that does what the button does', () => {
+    expect(actionForKey(press(KEY_HINTS.toggle))).toEqual({ kind: 'toggle' });
+    expect(actionForKey(press(KEY_HINTS.previous))).toEqual({ kind: 'previous' });
+    expect(actionForKey(press(KEY_HINTS.next))).toEqual({ kind: 'next' });
+    expect(actionForKey(press(KEY_HINTS.back))).toEqual({ kind: 'seek', by: -10 });
+    expect(actionForKey(press(KEY_HINTS.forward))).toEqual({ kind: 'seek', by: 10 });
+    expect(actionForKey(press(KEY_HINTS.mute))).toEqual({ kind: 'mute' });
+    expect(actionForKey(press(KEY_HINTS.subtitles))).toEqual({ kind: 'subtitles' });
+    expect(actionForKey(press(KEY_HINTS.pip))).toEqual({ kind: 'pip' });
+    expect(actionForKey(press(KEY_HINTS.fullscreen))).toEqual({ kind: 'fullscreen' });
   });
 });

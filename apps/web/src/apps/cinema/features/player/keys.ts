@@ -135,6 +135,19 @@ export const KEY_HELP: { keys: string; what: string }[] = [
   { keys: '?', what: 'These keys' },
 ];
 
+/** The key for each button that has one, as the buttons' tooltips name it. */
+export const KEY_HINTS = {
+  toggle: 'Space',
+  previous: 'Shift N',
+  next: 'N',
+  back: 'J',
+  forward: 'L',
+  mute: 'M',
+  subtitles: 'C',
+  pip: 'P',
+  fullscreen: 'F',
+} as const;
+
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 /** The speed one step from `speed`, staying on the list. */

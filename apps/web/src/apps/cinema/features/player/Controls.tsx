@@ -19,12 +19,16 @@ import { useState, type ReactNode } from 'react';
 
 import { clock } from '../../shared/time';
 
+import { KEY_HINTS } from './keys';
+
 import styles from './Player.module.css';
 
 export type PanelId = 'subtitles' | 'settings' | 'chapters' | 'help';
 
 interface IconButtonProps {
   label: string;
+  /** The key that does the same, added to the tooltip. */
+  hint?: string;
   onClick: () => void;
   children: ReactNode;
   className?: string;
@@ -32,13 +36,21 @@ interface IconButtonProps {
   disabled?: boolean;
 }
 
-function IconButton({ label, onClick, children, className, pressed, disabled }: IconButtonProps) {
+function IconButton({
+  label,
+  hint,
+  onClick,
+  children,
+  className,
+  pressed,
+  disabled,
+}: IconButtonProps) {
   return (
     <button
       type="button"
       className={`${styles.icon} ${className ?? ''}`}
       aria-label={label}
-      title={label}
+      title={hint ? `${label} (${hint})` : label}
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
@@ -103,6 +115,7 @@ export function Controls({
       <div className={styles.group}>
         <IconButton
           label={ended ? 'Play again' : playing ? 'Pause' : 'Play'}
+          hint={KEY_HINTS.toggle}
           className={styles.playButton}
           onClick={onToggle}
         >
@@ -118,6 +131,7 @@ export function Controls({
           <>
             <IconButton
               label="Previous video"
+              hint={KEY_HINTS.previous}
               className={styles.wide}
               disabled={!onPrevious}
               onClick={() => onPrevious?.()}
@@ -126,6 +140,7 @@ export function Controls({
             </IconButton>
             <IconButton
               label="Next video"
+              hint={KEY_HINTS.next}
               className={styles.wide}
               disabled={!onNext}
               onClick={() => onNext?.()}
@@ -134,14 +149,18 @@ export function Controls({
             </IconButton>
           </>
         )}
-        <IconButton label="Back 10 seconds" onClick={() => onSeekBy(-10)}>
+        <IconButton label="Back 10 seconds" hint={KEY_HINTS.back} onClick={() => onSeekBy(-10)}>
           <RotateCcw size={18} />
         </IconButton>
-        <IconButton label="Forward 10 seconds" onClick={() => onSeekBy(10)}>
+        <IconButton
+          label="Forward 10 seconds"
+          hint={KEY_HINTS.forward}
+          onClick={() => onSeekBy(10)}
+        >
           <RotateCw size={18} />
         </IconButton>
         <div className={styles.volume}>
-          <IconButton label={silent ? 'Sound on' : 'Mute'} onClick={onMute}>
+          <IconButton label={silent ? 'Sound on' : 'Mute'} hint={KEY_HINTS.mute} onClick={onMute}>
             <VolumeIcon size={19} />
           </IconButton>
           <span className={styles.volumeSlider} title={`Volume ${Math.round(volume * 100)}%`}>
@@ -173,6 +192,7 @@ export function Controls({
       <div className={styles.group}>
         <IconButton
           label="Subtitles"
+          hint={KEY_HINTS.subtitles}
           pressed={panel === 'subtitles'}
           className={subtitlesOn ? styles.lit : undefined}
           onClick={() => onPanel('subtitles')}
@@ -197,11 +217,20 @@ export function Controls({
           <Settings size={19} />
         </IconButton>
         {canPip && (
-          <IconButton label="Picture in picture" className={styles.wide} onClick={onPip}>
+          <IconButton
+            label="Picture in picture"
+            hint={KEY_HINTS.pip}
+            className={styles.wide}
+            onClick={onPip}
+          >
             <PictureInPicture2 size={19} />
           </IconButton>
         )}
-        <IconButton label={fullscreen ? 'Leave full screen' : 'Full screen'} onClick={onFullscreen}>
+        <IconButton
+          label={fullscreen ? 'Leave full screen' : 'Full screen'}
+          hint={KEY_HINTS.fullscreen}
+          onClick={onFullscreen}
+        >
           {fullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
         </IconButton>
       </div>
