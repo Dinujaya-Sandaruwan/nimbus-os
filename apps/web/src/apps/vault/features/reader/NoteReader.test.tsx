@@ -130,6 +130,38 @@ describe('NoteReader', () => {
     expect(within(panel).getByRole('button', { name: '#a' })).toBeInTheDocument();
   });
 
+  it('makes properties read as what they are', () => {
+    show(
+      '---\ndone: true\nsite: https://example.com/page\nparent: "[[Other]]"\nsteps: [one, two]\n---\nbody',
+      { notes: { 'Other.md': 'x' } },
+    );
+    const panel = screen.getByLabelText('Properties');
+    expect(within(panel).getByRole('checkbox', { name: 'done' })).toBeChecked();
+    expect(within(panel).getByRole('checkbox', { name: 'done' })).toBeDisabled();
+    expect(within(panel).getByRole('link', { name: 'https://example.com/page' })).toHaveAttribute(
+      'href',
+      'https://example.com/page',
+    );
+    expect(within(panel).getByRole('link', { name: 'Other' })).toBeInTheDocument();
+    expect(within(panel).getByText('one')).toBeInTheDocument();
+  });
+
+  it('remembers that properties were folded', () => {
+    localStorage.clear();
+    const text = '---\nauthor: Someone\n---\nbody';
+    const { unmount } = show(text);
+    const panel = screen.getByText('Properties').closest('details');
+    expect(panel).toHaveAttribute('open');
+    if (panel) {
+      panel.open = false;
+      fireEvent(panel, new Event('toggle'));
+    }
+    unmount();
+    show(text);
+    expect(screen.getByText('Properties').closest('details')).not.toHaveAttribute('open');
+    localStorage.clear();
+  });
+
   it('embeds other notes and a heading of them', () => {
     show('![[Other]]\n\n![[Other#Second]]', {
       notes: { 'Other.md': '# First\nfirst text\n# Second\nsecond text' },
