@@ -1,0 +1,28 @@
+.cover {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--surface-sunken);
+}
+
+.cover[data-fill] {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--duration-md) var(--ease-out);
+}
+
+.cover img[data-loaded] {
+  opacity: 1;
+}

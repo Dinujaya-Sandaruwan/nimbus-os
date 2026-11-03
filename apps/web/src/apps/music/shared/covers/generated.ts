@@ -147,3 +147,7 @@ export function generatedAccent(title: string, artist = ''): string {
   const palette = PALETTES[hashOf(`${title}\u0000${artist}`) % PALETTES.length];
   return palette?.[2] ?? '#f26b3a';
 }
+
+/** The smaller size of a YouTube thumbnail, for small covers and reading colours. */
+export const smallThumbnail = (url: string): string =>
+  url.replace(/\/hq720\.jpg$/, '/mqdefault.jpg');
