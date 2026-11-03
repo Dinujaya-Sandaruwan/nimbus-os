@@ -1,4 +1,4 @@
-import { Clapperboard, FolderOpen, Play, Upload } from 'lucide-react';
+import { Check, Clapperboard, FolderOpen, Play, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useWindow } from '@/shell/window/WindowContext';
@@ -77,6 +77,7 @@ interface CardProps {
 function Card({ entry, facts, onPlay }: CardProps) {
   const film = useMemo(() => filmOfPath(entry.path), [entry.path]);
   const poster = usePicture(posterPath(entry.path));
+  const watched = usePrefs((state) => state.watched[entry.path] !== undefined);
   const place = usePrefs((state) => state.places[entry.path]);
   const meta = facts?.meta ?? null;
   const title = meta?.title ?? film.title;
@@ -97,6 +98,11 @@ function Card({ entry, facts, onPlay }: CardProps) {
         <span className={styles.playOver}>
           <Play size={26} fill="currentColor" />
         </span>
+        {watched && (
+          <span className={styles.watched} role="img" aria-label="Watched" title="Watched">
+            <Check size={13} strokeWidth={3} />
+          </span>
+        )}
         {progress !== null && (
           <span className={styles.progress}>
             <i style={{ width: `${progress}%` }} />

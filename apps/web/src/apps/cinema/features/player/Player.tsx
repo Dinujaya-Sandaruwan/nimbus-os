@@ -204,8 +204,13 @@ export function Player({
     const save = () => {
       const { currentTime: time, duration } = video;
       if (!Number.isFinite(duration) || duration <= 0 || time <= 0) return;
-      if (time >= duration * 0.95) usePrefs.getState().forgetPlace(film.id);
-      else usePrefs.getState().savePlace(film.id, { time, duration, at: Date.now() });
+      const prefs = usePrefs.getState();
+      if (time >= duration * 0.95) {
+        prefs.forgetPlace(film.id);
+        prefs.markWatched(film.id);
+      } else {
+        prefs.savePlace(film.id, { time, duration, at: Date.now() });
+      }
     };
     const timer = setInterval(() => {
       if (!video.paused) save();

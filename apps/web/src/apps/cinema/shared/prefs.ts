@@ -38,12 +38,15 @@ interface PrefsData {
   /** The language shown above it, or 'off'. */
   subtitleSecondLanguage: string;
   places: Record<string, Place>;
+  /** When each film was last seen through to its end. */
+  watched: Record<string, number>;
 }
 
 interface PrefsState extends PrefsData {
   update: (patch: Partial<PrefsData>) => void;
   savePlace: (id: string, place: Place) => void;
   forgetPlace: (id: string) => void;
+  markWatched: (id: string) => void;
 }
 
 export const usePrefs = create<PrefsState>()(
@@ -64,8 +67,10 @@ export const usePrefs = create<PrefsState>()(
       subtitleLanguage: 'off',
       subtitleSecondLanguage: 'off',
       places: {},
+      watched: {},
       update: (patch) => set(patch),
       savePlace: (id, place) => set((state) => ({ places: { ...state.places, [id]: place } })),
+      markWatched: (id) => set((state) => ({ watched: { ...state.watched, [id]: Date.now() } })),
       forgetPlace: (id) =>
         set((state) => {
           const { [id]: _gone, ...places } = state.places;
@@ -76,7 +81,13 @@ export const usePrefs = create<PrefsState>()(
       name: 'pepol.cinema',
       version: 1,
       storage: createJSONStorage(() => idbStorage),
-      partialize: ({ update: _update, savePlace: _save, forgetPlace: _forget, ...data }) => data,
+      partialize: ({
+        update: _update,
+        savePlace: _save,
+        forgetPlace: _forget,
+        markWatched: _mark,
+        ...data
+      }) => data,
     },
   ),
 );
