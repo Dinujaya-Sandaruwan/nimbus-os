@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { actionForKey, KEY_HINTS, stepLoop, stepSeekRun, stepSpeed } from './keys';
+import { actionForKey, KEY_HINTS, stepLoop, stepSeekRun, stepSpeed, wheelVolumeStep } from './keys';
 
 describe('actionForKey', () => {
   it('maps the usual player keys', () => {
@@ -18,6 +18,20 @@ describe('actionForKey', () => {
     expect(actionForKey({ key: 'n', altKey: true })).toBeNull();
     expect(actionForKey({ key: 's', metaKey: true })).toBeNull();
     expect(actionForKey({ key: 'Escape' })).toBeNull();
+  });
+});
+
+describe('wheelVolumeStep', () => {
+  it('turns a notch of the wheel down into 5% less', () => {
+    expect(wheelVolumeStep(100, 0)).toBeCloseTo(-0.05);
+  });
+
+  it('turns it up the other way', () => {
+    expect(wheelVolumeStep(-100, 0)).toBeCloseTo(0.05);
+  });
+
+  it('counts a wheel that reports lines as well as one that reports pixels', () => {
+    expect(wheelVolumeStep(3, 1)).toBeCloseTo(-0.05, 2);
   });
 });
 

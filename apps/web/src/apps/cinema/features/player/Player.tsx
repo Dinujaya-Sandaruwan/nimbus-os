@@ -25,6 +25,7 @@ import {
   stepLoop,
   stepSeekRun,
   stepSpeed,
+  wheelVolumeStep,
   type LoopRange,
   type PlayerAction,
 } from './keys';
@@ -497,6 +498,11 @@ export function Player({
       data-resume={(showResume && resumed !== null) || undefined}
       tabIndex={-1}
       onKeyDown={takeKey}
+      onWheel={(event) => {
+        // The panels scroll their own contents with it.
+        if (event.target instanceof Element && event.target.closest('aside')) return;
+        setVolume(volume + wheelVolumeStep(event.deltaY, event.deltaMode));
+      }}
       // A picture given another shape leaves bars of the player showing: they act as the picture.
       onClick={(event) => {
         if (event.target === event.currentTarget) clickPicture();

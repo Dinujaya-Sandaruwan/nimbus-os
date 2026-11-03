@@ -34,6 +34,12 @@ export function stepSeekRun(before: SeekRun, by: number, now: number, within = 1
   return { total: continues ? before.total + by : by, at: now };
 }
 
+/** How far one movement of the wheel changes the volume: a notch of a mouse's wheel is 5%. */
+export function wheelVolumeStep(deltaY: number, deltaMode: number): number {
+  const pixels = deltaMode === 0 ? deltaY : deltaY * 33;
+  return -pixels / 2000;
+}
+
 export function actionForKey(event: {
   key: string;
   shiftKey?: boolean;
