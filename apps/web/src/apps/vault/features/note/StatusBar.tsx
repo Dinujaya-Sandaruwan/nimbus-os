@@ -11,6 +11,9 @@ interface StatusBarProps {
   backlinks: number;
   save: SaveState;
   onShowBacklinks: () => void;
+  /** Whether the note's shown as plain Markdown. Null when that can't be chosen, as in Read. */
+  source?: boolean | null;
+  onToggleSource?: () => void;
 }
 
 const SAVE_WORDS: Record<SaveState, string> = {
@@ -21,20 +24,44 @@ const SAVE_WORDS: Record<SaveState, string> = {
 };
 
 /** A line of quiet facts under the note, the same while reading and editing. */
-export function StatusBar({ text, backlinks, save, onShowBacklinks }: StatusBarProps) {
+export function StatusBar({
+  text,
+  backlinks,
+  save,
+  onShowBacklinks,
+  source = null,
+  onToggleSource,
+}: StatusBarProps) {
   // Counting a long note shouldn't slow down the typing it's counting.
   const deferred = useDeferredValue(text);
   const stats = useMemo(() => (deferred === null ? null : noteStats(deferred)), [deferred]);
   return (
     <footer className={styles.status} aria-label="About this note">
-      <button
-        type="button"
-        className={styles.statusLink}
-        title="Show what links to this note"
-        onClick={onShowBacklinks}
-      >
-        {count(backlinks, 'backlink')}
-      </button>
+      <span className={styles.statusStart}>
+        <button
+          type="button"
+          className={styles.statusLink}
+          title="Show what links to this note"
+          onClick={onShowBacklinks}
+        >
+          {count(backlinks, 'backlink')}
+        </button>
+        {source !== null && (
+          <button
+            type="button"
+            className={styles.statusLink}
+            aria-pressed={source}
+            title={
+              source ? 'Back to Live Preview (Cmd+Shift+E)' : 'Show plain Markdown (Cmd+Shift+E)'
+            }
+            // The caret stays in the note.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={onToggleSource}
+          >
+            Source
+          </button>
+        )}
+      </span>
       {stats && (
         <>
           <span>{count(stats.words, 'word')}</span>

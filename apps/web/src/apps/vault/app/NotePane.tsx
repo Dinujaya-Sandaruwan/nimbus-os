@@ -43,6 +43,8 @@ interface NotePaneProps {
   onForward: () => void;
   editor: RefObject<NoteEditorHandle | null>;
   takeEditorAction: () => EditorAction | null;
+  sourceMode: boolean;
+  onSourceMode: (source: boolean) => void;
   onTopLine: (line: number) => void;
 }
 
@@ -66,6 +68,8 @@ export function NotePane({
   onForward,
   editor,
   takeEditorAction,
+  sourceMode,
+  onSourceMode,
   onTopLine,
 }: NotePaneProps) {
   const { store, index, io, root } = engine;
@@ -252,6 +256,7 @@ export function NotePane({
             draw={draw}
             handle={editor}
             takeAction={takeEditorAction}
+            onSourceMode={onSourceMode}
             onTopLine={onTopLine}
           />
         )}
@@ -261,6 +266,8 @@ export function NotePane({
         backlinks={backlinks}
         save={save}
         onShowBacklinks={onShowBacklinks}
+        source={ready && mode === 'edit' ? sourceMode : null}
+        onToggleSource={() => editor.current?.run('source')}
       />
     </div>
   );

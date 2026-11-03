@@ -6,6 +6,34 @@ import { StatusBar } from './StatusBar';
 afterEach(cleanup);
 
 describe('StatusBar', () => {
+  it('offers Source while editing, says which way it is, and hides it while reading', () => {
+    const onToggleSource = vi.fn();
+    const { rerender } = render(
+      <StatusBar
+        text=""
+        backlinks={0}
+        save="saved"
+        onShowBacklinks={vi.fn()}
+        source={false}
+        onToggleSource={onToggleSource}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Source' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(button);
+    expect(onToggleSource).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <StatusBar text="" backlinks={0} save="saved" onShowBacklinks={vi.fn()} source={true} />,
+    );
+    expect(screen.getByRole('button', { name: 'Source' })).toHaveAttribute('aria-pressed', 'true');
+
+    rerender(
+      <StatusBar text="" backlinks={0} save="saved" onShowBacklinks={vi.fn()} source={null} />,
+    );
+    expect(screen.queryByRole('button', { name: 'Source' })).toBeNull();
+  });
+
   it('gives the counts for the text it is shown', () => {
     render(<StatusBar text="One two" backlinks={1} save="saved" onShowBacklinks={vi.fn()} />);
     expect(screen.getByRole('button', { name: '1 backlink' })).toBeInTheDocument();

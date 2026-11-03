@@ -45,10 +45,10 @@ function viewOf() {
 
 const doc = () => viewOf().state.doc.toString();
 
-function show(text: string) {
+function show(text: string, extra: Partial<NoteEditorProps> = {}) {
   const onChange = vi.fn();
   const props = propsFor(text, `test-${String(++sessions)}`);
-  const result = render(<NoteEditor {...props} onChange={onChange} />);
+  const result = render(<NoteEditor {...props} onChange={onChange} {...extra} />);
   return {
     ...result,
     onChange,
@@ -168,27 +168,30 @@ describe('NoteEditor', () => {
   });
 
   it('switches to plain markdown and remembers that for the next note', () => {
-    show('**bold**');
-    const toggle = screen.getByRole('button', { name: 'Source' });
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    const handle = createRef<NoteEditorHandle>();
+    const onSourceMode = vi.fn();
+    show('**bold**', { handle, onSourceMode });
+    expect(onSourceMode).toHaveBeenLastCalledWith(false);
     expect(viewOf().dom.classList.contains('cm-vLive')).toBe(true);
 
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    act(() => handle.current?.run('source'));
+    expect(onSourceMode).toHaveBeenLastCalledWith(true);
     expect(viewOf().dom.classList.contains('cm-vSource')).toBe(true);
     expect(content().querySelector('.cm-vStrong')).toBeNull();
     cleanup();
 
-    show('next');
-    expect(screen.getByRole('button', { name: 'Source' })).toHaveAttribute('aria-pressed', 'true');
+    show('next', { onSourceMode });
+    expect(viewOf().dom.classList.contains('cm-vSource')).toBe(true);
+    expect(onSourceMode).toHaveBeenLastCalledWith(true);
   });
 
   it('toggles Source from the keyboard', () => {
-    show('text');
+    const onSourceMode = vi.fn();
+    show('text', { onSourceMode });
     act(() => {
       press({ key: 'E', keyCode: 69, ctrlKey: true, shiftKey: true });
     });
-    expect(screen.getByRole('button', { name: 'Source' })).toHaveAttribute('aria-pressed', 'true');
+    expect(onSourceMode).toHaveBeenLastCalledWith(true);
   });
 
   it('does what’s asked of it from outside, and keeps the keys', () => {

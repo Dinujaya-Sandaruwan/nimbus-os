@@ -7,7 +7,6 @@ import {
   useImperativeHandle,
   useLayoutEffect,
   useRef,
-  useState,
   type RefObject,
 } from 'react';
 
@@ -33,7 +32,6 @@ import {
   isSourceMode,
   rememberSource,
   runEditorAction,
-  toggleSource,
   type EditorAction,
 } from './extensions';
 import styles from './NoteEditor.module.css';
@@ -78,6 +76,8 @@ export interface NoteEditorProps {
   handle?: RefObject<NoteEditorHandle | null> | undefined;
   /** Something asked for before this view existed, to do as it appears. */
   takeAction?: (() => EditorAction | null) | undefined;
+  /** Says which way the note's being shown, on opening and whenever that changes. */
+  onSourceMode?: ((source: boolean) => void) | undefined;
 }
 
 /** Embeds and link colours needn't follow every note the index reads as it starts. */
@@ -141,7 +141,6 @@ export function NoteEditor(props: NoteEditorProps) {
   const echoes = useRef<string[]>([]);
   const lastTarget = useRef<NoteTarget | null | undefined>(undefined);
   const latest = useLatest(props);
-  const [source, setSource] = useState(false);
 
   useImperativeHandle(
     handle,
@@ -190,8 +189,8 @@ export function NoteEditor(props: NoteEditorProps) {
       latest.current.onChange(changed);
     },
     onSourceChange(next) {
-      setSource(next);
       rememberSource(next);
+      latest.current.onSourceMode?.(next);
     },
   });
 
@@ -221,7 +220,7 @@ export function NoteEditor(props: NoteEditorProps) {
     viewRef.current = view;
     lastTarget.current = session?.target;
     const startDoc = view.state.doc;
-    setSource(isSourceMode(view.state));
+    latest.current.onSourceMode?.(isSourceMode(view.state));
     applyOutsideText(view, text);
     forceParsing(view, view.state.doc.length, FIRST_PARSE_MS);
 
@@ -321,19 +320,6 @@ export function NoteEditor(props: NoteEditorProps) {
   return (
     <div className={styles.editor}>
       <div ref={host} className={styles.host} />
-      <button
-        type="button"
-        className={styles.sourceToggle}
-        aria-pressed={source}
-        title={source ? 'Back to Live Preview (Cmd+Shift+E)' : 'Show plain markdown (Cmd+Shift+E)'}
-        // The caret stays in the note.
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => {
-          if (viewRef.current) toggleSource(viewRef.current);
-        }}
-      >
-        Source
-      </button>
     </div>
   );
 }

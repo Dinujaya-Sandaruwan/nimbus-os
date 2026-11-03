@@ -137,10 +137,16 @@
   white-space: nowrap;
 }
 
-.statusLink {
+.statusStart {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-right: auto;
-  padding: 0 4px;
   margin-left: -4px;
+}
+
+.statusLink {
+  padding: 0 4px;
   height: 18px;
   border: 0;
   border-radius: var(--radius-xs);
@@ -152,6 +158,11 @@
 .statusLink:hover {
   background: var(--hover);
   color: var(--text-secondary);
+}
+
+.statusLink[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--vault-accent, var(--accent));
 }
 
 .statusLink:focus-visible {

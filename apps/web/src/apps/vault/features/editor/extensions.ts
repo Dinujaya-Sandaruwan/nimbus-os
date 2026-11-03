@@ -46,7 +46,7 @@ const sourceMode = StateField.define<boolean>({
 
 /** A kept session can predate a hot update of this module, so a missing field isn't fatal. */
 /** What can be asked of the editor from outside it, by a menu or the palette. */
-export type EditorAction = 'find' | 'bold' | 'italic' | 'link' | 'task';
+export type EditorAction = 'find' | 'bold' | 'italic' | 'link' | 'task' | 'source';
 
 export const isSourceMode = (state: EditorState) => state.field(sourceMode, false) ?? false;
 
@@ -70,6 +70,7 @@ const ACTIONS: Record<EditorAction, Command> = {
   italic: toggleItalic,
   link: addLink,
   task: toggleTaskLines,
+  source: toggleSource,
 };
 
 export function runEditorAction(view: EditorView, action: EditorAction) {

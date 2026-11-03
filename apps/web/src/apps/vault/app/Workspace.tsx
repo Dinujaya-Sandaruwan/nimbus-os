@@ -269,6 +269,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   });
 
   const editorActions = useEditorActions(templates.editor);
+  const [sourceMode, setSourceMode] = useState(false);
   const menus = useMemo<MenuBarMenu[]>(
     () => [
       {
@@ -321,6 +322,13 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                 setMode(state, active.id, active.mode === 'read' ? 'edit' : 'read'),
               ),
           },
+          {
+            label: 'Source Mode',
+            shortcut: '⌘⇧E',
+            disabled: active?.kind !== 'note' || active.mode !== 'edit',
+            checked: sourceMode && active?.kind === 'note' && active.mode === 'edit',
+            onSelect: () => editorActions.run('source'),
+          },
           { label: 'Graph', shortcut: '⌥⇧G', onSelect: () => setTabs(openGraph) },
           { type: 'separator' },
           {
@@ -363,6 +371,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       openToday,
       store,
       editorActions,
+      sourceMode,
       track,
       tree,
     ],
@@ -616,6 +625,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               <NotePane
                 editor={templates.editor}
                 takeEditorAction={editorActions.take}
+                sourceMode={sourceMode}
+                onSourceMode={setSourceMode}
                 onTopLine={topLine.set}
                 tab={active}
                 engine={engine}
