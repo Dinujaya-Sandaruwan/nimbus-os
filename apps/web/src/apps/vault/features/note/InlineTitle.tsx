@@ -13,11 +13,14 @@ interface InlineTitleProps {
   host: RefObject<HTMLElement | null>;
   /** Tells it to look again for the view's scroller, as a new view has just appeared. */
   view: string;
-  onRename: (name: string) => Promise<void>;
+  /** Says what's wrong with the name, if it's one that can't be had. */
+  onRename: (name: string) => Promise<string | null>;
 }
 
 /** Reading and both editors each scroll their own element; these are those. */
 const SCROLLERS = '[data-note-scroller], .cm-scroller, textarea[aria-label="Note text"]';
+
+const PROBLEM_MS = 5000;
 
 /**
  * The note's name at the top of the page, where changing it renames the note.
@@ -29,6 +32,8 @@ const SCROLLERS = '[data-note-scroller], .cm-scroller, textarea[aria-label="Note
 export function InlineTitle({ rel, host, view, onRename }: InlineTitleProps) {
   const title = noteTitle(rel);
   const [draft, setDraft] = useState(title);
+  const [problem, setProblem] = useState<string | null>(null);
+  const pressedReturn = useRef(false);
   const { pending, run } = usePending();
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -80,14 +85,35 @@ export function InlineTitle({ rel, host, view, onRename }: InlineTitleProps) {
   const commit = () => {
     const name = draft.trim();
     const wasCancelled = cancelled.current;
+    const fromReturn = pressedReturn.current;
     cancelled.current = false;
+    pressedReturn.current = false;
     if (wasCancelled || !name || name === title) {
       setDraft(title);
+      setProblem(null);
       return;
     }
-    // On success this note gets a new path and a new title with it; otherwise it goes back.
-    run(() => onRename(name).finally(() => setDraft(title)));
+    run(async () => {
+      // On success this note gets a new path and a new title with it.
+      const found = await onRename(name).catch(() => null);
+      setProblem(found);
+      if (found && fromReturn) {
+        // Still being named, so it goes back to the field to be fixed.
+        field.current?.focus();
+        field.current?.select();
+      } else {
+        setDraft(title);
+      }
+    });
   };
+
+  // Clicked away from it, so the old name is back: the reason doesn't need to stay for long.
+  const showingOld = problem !== null && draft === title;
+  useEffect(() => {
+    if (!showingOld) return;
+    const timer = setTimeout(() => setProblem(null), PROBLEM_MS);
+    return () => clearTimeout(timer);
+  }, [showingOld]);
 
   return (
     <div
@@ -104,13 +130,18 @@ export function InlineTitle({ rel, host, view, onRename }: InlineTitleProps) {
           value={draft}
           readOnly={pending}
           aria-label="Note title"
+          aria-invalid={problem !== null}
           spellCheck={false}
-          onChange={(event) => setDraft(event.target.value.replace(/\r?\n/g, ' '))}
+          onChange={(event) => {
+            setDraft(event.target.value.replace(/\r?\n/g, ' '));
+            setProblem(null);
+          }}
           onBlur={commit}
           onKeyDown={(event) => {
             event.stopPropagation();
             if (event.key === 'Enter') {
               event.preventDefault();
+              pressedReturn.current = true;
               event.currentTarget.blur();
               focusPane(host.current);
             } else if (event.key === 'Escape') {
@@ -126,6 +157,11 @@ export function InlineTitle({ rel, host, view, onRename }: InlineTitleProps) {
           <span className={styles.titleBusy}>
             <Spinner size={14} />
           </span>
+        )}
+        {problem && (
+          <p className={styles.titleProblem} role="alert">
+            {problem}
+          </p>
         )}
       </div>
     </div>

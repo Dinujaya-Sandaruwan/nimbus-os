@@ -37,7 +37,8 @@ import { ancestors, buildTree, canDropInto, type FolderContents, type TreeSort }
 export interface TreeActions {
   newNote(folder: string): Promise<void>;
   newFolder(parent: string): Promise<void>;
-  rename(rel: string, name: string, isFolder: boolean): Promise<void>;
+  /** Says what's wrong with the name, if it's one that can't be had. */
+  rename(rel: string, name: string, isFolder: boolean): Promise<string | null>;
   /** Moves into another folder; '' is the vault's root. */
   move(rel: string, folder: string, isFolder: boolean): Promise<void>;
   trash(rel: string, isFolder: boolean): Promise<void>;
@@ -101,6 +102,8 @@ export function FileTree({
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the maps change in place; the version says when
   const tree = useMemo(() => buildTree(folders, files, sort), [folders, files, filesVersion, sort]);
   const [renaming, setRenaming] = useState<string | null>(null);
+  // A name that couldn't be had, kept in the field with the reason beside it.
+  const [refused, setRefused] = useState<{ name: string; problem: string } | null>(null);
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const activeRow = useRef<HTMLButtonElement>(null);
 
@@ -286,10 +289,17 @@ export function FileTree({
     openContextMenu(event, entries);
   };
 
-  const finishRename = (rel: string, name: string, isFolder: boolean) => {
+  const finishRename = (rel: string, name: string | null, isFolder: boolean) => {
     setRenaming(null);
-    if (name.trim() && name.trim() !== displayName(rel)) {
-      withBusy(rel, () => actions.rename(rel, name, isFolder));
+    setRefused(null);
+    if (name?.trim() && name.trim() !== displayName(rel)) {
+      withBusy(rel, async () => {
+        const problem = await actions.rename(rel, name, isFolder);
+        if (problem) {
+          setRefused({ name, problem });
+          setRenaming(rel);
+        }
+      });
     }
   };
 
@@ -307,7 +317,8 @@ export function FileTree({
         <RenameRow
           key={file.rel}
           depth={depth}
-          initial={displayName(file.rel)}
+          initial={refused?.name ?? displayName(file.rel)}
+          problem={refused?.problem ?? null}
           onDone={(name) => finishRename(file.rel, name, false)}
         />
       );
@@ -366,7 +377,8 @@ export function FileTree({
             {renaming === folder.rel ? (
               <RenameRow
                 depth={depth}
-                initial={folder.name}
+                initial={refused?.name ?? folder.name}
+                problem={refused?.problem ?? null}
                 onDone={(name) => finishRename(folder.rel, name, true)}
               />
             ) : (
@@ -454,11 +466,14 @@ function displayName(rel: string): string {
 function RenameRow({
   depth,
   initial,
+  problem,
   onDone,
 }: {
   depth: number;
   initial: string;
-  onDone: (name: string) => void;
+  problem: string | null;
+  /** The name typed, or null if it was called off. */
+  onDone: (name: string | null) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const finished = useRef(false);
@@ -466,28 +481,37 @@ function RenameRow({
     input.current?.focus();
     input.current?.select();
   }, []);
-  const finish = (name: string) => {
+  const finish = (name: string | null) => {
     if (finished.current) return;
     finished.current = true;
     onDone(name);
   };
+  const start = ROW_START + depth * INDENT + CHEVRON - 5;
   return (
-    <div
-      className={styles.renameRow}
-      style={{ paddingLeft: ROW_START + depth * INDENT + CHEVRON - 5 }}
-    >
-      <input
-        ref={input}
-        className={styles.renameInput}
-        defaultValue={initial}
-        aria-label="New name"
-        onBlur={(event) => finish(event.target.value)}
-        onKeyDown={(event) => {
-          event.stopPropagation();
-          if (event.key === 'Enter') finish(event.currentTarget.value);
-          if (event.key === 'Escape') finish(initial);
-        }}
-      />
-    </div>
+    <>
+      <div className={styles.renameRow} style={{ paddingLeft: start }}>
+        <input
+          ref={input}
+          className={styles.renameInput}
+          defaultValue={initial}
+          aria-label="New name"
+          aria-invalid={problem !== null}
+          // Refused and left as it was: leaving means giving up on it, not trying again.
+          onBlur={(event) =>
+            finish(problem && event.target.value === initial ? null : event.target.value)
+          }
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.key === 'Enter') finish(event.currentTarget.value);
+            if (event.key === 'Escape') finish(null);
+          }}
+        />
+      </div>
+      {problem && (
+        <p className={styles.renameProblem} style={{ marginLeft: start }} role="alert">
+          {problem}
+        </p>
+      )}
+    </>
   );
 }

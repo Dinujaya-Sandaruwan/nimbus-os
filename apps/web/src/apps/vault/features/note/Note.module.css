@@ -95,6 +95,24 @@
   opacity: 0.6;
 }
 
+/* Over the page rather than pushing it down, and only there until it's dealt with. */
+.titleProblem {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 2px);
+  left: 36px;
+  max-width: calc(100% - 72px);
+  margin: 0;
+  padding: 3px 8px;
+  border: 0.5px solid color-mix(in srgb, var(--danger) 45%, var(--separator));
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+  color: var(--danger);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
 .titleBusy {
   position: absolute;
   top: 34px;
@@ -186,5 +204,10 @@
   .titleColumn {
     padding-right: 18px;
     padding-left: 18px;
+  }
+
+  .titleProblem {
+    left: 18px;
+    max-width: calc(100% - 36px);
   }
 }

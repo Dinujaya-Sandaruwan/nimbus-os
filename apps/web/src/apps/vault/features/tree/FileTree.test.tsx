@@ -53,7 +53,7 @@ function actions(): TreeActions {
   return {
     newNote: vi.fn(() => Promise.resolve()),
     newFolder: vi.fn(() => Promise.resolve()),
-    rename: vi.fn(() => Promise.resolve()),
+    rename: vi.fn(() => Promise.resolve<string | null>(null)),
     move: vi.fn(() => Promise.resolve()),
     trash: vi.fn(() => Promise.resolve()),
     duplicate: vi.fn(() => Promise.resolve()),
@@ -227,6 +227,20 @@ describe('FileTree rows', () => {
     render(<Harness snapshot={snapshotOf(['a.md'], [])} />);
     fireEvent.keyDown(row('a'), { key: 'F2' });
     expect(screen.getByRole('textbox', { name: 'New name' })).toHaveValue('a');
+  });
+
+  it('puts a refused name back in the field, saying why', async () => {
+    const rename = vi.fn(() => Promise.resolve<string | null>('“b” already exists here.'));
+    render(<Harness snapshot={snapshotOf(['a.md'], [])} act={{ ...actions(), rename }} />);
+    fireEvent.keyDown(row('a'), { key: 'F2' });
+    const field = screen.getByRole('textbox', { name: 'New name' });
+    fireEvent.change(field, { target: { value: 'b' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(await screen.findByRole('alert')).toHaveTextContent('already exists');
+    expect(screen.getByRole('textbox', { name: 'New name' })).toHaveValue('b');
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'New name' }), { key: 'Escape' });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(row('a')).toBeInTheDocument();
   });
 
   it('offers what suits a note', () => {

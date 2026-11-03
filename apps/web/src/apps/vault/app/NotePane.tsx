@@ -31,7 +31,8 @@ interface NotePaneProps {
   onModeChange: (mode: TabMode) => void;
   onCloseTab: () => void;
   onRevealFolder: (folder: string) => void;
-  onRename: (name: string) => Promise<void>;
+  /** Says what's wrong with the name, if it's one that can't be had. */
+  onRename: (name: string) => Promise<string | null>;
   backlinks: number;
   onShowBacklinks: () => void;
   onBack: () => void;

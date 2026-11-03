@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { InlineTitle } from './InlineTitle';
 
-function Harness({ onRename }: { onRename: (name: string) => Promise<void> }) {
+function Harness({ onRename }: { onRename: (name: string) => Promise<string | null> }) {
   const host = useRef<HTMLDivElement>(null);
   return (
     <div ref={host} data-testid="host">
@@ -42,7 +42,7 @@ describe('InlineTitle', () => {
   });
 
   it('renames on Enter, and once only though leaving the field follows', async () => {
-    const onRename = vi.fn(() => Promise.resolve());
+    const onRename = vi.fn(() => Promise.resolve<string | null>(null));
     render(<Harness onRename={onRename} />);
     field().focus();
     fireEvent.change(field(), { target: { value: 'Better  ' } });
@@ -52,7 +52,7 @@ describe('InlineTitle', () => {
   });
 
   it('renames when focus leaves', async () => {
-    const onRename = vi.fn(() => Promise.resolve());
+    const onRename = vi.fn(() => Promise.resolve<string | null>(null));
     render(<Harness onRename={onRename} />);
     fireEvent.change(field(), { target: { value: 'Better' } });
     fireEvent.blur(field());
@@ -60,7 +60,7 @@ describe('InlineTitle', () => {
   });
 
   it('takes Escape to mean never mind', async () => {
-    const onRename = vi.fn(() => Promise.resolve());
+    const onRename = vi.fn(() => Promise.resolve<string | null>(null));
     render(<Harness onRename={onRename} />);
     field().focus();
     fireEvent.change(field(), { target: { value: 'Better' } });
@@ -71,7 +71,7 @@ describe('InlineTitle', () => {
   });
 
   it('does nothing for an unchanged or empty name, which goes back to the real one', async () => {
-    const onRename = vi.fn(() => Promise.resolve());
+    const onRename = vi.fn(() => Promise.resolve<string | null>(null));
     render(<Harness onRename={onRename} />);
     fireEvent.blur(field());
     fireEvent.change(field(), { target: { value: '   ' } });
@@ -93,6 +93,28 @@ describe('InlineTitle', () => {
     fireEvent.change(field(), { target: { value: 'Better' } });
     fireEvent.blur(field());
     await waitFor(() => expect(field().value).toBe('Idea'));
+  });
+
+  it('says why a name was refused, and leaves it in the field after Return', async () => {
+    const onRename = vi.fn(() => Promise.resolve<string | null>('“Better” already exists here.'));
+    render(<Harness onRename={onRename} />);
+    field().focus();
+    fireEvent.change(field(), { target: { value: 'Better' } });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(await screen.findByRole('alert')).toHaveTextContent('already exists');
+    expect(field().value).toBe('Better');
+    expect(document.activeElement).toBe(field());
+    fireEvent.change(field(), { target: { value: 'Bette' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('goes back to the old name when a refused name was clicked away from', async () => {
+    const onRename = vi.fn(() => Promise.resolve<string | null>('“Better” already exists here.'));
+    render(<Harness onRename={onRename} />);
+    fireEvent.change(field(), { target: { value: 'Better' } });
+    fireEvent.blur(field());
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(field().value).toBe('Idea');
   });
 
   it('moves with the scroller, ignoring other things that scroll inside the note', () => {

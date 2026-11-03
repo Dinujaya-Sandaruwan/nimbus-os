@@ -23,6 +23,7 @@ import {
   duplicateEntry,
   moveEntry,
   renameEntry,
+  renameProblem,
   trashEntry,
   writeNewNote,
 } from '../shared/ops';
@@ -157,8 +158,14 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
         const made = await track(createFolder(root, parent));
         if (made && parent) onExpandFolder(parent);
       },
-      rename: (rel, name, isFolder) =>
-        relocate(rel, isFolder, 'Couldn’t rename', () => renameEntry(root, rel, name, isFolder)),
+      rename: async (rel, name, isFolder) => {
+        const problem = await renameProblem(root, rel, name, isFolder);
+        if (problem) return problem;
+        await relocate(rel, isFolder, 'Couldn’t rename', () =>
+          renameEntry(root, rel, name, isFolder),
+        );
+        return null;
+      },
       move: (rel, folder, isFolder) =>
         relocate(rel, isFolder, 'Couldn’t move', async () => {
           const next = await moveEntry(root, rel, folder);

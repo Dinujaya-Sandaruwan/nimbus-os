@@ -68,22 +68,40 @@ export async function createFolder(root: string, parent: string): Promise<string
   }
 }
 
-/** Renames in place. A note keeps being a note even if its new name leaves off ".md". */
+/** A note keeps being a note even if its new name leaves off ".md". */
+function fullName(rel: string, name: string, isFolder: boolean) {
+  const wanted = name.trim();
+  return !isFolder && isNote(rel) && !isNote(wanted) ? `${wanted}.md` : wanted;
+}
+
+/**
+ * What's wrong with a new name, in words to show beside the field it was typed in,
+ * or null if it can be tried.
+ */
+export async function renameProblem(
+  root: string,
+  rel: string,
+  name: string,
+  isFolder: boolean,
+): Promise<string | null> {
+  // Slashes make a path, and Obsidian won't name anything with these either.
+  if (/[\\/:]/.test(name)) return 'A name can’t contain /, \\ or :.';
+  const wanted = fullName(rel, name, isFolder);
+  if (!name.trim() || wanted === fileName(rel)) return null;
+  const folder = folderOf(rel);
+  const taken = await fs.stat(abs(root, folder ? `${folder}/${wanted}` : wanted)).catch(() => null);
+  return taken ? `“${wanted.replace(/\.md$/i, '')}” already exists here.` : null;
+}
+
+/** Renames in place. */
 export async function renameEntry(
   root: string,
   rel: string,
   name: string,
   isFolder: boolean,
 ): Promise<string | null> {
-  let wanted = name.trim();
-  if (!wanted) return null;
-  // Slashes make a path, and Obsidian won't name anything with these either.
-  if (/[\\/:]/.test(wanted)) {
-    reportError('Couldn’t rename', new Error('A name can’t contain /, \\ or :.'));
-    return null;
-  }
-  if (!isFolder && isNote(rel) && !isNote(wanted)) wanted += '.md';
-  if (wanted === fileName(rel)) return null;
+  const wanted = fullName(rel, name, isFolder);
+  if (!name.trim() || wanted === fileName(rel)) return null;
   const folder = folderOf(rel);
   const next = folder ? `${folder}/${wanted}` : wanted;
   try {

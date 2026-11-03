@@ -20,6 +20,7 @@ const moves = vi.hoisted(() => ({
 }));
 vi.mock('../shared/ops', async (actual) => ({
   ...(await actual<typeof Ops>()),
+  renameProblem: () => Promise.resolve(null),
   renameEntry: (_root: string, rel: string, name: string) =>
     Promise.resolve(moves.rename?.(rel, name) ?? null),
   moveEntry: (_root: string, rel: string, folder: string) =>
