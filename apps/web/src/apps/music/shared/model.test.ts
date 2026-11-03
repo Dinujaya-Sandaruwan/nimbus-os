@@ -11,7 +11,6 @@ import {
   placeholderColors,
   sortTracks,
 } from './model';
-import { currentTag, titleFromName } from './library';
 
 const track = (title: string, rest: Partial<Track> = {}): Track => ({
   path: `/home/user/Music/${title}.mp3`,
@@ -19,18 +18,6 @@ const track = (title: string, rest: Partial<Track> = {}): Track => ({
   artist: 'Echo',
   album: 'Glass',
   ...rest,
-});
-
-describe('currentTag', () => {
-  it('shows sample songs made before the rename under the new name', () => {
-    expect(currentTag('Nimbus Sessions')).toBe('Pepol Sessions');
-    expect(currentTag('Nimbus Ensemble')).toBe('Pepol Ensemble');
-  });
-
-  it('leaves everything else alone', () => {
-    expect(currentTag('Nimbus')).toBe('Nimbus');
-    expect(currentTag(undefined)).toBeUndefined();
-  });
 });
 
 describe('formatDuration', () => {
@@ -117,16 +104,6 @@ describe('describeTracks', () => {
     );
     expect(describeTracks([track('a', { duration: 3900 })])).toBe('1 song, 1 hr 5 min');
     expect(describeTracks([track('a', { duration: 5.2 })])).toBe('1 song, 5 seconds');
-  });
-});
-
-describe('titleFromName', () => {
-  it('drops track numbers and extensions', () => {
-    expect(titleFromName('01 - Night Drive.mp3')).toBe('Night Drive');
-    expect(titleFromName('03 Tidal.wav')).toBe('Tidal');
-    expect(titleFromName('1979.mp3')).toBe('1979');
-    expect(titleFromName('2 Become 1.flac')).toBe('2 Become 1');
-    expect(titleFromName('7. Seven.ogg')).toBe('Seven');
   });
 });
 

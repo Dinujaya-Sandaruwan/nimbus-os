@@ -29,7 +29,7 @@ import {
   type Track,
 } from '@/stores/player';
 
-import { formatDuration, placeholderColors, type SortKey } from './model';
+import { formatDuration, placeholderColors, type SortKey } from './shared/model';
 import styles from './Music.module.css';
 
 export function Artwork({

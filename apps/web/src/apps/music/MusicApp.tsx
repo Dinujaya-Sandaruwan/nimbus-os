@@ -26,7 +26,7 @@ import { dirname } from '@/system/fs/paths';
 import { launchApp } from '@/system/launch';
 
 import { Artwork, PlayerBar, SongTable } from './components';
-import { isAudioFile, loadTrack, useMusicLibrary } from './library';
+import { isAudioFile, loadTrack, useMusicLibrary } from './features/library/library';
 import {
   describeTracks,
   filterTracks,
@@ -35,9 +35,9 @@ import {
   sortTracks,
   type Album,
   type SortKey,
-} from './model';
+} from './shared/model';
 import styles from './Music.module.css';
-import { createSampleSongs } from './samples';
+import { createSampleSongs } from './features/library/samples';
 
 type View =
   | { kind: 'songs' }
