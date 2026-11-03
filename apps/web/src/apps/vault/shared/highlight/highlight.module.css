@@ -1,0 +1,77 @@
+/*
+ * Code colours, for the reader's blocks and the editor's. Colour only: nothing
+ * here may change a glyph's width or height, so colours arriving late can't
+ * move any text.
+ */
+:root,
+:root[data-theme='light'] {
+  --code-keyword: #8a3ec2;
+  --code-string: #2b7a3f;
+  --code-constant: #b0540c;
+  --code-comment: #6f747d;
+  --code-function: #1f62c4;
+  --code-type: #956000;
+  --code-property: #0d7286;
+  --code-tag: #c2304a;
+  --code-attribute: #95600a;
+  --code-operator: #5a606b;
+  --code-meta: #9a4c8e;
+}
+
+:root[data-theme='dark'] {
+  --code-keyword: #c7a4ff;
+  --code-string: #93d18f;
+  --code-constant: #f0b27a;
+  --code-comment: #8b9099;
+  --code-function: #80b6ff;
+  --code-type: #e6c476;
+  --code-property: #74cfdb;
+  --code-tag: #ff93a3;
+  --code-attribute: #e6c476;
+  --code-operator: #a7acb5;
+  --code-meta: #e0a3d6;
+}
+
+.keyword {
+  color: var(--code-keyword);
+}
+
+.string {
+  color: var(--code-string);
+}
+
+.constant {
+  color: var(--code-constant);
+}
+
+.comment {
+  color: var(--code-comment);
+}
+
+.function {
+  color: var(--code-function);
+}
+
+.type {
+  color: var(--code-type);
+}
+
+.property {
+  color: var(--code-property);
+}
+
+.tag {
+  color: var(--code-tag);
+}
+
+.attribute {
+  color: var(--code-attribute);
+}
+
+.operator {
+  color: var(--code-operator);
+}
+
+.meta {
+  color: var(--code-meta);
+}
