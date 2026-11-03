@@ -13,6 +13,7 @@ const SETTINGS: SettingsProps = {
   loop: { a: null, b: null },
   onLoop: vi.fn(),
   sleep: null,
+  sleepLeft: null,
   onSleep: vi.fn(),
   saving: false,
   onScreenshot: vi.fn(),

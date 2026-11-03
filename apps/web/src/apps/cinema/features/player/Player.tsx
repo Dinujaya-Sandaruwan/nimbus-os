@@ -237,7 +237,7 @@ export function Player({
     if (state.time >= loop.b || state.time < loop.a - 1) setTime(video, loop.a);
   }, [video, loop, state.time]);
 
-  const { sleep, chooseSleep } = useSleepTimer(video, say);
+  const { sleep, left: sleepLeft, chooseSleep } = useSleepTimer(video, say);
 
   const leave = () => {
     screen.leave();
@@ -677,6 +677,7 @@ export function Player({
             loop,
             onLoop: toggleLoop,
             sleep,
+            sleepLeft,
             onSleep: chooseSleep,
             saving,
             onScreenshot: () => void screenshot(),
@@ -722,6 +723,8 @@ export function Player({
           muted={muted}
           fullscreen={screen.active}
           panel={panel}
+          sleep={sleep}
+          sleepLeft={sleepLeft}
           subtitlesOn={subtitles.on}
           hasChapters={chapters.length > 1}
           canPip={canFloat()}

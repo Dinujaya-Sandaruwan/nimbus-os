@@ -31,6 +31,8 @@ export interface SettingsProps {
   loop: LoopRange;
   onLoop: () => void;
   sleep: SleepChoice;
+  /** Seconds until a timer stops the film. */
+  sleepLeft: number | null;
   onSleep: (choice: SleepChoice) => void;
   saving: boolean;
   onScreenshot: () => void;
@@ -50,6 +52,7 @@ export function SettingsPanel({
   loop,
   onLoop,
   sleep,
+  sleepLeft,
   onSleep,
   saving,
   onScreenshot,
@@ -100,6 +103,7 @@ export function SettingsPanel({
       />
       <h3>
         <Moon size={12} /> Stop playing after
+        {sleepLeft !== null && <span className={styles.sleepLeft}>{clock(sleepLeft)} left</span>}
       </h3>
       <div className={styles.chips}>
         {SLEEPS.map(({ id, label }) => (

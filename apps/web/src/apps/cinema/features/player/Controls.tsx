@@ -3,6 +3,7 @@ import {
   ListVideo,
   Maximize,
   Minimize,
+  Moon,
   Pause,
   PictureInPicture2,
   Play,
@@ -20,6 +21,7 @@ import { useState, type ReactNode } from 'react';
 import { clock } from '../../shared/time';
 
 import { KEY_HINTS } from './keys';
+import type { SleepChoice } from './useSleepTimer';
 
 import styles from './Player.module.css';
 
@@ -72,6 +74,9 @@ interface Props {
   subtitlesOn: boolean;
   hasChapters: boolean;
   canPip: boolean;
+  sleep: SleepChoice;
+  /** Seconds until a timer stops the film. */
+  sleepLeft: number | null;
   onToggle: () => void;
   onSeekBy: (by: number) => void;
   onPrevious?: (() => void) | undefined;
@@ -96,6 +101,8 @@ export function Controls({
   subtitlesOn,
   hasChapters,
   canPip,
+  sleep,
+  sleepLeft,
   onToggle,
   onSeekBy,
   onPrevious,
@@ -188,6 +195,20 @@ export function Controls({
           {remaining ? `−${clock(duration - time)}` : clock(time)}
           <span> / {clock(duration)}</span>
         </button>
+        {/* After the time, so that it comes and goes without moving any other button. */}
+        {sleep !== null && (
+          <button
+            type="button"
+            className={styles.sleep}
+            title={
+              sleepLeft === null ? 'Stops at the end of this film' : `Stops in ${clock(sleepLeft)}`
+            }
+            onClick={() => onPanel('settings')}
+          >
+            <Moon size={13} />
+            {sleepLeft !== null && <span>{clock(sleepLeft)}</span>}
+          </button>
+        )}
       </div>
       <div className={styles.group}>
         <IconButton

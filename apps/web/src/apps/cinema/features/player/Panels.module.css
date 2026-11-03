@@ -344,3 +344,10 @@
     animation: none;
   }
 }
+
+.sleepLeft {
+  margin-left: auto;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #ff9d4d;
+}

@@ -284,6 +284,34 @@
   color: rgb(255 255 255 / 62%);
 }
 
+/* What's left on the sleep timer. It opens Settings, where the timer is chosen. */
+.sleep {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(255 157 77 / 18%);
+  color: #ff9d4d;
+  font: inherit;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.sleep:hover {
+  background: rgb(255 157 77 / 30%);
+}
+
+.sleep:focus-visible {
+  outline: 2px solid #ff9d4d;
+  outline-offset: 1px;
+}
+
 /* --- Timeline --- */
 
 .seek {
@@ -598,7 +626,8 @@
 
 @container player (max-width: 500px) {
   .volumeSlider,
-  .time span {
+  .time span,
+  .sleep span {
     display: none;
   }
 
