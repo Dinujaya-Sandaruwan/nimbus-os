@@ -14,7 +14,7 @@ const PUNCTUATION: Record<string, string> = {
   ' ': ' ',
 };
 
-function fold(char: string): string {
+export function fold(char: string): string {
   const code = char.charCodeAt(0);
   if (code < 128) return char.toLowerCase();
   if (code === 0xad) return '';
