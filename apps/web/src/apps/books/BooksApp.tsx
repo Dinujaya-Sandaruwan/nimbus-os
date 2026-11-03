@@ -1,6 +1,6 @@
 /** Books: a library of the books in ~/Books and readers for what's opened from it. */
 import { BookX } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { AppProps } from '@/apps/types';
 import { useAppMenus, type MenuBarMenu } from '@/shell/menubar/app-menus';
@@ -18,6 +18,7 @@ import type { EpubBook } from './shared/epub/book';
 import chrome from './shared/chrome.module.css';
 import { BookErrorBoundary } from './shared/ErrorBoundary';
 import { describeBookError } from './shared/errors';
+import { zoomClose, zoomOpen } from './shared/reader/motion';
 import { useReaderTheme } from './shared/reader/useReaderTheme';
 import { themeTokens } from './shared/themes';
 import { MessageScreen, Spinner } from './shared/ui';
@@ -57,20 +58,25 @@ function Opening({ name }: { name: string }) {
   );
 }
 
-/** The shelf, with its entries in the menu bar. They go when a book opens, which brings its own. */
-function LibraryRoute(props: ComponentProps<typeof LibraryView>) {
+/** The shelf's entries in the menu bar. They go when a book opens, which brings its own. */
+function LibraryMenus({ onOpenFile }: { onOpenFile: () => void }) {
   const win = useWindow();
-  const { onOpenFile } = props;
   const menus = useMemo<MenuBarMenu[]>(
     () => [{ label: 'File', entries: [{ label: 'Open Book…', onSelect: onOpenFile }] }],
     [onOpenFile],
   );
   useAppMenus(win.id, menus);
-  return <LibraryView {...props} />;
+  return null;
 }
 
 function closeBook(open: Open | null): void {
   open?.book.dispose();
+}
+
+/** Where a book's cover is on the shelf, if it's there. */
+function coverOf(shelf: HTMLElement | null, id: string, clicked: HTMLElement | null): HTMLElement | null {
+  if (clicked?.isConnected) return clicked;
+  return shelf?.querySelector<HTMLElement>(`[data-book-card="${CSS.escape(id)}"] button`) ?? null;
 }
 
 function Books({ args }: { args: AppProps['args'] }) {
@@ -82,8 +88,17 @@ function Books({ args }: { args: AppProps['args'] }) {
   );
   const [failure, setFailure] = useState<unknown>(null);
   const [failed, setFailed] = useState(false);
+  const [shelfCovered, setShelfCovered] = useState(false);
   const busy = useRef(false);
+  const leaving = useRef(false);
   const current = useRef<Open | null>(null);
+  const shelf = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const origin = useRef<HTMLElement | null>(null);
+  const refocus = useRef<HTMLElement | null>(null);
+  // The shelf behind an open book stays exactly as it was, and doesn't redraw with each page.
+  const [heldLibrary, setHeldLibrary] = useState(library);
+  if (!open && heldLibrary !== library) setHeldLibrary(library);
 
   useEffect(() => {
     current.current = open;
@@ -121,11 +136,13 @@ function Books({ args }: { args: AppProps['args'] }) {
   );
 
   const openPath = useCallback(
-    (path: string) =>
-      start(path.split('/').pop() ?? 'book', null, async () => {
+    (path: string) => {
+      origin.current = null;
+      return start(path.split('/').pop() ?? 'book', null, async () => {
         const { record } = await recordFile(path);
         await load(record);
-      }),
+      });
+    },
     [load, start],
   );
 
@@ -139,19 +156,60 @@ function Books({ args }: { args: AppProps['args'] }) {
   }, [openPath]);
 
   const onOpen = useCallback(
-    (book: ShelfBook) => {
+    (book: ShelfBook, from: HTMLElement) => {
+      origin.current = from;
       void start(book.title, book.id, () => load(book));
     },
     [load, start],
   );
 
+  // The book grows out of its cover, and the shelf rests once it's covered.
+  const openId = open?.id;
+  useLayoutEffect(() => {
+    if (!openId || !layer.current) return;
+    const element = layer.current;
+    zoomOpen(element, coverOf(shelf.current, openId, origin.current)?.getBoundingClientRect() ?? null);
+    const timer = setTimeout(() => {
+      setShelfCovered(true);
+    }, 400);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [openId]);
+
+  // Focus returns once the shelf has stopped being inert, which needs the close to have committed.
+  useLayoutEffect(() => {
+    if (openId) return;
+    refocus.current?.focus({ preventScroll: true });
+    refocus.current = null;
+  }, [openId]);
+
   const backToLibrary = useCallback(() => {
-    closeBook(open);
-    setOpen(null);
+    const leavingBook = current.current;
+    if (leaving.current) return;
+    leaving.current = true;
     setFailed(false);
     setFailure(null);
+    setShelfCovered(false);
     win.setTitle('Books');
-  }, [open, win]);
+    const cover = leavingBook ? coverOf(shelf.current, leavingBook.id, origin.current) : null;
+    const scroller = cover?.closest('[data-shelf-scroll]');
+    // Only move the shelf if the book has gone out of sight, as after a resize.
+    if (cover && scroller) {
+      const box = scroller.getBoundingClientRect();
+      const rect = cover.getBoundingClientRect();
+      if (rect.bottom < box.top || rect.top > box.bottom) cover.scrollIntoView({ block: 'center' });
+    }
+    const finish = () => {
+      closeBook(leavingBook);
+      refocus.current = cover;
+      setOpen(null);
+      leaving.current = false;
+    };
+    const element = layer.current;
+    if (element && leavingBook) void zoomClose(element, cover?.getBoundingClientRect() ?? null).then(finish);
+    else finish();
+  }, [win]);
 
   const onOpenFile = useCallback(() => {
     void showOpenDialog({ windowId: win.id, accept: isBook }).then((path) => {
@@ -159,32 +217,50 @@ function Books({ args }: { args: AppProps['args'] }) {
     });
   }, [openPath, win.id]);
 
-  if (failed) return <Failure error={failure} onBack={backToLibrary} />;
-  if (open?.format === 'epub') {
-    return (
-      <BookErrorBoundary
-        fallback={(error, reset) => (
-          <Failure
-            error={error}
-            onBack={() => {
-              reset();
-              backToLibrary();
-            }}
-          />
-        )}
-      >
-        <EpubReader key={open.id} id={open.id} book={open.book} onClose={backToLibrary} />
-      </BookErrorBoundary>
-    );
-  }
-  if (opening?.id === null) return <Opening name={opening.name} />;
   return (
-    <LibraryRoute
-      library={library}
-      openingId={opening?.id ?? null}
-      onOpen={onOpen}
-      onOpenFile={onOpenFile}
-    />
+    <>
+      <div
+        ref={shelf}
+        className={chrome.shelfLayer}
+        data-covered={shelfCovered || undefined}
+        inert={open !== null || failed || opening?.id === null}
+      >
+        <LibraryView
+          library={heldLibrary}
+          openingId={opening?.id ?? null}
+          onOpen={onOpen}
+          onOpenFile={onOpenFile}
+        />
+      </div>
+      {!open && <LibraryMenus onOpenFile={onOpenFile} />}
+      {open?.format === 'epub' && !failed && (
+        <div ref={layer} className={chrome.readerLayer}>
+          <BookErrorBoundary
+            fallback={(error, reset) => (
+              <Failure
+                error={error}
+                onBack={() => {
+                  reset();
+                  backToLibrary();
+                }}
+              />
+            )}
+          >
+            <EpubReader key={open.id} id={open.id} book={open.book} onClose={backToLibrary} />
+          </BookErrorBoundary>
+        </div>
+      )}
+      {failed && (
+        <div className={chrome.readerLayer}>
+          <Failure error={failure} onBack={backToLibrary} />
+        </div>
+      )}
+      {opening?.id === null && (
+        <div className={chrome.readerLayer}>
+          <Opening name={opening.name} />
+        </div>
+      )}
+    </>
   );
 }
 

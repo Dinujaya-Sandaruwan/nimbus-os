@@ -70,3 +70,10 @@ export function continueReading(books: ShelfBook[], limit = 12): ShelfBook[] {
     .sort((a, b) => b.state.lastOpened - a.state.lastOpened)
     .slice(0, limit);
 }
+
+/** The same books in the order they were last seen, so a shelf doesn't reshuffle under the reader. */
+export function holdOrder(books: ShelfBook[], ids: readonly string[]): ShelfBook[] {
+  const rank = new Map(ids.map((id, index) => [id, index]));
+  const place = (book: ShelfBook) => rank.get(book.id) ?? ids.length;
+  return books.slice().sort((a, b) => place(a) - place(b));
+}

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyBookState, type BookState } from '../../shared/types';
 
 import { identify, type BookRecord } from './index-store';
-import { arrangeShelf, authorKey, continueReading, titleKey, type ShelfBook } from './sort';
+import { arrangeShelf, authorKey, continueReading, holdOrder, titleKey, type ShelfBook } from './sort';
 
 const book = (id: string, title: string, author: string, state: Partial<BookState> = {}): ShelfBook => ({
   id,
@@ -49,6 +49,15 @@ describe('arrangeShelf', () => {
   it('searches title and author, in any order', () => {
     expect(ids(arrangeShelf(shelf, 'all', 'title', 'quill zebra'))).toBe('a');
     expect(ids(arrangeShelf(shelf, 'all', 'title', 'nothing'))).toBe('');
+  });
+});
+
+describe('holdOrder', () => {
+  const named = (id: string) => ({ id }) as ShelfBook;
+
+  it('keeps books where they were and adds new ones after them', () => {
+    const fresh = [named('c'), named('new'), named('a'), named('b')];
+    expect(holdOrder(fresh, ['a', 'b', 'c']).map((book) => book.id)).toEqual(['a', 'b', 'c', 'new']);
   });
 });
 

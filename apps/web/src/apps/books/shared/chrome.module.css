@@ -420,3 +420,19 @@
   color: var(--text-secondary);
   font-size: var(--text-md);
 }
+
+/* ---- Layers: the shelf stays mounted under the open book ---- */
+
+.shelfLayer,
+.readerLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.shelfLayer[data-covered] {
+  visibility: hidden;
+}
+
+.readerLayer {
+  will-change: clip-path;
+}

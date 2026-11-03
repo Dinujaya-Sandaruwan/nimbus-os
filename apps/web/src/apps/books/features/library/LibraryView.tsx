@@ -8,7 +8,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 
 import { useWindow } from '@/shell/window/WindowContext';
 
@@ -18,7 +18,7 @@ import { MessageScreen, Spinner } from '../../shared/ui';
 
 import { BookCard } from './BookCard';
 import styles from './Library.module.css';
-import { arrangeShelf, continueReading, type ShelfBook } from './sort';
+import { arrangeShelf, continueReading, holdOrder, type ShelfBook } from './sort';
 import type { LibraryState } from './useLibrary';
 
 const FILTERS: { value: LibraryFilter; label: string }[] = [
@@ -40,7 +40,7 @@ const CARD_MIN = 148;
 interface Props {
   library: LibraryState;
   openingId: string | null;
-  onOpen: (book: ShelfBook) => void;
+  onOpen: (book: ShelfBook, from: HTMLElement) => void;
   onOpenFile: () => void;
 }
 
@@ -113,7 +113,7 @@ function Shelf({
   columns: number;
   library: LibraryState;
   openingId: string | null;
-  onOpen: (book: ShelfBook) => void;
+  onOpen: (book: ShelfBook, from: HTMLElement) => void;
 }) {
   const toggleFavourite = useBooksStore((state) => state.toggleFavourite);
   const rows = useMemo(() => {
@@ -123,9 +123,9 @@ function Shelf({
   }, [books, columns]);
   return (
     <>
-      {rows.map((row) => (
+      {rows.map((row, index) => (
         <div
-          key={row[0]?.id}
+          key={index}
           className={styles.shelfRow}
           style={{ gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))` }}
         >
@@ -147,7 +147,7 @@ function Shelf({
   );
 }
 
-export function LibraryView({ library, openingId, onOpen, onOpenFile }: Props) {
+export const LibraryView = memo(function LibraryView({ library, openingId, onOpen, onOpenFile }: Props) {
   const win = useWindow();
   const filter = usePrefs((state) => state.filter);
   const sort = usePrefs((state) => state.sort);
@@ -170,10 +170,18 @@ export function LibraryView({ library, openingId, onOpen, onOpenFile }: Props) {
     };
   }, []);
 
-  const arranged = useMemo(
-    () => arrangeShelf(library.books, filter, sort, deferredQuery),
-    [library.books, filter, sort, deferredQuery],
-  );
+  // A book moves up the shelf when it's opened, but not while you're away: you come back to the
+  // shelf as you left it. Changing what's shown rearranges it again.
+  const [held, setHeld] = useState<{ key: string; ids: string[] } | null>(null);
+  const key = `${filter}|${sort}|${deferredQuery}`;
+  const arranged = useMemo(() => {
+    const fresh = arrangeShelf(library.books, filter, sort, deferredQuery);
+    return held?.key === key ? holdOrder(fresh, held.ids) : fresh;
+  }, [library.books, filter, sort, deferredQuery, held, key]);
+  const openBook = (book: ShelfBook, from: HTMLElement) => {
+    setHeld({ key, ids: arranged.map((item) => item.id) });
+    onOpen(book, from);
+  };
   const under = useMemo(() => continueReading(library.books), [library.books]);
   const showContinue = under.length > 0 && filter === 'all' && !deferredQuery.trim();
 
@@ -242,7 +250,7 @@ export function LibraryView({ library, openingId, onOpen, onOpenFile }: Props) {
           <SortMenu />
         </div>
       </header>
-      <div className={styles.scroll} ref={scrollRef}>
+      <div className={styles.scroll} ref={scrollRef} data-shelf-scroll>
         {library.loading ? (
           <div className={styles.centre}>
             <Spinner size={24} />
@@ -264,7 +272,7 @@ export function LibraryView({ library, openingId, onOpen, onOpenFile }: Props) {
                   columns={columns}
                   library={library}
                   openingId={openingId}
-                  onOpen={onOpen}
+                  onOpen={openBook}
                 />
               </section>
             )}
@@ -281,7 +289,7 @@ export function LibraryView({ library, openingId, onOpen, onOpenFile }: Props) {
                   columns={columns}
                   library={library}
                   openingId={openingId}
-                  onOpen={onOpen}
+                  onOpen={openBook}
                 />
               ) : (
                 <p className={styles.none}>
@@ -300,4 +308,4 @@ export function LibraryView({ library, openingId, onOpen, onOpenFile }: Props) {
       </div>
     </div>
   );
-}
+});

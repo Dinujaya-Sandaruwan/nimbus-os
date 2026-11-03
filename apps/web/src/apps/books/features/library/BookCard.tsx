@@ -14,7 +14,7 @@ interface Props {
   book: ShelfBook;
   entry: FileEntry | undefined;
   opening: boolean;
-  onOpen: (book: ShelfBook) => void;
+  onOpen: (book: ShelfBook, from: HTMLElement) => void;
   onFavourite: (book: ShelfBook) => void;
   /** Stagger for the first appearance. */
   style?: CSSProperties;
@@ -26,14 +26,14 @@ export function BookCard({ book, entry, opening, onOpen, onFavourite, style }: P
   const showSpinner = useDelayed(opening);
   return (
     <div className={styles.card} style={style} data-opening={opening || undefined}>
-      <div className={styles.coverWrap} ref={coverRef}>
+      <div className={styles.coverWrap} ref={coverRef} data-book-card={book.id}>
         <button
           type="button"
           className={styles.cover}
           title={book.author ? `${book.title} by ${book.author}` : book.title}
           aria-busy={opening}
-          onClick={() => {
-            onOpen(book);
+          onClick={(event) => {
+            onOpen(book, event.currentTarget);
           }}
         >
           {image ? (
