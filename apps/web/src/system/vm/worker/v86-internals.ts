@@ -16,6 +16,15 @@ export interface V86Inode {
   nlinks: number;
   symlink: string;
   direntries: Map<string, number>;
+  /** What the contents are stored under while they're not in memory. */
+  sha256sum?: string;
+}
+
+/** Where v86 keeps the contents of files that come from a tree (browser/filestorage.js). */
+export interface V86FileStorage {
+  /** Always ends with a slash. */
+  baseurl: string;
+  read(name: string, offset: number, count: number, size: number): Promise<Uint8Array | null>;
 }
 
 /**
@@ -34,6 +43,7 @@ export type V86TreeNode = [
 
 /** v86's in-memory 9p filesystem (lib/filesystem.js). */
 export interface V86FileSystem {
+  storage: V86FileStorage;
   /** Bytes of file contents, which statfs reports; LoadRecursive doesn't count what it adds. */
   used_size: number;
   /** Adds a file, link or whole folder from the tree format; contents load when first read. */

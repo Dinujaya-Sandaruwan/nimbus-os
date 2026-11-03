@@ -158,4 +158,49 @@ describe('FsBridge', () => {
       expect(bridge.search('plan', ['/home/user'], root)).toHaveLength(1);
     });
   });
+
+  describe('films stored in pieces', () => {
+    const GB = 1024 * 1024 * 1024;
+
+    /** Puts a film in the user's home folder the way a pack does. */
+    function addFilm(mode = 0o100644): void {
+      const fs = (bridge as unknown as { fs: ReturnType<typeof createFakeFs> }).fs;
+      const home = bridge.list('/home', root).find((entry) => entry.name === 'user');
+      fs.LoadRecursive(
+        ['film.mkv', 3 * GB, 1, mode, 1000, 1000, '../videos/abc.mkv'],
+        home?.id ?? 0,
+      );
+    }
+
+    it('says where a browser can play one from', () => {
+      addFilm();
+      expect(bridge.streamUrl('/home/user/film.mkv', user)).toBe(
+        'http://host/images/videos/abc.mkv',
+      );
+    });
+
+    it('has no such address for an ordinary file', async () => {
+      await bridge.write('/home/user/note.txt', text('hello'), user);
+      expect(bridge.streamUrl('/home/user/note.txt', user)).toBeNull();
+    });
+
+    it('gives no address to someone who may not read it', () => {
+      addFilm(0o100600);
+      expect(bridge.streamUrl('/home/user/film.mkv', { uid: 1001, gids: [1001] })).toBeNull();
+    });
+
+    it('refuses to read a whole one into memory', async () => {
+      addFilm();
+      await expect(bridge.read('/home/user/film.mkv', user)).rejects.toThrow('too big');
+    });
+
+    it('copies one without reading it', async () => {
+      addFilm();
+      const copy = await bridge.copy('/home/user/film.mkv', '/home/user/again.mkv', user);
+      expect(copy.size).toBe(3 * GB);
+      expect(bridge.streamUrl('/home/user/again.mkv', user)).toBe(
+        'http://host/images/videos/abc.mkv',
+      );
+    });
+  });
 });

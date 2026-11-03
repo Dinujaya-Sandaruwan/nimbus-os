@@ -47,6 +47,8 @@ export const fs = {
   /** Reads up to `length` bytes starting at `offset`. */
   readRange: (path: string, offset: number, length: number) =>
     machine.call('fsRead', normalize(path), who(), { offset, length }),
+  /** Where a film stored in pieces can be played from; null for any other file. */
+  streamUrl: (path: string) => machine.call('fsStreamUrl', normalize(path), who()),
   async readText(path: string): Promise<string> {
     return decoder.decode(await fs.read(path));
   },

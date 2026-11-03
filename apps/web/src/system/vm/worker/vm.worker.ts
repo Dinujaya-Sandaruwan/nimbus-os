@@ -34,6 +34,7 @@ import type {
 } from './types';
 import { ensureHomeFolder, fetchTree, installPack, mergeTree, systemFolders } from './merge-tree';
 import type { V86Emulator } from './v86-internals';
+import { streamVideos } from './stream-storage';
 import { pendingRequests, whenRequestsAnswered } from './virtio-9p';
 
 // The app is type-checked against the DOM library; the worker scope only
@@ -67,6 +68,7 @@ const emit = exposeRpc<WorkerEvents>(scope, {
     const data = await files().read(path, who, range);
     return transfer(data, [data.buffer]);
   },
+  fsStreamUrl: (path: string, who: Credentials) => files().streamUrl(path, who),
   fsWrite: (path: string, data: Uint8Array, who: Credentials) => files().write(path, data, who),
   fsMkdir: (path: string, who: Credentials) => files().mkdir(path, who),
   fsRename: (from: string, to: string, who: Credentials) => files().rename(from, to, who),
@@ -351,6 +353,7 @@ async function boot(options: BootOptions): Promise<void> {
   // v86 creates its filesystem during asynchronous initialisation, so the
   // bridge can only attach once the machine has loaded.
   if (machine.fs9p) {
+    streamVideos(machine.fs9p.storage);
     bridge = new FsBridge(machine.fs9p);
     watchFilesystem(machine.fs9p, (changes) => emit('fs', changes));
   }

@@ -8,6 +8,7 @@
  * events, as do changes the guest makes, so views such as Files can
  * refresh live.
  */
+import { isStreamedContent } from './stream-storage';
 import type { V86FileSystem, V86Inode } from './v86-internals';
 
 const S_IFMT = 0o170000;
@@ -39,6 +40,9 @@ export interface Credentials {
   uid: number;
   gids: number[];
 }
+
+/** Reading more than this at once would take the tab down on an ordinary computer. */
+const MAX_WHOLE_READ = 512 * 1024 * 1024;
 
 export class FsError extends Error {
   constructor(
@@ -227,11 +231,26 @@ export class FsBridge {
     if (!this.allowed(inode, who, 4)) {
       throw new FsError('EACCES', `You don’t have permission to open “${basename(path)}”.`);
     }
+    if (!range && inode.size > MAX_WHOLE_READ && isStreamedContent(inode.sha256sum)) {
+      throw new FsError('EINVAL', `“${basename(path)}” is too big to open all at once.`);
+    }
     const offset = Math.min(Math.max(0, range?.offset ?? 0), inode.size);
     const length = Math.min(range ? Math.max(0, range.length) : inode.size, inode.size - offset);
     if (!length) return new Uint8Array(0);
     const data = await this.fs.Read(id, offset, length);
     return data ? data.slice(0, length) : new Uint8Array(0);
+  }
+
+  /**
+   * Where a browser can play a film from, for someone allowed to read it. Null
+   * for anything that isn't stored in pieces, which is read like any other file.
+   */
+  streamUrl(path: string, who: Credentials): string | null {
+    this.requireReachable(path, who);
+    const inode = this.fs.GetInode(this.resolve(path));
+    if ((inode.mode & S_IFMT) === S_IFDIR || !this.allowed(inode, who, 4)) return null;
+    if (!isStreamedContent(inode.sha256sum)) return null;
+    return new URL(this.fs.storage.baseurl + inode.sha256sum, globalThis.location.href).href;
   }
 
   /* ---------------------------------------------------------- writing */
@@ -360,6 +379,25 @@ export class FsBridge {
       const parent = this.resolve(dirname(target));
       this.requireWritableDir(parent, dirname(target), who);
       this.fs.CreateSymlink(basename(target), parent, inode.symlink);
+    } else if (isStreamedContent(inode.sha256sum)) {
+      // The copy shares the stored film: reading it would mean holding it in memory.
+      if (!this.allowed(inode, who, 4)) {
+        throw new FsError('EACCES', `You don’t have permission to open “${basename(source)}”.`);
+      }
+      const parent = this.resolve(dirname(target));
+      this.requireWritableDir(parent, dirname(target), who);
+      this.fs.LoadRecursive(
+        [
+          basename(target),
+          inode.size,
+          inode.mtime,
+          inode.mode,
+          who.uid,
+          who.gids[0] ?? who.uid,
+          inode.sha256sum,
+        ],
+        parent,
+      );
     } else {
       await this.write(target, await this.read(source, who), who);
       const copyInode = this.fs.GetInode(this.resolve(target));

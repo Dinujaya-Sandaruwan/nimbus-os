@@ -45,6 +45,7 @@ export function createFakeFs(): V86FileSystem & { data: Map<number, Uint8Array> 
   const fs = {
     data,
     used_size: 0,
+    storage: { baseurl: 'http://host/images/rootfs/', read: () => Promise.resolve(null) },
     LoadRecursive(node: V86TreeNode, parent: number) {
       const [name, size, mtime, mode, uid, gid, target] = node;
       const id = make(mode, uid, gid);
@@ -52,6 +53,7 @@ export function createFakeFs(): V86FileSystem & { data: Map<number, Uint8Array> 
       inode.size = size;
       inode.mtime = mtime;
       if (typeof target === 'string' && (mode & 0o170000) === S_IFLNK) inode.symlink = target;
+      else if (typeof target === 'string') inode.sha256sum = target;
       link(parent, id, name);
       if (Array.isArray(target)) for (const child of target) fs.LoadRecursive(child, id);
     },

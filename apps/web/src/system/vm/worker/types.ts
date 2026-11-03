@@ -135,6 +135,8 @@ export interface WorkerApi {
     who: Credentials,
     range?: { offset: number; length: number },
   ): Promise<Uint8Array<ArrayBuffer>>;
+  /** Where a browser can play a film stored in pieces; null for any other file. */
+  fsStreamUrl(path: string, who: Credentials): string | null;
   fsWrite(path: string, data: Uint8Array, who: Credentials): Promise<FileEntry>;
   fsMkdir(path: string, who: Credentials): FileEntry;
   fsRename(from: string, to: string, who: Credentials): Promise<FileEntry>;
