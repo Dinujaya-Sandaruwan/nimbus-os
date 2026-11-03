@@ -402,8 +402,8 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #ff9d4d;
-  color: #111;
+  background: rgb(10 10 12 / 88%);
+  color: #ff9d4d;
   box-shadow: 0 1px 4px rgb(0 0 0 / 50%);
 }
 
