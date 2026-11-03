@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A Books folder in your home folder and the Files sidebar, for your own EPUB and
+  PDF books. Files shows them on a bookshelf with their real covers, in the list
+  and in Quick Look, and sets a cover for any book without one. `pnpm image:books`
+  packs a folder of books for machines to pick up when they next start. Books stay
+  on your computer: only the development and preview servers serve them, and a
+  build leaves them out.
 - Code can run the open folder as a VS Code extension: "Developer: Run This
   Folder as an Extension" loads it into the window, the way F5 does on a
   desktop. Run it again after a change to pick the change up.
