@@ -36,7 +36,8 @@ export default function VaultApp({ args, windowId }: AppProps) {
   const latestEngine = useLatest(engine);
 
   const go = async (path: string) => {
-    const found = await locateVault(path, realIo);
+    // Not being able to look is no reason to wait for ever: the index will say what's wrong.
+    const found = await locateVault(path, realIo).catch(() => ({ root: path, note: null }));
     const current = latestEngine.current;
     if (current && current.root !== found.root && !(await current.store.flushAll())) {
       notify({
