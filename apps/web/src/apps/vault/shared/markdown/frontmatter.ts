@@ -1,13 +1,18 @@
 /**
  * The YAML block at the top of a note, read as Obsidian's Properties panel
  * shows it: simple values and lists. Anything fancier is kept as text rather
- * than being dropped, and it's never rewritten here.
+ * than being dropped, and it's marked so that it isn't rewritten.
  */
 
 export type PropertyValue = string | string[] | null;
 
 export interface Frontmatter {
-  properties: { key: string; value: PropertyValue }[];
+  properties: {
+    key: string;
+    value: PropertyValue;
+    /** More than a value or a list, like a map or a block of text: shown, never rewritten. */
+    complex?: true;
+  }[];
   /** The line holding the closing "---". */
   endLine: number;
 }
@@ -60,21 +65,27 @@ function stripComment(value: string): string {
   return value.replace(/\s+#\s.*$/, '');
 }
 
-/** Reads the frontmatter at the head of `lines`, or null when the note has none. */
-export function parseFrontmatter(lines: readonly string[]): Frontmatter | null {
-  if ((lines[0] ?? '').trimEnd() !== '---') return null;
-  let endLine = -1;
+export function closingLineOf(lines: readonly string[]): number {
+  if ((lines[0] ?? '').trimEnd() !== '---') return -1;
   for (let i = 1; i < lines.length; i++) {
     const line = (lines[i] ?? '').trimEnd();
-    if (line === '---' || line === '...') {
-      endLine = i;
-      break;
-    }
+    if (line === '---' || line === '...') return i;
   }
-  if (endLine === -1) return null;
+  return -1;
+}
 
-  const properties: Frontmatter['properties'] = [];
+/** A property, and which of the note's lines it takes up: `from` up to before `to`. */
+export interface PropertySpan {
+  property: Frontmatter['properties'][number];
+  from: number;
+  to: number;
+}
+
+/** Reads the properties between the opening line and the one at `endLine`. */
+export function readProperties(lines: readonly string[], endLine: number): PropertySpan[] {
+  const spans: PropertySpan[] = [];
   for (let i = 1; i < endLine; i++) {
+    const from = i;
     const line = lines[i] ?? '';
     if (!line.trim() || line.trimStart().startsWith('#')) continue;
     const match = /^([^\s:#][^:]*?)\s*:(?:\s+(.*))?\s*$/.exec(line);
@@ -83,11 +94,11 @@ export function parseFrontmatter(lines: readonly string[]): Frontmatter | null {
     const value = stripComment(match[2] ?? '').trim();
 
     if (/^\[.*\]$/.test(value) && !value.startsWith('[[')) {
-      properties.push({ key, value: splitFlow(value.slice(1, -1)) });
+      spans.push({ property: { key, value: splitFlow(value.slice(1, -1)) }, from, to: i + 1 });
       continue;
     }
     if (value && !/^[|>][+-]?$/.test(value)) {
-      properties.push({ key, value: unquote(value) });
+      spans.push({ property: { key, value: unquote(value) }, from, to: i + 1 });
       continue;
     }
 
@@ -100,19 +111,31 @@ export function parseFrontmatter(lines: readonly string[]): Frontmatter | null {
       i++;
     }
     const filled = below.filter((text) => text.trim());
+    // Blank lines run to the next key, but they aren't the property's own.
+    let to = i + 1;
+    while (to - 1 > from && !(lines[to - 1] ?? '').trim()) to--;
+    let property: Frontmatter['properties'][number];
     if (!filled.length) {
-      properties.push({ key, value: null });
+      property = { key, value: null };
     } else if (filled.every((text) => /^\s*-(\s|$)/.test(text))) {
-      properties.push({
+      property = {
         key,
         value: filled.map((text) => unquote(text.replace(/^\s*-\s*/, ''))).filter(Boolean),
-      });
+      };
     } else {
       const glue = value.startsWith('>') ? ' ' : '\n';
-      properties.push({ key, value: filled.map((text) => text.trim()).join(glue) });
+      property = { key, value: filled.map((text) => text.trim()).join(glue), complex: true };
     }
+    spans.push({ property, from, to });
   }
-  return { properties, endLine };
+  return spans;
+}
+
+/** Reads the frontmatter at the head of `lines`, or null when the note has none. */
+export function parseFrontmatter(lines: readonly string[]): Frontmatter | null {
+  const endLine = closingLineOf(lines);
+  if (endLine === -1) return null;
+  return { properties: readProperties(lines, endLine).map(({ property }) => property), endLine };
 }
 
 /** A property's values as a list, whichever way it was written. */

@@ -6,6 +6,8 @@
  */
 import { decodeNote, encodeNote } from '../decode';
 import { toggleTask } from '../markdown/blocks';
+import type { PropertyValue } from '../markdown/frontmatter';
+import { setProperty } from '../markdown/setProperty';
 import { folderOf } from '../resolve';
 import type { IoChanges, IoEntry, VaultIo } from '../types';
 
@@ -197,6 +199,16 @@ export class DocumentStore {
     const entry = this.entries.get(rel);
     if (entry?.state.status !== 'ready') return Promise.resolve(false);
     const text = toggleTask(entry.state.text, line);
+    if (text === entry.state.text) return Promise.resolve(true);
+    this.set(entry, { text, dirty: text !== entry.disk });
+    return this.save(rel);
+  }
+
+  /** Sets a property's value, and saves straight away as there's no typing to wait for. */
+  setProperty(rel: string, index: number, value: PropertyValue): Promise<boolean> {
+    const entry = this.entries.get(rel);
+    if (entry?.state.status !== 'ready') return Promise.resolve(false);
+    const text = setProperty(entry.state.text, index, value);
     if (text === entry.state.text) return Promise.resolve(true);
     this.set(entry, { text, dirty: text !== entry.disk });
     return this.save(rel);

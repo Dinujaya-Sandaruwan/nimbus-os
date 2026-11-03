@@ -32,8 +32,8 @@ describe('parseFrontmatter', () => {
 
   it('keeps blocks of text and nested values as text instead of dropping them', () => {
     expect(read('body: |\n  line one\n  line two\nmap:\n  a: 1\n  b: 2')).toEqual([
-      { key: 'body', value: 'line one\nline two' },
-      { key: 'map', value: 'a: 1\nb: 2' },
+      { key: 'body', value: 'line one\nline two', complex: true },
+      { key: 'map', value: 'a: 1\nb: 2', complex: true },
     ]);
   });
 

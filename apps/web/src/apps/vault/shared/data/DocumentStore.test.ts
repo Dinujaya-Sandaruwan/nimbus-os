@@ -68,6 +68,14 @@ describe('DocumentStore', () => {
     expect(store.get('a.md').dirty).toBe(false);
   });
 
+  it('sets a property and saves straight away', async () => {
+    const { store, io } = setup({ '/v/a.md': '---\ndone: false\n---\nbody' });
+    await store.open('a.md');
+    await store.setProperty('a.md', 0, 'true');
+    expect(io.text('/v/a.md')).toBe('---\ndone: true\n---\nbody');
+    expect(store.get('a.md').dirty).toBe(false);
+  });
+
   it('keeps the text and says why when a save fails, then succeeds on retry', async () => {
     const { store, io } = setup();
     await store.open('a.md');
