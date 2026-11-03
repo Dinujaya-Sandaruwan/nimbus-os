@@ -479,6 +479,10 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                   tree={tags}
                   reading={reading}
                   onSearch={(tag) => onSearch(`tag:${tag}`)}
+                  open={new Set(layout.tagsOpen)}
+                  onOpenChange={(next) => update({ tagsOpen: [...next] })}
+                  sort={layout.tagSort}
+                  onSort={(tagSort) => update({ tagSort })}
                 />
               )}
             </Sidebar>
