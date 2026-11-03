@@ -1,0 +1,159 @@
+/**
+ * What the keys do in a note's text, as pure changes: each takes the text and
+ * selection, and says what to put where.
+ */
+
+export interface Selection {
+  start: number;
+  end: number;
+}
+
+/** Replace `from`..`to` with `text`, then select `select`. */
+export interface Edit {
+  from: number;
+  to: number;
+  text: string;
+  select: Selection;
+}
+
+const lineStart = (text: string, at: number) => text.lastIndexOf('\n', at - 1) + 1;
+
+function lineEnd(text: string, at: number): number {
+  const end = text.indexOf('\n', at);
+  return end === -1 ? text.length : end;
+}
+
+const LIST_ITEM = /^(\s*(?:>\s?)*)([-*+]|\d+[.)])(\s+)(\[[^\]]\]\s+)?/;
+const QUOTE_ONLY = /^(\s*(?:>\s?)+)/;
+
+/** Enter in a list or quote: carries the marker on, or ends the list if the item is empty. */
+export function continueList(text: string, selection: Selection): Edit | null {
+  if (selection.start !== selection.end) return null;
+  const at = selection.start;
+  const start = lineStart(text, at);
+  const before = text.slice(start, at);
+  const match = LIST_ITEM.exec(before);
+  if (match) {
+    const [whole, prefix = '', marker = '', gap = ' ', box] = match;
+    if (before.length === whole.length && lineEnd(text, at) === at) {
+      // An empty item: a second Enter ends the list.
+      return { from: start, to: at, text: '', select: { start, end: start } };
+    }
+    const ordered = /^(\d+)([.)])$/.exec(marker);
+    const next = ordered ? `${Number(ordered[1]) + 1}${ordered[2] ?? '.'}` : marker;
+    const inserted = `\n${prefix}${next}${gap}${box ? '[ ] ' : ''}`;
+    const caret = at + inserted.length;
+    return { from: at, to: at, text: inserted, select: { start: caret, end: caret } };
+  }
+  const quote = QUOTE_ONLY.exec(before);
+  if (quote) {
+    const prefix = quote[1] ?? '';
+    if (before.length === prefix.length && lineEnd(text, at) === at) {
+      return { from: start, to: at, text: '', select: { start, end: start } };
+    }
+    const inserted = `\n${prefix}`;
+    const caret = at + inserted.length;
+    return { from: at, to: at, text: inserted, select: { start: caret, end: caret } };
+  }
+  return null;
+}
+
+const INDENT = '\t';
+
+/** Tab or Shift-Tab: indents the selected lines, or adds a tab at the caret. */
+export function indentLines(text: string, selection: Selection, outdent: boolean): Edit | null {
+  const start = lineStart(text, selection.start);
+  const singleCaret = selection.start === selection.end;
+  const inList = LIST_ITEM.test(text.slice(start, lineEnd(text, selection.start)));
+  if (singleCaret && !outdent && !inList) {
+    const caret = selection.start + INDENT.length;
+    return {
+      from: selection.start,
+      to: selection.start,
+      text: INDENT,
+      select: { start: caret, end: caret },
+    };
+  }
+  // The newline that ends a selection isn't part of the last line it touches.
+  const last = selection.end > selection.start && text[selection.end - 1] === '\n';
+  const end = lineEnd(text, last ? selection.end - 1 : selection.end);
+  const lines = text.slice(start, end).split('\n');
+  let firstChange = 0;
+  let total = 0;
+  const changed = lines.map((line, index) => {
+    if (!outdent) {
+      if (index === 0) firstChange = INDENT.length;
+      total += INDENT.length;
+      return INDENT + line;
+    }
+    const removed = /^(\t| {1,4})/.exec(line)?.[0].length ?? 0;
+    if (index === 0) firstChange = -removed;
+    total -= removed;
+    return line.slice(removed);
+  });
+  if (total === 0) return null;
+  return {
+    from: start,
+    to: end,
+    text: changed.join('\n'),
+    select: {
+      start: Math.max(start, selection.start + firstChange),
+      end: Math.max(start, selection.end + total),
+    },
+  };
+}
+
+/** Cmd+B and the like: wraps the selection, or takes the wrapping back off. */
+export function wrapSelection(text: string, selection: Selection, marker: string): Edit {
+  const { start, end } = selection;
+  const inner = text.slice(start, end);
+  const size = marker.length;
+  if (inner.startsWith(marker) && inner.endsWith(marker) && inner.length >= size * 2) {
+    const body = inner.slice(size, inner.length - size);
+    return { from: start, to: end, text: body, select: { start, end: start + body.length } };
+  }
+  if (text.slice(start - size, start) === marker && text.slice(end, end + size) === marker) {
+    return {
+      from: start - size,
+      to: end + size,
+      text: inner,
+      select: { start: start - size, end: end - size },
+    };
+  }
+  return {
+    from: start,
+    to: end,
+    text: marker + inner + marker,
+    select: { start: start + size, end: end + size },
+  };
+}
+
+export interface LinkQuery {
+  /** Where what's been typed after [[ starts. */
+  from: number;
+  query: string;
+}
+
+/** The [[link being typed at the caret, if there is one. */
+export function linkQueryAt(text: string, caret: number): LinkQuery | null {
+  const start = lineStart(text, caret);
+  const before = text.slice(start, caret);
+  const open = before.lastIndexOf('[[');
+  if (open === -1) return null;
+  const query = before.slice(open + 2);
+  if (query.includes(']') || query.includes('|') || query.includes('#')) return null;
+  return { from: start + open + 2, query };
+}
+
+/** Finishes a [[link being typed with a note's name. */
+export function completeLink(text: string, query: LinkQuery, caret: number, name: string): Edit {
+  const closed = text.slice(caret, caret + 2) === ']]';
+  const inserted = closed ? name : `${name}]]`;
+  const end = query.from + name.length + 2;
+  return {
+    from: query.from,
+    to: caret,
+    text: inserted,
+    select: { start: end, end },
+  };
+}
