@@ -1,0 +1,81 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import type { LinksTab } from '../features/links/LinksPanel';
+
+import { loadStored, saveStored } from './storage';
+
+export type LeftPanel = 'files' | 'search' | 'tags';
+
+export interface Layout {
+  leftOpen: boolean;
+  rightOpen: boolean;
+  leftPanel: LeftPanel;
+  rightTab: LinksTab;
+  expanded: readonly string[];
+  recents: readonly string[];
+}
+
+const DEFAULTS: Layout = {
+  leftOpen: true,
+  rightOpen: true,
+  leftPanel: 'files',
+  rightTab: 'backlinks',
+  expanded: [],
+  recents: [],
+};
+
+const RECENTS_KEPT = 30;
+
+const strings = (value: unknown): string[] | null =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : null;
+
+/** Takes what was remembered, trusting nothing about its shape. */
+export function readLayout(stored: unknown): Layout {
+  if (typeof stored !== 'object' || stored === null) return DEFAULTS;
+  const raw = stored as Record<string, unknown>;
+  const leftPanel = raw.leftPanel;
+  const rightTab = raw.rightTab;
+  return {
+    leftOpen: typeof raw.leftOpen === 'boolean' ? raw.leftOpen : DEFAULTS.leftOpen,
+    rightOpen: typeof raw.rightOpen === 'boolean' ? raw.rightOpen : DEFAULTS.rightOpen,
+    leftPanel:
+      leftPanel === 'files' || leftPanel === 'search' || leftPanel === 'tags'
+        ? leftPanel
+        : DEFAULTS.leftPanel,
+    rightTab:
+      rightTab === 'backlinks' || rightTab === 'outgoing' || rightTab === 'outline'
+        ? rightTab
+        : DEFAULTS.rightTab,
+    expanded: strings(raw.expanded) ?? DEFAULTS.expanded,
+    recents: strings(raw.recents) ?? DEFAULTS.recents,
+  };
+}
+
+/** Puts a note at the front of the recent ones. */
+export const withRecent = (recents: readonly string[], rel: string): string[] =>
+  [rel, ...recents.filter((other) => other !== rel)].slice(0, RECENTS_KEPT);
+
+/** How the window is arranged for a vault, remembered from one time to the next. */
+export function useLayout(root: string) {
+  const [layout, setLayout] = useState<Layout>(() => readLayout(loadStored(root, 'layout')));
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    saveStored(root, 'layout', layout);
+  }, [root, layout]);
+
+  const update = useCallback(
+    (patch: Partial<Layout> | ((layout: Layout) => Partial<Layout>)) =>
+      setLayout((current) => ({
+        ...current,
+        ...(typeof patch === 'function' ? patch(current) : patch),
+      })),
+    [],
+  );
+
+  return { layout, update };
+}

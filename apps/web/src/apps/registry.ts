@@ -16,6 +16,7 @@ import { SheetsIcon } from '@/icons/apps/SheetsIcon';
 import { SlidesIcon } from '@/icons/apps/SlidesIcon';
 import { StudioIcon } from '@/icons/apps/StudioIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
+import { VaultIcon } from '@/icons/apps/VaultIcon';
 import { BooksIcon } from '@/icons/apps/BooksIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
 import { WriterIcon } from '@/icons/apps/WriterIcon';
@@ -53,6 +54,17 @@ export const APPS: AppManifest[] = [
     load: () => import('./code/CodeApp'),
     window: { width: 1100, height: 720, minWidth: 520, minHeight: 340 },
     opens: ['folder', 'text', 'code', 'markdown', 'data', 'web'],
+  },
+  {
+    id: 'vault',
+    name: 'Vault',
+    icon: VaultIcon,
+    description: 'A folder of Markdown notes, linked together',
+    keywords: ['notes', 'markdown', 'wiki', 'backlinks', 'graph', 'knowledge', 'zettelkasten'],
+    load: () => import('./vault/app/VaultApp'),
+    window: { width: 1180, height: 760, minWidth: 640, minHeight: 400, titlebar: 'overlay' },
+    opens: ['folder', 'markdown'],
+    single: true,
   },
   {
     id: 'monitor',

@@ -1,0 +1,530 @@
+import { ChevronLeft, ChevronRight, Network, PanelLeft, PanelRight } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+
+import { useAppMenus, type MenuBarMenu } from '@/shell/menubar/app-menus';
+import { useWindow } from '@/shell/window/WindowContext';
+import { showOpenDialog } from '@/stores/file-dialogs';
+
+import { GraphView } from '../features/graph/GraphView';
+import { LinksPanel } from '../features/links/LinksPanel';
+import { SearchPanel } from '../features/search/SearchPanel';
+import { QuickSwitcher } from '../features/switcher/QuickSwitcher';
+import { TabBar } from '../features/tabs/TabBar';
+import {
+  activate,
+  activeTab,
+  closeTab,
+  cycleTab,
+  fromStored,
+  goBack,
+  goForward,
+  NO_TABS,
+  openGraph,
+  openNote,
+  setMode,
+  toStored,
+  type TabMode,
+  type TabsState,
+} from '../features/tabs/tabs';
+import { TagsPanel } from '../features/tags/TagsPanel';
+import { FileTree } from '../features/tree/FileTree';
+import { buildLinkGraph, tagTree } from '../shared/links';
+import { isNote, Resolver } from '../shared/resolve';
+import { ProgressBar, Skeleton } from '../shared/ui';
+
+import { HomePane } from './HomePane';
+import { NotePane } from './NotePane';
+import { Sidebar } from './Sidebar';
+import { loadStored, saveStored } from './storage';
+import type { Engine } from './useEngine';
+import { useLayout, withRecent } from './useLayout';
+import { useShortcuts } from './useShortcuts';
+import { useVaultActions } from './useVaultActions';
+import { VaultProblem } from './VaultProblem';
+import styles from './Workspace.module.css';
+
+interface WorkspaceProps {
+  engine: Engine;
+  /** A note asked for from outside; a new nonce means go there again. */
+  request: { rel: string; nonce: number } | null;
+  onOpenVault: (path: string) => Promise<void>;
+}
+
+/** Below this the links panel gives way, as a note needs the room more. */
+const WIDE_ENOUGH_FOR_LINKS = 900;
+
+const isDragArea = (target: EventTarget) =>
+  !(target as HTMLElement).closest('button, input, [role="tab"]');
+
+/** Composes the panels of one vault and carries requests between them. */
+export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
+  const win = useWindow();
+  const { root, index, store } = engine;
+  const snapshot = useSyncExternalStore(index.subscribe, index.getSnapshot);
+  const { files, facts, filesVersion, notesVersion, listed, status } = snapshot;
+
+  const { layout, update } = useLayout(root);
+  const [tabs, setTabs] = useState<TabsState>(NO_TABS);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [searchFocus, setSearchFocus] = useState(0);
+  const [busy, setBusy] = useState(0);
+
+  const track = useCallback(<T,>(work: Promise<T>): Promise<T> => {
+    setBusy((count) => count + 1);
+    return work.finally(() => setBusy((count) => count - 1));
+  }, []);
+
+  const onSearch = useCallback(
+    (next: string) => {
+      setQuery(next);
+      setSearchFocus((count) => count + 1);
+      update({ leftOpen: true, leftPanel: 'search' });
+    },
+    [update],
+  );
+  const onExpandFolder = useCallback(
+    (folder: string) =>
+      update((current) =>
+        current.expanded.includes(folder) ? {} : { expanded: [...current.expanded, folder] },
+      ),
+    [update],
+  );
+  const { nav, tree, newNoteIn } = useVaultActions(engine, {
+    setTabs,
+    track,
+    onSearch,
+    onExpandFolder,
+  });
+
+  /* ------------------------------------------------------- tabs over time */
+
+  // Tabs can only be put back once it's known which of their notes still exist.
+  const [restored, setRestored] = useState(false);
+  if (listed && !restored) {
+    setRestored(true);
+    setTabs((current) =>
+      current.tabs.length ? current : fromStored(loadStored(root, 'tabs'), (rel) => files.has(rel)),
+    );
+  }
+
+  useEffect(() => {
+    if (restored) saveStored(root, 'tabs', toStored(tabs));
+  }, [restored, root, tabs]);
+
+  const [servedRequest, setServedRequest] = useState<number | null>(null);
+  if (request && request.nonce !== servedRequest) {
+    setServedRequest(request.nonce);
+    setTabs((state) => openNote(state, request.rel));
+  }
+
+  // A note no tab shows any more can be let go of, once its text is safely out.
+  const held = useRef(new Set<string>());
+  useEffect(() => {
+    const now = new Set(tabs.tabs.filter((tab) => tab.kind === 'note').map((tab) => tab.rel));
+    for (const rel of held.current) if (!now.has(rel)) store.release(rel);
+    held.current = now;
+  }, [tabs, store]);
+
+  const active = activeTab(tabs);
+  const activeNote = active?.kind === 'note' ? active.rel : null;
+
+  // The graph and links keep talking about the last note shown, even with the graph in front.
+  const [lastNote, setLastNote] = useState<string | null>(null);
+  if (activeNote && activeNote !== lastNote) setLastNote(activeNote);
+  const contextRel = activeNote ?? (active ? lastNote : null);
+
+  useEffect(() => {
+    if (activeNote) update((current) => ({ recents: withRecent(current.recents, activeNote) }));
+  }, [activeNote, update]);
+
+  useEffect(() => {
+    win.setTitle(activeNote ? activeNote.replace(/^.*\//, '').replace(/\.md$/i, '') : 'Vault');
+  }, [win, activeNote]);
+
+  /* ------------------------------------------------- what the panels share */
+
+  /* eslint-disable react-hooks/exhaustive-deps -- the maps change in place; the versions say when */
+  const resolver = useMemo(() => new Resolver(files.keys()), [files, filesVersion]);
+  const notes = useMemo(() => [...files.keys()].filter(isNote), [files, filesVersion]);
+  const links = useMemo(
+    () => buildLinkGraph(files.keys(), facts),
+    [files, facts, filesVersion, notesVersion],
+  );
+  /* eslint-enable react-hooks/exhaustive-deps */
+  const tags = useMemo(() => tagTree(links.tags), [links]);
+  const reading = status === 'crawling';
+
+  /* ------------------------------------------------------------- actions */
+
+  const openAnotherVault = useCallback(async () => {
+    const picked = await showOpenDialog({
+      windowId: win.id,
+      title: 'Pick any note in the vault to open',
+      directory: root,
+      accept: (entry) => entry.type === 'directory' || isNote(entry.name),
+      acceptLabel: 'Open Vault',
+    });
+    if (picked) await onOpenVault(picked);
+  }, [win.id, root, onOpenVault]);
+
+  const newNote = useCallback(() => newNoteIn(''), [newNoteIn]);
+  const newFolder = useCallback(() => tree.newFolder(''), [tree]);
+  const changeMode = (mode: TabMode) => {
+    if (active) setTabs((state) => setMode(state, active.id, mode));
+  };
+  const toggleMode = () => {
+    if (active?.kind === 'note') changeMode(active.mode === 'read' ? 'edit' : 'read');
+  };
+  const closeActive = () => {
+    if (active) setTabs((state) => closeTab(state, active.id));
+  };
+  const showGraph = () => setTabs(openGraph);
+  const back = () => setTabs(goBack);
+  const forward = () => setTabs(goForward);
+  const saveNow = () => {
+    if (activeNote) void track(store.save(activeNote));
+  };
+  const showSearch = () => {
+    setSearchFocus((count) => count + 1);
+    update({ leftOpen: true, leftPanel: 'search' });
+  };
+  const toggleLeft = () => update((current) => ({ leftOpen: !current.leftOpen }));
+  const toggleRight = () => update((current) => ({ rightOpen: !current.rightOpen }));
+
+  useShortcuts(win.focused, {
+    switcher: () => setSwitcherOpen((open) => !open),
+    toggleMode,
+    save: saveNow,
+    search: showSearch,
+    back,
+    forward,
+    newNote: () => void newNote(),
+    closeTab: closeActive,
+    nextTab: () => setTabs((state) => cycleTab(state, 1)),
+    previousTab: () => setTabs((state) => cycleTab(state, -1)),
+    graph: showGraph,
+  });
+
+  const menus = useMemo<MenuBarMenu[]>(
+    () => [
+      {
+        label: 'File',
+        entries: [
+          { label: 'New Note', shortcut: '⌥⇧N', onSelect: () => void newNote() },
+          { label: 'New Folder', onSelect: () => void newFolder() },
+          { label: 'Open Note…', shortcut: '⌘O', onSelect: () => setSwitcherOpen(true) },
+          { type: 'separator' },
+          { label: 'Open Another Vault…', onSelect: () => void openAnotherVault() },
+          { label: 'Show Vault in Files', onSelect: () => tree.reveal('') },
+          { type: 'separator' },
+          {
+            label: 'Save',
+            shortcut: '⌘S',
+            disabled: !activeNote,
+            onSelect: () => activeNote && void track(store.save(activeNote)),
+          },
+          {
+            label: 'Close Tab',
+            shortcut: '⌥⇧W',
+            disabled: !active,
+            onSelect: () => active && setTabs((state) => closeTab(state, active.id)),
+          },
+        ],
+      },
+      {
+        label: 'View',
+        entries: [
+          {
+            label: 'Editing',
+            shortcut: '⌘E',
+            disabled: active?.kind !== 'note',
+            checked: active?.mode === 'edit',
+            onSelect: () =>
+              active &&
+              setTabs((state) =>
+                setMode(state, active.id, active.mode === 'read' ? 'edit' : 'read'),
+              ),
+          },
+          { label: 'Graph', shortcut: '⌥⇧G', onSelect: () => setTabs(openGraph) },
+          { type: 'separator' },
+          {
+            label: 'Sidebar',
+            checked: layout.leftOpen,
+            onSelect: () => update((current) => ({ leftOpen: !current.leftOpen })),
+          },
+          {
+            label: 'Links Panel',
+            checked: layout.rightOpen,
+            onSelect: () => update((current) => ({ rightOpen: !current.rightOpen })),
+          },
+        ],
+      },
+      {
+        label: 'Go',
+        entries: [
+          { label: 'Back', shortcut: '⌘[', onSelect: () => setTabs(goBack) },
+          { label: 'Forward', shortcut: '⌘]', onSelect: () => setTabs(goForward) },
+          {
+            label: 'Search All Notes',
+            shortcut: '⌘⇧F',
+            onSelect: () => {
+              setSearchFocus((count) => count + 1);
+              update({ leftOpen: true, leftPanel: 'search' });
+            },
+          },
+        ],
+      },
+    ],
+    [
+      active,
+      activeNote,
+      layout.leftOpen,
+      layout.rightOpen,
+      newNote,
+      newFolder,
+      openAnotherVault,
+      store,
+      track,
+      tree,
+      update,
+    ],
+  );
+  useAppMenus(win.id, menus);
+
+  /* ---------------------------------------------------------------- width */
+
+  const [wide, setWide] = useState(true);
+  const shell = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = shell.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setWide(entry.contentRect.width >= WIDE_ENOUGH_FOR_LINKS);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+    // The shell only appears once the vault's been found.
+  }, [status]);
+
+  /* ---------------------------------------------------------------- views */
+
+  if (status === 'missing' || status === 'error') {
+    return <VaultProblem snapshot={snapshot} index={index} onOpenVault={openAnotherVault} />;
+  }
+  if (status === 'checking') {
+    return (
+      <div
+        className={styles.waiting}
+        role="status"
+        aria-label="Opening the vault"
+        onPointerDown={win.startDrag}
+      >
+        <ProgressBar />
+        <div className={styles.waitingBody}>
+          <Skeleton />
+        </div>
+      </div>
+    );
+  }
+
+  const expanded = new Set(layout.expanded);
+  const graphRight = layout.rightOpen && wide;
+  const startDrag = (event: React.PointerEvent<HTMLElement>) => {
+    if (isDragArea(event.target)) win.startDrag(event);
+  };
+  const toggleMaximize = (event: React.MouseEvent<HTMLElement>) => {
+    if (isDragArea(event.target)) win.toggleMaximize();
+  };
+
+  return (
+    <div ref={shell} className={styles.shell}>
+      {layout.leftOpen && (
+        <aside className={styles.left} aria-label="Files, search and tags">
+          <div className={styles.leftBar} onPointerDown={startDrag} onDoubleClick={toggleMaximize}>
+            <button
+              type="button"
+              className={styles.barButton}
+              aria-label="Hide the sidebar"
+              title="Hide the sidebar"
+              onClick={toggleLeft}
+            >
+              <PanelLeft size={15} />
+            </button>
+          </div>
+          <Sidebar
+            snapshot={snapshot}
+            panel={layout.leftPanel}
+            onPanel={(leftPanel) => update({ leftPanel })}
+            onNewNote={newNote}
+            onNewFolder={newFolder}
+            onOpenVault={openAnotherVault}
+          >
+            {layout.leftPanel === 'files' && (
+              <FileTree
+                snapshot={snapshot}
+                activeRel={activeNote}
+                nav={nav}
+                actions={tree}
+                expanded={expanded}
+                onExpandedChange={(next) => update({ expanded: [...next] })}
+              />
+            )}
+            {layout.leftPanel === 'search' && (
+              <SearchPanel
+                snapshot={snapshot}
+                index={index}
+                nav={nav}
+                query={query}
+                onQueryChange={setQuery}
+                focusSignal={searchFocus}
+              />
+            )}
+            {layout.leftPanel === 'tags' && (
+              <TagsPanel tree={tags} reading={reading} onSearch={(tag) => onSearch(`tag:${tag}`)} />
+            )}
+          </Sidebar>
+        </aside>
+      )}
+
+      <main className={styles.main}>
+        <div
+          className={`${styles.mainBar} ${layout.leftOpen ? '' : styles.clearLights}`}
+          onPointerDown={startDrag}
+          onDoubleClick={toggleMaximize}
+        >
+          {!layout.leftOpen && (
+            <button
+              type="button"
+              className={styles.barButton}
+              aria-label="Show the sidebar"
+              title="Show the sidebar"
+              onClick={toggleLeft}
+            >
+              <PanelLeft size={15} />
+            </button>
+          )}
+          <button
+            type="button"
+            className={styles.barButton}
+            aria-label="Back"
+            title="Back"
+            disabled={!active?.back.length}
+            onClick={back}
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <button
+            type="button"
+            className={styles.barButton}
+            aria-label="Forward"
+            title="Forward"
+            disabled={!active?.forward.length}
+            onClick={forward}
+          >
+            <ChevronRight size={16} />
+          </button>
+          <TabBar
+            state={tabs}
+            store={store}
+            onActivate={(id) => setTabs((state) => activate(state, id))}
+            onClose={(id) => setTabs((state) => closeTab(state, id))}
+          />
+          <button
+            type="button"
+            className={styles.barButton}
+            aria-label="Graph"
+            title="Graph"
+            aria-pressed={active?.kind === 'graph'}
+            onClick={showGraph}
+          >
+            <Network size={15} />
+          </button>
+          {wide && (
+            <button
+              type="button"
+              className={styles.barButton}
+              aria-label={layout.rightOpen ? 'Hide the links panel' : 'Show the links panel'}
+              title={layout.rightOpen ? 'Hide the links panel' : 'Show the links panel'}
+              onClick={toggleRight}
+            >
+              <PanelRight size={15} />
+            </button>
+          )}
+        </div>
+        <div className={styles.pane}>
+          {busy > 0 && <ProgressBar />}
+          {!active &&
+            (listed || !restored) &&
+            (restored ? (
+              <HomePane
+                snapshot={snapshot}
+                recents={layout.recents}
+                nav={nav}
+                onSwitcher={() => setSwitcherOpen(true)}
+                onNewNote={newNote}
+              />
+            ) : (
+              <div className={styles.noteLoading} role="status" aria-label="Finding notes">
+                <ProgressBar />
+                <Skeleton />
+              </div>
+            ))}
+          {active?.kind === 'note' && (
+            <NotePane
+              tab={active}
+              engine={engine}
+              nav={nav}
+              resolver={resolver}
+              listed={listed}
+              notes={notes}
+              onModeChange={changeMode}
+              onCloseTab={closeActive}
+            />
+          )}
+          {active?.kind === 'graph' && (
+            <GraphView
+              files={files}
+              links={links}
+              activeRel={contextRel}
+              reading={reading}
+              nav={nav}
+            />
+          )}
+          {switcherOpen && (
+            <QuickSwitcher
+              files={files}
+              facts={facts}
+              recents={layout.recents}
+              listing={!listed}
+              onOpen={(rel, newTab) => {
+                setSwitcherOpen(false);
+                void nav.open(rel, { newTab });
+              }}
+              onCreate={async (name) => {
+                await nav.follow(name, '');
+                setSwitcherOpen(false);
+              }}
+              onClose={() => setSwitcherOpen(false)}
+            />
+          )}
+        </div>
+      </main>
+
+      {graphRight && (
+        <aside className={styles.right} aria-label="Links and outline">
+          <LinksPanel
+            tab={layout.rightTab}
+            onTabChange={(rightTab) => update({ rightTab })}
+            rel={contextRel}
+            graph={links}
+            facts={contextRel ? facts.get(contextRel) : undefined}
+            index={index}
+            nav={nav}
+            reading={reading}
+          />
+        </aside>
+      )}
+    </div>
+  );
+}

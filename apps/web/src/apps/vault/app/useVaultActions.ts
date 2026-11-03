@@ -1,0 +1,151 @@
+import { useMemo, type Dispatch, type SetStateAction } from 'react';
+
+import { reportError } from '@/system/fs/operations';
+import { launchApp } from '@/system/launch';
+import { openPath } from '@/system/open';
+
+import type { TreeActions } from '../features/tree/FileTree';
+import {
+  activeTab,
+  openNote,
+  removePath,
+  renamePath,
+  setMode,
+  type TabsState,
+} from '../features/tabs/tabs';
+import { createFolder, createLinkedNote, createNote, renameEntry, trashEntry } from '../shared/ops';
+import { isNote, Resolver } from '../shared/resolve';
+import type { NoteTarget, OpenOptions, VaultNavigator } from '../shared/types';
+
+import type { Engine } from './useEngine';
+
+const targetOf = ({ line, heading, block }: OpenOptions): NoteTarget | undefined =>
+  line === undefined && heading === undefined && block === undefined
+    ? undefined
+    : { line, heading, block };
+
+interface Wiring {
+  setTabs: Dispatch<SetStateAction<TabsState>>;
+  /** Shows the busy bar for as long as the work takes. */
+  track: <T>(work: Promise<T>) => Promise<T>;
+  onSearch: (query: string) => void;
+  onExpandFolder: (folder: string) => void;
+}
+
+/** Everything that opens, creates or moves things, however it was asked for. */
+export function useVaultActions(engine: Engine, wiring: Wiring) {
+  const { root, index, store, io } = engine;
+  const { setTabs, track, onSearch, onExpandFolder } = wiring;
+
+  return useMemo(() => {
+    const showNew = (rel: string) => {
+      // A new note is there to be written in.
+      setTabs((state) => {
+        const opened = openNote(state, rel);
+        const tab = activeTab(opened);
+        return tab ? setMode(opened, tab.id, 'edit') : opened;
+      });
+    };
+
+    /** So links and search find it now, not when the filesystem's news arrives. */
+    const announce = async (rel: string) => {
+      const entry = await io.stat(`${root}/${rel}`);
+      if (entry) index.ingest(rel, '', entry);
+    };
+
+    const creating = new Map<string, Promise<string | null>>();
+
+    const open: VaultNavigator['open'] = async (rel, options = {}) => {
+      if (isNote(rel)) {
+        setTabs((state) =>
+          openNote(state, rel, { newTab: options.newTab, target: targetOf(options) }),
+        );
+        return;
+      }
+      await openPath(`${root}/${rel}`);
+    };
+
+    const nav: VaultNavigator = {
+      open,
+      follow: async (target, from, options = {}) => {
+        // A name not found may only mean its folder hasn't been listed yet.
+        await index.whenListed();
+        const found = new Resolver(index.getSnapshot().files.keys()).resolve(target, from);
+        if (found) {
+          await open(found, options);
+          return;
+        }
+        // Two clicks on two links to one new note make one note.
+        const key = target.toLowerCase();
+        const making =
+          creating.get(key) ??
+          createLinkedNote(root, target).then(async (rel) => {
+            if (rel) await announce(rel);
+            creating.delete(key);
+            return rel;
+          });
+        creating.set(key, making);
+        const rel = await making;
+        if (rel) await open(rel, options);
+      },
+      search: onSearch,
+    };
+
+    const newNoteIn = async (folder: string, name?: string) => {
+      const rel = await track(createNote(root, folder, name));
+      if (!rel) return;
+      await announce(rel);
+      if (folder) onExpandFolder(folder);
+      showNew(rel);
+    };
+
+    const tree: TreeActions = {
+      newNote: (folder) => newNoteIn(folder),
+      newFolder: async (parent) => {
+        const made = await track(createFolder(root, parent));
+        if (made && parent) onExpandFolder(parent);
+      },
+      rename: async (rel, name, isFolder) => {
+        await track(
+          (async () => {
+            // Saved first, so the rename moves the latest text.
+            const saved = isFolder ? await store.flushAll() : await store.save(rel);
+            if (!saved) {
+              reportError(
+                'Couldn’t rename',
+                new Error('There are changes that couldn’t be saved.'),
+              );
+              return;
+            }
+            const next = await renameEntry(root, rel, name, isFolder);
+            if (!next) return;
+            store.rename(rel, next);
+            setTabs((state) => renamePath(state, rel, next));
+          })(),
+        );
+      },
+      trash: async (rel, isFolder) => {
+        await track(
+          (async () => {
+            // Saved first, so what goes in the Trash is the latest, and no save brings it back.
+            const saved = isFolder ? await store.flushAll() : await store.save(rel);
+            if (!saved) {
+              reportError(
+                'Couldn’t move to the Trash',
+                new Error('There are changes that couldn’t be saved.'),
+              );
+              return;
+            }
+            await trashEntry(root, rel);
+            setTabs((state) => removePath(state, rel));
+          })(),
+        );
+      },
+      reveal: (rel) => {
+        launchApp('files', { path: rel ? `${root}/${rel}` : root });
+      },
+    };
+
+    return { nav, tree, newNoteIn };
+  }, [root, index, store, io, setTabs, track, onSearch, onExpandFolder]);
+}
