@@ -1,0 +1,105 @@
+.propertiesPanel {
+  margin: 0 0 1.4em;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--separator);
+  font-size: var(--text-md);
+}
+
+.propertiesTitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin-left: -4px;
+  padding: 2px 8px 2px 4px;
+  border-radius: var(--radius-xs);
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.propertiesTitle::-webkit-details-marker {
+  display: none;
+}
+
+.propertiesTitle:hover {
+  background: var(--hover);
+  color: var(--text-secondary);
+}
+
+.propertiesChevron {
+  transition: transform 120ms ease;
+}
+
+.propertiesPanel[open] .propertiesChevron {
+  transform: rotate(90deg);
+}
+
+.properties {
+  margin: 4px 0 0;
+}
+
+.property {
+  display: grid;
+  grid-template-columns: minmax(110px, 170px) 1fr;
+  gap: 10px;
+  padding: 3px 0;
+  line-height: 1.4;
+}
+
+.property dt {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  color: var(--text-tertiary);
+}
+
+.property dt > svg {
+  flex: none;
+  margin-top: 0.15em;
+}
+
+.property dt > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.property dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+
+.property input[type='checkbox'] {
+  margin: 0.1em 0;
+}
+
+.propertyEmpty {
+  color: var(--text-tertiary);
+}
+
+.chip {
+  padding: 0 8px;
+  border-radius: var(--radius-round);
+  background: var(--surface-sunken);
+}
+
+@container note-pane (max-width: 480px) {
+  .property {
+    grid-template-columns: minmax(84px, 40%) 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .propertiesChevron {
+    transition: none;
+  }
+}

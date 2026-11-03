@@ -16,6 +16,7 @@ import { parseInline, safeHref, type Inline } from '../../shared/markdown/inline
 
 import { useReaderEnv } from './env';
 import { Inlines } from './Inlines';
+import own from './Properties.module.css';
 import styles from './Reader.module.css';
 
 type Property = Frontmatter['properties'][number];
@@ -76,24 +77,24 @@ export function Properties({ frontmatter }: { frontmatter: Frontmatter }) {
   };
 
   return (
-    <details className={styles.propertiesPanel} open={!folded} onToggle={toggled}>
-      <summary className={styles.propertiesTitle}>
-        <ChevronRight size={13} className={styles.propertiesChevron} aria-hidden />
+    <details className={own.propertiesPanel} open={!folded} onToggle={toggled}>
+      <summary className={own.propertiesTitle}>
+        <ChevronRight size={13} className={own.propertiesChevron} aria-hidden />
         Properties
       </summary>
-      <dl className={styles.properties} aria-label="Properties">
+      <dl className={own.properties} aria-label="Properties">
         {frontmatter.properties.map((property, index) => {
           const { key, value } = property;
           const items = value === null ? [] : typeof value === 'string' ? [value] : value;
           const Icon = iconFor(property);
           return (
-            <div key={`${key}:${index}`} className={styles.property}>
+            <div key={`${key}:${index}`} className={own.property}>
               <dt title={key}>
                 <Icon size={13} aria-hidden />
                 <span>{key}</span>
               </dt>
               <dd>
-                {items.length === 0 && <span className={styles.propertyEmpty}>Empty</span>}
+                {items.length === 0 && <span className={own.propertyEmpty}>Empty</span>}
                 {items.map((item, at) =>
                   isTagKey(key) ? (
                     <button
@@ -115,7 +116,7 @@ export function Properties({ frontmatter }: { frontmatter: Frontmatter }) {
                       readOnly
                     />
                   ) : (
-                    <span key={at} className={items.length > 1 ? styles.chip : undefined}>
+                    <span key={at} className={items.length > 1 ? own.chip : undefined}>
                       <Value text={item} />
                     </span>
                   ),
