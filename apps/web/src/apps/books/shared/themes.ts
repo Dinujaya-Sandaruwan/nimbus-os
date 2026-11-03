@@ -141,6 +141,6 @@ export function themeTokens(theme: ReaderTheme): Record<string, string> {
     '--reader-chrome': theme.chrome,
     '--reader-chrome-border': theme.chromeBorder,
     '--reader-panel': theme.panel,
-    'color-scheme': theme.dark ? 'dark' : 'light',
+    colorScheme: theme.dark ? 'dark' : 'light',
   };
 }
