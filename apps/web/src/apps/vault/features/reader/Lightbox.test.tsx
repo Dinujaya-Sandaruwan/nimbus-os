@@ -41,6 +41,57 @@ describe('ZoomableImage', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
+  it('shows the picture has focus again only to someone who came by keyboard', () => {
+    render(<ZoomableImage src="blob:hill" alt="A hill" />);
+    fireEvent.click(picture());
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(picture()).toHaveAttribute('data-quiet');
+
+    fireEvent.blur(picture());
+    expect(picture()).not.toHaveAttribute('data-quiet');
+
+    fireEvent.keyDown(picture(), { key: 'Enter' });
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(picture()).not.toHaveAttribute('data-quiet');
+  });
+
+  describe('zooming', () => {
+    const big = () => screen.getByRole('dialog').querySelector('figure img');
+    const opened = () => {
+      render(<ZoomableImage src="blob:hill" alt="A hill" />);
+      fireEvent.click(picture());
+    };
+
+    it('zooms on a click on the picture and goes back on another, without closing', () => {
+      opened();
+      const image = big();
+      if (!image) throw new Error('No picture');
+      fireEvent.click(image);
+      expect(image).toHaveStyle({ transform: 'translate(0px, 0px) scale(2.5)' });
+      fireEvent.click(image);
+      expect(image).toHaveStyle({ transform: 'translate(0px, 0px) scale(1)' });
+      expect(screen.getByRole('dialog')).toBeTruthy();
+    });
+
+    it('zooms from the keys and the buttons, and goes back to fit', () => {
+      opened();
+      fireEvent.keyDown(document.body, { key: '+' });
+      expect(big()).toHaveStyle({ transform: 'translate(0px, 0px) scale(1.25)' });
+      fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+      expect(screen.getByRole('button', { name: 'Back to fit' })).toHaveTextContent('156%');
+      fireEvent.click(screen.getByRole('button', { name: 'Back to fit' }));
+      expect(big()).toHaveStyle({ transform: 'translate(0px, 0px) scale(1)' });
+      expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+    });
+
+    it('zooms with the wheel, and doesn’t let the note behind it scroll', () => {
+      opened();
+      const notPrevented = fireEvent.wheel(screen.getByRole('dialog'), { deltaY: -200 });
+      expect(notPrevented).toBe(false);
+      expect(screen.getByRole('button', { name: 'Back to fit' })).toHaveTextContent('149%');
+    });
+  });
+
   it('leaves a picture inside a link to the link', () => {
     render(
       <a href="#elsewhere">
