@@ -184,12 +184,36 @@
   align-items: center;
 }
 
+.volumeSlider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 6px 0 2px;
+}
+
+/* 100% of the film's own sound, half way along. */
+.volumeSlider i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 58%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.volume input[data-muted] {
+  opacity: 0.42;
+}
+
 .volume input {
   --level: 50%;
 
   width: 86px;
   height: 18px;
-  margin: 0 6px 0 2px;
+  margin: 0;
   appearance: none;
   background: transparent;
   cursor: default;
@@ -198,7 +222,13 @@
 .volume input::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(to right, #fff var(--level), rgb(255 255 255 / 26%) var(--level));
+  background: linear-gradient(
+    to right,
+    #fff min(var(--level), 50%),
+    #ffb066 min(var(--level), 50%),
+    #ffb066 var(--level),
+    rgb(255 255 255 / 26%) var(--level)
+  );
 }
 
 .volume input::-webkit-slider-thumb {
@@ -832,7 +862,7 @@
 }
 
 @container player (max-width: 500px) {
-  .volume input,
+  .volumeSlider,
   .time span {
     display: none;
   }

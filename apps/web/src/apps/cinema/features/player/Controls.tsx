@@ -140,16 +140,21 @@ export function Controls({
           <IconButton label={silent ? 'Sound on' : 'Mute'} onClick={onMute}>
             <VolumeIcon size={19} />
           </IconButton>
-          <input
-            type="range"
-            aria-label="Volume"
-            min={0}
-            max={2}
-            step={0.01}
-            value={silent ? 0 : volume}
-            style={{ '--level': `${((silent ? 0 : volume) / 2) * 100}%` } as React.CSSProperties}
-            onChange={(event) => onVolume(Number(event.target.value))}
-          />
+          <span className={styles.volumeSlider} title={`Volume ${Math.round(volume * 100)}%`}>
+            <input
+              type="range"
+              aria-label="Volume"
+              min={0}
+              max={2}
+              step={0.01}
+              value={volume}
+              data-muted={muted || undefined}
+              style={{ '--level': `${(volume / 2) * 100}%` } as React.CSSProperties}
+              onChange={(event) => onVolume(Number(event.target.value))}
+            />
+            {/* Past this the sound is boosted, which can distort. */}
+            <i aria-hidden />
+          </span>
         </div>
         <button
           type="button"
