@@ -1,0 +1,189 @@
+.transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.transport[data-large] {
+  gap: 18px;
+}
+
+.play,
+.skip,
+.mode,
+.heart {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  cursor: default;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.play:disabled,
+.skip:disabled {
+  opacity: 0.35;
+}
+
+.play {
+  position: relative;
+  border-radius: var(--radius-round);
+  background: var(--text-primary);
+  color: var(--surface-raised);
+}
+
+.play:not(:disabled):hover {
+  transform: scale(1.05);
+}
+
+.play:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.playIcon {
+  transform: translateX(6%);
+}
+
+/* The ring sits just over the button's edge, so the button doesn't change size. */
+.playRing {
+  position: absolute;
+  inset: 0;
+  color: var(--wash-ink, var(--accent));
+}
+
+.skip {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-round);
+}
+
+.skip:not(:disabled):hover,
+.mode:hover,
+.heart:hover {
+  background: var(--hover);
+}
+
+.skip:not(:disabled):active,
+.mode:active {
+  transform: scale(0.92);
+}
+
+.mode {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-round);
+  color: var(--text-secondary);
+}
+
+.mode[aria-pressed='true'] {
+  color: var(--wash-ink, var(--accent));
+}
+
+.heart {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-round);
+  color: var(--text-tertiary);
+}
+
+.heart[data-on] {
+  color: var(--danger);
+}
+
+.scrubber {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.scrubber time {
+  flex: none;
+  min-width: 34px;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.scrubber time:last-child {
+  text-align: right;
+}
+
+.scrubber input {
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  margin: 0;
+  background: none;
+  cursor: default;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.scrubber input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--wash-ink, var(--accent)) var(--progress, 0%),
+    var(--active) var(--progress, 0%)
+  );
+}
+
+.scrubber input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--active);
+}
+
+.scrubber input::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--wash-ink, var(--accent));
+}
+
+.scrubber input::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: var(--radius-round);
+  background: var(--text-primary);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.scrubber input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--text-primary);
+}
+
+.scrubber input:hover::-webkit-slider-thumb,
+.scrubber input:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 128px;
+  min-width: 0;
+}
+
+.volume > :last-child {
+  flex: 1;
+  min-width: 0;
+}

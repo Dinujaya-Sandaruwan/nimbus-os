@@ -1,0 +1,15 @@
+.well {
+  position: relative;
+  overflow: hidden;
+  background: #101014;
+}
+
+/* YouTube's player needs at least this much room, by its terms. */
+.well[data-stream] {
+  min-width: 200px;
+  min-height: 200px;
+}
+
+.well[data-stream] img {
+  filter: brightness(0.55);
+}
