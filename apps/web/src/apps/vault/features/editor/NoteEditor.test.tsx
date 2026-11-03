@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createRef, useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PreviewContext } from '../../shared/preview';
 import type { NoteTarget, VaultNavigator } from '../../shared/types';
 
 import { NoteEditor, type NoteEditorHandle, type NoteEditorProps } from './NoteEditor';
@@ -245,5 +246,45 @@ describe('telling the outline where the reading is', () => {
     onTopLine.mockClear();
     fireEvent.scroll(viewOf().scrollDOM);
     expect(onTopLine).toHaveBeenCalledWith(0);
+  });
+
+  describe('resting on a link', () => {
+    const previews = { show: vi.fn(), leave: vi.fn(), cancel: vi.fn() };
+
+    function wiki(text: string, resolve: (target: string) => string | null) {
+      render(
+        <PreviewContext.Provider value={previews}>
+          <NoteEditor {...propsFor(text, `test-${String(++sessions)}`)} resolve={resolve} />
+        </PreviewContext.Provider>,
+      );
+      return document.querySelector('.cm-vWiki');
+    }
+
+    beforeEach(() => vi.clearAllMocks());
+
+    it('previews the note, going where the link says', () => {
+      const link = wiki('first\n\nsee [[Plan#Part]] here', () => 'Plan.md');
+      if (!link) throw new Error('No link drawn');
+      fireEvent.mouseOver(link);
+      expect(previews.show).toHaveBeenCalledWith(link, 'Plan.md', { heading: 'Part', block: null });
+      fireEvent.mouseOut(link, { relatedTarget: document.body });
+      expect(previews.leave).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays out of the way of a selection and of the click', () => {
+      const link = wiki('first\n\nsee [[Plan]] here', () => 'Plan.md');
+      if (!link) throw new Error('No link drawn');
+      fireEvent.mouseOver(link, { buttons: 1 });
+      expect(previews.show).not.toHaveBeenCalled();
+      fireEvent.mouseDown(link, { button: 0 });
+      expect(previews.cancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('has nothing to show for a link to nowhere', () => {
+      const link = wiki('first\n\nsee [[Plan]] here', () => null);
+      if (!link) throw new Error('No link drawn');
+      fireEvent.mouseOver(link);
+      expect(previews.show).not.toHaveBeenCalled();
+    });
   });
 });

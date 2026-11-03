@@ -1,6 +1,7 @@
 import { Facet, StateEffect } from '@codemirror/state';
 
 import type { VaultIndex } from '../../shared/data/VaultIndex';
+import type { NotePreviews } from '../../shared/preview';
 import type { VaultIo, VaultNavigator } from '../../shared/types';
 
 /** What the editor's widgets need from the rest of Vault. */
@@ -15,6 +16,8 @@ export interface EditorEnv {
   /** Whether the note list is known, so a link that resolves to nothing really is missing. */
   listed: boolean;
   notes: readonly string[];
+  /** Whatever draws a note's preview for a link the pointer rests on. */
+  previews: NotePreviews | null;
   /** The text after the user changed it. */
   onChange: (text: string) => void;
   onSourceChange: (source: boolean) => void;

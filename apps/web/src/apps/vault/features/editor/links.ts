@@ -78,12 +78,12 @@ const pendingLink = ViewPlugin.fromClass(
 const LINK_SELECTOR =
   '.cm-vLink, .cm-vWiki, .cm-vTag, [data-note-target], [data-href], [data-tag], [data-open-rel]';
 
-function linkElement(target: EventTarget | null): HTMLElement | null {
+export function linkElement(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>(LINK_SELECTOR) : null;
 }
 
 /** Links drawn inside a widget say where they go; there's no text under them to read. */
-const isWidgetLink = (element: HTMLElement) =>
+export const isWidgetLink = (element: HTMLElement) =>
   ['noteTarget', 'href', 'tag', 'openRel'].some((key) => key in element.dataset);
 
 function openHref(href: string, newTab: boolean) {

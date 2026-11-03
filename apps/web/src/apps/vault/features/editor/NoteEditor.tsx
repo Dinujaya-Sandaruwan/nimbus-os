@@ -2,6 +2,7 @@ import { forceParsing } from '@codemirror/language';
 import { Transaction } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import {
+  useContext,
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
@@ -13,6 +14,7 @@ import {
 import { useLatest } from '@/hooks/useLatest';
 
 import type { VaultIndex } from '../../shared/data/VaultIndex';
+import { PreviewContext } from '../../shared/preview';
 import { NOTE_END, READING_LINE } from '../../shared/topLine';
 import type { NoteTarget, VaultIo, VaultNavigator } from '../../shared/types';
 
@@ -93,6 +95,7 @@ function applyOutsideText(view: EditorView, text: string) {
 /** The note as Obsidian's Live Preview shows it, markup hidden except where the caret is. */
 export function NoteEditor(props: NoteEditorProps) {
   const { text, notes, listed, target, sessionKey, startRatio, handle, rel } = props;
+  const previews = useContext(PreviewContext);
   const host = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const envRef = useRef<EnvRef | null>(null);
@@ -129,6 +132,7 @@ export function NoteEditor(props: NoteEditorProps) {
     io: props.io,
     index: props.index,
     nav: props.nav,
+    previews,
     resolve: props.resolve,
     listed,
     notes,

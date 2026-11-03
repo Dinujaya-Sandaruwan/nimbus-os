@@ -14,6 +14,7 @@ import { EditorView, keymap, type Command } from '@codemirror/view';
 import { blockWidgets } from './blockWidgets';
 import { addLink, enterInList, indentLess, indentMore, toggleBold, toggleItalic } from './commands';
 import { editorEnv, type EnvRef } from './env';
+import { linkHovers } from './linkHover';
 import { linkClicks } from './links';
 import { livePreview } from './livePreview';
 import { pointerWatch, revealField } from './reveal';
@@ -129,6 +130,8 @@ export function createNoteState(text: string, env: EnvRef): EditorState {
         autocorrect: 'on',
         autocapitalize: 'sentences',
       }),
+      // Ahead of linkClicks, which ends the mousedown of any link it claims.
+      linkHovers(),
       // Before the pointer watch: a link claimed here must not count as placing the caret.
       linkClicks(),
       pointerWatch,
