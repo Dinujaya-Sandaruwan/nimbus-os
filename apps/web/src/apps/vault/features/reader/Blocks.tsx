@@ -221,4 +221,3 @@ function CalloutView({ block }: { block: Block & { type: 'callout' } }) {
     </div>
   );
 }
-
