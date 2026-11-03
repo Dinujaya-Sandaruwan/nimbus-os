@@ -67,10 +67,10 @@ const vaultSyntax: MarkdownConfig = {
           ...cx.parser.parseInline(line.text.slice(line.pos + mark[0].length), markEnd),
         ];
         let to = cx.lineStart + line.text.length;
-        const { depth } = cx;
-        // Text indented under it belongs to it, not to a code block.
-        while (cx.nextLine() && line.depth >= depth && line.next !== -1) {
-          if (line.indent - line.baseIndent < 4) break;
+        // Text indented under it belongs to it, not to a code block. At the top level only,
+        // as the parser doesn't say when a line has left a quote or list around it.
+        while (cx.nextLine() && cx.depth === 1 && line.next !== -1) {
+          if (line.indent < 4) break;
           children.push(
             ...cx.parser.parseInline(line.text.slice(line.pos), cx.lineStart + line.pos),
           );
