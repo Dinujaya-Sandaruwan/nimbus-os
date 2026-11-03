@@ -19,3 +19,6 @@ function superellipse(inset: number, exponent = 5, steps = 96): string {
 
 /** Icon plate with the standard margin around it. */
 export const SQUIRCLE = superellipse(6);
+
+/** The same shape set in from the plate, for a border drawn inside it. */
+export const SQUIRCLE_INSET = superellipse(11.5);

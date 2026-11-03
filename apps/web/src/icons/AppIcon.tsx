@@ -15,13 +15,23 @@ interface AppIconProps extends IconProps {
   /** Extra <defs> (gradients, filters) referenced by the glyph. */
   defs?: (id: string) => ReactNode;
   label: string;
+  /** The soft highlight across the top of the plate. Flat designs turn it off. */
+  gloss?: boolean;
 }
 
 /**
  * Shared frame for every app icon: a superellipse plate with a vertical
  * gradient, a soft top highlight, an inner edge and a drop shadow.
  */
-export function AppIcon({ size = 64, className, background, children, defs, label }: AppIconProps) {
+export function AppIcon({
+  size = 64,
+  className,
+  background,
+  children,
+  defs,
+  label,
+  gloss = true,
+}: AppIconProps) {
   const id = useId().replace(/:/g, '');
   const stops = background.length === 1 ? [background[0], background[0]] : background;
   return (
@@ -57,7 +67,7 @@ export function AppIcon({ size = 64, className, background, children, defs, labe
       </g>
       <g clipPath={`url(#${id}-clip)`}>
         {typeof children === 'function' ? children(id) : children}
-        <path d={SQUIRCLE} fill={`url(#${id}-shine)`} />
+        {gloss && <path d={SQUIRCLE} fill={`url(#${id}-shine)`} />}
       </g>
       <path d={SQUIRCLE} fill="none" stroke="#000" strokeOpacity="0.14" strokeWidth="0.6" />
     </svg>
