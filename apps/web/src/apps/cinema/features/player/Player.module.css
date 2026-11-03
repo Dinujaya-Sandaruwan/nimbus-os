@@ -264,7 +264,6 @@
 
 .time {
   flex: none;
-  margin-right: 4px;
   padding: 4px 6px;
   border: 0;
   border-radius: 6px;
@@ -648,7 +647,7 @@
 
 /* --- Small windows --- */
 
-@container player (max-width: 620px) {
+@container player (max-width: 660px) {
   .wide {
     display: none;
   }
