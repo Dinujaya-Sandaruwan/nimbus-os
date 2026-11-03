@@ -28,7 +28,7 @@ import { FootnotePopover, type Footnote } from './FootnotePopover';
 import type { BookFrame } from './frame';
 import { excerptAt, fragmentTarget } from './locate';
 import { paintFrame, type Marks } from './paintFrame';
-import { ReadAloudPlayer } from './ReadAloud';
+import { ReadAloudDock } from './ReadAloud';
 import { timeLeft } from './stats';
 import { chapterLabel, useBookSearch } from './useBookSearch';
 import { useEpubMenus } from './useEpubMenus';
@@ -147,7 +147,7 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
   const showNavigating = useDelayed(navigating);
   const showLoading = useDelayed(!ready);
   const aloud = useReadAloud({ book, view, go });
-  const { stop: stopAloud } = aloud;
+  const stopAloud = aloud.controller.stop;
   // The voice stops at the moment of leaving, not when the closing animation has finished.
   const leave = useCallback(() => {
     stopAloud();
@@ -411,15 +411,13 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
             <Bookmark size={15} fill={here ? 'currentColor' : 'none'} />
           </IconButton>
           <span className={chrome.toolDivider} />
-          {aloud.available && (
-            <IconButton
-              label={aloud.playing ? 'Stop reading aloud' : 'Read aloud'}
-              active={aloud.playing}
-              onClick={aloud.playing ? aloud.stop : aloud.start}
-            >
-              <Headphones size={15} />
-            </IconButton>
-          )}
+          <IconButton
+            label={aloud.playing ? 'Stop reading aloud' : 'Read aloud'}
+            active={aloud.playing}
+            onClick={aloud.playing ? aloud.controller.stop : aloud.controller.start}
+          >
+            <Headphones size={15} />
+          </IconButton>
           <IconButton label="Focus mode" active={focus} onClick={toggleFocus}>
             <Focus size={15} />
           </IconButton>
@@ -535,11 +533,7 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
           )}
         </>
       }
-      overlays={
-        <>
-          {aloud.playing && <ReadAloudPlayer aloud={aloud} />}
-        </>
-      }
+      dock={aloud.playing ? <ReadAloudDock aloud={aloud} language={book.language} /> : undefined}
     >
       <div
         ref={host}

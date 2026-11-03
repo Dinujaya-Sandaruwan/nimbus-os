@@ -19,6 +19,8 @@ interface Props {
   leftPanel?: ReactNode;
   rightPanel?: ReactNode;
   bottom?: ReactNode;
+  /** Takes the bottom bar's place and stays there, for something going on that must stay in reach. */
+  dock?: ReactNode;
   /** Above the stage, not clipped by it: popovers and floating controls. */
   overlays?: ReactNode;
   container?: Ref<HTMLDivElement>;
@@ -70,7 +72,7 @@ export function ReaderFrame({ container, ...props }: Props) {
         </div>
         <div className={styles.toolGroup}>{props.rightTools}</div>
       </header>
-      {props.bottom && <footer className={styles.bottomBar}>{props.bottom}</footer>}
+      {props.dock ?? (props.bottom && <footer className={styles.bottomBar}>{props.bottom}</footer>)}
       {/* Outside the bar, so it can stay findable after the bar has faded. */}
       <button
         type="button"

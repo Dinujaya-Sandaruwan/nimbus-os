@@ -537,47 +537,6 @@
   border-top: 0.5px solid var(--separator);
 }
 
-@keyframes pillIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 6px);
-  }
-}
-
-.player {
-  position: absolute;
-  z-index: 22;
-  left: 50%;
-  bottom: 54px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px 5px;
-  border-radius: 20px;
-  border: 0.5px solid var(--reader-chrome-border);
-  background: var(--reader-panel);
-  box-shadow: var(--shadow-md);
-  font-size: var(--text-sm);
-  animation: pillIn 180ms var(--ease-out);
-}
-
-.player select {
-  max-width: 130px;
-  height: 26px;
-  border: 0;
-  border-radius: var(--radius-xs);
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--text-xs);
-  outline: 0;
-}
-
-.player select:hover {
-  background: var(--hover);
-}
-
 .loading {
   position: absolute;
   z-index: 30;
@@ -610,8 +569,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .popover,
-  .sidebar,
-  .player {
+  .sidebar {
     animation: none;
   }
 }

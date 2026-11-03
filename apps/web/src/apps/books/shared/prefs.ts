@@ -8,6 +8,7 @@ import type { ThemePref } from './themes';
 
 export type FontChoice = 'publisher' | 'iowan' | 'georgia' | 'charter' | 'sans' | 'mono';
 export type EpubLayout = 'single' | 'spread' | 'scroll';
+export type SpeechEngine = 'natural' | 'system';
 export type PdfMode = 'continuous' | 'single' | 'two';
 export type LibraryFilter = 'all' | 'reading' | 'finished' | 'favourites';
 export type LibrarySort = 'title' | 'author' | 'recent' | 'progress';
@@ -28,6 +29,8 @@ export interface ReaderPrefs {
   pdfDark: boolean;
   speechRate: number;
   speechVoice: string | null;
+  speechEngine: SpeechEngine;
+  naturalVoice: string;
   filter: LibraryFilter;
   sort: LibrarySort;
 }
@@ -44,6 +47,8 @@ const DEFAULTS: ReaderPrefs = {
   pdfDark: false,
   speechRate: 1,
   speechVoice: null,
+  speechEngine: 'natural',
+  naturalVoice: 'af_heart',
   filter: 'all',
   sort: 'recent',
 };
