@@ -37,6 +37,13 @@ All notable changes to this project are documented here. The format follows
   while the caret is on it. Cmd+B, Cmd+I and Cmd+K format text, Cmd+F finds in the
   note, each tab keeps its own undo history, and Source (Cmd+Shift+E) shows the plain
   markdown. The editor loads the first time it's opened, so reading notes stays light.
+- Vault is more like Obsidian to live in. It opens on a note or a home pane with recent
+  notes and today's note; tabs reorder, and the note's name sits at the top of the page,
+  where changing it renames the note and updates every link to it. There are hover
+  previews, a command palette on Option+P, daily notes and templates, drag between
+  folders, backlinks with unlinked mentions, an outline that follows your scrolling,
+  nested tags, search operators, an image lightbox and a graph coloured by folder that
+  can be filtered. Side panels float over the note in a narrow window.
 - Code in Vault's notes is in colour, in both the reader and the editor, with a Copy
   button that says when it has copied.
 - A rebuilt Music with square covers everywhere. Driving Music streams a 57-song
