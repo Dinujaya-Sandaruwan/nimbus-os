@@ -707,7 +707,10 @@ export function Player({
               hasChapters: chapters.length > 1,
               onChapters: () => setPanel('chapters'),
               canFloat: canFloat(),
-              onFloat: togglePip,
+              onFloat: () => {
+                setPanel(null);
+                togglePip();
+              },
             },
             audioDelay,
             onAudioDelay: setAudioDelay,
