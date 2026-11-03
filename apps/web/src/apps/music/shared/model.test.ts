@@ -8,7 +8,6 @@ import {
   formatDuration,
   groupAlbums,
   groupArtists,
-  placeholderColors,
   sortTracks,
 } from './model';
 
@@ -104,11 +103,5 @@ describe('describeTracks', () => {
     );
     expect(describeTracks([track('a', { duration: 3900 })])).toBe('1 song, 1 hr 5 min');
     expect(describeTracks([track('a', { duration: 5.2 })])).toBe('1 song, 5 seconds');
-  });
-});
-
-describe('placeholderColors', () => {
-  it('is stable for a name', () => {
-    expect(placeholderColors('Glass')).toEqual(placeholderColors('Glass'));
   });
 });

@@ -121,11 +121,3 @@ export function describeTracks(tracks: Track[]): string {
   const hours = Math.floor(minutes / 60);
   return `${songs}, ${hours} hr ${minutes % 60} min`;
 }
-
-/** Two stable colours for artwork placeholders, picked from the album name. */
-export function placeholderColors(name: string): [string, string] {
-  let hash = 0;
-  for (const c of name) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
-  const hue = hash % 360;
-  return [`hsl(${hue} 70% 62%)`, `hsl(${(hue + 50) % 360} 65% 42%)`];
-}
