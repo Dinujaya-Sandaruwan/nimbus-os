@@ -5,9 +5,11 @@ import { useEffect, useState } from 'react';
 import { useEscape } from '@/hooks/useEscape';
 import { FileIcon } from '@/icons/files/FileIcon';
 import { formatBytes } from '@/lib/format';
+import { isBook } from '@/system/books/covers';
 import { fs, type FileEntry } from '@/system/fs';
 import { isTextual, typeOfEntry } from '@/system/fs/types';
 
+import { BookCover } from './BookCover';
 import styles from './Files.module.css';
 
 const TEXT_LIMIT = 128 * 1024;
@@ -121,7 +123,11 @@ export function QuickLook({ entry, home, onClose, onOpen }: QuickLookProps) {
           )}
           {content.kind === 'info' && (
             <div className={styles.quickLookInfo}>
-              <FileIcon entry={entry} size={128} home={home} />
+              {isBook(entry) ? (
+                <BookCover entry={entry} width={220} height={320} />
+              ) : (
+                <FileIcon entry={entry} size={128} home={home} />
+              )}
               <strong>{entry.name}</strong>
               <span>
                 {type.kind}
