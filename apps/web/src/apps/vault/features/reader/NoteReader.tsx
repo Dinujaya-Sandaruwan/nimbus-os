@@ -28,6 +28,8 @@ export interface NoteReaderProps {
   target: NoteTarget | null;
   /** The proportion of the way down to start at, when switching from the editor. */
   startRatio?: number;
+  /** Tells the pane how far down the note is, for carrying over on a switch. */
+  onScrollRatio?: (ratio: number) => void;
 }
 
 export function NoteReader({
@@ -42,6 +44,7 @@ export function NoteReader({
   onToggleTask,
   target,
   startRatio,
+  onScrollRatio,
 }: NoteReaderProps) {
   const parsed = useMemo(() => parseNote(text), [text]);
   const scroller = useRef<HTMLDivElement>(null);
@@ -83,7 +86,15 @@ export function NoteReader({
   }, [target]);
 
   return (
-    <div ref={scroller} className={styles.scroller} data-note-scroller>
+    <div
+      ref={scroller}
+      className={styles.scroller}
+      data-note-scroller
+      onScroll={(event) => {
+        const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+        onScrollRatio?.(scrollTop / Math.max(1, scrollHeight - clientHeight));
+      }}
+    >
       <ReaderContext.Provider value={env}>
         <article className={styles.page} data-note-page>
           {parsed.frontmatter && <Properties frontmatter={parsed.frontmatter} />}
