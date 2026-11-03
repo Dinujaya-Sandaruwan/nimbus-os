@@ -104,7 +104,8 @@
   justify-content: center;
   gap: 6px;
   padding: 64px 20px 92px;
-  background: rgb(0 0 0 / 72%);
+  background: rgb(0 0 0 / 84%);
+  backdrop-filter: blur(20px);
   text-align: center;
   animation: finished-in 0.3s ease;
 }
