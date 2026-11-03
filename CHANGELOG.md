@@ -8,6 +8,18 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Cinema, an app for everything in `~/Videos`: a library with posters and Continue
+  watching, and a player that fills the whole screen with F, a double-click or its
+  button. It has a timeline with chapter marks and pictures on hover, sound up to 200%,
+  speed, picture fit, an A-B loop, a sleep timer, screenshots, picture in picture and an
+  up-next countdown, and it picks up where each film was left. Subtitles in SRT, VTT and
+  ASS load from `~/Videos/Subtitles` in any language, or by dropping a file on the player.
+- `pnpm image:videos` packs a folder of films for a machine's `~/Videos` with posters,
+  seek pictures and chapters. Films stream from the server in pieces, whatever their
+  size, and the pack is served by the dev and preview servers only, never a deployment.
+- Tools that make subtitles on this computer: text from a film's picture track or its
+  sound, and a Sinhala translation of English subtitles, labelled as a machine translation.
+- Space in Files previews a film of any size, and Files shows film posters.
 - Password-protected folders. Files marks them with a padlock and asks for the
   password before opening one, and they can't be moved, copied or deleted while shut.
   The password comes from the `PEPOL_LOCKED_FOLDERS_PASSWORD` environment setting
