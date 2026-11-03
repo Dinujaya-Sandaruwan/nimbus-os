@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   ChevronRight,
   ClipboardList,
-  Copy,
   FileText,
   Flame,
   HelpCircle,
@@ -17,11 +16,12 @@ import {
   XCircle,
   type LucideIcon,
 } from 'lucide-react';
-import { memo, useState, type ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 
 import { headingKey, type Block, type ListItem } from '../../shared/markdown/blocks';
 import { plainText, type Inline } from '../../shared/markdown/inline';
 
+import { CodeBlock } from './CodeBlock';
 import { useReaderEnv } from './env';
 import { Inlines } from './Inlines';
 import styles from './Reader.module.css';
@@ -222,25 +222,3 @@ function CalloutView({ block }: { block: Block & { type: 'callout' } }) {
   );
 }
 
-function CodeBlock({ language, text, line }: { language: string; text: string; line: number }) {
-  const [copied, setCopied] = useState(false);
-  const copy = () => {
-    void navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1400);
-    });
-  };
-  return (
-    <div data-line={line} className={styles.code}>
-      <div className={styles.codeBar}>
-        <span>{language}</span>
-        <button type="button" className={styles.copy} onClick={copy} aria-label="Copy code">
-          {copied ? <Check size={13} /> : <Copy size={13} />}
-        </button>
-      </div>
-      <pre>
-        <code>{text}</code>
-      </pre>
-    </div>
-  );
-}
