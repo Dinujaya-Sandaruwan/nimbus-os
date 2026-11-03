@@ -500,6 +500,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               onCloseTab={closeActive}
               onRevealFolder={(folder) => revealInTree(folder, true)}
               onRename={(name) => tree.rename(active.rel, name, false)}
+              backlinks={links.backlinks.get(active.rel)?.length ?? 0}
+              onShowBacklinks={() => update({ rightOpen: true, rightTab: 'backlinks' })}
             />
           )}
           {active?.kind === 'graph' && (

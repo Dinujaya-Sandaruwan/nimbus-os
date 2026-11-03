@@ -6,6 +6,7 @@ import { openInCode } from '@/system/open';
 import { NoteEditor } from '../features/editor/NoteEditor';
 import { Breadcrumb } from '../features/note/Breadcrumb';
 import { InlineTitle } from '../features/note/InlineTitle';
+import { StatusBar, type SaveState } from '../features/note/StatusBar';
 import { NoteReader } from '../features/reader/NoteReader';
 import type { Tab, TabMode } from '../features/tabs/tabs';
 import { useDocument } from '../shared/data/useDocument';
@@ -28,6 +29,8 @@ interface NotePaneProps {
   onCloseTab: () => void;
   onRevealFolder: (folder: string) => void;
   onRename: (name: string) => Promise<void>;
+  backlinks: number;
+  onShowBacklinks: () => void;
 }
 
 /** One note: its path, how it's saving, whatever's wrong, and the note itself. */
@@ -42,6 +45,8 @@ export function NotePane({
   onCloseTab,
   onRevealFolder,
   onRename,
+  backlinks,
+  onShowBacklinks,
 }: NotePaneProps) {
   const { store, index, io, root } = engine;
   const { rel, mode } = tab;
@@ -50,12 +55,15 @@ export function NotePane({
   const onScrollRatio = (ratio: number) => rememberScroll(place, ratio);
   const ready = doc.status === 'ready';
   const body = useRef<HTMLDivElement>(null);
+  let save: SaveState = 'saved';
+  if (doc.saving) save = 'saving';
+  else if (doc.saveError !== null) save = 'failed';
+  else if (doc.dirty) save = 'unsaved';
 
   return (
     <div className={styles.note}>
       <header className={styles.noteBar}>
         <Breadcrumb rel={rel} onRevealFolder={onRevealFolder} />
-        <SaveStatus saving={doc.saving} dirty={doc.dirty} failed={doc.saveError !== null} />
         <div className={styles.segment} role="group" aria-label="Reading or editing">
           <button
             type="button"
@@ -179,28 +187,13 @@ export function NotePane({
           />
         )}
       </div>
+      <StatusBar
+        text={ready ? doc.text : null}
+        backlinks={backlinks}
+        save={save}
+        onShowBacklinks={onShowBacklinks}
+      />
     </div>
-  );
-}
-
-function SaveStatus({
-  saving,
-  dirty,
-  failed,
-}: {
-  saving: boolean;
-  dirty: boolean;
-  failed: boolean;
-}) {
-  let text = '';
-  if (saving) text = 'Saving';
-  else if (failed) text = 'Not saved';
-  else if (dirty) text = 'Unsaved';
-  return (
-    <span className={styles.saveStatus} role="status">
-      {text}
-      {saving && <span className={styles.dots} aria-hidden="true" />}
-    </span>
   );
 }
 

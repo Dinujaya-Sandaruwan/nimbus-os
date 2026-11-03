@@ -208,6 +208,7 @@
 }
 
 .note {
+  container: note-pane / inline-size;
   position: absolute;
   inset: 0;
   display: flex;
@@ -223,31 +224,6 @@
   padding: 0 10px 0 16px;
   color: var(--text-secondary);
   font-size: var(--text-sm);
-}
-
-.saveStatus {
-  display: inline-flex;
-  flex: none;
-  justify-content: flex-end;
-  min-width: 68px;
-  color: var(--text-tertiary);
-}
-
-.dots {
-  display: inline-block;
-  width: 14px;
-  text-align: left;
-}
-
-.dots::after {
-  content: '…';
-  animation: breathe 1s ease-in-out infinite alternate;
-}
-
-@keyframes breathe {
-  from {
-    opacity: 0.25;
-  }
 }
 
 .segment {
@@ -430,8 +406,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .meterUnknown,
-  .dots::after {
+  .meterUnknown {
     animation: none;
   }
 }
