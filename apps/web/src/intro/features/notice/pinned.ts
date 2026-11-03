@@ -9,11 +9,10 @@ import {
   bigOTexture,
   cheatSheetTexture,
   contributionGraphTexture,
-  duckPolaroidTexture,
   gitLogTexture,
   indexCardTexture,
-  stickerTexture,
 } from './pinnedTextures';
+import { buildStickers } from './stickers';
 
 const CORK_Z = ROOM.backZ + 0.028;
 
@@ -39,9 +38,9 @@ interface Pinned {
 /**
  * What a developer actually pins up beside a note: a shortcut cheat sheet,
  * a receipt-printer strip of `git log`, an index card with the architecture
- * sketched on it, a contribution graph printout, a Big-O sketch, the rubber duck's polaroid,
- * todo sticky notes and a "works on my machine" sticker. They fill the
- * board's right half, overlapping a little as real pinned things do.
+ * sketched on it, a contribution graph printout, a Big-O sketch, todo sticky
+ * notes and a spread of stickers. They fill the board's right half, overlapping
+ * a little as real pinned things do.
  */
 export function buildPinnedItems(): Group {
   const group = new Group();
@@ -80,18 +79,6 @@ export function buildPinnedItems(): Group {
       pin: '#2f6bd8',
     },
     {
-      map: duckPolaroidTexture(),
-      width: 0.13,
-      height: 0.156,
-      x: -0.2,
-      y: 0.13,
-      tilt: -0.06,
-      pin: '#e0b400',
-      roughness: 0.45,
-      bow: 0.003,
-      curl: 0.0015,
-    },
-    {
       map: gitLogTexture(),
       width: 0.09,
       height: 0.26,
@@ -112,16 +99,6 @@ export function buildPinnedItems(): Group {
       tilt: -0.03,
       pin: '#2f6bd8',
       pinX: 0.02,
-    },
-    {
-      map: stickerTexture(),
-      width: 0.08,
-      height: 0.08,
-      x: -0.17,
-      y: -0.075,
-      tilt: 0.2,
-      bow: 0,
-      curl: 0,
     },
   ];
 
@@ -180,5 +157,6 @@ export function buildPinnedItems(): Group {
     shadow.rotation.z = tilt;
     group.add(shadow);
   });
+  group.add(buildStickers());
   return group;
 }

@@ -82,12 +82,12 @@ function onWall(shadow: Mesh) {
  * The soft shade a pinned card throws onto the cork, a little below it
  * since the light comes from above, so the lifted bottom edge reads as lifted.
  */
-export function cardShadow(width: number, height: number, curl = 0) {
+export function cardShadow(width: number, height: number, curl = 0, radius = 0.004) {
   const shadow = onWall(
     contactShadow({
       width,
       depth: height,
-      radius: 0.004,
+      radius,
       spread: 0.008 + curl * 1.5,
       strength: 0.34,
     }),

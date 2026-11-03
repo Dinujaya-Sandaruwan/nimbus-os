@@ -154,4 +154,6 @@ export function buildNotice() {
   };
 }
 
+export { loadStickerArt } from './stickers';
+
 export type Notice = ReturnType<typeof buildNotice>;

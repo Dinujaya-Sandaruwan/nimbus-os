@@ -7,7 +7,7 @@ import { createControls } from '@/intro/features/controls';
 import { createDaylightCycle, nextTimeOfDay, wallClockTime } from '@/intro/features/daylight';
 import { createHint } from '@/intro/features/hint';
 import { createLoader, nextPaint, yieldToPage } from '@/intro/features/loader';
-import { buildNotice } from '@/intro/features/notice';
+import { buildNotice, loadStickerArt } from '@/intro/features/notice';
 import { roomSteps } from '@/intro/features/room';
 import { createTweens, wait } from '@/intro/shared/anim/tweens';
 import { config } from '@/intro/shared/config';
@@ -105,7 +105,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
   };
   const loader = createLoader(document.body);
   loader.progress('Finding the light switch', 0.02);
-  await loadFonts();
+  await Promise.all([loadFonts(), loadStickerArt()]);
 
   // `?webgl=fail` tries a GPU context that cannot be made, in development.
   if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('webgl') === 'fail') {
