@@ -3,6 +3,8 @@ import { EditorSelection, EditorState } from '@codemirror/state';
 import { type WidgetType } from '@codemirror/view';
 import { describe, expect, it } from 'vitest';
 
+import type { VaultIndex } from '../../shared/data/VaultIndex';
+
 import { buildBlockDecorations } from './blockWidgets';
 import { editorEnv, type EditorEnv } from './env';
 import { buildLiveDecorations } from './livePreview';
@@ -449,7 +451,11 @@ describe('images and embeds', () => {
     listed: true,
     resolve: (target: string) =>
       ({ 'a.png': 'pics/a.png', Other: 'Other.md', 'b.pdf': 'b.pdf' })[target] ?? null,
-    index: { subscribe: () => () => undefined, textOf: () => '# Head\nbody' },
+    index: {
+      subscribe: () => () => undefined,
+      textOf: () => '# Head\nbody',
+      getSnapshot: () => ({}) as ReturnType<VaultIndex['getSnapshot']>,
+    },
   };
   const widgetOn = (state: EditorState) => drawn(state).find((item) => item.widget)?.widget;
 

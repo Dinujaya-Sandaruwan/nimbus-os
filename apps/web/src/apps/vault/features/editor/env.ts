@@ -10,7 +10,7 @@ export interface EditorEnv {
   rel: string;
   root: string;
   io: Pick<VaultIo, 'read'>;
-  index: Pick<VaultIndex, 'subscribe' | 'textOf'>;
+  index: Pick<VaultIndex, 'subscribe' | 'textOf' | 'getSnapshot'>;
   nav: VaultNavigator;
   /** The path a link's target leads to, if any. */
   resolve: (target: string) => string | null;

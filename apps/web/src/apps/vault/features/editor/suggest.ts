@@ -12,12 +12,17 @@ import { Prec, type Extension } from '@codemirror/state';
 import { keymap, tooltips, type EditorView } from '@codemirror/view';
 
 import { fuzzyMatch } from '../../shared/fuzzy';
+import { extractFacts, type NoteHeading } from '../../shared/markdown/facts';
 import { folderOf, noteTitle } from '../../shared/resolve';
 
-import { completeLink, linkQueryAt } from './editing';
-import { editorEnv } from './env';
+import { completeLink, linkHeadingQueryAt, linkQueryAt, type LinkQuery } from './editing';
+import { editorEnv, type EditorEnv } from './env';
+import { inLiteralText } from './linkBrackets';
 
 const MAX_SUGGESTIONS = 8;
+const MAX_HEADINGS = 30;
+
+type QueryAt = (text: string, caret: number) => LinkQuery | null;
 
 /** The notes a [[link being typed could mean, best match first. */
 export function suggestNotes(query: string, notes: readonly string[]): string[] {
@@ -30,27 +35,69 @@ export function suggestNotes(query: string, notes: readonly string[]): string[] 
   return scored.slice(0, MAX_SUGGESTIONS).map(({ rel }) => rel);
 }
 
-function finishLink(view: EditorView, completion: Completion) {
-  const { state } = view;
-  const { head } = state.selection.main;
-  const line = state.doc.lineAt(head);
-  const caret = head - line.from;
-  const query = linkQueryAt(line.text, caret);
-  if (!query) return;
-  const edit = completeLink(line.text, query, caret, completion.label);
-  view.dispatch({
-    changes: { from: line.from + edit.from, to: line.from + edit.to, insert: edit.text },
-    selection: { anchor: line.from + edit.select.start },
-    annotations: pickedCompletion.of(completion),
-    userEvent: 'input.complete',
-    scrollIntoView: true,
-  });
+/** The headings of a note, in the order they're written, that a link being typed could mean. */
+export function suggestHeadings(query: string, headings: readonly NoteHeading[]): NoteHeading[] {
+  if (!query) return headings.slice(0, MAX_HEADINGS);
+  const scored: { heading: NoteHeading; score: number }[] = [];
+  for (const heading of headings) {
+    const match = fuzzyMatch(query, heading.text);
+    if (match) scored.push({ heading, score: match.score });
+  }
+  scored.sort((a, b) => b.score - a.score || a.heading.line - b.heading.line);
+  return scored.slice(0, MAX_HEADINGS).map(({ heading }) => heading);
+}
+
+/** A heading as a link can spell it: these would end the link or start another part of it. */
+export const headingAsTarget = (text: string) =>
+  text
+    .replace(/[#|^[\]]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Puts `name` in the link at the caret, closing it once. */
+const finishWith =
+  (queryAt: QueryAt, name: string) => (view: EditorView, completion: Completion) => {
+    const { state } = view;
+    const { head } = state.selection.main;
+    const line = state.doc.lineAt(head);
+    const caret = head - line.from;
+    const query = queryAt(line.text, caret);
+    if (!query) return;
+    const edit = completeLink(line.text, query, caret, name);
+    view.dispatch({
+      changes: { from: line.from + edit.from, to: line.from + edit.to, insert: edit.text },
+      selection: { anchor: line.from + edit.select.start },
+      annotations: pickedCompletion.of(completion),
+      userEvent: 'input.complete',
+      scrollIntoView: true,
+    });
+  };
+
+function headingsIn(env: EditorEnv, target: string, doc: string): readonly NoteHeading[] {
+  // The note being written has moved on from what the index last read of it.
+  const rel = target ? env.resolve(target) : env.rel;
+  if (rel === env.rel) return extractFacts(doc).headings;
+  return rel ? (env.index.getSnapshot().facts.get(rel)?.headings ?? []) : [];
 }
 
 export function wikilinkSource(context: CompletionContext): CompletionResult | null {
   const env = context.state.facet(editorEnv).current;
   if (!env) return null;
+  if (inLiteralText(context.state, context.pos)) return null;
   const line = context.state.doc.lineAt(context.pos);
+  const heading = linkHeadingQueryAt(line.text, context.pos - line.from);
+  if (heading) {
+    const headings = headingsIn(env, heading.target, context.state.doc.toString());
+    return {
+      from: line.from + heading.from,
+      filter: false,
+      options: suggestHeadings(heading.query, headings).map(({ text, level }) => ({
+        label: text,
+        detail: `H${level}`,
+        apply: finishWith(linkHeadingQueryAt, headingAsTarget(text)),
+      })),
+    };
+  }
   const query = linkQueryAt(line.text, context.pos - line.from);
   if (!query) return null;
   return {
@@ -60,12 +107,12 @@ export function wikilinkSource(context: CompletionContext): CompletionResult | n
     options: suggestNotes(query.query, env.notes).map((rel) => ({
       label: noteTitle(rel),
       detail: folderOf(rel),
-      apply: finishLink,
+      apply: finishWith(linkQueryAt, noteTitle(rel)),
     })),
   };
 }
 
-/** Suggestions after [[. Escape closes them without reaching the window around the editor. */
+/** Suggestions after [[ and [[Note#. Escape closes them without reaching the window around the editor. */
 export const linkSuggestions: Extension = [
   autocompletion({
     override: [wikilinkSource],

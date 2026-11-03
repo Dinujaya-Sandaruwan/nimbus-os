@@ -65,7 +65,7 @@ export interface NoteEditorProps {
   rel: string;
   root: string;
   io: Pick<VaultIo, 'read'>;
-  index: Pick<VaultIndex, 'subscribe' | 'textOf'>;
+  index: Pick<VaultIndex, 'subscribe' | 'textOf' | 'getSnapshot'>;
   nav: VaultNavigator;
   resolve: (target: string) => string | null;
   listed: boolean;

@@ -146,6 +146,26 @@ export function linkQueryAt(text: string, caret: number): LinkQuery | null {
 }
 
 /** Finishes a [[link being typed with a note's name. */
+export interface HeadingQuery extends LinkQuery {
+  /** The note the heading is in. Empty for the note being written. */
+  target: string;
+}
+
+/** A heading being typed after `[[Note#`. `from` is where its text starts. */
+export function linkHeadingQueryAt(text: string, caret: number): HeadingQuery | null {
+  const start = lineStart(text, caret);
+  const before = text.slice(start, caret);
+  const open = before.lastIndexOf('[[');
+  if (open === -1) return null;
+  const inside = before.slice(open + 2);
+  const hash = inside.indexOf('#');
+  if (hash === -1 || /[\]|]/.test(inside)) return null;
+  const query = inside.slice(hash + 1);
+  // A block's id, or a heading under a heading: nothing to offer for those.
+  if (query.startsWith('^') || query.includes('#')) return null;
+  return { from: start + open + hash + 3, target: inside.slice(0, hash), query };
+}
+
 /** The second `[` of a link: closes it, unless closing brackets or a third `[` say otherwise. */
 export function autoCloseLink(text: string, caret: number): Edit | null {
   if (text[caret - 1] !== '[' || text[caret - 2] === '[') return null;

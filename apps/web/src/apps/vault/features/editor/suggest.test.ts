@@ -1,10 +1,14 @@
 import { CompletionContext } from '@codemirror/autocomplete';
+import { ensureSyntaxTree } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { describe, expect, it } from 'vitest';
 
+import { headingKey } from '../../shared/markdown/blocks';
+
 import { editorEnv, type EditorEnv } from './env';
-import { suggestNotes, wikilinkSource } from './suggest';
+import { headingAsTarget, suggestNotes, wikilinkSource } from './suggest';
+import { noteLanguage } from './syntax';
 
 const NOTES = ['Plan.md', 'Area/Plain Notes.md', 'Other.md'];
 
@@ -25,6 +29,84 @@ describe('suggestNotes', () => {
   it('keeps the list short', () => {
     const many = Array.from({ length: 20 }, (_, i) => `Note ${i}.md`);
     expect(suggestNotes('', many)).toHaveLength(8);
+  });
+});
+
+describe('headings after [[Note#', () => {
+  const HEADINGS = [
+    { level: 1, text: 'Goals', line: 0 },
+    { level: 2, text: 'Next steps', line: 4 },
+    { level: 2, text: 'Why #1 | now', line: 9 },
+  ];
+  const envWith = (rel = 'Here.md') =>
+    ({
+      rel,
+      notes: NOTES,
+      resolve: (target: string) => (target === 'Plan' ? 'Plan.md' : null),
+      index: {
+        getSnapshot: () => ({ facts: new Map([['Plan.md', { headings: HEADINGS }]]) }),
+      },
+    }) as unknown as EditorEnv;
+  const resultAt = (doc: string, caret = doc.length) =>
+    wikilinkSource(
+      new CompletionContext(
+        EditorState.create({ doc, extensions: editorEnv.of({ current: envWith() }) }),
+        caret,
+        false,
+      ),
+    );
+
+  it('offers the headings of the note, in order, starting after the #', () => {
+    const result = resultAt('see [[Plan#');
+    expect(result?.from).toBe(11);
+    expect(result?.options.map((option) => [option.label, option.detail])).toEqual([
+      ['Goals', 'H1'],
+      ['Next steps', 'H2'],
+      ['Why #1 | now', 'H2'],
+    ]);
+  });
+
+  it('narrows them as the heading is typed', () => {
+    expect(resultAt('[[Plan#nex')?.options.map((option) => option.label)).toEqual(['Next steps']);
+  });
+
+  it('offers nothing for a note that is not there', () => {
+    expect(resultAt('[[Nowhere#')?.options).toEqual([]);
+  });
+
+  it('reads the note being written from its current text', () => {
+    const doc = '# Fresh heading\n\n[[#';
+    expect(resultAt(doc)?.options.map((option) => option.label)).toEqual(['Fresh heading']);
+  });
+
+  it('writes the heading into the link, without what would break it', () => {
+    const doc = 'a [[Plan#wh]] b';
+    const view = new EditorView({
+      state: EditorState.create({
+        doc,
+        selection: { anchor: 11 },
+        extensions: editorEnv.of({ current: envWith() }),
+      }),
+    });
+    const option = wikilinkSource(new CompletionContext(view.state, 11, false))?.options[0];
+    if (typeof option?.apply === 'function') option.apply(view, option, 0, 0);
+    expect(view.state.doc.toString()).toBe('a [[Plan#Why 1 now]] b');
+    expect(view.state.selection.main.head).toBe(20);
+    view.destroy();
+  });
+
+  it('agrees with how a link finds a heading', () => {
+    expect(headingKey(headingAsTarget('Why #1 | now'))).toBe(headingKey('Why #1 | now'));
+  });
+
+  it('stays quiet in code', () => {
+    const doc = '```\n[[Plan#\n```';
+    const state = EditorState.create({
+      doc,
+      extensions: [noteLanguage, editorEnv.of({ current: envWith() })],
+    });
+    ensureSyntaxTree(state, doc.length, 5000);
+    expect(wikilinkSource(new CompletionContext(state, 11, false))).toBeNull();
   });
 });
 
@@ -50,7 +132,6 @@ describe('wikilinkSource', () => {
   it('stays quiet outside a link, and past its heading or alias', () => {
     expect(sourceAt('plain')).toBeNull();
     expect(sourceAt('[[done]] after')).toBeNull();
-    expect(sourceAt('[[Plan#he')).toBeNull();
     expect(sourceAt('[[Plan|sh')).toBeNull();
   });
 

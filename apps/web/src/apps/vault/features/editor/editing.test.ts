@@ -4,6 +4,7 @@ import {
   completeLink,
   continueList,
   indentLines,
+  linkHeadingQueryAt,
   linkQueryAt,
   wrapSelection,
   type Edit,
@@ -105,6 +106,19 @@ describe('links being typed', () => {
     expect(linkQueryAt('[[Plan|al', 9)).toBeNull();
     expect(linkQueryAt('[[Plan\nnext', 11)).toBeNull();
     expect(linkQueryAt('nothing', 3)).toBeNull();
+  });
+
+  it('notices a heading being typed after the #', () => {
+    expect(linkHeadingQueryAt('see [[Plan#he', 13)).toEqual({
+      from: 11,
+      target: 'Plan',
+      query: 'he',
+    });
+    expect(linkHeadingQueryAt('[[#', 3)).toEqual({ from: 3, target: '', query: '' });
+    expect(linkHeadingQueryAt('[[Plan', 6)).toBeNull();
+    expect(linkHeadingQueryAt('[[Plan#a|b', 10)).toBeNull();
+    expect(linkHeadingQueryAt('[[Plan#^id', 10)).toBeNull();
+    expect(linkHeadingQueryAt('[[Plan#a]] #b', 13)).toBeNull();
   });
 
   it('finishes the link, and uses closing brackets already there', () => {

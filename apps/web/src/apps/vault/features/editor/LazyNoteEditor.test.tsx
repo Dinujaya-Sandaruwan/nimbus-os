@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { VaultIndex } from '../../shared/data/VaultIndex';
 import type { VaultNavigator } from '../../shared/types';
 
 import { LazyNoteEditor } from './LazyNoteEditor';
@@ -32,7 +33,11 @@ describe('LazyNoteEditor', () => {
         rel="a.md"
         root="/v"
         io={{ read: () => Promise.resolve(new Uint8Array()) }}
-        index={{ subscribe: () => () => undefined, textOf: () => null }}
+        index={{
+          subscribe: () => () => undefined,
+          textOf: () => null,
+          getSnapshot: () => ({}) as ReturnType<VaultIndex['getSnapshot']>,
+        }}
         nav={{} as VaultNavigator}
         resolve={() => null}
         listed

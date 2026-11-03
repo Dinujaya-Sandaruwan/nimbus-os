@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createRef, useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { VaultIndex } from '../../shared/data/VaultIndex';
 import { PreviewContext } from '../../shared/preview';
 import type { NoteTarget, VaultNavigator } from '../../shared/types';
 
@@ -24,7 +25,11 @@ const propsFor = (text: string, sessionKey: string): NoteEditorProps => ({
   rel: 'Note.md',
   root: '/v',
   io: { read: () => Promise.resolve(new Uint8Array()) },
-  index: { subscribe: () => () => undefined, textOf: () => null },
+  index: {
+    subscribe: () => () => undefined,
+    textOf: () => null,
+    getSnapshot: () => ({}) as ReturnType<VaultIndex['getSnapshot']>,
+  },
   nav: {} as VaultNavigator,
   resolve: () => null,
   listed: true,
