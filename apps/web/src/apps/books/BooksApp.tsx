@@ -95,7 +95,7 @@ function Books({ args }: { args: AppProps['args'] }) {
   const shelf = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const origin = useRef<HTMLElement | null>(null);
-  const refocus = useRef<HTMLElement | null>(null);
+  const refocus = useRef<string | null>(null);
   // The shelf behind an open book stays exactly as it was, and doesn't redraw with each page.
   const [heldLibrary, setHeldLibrary] = useState(library);
   if (!open && heldLibrary !== library) setHeldLibrary(library);
@@ -168,7 +168,7 @@ function Books({ args }: { args: AppProps['args'] }) {
   useLayoutEffect(() => {
     if (!openId || !layer.current) return;
     const element = layer.current;
-    zoomOpen(element, coverOf(shelf.current, openId, origin.current)?.getBoundingClientRect() ?? null);
+    zoomOpen(element, coverOf(shelf.current, openId, origin.current));
     const timer = setTimeout(() => {
       setShelfCovered(true);
     }, 400);
@@ -180,7 +180,10 @@ function Books({ args }: { args: AppProps['args'] }) {
   // Focus returns once the shelf has stopped being inert, which needs the close to have committed.
   useLayoutEffect(() => {
     if (openId) return;
-    refocus.current?.focus({ preventScroll: true });
+    // A book opened from elsewhere only joins the shelf now, as this commit redraws it.
+    const left = refocus.current;
+    const cover = left ? coverOf(shelf.current, left, origin.current) : null;
+    cover?.focus({ preventScroll: true });
     refocus.current = null;
   }, [openId]);
 
@@ -202,12 +205,12 @@ function Books({ args }: { args: AppProps['args'] }) {
     }
     const finish = () => {
       closeBook(leavingBook);
-      refocus.current = cover;
+      refocus.current = leavingBook?.id ?? null;
       setOpen(null);
       leaving.current = false;
     };
     const element = layer.current;
-    if (element && leavingBook) void zoomClose(element, cover?.getBoundingClientRect() ?? null).then(finish);
+    if (element && leavingBook) void zoomClose(element, cover).then(finish);
     else finish();
   }, [win]);
 
