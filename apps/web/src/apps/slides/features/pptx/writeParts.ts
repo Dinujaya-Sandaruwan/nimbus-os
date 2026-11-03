@@ -74,7 +74,7 @@ export function appXml(deck: Deck): string {
   return (
     XML_HEAD +
     '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">' +
-    `<TotalTime>0</TotalTime><Application>Nimbus Slides</Application><PresentationFormat>Custom</PresentationFormat>` +
+    `<TotalTime>0</TotalTime><Application>Pepol Slides</Application><PresentationFormat>Custom</PresentationFormat>` +
     `<Slides>${deck.slides.length}</Slides><Notes>${deck.slides.filter((slide) => slide.notes).length}</Notes>` +
     `<HiddenSlides>${deck.slides.filter((slide) => slide.hidden).length}</HiddenSlides><AppVersion>16.0000</AppVersion></Properties>`
   );

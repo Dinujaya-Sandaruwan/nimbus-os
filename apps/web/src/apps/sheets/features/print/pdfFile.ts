@@ -52,7 +52,7 @@ export function picturePdf(pages: readonly PdfPagePicture[], info: PdfFileInfo =
     2,
     `<< /Type /Pages /Count ${String(pages.length)} /Kids [${pageIds.map((id) => `${String(id)} 0 R`).join(' ')}] >>`,
   );
-  const parts = ['/Producer (Nimbus Sheets)'];
+  const parts = ['/Producer (Pepol Sheets)'];
   if (info.title) parts.push(`/Title ${pdfString(info.title)}`);
   if (info.created) parts.push(`/CreationDate (${pdfDate(info.created)})`);
   object(3, `<< ${parts.join(' ')} >>`);

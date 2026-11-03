@@ -115,7 +115,7 @@ function pdfDate(date: Date): string {
 }
 
 function infoDictionary(info: PdfFileInfo): string {
-  const entries: string[] = ['/Producer (Nimbus Writer)', '/Creator (Nimbus Writer)'];
+  const entries: string[] = ['/Producer (Pepol Writer)', '/Creator (Pepol Writer)'];
   if (info.title) entries.push(`/Title ${textString(info.title)}`);
   if (info.author) entries.push(`/Author ${textString(info.author)}`);
   if (info.subject) entries.push(`/Subject ${textString(info.subject)}`);

@@ -77,7 +77,7 @@ export function appPart(properties: DocProperties): string {
         'xmlns:vt': 'http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes',
       },
       el('Template', {}, 'Normal.dotm'),
-      el('Application', {}, 'Nimbus Writer'),
+      el('Application', {}, 'Pepol Writer'),
       text('Company', properties.company),
       el('AppVersion', {}, '16.0000'),
     ),

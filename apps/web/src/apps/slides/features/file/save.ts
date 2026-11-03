@@ -45,7 +45,7 @@ async function write(ctx: FileContext, target: string, kind: SaveKind): Promise<
   // Typing still open goes in with the save.
   const state = store.getState();
   const { deck } = state;
-  const author = useSessionStore.getState().displayName || 'Nimbus';
+  const author = useSessionStore.getState().displayName || 'Pepol';
   const props = savedProps(deck, author, new Date());
   try {
     const data = await formats.write({ ...deck, props }, kind);

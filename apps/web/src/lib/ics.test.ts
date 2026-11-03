@@ -72,6 +72,12 @@ describe('parseCalendar', () => {
 });
 
 describe('serializeCalendar', () => {
+  it('keeps the colour under the current name, which reads back', () => {
+    const text = serializeCalendar({ name: 'Work', color: '#ff9500', events: [] });
+    expect(text).toContain('X-PEPOL-COLOR:#ff9500');
+    expect(parseCalendar(text).color).toBe('#ff9500');
+  });
+
   it('round-trips events', () => {
     const calendar = parseCalendar(SAMPLE);
     const again = parseCalendar(serializeCalendar(calendar));

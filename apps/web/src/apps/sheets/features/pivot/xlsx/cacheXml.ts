@@ -155,7 +155,7 @@ export function cacheDefinitionXml(
         'xmlns:r': NS.r,
         'r:id': recordsId,
         refreshOnLoad: true,
-        refreshedBy: 'Nimbus Sheets',
+        refreshedBy: 'Pepol Sheets',
         refreshedDate: refreshed,
         createdVersion: 6,
         refreshedVersion: 6,

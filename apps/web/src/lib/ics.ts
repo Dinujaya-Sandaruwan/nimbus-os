@@ -94,6 +94,9 @@ function parseRule(value: string): RepeatRule | null {
   return rule;
 }
 
+/** Where a calendar's colour is kept: ours, what this OS wrote under its old name, and Apple's. */
+const COLOR_FIELDS = new Set(['X-PEPOL-COLOR', 'X-NIMBUS-COLOR', 'X-APPLE-CALENDAR-COLOR']);
+
 export function parseCalendar(text: string, fallbackName = 'Calendar'): Calendar {
   const calendar: Calendar = { name: fallbackName, color: '', events: [] };
   let event: (Partial<CalendarEvent> & { duration?: number }) | null = null;
@@ -132,8 +135,7 @@ export function parseCalendar(text: string, fallbackName = 'Calendar'): Calendar
 
     if (!event) {
       if (name === 'X-WR-CALNAME') calendar.name = unescape(value);
-      else if (name === 'X-NIMBUS-COLOR' || name === 'X-APPLE-CALENDAR-COLOR')
-        calendar.color = value.trim();
+      else if (COLOR_FIELDS.has(name)) calendar.color = value.trim();
       continue;
     }
 
@@ -237,9 +239,9 @@ export function serializeCalendar(calendar: Calendar, now = new Date()): string 
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Nimbus OS//Calendar//EN',
+    'PRODID:-//Pepol OS//Calendar//EN',
     `X-WR-CALNAME:${escape(calendar.name)}`,
-    ...(calendar.color ? [`X-NIMBUS-COLOR:${calendar.color}`] : []),
+    ...(calendar.color ? [`X-PEPOL-COLOR:${calendar.color}`] : []),
   ];
   for (const event of calendar.events) {
     const value = event.allDay ? ';VALUE=DATE' : '';
