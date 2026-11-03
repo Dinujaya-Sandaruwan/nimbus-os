@@ -23,6 +23,7 @@
     "image:build": "bash tools/image/build.sh",
     "image:build:docker": "bash tools/image/docker/build.sh",
     "image:projects": "node tools/image/scripts/pack-projects.mjs",
+    "image:books": "node tools/image/scripts/pack-books.mjs",
     "image:test": "node --test \"tools/image/scripts/*.test.mjs\"",
     "package": "pnpm --filter @nimbus/release package"
   },

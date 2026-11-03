@@ -3,5 +3,6 @@ dist/
 coverage/
 apps/web/public/v86/
 apps/web/public/images/
+apps/web/.books-pack/
 tools/image/.cache/
 tools/image/out/
