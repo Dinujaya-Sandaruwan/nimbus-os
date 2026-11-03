@@ -87,7 +87,7 @@ export class ScrollView implements BookView {
     // Off in its own holder until measured, so nothing jumps while it loads.
     const frame = await createFrame(
       element,
-      frameDocument(chapter, ''),
+      frameDocument(chapter, '', this.ctx.book.language),
       spine,
       buildUserCss(this.ctx.prefs(), this.ctx.theme(), geometry),
     );

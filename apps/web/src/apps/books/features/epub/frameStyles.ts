@@ -16,6 +16,9 @@ export const FONT_STACKS: Record<FontChoice, { label: string; stack: string | nu
   mono: { label: 'Mono', stack: "'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" },
 };
 
+/** Stands in for the browser's Times wherever a book doesn't choose a real typeface. */
+const BOOK_SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, Charter, Georgia, serif";
+
 export interface FrameGeometry {
   mode: 'paged' | 'scroll' | 'fixed';
   /** The frame's inner size in CSS pixels; height is ignored when scrolling. */
@@ -53,13 +56,15 @@ function typographyCss(prefs: ReaderPrefs, theme: ReaderTheme, g: FrameGeometry)
   const font = FONT_STACKS[prefs.font].stack;
   const size = String(prefs.fontSize);
   const lines: string[] = [
-    `html{font-size:${size}px!important;-webkit-text-size-adjust:none;text-size-adjust:none}`,
-    `body{font-size:${size}px!important;overflow-wrap:break-word}`,
+    `html{font-size:${size}px!important;-webkit-text-size-adjust:none;text-size-adjust:none;--nb-serif:${BOOK_SERIF}}`,
+    `:where(html){font-family:var(--nb-serif)}`,
+    `body{font-size:${size}px!important;overflow-wrap:break-word;font-kerning:normal;font-variant-ligatures:common-ligatures;text-rendering:optimizeLegibility}`,
     // Not !important and no more specific than `p`, so a publisher's centred
     // class still centres while its plain paragraph rule gives way.
     prefs.justify
-      ? 'p,li,dd,blockquote{text-align:justify;hyphens:auto}'
-      : 'p,li,dd,blockquote{text-align:start;hyphens:manual}',
+      ? 'p,li,dd,blockquote{text-align:justify;hyphens:auto;hyphenate-limit-chars:6 3 3}'
+      : 'p,li,dd,blockquote{text-align:start;hyphens:manual;text-wrap:pretty}',
+    'h1,h2,h3,h4,h5,h6{hyphens:manual;text-wrap:balance}',
     `p,li,dd,dt,blockquote,div,span,td,th,figcaption{line-height:${String(prefs.lineHeight)}!important}`,
     'sup,sub{line-height:0!important}',
   ];
@@ -78,6 +83,8 @@ function typographyCss(prefs: ReaderPrefs, theme: ReaderTheme, g: FrameGeometry)
     'p{orphans:2;widows:2}',
     'a{cursor:pointer}',
     `a[data-nb-spine],a[data-nb-url]{color:${theme.link}!important;text-decoration:none}`,
+    // A chapter's title is often a link back to the contents, not something to click.
+    ':is(h1,h2,h3,h4,h5,h6) a[data-nb-spine],:is(h1,h2,h3,h4,h5,h6) a[data-nb-url]{color:inherit!important}',
   );
   // A publisher's colours can't be trusted on another background; its links
   // and pictures keep theirs.
@@ -85,6 +92,8 @@ function typographyCss(prefs: ReaderPrefs, theme: ReaderTheme, g: FrameGeometry)
     lines.push(
       `body *{color:inherit!important;background-color:transparent!important;border-color:${theme.separator}!important}`,
       `a[data-nb-spine],a[data-nb-url]{color:${theme.link}!important}`,
+      ':is(h1,h2,h3,h4,h5,h6) a[data-nb-spine],:is(h1,h2,h3,h4,h5,h6) a[data-nb-url]{color:inherit!important}',
+      'body{-webkit-font-smoothing:antialiased}',
     );
   }
   return lines.join('');

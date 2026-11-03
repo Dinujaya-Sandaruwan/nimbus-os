@@ -72,5 +72,6 @@ export type { RangeAnchor };
 
 /** Inner sizes for a stage, shared by the layouts. */
 export function maxTextWidth(prefs: ReaderPrefs): number {
-  return Math.round(prefs.fontSize * 40);
+  // About 70 characters a line in a typical book face, the comfortable end of a long measure.
+  return Math.round(prefs.fontSize * 34);
 }

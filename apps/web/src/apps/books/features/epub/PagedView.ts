@@ -132,7 +132,7 @@ export class PagedView implements BookView {
         this.ctx.theme(),
         fixed ? { ...this.flowGeometry(), mode: 'fixed' } : this.flowGeometry(),
       );
-      const frame = await createFrame(this.host, frameDocument(chapter, ''), spine, css);
+      const frame = await createFrame(this.host, frameDocument(chapter, '', this.ctx.book.language), spine, css);
       this.place(frame, fixed);
       wireFrame(frame, this.ctx.handlers);
       this.ctx.onFrame(frame);

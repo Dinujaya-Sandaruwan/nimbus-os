@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EpubBook } from './book';
 import { buildEpub, page } from './fixture.test-helper';
-import { rewriteCss } from './css';
+import { readerChoices, rewriteCss } from './css';
 import { frameDocument, sanitizeChapter } from './sanitize';
 import { parseNav, parseNcx } from './toc';
 
@@ -32,6 +32,20 @@ describe('table of contents', () => {
     const toc = parseNcx(ncx, 'OEBPS/toc.ncx', lookup);
     expect(toc[0]?.label).toBe('One');
     expect(toc[0]?.children[0]).toMatchObject({ label: 'Inner', spine: 1, fragment: 'a' });
+  });
+});
+
+describe('readerChoices', () => {
+  it('leaves justification to the reader', () => {
+    expect(readerChoices('p.x{color:red;text-align: justify !important;margin:0}')).toBe('p.x{color:red;margin:0}');
+    expect(readerChoices('p{text-align:center}')).toBe('p{text-align:center}');
+  });
+
+  it('replaces a bare serif and nothing that only looks like one', () => {
+    expect(readerChoices('p{font-family:serif}')).toContain('var(--nb-serif');
+    expect(readerChoices('p{font-family:"Minion",serif}')).toContain('"Minion",var(--nb-serif');
+    expect(readerChoices('p{font-family:sans-serif}')).toBe('p{font-family:sans-serif}');
+    expect(readerChoices('p{font-family:"Lucida Serif"}')).toBe('p{font-family:"Lucida Serif"}');
   });
 });
 

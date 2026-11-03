@@ -30,14 +30,14 @@ describe('buildUserCss', () => {
   });
 
   it('leaves the publisher font alone unless another is chosen', () => {
-    expect(buildUserCss(prefs, THEMES.light, geometry)).not.toContain('font-family');
+    expect(buildUserCss(prefs, THEMES.light, geometry)).not.toContain('body *:not');
     expect(buildUserCss({ ...prefs, font: 'georgia' }, THEMES.light, geometry)).toContain(
       'font-family:Georgia',
     );
   });
 
   it('forces colours only on themes other than light', () => {
-    expect(buildUserCss(prefs, THEMES.light, geometry)).not.toContain('color:inherit');
+    expect(buildUserCss(prefs, THEMES.light, geometry)).not.toContain('body *{color:inherit');
     expect(buildUserCss(prefs, THEMES.dark, geometry)).toContain('color:inherit!important');
   });
 

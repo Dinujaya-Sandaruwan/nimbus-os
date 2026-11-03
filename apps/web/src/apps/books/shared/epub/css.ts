@@ -33,6 +33,16 @@ async function replaceAsync(
   return parts.join('');
 }
 
+/**
+ * Hands over to the reader what a publisher's stylesheet would otherwise fix:
+ * justified text is the reader's call, and a bare `serif` means the browser's Times.
+ */
+export function readerChoices(css: string): string {
+  return css
+    .replace(/text-align\s*:\s*justify\s*(!\s*important)?\s*;?/gi, '')
+    .replace(/(font-family\s*:(?:[^;{}]*,)?\s*)serif\b/gi, '$1var(--nb-serif, serif)');
+}
+
 export async function rewriteCss(
   source: string,
   base: string,
@@ -60,5 +70,5 @@ export async function rewriteCss(
     return url ? `url("${url}")` : 'none';
   });
   // Stays inside its <style> element when the page is serialised.
-  return rewritten.replace(/<\/(style)/gi, '<\\/$1');
+  return readerChoices(rewritten).replace(/<\/(style)/gi, '<\\/$1');
 }

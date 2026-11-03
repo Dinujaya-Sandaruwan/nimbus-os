@@ -103,7 +103,9 @@ async function cleanElement(el: Element, ctx: ChapterContext): Promise<void> {
   }
   const style = el.getAttribute('style');
   if (style) {
-    if (/url\(/i.test(style)) el.setAttribute('style', await rewriteCss(style, ctx.path, ctx));
+    if (/url\(|text-align|font-family/i.test(style)) {
+      el.setAttribute('style', await rewriteCss(style, ctx.path, ctx));
+    }
   }
   const name = el.localName.toLowerCase();
   if (name === 'a' || name === 'area') {
@@ -176,8 +178,10 @@ export const FRAME_CSP = [
 const escapeAttr = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
 /** The complete page for a frame. `userCss` comes last so the reader's settings win. */
-export function frameDocument(chapter: SanitizedChapter, userCss: string): string {
-  const lang = chapter.lang ? ` lang="${escapeAttr(chapter.lang)}"` : '';
+export function frameDocument(chapter: SanitizedChapter, userCss: string, bookLanguage = ''): string {
+  // Hyphenation needs to know the language, and few chapters say.
+  const language = chapter.lang ?? bookLanguage;
+  const lang = language ? ` lang="${escapeAttr(language)}"` : '';
   const dir = chapter.dir ? ` dir="${escapeAttr(chapter.dir)}"` : '';
   const styles = chapter.styles.map((css) => `<style>${css}</style>`).join('');
   return (
