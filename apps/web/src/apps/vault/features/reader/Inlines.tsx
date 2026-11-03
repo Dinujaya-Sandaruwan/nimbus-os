@@ -1,0 +1,190 @@
+import type { MouseEvent, ReactNode } from 'react';
+
+import { openLinkInApp } from '@/system/open';
+
+import { plainText, type Inline, type NoteRef } from '../../shared/markdown/inline';
+import { usePending } from '../../shared/ui/usePending';
+
+import { Embed } from './Embed';
+import { useReaderEnv } from './env';
+import { VaultImage } from './VaultImage';
+import styles from './Reader.module.css';
+
+export function Inlines({ nodes }: { nodes: Inline[] }) {
+  return (
+    <>
+      {nodes.map((node, index) => (
+        <InlineNode key={index} node={node} />
+      ))}
+    </>
+  );
+}
+
+function refLabel(ref: NoteRef): string {
+  if (ref.alias) return ref.alias;
+  const place = ref.heading ?? (ref.block ? `^${ref.block}` : null);
+  if (!ref.target) return place ?? '';
+  return place ? `${ref.target} › ${place}` : ref.target;
+}
+
+/** A link to another note, which pulses while following it does slow work. */
+export function NoteLink({ noteRef, children }: { noteRef: NoteRef; children?: ReactNode }) {
+  const env = useReaderEnv();
+  const { pending, run } = usePending();
+  const to = env.resolve(noteRef.target);
+  const missing = env.listed && !to;
+  const click = (event: MouseEvent) => {
+    event.preventDefault();
+    const newTab = event.metaKey || event.ctrlKey;
+    run(() =>
+      env.nav.follow(noteRef.target, env.rel, {
+        newTab,
+        heading: noteRef.heading ?? undefined,
+        block: noteRef.block ?? undefined,
+      }),
+    );
+  };
+  return (
+    <a
+      href={`#${encodeURIComponent(noteRef.target)}`}
+      className={[styles.wikilink, missing && styles.unresolved, pending && styles.linkPending]
+        .filter(Boolean)
+        .join(' ')}
+      title={missing ? `Create “${noteRef.target}”` : (to ?? noteRef.target)}
+      aria-busy={pending}
+      onClick={click}
+    >
+      {children ?? refLabel(noteRef)}
+    </a>
+  );
+}
+
+function InlineNode({ node }: { node: Inline }) {
+  const env = useReaderEnv();
+  switch (node.type) {
+    case 'text':
+      return <>{node.text}</>;
+    case 'strong':
+      return (
+        <strong>
+          <Inlines nodes={node.children} />
+        </strong>
+      );
+    case 'em':
+      return (
+        <em>
+          <Inlines nodes={node.children} />
+        </em>
+      );
+    case 'strike':
+      return (
+        <s>
+          <Inlines nodes={node.children} />
+        </s>
+      );
+    case 'mark':
+      return (
+        <mark className={styles.mark}>
+          <Inlines nodes={node.children} />
+        </mark>
+      );
+    case 'code':
+      return <code className={styles.inlineCode}>{node.text}</code>;
+    case 'math':
+      return <code className={styles.inlineMath}>{node.text}</code>;
+    case 'link':
+      return (
+        <a
+          className={styles.external}
+          href={node.href}
+          target="_blank"
+          rel="noreferrer noopener"
+          onClick={openLinkInApp}
+        >
+          <Inlines nodes={node.children} />
+        </a>
+      );
+    case 'notelink':
+      return (
+        <NoteLink noteRef={node.ref}>
+          <Inlines nodes={node.children} />
+        </NoteLink>
+      );
+    case 'image':
+      return /^https?:/i.test(node.src) ? (
+        <ExternalImage node={node} />
+      ) : (
+        <LocalImage node={node} />
+      );
+    case 'wikilink':
+      return <NoteLink noteRef={node.ref} />;
+    case 'embed':
+      return <Embed noteRef={node.ref} />;
+    case 'tag':
+      return (
+        <button
+          type="button"
+          className={styles.tag}
+          onClick={() => env.nav.search(`tag:${node.tag}`)}
+        >
+          #{node.tag}
+        </button>
+      );
+    case 'footnote': {
+      const number = env.footnotes.get(node.id);
+      return (
+        <sup className={styles.footnoteRef}>
+          <a
+            href={`#fn-${node.id}`}
+            onClick={(event) => {
+              event.preventDefault();
+              event.currentTarget
+                .closest('[data-note-page]')
+                ?.querySelector(`[data-footnote="${CSS.escape(node.id)}"]`)
+                ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }}
+          >
+            {number ?? node.id}
+          </a>
+        </sup>
+      );
+    }
+    case 'inlineFootnote':
+      return (
+        <sup className={styles.footnoteRef} title={plainText(node.children)}>
+          *
+        </sup>
+      );
+    case 'break':
+      return <br />;
+  }
+}
+
+type ImageNode = Extract<Inline, { type: 'image' }>;
+
+function ExternalImage({ node }: { node: ImageNode }) {
+  return (
+    <img
+      className={styles.image}
+      src={node.src}
+      alt={node.alt}
+      width={node.width ?? undefined}
+      height={node.height ?? undefined}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+    />
+  );
+}
+
+function LocalImage({ node }: { node: ImageNode }) {
+  const env = useReaderEnv();
+  let path = node.src;
+  try {
+    path = decodeURIComponent(node.src);
+  } catch {
+    // Taken as written.
+  }
+  const to = env.resolve(path);
+  if (!to) return <span className={styles.missingEmbed}>{node.alt || path} not found</span>;
+  return <VaultImage rel={to} alt={node.alt} width={node.width} height={node.height} />;
+}

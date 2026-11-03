@@ -1,0 +1,193 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { FakeIo } from '../../shared/data/fake-io';
+import { Resolver } from '../../shared/resolve';
+import type { NoteTarget, VaultNavigator } from '../../shared/types';
+
+import { NoteReader } from './NoteReader';
+
+vi.mock('@/system/open', () => ({ openLinkInApp: vi.fn() }));
+
+const scrollIntoView = vi.fn();
+Element.prototype.scrollIntoView = scrollIntoView;
+
+class NearAtOnce {
+  constructor(private readonly callback: (entries: { isIntersecting: boolean }[]) => void) {}
+  observe() {
+    this.callback([{ isIntersecting: true }]);
+  }
+  disconnect() {
+    return undefined;
+  }
+}
+vi.stubGlobal('IntersectionObserver', NearAtOnce);
+const follow = vi.fn();
+const search = vi.fn();
+const nav: VaultNavigator = { open: vi.fn(), follow, search };
+
+afterEach(cleanup);
+
+function show(
+  text: string,
+  {
+    notes = {},
+    onToggleTask = vi.fn(),
+    target = null,
+    listed = true,
+    io = new FakeIo(),
+  }: {
+    io?: FakeIo;
+    notes?: Record<string, string>;
+    onToggleTask?: (line: number) => void;
+    target?: NoteTarget | null;
+    listed?: boolean;
+  } = {},
+) {
+  const rels = ['Home.md', 'pic.png', ...Object.keys(notes)];
+  const index = {
+    subscribe: () => () => undefined,
+    textOf: (rel: string) => notes[rel] ?? null,
+  };
+  return render(
+    <NoteReader
+      rel="Home.md"
+      text={text}
+      root="/v"
+      io={io}
+      index={index}
+      nav={nav}
+      resolver={new Resolver(rels)}
+      listed={listed}
+      onToggleTask={onToggleTask}
+      target={target}
+    />,
+  );
+}
+
+describe('NoteReader', () => {
+  it('renders the structure of a note', () => {
+    show('# Title\n\nSome **bold** text\n\n- one\n- two\n\n> quoted\n\n---\n\n`code`');
+    expect(screen.getByRole('heading', { level: 1, name: 'Title' })).toBeInTheDocument();
+    expect(screen.getByText('bold').tagName).toBe('STRONG');
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByText('quoted').closest('blockquote')).toBeInTheDocument();
+    expect(screen.getByRole('separator')).toBeInTheDocument();
+    expect(screen.getByText('code').tagName).toBe('CODE');
+  });
+
+  it('turns a box into a toggle for its own source line', () => {
+    const onToggleTask = vi.fn();
+    show('intro\n\n- [ ] first\n- [x] second\n  - [ ] nested', { onToggleTask });
+    const boxes = screen.getAllByRole('checkbox');
+    expect(boxes.map((box) => (box as HTMLInputElement).checked)).toEqual([false, true, false]);
+    fireEvent.click(boxes[0]!);
+    expect(onToggleTask).toHaveBeenLastCalledWith(2);
+    fireEvent.click(boxes[2]!);
+    expect(onToggleTask).toHaveBeenLastCalledWith(4);
+  });
+
+  it('follows wikilinks with their heading, and marks ones that lead nowhere', async () => {
+    show('[[Home#Part|there]] and [[Ghost]]');
+    const there = screen.getByRole('link', { name: 'there' });
+    expect(there.className).not.toMatch(/unresolved/);
+    fireEvent.click(there);
+    await waitFor(() =>
+      expect(follow).toHaveBeenLastCalledWith('Home', 'Home.md', {
+        newTab: false,
+        heading: 'Part',
+        block: undefined,
+      }),
+    );
+    expect(screen.getByRole('link', { name: 'Ghost' }).className).toMatch(/unresolved/);
+  });
+
+  it('does not call a link missing before the folders have all been listed', () => {
+    show('[[Ghost]]', { listed: false });
+    expect(screen.getByRole('link', { name: 'Ghost' }).className).not.toMatch(/unresolved/);
+  });
+
+  it('searches when a tag is clicked', () => {
+    show('See #work/deep today');
+    fireEvent.click(screen.getByRole('button', { name: '#work/deep' }));
+    expect(search).toHaveBeenLastCalledWith('tag:work/deep');
+  });
+
+  it('draws callouts, with their kind and fold', () => {
+    show('> [!warning] Careful\n> body text\n\n> [!tip]-\n> hidden');
+    expect(screen.getByText('Careful')).toBeInTheDocument();
+    expect(screen.getByText('body text')).toBeInTheDocument();
+    const tip = screen.getByText('Tip').closest('details');
+    expect(tip).not.toBeNull();
+    expect(tip).not.toHaveAttribute('open');
+  });
+
+  it('shows frontmatter as properties, not as text', () => {
+    show('---\nauthor: Someone\ntags: [a, b]\n---\nbody');
+    const panel = screen.getByLabelText('Properties');
+    expect(within(panel).getByText('author')).toBeInTheDocument();
+    expect(within(panel).getByText('Someone')).toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: '#a' })).toBeInTheDocument();
+  });
+
+  it('embeds other notes and a heading of them', () => {
+    show('![[Other]]\n\n![[Other#Second]]', {
+      notes: { 'Other.md': '# First\nfirst text\n# Second\nsecond text' },
+    });
+    expect(screen.getAllByText('first text')).toHaveLength(1);
+    expect(screen.getAllByText('second text')).toHaveLength(2);
+  });
+
+  it('stops a note that embeds itself, directly or through another', () => {
+    show('![[Home]]\n\n![[Loop]]', {
+      notes: { 'Home.md': 'start ![[Loop]]', 'Loop.md': 'looped ![[Home]]' },
+    });
+    expect(screen.getAllByText(/looped/)).toHaveLength(1);
+  });
+
+  it('says when an embedded heading is not there', () => {
+    show('![[Other#Nope]]', { notes: { 'Other.md': '# First' } });
+    expect(screen.getByText(/no “Nope”/)).toBeInTheDocument();
+  });
+
+  it('shows footnotes after the text', () => {
+    show('Claim[^a].\n\n[^a]: The source');
+    const section = screen.getByLabelText('Footnotes');
+    expect(within(section).getByText('The source')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '1' })).toBeInTheDocument();
+  });
+
+  it('scrolls to the line it was asked for', async () => {
+    scrollIntoView.mockClear();
+    show('# One\n\ntwo\n\n# Three', { target: { line: 4 } });
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+    expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByRole('heading', { name: 'Three' }));
+  });
+
+  it('reads an image from the vault once it nears the screen', async () => {
+    const createObjectURL = vi.fn(() => 'blob:picture');
+    URL.createObjectURL = createObjectURL;
+    URL.revokeObjectURL = vi.fn();
+    const io = new FakeIo({ '/v/pic.png': new Uint8Array([1, 2]) });
+    show('![[pic.png|120x80]]', { io });
+    const image = await screen.findByRole('img', { name: 'pic.png' });
+    expect(image).toHaveAttribute('src', 'blob:picture');
+    expect(image).toHaveAttribute('width', '120');
+  });
+
+  it('says when an image cannot be read', async () => {
+    show('![[pic.png]]');
+    expect(await screen.findByText(/Couldn’t load/)).toBeInTheDocument();
+  });
+
+  it('says a blank note is empty', () => {
+    show('');
+    expect(screen.getByText('This note is empty.')).toBeInTheDocument();
+  });
+
+  it('never lets raw HTML through as HTML', () => {
+    const { container } = show('<img src=x onerror=alert(1)>\n\n<script>bad()</script>');
+    expect(container.querySelector('img, script')).toBeNull();
+    expect(screen.getByText(/onerror/)).toBeInTheDocument();
+  });
+});
