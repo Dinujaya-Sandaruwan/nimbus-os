@@ -4,7 +4,7 @@
  * name at first, since reading a packed book would download it; opening a book
  * replaces them with what the book says about itself.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { bookFromName, isBook } from '@/system/books/covers';
 import { fs, fsEvents, type FileEntry } from '@/system/fs';
@@ -79,20 +79,20 @@ export function useLibrary(): LibraryState {
   const [found, setFound] = useState<{ records: BookRecord[]; entries: FileEntry[] } | null>(null);
   const states = useBooksStore((state) => state.books);
   const titles = useBookIndex((state) => state.records);
-  const scanning = useRef(false);
-  const again = useRef(false);
 
   useEffect(() => {
     let alive = true;
+    let scanning = false;
+    let again = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const watched = new Set<string>();
 
     const scan = async () => {
-      if (scanning.current) {
-        again.current = true;
+      if (scanning) {
+        again = true;
         return;
       }
-      scanning.current = true;
+      scanning = true;
       try {
         await Promise.all([indexHydrated(), booksHydrated()]);
         const folder = booksFolder();
@@ -112,9 +112,9 @@ export function useLibrary(): LibraryState {
         index.remember(records);
         if (alive) setFound({ records, entries: out });
       } finally {
-        scanning.current = false;
-        if (again.current && alive) {
-          again.current = false;
+        scanning = false;
+        if (again && alive) {
+          again = false;
           void scan();
         }
       }
