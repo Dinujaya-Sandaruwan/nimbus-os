@@ -148,17 +148,19 @@ export function develop(fb, W, H, o = {}) {
         1.73 *
         grain *
         (0.55 + 1.3 * l * (1 - l) * 2);
-      output[i] = dither(sr * 255 + n, x, y, 0);
-      output[i + 1] = dither(sg * 255 + n, x, y, 1);
-      output[i + 2] = dither(sb * 255 + n, x, y, 2);
+      // One dither value for all three channels: it breaks up banding just as well,
+      // adds no colour noise, and lossless coding can subtract it out between channels.
+      const t = pixelHash(x, y, 0) - 0.5;
+      output[i] = dither(sr * 255 + n + t);
+      output[i + 1] = dither(sg * 255 + n + t);
+      output[i + 2] = dither(sb * 255 + n + t);
     }
   }
   return output;
 }
 
-function dither(value, x, y, channel) {
-  // Triangular dither of one quantisation step removes banding completely.
-  const t = pixelHash(x, y, channel) + pixelHash(x, y, channel + 3) - 1;
-  const q = Math.floor(value + t + 0.5);
+function dither(value) {
+  // With noise of one quantisation step already added, rounding cannot band.
+  const q = Math.floor(value + 0.5);
   return q < 0 ? 0 : q > 255 ? 255 : q;
 }
