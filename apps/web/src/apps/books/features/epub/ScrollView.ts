@@ -379,10 +379,12 @@ export class ScrollView implements BookView {
     }
   }
 
-  compare(frame: BookFrame, rect: DOMRect): number {
-    const section = this.sections.find((s) => s.frame === frame);
-    if (!section) return 0;
-    return section.element.offsetTop + rect.top - (this.scroller.scrollTop + TOP_MARGIN);
+  pageOf(_frame: BookFrame, rect: DOMRect): number {
+    return Math.floor(rect.top / Math.max(1, this.scroller.clientHeight * 0.88));
+  }
+
+  snap(): void {
+    // A continuous scroll has no pages to stay on.
   }
 
   stageFraction(frame: BookFrame, clientX: number): number {

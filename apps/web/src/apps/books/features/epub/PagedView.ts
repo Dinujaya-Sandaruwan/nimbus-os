@@ -168,6 +168,7 @@ export class PagedView implements BookView {
   }
 
   private countPages(frame: BookFrame): number {
+    if (this.ctx.book.info.fixedLayout) return 1;
     const { stride, gap } = this.geometry;
     const scrollWidth = frame.doc.documentElement.scrollWidth;
     return Math.max(1, Math.ceil((scrollWidth + gap - 1) / stride));
@@ -258,11 +259,13 @@ export class PagedView implements BookView {
         spine: frame.spine,
         path: target.path,
         offset: target.offset ?? 0,
-        fraction: target.fraction,
+        fraction: this.pages > 1 ? this.page / this.pages : 0,
       };
     } else {
       this.remember();
     }
+    // It may have been loaded before the latest highlights were made.
+    this.ctx.onFrame(frame);
     this.trim(frame.spine);
     this.preloadAround(frame.spine);
     this.ctx.onMoved('user');
@@ -414,8 +417,8 @@ export class PagedView implements BookView {
     if (page !== this.page) this.turnWithin(page);
   }
 
-  compare(frame: BookFrame, rect: DOMRect): number {
-    return rect.left + frame.doc.documentElement.scrollLeft - this.page * this.geometry.stride;
+  pageOf(frame: BookFrame, rect: DOMRect): number {
+    return this.pageForRect(frame, rect);
   }
 
   stageFraction(frame: BookFrame, clientX: number): number {
