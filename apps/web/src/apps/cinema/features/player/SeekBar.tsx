@@ -144,15 +144,6 @@ export function SeekBar({
     >
       <div className={styles.rail}>
         <div className={styles.buffered} style={{ width: `${percent(bufferedTo)}%` }} />
-        {loop.a !== null && (
-          <div
-            className={styles.loopRange}
-            style={{
-              left: `${percent(loop.a)}%`,
-              width: loop.b === null ? '2px' : `${percent(loop.b - loop.a)}%`,
-            }}
-          />
-        )}
         <div className={styles.played} style={{ width: `${percent(shown)}%` }} />
         {chapters.slice(1).map((chapter) => (
           <i
@@ -162,6 +153,22 @@ export function SeekBar({
           />
         ))}
       </div>
+      {/* Outside the rail, whose edges would clip them. */}
+      {loop.a !== null && (
+        <div
+          className={styles.loopRange}
+          data-open={loop.b === null || undefined}
+          style={
+            {
+              left: `${percent(loop.a)}%`,
+              '--span': `${loop.b === null ? 0 : percent(loop.b - loop.a)}%`,
+            } as React.CSSProperties
+          }
+        >
+          <i className={styles.loopStart} />
+          {loop.b !== null && <i className={styles.loopEnd} />}
+        </div>
+      )}
       <div className={styles.knob} style={{ left: `${percent(shown)}%` }} />
       {hover && (
         <div className={styles.hover} style={{ '--x': `${hover.x}px` } as React.CSSProperties}>

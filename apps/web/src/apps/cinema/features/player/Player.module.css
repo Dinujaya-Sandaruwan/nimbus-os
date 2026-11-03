@@ -341,8 +341,7 @@
 }
 
 .buffered,
-.played,
-.loopRange {
+.played {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -357,9 +356,43 @@
   background: linear-gradient(90deg, #ff7a3d, #ff9d4d);
 }
 
+/* A few seconds of a long film would be under a pixel: it stays wide enough to see,
+   with a bracket at each end to tell them apart. */
 .loopRange {
+  position: absolute;
+  top: calc(50% - 4px);
   z-index: 1;
-  background: rgb(127 239 255 / 60%);
+  width: max(12px, var(--span));
+  height: 8px;
+  background: rgb(127 239 255 / 45%);
+  pointer-events: none;
+}
+
+.loopRange[data-open] {
+  width: 6px;
+  background: none;
+}
+
+.loopStart,
+.loopEnd {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 4px;
+  border: solid #7fefff;
+  border-width: 2px 0;
+}
+
+.loopStart {
+  left: -1px;
+  border-left-width: 2px;
+  border-radius: 2px 0 0 2px;
+}
+
+.loopEnd {
+  right: -1px;
+  border-right-width: 2px;
+  border-radius: 0 2px 2px 0;
 }
 
 .tick {
