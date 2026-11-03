@@ -29,6 +29,7 @@ import {
 } from './keys';
 import { PictureAway, PictureWindow } from './PictureWindow';
 import { ChaptersPanel, HelpPanel, SettingsPanel, StatsOverlay, type SleepChoice } from './Panels';
+import panelStyles from './Panels.module.css';
 import styles from './Player.module.css';
 import { saveFrame } from './screenshot';
 import { SeekBar } from './SeekBar';
@@ -666,10 +667,10 @@ export function Player({
       </div>
 
       {panel && (
-        <aside className={styles.panel} aria-label="Player options">
+        <aside className={panelStyles.panel} aria-label="Player options">
           <button
             type="button"
-            className={styles.panelClose}
+            className={panelStyles.panelClose}
             aria-label="Close"
             onClick={() => setPanel(null)}
           >

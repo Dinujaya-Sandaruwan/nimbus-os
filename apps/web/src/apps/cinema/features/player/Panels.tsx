@@ -6,7 +6,7 @@ import { usePrefs, type PictureFit } from '../../shared/prefs';
 import { chapterAt, clock } from '../../shared/time';
 
 import { KEY_HELP, SPEEDS, type LoopRange } from './keys';
-import styles from './Player.module.css';
+import styles from './Panels.module.css';
 
 const FITS: { id: PictureFit; label: string }[] = [
   { id: 'fit', label: 'Fit' },
