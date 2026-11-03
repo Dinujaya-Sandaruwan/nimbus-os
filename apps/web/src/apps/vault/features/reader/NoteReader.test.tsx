@@ -36,12 +36,14 @@ function show(
     target = null,
     listed = true,
     io = new FakeIo(),
+    onStartWriting,
   }: {
     io?: FakeIo;
     notes?: Record<string, string>;
     onToggleTask?: (line: number) => void;
     target?: NoteTarget | null;
     listed?: boolean;
+    onStartWriting?: () => void;
   } = {},
 ) {
   const rels = ['Home.md', 'pic.png', ...Object.keys(notes)];
@@ -61,6 +63,7 @@ function show(
       listed={listed}
       onToggleTask={onToggleTask}
       target={target}
+      onStartWriting={onStartWriting}
     />,
   );
 }
@@ -246,6 +249,18 @@ describe('NoteReader', () => {
   it('says a blank note is empty', () => {
     show('');
     expect(screen.getByText('This note is empty.')).toBeInTheDocument();
+  });
+
+  it('offers to start writing in a blank note, when it can', () => {
+    const onStartWriting = vi.fn();
+    show('', { onStartWriting });
+    fireEvent.click(screen.getByRole('button', { name: 'Start writing' }));
+    expect(onStartWriting).toHaveBeenCalledOnce();
+  });
+
+  it('doesn’t offer it on a note with something in it', () => {
+    show('text', { onStartWriting: vi.fn() });
+    expect(screen.queryByRole('button', { name: 'Start writing' })).toBeNull();
   });
 
   it('never lets raw HTML through as HTML', () => {

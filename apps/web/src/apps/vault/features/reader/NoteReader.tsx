@@ -29,6 +29,8 @@ export interface NoteReaderProps {
   onToggleTask: (line: number) => void;
   /** Sets a value in the frontmatter, by the property's place in it. */
   onChangeProperty?: (index: number, value: PropertyValue) => void;
+  /** Offered on a note with nothing in it, as there's nothing else to do here. */
+  onStartWriting?: () => void;
   /** Where to go in the note; a new object means go again. */
   target: NoteTarget | null;
   /** Where to start. Asked as the reader appears, by when the last view has said where it was. */
@@ -50,6 +52,7 @@ export function NoteReader({
   listed,
   onToggleTask,
   onChangeProperty,
+  onStartWriting,
   target,
   arrival,
   onLeave,
@@ -156,7 +159,17 @@ export function NoteReader({
             </section>
           )}
           {!parsed.blocks.length && !parsed.frontmatter && (
-            <p className={styles.blank}>This note is empty.</p>
+            <p className={styles.blank}>
+              This note is empty.
+              {onStartWriting && (
+                <>
+                  {' '}
+                  <button type="button" className={styles.startWriting} onClick={onStartWriting}>
+                    Start writing
+                  </button>
+                </>
+              )}
+            </p>
           )}
         </article>
       </ReaderContext.Provider>

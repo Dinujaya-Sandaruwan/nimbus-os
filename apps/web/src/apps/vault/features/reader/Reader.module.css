@@ -22,6 +22,20 @@
   font-style: italic;
 }
 
+.startWriting {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-style: normal;
+  cursor: pointer;
+}
+
+.startWriting:hover {
+  text-decoration: underline;
+}
+
 /* Obsidian's scale: each level a clear step, the top three with more air above. */
 .h1,
 .h2,

@@ -206,6 +206,7 @@ export function NotePane({
             listed={listed}
             onToggleTask={(line) => void store.toggleTask(rel, line)}
             onChangeProperty={(at, value) => void store.setProperty(rel, at, value)}
+            onStartWriting={() => onModeChange('edit')}
             target={tab.target}
             arrival={arrival}
             onLeave={(view, moved) => leaveView(place, 'read', length, view, moved)}
