@@ -74,22 +74,38 @@ export interface TagNode {
   children: TagNode[];
 }
 
+/**
+ * Tags nested by their slashes. A parent is there even if nothing uses it on its own,
+ * as #area/work means there's an area, and counts each note under it once.
+ */
 export function tagTree(tags: ReadonlyMap<string, ReadonlySet<string>>): TagNode[] {
   const roots: TagNode[] = [];
-  const byName = new Map<string, TagNode>();
-  for (const name of [...tags.keys()].sort()) {
+  const nodes = new Map<string, { node: TagNode; notes: Set<string> }>();
+
+  const place = (name: string) => {
+    const known = nodes.get(name);
+    if (known) return known;
     const at = name.lastIndexOf('/');
-    const node: TagNode = {
-      tag: name,
-      label: name.slice(at + 1),
-      count: tags.get(name)?.size ?? 0,
-      children: [],
+    const entry = {
+      node: { tag: name, label: name.slice(at + 1), count: 0, children: [] },
+      notes: new Set<string>(),
     };
-    byName.set(name, node);
-    const parent = at === -1 ? null : byName.get(name.slice(0, at));
-    (parent ? parent.children : roots).push(node);
+    nodes.set(name, entry);
+    (at === -1 ? roots : place(name.slice(0, at)).node.children).push(entry.node);
+    return entry;
+  };
+
+  for (const [name, notes] of tags) {
+    for (let upTo = name; upTo; upTo = upTo.slice(0, Math.max(0, upTo.lastIndexOf('/')))) {
+      const { notes: under } = place(upTo);
+      for (const note of notes) under.add(note);
+    }
   }
-  return roots;
+  for (const { node, notes } of nodes.values()) {
+    node.count = notes.size;
+    node.children.sort((a, b) => a.label.localeCompare(b.label));
+  }
+  return roots.sort((a, b) => a.label.localeCompare(b.label));
 }
 
 /** Notes only: attachments aren't places in the graph or the switcher. */

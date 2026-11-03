@@ -63,3 +63,27 @@ describe('tagTree', () => {
     ]);
   });
 });
+
+describe('tagTree nesting', () => {
+  const tree = (entries: Record<string, string[]>) =>
+    tagTree(new Map(Object.entries(entries).map(([tag, notes]) => [tag, new Set(notes)])));
+
+  it('makes a parent for a tag nothing uses on its own', () => {
+    const [area] = tree({ 'area/work/deep': ['a.md'] });
+    expect(area?.tag).toBe('area');
+    expect(area?.children[0]?.tag).toBe('area/work');
+    expect(area?.children[0]?.children[0]?.label).toBe('deep');
+  });
+
+  it('counts a note once however many tags under a parent it has', () => {
+    const [area] = tree({ area: ['a.md'], 'area/x': ['a.md', 'b.md'], 'area/y': ['c.md'] });
+    expect(area?.count).toBe(3);
+    expect(area?.children.map(({ count }) => count)).toEqual([2, 1]);
+  });
+
+  it('sorts by name at every level, whatever order they come in', () => {
+    const roots = tree({ 'b/z': ['1'], 'b/a': ['1'], 'a-b': ['1'], a: ['1'], 'a/c': ['1'] });
+    expect(roots.map(({ tag }) => tag)).toEqual(['a', 'a-b', 'b']);
+    expect(roots[2]?.children.map(({ label }) => label)).toEqual(['a', 'z']);
+  });
+});
