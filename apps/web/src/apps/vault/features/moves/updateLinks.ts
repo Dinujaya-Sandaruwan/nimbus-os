@@ -2,21 +2,12 @@
  * Puts right every note that links to something just moved, so a rename or a drag
  * in the tree never leaves broken links behind.
  */
-import type { DocumentStore } from '../../shared/data/DocumentStore';
+import { changeNote, type NoteVault } from '../../shared/data/changeNote';
 import type { VaultIndex } from '../../shared/data/VaultIndex';
-import { decodeNote, encodeNote } from '../../shared/decode';
 import type { NoteFacts } from '../../shared/markdown/facts';
 import { isNote, movedPath, Resolver } from '../../shared/resolve';
-import type { VaultIo } from '../../shared/types';
 
 import { rewriteLinks, type Move, type MoveWorld } from './rewriteLinks';
-
-interface Vault {
-  root: string;
-  io: VaultIo;
-  index: VaultIndex;
-  store: DocumentStore;
-}
 
 /** What the index knew just before the move, since it moves on once it hears of it. */
 export interface BeforeMove {
@@ -57,43 +48,12 @@ function candidates({ files, facts }: BeforeMove, world: MoveWorld): string[] {
   });
 }
 
-/** Changes one note, through the store if it's open so its editor and saving stay in step. */
-async function updateNote(
-  vault: Vault,
-  rel: string,
-  world: MoveWorld,
-  write: boolean,
-): Promise<boolean> {
-  const { root, io, index, store } = vault;
-  const home = movedPath(rel, world.move.from, world.move.to);
-  const open = store.get(home);
-  if (open.status === 'ready') {
-    const text = rewriteLinks(open.text, rel, world);
-    if (text === open.text) return false;
-    if (!write) return true;
-    store.edit(home, text);
-    if (!(await store.save(home))) throw new Error('Not saved');
-    return true;
-  }
-  const path = `${root}/${home}`;
-  const decoded = decodeNote(await io.read(path));
-  // Not valid UTF-8: it can't be written back without losing bytes.
-  if (!decoded) return false;
-  const text = rewriteLinks(decoded.text, rel, world);
-  if (text === decoded.text) return false;
-  if (!write) return true;
-  await io.write(path, encodeNote(text, decoded));
-  const entry = await io.stat(path);
-  if (entry) index.ingest(home, text, entry);
-  return true;
-}
-
 /**
  * Call once the move has happened. With `write` off it only counts, for telling
  * someone whose vault is set not to update links what that's left behind.
  */
 export async function updateLinks(
-  vault: Vault,
+  vault: NoteVault,
   prior: BeforeMove,
   move: Move,
   write = true,
@@ -107,7 +67,10 @@ export async function updateLinks(
   // One at a time, as a low-end computer has the whole vault to get through.
   for (const rel of candidates(prior, world)) {
     try {
-      if (await updateNote(vault, rel, world, write)) result.changed++;
+      const home = movedPath(rel, move.from, move.to);
+      if (await changeNote(vault, home, (text) => rewriteLinks(text, rel, world), write)) {
+        result.changed++;
+      }
     } catch {
       result.failed.push(movedPath(rel, move.from, move.to));
     }
