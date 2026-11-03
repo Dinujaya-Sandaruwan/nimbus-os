@@ -51,7 +51,7 @@ export function TerminalView({
     const terminal = new Terminal({
       fontFamily: "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace",
       fontSize,
-      lineHeight: 1.15,
+      lineHeight: 1.3,
       cursorBlink: true,
       cursorStyle: 'bar',
       allowProposedApi: true,
