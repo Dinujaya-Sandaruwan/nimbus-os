@@ -160,7 +160,6 @@
 .volume input:focus-visible,
 .panel button:focus-visible,
 .resume button:focus-visible,
-.upNext button:focus-visible,
 .failure button:focus-visible {
   outline: 2px solid #ff9d4d;
   outline-offset: 1px;
@@ -549,7 +548,6 @@
 }
 
 .resume button,
-.upNext button,
 .failure button {
   display: inline-flex;
   align-items: center;
@@ -567,46 +565,8 @@
 }
 
 .resume button:hover,
-.upNext button:hover,
 .failure button:hover {
   background: rgb(255 255 255 / 26%);
-}
-
-.upNext {
-  position: absolute;
-  right: 16px;
-  bottom: 104px;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: min(300px, 70cqw);
-  padding: 14px;
-  border-radius: 14px;
-  background: rgb(20 20 24 / 90%);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 60%);
-}
-
-.upNext span {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: rgb(255 255 255 / 66%);
-}
-
-.upNext strong {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.upNext div {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.upNext div button:first-child {
-  background: #fff;
-  color: #111;
 }
 
 .failure {
@@ -855,8 +815,7 @@
     width: 56px;
   }
 
-  .resume,
-  .upNext {
+  .resume {
     bottom: 96px;
   }
 }

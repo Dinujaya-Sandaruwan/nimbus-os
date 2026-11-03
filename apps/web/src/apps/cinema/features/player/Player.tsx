@@ -9,6 +9,7 @@ import { usePrefs } from '../../shared/prefs';
 import { chapterAt, clock, worthResuming } from '../../shared/time';
 
 import { Controls, type PanelId } from './Controls';
+import { Finished, UpNextCard } from './EndCard';
 import {
   audioTracksOf,
   chooseAudioTrack,
@@ -248,6 +249,11 @@ export function Player({
 
   const stopAtEnd = sleep === 'end';
 
+  const leave = () => {
+    if (fullscreen) void document.exitFullscreen();
+    onBack();
+  };
+
   // Up next, counted down on screen so that it can be stopped.
   useEffect(() => {
     if (!video || !next || stopAtEnd) return undefined;
@@ -272,6 +278,18 @@ export function Player({
     }, 1000);
     return () => clearTimeout(timer);
   }, [countdown, next, onPlay]);
+
+  // Going back to watch more means the viewer isn't done with this one yet.
+  useEffect(() => {
+    if (!video) return undefined;
+    const stop = () => setCountdown(null);
+    video.addEventListener('play', stop);
+    video.addEventListener('seeking', stop);
+    return () => {
+      video.removeEventListener('play', stop);
+      video.removeEventListener('seeking', stop);
+    };
+  }, [video]);
 
   const playNext = useMemo(() => (next ? () => onPlay(next) : undefined), [next, onPlay]);
   const playPrevious = useMemo(
@@ -567,18 +585,23 @@ export function Player({
       )}
 
       {countdown !== null && next && (
-        <div className={styles.upNext}>
-          <span>Up next in {countdown}</span>
-          <strong>{next.title}</strong>
-          <div>
-            <button type="button" onClick={() => onPlay(next)}>
-              <Play size={14} fill="currentColor" /> Play Now
-            </button>
-            <button type="button" onClick={() => setCountdown(null)}>
-              Cancel
-            </button>
-          </div>
-        </div>
+        <UpNextCard
+          next={next}
+          seconds={countdown}
+          onPlay={() => onPlay(next)}
+          onCancel={() => setCountdown(null)}
+        />
+      )}
+
+      {state.ended && countdown === null && !failed && (
+        <Finished
+          title={film.title}
+          poster={poster}
+          next={next}
+          onReplay={toggle}
+          onNext={() => playNext?.()}
+          onBack={leave}
+        />
       )}
 
       {failed && (
@@ -613,10 +636,7 @@ export function Player({
           aria-label="Back to all videos"
           title="Back to all videos"
           onPointerDown={(event) => event.stopPropagation()}
-          onClick={() => {
-            if (fullscreen) void document.exitFullscreen();
-            onBack();
-          }}
+          onClick={leave}
         >
           <ArrowLeft size={18} />
         </button>
@@ -688,6 +708,7 @@ export function Player({
         />
         <Controls
           playing={state.playing}
+          ended={state.ended}
           time={state.time}
           duration={state.duration}
           volume={volume}

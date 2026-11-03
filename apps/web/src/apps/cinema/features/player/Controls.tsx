@@ -50,6 +50,7 @@ function IconButton({ label, onClick, children, className, pressed, disabled }: 
 
 interface Props {
   playing: boolean;
+  ended: boolean;
   time: number;
   duration: number;
   volume: number;
@@ -73,6 +74,7 @@ interface Props {
 /** The row of buttons under the timeline. */
 export function Controls({
   playing,
+  ended,
   time,
   duration,
   volume,
@@ -100,11 +102,13 @@ export function Controls({
     <div className={styles.buttons}>
       <div className={styles.group}>
         <IconButton
-          label={playing ? 'Pause' : 'Play'}
+          label={ended ? 'Play again' : playing ? 'Pause' : 'Play'}
           className={styles.playButton}
           onClick={onToggle}
         >
-          {playing ? (
+          {ended ? (
+            <RotateCcw size={22} strokeWidth={2.4} />
+          ) : playing ? (
             <Pause size={22} fill="currentColor" />
           ) : (
             <Play size={22} fill="currentColor" />
