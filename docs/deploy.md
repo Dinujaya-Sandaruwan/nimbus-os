@@ -73,7 +73,10 @@ node tools/image/scripts/pack-projects.mjs --dry-run --list=/tmp/pack.txt
 pack leaves out browser profiles, credential files, databases, logs, dumps
 and archives, and removes credentials it recognises from source files. These
 rules go by names and patterns, so they can miss things: read both lists. A
-secret that was ever published must be changed where it's used. To deploy
+secret that was ever published must be changed where it's used. Projects listed under
+`withHistory` carry their `.git`, unless a scan of every commit finds a
+credential or a data file in it; the report names those. `demoPasswords` lists
+passwords of demo logins that projects document, which stay as they are. To deploy
 without the pack, delete `apps/web/public/images/projects` before building.
 
 The pack is currently about 3.2 GB in about 50,000 files. Most of that is

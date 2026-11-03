@@ -87,7 +87,7 @@ export function removeBrowserProfiles(tree, parent = '') {
   for (const [name, sub] of Object.entries(tree)) {
     if (sub === null) continue;
     if (isBrowserProfile(sub)) {
-      delete tree[name];
+      Reflect.deleteProperty(tree, name);
       removed.push(parent + name);
     } else {
       removed.push(...removeBrowserProfiles(sub, `${parent}${name}/`));
@@ -181,15 +181,18 @@ const NOT_SCANNED = /(\.min\.(js|css)|\.map|lock\.json|lock\.yaml|\.lock)$/i;
 /**
  * Removes credentials from a text file. Returns the cleaned text and the kinds
  * of credential found (never their values), or null when there's nothing to do
- * or the file isn't text.
+ * or the file isn't text. Matches holding a value in `keep` stay: demo passwords
+ * that a project's README documents would otherwise stop it working.
  */
-export function redactCredentials(name, data) {
+export function redactCredentials(name, data, { keep = [] } = {}) {
   if (NOT_SCANNED.test(name) || data.includes(0)) return null;
   const text = data.toString('utf8');
   let clean = text;
   const kinds = [];
   for (const { kind, pattern, replace } of CREDENTIALS) {
-    const next = clean.replace(pattern, replace);
+    const next = clean.replace(pattern, (match, ...groups) =>
+      keep.some((value) => match.includes(value)) ? match : replace(match, ...groups),
+    );
     if (next !== clean) kinds.push(kind);
     clean = next;
   }

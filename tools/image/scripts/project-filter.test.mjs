@@ -118,6 +118,12 @@ test('removes tokens and the settings in scripts', () => {
   assert.equal(redact('deploy.sh', 'API_KEY=$FROM_THE_VAULT'), null);
 });
 
+test('keeps the demo passwords it is told about, and only those', () => {
+  const text = `$password = 'mayura-admin';\n$pwd = 'correct-horse';`;
+  const result = redactCredentials('c.php', Buffer.from(text), { keep: ['mayura-admin'] });
+  assert.equal(result.text, `$password = 'mayura-admin';\n$pwd = 'REDACTED';`);
+});
+
 test('removes a whole private key block', () => {
   const block = '-----BEGIN RSA PRIVATE KEY-----\nabc\ndef\n-----END RSA PRIVATE KEY-----';
   assert.equal(redact('deploy.sh', `before\n${block}\nafter`).text, 'before\nREDACTED\nafter');

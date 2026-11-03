@@ -26,6 +26,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { constants, gzipSync, zstdCompress } from 'node:zlib';
 
+import { scanHistory } from './history-scan.mjs';
 import {
   COMPRESSED,
   GENERATED_DIRS,
@@ -49,6 +50,8 @@ const outDir = join(repo, 'apps', 'web', 'public', 'images', 'projects');
 /** Not in out/: the image build publishes everything there. */
 const reportPath = join(here, '..', 'projects-report.txt');
 const withHistory = new Set(config.withHistory);
+/** Passwords of demo logins that projects document; not secrets, and needed to sign in. */
+const keep = config.demoPasswords ?? [];
 
 /** The emulator reads a whole file into memory the first time it's opened. */
 const MAX_FILE = 20 * 1024 * 1024;
@@ -69,6 +72,7 @@ const report = {
   browserProfiles: [],
   secretFiles: [],
   privateData: [],
+  historyLeftOut: [],
   redacted: [],
   tooLarge: [],
   unreadable: [],
@@ -131,7 +135,7 @@ async function packFile(path, name, st, inHistory) {
     return null;
   }
   if (!inHistory && data.length <= MAX_SCANNED) {
-    const cleaned = redactCredentials(name, data);
+    const cleaned = redactCredentials(name, data, { keep });
     if (cleaned) {
       data = Buffer.from(cleaned.text);
       report.redacted.push(`${shown}  (${cleaned.kinds.join(', ')})`);
@@ -232,6 +236,14 @@ async function listAny(dir, tree, withGit) {
   else await listFolder(dir, tree);
 }
 
+/** Whether a project's .git goes in the pack: asked for, and nothing to hide in it. */
+async function historyTravels(project, dir) {
+  if (!withHistory.has(project)) return false;
+  const found = await scanHistory(dir, { keep });
+  if (found.length) report.historyLeftOut.push(`${project}: ${found.join(', ')}`);
+  return found.length === 0;
+}
+
 /** A folder of projects: its loose files, then each project. */
 async function listProjects(name) {
   const base = join(sourceRoot, name);
@@ -243,7 +255,7 @@ async function listProjects(name) {
     if (!st.isDirectory()) {
       tree[entry] = null;
     } else if (!GENERATED_DIRS.has(entry)) {
-      await listAny(path, folder(tree, entry), withHistory.has(`${name}/${entry}`));
+      await listAny(path, folder(tree, entry), await historyTravels(`${name}/${entry}`, path));
     }
   }
   return tree;
@@ -285,6 +297,9 @@ const lines = [
   `Credentials removed from the contents (${report.redacted.length}):`,
   ...report.redacted.sort(),
   '',
+  `Git history left out, since it holds these (${report.historyLeftOut.length}):`,
+  ...report.historyLeftOut.sort(),
+  '',
   `Left out for size, over ${MAX_FILE / 1e6} MB (${report.tooLarge.length}):`,
   ...report.tooLarge.sort(),
   '',
@@ -316,5 +331,5 @@ console.log(
 console.log(
   `left out: ${report.browserProfiles.length} browser profiles, ${report.secretFiles.length} credential files, ` +
     `${report.privateData.length} data files, ${report.tooLarge.length} over the size limit; ` +
-    `removed credentials from ${report.redacted.length} files. See ${relative(repo, reportPath)}`,
+    `removed credentials from ${report.redacted.length} files, kept history out of ${report.historyLeftOut.length}. See ${relative(repo, reportPath)}`,
 );
