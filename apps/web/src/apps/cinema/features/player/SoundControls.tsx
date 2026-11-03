@@ -40,6 +40,7 @@ export function SoundControls({ tracks, onTrack, delay, onDelay }: Props) {
         step={0.05}
         onChange={onDelay}
       />
+      <p className={styles.hint}>Later only: browsers can't play sound ahead of the picture.</p>
       {tracks.length > 1 && (
         <div className={styles.chips} role="group" aria-label="Sound track">
           {tracks.map((track) => (
