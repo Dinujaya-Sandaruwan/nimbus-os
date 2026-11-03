@@ -11,6 +11,7 @@ describe('parseQuery', () => {
       tags: ['work'],
       paths: ['daily'],
       files: ['plan'],
+      without: { tags: [], paths: [], files: [] },
     });
     expect(parseQuery('tag:"a b"').tags).toEqual(['a b']);
     expect(isEmptyQuery(parseQuery('   '))).toBe(true);
@@ -76,6 +77,22 @@ describe('matchNote', () => {
   it('can still match an unread note on its name, without lines to show', () => {
     expect(hit('plan', null, 'Plan.md')).toEqual({ rel: 'Plan.md', snippets: [], count: 0 });
     expect(hit('words', null, 'Plan.md')).toBeNull();
+  });
+});
+
+describe('filters with a dash', () => {
+  it('leaves out notes under a tag, path or name', () => {
+    expect(hit('foo -tag:#work', 'foo', 'N.md', ['Work/Deep'])).toBeNull();
+    expect(hit('foo -tag:work', 'foo', 'N.md', ['workshop'])).not.toBeNull();
+    expect(hit('foo -path:daily', 'foo', 'Daily/1.md')).toBeNull();
+    expect(hit('foo -path:daily', 'foo', 'Other/1.md')).not.toBeNull();
+    expect(hit('foo -file:"big plan"', 'foo', 'Big Plan.md')).toBeNull();
+    expect(hit('foo -file:plan', 'foo', 'Plan/Other.md')).not.toBeNull();
+  });
+
+  it('counts as a query with nothing else', () => {
+    expect(isEmptyQuery(parseQuery('-tag:a'))).toBe(false);
+    expect(hit('-path:daily', 'foo', 'Other/1.md')).not.toBeNull();
   });
 });
 

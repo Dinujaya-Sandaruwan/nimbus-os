@@ -12,25 +12,34 @@ export interface SearchQuery {
   tags: string[];
   paths: string[];
   files: string[];
+  /** The same filters written with a dash: notes matching any of these are left out. */
+  without: { tags: string[]; paths: string[]; files: string[] };
 }
 
 const TOKEN = /(-?)(?:(tag|path|file):)?(?:"([^"]*)"?|(\S+))/gi;
 
 export function parseQuery(raw: string): SearchQuery {
-  const query: SearchQuery = { terms: [], tags: [], paths: [], files: [] };
+  const query: SearchQuery = {
+    terms: [],
+    tags: [],
+    paths: [],
+    files: [],
+    without: { tags: [], paths: [], files: [] },
+  };
   for (const match of raw.matchAll(TOKEN)) {
     const value = (match[3] ?? match[4] ?? '').toLowerCase();
     if (!value) continue;
     const dash = match[1] ?? '';
+    const filters = dash ? query.without : query;
     switch (match[2]?.toLowerCase()) {
       case 'tag':
-        query.tags.push(value.replace(/^#/, ''));
+        filters.tags.push(value.replace(/^#/, ''));
         break;
       case 'path':
-        query.paths.push(value);
+        filters.paths.push(value);
         break;
       case 'file':
-        query.files.push(value);
+        filters.files.push(value);
         break;
       default:
         query.terms.push(dash + value);
@@ -39,8 +48,10 @@ export function parseQuery(raw: string): SearchQuery {
   return query;
 }
 
-export const isEmptyQuery = (query: SearchQuery) =>
-  !query.terms.length && !query.tags.length && !query.paths.length && !query.files.length;
+export const isEmptyQuery = ({ terms, tags, paths, files, without }: SearchQuery) =>
+  ![terms, tags, paths, files, without.tags, without.paths, without.files].some(
+    (list) => list.length,
+  );
 
 export interface Snippet {
   line: number;
@@ -95,11 +106,13 @@ export function passesFilters(query: SearchQuery, rel: string, facts: NoteFacts 
   const title = noteTitle(rel).toLowerCase();
   if (!query.paths.every((part) => path.includes(part))) return false;
   if (!query.files.every((part) => title.includes(part))) return false;
-  if (!query.tags.length) return true;
+  const { without } = query;
+  if (without.paths.some((part) => path.includes(part))) return false;
+  if (without.files.some((part) => title.includes(part))) return false;
   const tags = (facts?.tags ?? []).map((tag) => tag.toLowerCase());
-  return query.tags.every((wanted) =>
-    tags.some((tag) => tag === wanted || tag.startsWith(`${wanted}/`)),
-  );
+  const hasTag = (wanted: string) =>
+    tags.some((tag) => tag === wanted || tag.startsWith(`${wanted}/`));
+  return query.tags.every(hasTag) && !without.tags.some(hasTag);
 }
 
 /** A note's hit for a query, or null. `text` is null when it couldn't be read. */
