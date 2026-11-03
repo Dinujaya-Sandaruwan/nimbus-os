@@ -504,6 +504,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The OS is now Pepol OS, with the tagline ගන්න අපේ දේ. A papaya logo replaces the
+  cloud on the boot screen, menu bar, About, Settings, browser tab and in the room
+  of the intro. Every menu, dialog, message and document it writes uses the new
+  name, and so do the machine name and greeting in Terminal. The web browser's own
+  pages are pepol:start and pepol:history; old addresses still work.
+- Saved machines, settings and files carry over. Their storage keeps its old
+  names, and so do the system's files inside Linux (such as /etc/nimbus).
 - The seven built-in wallpapers are redrawn at 4K with real light, water and
   atmosphere, so they stay sharp and free of banding on large screens. Their
   names are the same and your chosen wallpaper stays selected.
