@@ -1,5 +1,5 @@
 import { BookOpen, ChevronLeft, ChevronRight, PencilLine, Trash2 } from 'lucide-react';
-import { useRef, type RefObject } from 'react';
+import { useMemo, useRef, type RefObject } from 'react';
 
 import { openInCode } from '@/system/open';
 
@@ -9,6 +9,7 @@ import { preloadNoteEditor } from '../features/editor/preload';
 import { Breadcrumb } from '../features/note/Breadcrumb';
 import { InlineTitle } from '../features/note/InlineTitle';
 import { StatusBar, type SaveState } from '../features/note/StatusBar';
+import { makeDrawer } from '../features/reader/drawer';
 import { NoteReader } from '../features/reader/NoteReader';
 import type { Tab, TabMode } from '../features/tabs/tabs';
 import { useDocument } from '../shared/data/useDocument';
@@ -66,6 +67,18 @@ export function NotePane({
   const length = ready ? doc.text.length : 0;
   const arrival = (width: number) => arriveAt(place, mode, length, width);
   const body = useRef<HTMLDivElement>(null);
+  const draw = useMemo(
+    () =>
+      makeDrawer({
+        rel,
+        root,
+        io,
+        index,
+        nav,
+        resolveFrom: (from) => (linked) => resolver.resolve(linked, from),
+      }),
+    [rel, root, io, index, nav, resolver],
+  );
   let save: SaveState = 'saved';
   if (doc.saving) save = 'saving';
   else if (doc.saveError !== null) save = 'failed';
@@ -215,6 +228,7 @@ export function NotePane({
             nav={nav}
             resolve={(linked) => resolver.resolve(linked, rel)}
             listed={listed}
+            draw={draw}
             handle={editor}
             onTopLine={onTopLine}
           />

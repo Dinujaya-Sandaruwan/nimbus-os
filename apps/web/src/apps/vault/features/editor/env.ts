@@ -1,5 +1,6 @@
 import { Facet, StateEffect } from '@codemirror/state';
 
+import type { BlockDrawer } from '../../shared/blockDrawer';
 import type { VaultIndex } from '../../shared/data/VaultIndex';
 import type { NotePreviews } from '../../shared/preview';
 import type { VaultIo, VaultNavigator } from '../../shared/types';
@@ -18,6 +19,8 @@ export interface EditorEnv {
   notes: readonly string[];
   /** Whatever draws a note's preview for a link the pointer rests on. */
   previews: NotePreviews | null;
+  /** Whatever draws callouts, raw HTML and properties as the reader does. */
+  draw: BlockDrawer | null;
   /** The text after the user changed it. */
   onChange: (text: string) => void;
   onSourceChange: (source: boolean) => void;

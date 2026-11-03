@@ -1,0 +1,111 @@
+import { WidgetType, type EditorView } from '@codemirror/view';
+
+import type { Drawn, DrawnContext, DrawnPart } from '../../shared/blockDrawer';
+import { parseFrontmatter } from '../../shared/markdown/frontmatter';
+
+import { editorEnv } from './env';
+import { footnoteNumbersOf } from './footnotes';
+import { toggleTaskAt } from './widgets';
+
+const LINE_HEIGHT = 26;
+const FRAME_HEIGHT = 28;
+
+/** What's in a drawn block to use, rather than a place to put the caret. */
+const INTERACTIVE =
+  'a,button,summary,input,textarea,select,label,img,video,audio,[role="button"],[data-note-target]';
+
+const held = new WeakMap<HTMLElement, { drawn: Drawn; observer: ResizeObserver | null }>();
+
+/**
+ * Part of a note drawn by the reader, in place of its source: a callout, raw HTML or the
+ * properties. Its height settles after the fact, so the editor is told when it does.
+ */
+export class DrawnWidget extends WidgetType {
+  constructor(
+    readonly kind: 'blocks' | 'properties',
+    readonly source: string,
+    readonly listed: boolean,
+    readonly footnoteKey: string,
+  ) {
+    super();
+  }
+  override eq(other: DrawnWidget) {
+    return (
+      other.kind === this.kind &&
+      other.source === this.source &&
+      other.listed === this.listed &&
+      other.footnoteKey === this.footnoteKey
+    );
+  }
+  private part(view: EditorView, dom: () => HTMLElement): DrawnPart {
+    if (this.kind === 'properties') {
+      return {
+        kind: 'properties',
+        frontmatter: parseFrontmatter(this.source.split('\n')) ?? { properties: [], endLine: 0 },
+      };
+    }
+    return {
+      kind: 'blocks',
+      source: this.source,
+      onToggleTask: (line) => {
+        const { doc } = view.state;
+        const first = doc.lineAt(view.posAtDOM(dom())).number;
+        if (first + line > doc.lines) return;
+        const change = toggleTaskAt(view.state, doc.line(first + line).from);
+        if (change) view.dispatch(change);
+      },
+    };
+  }
+  private context(view: EditorView): DrawnContext {
+    return {
+      listed: this.listed,
+      previews: view.state.facet(editorEnv).current?.previews ?? null,
+      scroller: view.scrollDOM,
+      footnotes: footnoteNumbersOf(view.state.doc),
+    };
+  }
+  toDOM(view: EditorView) {
+    const host = document.createElement('div');
+    host.className = `cm-vDrawn cm-vDrawn-${this.kind}`;
+    const draw = view.state.facet(editorEnv).current?.draw;
+    if (draw) {
+      const drawn = draw(
+        host,
+        this.part(view, () => host),
+        this.context(view),
+      );
+      const observer =
+        typeof ResizeObserver === 'undefined'
+          ? null
+          : new ResizeObserver(() => {
+              view.requestMeasure();
+            });
+      observer?.observe(host);
+      held.set(host, { drawn, observer });
+    }
+    return host;
+  }
+  /** Drawn over rather than replaced, so an edit from inside it keeps the focus there. */
+  override updateDOM(dom: HTMLElement, view: EditorView) {
+    const parts = held.get(dom);
+    if (!parts || !dom.classList.contains(`cm-vDrawn-${this.kind}`)) return false;
+    parts.drawn.update(
+      this.part(view, () => dom),
+      this.context(view),
+    );
+    return true;
+  }
+  override destroy(dom: HTMLElement) {
+    const parts = held.get(dom);
+    parts?.observer?.disconnect();
+    parts?.drawn.destroy();
+    held.delete(dom);
+  }
+  override get estimatedHeight() {
+    return this.source.split('\n').length * LINE_HEIGHT + FRAME_HEIGHT;
+  }
+  override ignoreEvent(event: Event) {
+    if (this.kind === 'properties') return true;
+    return event.target instanceof Element && event.target.closest(INTERACTIVE) !== null;
+  }
+}

@@ -1,12 +1,12 @@
 import { syntaxTree } from '@codemirror/language';
-import { StateField, type EditorState, type Range } from '@codemirror/state';
+import { StateField, type EditorState, type Range, type Text } from '@codemirror/state';
 import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
 
 import { parseNote, type Block } from '../../shared/markdown/blocks';
-import type { Frontmatter } from '../../shared/markdown/frontmatter';
-import { parseInline } from '../../shared/markdown/inline';
 
+import { DrawnWidget } from './drawnWidget';
 import { editorEnv, refreshPreview } from './env';
+import { footnoteNumbersOf } from './footnotes';
 import { inlinesToDom } from './inlineDom';
 import { isRevealed, revealedLines } from './reveal';
 import { frontmatterOf } from './syntax';
@@ -14,7 +14,8 @@ import { frontmatterOf } from './syntax';
 type TableBlock = Extract<Block, { type: 'table' }>;
 
 const ROW_HEIGHT = 34;
-const PROPERTY_HEIGHT = 28;
+const CALLOUT = /^ {0,3}> ?\[![^\]\s]+\]/;
+const HIDDEN = Decoration.replace({ block: true });
 
 /** A table drawn as a table. Clicking anywhere but a link puts the caret in, which unpacks it. */
 class TableWidget extends WidgetType {
@@ -58,88 +59,87 @@ class TableWidget extends WidgetType {
   }
 }
 
-/** A note's YAML, tucked into a quiet list like Obsidian's properties. */
-class PropertiesWidget extends WidgetType {
-  constructor(
-    readonly source: string,
-    readonly properties: Frontmatter['properties'],
-  ) {
-    super();
+/**
+ * Where a comment that takes whole lines ends, as the reader reads one: from a line that
+ * starts with %% to the next line with %% in it, whatever's between, or the note's end.
+ */
+function commentEnd(doc: Text, from: number): number | null {
+  const first = doc.lineAt(from);
+  if (first.from !== from || !first.text.startsWith('%%')) return null;
+  if (first.text.slice(2).includes('%%')) {
+    return /^%%(?:(?!%%).)*%%\s*$/.test(first.text) ? first.to : null;
   }
-  override eq(other: PropertiesWidget) {
-    return other.source === this.source;
+  for (let at = first.number + 1; at <= doc.lines; at++) {
+    const line = doc.line(at);
+    if (line.text.includes('%%')) return line.to;
   }
-  toDOM(view: EditorView) {
-    const env = view.state.facet(editorEnv).current;
-    const list = document.createElement('dl');
-    list.className = 'cm-vProperties';
-    for (const { key, value } of this.properties) {
-      const name = document.createElement('dt');
-      name.textContent = key;
-      const held = document.createElement('dd');
-      const isTags = /^tags?$/i.test(key);
-      if (value === null || value.length === 0) {
-        held.textContent = 'Empty';
-        held.className = 'cm-vPropertyEmpty';
-      } else if (typeof value === 'string' && !isTags) {
-        held.append(...inlinesToDom(parseInline(value), env));
-      } else {
-        for (const item of typeof value === 'string' ? [value] : value) {
-          const chip = document.createElement('span');
-          chip.className = isTags ? 'cm-vTag' : 'cm-vChip';
-          if (isTags) {
-            const tag = item.replace(/^#/, '');
-            chip.textContent = `#${tag}`;
-            chip.dataset.tag = tag;
-          } else {
-            chip.append(...inlinesToDom(parseInline(item), env));
-          }
-          held.append(chip);
-        }
-      }
-      list.append(name, held);
-    }
-    return list;
-  }
-  override get estimatedHeight() {
-    return this.properties.length * PROPERTY_HEIGHT + 24;
-  }
-  override ignoreEvent() {
-    return false;
-  }
+  return doc.length;
 }
 
 /**
- * Tables and frontmatter replace whole lines, which only a state field may do.
- * Top-level nodes only, so this stays cheap on a long note. Exported for tests.
+ * Tables, callouts, raw HTML, comments and frontmatter replace whole lines, which only a
+ * state field may do. Top-level nodes only, so this stays cheap on a long note. Exported
+ * for tests.
  */
 export function buildBlockDecorations(state: EditorState): DecorationSet {
   const { doc } = state;
   const out: Range<Decoration>[] = [];
+  const env = state.facet(editorEnv).current;
+  const listed = env?.listed ?? false;
+  const footnoteKey = () => [...footnoteNumbersOf(doc).keys()].join();
+
+  const drawn = (kind: DrawnWidget['kind'], source: string, from: number, to: number) => {
+    const widget = new DrawnWidget(
+      kind,
+      source,
+      listed,
+      source.includes('[^') ? footnoteKey() : '',
+    );
+    out.push(Decoration.replace({ widget, block: true }).range(from, to));
+  };
 
   const front = frontmatterOf(doc);
-  if (front && front.properties.length > 0 && !isRevealed(state, 0, front.to)) {
-    out.push(
-      Decoration.replace({
-        widget: new PropertiesWidget(doc.sliceString(0, front.to), front.properties),
-        block: true,
-      }).range(0, front.to),
-    );
+  if (env?.draw && front && front.properties.length > 0 && !isRevealed(state, 0, front.to)) {
+    drawn('properties', doc.sliceString(0, front.to), 0, front.to);
   }
 
+  let skipTo = 0;
   const cursor = syntaxTree(state).cursor();
   if (cursor.firstChild()) {
     do {
-      if (cursor.name !== 'Table' || (front && cursor.from <= front.to)) continue;
-      const { from, to } = cursor;
-      if (doc.lineAt(from).from !== from || doc.lineAt(to).to !== to) continue;
-      if (isRevealed(state, from, to)) continue;
-      const source = doc.sliceString(from, to);
-      const block = parseNote(source).blocks[0];
-      if (block?.type !== 'table') continue;
-      out.push(
-        Decoration.replace({ widget: new TableWidget(source, block), block: true }).range(from, to),
-      );
+      if (front && cursor.from <= front.to) continue;
+      if (cursor.from < skipTo) continue;
+      const { name, from, to } = cursor;
+      if (doc.lineAt(from).from !== from) continue;
+
+      if (name === 'Paragraph' || name === 'CommentBlock') {
+        const end = name === 'CommentBlock' ? doc.lineAt(to).to : commentEnd(doc, from);
+        if (end !== null) {
+          skipTo = end;
+          if (!isRevealed(state, from, end)) out.push(HIDDEN.range(from, end));
+        }
+        continue;
+      }
+
+      if (doc.lineAt(to).to !== to || isRevealed(state, from, to)) continue;
+      if (name === 'Table') {
+        const source = doc.sliceString(from, to);
+        const block = parseNote(source).blocks[0];
+        if (block?.type !== 'table') continue;
+        out.push(
+          Decoration.replace({ widget: new TableWidget(source, block), block: true }).range(
+            from,
+            to,
+          ),
+        );
+      } else if (env?.draw && (name === 'Blockquote' || name === 'HTMLBlock')) {
+        if (name === 'Blockquote' && !CALLOUT.test(doc.lineAt(from).text)) continue;
+        const source = doc.sliceString(from, to);
+        const { blocks } = parseNote(source);
+        const type = blocks[0]?.type;
+        if (blocks.length !== 1 || (type !== 'callout' && type !== 'html')) continue;
+        drawn('blocks', source, from, to);
+      }
     } while (cursor.nextSibling());
   }
   return Decoration.set(out, true);

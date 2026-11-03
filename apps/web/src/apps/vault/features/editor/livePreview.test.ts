@@ -491,9 +491,15 @@ describe('frontmatter', () => {
       });
       return found;
     };
-    expect(block(stateOf(doc))).toEqual([0, doc.indexOf('\n\n#')]);
-    expect(block(withCaret(doc, 5))).toBeNull();
-    expect(block(withCaret(doc, doc.length))).toEqual([0, doc.indexOf('\n\n#')]);
+    const env = {
+      draw: () => ({
+        update: () => undefined,
+        destroy: () => undefined,
+      }),
+    };
+    expect(block(stateOf(doc, env))).toEqual([0, doc.indexOf('\n\n#')]);
+    expect(block(withCaret(doc, 5, env))).toBeNull();
+    expect(block(withCaret(doc, doc.length, env))).toEqual([0, doc.indexOf('\n\n#')]);
   });
 
   it('stays as text if it holds no properties', () => {

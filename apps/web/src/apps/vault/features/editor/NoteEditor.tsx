@@ -13,6 +13,7 @@ import {
 
 import { useLatest } from '@/hooks/useLatest';
 
+import type { BlockDrawer } from '../../shared/blockDrawer';
 import type { VaultIndex } from '../../shared/data/VaultIndex';
 import { PreviewContext } from '../../shared/preview';
 import {
@@ -68,6 +69,8 @@ export interface NoteEditorProps {
   nav: VaultNavigator;
   resolve: (target: string) => string | null;
   listed: boolean;
+  /** Draws what the reader draws, for the blocks shown in place of their source. */
+  draw?: BlockDrawer | undefined;
   handle?: RefObject<NoteEditorHandle | null> | undefined;
 }
 
@@ -159,6 +162,7 @@ export function NoteEditor(props: NoteEditorProps) {
     index: props.index,
     nav: props.nav,
     previews,
+    draw: props.draw ?? null,
     resolve: props.resolve,
     listed,
     notes,
