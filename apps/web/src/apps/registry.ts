@@ -5,6 +5,7 @@ import { CalculatorIcon } from '@/icons/apps/CalculatorIcon';
 import { CodeIcon } from '@/icons/apps/CodeIcon';
 import { FilesIcon } from '@/icons/apps/FilesIcon';
 import { MonitorIcon } from '@/icons/apps/MonitorIcon';
+import { CinemaIcon } from '@/icons/apps/CinemaIcon';
 import { MontageIcon } from '@/icons/apps/MontageIcon';
 import { NotesIcon } from '@/icons/apps/NotesIcon';
 import { CalendarIcon } from '@/icons/apps/CalendarIcon';
@@ -116,6 +117,17 @@ export const APPS: AppManifest[] = [
     load: () => import('./montage/app/MontageApp'),
     window: { width: 1280, height: 800, minWidth: 820, minHeight: 520, titlebar: 'overlay' },
     opens: ['video-project', 'video'],
+  },
+  {
+    id: 'cinema',
+    name: 'Cinema',
+    icon: CinemaIcon,
+    description: 'Watch films with subtitles, chapters and full screen',
+    keywords: ['video', 'player', 'movie', 'film', 'subtitles', 'vlc', 'mkv', 'mp4', 'watch'],
+    load: () => import('./cinema/app/CinemaApp'),
+    window: { width: 1120, height: 680, minWidth: 480, minHeight: 300, titlebar: 'overlay' },
+    opens: ['video'],
+    prefers: ['video'],
   },
   {
     id: 'writer',
