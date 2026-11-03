@@ -8,6 +8,20 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A rebuilt Music with square covers everywhere. Driving Music streams a 57-song
+  playlist through YouTube's official player, which stays on show as the artwork
+  while a song plays, and shuffles by default. My Music plays the files in
+  `~/Music`: add more with a button or by dropping them on the window.
+- Covers come from a song's own tags, then MusicBrainz, the Cover Art Archive and
+  iTunes, then a generated square. Looking one up sends the song's title, artist
+  and album to those services.
+- Songs, Albums, Artists, Playlists, Favourites, Recently Played, search and
+  sorting, with a queue you can reorder, honest shuffle, repeat modes, keyboard
+  shortcuts and system media controls. The queue and your place in it come back
+  when you reopen Music.
+- For your own files: crossfade, near-gapless playback, a ten-band equalizer with
+  presets, a visualizer, and lyrics from a `.lrc` file beside the song. An immersive
+  Now Playing view takes its colour from the cover.
 - Books, a reader for your EPUBs and PDFs and now what opens them by default.
   The library is a shelf of real covers with Continue Reading, filters, sorting
   and search, and it picks up changes to `~/Books`. Each book keeps its place
