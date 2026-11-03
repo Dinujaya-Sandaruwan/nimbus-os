@@ -42,6 +42,14 @@ describe('matchNote', () => {
     ]);
   });
 
+  it('shows a line as it reads, unless the match is in its markup', () => {
+    const found = hit('foo', '### The **foo** one');
+    expect(found?.snippets[0]).toEqual({ line: 0, text: 'The foo one', ranges: [[4, 7]] });
+    expect(hit('example', '[site](https://example.com)')?.snippets[0]?.text).toBe(
+      '[site](https://example.com)',
+    );
+  });
+
   it('shows no more than a few lines, while counting them all', () => {
     const found = hit('x', Array(9).fill('x').join('\n'));
     expect(found?.snippets).toHaveLength(3);

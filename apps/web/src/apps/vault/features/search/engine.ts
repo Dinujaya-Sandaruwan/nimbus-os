@@ -6,6 +6,8 @@
 import type { NoteFacts } from '../../shared/markdown/facts';
 import { noteTitle } from '../../shared/resolve';
 
+import { plainLine } from './plainLine';
+
 export interface SearchQuery {
   /** Lower-cased words and phrases, all of which must appear. */
   terms: string[];
@@ -156,7 +158,9 @@ export function matchNote(
     if (!ranges.length) continue;
     count++;
     if (snippets.length < MAX_SNIPPETS) {
-      const shown = line.trim();
+      // A match in the markup itself, like a link's address, needs the markup to be shown.
+      const plain = plainLine(line);
+      const shown = rangesIn(plain, wanted).length ? plain : line.trim();
       snippets.push({ line: index, ...cut(shown, rangesIn(shown, wanted)) });
     }
   }
