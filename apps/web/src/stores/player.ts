@@ -195,7 +195,10 @@ function outputVolume(): number {
 }
 
 const events: EngineEvents = {
-  time: (seconds) => usePlayerStore.setState({ time: seconds }),
+  time: (seconds) => {
+    usePlayerStore.setState({ time: seconds });
+    updatePositionState();
+  },
   duration: (seconds) => {
     if (Number.isFinite(seconds)) usePlayerStore.setState({ duration: seconds });
   },
@@ -656,6 +659,22 @@ export function restoreQueue(saved: RestoredQueue, options: PlayOptions = {}): v
 }
 
 /* ------------------------------------------------------ media keys */
+
+/** Keeps the operating system's media controls showing the right position. */
+function updatePositionState(): void {
+  if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+  const { time, duration, rate } = usePlayerStore.getState();
+  if (!Number.isFinite(duration) || duration <= 0) return;
+  try {
+    navigator.mediaSession.setPositionState({
+      duration,
+      playbackRate: rate,
+      position: Math.min(time, duration),
+    });
+  } catch {
+    // Some browsers refuse odd positions while a track is changing.
+  }
+}
 
 function updateMediaSession(track: Track): void {
   if (!('mediaSession' in navigator)) return;
