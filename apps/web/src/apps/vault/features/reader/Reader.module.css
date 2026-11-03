@@ -3,6 +3,8 @@
   inset: 0;
   overflow: auto;
   overflow-wrap: anywhere;
+  /* A note too short to scroll sits in exactly the same place as a long one. */
+  scrollbar-gutter: stable both-edges;
   outline: none;
 }
 

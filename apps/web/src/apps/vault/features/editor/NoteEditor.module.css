@@ -44,6 +44,8 @@
 
 .editor :global(.cm-editor) :global(.cm-scroller) {
   overflow: auto;
+  /* A note too short to scroll sits in exactly the same place as a long one. */
+  scrollbar-gutter: stable both-edges;
   justify-content: center;
   font-family: var(--font-sans);
   overflow-anchor: none;

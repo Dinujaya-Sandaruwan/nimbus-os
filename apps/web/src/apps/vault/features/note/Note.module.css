@@ -58,6 +58,9 @@
   top: 0;
   right: 0;
   left: 0;
+  overflow: hidden;
+  /* The same room as the note's scrollers keep, so it lines up with the text below. */
+  scrollbar-gutter: stable both-edges;
   pointer-events: none;
   will-change: transform;
 }
