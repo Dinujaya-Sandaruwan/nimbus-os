@@ -50,6 +50,10 @@
   background: linear-gradient(rgb(0 0 0 / 72%), rgb(0 0 0 / 0%));
 }
 
+.player[data-resume] .top {
+  padding-right: 236px;
+}
+
 .player[data-fullscreen] .top {
   padding-left: 16px;
 }
@@ -491,10 +495,11 @@
   }
 }
 
+/* In the top row, where no subtitle ever goes. */
 .resume {
   position: absolute;
-  bottom: 104px;
-  left: 16px;
+  top: 12px;
+  right: 16px;
   z-index: 5;
   display: flex;
   align-items: center;
@@ -588,10 +593,6 @@
 
   .volume input {
     width: 56px;
-  }
-
-  .resume {
-    bottom: 96px;
   }
 }
 

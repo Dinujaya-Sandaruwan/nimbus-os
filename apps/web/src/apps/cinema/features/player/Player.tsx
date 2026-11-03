@@ -213,6 +213,16 @@ export function Player({
     return () => clearTimeout(timer);
   }, [resumed]);
 
+  // Going somewhere else makes the note old news. The seek that resumed the film isn't one of them.
+  useEffect(() => {
+    if (!video || resumed === null) return undefined;
+    const onSeeking = () => {
+      if (Math.abs(video.currentTime - resumed) > 1) setResumed(null);
+    };
+    video.addEventListener('seeking', onSeeking);
+    return () => video.removeEventListener('seeking', onSeeking);
+  }, [video, resumed]);
+
   useSavedPlace(video, film.id);
 
   useEffect(() => {
@@ -471,6 +481,7 @@ export function Player({
   const failed = problem !== null || state.errorCode !== null;
   const hevc = meta?.codec.toLowerCase() === 'hevc';
   const preparing = !loaded;
+  const showResume = !picture.host && !state.ended && countdown === null;
 
   return (
     <div
@@ -481,6 +492,7 @@ export function Player({
       data-chrome-idle={!controlsShowing || undefined}
       data-dragging={dragging || undefined}
       data-panel={panel ?? undefined}
+      data-resume={(showResume && resumed !== null) || undefined}
       tabIndex={-1}
       onKeyDown={takeKey}
       // A picture given another shape leaves bars of the player showing: they act as the picture.
@@ -592,7 +604,7 @@ export function Player({
         />
       )}
 
-      {resumed !== null && (
+      {showResume && resumed !== null && (
         <ResumeNote
           at={resumed}
           onStartOver={() => {
