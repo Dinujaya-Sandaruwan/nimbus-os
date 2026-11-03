@@ -69,6 +69,7 @@ export default defineConfig({
     vscodeCssAsString,
     extensionTerminals,
     localPack(fileURLToPath(new URL('./.books-pack', import.meta.url)), 'books'),
+    localPack(fileURLToPath(new URL('./.documents-pack', import.meta.url)), 'documents'),
     react(),
   ],
   // One page with no client-side routes, so no index.html fallback: missing

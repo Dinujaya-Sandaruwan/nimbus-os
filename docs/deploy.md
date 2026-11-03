@@ -295,7 +295,7 @@ Each part is needed:
   `connect-src` (as `https://relay.example.com` and
   `wss://relay.example.com`).
 - `script-src https://www.youtube.com` and `frame-src
-  https://www.youtube-nocookie.com https://www.youtube.com`: Music plays
+https://www.youtube-nocookie.com https://www.youtube.com`: Music plays
   Driving Music through YouTube's official player. Leave them out and only
   those streamed songs stop working; thumbnails are covered by `img-src`.
 
