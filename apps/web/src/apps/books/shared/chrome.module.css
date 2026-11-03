@@ -433,8 +433,8 @@
 
 .reader::after {
   bottom: 0;
-  height: 40px;
-  background: linear-gradient(transparent, var(--reader-bg) 62%);
+  height: 52px;
+  background: linear-gradient(transparent, var(--reader-bg) 46%);
 }
 
 /* Where you are, quietly, while the bars are away. */
