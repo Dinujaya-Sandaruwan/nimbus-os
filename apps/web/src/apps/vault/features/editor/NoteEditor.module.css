@@ -79,9 +79,19 @@
   line-height: 1.7;
 }
 
-/* Headings. A blank line usually sits above, which gives most of the reader's gap. */
+/* A single blank line, the size of the gap the reader leaves between blocks. */
+.editor :global(.cm-content) :global(.cm-vGap) {
+  height: 0.8em;
+}
+
+/* Under a heading, whose own padding has given most of it already. */
+.editor :global(.cm-content) :global(.cm-vGapTight) {
+  height: 0.2em;
+}
+
+/* Headings. A blank line usually sits above, which gives some of the reader's gap. */
 .editor :global(.cm-content) :global(.cm-vh) {
-  padding-top: max(2px, calc(1.4em - 25.6px));
+  padding-top: max(2px, calc(1.4em - 12.8px));
   padding-bottom: 0.4em;
   font-weight: 600;
   line-height: 1.25;
@@ -89,21 +99,21 @@
 }
 
 .editor :global(.cm-content) :global(.cm-vh1) {
-  padding-top: max(2px, calc(1.1em - 25.6px));
+  padding-top: max(2px, calc(1.1em - 12.8px));
   font-size: 1.802em;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .editor :global(.cm-content) :global(.cm-vh2) {
-  padding-top: max(2px, calc(1.1em - 25.6px));
+  padding-top: max(2px, calc(1.1em - 12.8px));
   font-size: 1.602em;
   font-weight: 650;
   letter-spacing: -0.015em;
 }
 
 .editor :global(.cm-content) :global(.cm-vh3) {
-  padding-top: max(2px, calc(1.15em - 25.6px));
+  padding-top: max(2px, calc(1.15em - 12.8px));
   font-size: 1.424em;
 }
 
@@ -250,6 +260,20 @@
 .editor :global(.cm-content) :global(.cm-vOrdered),
 .editor :global(.cm-content) :global(.cm-vCont) {
   padding-left: calc(var(--q, 0) * 1em + var(--d, 1) * 1.6em);
+}
+
+/* The reader's gap between items, and its guide beside each list inside another. */
+.editor :global(.cm-content) :global(.cm-vBulleted),
+.editor :global(.cm-content) :global(.cm-vOrdered),
+.editor :global(.cm-content) :global(.cm-vTaskLine),
+.editor :global(.cm-content) :global(.cm-vCont) {
+  padding-top: 0.15em;
+  background: repeating-linear-gradient(
+      to right,
+      transparent 0 calc(1.6em - 1px),
+      var(--separator) calc(1.6em - 1px) 1.6em
+    )
+    calc(var(--q, 0) * 1em + 0.45em) 0 / calc((var(--d, 1) - 1) * 1.6em) 100% no-repeat;
 }
 
 .editor :global(.cm-content) :global(.cm-vBulleted) {
@@ -407,7 +431,7 @@
 
 /* Tables. Padding, not margins, which CM can't count when it measures a block. */
 .editor :global(.cm-content) :global(.cm-vTableWrap) {
-  padding: 0.9em 0;
+  padding: 2px 0;
   overflow-x: auto;
   cursor: pointer;
 }
@@ -448,6 +472,10 @@
 }
 
 /* Images and embeds */
+.editor :global(.cm-content) :global(.cm-vMissing):global(.cm-vUnresolved) {
+  color: color-mix(in srgb, var(--accent) 55%, var(--text-tertiary));
+}
+
 .editor :global(.cm-content) :global(.cm-vImage) {
   display: block;
   max-width: 100%;

@@ -341,6 +341,12 @@ ol.list > .item::marker {
   white-space: pre;
 }
 
+/* Long lines wrap, as they must in Edit: the editor can't scroll one line on its own. */
+.code pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .mathBlock {
   margin: 0.9em 0;
   padding: 12px 14px;

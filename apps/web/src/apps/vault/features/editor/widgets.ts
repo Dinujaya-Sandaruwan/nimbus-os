@@ -396,8 +396,7 @@ export function embedWidget(env: EditorEnv | null, ref: NoteRef): WidgetType {
   const label = ref.alias ?? (place ? `${ref.target} › ${place}` : ref.target);
   const to = env?.resolve(ref.target) ?? null;
   if (!to) {
-    if (env?.listed)
-      return new NoteTextWidget(`${ref.target} not found`, 'cm-vMissing', ref.target);
+    if (env?.listed) return new NoteTextWidget(label, 'cm-vMissing cm-vUnresolved', ref.target);
     if (isImagePath(ref.target)) return new NoteTextWidget(label, 'cm-vMissing');
     return new NoteTextWidget(label, 'cm-vEmbedPlain', ref.target);
   }

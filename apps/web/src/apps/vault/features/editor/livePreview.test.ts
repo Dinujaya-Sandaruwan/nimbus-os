@@ -474,6 +474,30 @@ describe('images and embeds', () => {
   });
 });
 
+describe('blank lines', () => {
+  it('makes one blank line the gap between blocks', () => {
+    expect(classesOnLine(stateOf('one\n\ntwo'), 2)).toBe('cm-vGap');
+  });
+
+  it('leaves less under a heading, whose padding gave most of it', () => {
+    expect(classesOnLine(stateOf('# Head\n\ntext'), 2)).toBe('cm-vGapTight');
+  });
+
+  it('leaves several blank lines as written', () => {
+    const state = stateOf('one\n\n\ntwo');
+    expect(classesOnLine(state, 2)).toBe('');
+    expect(classesOnLine(state, 3)).toBe('');
+  });
+
+  it('leaves blank lines in code alone', () => {
+    expect(classesOnLine(stateOf('```\na\n\nb\n```'), 3)).not.toContain('cm-vGap');
+  });
+
+  it('leaves the last empty line at full height, to type on', () => {
+    expect(classesOnLine(stateOf('one\n'), 2)).toBe('');
+  });
+});
+
 describe('frontmatter', () => {
   const doc = '---\ntitle: One\n---\n\n# Head';
 

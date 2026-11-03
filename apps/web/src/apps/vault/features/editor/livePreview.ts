@@ -508,6 +508,21 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
   while (top?.text.trim() === '' && top.number < doc.lines) top = doc.line(top.number + 1);
   if (top) lines.get(top.from)?.classes.add('cm-vFirst');
 
+  // One blank line is the gap between blocks, the size the reader leaves. More than one
+  // is something the writer asked for, and stays as written.
+  const blank = (number: number) =>
+    number >= 1 && number <= doc.lines && doc.line(number).text.trim() === '';
+  let at = doc.lineAt(from).number;
+  const lastDrawn = doc.lineAt(to).number;
+  for (; at <= lastDrawn; at++) {
+    const line = doc.line(at);
+    if (line.from < start || !blank(at) || lines.has(line.from)) continue;
+    if (at === 1 || at === doc.lines || blank(at - 1) || blank(at + 1)) continue;
+    const above = doc.line(at - 1);
+    const tight = lines.get(above.from)?.classes.has('cm-vh') || front?.to === above.to;
+    styleOf(line.from).classes.add(tight ? 'cm-vGapTight' : 'cm-vGap');
+  }
+
   for (const [lineFrom, style] of lines) {
     if (style.listed && !style.classes.has('cm-vCode')) {
       const line = doc.lineAt(lineFrom);
