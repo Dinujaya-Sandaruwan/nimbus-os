@@ -1,5 +1,5 @@
 /** An open EPUB: the page in its frames and everything around it. */
-import { Bookmark, Focus, Headphones, ListTree, NotebookPen, Search, Type } from 'lucide-react';
+import { Bookmark, Focus, Headphones, ListTree, NotebookPen, Search, Type, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useWindow } from '@/shell/window/WindowContext';
@@ -147,6 +147,12 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
   const showNavigating = useDelayed(navigating);
   const showLoading = useDelayed(!ready);
   const aloud = useReadAloud({ book, view, go });
+  const { stop: stopAloud } = aloud;
+  // The voice stops at the moment of leaving, not when the closing animation has finished.
+  const leave = useCallback(() => {
+    stopAloud();
+    onClose();
+  }, [onClose, stopAloud]);
 
   useEffect(() => {
     useBooksStore.getState().markOpened(id);
@@ -309,11 +315,12 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
     else if (key === 'n') setPanel(panel === 'notes' ? null : 'notes');
     else if (key === 'b') toggleBookmark();
     else if (key === 'f') toggleFocus();
+    else if (key === 'l') leave();
     else if (key === 'Escape') {
       if (selected || editing || footnote || appearance) clearPopovers();
       else if (panel) setPanel(null);
       else if (focus) toggleFocus();
-      else handled = false;
+      else leave();
     } else handled = false;
     if (handled) event.preventDefault();
   };
@@ -339,7 +346,7 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
   useEpubMenus({
     windowId: win.id,
     finished,
-    onClose,
+    onClose: leave,
     onPanel: openPanel,
     onFinished,
     onFont: changeFont,
@@ -361,7 +368,7 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
       subtitle={place?.entry?.label ?? book.author}
       chromeShown={shown}
       focusMode={focus}
-      onBack={onClose}
+      onBack={leave}
       container={root}
       onKeyDown={onKeyDown}
       onPoke={poke}
@@ -497,6 +504,17 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
       }
       bottom={
         <>
+          {history.length > 0 && (
+            <button
+              type="button"
+              className={chrome.returnButton}
+              title="Return to where you were (⌥[)"
+              onClick={goBack}
+            >
+              <Undo2 size={13} />
+              Return
+            </button>
+          )}
           <span className={chrome.stat}>{Math.round(progress * 100)}%</span>
           <Scrubber
             value={progress}
@@ -519,11 +537,6 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
       }
       overlays={
         <>
-          {history.length > 0 && shown && (
-            <button type="button" className={styles.backPill} onClick={goBack}>
-              Back
-            </button>
-          )}
           {aloud.playing && <ReadAloudPlayer aloud={aloud} />}
         </>
       }
@@ -562,7 +575,7 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
                 if (spine !== null) void go({ spine });
               },
             }}
-            secondary={{ label: 'Back to Library', onClick: onClose }}
+            secondary={{ label: 'Back to Library', onClick: leave }}
           />
         </div>
       )}

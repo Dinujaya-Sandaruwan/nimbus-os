@@ -19,7 +19,7 @@ export function useEpubMenus({ windowId, finished, onClose, onPanel, onFinished,
       {
         label: 'Book',
         entries: [
-          { label: 'Back to Library', onSelect: onClose },
+          { label: 'Back to Library', shortcut: 'Esc', onSelect: onClose },
           { type: 'separator' },
           { label: 'Contents', shortcut: 'T', onSelect: () => { onPanel('toc'); } },
           { label: 'Search in Book', shortcut: '/', onSelect: () => { onPanel('search'); } },

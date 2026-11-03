@@ -6,7 +6,6 @@ import { useWindow } from '@/shell/window/WindowContext';
 
 import styles from '../chrome.module.css';
 import { themeTokens, type ReaderTheme } from '../themes';
-import { IconButton } from '../ui';
 
 interface Props {
   theme: ReaderTheme;
@@ -64,12 +63,7 @@ export function ReaderFrame({ container, ...props }: Props) {
           if (!(event.target as HTMLElement).closest('button')) win.toggleMaximize();
         }}
       >
-        <div className={styles.toolGroup}>
-          <IconButton label="Back to Library" onClick={props.onBack}>
-            <ChevronLeft size={18} />
-          </IconButton>
-          {props.leftTools}
-        </div>
+        <div className={styles.toolGroup}>{props.leftTools}</div>
         <div className={styles.titleBlock}>
           <div className={styles.bookTitle}>{props.title}</div>
           {props.subtitle && <div className={styles.bookSub}>{props.subtitle}</div>}
@@ -77,6 +71,16 @@ export function ReaderFrame({ container, ...props }: Props) {
         <div className={styles.toolGroup}>{props.rightTools}</div>
       </header>
       {props.bottom && <footer className={styles.bottomBar}>{props.bottom}</footer>}
+      {/* Outside the bar, so it can stay findable after the bar has faded. */}
+      <button
+        type="button"
+        className={styles.backButton}
+        title="Back to Library (Esc)"
+        onClick={props.onBack}
+      >
+        <ChevronLeft size={15} strokeWidth={2.25} />
+        <span className={styles.backLabel}>Library</span>
+      </button>
       {props.overlays}
     </div>
   );

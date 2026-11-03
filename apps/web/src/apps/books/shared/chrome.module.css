@@ -248,7 +248,7 @@
   align-items: center;
   gap: 2px;
   height: 52px;
-  padding: 0 var(--space-3) 0 84px;
+  padding: 0 var(--space-3) 0 170px;
   background: var(--reader-chrome);
   backdrop-filter: blur(20px) saturate(170%);
   border-bottom: 0.5px solid var(--reader-chrome-border);
@@ -435,4 +435,104 @@
 
 .readerLayer {
   will-change: clip-path;
+}
+
+/* ---- The way back to the shelf ---- */
+
+.backButton {
+  position: absolute;
+  z-index: 21;
+  top: 11px;
+  left: 84px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 11px 0 5px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: default;
+  transition:
+    opacity 260ms var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.backButton:hover {
+  background: var(--hover);
+}
+
+.backButton:active {
+  background: var(--active);
+}
+
+.backButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Quiet once the bars have gone, but still there and still clickable. */
+.reader[data-chrome='hidden'] .backButton {
+  opacity: 0.6;
+}
+
+.reader[data-chrome='hidden'] .backButton:hover,
+.reader[data-chrome='hidden'] .backButton:focus-visible {
+  opacity: 1;
+}
+
+.reader[data-focus] .backButton {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reader[data-focus][data-chrome='shown'] .backButton {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@container (max-width: 560px) {
+  .topBar {
+    padding-left: 122px;
+  }
+
+  .backButton {
+    padding-right: 5px;
+  }
+
+  .backLabel {
+    display: none;
+  }
+}
+
+.returnButton {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  margin-left: calc(var(--space-2) * -1);
+  padding: 0 9px 0 7px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--hover);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.returnButton:hover {
+  background: var(--active);
+}
+
+.returnButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }

@@ -537,37 +537,11 @@
   border-top: 0.5px solid var(--separator);
 }
 
-.backPill {
-  position: absolute;
-  z-index: 22;
-  left: 50%;
-  bottom: 54px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 13px 0 9px;
-  border: 0.5px solid var(--reader-chrome-border);
-  border-radius: 15px;
-  background: var(--reader-panel);
-  box-shadow: var(--shadow-md);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: default;
-  animation: pillIn 180ms var(--ease-out);
-}
-
 @keyframes pillIn {
   from {
     opacity: 0;
     transform: translate(-50%, 6px);
   }
-}
-
-.backPill:hover {
-  background: var(--active);
 }
 
 .player {
@@ -637,7 +611,6 @@
 @media (prefers-reduced-motion: reduce) {
   .popover,
   .sidebar,
-  .backPill,
   .player {
     animation: none;
   }
