@@ -6,7 +6,8 @@ import { nodeAt } from '../../shared/epub/locator';
 import { usePrefs } from '../../shared/prefs';
 
 import type { BookFrame } from './frame';
-import { chunksFrom, Speaker, speechAvailable, type SpokenChunk } from './speech';
+import { chunksFrom, type SpokenChunk } from './speech';
+import { Speaker, speechAvailable } from './voice/system';
 import type { BookView, Target } from './view';
 
 
@@ -34,12 +35,13 @@ export function useReadAloud({
     (frame: BookFrame, from: number, offset: number) => {
       spoken.current = { frame };
       const { speechRate, speechVoice } = usePrefs.getState();
-      speaker.current?.start(chunksFrom(frame.leaves(), from, offset, frame.doc), {
+      speaker.current?.start(chunksFrom(frame.leaves(), from, offset, frame.doc), 0, {
         rate: speechRate,
         voice: speechVoice,
+        lang: book.language,
       });
     },
-    [],
+    [book],
   );
 
   const stop = useCallback(() => {

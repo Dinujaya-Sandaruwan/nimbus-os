@@ -90,6 +90,10 @@ export class EpubBook {
     return this.info.authors.join(', ');
   }
 
+  get language(): string {
+    return this.info.language;
+  }
+
   spineOf = (path: string): number => this.spineIndex.get(path.toLowerCase()) ?? -1;
 
   private async readToc(): Promise<void> {
