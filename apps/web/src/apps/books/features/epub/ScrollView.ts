@@ -15,6 +15,14 @@ const LOAD_MARGIN = 1200;
 const MAX_CHAPTERS = 5;
 const TOP_MARGIN = 58;
 
+/**
+ * How tall a chapter's text is. The page's own scrollHeight never drops below the frame's
+ * height, so with it a chapter could grow but never shrink when the type got smaller.
+ */
+function textHeight(frame: BookFrame): number {
+  return Math.ceil(frame.doc.documentElement.getBoundingClientRect().height);
+}
+
 interface Section {
   spine: number;
   element: HTMLDivElement;
@@ -116,7 +124,7 @@ export class ScrollView implements BookView {
 
   /** Sizes a frame to its text, keeping the view still if it is above the view. */
   private fit(section: Section): void {
-    const height = Math.ceil(section.frame.doc.documentElement.scrollHeight);
+    const height = textHeight(section.frame);
     const current = section.frame.el.offsetHeight;
     if (Math.abs(height - current) < 2) return;
     const above = section.element.offsetTop + current <= this.scroller.scrollTop;
@@ -127,7 +135,7 @@ export class ScrollView implements BookView {
   /** Brings a loaded frame into the stack at the height of its text. */
   private settle(section: Section): void {
     const { el, doc } = section.frame;
-    el.style.height = `${String(Math.ceil(doc.documentElement.scrollHeight))}px`;
+    el.style.height = `${String(textHeight(section.frame))}px`;
     el.style.position = 'static';
     el.style.visibility = 'visible';
     section.observer.observe(doc.body);
@@ -328,7 +336,7 @@ export class ScrollView implements BookView {
     requestAnimationFrame(() => {
       if (this.destroyed) return;
       for (const section of this.sections) {
-        section.frame.el.style.height = `${String(Math.ceil(section.frame.doc.documentElement.scrollHeight))}px`;
+        section.frame.el.style.height = `${String(textHeight(section.frame))}px`;
       }
       const section = anchor && this.sections.find((s) => s.spine === anchor.spine);
       if (anchor && section) {
