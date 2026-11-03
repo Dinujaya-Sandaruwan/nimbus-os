@@ -157,3 +157,13 @@ export function completeLink(text: string, query: LinkQuery, caret: number, name
     select: { start: end, end },
   };
 }
+
+/** Cmd+K: makes the selection a link, leaving the caret where the rest gets typed. */
+export function insertLink(text: string, selection: Selection): Edit {
+  const { start, end } = selection;
+  const inner = text.slice(start, end);
+  const isAddress = /^https?:\/\/\S+$/.test(inner);
+  const inserted = isAddress ? `[](${inner})` : `[${inner}]()`;
+  const caret = isAddress || !inner ? start + 1 : start + inner.length + 3;
+  return { from: start, to: end, text: inserted, select: { start: caret, end: caret } };
+}
