@@ -126,4 +126,34 @@ describe('tabs', () => {
     expect(fromStored('nonsense', () => true)).toEqual(NO_TABS);
     expect(fromStored({ tabs: [1, { rel: 3 }] }, () => true).tabs).toEqual([]);
   });
+
+  it('never comes back to the graph, even if that was in front when it closed', () => {
+    let state = openNote(NO_TABS, 'a.md');
+    state = openNote(state, 'b.md', { newTab: true });
+    state = openGraph(state);
+    const restored = fromStored(JSON.parse(JSON.stringify(toStored(state))), () => true);
+    expect(rels(restored)).toEqual(['a.md', 'b.md']);
+    expect(front(restored)).toBe('b.md');
+
+    const onlyGraph = fromStored(toStored(openGraph(NO_TABS)), () => true);
+    expect(onlyGraph.tabs).toEqual([]);
+    expect(onlyGraph.active).toBeNull();
+  });
+
+  it('drops graph tabs from tabs saved by earlier versions', () => {
+    const graphInFront = { tabs: [{ rel: '', kind: 'graph' }], at: 0 };
+    expect(fromStored(graphInFront, () => true).tabs).toEqual([]);
+
+    const mixed = {
+      tabs: [
+        { rel: 'a.md', kind: 'note' },
+        { rel: '', kind: 'graph' },
+        { rel: 'b.md', kind: 'note' },
+      ],
+      at: 2,
+    };
+    const restored = fromStored(mixed, () => true);
+    expect(rels(restored)).toEqual(['a.md', 'b.md']);
+    expect(front(restored)).toBe('b.md');
+  });
 });

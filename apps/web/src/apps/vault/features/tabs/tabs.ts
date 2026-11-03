@@ -178,11 +178,16 @@ export function removePath(state: TabsState, gone: string): TabsState {
   };
 }
 
-/** What gets kept between sessions: tabs and their mode, not where they'd go next. */
+/**
+ * What gets kept between sessions: the open notes and which is in front. The
+ * graph is left out, as a window that had it open last time should still come
+ * back to a note or the home pane, not to a picture of the whole vault.
+ */
 export function toStored(state: TabsState): { tabs: { rel: string; kind: string }[]; at: number } {
+  const notes = state.tabs.filter((tab) => tab.kind === 'note');
   return {
-    tabs: state.tabs.map((tab) => ({ rel: tab.rel, kind: tab.kind })),
-    at: state.tabs.findIndex((tab) => tab.id === state.active),
+    tabs: notes.map((tab) => ({ rel: tab.rel, kind: tab.kind })),
+    at: notes.findIndex((tab) => tab.id === state.active),
   };
 }
 
@@ -195,13 +200,9 @@ export function fromStored(stored: unknown, exists: (rel: string) => boolean): T
   for (const [index, tab] of (tabs as unknown[]).entries()) {
     if (typeof tab !== 'object' || tab === null) continue;
     const { rel, kind } = tab as { rel?: unknown; kind?: unknown };
-    if (kind === 'graph') {
-      state = newTab(state, 'graph', GRAPH, null);
-    } else if (typeof rel === 'string' && exists(rel)) {
-      state = newTab(state, 'note', rel, null);
-    } else {
-      continue;
-    }
+    // Earlier versions kept graph tabs, so older saved tabs can still hold one.
+    if (kind === 'graph' || typeof rel !== 'string' || !exists(rel)) continue;
+    state = newTab(state, 'note', rel, null);
     if (index === at) activeId = state.active;
   }
   return activeId === null ? state : { ...state, active: activeId };
