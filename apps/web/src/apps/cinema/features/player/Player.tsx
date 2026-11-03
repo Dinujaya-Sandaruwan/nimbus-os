@@ -33,6 +33,7 @@ import { saveFrame } from './screenshot';
 import { SeekBar } from './SeekBar';
 import { releaseAudio, useAudioBoost } from './useAudioBoost';
 import { useFilmSource } from './useFilmSource';
+import { useFullScreen } from './useFullScreen';
 import { useMediaSession } from './useMediaSession';
 import { useVideoState } from './useVideoState';
 
@@ -84,7 +85,6 @@ export function Player({
   const update = usePrefs((prefs) => prefs.update);
   useAudioBoost(video, volume, muted);
 
-  const [fullscreen, setFullscreen] = useState(false);
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [shown, setShown] = useState(true);
   const [scrubbing, setScrubbing] = useState(false);
@@ -117,21 +117,9 @@ export function Player({
   }, [win, film.title]);
 
   // Going full screen is the browser's own: the page fills the display, not just the window.
-  useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === root.current);
-    document.addEventListener('fullscreenchange', onChange);
-    return () => document.removeEventListener('fullscreenchange', onChange);
-  }, []);
-
-  const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement === root.current) {
-      void document.exitFullscreen();
-    } else {
-      root.current?.requestFullscreen().catch(() => {
-        say('This browser did not allow full screen');
-      });
-    }
-  }, [say]);
+  const screen = useFullScreen(root, say);
+  const fullscreen = screen.browser;
+  const toggleFullscreen = screen.toggle;
 
   // Controls and pointer step aside while a film plays.
   const wake = useCallback(() => {
@@ -250,7 +238,7 @@ export function Player({
   const stopAtEnd = sleep === 'end';
 
   const leave = () => {
-    if (fullscreen) void document.exitFullscreen();
+    screen.leave();
     onBack();
   };
 
@@ -453,6 +441,10 @@ export function Player({
     if (event.key === 'Escape') {
       if (panel) {
         setPanel(null);
+        event.preventDefault();
+        event.stopPropagation();
+      } else if (screen.active && !screen.browser) {
+        screen.leave();
         event.preventDefault();
         event.stopPropagation();
       }
@@ -713,7 +705,7 @@ export function Player({
           duration={state.duration}
           volume={volume}
           muted={muted}
-          fullscreen={fullscreen}
+          fullscreen={screen.active}
           panel={panel}
           subtitlesOn={subtitles.on}
           hasChapters={chapters.length > 1}
