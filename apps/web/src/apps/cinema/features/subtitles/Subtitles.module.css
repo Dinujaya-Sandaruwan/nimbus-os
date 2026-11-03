@@ -14,7 +14,9 @@
 
 /* Only as far as it takes to clear the controls: lines already higher up stay where they are. */
 .layer[data-raised] {
-  transform: translateY(calc(-1 * max(0px, 84px - var(--subtitle-lift, 6cqh))));
+  transform: translateY(
+    calc(-1 * max(0px, var(--subtitle-clearance, 84px) - var(--subtitle-lift, 6cqh)))
+  );
 }
 
 /* Whatever panel is open, the line stays readable in the space left of it. */

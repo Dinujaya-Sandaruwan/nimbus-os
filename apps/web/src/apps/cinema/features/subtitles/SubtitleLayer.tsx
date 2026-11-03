@@ -36,8 +36,10 @@ export function SubtitleLayer({ video, cues, delay, language, view }: Props) {
       setText(showing.map((cue) => cue.text).join('\n'));
     };
     check();
-    const timer = setInterval(check, CHECK_MS);
-    return () => clearInterval(timer);
+    // The clock of the window showing the film: a floating one stays lively behind a hidden tab.
+    const clock = video.ownerDocument.defaultView ?? window;
+    const timer = clock.setInterval(check, CHECK_MS);
+    return () => clock.clearInterval(timer);
   }, [video, cues, delay]);
 
   const sample = view.sample

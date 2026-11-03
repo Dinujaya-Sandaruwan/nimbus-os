@@ -27,6 +27,7 @@ import {
   type LoopRange,
   type PlayerAction,
 } from './keys';
+import { PictureAway, PictureWindow } from './PictureWindow';
 import { ChaptersPanel, HelpPanel, SettingsPanel, StatsOverlay, type SleepChoice } from './Panels';
 import styles from './Player.module.css';
 import { saveFrame } from './screenshot';
@@ -35,6 +36,7 @@ import { releaseAudio, useAudioBoost } from './useAudioBoost';
 import { useFilmSource } from './useFilmSource';
 import { useFullScreen } from './useFullScreen';
 import { useMediaSession } from './useMediaSession';
+import { canFloat, usePictureWindow } from './usePictureWindow';
 import { useVideoState } from './useVideoState';
 
 const HIDE_AFTER_MS = 2600;
@@ -338,12 +340,8 @@ export function Player({
     }
   }, [video, saving, film.title, say]);
 
-  const togglePip = useCallback(() => {
-    if (!video) return;
-    if (document.pictureInPictureElement === video) void document.exitPictureInPicture();
-    else
-      void video.requestPictureInPicture().catch(() => say('Picture in picture is not available'));
-  }, [video, say]);
+  const picture = usePictureWindow(video, root, film.title, say);
+  const togglePip = picture.toggle;
 
   const cycleFit = useCallback(() => {
     const order = ['fit', 'fill', 'stretch'] as const;
@@ -461,6 +459,15 @@ export function Player({
     wake();
   };
 
+  // The floating window's keys, except those that make no sense away from the main window.
+  const keyInPicture = (event: KeyboardEvent) => {
+    const action = actionForKey(event);
+    if (!action || action.kind === 'fullscreen') return;
+    if (event.key === ' ' && (event.target as Element).tagName === 'BUTTON') return;
+    event.preventDefault();
+    run(action);
+  };
+
   useKeyboardOnFront(root, () => root.current?.focus());
 
   // A closing panel takes the focus with it, and the keys would then reach nothing at all.
@@ -525,7 +532,27 @@ export function Player({
         onDoubleClick={toggleFullscreen}
       />
 
-      {!failed &&
+      {picture.host && <PictureAway onBringBack={togglePip} />}
+      {picture.host && video && (
+        <PictureWindow
+          host={picture.host}
+          video={video}
+          playing={state.playing}
+          time={state.time}
+          duration={state.duration}
+          onToggle={toggle}
+          onSeekBy={seekBy}
+          onKey={keyInPicture}
+          subtitles={(raised) =>
+            !failed &&
+            !state.ended &&
+            subtitles.layer(video, { raised, beside: false, peeking: false, sample: false })
+          }
+        />
+      )}
+
+      {!picture.host &&
+        !failed &&
         !state.ended &&
         subtitles.layer(video, {
           raised: controlsShowing,
@@ -709,7 +736,7 @@ export function Player({
           panel={panel}
           subtitlesOn={subtitles.on}
           hasChapters={chapters.length > 1}
-          canPip={document.pictureInPictureEnabled}
+          canPip={canFloat()}
           onToggle={toggle}
           onSeekBy={seekBy}
           onPrevious={playPrevious}
