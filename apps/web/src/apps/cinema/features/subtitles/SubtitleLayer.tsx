@@ -4,6 +4,7 @@ import { usePrefs } from '../../shared/prefs';
 import type { SubtitleView } from '../../shared/subtitleView';
 
 import { cuesAt, spaceSentences, type Cue } from './parse';
+import { plannedStack, subtitleBottom } from './placing';
 import styles from './Subtitles.module.css';
 
 /** Often enough that a line never looks late, rarely enough to cost nothing. */
@@ -53,6 +54,40 @@ function useSpoken(video: HTMLVideoElement | null, cues: Cue[], delay: number): 
   return text;
 }
 
+interface Measured {
+  width: number;
+  height: number;
+  stack: number;
+}
+
+/** The space lines are placed in and how tall they are, kept up to date as either changes. */
+function useMeasured(layer: HTMLElement | null): Measured | null {
+  const [measured, setMeasured] = useState<Measured | null>(null);
+
+  useEffect(() => {
+    const box = layer?.parentElement;
+    if (!layer || !box) return undefined;
+    const measure = () => {
+      const now = { width: box.clientWidth, height: box.clientHeight, stack: layer.offsetHeight };
+      setMeasured((was) =>
+        was?.width === now.width && was.height === now.height && was.stack === now.stack
+          ? was
+          : now,
+      );
+    };
+    measure();
+    // From the window showing the lines, which may be a floating one.
+    const realm = layer.ownerDocument.defaultView ?? window;
+    if (!('ResizeObserver' in realm)) return undefined;
+    const observer = new realm.ResizeObserver(measure);
+    observer.observe(box);
+    observer.observe(layer);
+    return () => observer.disconnect();
+  }, [layer]);
+
+  return measured;
+}
+
 interface LineProps {
   text: string;
   language: string | null;
@@ -87,14 +122,26 @@ export function SubtitleLayer({ video, cues, delay, language, second, view }: Pr
   const outline = usePrefs((state) => state.subtitleOutline);
   const firstText = useSpoken(video, cues, delay);
   const secondText = useSpoken(video, second?.cues ?? NO_CUES, delay);
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
+  const measured = useMeasured(layer);
 
   const shown = firstText || (view.sample ? sampleIn(language) : '');
   const shownSecond = second ? secondText || (view.sample ? sampleIn(second.language) : '') : '';
-  if (cues.length === 0 || (!shown && !shownSecond)) return null;
+  if (cues.length === 0) return null;
+  // The usual height rather than this cue's, so that lines don't move from one cue to the next.
+  const bottom =
+    measured &&
+    subtitleBottom({
+      boxHeight: measured.height,
+      pictureHeight: view.pictureHeight(measured),
+      clearance: view.clearance,
+      raise: lift,
+      stack: Math.max(measured.stack, plannedStack(measured.height, size, language, second)),
+    });
   return (
     <div
+      ref={setLayer}
       className={styles.layer}
-      data-raised={view.raised || undefined}
       data-beside={view.beside || undefined}
       data-peek={view.peeking || undefined}
       data-color={color}
@@ -104,7 +151,7 @@ export function SubtitleLayer({ video, cues, delay, language, second, view }: Pr
       style={
         {
           '--subtitle-size': size,
-          '--subtitle-lift': `${lift * 100}cqh`,
+          ...(bottom === null ? {} : { bottom }),
           '--subtitle-box': boxOpacity,
         } as React.CSSProperties
       }

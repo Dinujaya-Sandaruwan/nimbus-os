@@ -92,3 +92,20 @@ export function lookStyle(look: PictureLook, objectFit: CSSProperties['objectFit
     transform: `translate(-50%, -50%)${turn}${zoom}`,
   };
 }
+
+/**
+ * How much of the box's height the picture takes, once its shape, fit, turn and zoom are applied.
+ * The rest is the black bars above and below it.
+ */
+export function pictureHeight(
+  box: { width: number; height: number },
+  film: { width: number; height: number },
+  look: PictureLook,
+  objectFit: CSSProperties['objectFit'],
+): number {
+  if (look.aspect === 'auto' && objectFit !== 'contain') return box.height;
+  const ratio = look.aspect === 'auto' ? film.width / film.height : RATIOS[look.aspect];
+  if (!Number.isFinite(ratio) || ratio <= 0) return box.height;
+  const across = look.rotate % 180 === 0 ? ratio : 1 / ratio;
+  return Math.min(box.height, Math.min(box.height, box.width / across) * look.zoom);
+}

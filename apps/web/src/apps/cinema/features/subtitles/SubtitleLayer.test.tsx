@@ -4,7 +4,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { SubtitleLayer } from './SubtitleLayer';
 import type { Cue } from './parse';
 
-const VIEW = { raised: false, beside: false, peeking: false, sample: false };
+const VIEW = {
+  clearance: 84,
+  pictureHeight: (box: { height: number }) => box.height,
+  beside: false,
+  peeking: false,
+  sample: false,
+};
 const video = { currentTime: 5, ownerDocument: document } as HTMLVideoElement;
 const cue = (text: string): Cue => ({ start: 0, end: 10, text });
 

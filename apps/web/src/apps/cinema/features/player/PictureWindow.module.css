@@ -1,7 +1,6 @@
 /* Sits on the player's own class, inside the floating window. */
 .host {
   position: fixed;
-  --subtitle-clearance: 62px;
 }
 
 .bar {

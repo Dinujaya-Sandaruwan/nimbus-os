@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { isPlain, lookForNextFilm, lookStyle, PLAIN_LOOK, rotated } from './pictureLook';
+import {
+  isPlain,
+  lookForNextFilm,
+  lookStyle,
+  pictureHeight,
+  PLAIN_LOOK,
+  rotated,
+} from './pictureLook';
 
 describe('lookStyle', () => {
   it('leaves an untouched picture to the stylesheet', () => {
@@ -59,5 +66,32 @@ describe('look helpers', () => {
   it('keeps only the brightness and contrast for the next film', () => {
     const before = { aspect: '21:9', zoom: 2, rotate: 90, brightness: 1.3, contrast: 0.9 } as const;
     expect(lookForNextFilm(before)).toEqual({ ...PLAIN_LOOK, brightness: 1.3, contrast: 0.9 });
+  });
+});
+
+describe('pictureHeight', () => {
+  const box = { width: 1120, height: 680 };
+  const film = { width: 1920, height: 804 };
+
+  it('leaves bars for a wide film shown whole', () => {
+    expect(pictureHeight(box, film, PLAIN_LOOK, 'contain')).toBeCloseTo(469, 0);
+  });
+
+  it('fills the height for a film cut to fit or stretched', () => {
+    expect(pictureHeight(box, film, PLAIN_LOOK, 'cover')).toBe(680);
+    expect(pictureHeight(box, film, PLAIN_LOOK, 'fill')).toBe(680);
+  });
+
+  it('follows a chosen shape, a quarter turn and zoom', () => {
+    const square = { ...PLAIN_LOOK, aspect: '4:3' as const };
+    expect(pictureHeight(box, film, square, 'cover')).toBe(680);
+    const wide = { ...PLAIN_LOOK, aspect: '21:9' as const };
+    expect(pictureHeight(box, film, wide, 'contain')).toBeCloseTo(480);
+    expect(pictureHeight(box, film, { ...PLAIN_LOOK, rotate: 90 }, 'contain')).toBe(680);
+    expect(pictureHeight(box, film, { ...PLAIN_LOOK, zoom: 3 }, 'contain')).toBe(680);
+  });
+
+  it('takes the whole height until the film is known', () => {
+    expect(pictureHeight(box, { width: 0, height: 0 }, PLAIN_LOOK, 'contain')).toBe(680);
   });
 });

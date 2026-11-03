@@ -51,6 +51,11 @@ interface PrefsState extends PrefsData {
   markWatched: (id: string) => void;
 }
 
+/** Height was once measured from the window's edge, and 6% was its default. It's now a raise. */
+export function migratePrefs(saved: Partial<PrefsState>, version: number): Partial<PrefsState> {
+  return version < 2 && saved.subtitleLift === 0.06 ? { ...saved, subtitleLift: 0 } : saved;
+}
+
 export const usePrefs = create<PrefsState>()(
   persist(
     (set) => ({
@@ -66,7 +71,7 @@ export const usePrefs = create<PrefsState>()(
       subtitleBoxOpacity: 0.72,
       subtitleFont: 'system',
       subtitleOutline: 'none',
-      subtitleLift: 0.06,
+      subtitleLift: 0,
       subtitleLanguage: 'off',
       subtitleSecondLanguage: 'off',
       places: {},
@@ -82,8 +87,10 @@ export const usePrefs = create<PrefsState>()(
     }),
     {
       name: 'pepol.cinema',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => idbStorage),
+      migrate: (saved, version) =>
+        migratePrefs(saved as Partial<PrefsState>, version) as PrefsState,
       partialize: ({
         update: _update,
         savePlace: _save,

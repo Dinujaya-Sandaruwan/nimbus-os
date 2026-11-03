@@ -28,7 +28,13 @@ import {
   type PlayerAction,
 } from './keys';
 import { PictureAway, PictureWindow } from './PictureWindow';
-import { lookForNextFilm, lookStyle, PLAIN_LOOK, type PictureLook } from './pictureLook';
+import {
+  lookForNextFilm,
+  lookStyle,
+  pictureHeight,
+  PLAIN_LOOK,
+  type PictureLook,
+} from './pictureLook';
 import { StatsOverlay } from './Panels';
 import styles from './Player.module.css';
 import { FailureNotice, ResumeNote } from './PlayerNotices';
@@ -47,6 +53,11 @@ import { useVideoState } from './useVideoState';
 
 const HIDE_AFTER_MS = 2600;
 const FRAME = 1 / 24;
+/** Room for the controls, kept whether they're up or not so that subtitles don't move with them. */
+const CONTROLS_CLEARANCE = 84;
+/** In the floating window: above its bar, or near the edge while that's away. */
+const PICTURE_BAR_CLEARANCE = 72;
+const PICTURE_EDGE_CLEARANCE = 10;
 
 export interface SubtitleHooks {
   layer: (video: HTMLVideoElement | null, view: SubtitleView) => ReactNode;
@@ -440,6 +451,13 @@ export function Player({
   };
 
   const objectFit = fit === 'fill' ? 'cover' : fit === 'stretch' ? 'fill' : 'contain';
+  const pictureHeightIn = (box: { width: number; height: number }) =>
+    pictureHeight(
+      box,
+      { width: video?.videoWidth ?? 0, height: video?.videoHeight ?? 0 },
+      look,
+      objectFit,
+    );
   const chapter = chapterAt(chapters, state.time);
   const problem = loaded?.problem ?? null;
   const failed = problem !== null || state.errorCode !== null;
@@ -510,7 +528,14 @@ export function Player({
           subtitles={(raised) =>
             !failed &&
             !state.ended &&
-            subtitles.layer(video, { raised, beside: false, peeking: false, sample: false })
+            subtitles.layer(video, {
+              // The window is small, so lines only make room for its bar while it's up.
+              clearance: raised ? PICTURE_BAR_CLEARANCE : PICTURE_EDGE_CLEARANCE,
+              pictureHeight: pictureHeightIn,
+              beside: false,
+              peeking: false,
+              sample: false,
+            })
           }
         />
       )}
@@ -519,7 +544,8 @@ export function Player({
         !failed &&
         !state.ended &&
         subtitles.layer(video, {
-          raised: controlsShowing,
+          clearance: CONTROLS_CLEARANCE,
+          pictureHeight: pictureHeightIn,
           beside: panel !== null,
           peeking,
           sample: panel === 'subtitles',

@@ -2,7 +2,7 @@
    screen properly. */
 .layer {
   position: absolute;
-  inset: auto 4cqw var(--subtitle-lift, 6cqh);
+  inset: auto 4cqw 84px;
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -10,15 +10,8 @@
   gap: 0.4cqh;
   pointer-events: none;
   transition:
-    transform 0.24s ease,
+    bottom 0.2s ease,
     opacity 0.14s ease;
-}
-
-/* Only as far as it takes to clear the controls: lines already higher up stay where they are. */
-.layer[data-raised] {
-  transform: translateY(
-    calc(-1 * max(0px, var(--subtitle-clearance, 84px) - var(--subtitle-lift, 6cqh)))
-  );
 }
 
 /* Whatever panel is open, the line stays readable in the space left of it. */
