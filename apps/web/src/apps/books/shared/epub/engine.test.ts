@@ -125,6 +125,22 @@ describe('sanitizeChapter', () => {
     expect(html).toContain("default-src 'none'");
     expect(html.indexOf('color:red')).toBeLessThan(html.indexOf('margin:0'));
   });
+
+  it('treats a chapter title linked back to the contents as a title', async () => {
+    const opening = await sanitizeChapter(
+      page('<p><a href="two.xhtml"><span>4</span> The Title</a></p><p>Prose with <a href="two.xhtml">a link</a> in it.</p>'),
+      ctx,
+    );
+    expect(opening.body.match(/data-nb-title/g)).toHaveLength(1);
+    expect(opening.body).toMatch(/<a [^>]*data-nb-title[^>]*><span>4/);
+  });
+
+  it('leaves a list of links and a late link looking like links', async () => {
+    const rows = '<p><a href="two.xhtml">Row</a></p>'.repeat(5);
+    expect((await sanitizeChapter(page(rows), ctx)).body).not.toContain('data-nb-title');
+    const late = `<p>${'word '.repeat(60)}</p><p><a href="two.xhtml">See also</a></p>`;
+    expect((await sanitizeChapter(page(late), ctx)).body).not.toContain('data-nb-title');
+  });
 });
 
 describe('EpubBook', () => {

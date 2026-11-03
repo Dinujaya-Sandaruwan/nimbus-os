@@ -29,6 +29,10 @@ export interface FrameGeometry {
   rtl: boolean;
 }
 
+/** Comes after the rules that colour links. */
+const TITLE_LINKS =
+  ':is(h1,h2,h3,h4,h5,h6) a[data-nb-spine],:is(h1,h2,h3,h4,h5,h6) a[data-nb-url],a[data-nb-title]{color:inherit!important}';
+
 function hexAlpha(hex: string, alpha: number): string {
   const value = Number.parseInt(hex.slice(1), 16);
   const r = (value >> 16) & 255;
@@ -84,7 +88,7 @@ function typographyCss(prefs: ReaderPrefs, theme: ReaderTheme, g: FrameGeometry)
     'a{cursor:pointer}',
     `a[data-nb-spine],a[data-nb-url]{color:${theme.link}!important;text-decoration:none}`,
     // A chapter's title is often a link back to the contents, not something to click.
-    ':is(h1,h2,h3,h4,h5,h6) a[data-nb-spine],:is(h1,h2,h3,h4,h5,h6) a[data-nb-url]{color:inherit!important}',
+    TITLE_LINKS,
   );
   // A publisher's colours can't be trusted on another background; its links
   // and pictures keep theirs.
@@ -92,7 +96,7 @@ function typographyCss(prefs: ReaderPrefs, theme: ReaderTheme, g: FrameGeometry)
     lines.push(
       `body *{color:inherit!important;background-color:transparent!important;border-color:${theme.separator}!important}`,
       `a[data-nb-spine],a[data-nb-url]{color:${theme.link}!important}`,
-      ':is(h1,h2,h3,h4,h5,h6) a[data-nb-spine],:is(h1,h2,h3,h4,h5,h6) a[data-nb-url]{color:inherit!important}',
+      TITLE_LINKS,
       'body{-webkit-font-smoothing:antialiased}',
     );
   }

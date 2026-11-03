@@ -123,6 +123,30 @@ async function cleanElement(el: Element, ctx: ChapterContext): Promise<void> {
 }
 
 /** The element whose children are the page, even in a body-less SVG chapter. */
+/** How far into a chapter a title can start, and how many a chapter can have. */
+const TITLE_REACH = 200;
+const TITLE_LIMIT = 4;
+
+/**
+ * Books often link a chapter's title back to the contents, in a plain paragraph rather
+ * than a heading. It should read as a title. A page with many lines that are nothing but
+ * a link is a list of links, whose colour is the point, so it's left alone.
+ */
+function markTitleLinks(root: Element): void {
+  const whole = [...root.querySelectorAll('a[data-nb-spine],a[data-nb-url]')].filter((link) => {
+    const text = link.textContent.trim();
+    return text !== '' && link.parentElement?.textContent.trim() === text;
+  });
+  if (whole.length === 0 || whole.length > TITLE_LIMIT) return;
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let before = 0;
+  for (let node = walker.nextNode(); node && before <= TITLE_REACH; node = walker.nextNode()) {
+    const link = whole.find((candidate) => candidate.contains(node));
+    if (link) link.setAttribute('data-nb-title', '');
+    else before += node.textContent?.trim().length ?? 0;
+  }
+}
+
 function pageRoot(doc: Document): Element {
   return doc.querySelector('body') ?? doc.documentElement;
 }
@@ -144,6 +168,7 @@ export async function sanitizeChapter(
     form.replaceWith(div);
   }
   for (const el of root.querySelectorAll('*')) await cleanElement(el, ctx);
+  markTitleLinks(root);
 
   const out = document.implementation.createHTMLDocument('');
   for (const child of [...root.childNodes]) out.body.appendChild(out.importNode(child, true));
