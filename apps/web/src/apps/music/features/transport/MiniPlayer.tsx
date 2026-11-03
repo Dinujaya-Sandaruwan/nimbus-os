@@ -48,10 +48,7 @@ export function MiniPlayer({ hasLyrics }: { hasLyrics: boolean }) {
 
   return (
     <footer className={styles.bar} data-empty={!track || undefined}>
-      <span
-        className={styles.hairline}
-        style={{ width: `${duration ? Math.min(100, (time / duration) * 100) : 0}%` }}
-      />
+      <Hairline />
       <div className={styles.now}>
         {track ? (
           <>
