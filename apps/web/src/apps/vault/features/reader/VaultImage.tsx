@@ -4,6 +4,7 @@ import { useNearScreen } from '@/hooks/useNearScreen';
 
 import { useReaderEnv } from './env';
 import { imageType } from './images';
+import { ZoomableImage } from './Lightbox';
 import styles from './Reader.module.css';
 
 interface VaultImageProps {
@@ -60,8 +61,7 @@ export function VaultImage({ rel, alt, width, height }: VaultImageProps) {
     );
   }
   return (
-    <img
-      className={styles.image}
+    <ZoomableImage
       src={current.url}
       alt={alt}
       width={width ?? undefined}

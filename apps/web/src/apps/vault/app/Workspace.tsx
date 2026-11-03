@@ -366,7 +366,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   };
 
   return (
-    <div ref={shell} className={styles.shell}>
+    <div ref={shell} className={styles.shell} data-vault-shell>
       {layout.leftOpen && (
         <aside
           ref={leftPanel}

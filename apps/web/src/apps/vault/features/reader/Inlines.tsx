@@ -7,6 +7,7 @@ import { usePending } from '../../shared/ui/usePending';
 
 import { Embed } from './Embed';
 import { useReaderEnv } from './env';
+import { ZoomableImage } from './Lightbox';
 import { VaultImage } from './VaultImage';
 import styles from './Reader.module.css';
 
@@ -164,8 +165,7 @@ type ImageNode = Extract<Inline, { type: 'image' }>;
 
 function ExternalImage({ node }: { node: ImageNode }) {
   return (
-    <img
-      className={styles.image}
+    <ZoomableImage
       src={node.src}
       alt={node.alt}
       width={node.width ?? undefined}
