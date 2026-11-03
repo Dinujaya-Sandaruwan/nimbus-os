@@ -480,6 +480,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The seven built-in wallpapers are redrawn at 4K with real light, water and
+  atmosphere, so they stay sharp and free of banding on large screens. Their
+  names are the same and your chosen wallpaper stays selected.
 - The genie effect is slower, about 0.9 seconds to minimise and 0.8 to restore,
   and a dropped frame no longer skips part of it, so you can follow a window
   into the dock.
