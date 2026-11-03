@@ -188,6 +188,57 @@
   white-space: nowrap;
 }
 
+.search {
+  flex: 0 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 10%);
+  color: rgb(255 255 255 / 62%);
+}
+
+.search:focus-within {
+  outline: 2px solid #ff9d4d;
+  outline-offset: 1px;
+}
+
+.search svg {
+  flex: none;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  user-select: text;
+}
+
+.search input::placeholder {
+  color: rgb(255 255 255 / 50%);
+}
+
+/* As tall as a card, so the page keeps its length when nothing's left. */
+.noMatch {
+  display: grid;
+  place-items: center;
+  min-height: var(--card-h);
+  margin: 0;
+  padding: 0 28px;
+  text-align: center;
+  color: rgb(255 255 255 / 62%);
+  overflow-wrap: anywhere;
+}
+
 /* A poster with its text beside it, as wide as the row lets it be. */
 .grid {
   display: grid;

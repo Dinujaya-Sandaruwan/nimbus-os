@@ -1,4 +1,4 @@
-import { Check, Clapperboard, FolderOpen, Play, Upload } from 'lucide-react';
+import { Check, Clapperboard, FolderOpen, Play, Search, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useWindow } from '@/shell/window/WindowContext';
@@ -20,6 +20,7 @@ import { clock, runtime, worthResuming } from '../../shared/time';
 import { usePicture } from '../../shared/usePicture';
 
 import styles from './Library.module.css';
+import { matchesSearch } from './sorting';
 
 interface Facts {
   meta: FilmMeta | null;
@@ -179,6 +180,7 @@ export function Library({ onPlay, languagesOf }: Props) {
   const { entries, loading, error } = useDirectory(folder);
   const places = usePrefs((state) => state.places);
   const input = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
 
   const films = useMemo(
     () =>
@@ -188,6 +190,14 @@ export function Library({ onPlay, languagesOf }: Props) {
     [entries],
   );
   const facts = useFacts(films, languagesOf);
+
+  const shown = useMemo(
+    () =>
+      films.filter((film) =>
+        matchesSearch(`${film.name} ${facts.get(film.path)?.meta?.title ?? ''}`, query),
+      ),
+    [films, facts, query],
+  );
 
   const lead = useMemo(() => {
     const started = films
@@ -285,9 +295,25 @@ export function Library({ onPlay, languagesOf }: Props) {
           <>
             <div className={styles.tools}>
               <h3 className={styles.heading}>All videos</h3>
+              <label className={styles.search}>
+                <Search size={13} />
+                <input
+                  type="search"
+                  aria-label="Search videos"
+                  placeholder="Search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape' && query) {
+                      event.stopPropagation();
+                      setQuery('');
+                    }
+                  }}
+                />
+              </label>
             </div>
             <div className={styles.grid}>
-              {films.map((entry) => (
+              {shown.map((entry) => (
                 <Card
                   key={entry.path}
                   entry={entry}
@@ -296,6 +322,9 @@ export function Library({ onPlay, languagesOf }: Props) {
                 />
               ))}
             </div>
+            {shown.length === 0 && (
+              <p className={styles.noMatch}>Nothing here matches &ldquo;{query}&rdquo;</p>
+            )}
           </>
         )}
       </div>
