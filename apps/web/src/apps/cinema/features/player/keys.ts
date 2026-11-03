@@ -23,6 +23,17 @@ export type PlayerAction =
   | { kind: 'subtitleDelay'; by: number }
   | { kind: 'subtitleSize'; by: number };
 
+export interface SeekRun {
+  total: number;
+  at: number;
+}
+
+/** Quick presses the same way add up, so the toast says how far they went between them. */
+export function stepSeekRun(before: SeekRun, by: number, now: number, within = 1400): SeekRun {
+  const continues = now - before.at < within && Math.sign(before.total) === Math.sign(by);
+  return { total: continues ? before.total + by : by, at: now };
+}
+
 export function actionForKey(event: {
   key: string;
   shiftKey?: boolean;

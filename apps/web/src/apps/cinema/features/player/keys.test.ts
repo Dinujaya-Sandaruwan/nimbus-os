@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { actionForKey, stepLoop, stepSpeed } from './keys';
+import { actionForKey, stepLoop, stepSeekRun, stepSpeed } from './keys';
 
 describe('actionForKey', () => {
   it('maps the usual player keys', () => {
@@ -18,6 +18,20 @@ describe('actionForKey', () => {
     expect(actionForKey({ key: 'n', altKey: true })).toBeNull();
     expect(actionForKey({ key: 's', metaKey: true })).toBeNull();
     expect(actionForKey({ key: 'Escape' })).toBeNull();
+  });
+});
+
+describe('stepSeekRun', () => {
+  it('adds up presses the same way close together', () => {
+    const first = stepSeekRun({ total: 0, at: 0 }, 10, 5000);
+    expect(first.total).toBe(10);
+    expect(stepSeekRun(first, 10, 5500).total).toBe(20);
+  });
+
+  it('starts over when the direction changes or time passes', () => {
+    const first = stepSeekRun({ total: 0, at: 0 }, 10, 5000);
+    expect(stepSeekRun(first, -10, 5500).total).toBe(-10);
+    expect(stepSeekRun(first, 10, 9000).total).toBe(10);
   });
 });
 

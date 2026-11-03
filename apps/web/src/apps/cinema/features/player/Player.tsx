@@ -17,7 +17,14 @@ import {
   unloadFilm,
   type AudioTrackInfo,
 } from './media';
-import { actionForKey, stepLoop, stepSpeed, type LoopRange, type PlayerAction } from './keys';
+import {
+  actionForKey,
+  stepLoop,
+  stepSeekRun,
+  stepSpeed,
+  type LoopRange,
+  type PlayerAction,
+} from './keys';
 import { ChaptersPanel, HelpPanel, SettingsPanel, StatsOverlay, type SleepChoice } from './Panels';
 import styles from './Player.module.css';
 import { saveFrame } from './screenshot';
@@ -90,6 +97,7 @@ export function Player({
   const [dragging, setDragging] = useState(false);
   const [audioTracks, setAudioTracks] = useState<AudioTrackInfo[]>([]);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const seekRun = useRef({ total: 0, at: 0 });
 
   const say = useCallback((text: string) => {
     setOsd((before) => ({ text, key: (before?.key ?? 0) + 1 }));
@@ -275,7 +283,8 @@ export function Player({
       if (!video) return;
       const end = Number.isFinite(video.duration) ? video.duration : Infinity;
       setTime(video, Math.min(end, Math.max(0, video.currentTime + by)));
-      say(`${by > 0 ? 'Forward' : 'Back'} ${Math.abs(by)} s`);
+      seekRun.current = stepSeekRun(seekRun.current, by, performance.now());
+      say(`${by > 0 ? 'Forward' : 'Back'} ${Math.abs(seekRun.current.total)} s`);
     },
     [video, say],
   );
