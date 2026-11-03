@@ -17,7 +17,7 @@ import { setCloseGuard, useWindowsStore, type WindowEntry } from '@/stores/windo
 
 import { dockRectFor, dockTargetFor } from '../dock/targets';
 import { captureElement } from '../genie/capture';
-import { genieSupported, playGenie } from '../genie/genie';
+import { GENIE_RESTORE_MS, genieSupported, playGenie } from '../genie/genie';
 
 import {
   detectSnapZone,
@@ -281,7 +281,7 @@ export function Window({ entry, focused }: WindowProps) {
           to: dockRectFor(entry.appId),
           edge: dockPosition,
           reverse: true,
-          duration: 480,
+          duration: GENIE_RESTORE_MS,
         });
       }
       if (!cancelled) setHidden(false);

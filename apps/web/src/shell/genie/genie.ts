@@ -217,18 +217,33 @@ interface GenieOptions {
   freezeAt?: number;
 }
 
-/** Plays the effect; resolves when the animation has finished. */
+/** How long a window takes to pour into the dock, and to come back: long enough to follow it. */
+export const GENIE_MINIMISE_MS = 900;
+export const GENIE_RESTORE_MS = 780;
+/** The most one frame can move the animation on, so a slow frame doesn't skip part of it. */
+const LONGEST_FRAME_MS = 34;
+
+/** How far into the animation it is after a frame `gap` ms after the last. */
+export function advanceGenie(elapsed: number, gap: number): number {
+  return elapsed + Math.min(gap, LONGEST_FRAME_MS);
+}
+
+/** Ends the animation in progress: there's one canvas, and a second loop would fight over it. */
+let stopPlaying: (() => void) | null = null;
+
+/** Plays the effect; resolves when the animation has finished or another has replaced it. */
 export function playGenie({
   image,
   from,
   to,
   edge,
   reverse = false,
-  duration = 560,
+  duration = GENIE_MINIMISE_MS,
   freezeAt,
 }: GenieOptions): Promise<void> {
   const gl = setup();
   if (!gl) return Promise.resolve();
+  stopPlaying?.();
   const { canvas, gl: ctx, program, texture, indexCount } = gl;
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
   const width = window.innerWidth;
@@ -253,9 +268,22 @@ export function playGenie({
   const progress = uniform('u_t');
 
   return new Promise((resolve) => {
-    const start = performance.now();
+    let stopped = false;
+    const stop = () => {
+      stopped = true;
+      stopPlaying = null;
+      resolve();
+    };
+    stopPlaying = stop;
+    // The clock starts on the first frame drawn: uploading the picture and
+    // hiding the window can hold that frame back by a good part of the effect.
+    let last: number | null = null;
+    let elapsed = 0;
     const frame = (now: number) => {
-      const linear = Math.min(1, (now - start) / duration);
+      if (stopped) return;
+      if (last !== null) elapsed = advanceGenie(elapsed, now - last);
+      last = now;
+      const linear = Math.min(1, elapsed / duration);
       const eased = linear < 0.5 ? 2 * linear * linear : 1 - (-2 * linear + 2) ** 2 / 2;
       ctx.clearColor(0, 0, 0, 0);
       ctx.clear(ctx.COLOR_BUFFER_BIT);
@@ -265,7 +293,7 @@ export function playGenie({
         requestAnimationFrame(frame);
       } else {
         canvas.style.display = 'none';
-        resolve();
+        stop();
       }
     };
     requestAnimationFrame(frame);
