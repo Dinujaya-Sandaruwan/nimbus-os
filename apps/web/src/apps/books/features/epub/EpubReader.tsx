@@ -76,6 +76,7 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
   const hold = panel !== null || appearance || selected !== null || editing !== null;
   const { shown, focus, poke, toggle, toggleFocus } = useChromeFade(hold);
   useKeepFocus(root, win.focused);
+  const layout = usePrefs((prefs) => prefs.layout);
   const search = useBookSearch(book);
   const { highlights, bookmarks } = state;
 
@@ -373,6 +374,7 @@ export function EpubReader({ id, book, onClose }: { id: string; book: EpubBook; 
       container={root}
       onKeyDown={onKeyDown}
       onPoke={poke}
+      folio={layout === 'scroll' ? undefined : `${String(Math.round(progress * 100))}%`}
       leftTools={
         <IconButton
           label="Contents"

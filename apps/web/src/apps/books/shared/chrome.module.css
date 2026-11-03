@@ -408,7 +408,31 @@
 .statDim {
   flex: none;
   white-space: nowrap;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
+}
+
+/* Where you are, quietly, while the bars are away. */
+.folio {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  color: var(--reader-text);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.reader[data-chrome='hidden'] .folio {
+  opacity: 0.42;
+}
+
+.reader[data-focus] .folio {
+  opacity: 0;
 }
 
 
