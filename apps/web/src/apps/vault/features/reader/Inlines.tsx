@@ -14,6 +14,7 @@ import { usePending } from '../../shared/ui/usePending';
 import { Embed } from './Embed';
 import { useReaderEnv } from './env';
 import { ZoomableImage } from './Lightbox';
+import { flashBlock } from './scroll';
 import { VaultImage } from './VaultImage';
 import styles from './Reader.module.css';
 
@@ -154,10 +155,12 @@ function InlineNode({ node }: { node: Inline }) {
             href={`#fn-${node.id}`}
             onClick={(event) => {
               event.preventDefault();
-              event.currentTarget
+              const footnote = event.currentTarget
                 .closest('[data-note-page]')
-                ?.querySelector(`[data-footnote="${CSS.escape(node.id)}"]`)
-                ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                ?.querySelector(`[data-footnote="${CSS.escape(node.id)}"]`);
+              if (!footnote) return;
+              footnote.scrollIntoView({ block: 'center' });
+              flashBlock(footnote);
             }}
           >
             {number ?? node.id}
