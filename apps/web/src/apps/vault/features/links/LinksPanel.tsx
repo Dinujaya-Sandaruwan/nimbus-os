@@ -1,16 +1,19 @@
 import { ArrowRight, FilePlus2 } from 'lucide-react';
-import { useMemo, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
+import { useMemo, type MouseEvent } from 'react';
 
 import type { VaultIndex } from '../../shared/data/VaultIndex';
 import type { LinkGraph } from '../../shared/links';
 import type { NoteHeading, NoteFacts } from '../../shared/markdown/facts';
-import { usePreviewHover } from '../../shared/preview';
 import { fileName, folderOf, noteTitle } from '../../shared/resolve';
 import type { VaultNavigator } from '../../shared/types';
 import { Spinner } from '../../shared/ui';
 import { usePending } from '../../shared/ui/usePending';
 
+import { Backlinks } from './Backlinks';
 import styles from './LinksPanel.module.css';
+import { NoteRow, Stillreading } from './rows';
+
+const newTabFrom = (event: MouseEvent) => event.metaKey || event.ctrlKey;
 
 export type LinksTab = 'backlinks' | 'outgoing' | 'outline';
 
@@ -31,8 +34,6 @@ const TAB_NAMES: [LinksTab, string][] = [
   ['outgoing', 'Links'],
   ['outline', 'Outline'],
 ];
-
-const newTabFrom = (event: MouseEvent) => event.metaKey || event.ctrlKey;
 
 /** What's connected to the note in front, and how it's laid out. */
 export function LinksPanel({
@@ -73,85 +74,6 @@ export function LinksPanel({
         )}
       </div>
     </div>
-  );
-}
-
-/** A row naming a note, which previews it when the pointer rests there. */
-function NoteRow({ rel, ...props }: { rel: string } & ComponentProps<'button'>) {
-  const hover = usePreviewHover(rel, { side: 'beside' });
-  return <button type="button" className={styles.note} {...hover} {...props} />;
-}
-
-function Stillreading({ children }: { children: ReactNode }) {
-  return (
-    <p className={styles.reading}>
-      <Spinner size={12} />
-      {children}
-    </p>
-  );
-}
-
-function Backlinks({
-  rel,
-  graph,
-  index,
-  nav,
-  reading,
-}: {
-  rel: string;
-  graph: LinkGraph;
-  index: Pick<VaultIndex, 'textOf'>;
-  nav: VaultNavigator;
-  reading: boolean;
-}) {
-  const links = graph.backlinks.get(rel);
-  const grouped = useMemo(() => {
-    const byNote = new Map<string, number[]>();
-    for (const { from, link } of links ?? []) {
-      const lines = byNote.get(from);
-      if (lines) lines.push(link.line);
-      else byNote.set(from, [link.line]);
-    }
-    return [...byNote.entries()].sort(([a], [b]) => noteTitle(a).localeCompare(noteTitle(b)));
-  }, [links]);
-
-  return (
-    <>
-      {reading && <Stillreading>Still reading notes, so more may appear.</Stillreading>}
-      {!grouped.length && !reading && <p className={styles.empty}>No notes link here yet.</p>}
-      <ul className={styles.list}>
-        {grouped.map(([from, lines]) => {
-          const text = index.textOf(from);
-          const rows = text === null ? [] : text.split('\n');
-          return (
-            <li key={from}>
-              <NoteRow
-                rel={from}
-                onClick={(event) =>
-                  void nav.open(from, { newTab: newTabFrom(event), line: lines[0] })
-                }
-              >
-                {noteTitle(from)}
-                {lines.length > 1 && <span className={styles.count}>{lines.length}</span>}
-              </NoteRow>
-              {lines.slice(0, 3).map((line, at) => {
-                const context = rows[line]?.trim();
-                return context ? (
-                  <button
-                    type="button"
-                    key={`${line}:${at}`}
-                    className={styles.context}
-                    onClick={(event) => void nav.open(from, { newTab: newTabFrom(event), line })}
-                  >
-                    {context}
-                  </button>
-                ) : null;
-              })}
-            </li>
-          );
-        })}
-      </ul>
-    </>
   );
 }
 
