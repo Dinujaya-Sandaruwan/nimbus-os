@@ -41,6 +41,12 @@ describe('appsFor', () => {
     expect(appsFor(file('novel.epub'))[0]?.id).toBe('books');
   });
 
+  it('opens PDFs in Books first and keeps Viewer on offer', () => {
+    const ids = appsFor(file('paper.pdf')).map((candidate) => candidate.id);
+    expect(ids[0]).toBe('books');
+    expect(ids).toContain('viewer');
+  });
+
   it('opens CSV and workbooks in Sheets first', () => {
     expect(appsFor(file('sales.csv'))[0]?.id).toBe('sheets');
     expect(appsFor(file('sales.csv')).map((a) => a.id)).toContain('editor');

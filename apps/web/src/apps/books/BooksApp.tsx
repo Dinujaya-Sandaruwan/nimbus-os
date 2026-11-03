@@ -10,6 +10,8 @@ import { isBook } from '@/system/books/covers';
 
 import { EpubReader } from './features/epub/EpubReader';
 import { openEpub } from './features/epub/open';
+import { openPdf, type PdfBook } from './features/pdf/open';
+import { PdfReader } from './features/pdf/PdfReader';
 import { useBookIndex, type BookRecord } from './features/library/index-store';
 import { LibraryView } from './features/library/LibraryView';
 import type { ShelfBook } from './features/library/sort';
@@ -18,13 +20,14 @@ import type { EpubBook } from './shared/epub/book';
 import chrome from './shared/chrome.module.css';
 import { BookErrorBoundary } from './shared/ErrorBoundary';
 import { describeBookError } from './shared/errors';
+import { booksHydrated } from './shared/store';
 import { zoomClose, zoomOpen } from './shared/reader/motion';
 import { useReaderTheme } from './shared/reader/useReaderTheme';
 import { themeTokens } from './shared/themes';
 import { MessageScreen, Spinner } from './shared/ui';
 import { useDelayed } from './shared/usePending';
 
-interface Open { format: 'epub'; id: string; book: EpubBook }
+type Open = { format: 'epub'; id: string; book: EpubBook } | { format: 'pdf'; id: string; book: PdfBook };
 
 function Failure({ error, onBack }: { error: unknown; onBack: () => void }) {
   const { title, message } = describeBookError(error);
@@ -111,6 +114,13 @@ function Books({ args }: { args: AppProps['args'] }) {
   );
 
   const load = useCallback(async (record: BookRecord) => {
+    await booksHydrated();
+    if (record.format === 'pdf') {
+      const book = await openPdf(record.path);
+      useBookIndex.getState().setMetadata(record.id, book.title, book.author);
+      setOpen({ format: 'pdf', id: record.id, book });
+      return;
+    }
     const book = await openEpub(record.path);
     useBookIndex.getState().setMetadata(record.id, book.title, book.author);
     setOpen({ format: 'epub', id: record.id, book });
@@ -236,7 +246,7 @@ function Books({ args }: { args: AppProps['args'] }) {
         />
       </div>
       {!open && <LibraryMenus onOpenFile={onOpenFile} />}
-      {open?.format === 'epub' && !failed && (
+      {open && !failed && (
         <div ref={layer} className={chrome.readerLayer}>
           <BookErrorBoundary
             fallback={(error, reset) => (
@@ -249,7 +259,11 @@ function Books({ args }: { args: AppProps['args'] }) {
               />
             )}
           >
-            <EpubReader key={open.id} id={open.id} book={open.book} onClose={backToLibrary} />
+            {open.format === 'epub' ? (
+              <EpubReader key={open.id} id={open.id} book={open.book} onClose={backToLibrary} />
+            ) : (
+              <PdfReader key={open.id} id={open.id} book={open.book} onClose={backToLibrary} />
+            )}
           </BookErrorBoundary>
         </div>
       )}
