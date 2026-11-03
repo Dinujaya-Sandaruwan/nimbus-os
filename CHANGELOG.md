@@ -17,6 +17,11 @@ All notable changes to this project are documented here. The format follows
   that already exist get the projects and any new system files the next time
   they start, and files you already have are never replaced. Files are only
   downloaded when something first reads them.
+- `~/Development Tools` gains new projects with their Git history: assembly,
+  Shell, JavaScript, TypeScript, PHP, SCSS, Three.js, Electron, Flutter,
+  Ballerina and VS Code extensions. Electron and Flutter projects run in the
+  browser from a small server; the Electron desktop shell, Flutter's tooling
+  and Ballerina need a machine that has them.
 - The Web app opens pages served inside the machine: start a server in the
   Terminal or in Code and go to `http://localhost:<port>`.
 - The machine now has the tools to build and run these projects, including
