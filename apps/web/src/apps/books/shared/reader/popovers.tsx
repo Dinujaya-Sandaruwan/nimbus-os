@@ -43,8 +43,18 @@ export function SelectionBar({
   onRemove?: () => void;
 }) {
   const place = placeAround(rect, { width: stageWidth });
+  const bar = useRef<HTMLDivElement>(null);
+  // A selection longer than the stage has no room either side, so the bar stays at its foot.
+  useLayoutEffect(() => {
+    const element = bar.current;
+    const stage = element?.parentElement;
+    if (!element || !stage) return;
+    const lowest = stage.clientHeight - element.offsetHeight - 8;
+    if (place.top > lowest) element.style.top = `${String(lowest)}px`;
+  }, [place.top]);
   return (
     <div
+      ref={bar}
       className={`${styles.popover} ${styles.selectionBar}`}
       style={{ left: place.left, top: place.top, transform: 'translateX(-50%)' }}
       role="toolbar"

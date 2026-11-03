@@ -73,11 +73,10 @@ export function readSelection(scroller: HTMLElement, rotation: number): PageSele
     if (part) parts.push(part);
   }
   if (parts.length === 0) return null;
-  const whole = range.getBoundingClientRect();
-  const first = range.getClientRects()[0] ?? whole;
   return {
     parts,
-    box: new DOMRect(whole.left, first.top, whole.width, first.height),
+    // All of it, as on a turned page the first run of text isn't the top of the selection.
+    box: range.getBoundingClientRect(),
     text: parts.map((part) => part.text).join(' '),
   };
 }
