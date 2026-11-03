@@ -13,6 +13,7 @@
     "wallpapers": "node scripts/generate-wallpapers.mjs"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.1",
     "@codemirror/lang-php": "^6.0.2",
     "@codemirror/language": "^6.13.1",
