@@ -53,22 +53,23 @@ function setup(
 ) {
   const open = vi.fn(() => Promise.resolve());
   const onQueryChange = vi.fn();
-  render(
+  const panel = (typed: string) => (
     <PreviewContext.Provider value={{ show, leave: vi.fn(), cancel: vi.fn() }}>
       <SearchPanel
         snapshot={snapshot(patch)}
         index={{ textOf: (rel) => TEXTS[rel] ?? null }}
         nav={{ open, follow: vi.fn(), search: vi.fn() }}
-        query={query}
+        query={typed}
         onQueryChange={onQueryChange}
         focusSignal={0}
         onFocusTaken={() => undefined}
         sort={sort}
         onSort={onSort}
       />
-    </PreviewContext.Provider>,
+    </PreviewContext.Provider>
   );
-  return { open, onQueryChange };
+  const { rerender } = render(panel(query));
+  return { open, onQueryChange, type: (typed: string) => rerender(panel(typed)) };
 }
 
 describe('SearchPanel', () => {
@@ -83,6 +84,13 @@ describe('SearchPanel', () => {
     expect(screen.getByRole('status')).toHaveTextContent('1 note');
     fireEvent.click(line);
     expect(open).toHaveBeenCalledWith('One.md', { line: 1, find: 'needle', newTab: false });
+  });
+
+  it('says it’s searching from the first moment, not only after the pause for typing', () => {
+    const { type } = setup('');
+    type('needle');
+    expect(screen.queryByText(/Words must all appear/)).toBeNull();
+    expect(screen.getByText('Searching…')).toBeInTheDocument();
   });
 
   it('runs tag searches from the index’s facts', async () => {

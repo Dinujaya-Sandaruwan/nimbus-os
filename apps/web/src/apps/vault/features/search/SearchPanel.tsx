@@ -129,8 +129,10 @@ export function SearchPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [parsed, notes, index, pace, snapshot.status, empty, debounced]);
 
+  // What's been typed, which is ahead of what's been searched for by a moment.
+  const typed = !isEmptyQuery(parseQuery(query));
   const shown = !empty && results?.query === debounced ? results : null;
-  const searching = !empty && (!shown?.done || query !== debounced);
+  const searching = typed && (!shown?.done || query !== debounced);
   const { read, total, failed } = snapshot.progress;
   const hits = useMemo(
     () => sortedHits(shown?.hits ?? [], sort, files),
@@ -173,7 +175,7 @@ export function SearchPanel({
         )}
       </div>
 
-      {empty ? (
+      {!typed ? (
         <p className={styles.help}>
           Words must all appear. Use “quotes” for a phrase, -word to leave one out, and{' '}
           <code>tag:</code>, <code>path:</code> or <code>file:</code> to narrow it down.
@@ -252,12 +254,12 @@ export function SearchPanel({
                 nav={nav}
               />
             ))}
+            {hits.length > SHOWN_NOTES && (
+              <li className={styles.notice}>
+                Showing the first {SHOWN_NOTES}. Add a word to narrow it down.
+              </li>
+            )}
           </ul>
-          {hits.length > SHOWN_NOTES && (
-            <p className={styles.notice}>
-              Showing the first {SHOWN_NOTES}. Add a word to narrow it down.
-            </p>
-          )}
         </>
       )}
     </div>
