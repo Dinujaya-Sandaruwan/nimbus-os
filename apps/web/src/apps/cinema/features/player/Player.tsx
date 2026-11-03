@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useKeyboardOnFront, useWindow } from '@/shell/window/WindowContext';
 
 import type { FilmSource } from '../../shared/film';
+import type { SubtitleView } from '../../shared/subtitleView';
 import { usePrefs } from '../../shared/prefs';
 import { chapterAt, clock, worthResuming } from '../../shared/time';
 
@@ -38,7 +39,7 @@ const HIDE_AFTER_MS = 2600;
 const FRAME = 1 / 24;
 
 export interface SubtitleHooks {
-  layer: (video: HTMLVideoElement | null, raised: boolean) => ReactNode;
+  layer: (video: HTMLVideoElement | null, view: SubtitleView) => ReactNode;
   menu: ReactNode;
   on: boolean;
   /** Runs one of the subtitle keys and returns what to tell the viewer. */
@@ -86,6 +87,7 @@ export function Player({
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [shown, setShown] = useState(true);
   const [scrubbing, setScrubbing] = useState(false);
+  const [peeking, setPeeking] = useState(false);
   const [osd, setOsd] = useState<{ text: string; key: number } | null>(null);
   const [flash, setFlash] = useState<{ playing: boolean; key: number } | null>(null);
   const [loop, setLoop] = useState<LoopRange>({ a: null, b: null });
@@ -513,7 +515,14 @@ export function Player({
         onDoubleClick={toggleFullscreen}
       />
 
-      {!failed && subtitles.layer(video, controlsShowing)}
+      {!failed &&
+        !state.ended &&
+        subtitles.layer(video, {
+          raised: controlsShowing,
+          beside: panel !== null,
+          peeking,
+          sample: panel === 'subtitles',
+        })}
 
       {(preparing || (state.waiting && !failed && !state.ended)) && (
         <div className={styles.waiting} aria-label="Loading">
@@ -675,6 +684,7 @@ export function Player({
           bufferedTo={state.bufferedTo}
           loop={loop}
           onScrub={setScrubbing}
+          onPeek={setPeeking}
         />
         <Controls
           playing={state.playing}

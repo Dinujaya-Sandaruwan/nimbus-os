@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import { usePrefs } from '../../shared/prefs';
+import type { SubtitleView } from '../../shared/subtitleView';
 
-import { cuesAt, type Cue } from './parse';
+import { cuesAt, spaceSentences, type Cue } from './parse';
 import styles from './Subtitles.module.css';
 
 /** Often enough that a line never looks late, rarely enough to cost nothing. */
@@ -13,12 +14,15 @@ interface Props {
   cues: Cue[];
   delay: number;
   language: string | null;
-  /** The controls are showing, so lines sit above them. */
-  raised: boolean;
+  view: SubtitleView;
 }
 
+const SAMPLES: Record<string, string> = {
+  si: 'උපසිරැසි මේ විදිහට පෙනේ',
+};
+
 /** The current line over the picture. It's its own element so that its look is ours to set. */
-export function SubtitleLayer({ video, cues, delay, language, raised }: Props) {
+export function SubtitleLayer({ video, cues, delay, language, view }: Props) {
   const size = usePrefs((state) => state.subtitleSize);
   const color = usePrefs((state) => state.subtitleColor);
   const backdrop = usePrefs((state) => state.subtitleBackdrop);
@@ -36,11 +40,17 @@ export function SubtitleLayer({ video, cues, delay, language, raised }: Props) {
     return () => clearInterval(timer);
   }, [video, cues, delay]);
 
-  if (cues.length === 0 || !text) return null;
+  const sample = view.sample
+    ? ((language ? SAMPLES[language] : undefined) ?? 'Subtitles will look like this')
+    : '';
+  const shown = text || sample;
+  if (cues.length === 0 || !shown) return null;
   return (
     <div
       className={styles.layer}
-      data-raised={raised || undefined}
+      data-raised={view.raised || undefined}
+      data-beside={view.beside || undefined}
+      data-peek={view.peeking || undefined}
       data-color={color}
       data-backdrop={backdrop}
       style={
@@ -51,9 +61,9 @@ export function SubtitleLayer({ video, cues, delay, language, raised }: Props) {
       }
     >
       <p className={styles.line} lang={language ?? undefined} dir="auto">
-        {text.split('\n').map((line, index) => (
+        {shown.split('\n').map((line, index) => (
           <span key={index} className={styles.row}>
-            {line}
+            {language === 'si' ? spaceSentences(line) : line}
           </span>
         ))}
       </p>

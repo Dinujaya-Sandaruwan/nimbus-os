@@ -19,6 +19,8 @@ interface Props {
   bufferedTo: number;
   loop: LoopRange;
   onScrub: (active: boolean) => void;
+  /** The preview picture came up or went, over where a subtitle would be. */
+  onPeek: (active: boolean) => void;
 }
 
 /** Keeps the sheets of small pictures as they're first wanted, for the film showing. */
@@ -52,7 +54,17 @@ function useSheet(path: string | null, wanted: number | null): string | undefine
 }
 
 /** The timeline: drag to scrub, hover to see a picture from that moment. */
-export function SeekBar({ video, path, meta, time, duration, bufferedTo, loop, onScrub }: Props) {
+export function SeekBar({
+  video,
+  path,
+  meta,
+  time,
+  duration,
+  bufferedTo,
+  loop,
+  onScrub,
+  onPeek,
+}: Props) {
   const track = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<{ time: number; x: number } | null>(null);
   const [scrub, setScrub] = useState<number | null>(null);
@@ -108,6 +120,7 @@ export function SeekBar({ video, path, meta, time, duration, bufferedTo, loop, o
         if (duration <= 0) return;
         const at = timeAtPointer(event.clientX);
         setHover(at);
+        onPeek(previews !== null);
         if (scrub !== null) {
           setScrub(at.time);
           seekTo(at.time, false);
@@ -124,7 +137,10 @@ export function SeekBar({ video, path, meta, time, duration, bufferedTo, loop, o
         setScrub(null);
         onScrub(false);
       }}
-      onPointerLeave={() => setHover(null)}
+      onPointerLeave={() => {
+        setHover(null);
+        onPeek(false);
+      }}
     >
       <div className={styles.rail}>
         <div className={styles.buffered} style={{ width: `${percent(bufferedTo)}%` }} />

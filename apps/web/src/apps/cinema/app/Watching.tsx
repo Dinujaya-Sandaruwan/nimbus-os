@@ -69,13 +69,13 @@ export function Watching({ film, onPlay, onBack }: Props) {
 
   const hooks: SubtitleHooks = {
     on: active !== null,
-    layer: (video, raised) => (
+    layer: (video, view) => (
       <SubtitleLayer
         video={video}
         cues={cues}
         delay={delay}
         language={active?.language ?? null}
-        raised={raised}
+        view={view}
       />
     ),
     menu: <SubtitleMenu subtitles={subtitles} windowId={win.id} />,
