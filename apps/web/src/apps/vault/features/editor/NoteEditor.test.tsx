@@ -235,3 +235,15 @@ describe('writing in from outside', () => {
     expect(doc()).toBe('one two');
   });
 });
+
+describe('telling the outline where the reading is', () => {
+  it('reports as it starts and as it scrolls', () => {
+    const onTopLine = vi.fn();
+    const props = propsFor('# One\n\ntext', `test-${String(++sessions)}`);
+    render(<NoteEditor {...props} onTopLine={onTopLine} />);
+    expect(onTopLine).toHaveBeenCalledWith(0);
+    onTopLine.mockClear();
+    fireEvent.scroll(viewOf().scrollDOM);
+    expect(onTopLine).toHaveBeenCalledWith(0);
+  });
+});

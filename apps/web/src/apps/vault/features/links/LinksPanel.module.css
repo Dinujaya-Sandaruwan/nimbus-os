@@ -223,3 +223,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.here {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}

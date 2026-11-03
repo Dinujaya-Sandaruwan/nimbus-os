@@ -12,7 +12,7 @@ import { ReaderContext, type ReaderEnv } from './env';
 import { footnoteNumbers } from './footnotes';
 import { Properties } from './Properties';
 import styles from './Reader.module.css';
-import { scrollToTarget } from './scroll';
+import { readingLine, scrollToTarget } from './scroll';
 
 export interface NoteReaderProps {
   rel: string;
@@ -30,6 +30,8 @@ export interface NoteReaderProps {
   startRatio?: number;
   /** Tells the pane how far down the note is, for carrying over on a switch. */
   onScrollRatio?: (ratio: number) => void;
+  /** Tells the outline where the reading has got to. */
+  onTopLine?: (line: number) => void;
 }
 
 export function NoteReader({
@@ -45,6 +47,7 @@ export function NoteReader({
   target,
   startRatio,
   onScrollRatio,
+  onTopLine,
 }: NoteReaderProps) {
   const parsed = useMemo(() => parseNote(text), [text]);
   const scroller = useRef<HTMLDivElement>(null);
@@ -75,6 +78,7 @@ export function NoteReader({
     if (element && startRatio) {
       element.scrollTop = startRatio * (element.scrollHeight - element.clientHeight);
     }
+    if (element) onTopLine?.(readingLine(element));
     // Only as the reader first appears.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -93,6 +97,7 @@ export function NoteReader({
       onScroll={(event) => {
         const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
         onScrollRatio?.(scrollTop / Math.max(1, scrollHeight - clientHeight));
+        onTopLine?.(readingLine(event.currentTarget));
       }}
     >
       <ReaderContext.Provider value={env}>

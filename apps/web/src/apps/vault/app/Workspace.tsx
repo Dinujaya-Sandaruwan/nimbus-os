@@ -42,6 +42,7 @@ import { ancestors } from '../features/tree/model';
 import { TreeToolbar } from '../features/tree/TreeToolbar';
 import { buildLinkGraph, tagTree } from '../shared/links';
 import { isNote, movedPath, Resolver } from '../shared/resolve';
+import { TopLine } from '../shared/topLine';
 import { ProgressBar, Skeleton } from '../shared/ui';
 
 import { extraCommands } from './extraCommands';
@@ -117,6 +118,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     [update],
   );
   const templates = useInsertTemplate(engine, track);
+  const [topLine] = useState(() => new TopLine());
   const { nav, tree, newNoteIn, openToday } = useVaultActions(engine, {
     setTabs,
     track,
@@ -568,6 +570,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
             {active?.kind === 'note' && (
               <NotePane
                 editor={templates.editor}
+                onTopLine={topLine.set}
                 tab={active}
                 engine={engine}
                 nav={nav}
@@ -682,6 +685,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               nav={nav}
               reading={reading}
               notes={notes}
+              topLine={topLine}
               onLinkMention={(place) =>
                 contextRel ? linkMention(engine, resolver, contextRel, place) : Promise.resolve()
               }

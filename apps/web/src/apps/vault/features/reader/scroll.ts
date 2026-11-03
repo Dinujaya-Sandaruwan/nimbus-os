@@ -1,4 +1,5 @@
 import { headingKey } from '../../shared/markdown/blocks';
+import { NOTE_END, READING_LINE } from '../../shared/topLine';
 import type { NoteTarget } from '../../shared/types';
 
 import styles from './Reader.module.css';
@@ -41,4 +42,19 @@ export function scrollToTarget(scroller: HTMLElement, target: NoteTarget, text: 
   landed.getBoundingClientRect();
   landed.classList.add(flash);
   return true;
+}
+
+/** The line of the heading being read. Embedded notes' headings aren't this note's lines. */
+export function readingLine(scroller: HTMLElement): number {
+  const { scrollTop, scrollHeight, clientHeight } = scroller;
+  if (scrollHeight > clientHeight && scrollTop + clientHeight >= scrollHeight - 2) return NOTE_END;
+  const edge = scroller.getBoundingClientRect().top + clientHeight * READING_LINE;
+  let line = -1;
+  for (const heading of scroller.querySelectorAll<HTMLElement>(
+    '[data-note-page] > [data-heading]',
+  )) {
+    if (heading.getBoundingClientRect().top > edge) break;
+    line = Number(heading.dataset.line);
+  }
+  return line;
 }

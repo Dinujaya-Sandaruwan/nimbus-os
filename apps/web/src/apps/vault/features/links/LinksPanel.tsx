@@ -1,10 +1,11 @@
 import { ArrowRight, FilePlus2 } from 'lucide-react';
-import { useMemo, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore, type MouseEvent } from 'react';
 
 import type { VaultIndex } from '../../shared/data/VaultIndex';
 import type { LinkGraph } from '../../shared/links';
 import type { NoteHeading, NoteFacts } from '../../shared/markdown/facts';
 import { fileName, folderOf, noteTitle } from '../../shared/resolve';
+import type { TopLine } from '../../shared/topLine';
 import type { VaultNavigator } from '../../shared/types';
 import { Spinner } from '../../shared/ui';
 import { usePending } from '../../shared/ui/usePending';
@@ -13,6 +14,8 @@ import { Backlinks } from './Backlinks';
 import type { MentionPlace } from './linkMention';
 import styles from './LinksPanel.module.css';
 import { NoteRow, Stillreading } from './rows';
+
+const EMPTY: readonly NoteHeading[] = [];
 
 const newTabFrom = (event: MouseEvent) => event.metaKey || event.ctrlKey;
 
@@ -29,6 +32,8 @@ interface LinksPanelProps {
   /** Still reading notes: anything not found so far may be found yet. */
   reading: boolean;
   notes: readonly string[];
+  /** Where the note's being read, for the outline to follow. */
+  topLine: TopLine;
   onLinkMention: (place: MentionPlace) => Promise<void>;
 }
 
@@ -49,6 +54,7 @@ export function LinksPanel({
   nav,
   reading,
   notes,
+  topLine,
   onLinkMention,
 }: LinksPanelProps) {
   return (
@@ -84,7 +90,13 @@ export function LinksPanel({
         ) : tab === 'outgoing' ? (
           <Outgoing rel={rel} graph={graph} nav={nav} reading={reading} />
         ) : (
-          <Outline rel={rel} headings={facts?.headings ?? []} nav={nav} reading={reading} />
+          <Outline
+            rel={rel}
+            headings={facts?.headings ?? EMPTY}
+            nav={nav}
+            reading={reading}
+            topLine={topLine}
+          />
         )}
       </div>
     </div>
@@ -173,12 +185,23 @@ function Outline({
   headings,
   nav,
   reading,
+  topLine,
 }: {
   rel: string;
-  headings: NoteHeading[];
+  headings: readonly NoteHeading[];
   nav: VaultNavigator;
   reading: boolean;
+  topLine: TopLine;
 }) {
+  // Only the heading it comes to, so a scroll within a section renders nothing.
+  const here = useSyncExternalStore(topLine.subscribe, () =>
+    headings.reduce((found, { line }) => (line <= topLine.line ? line : found), -1),
+  );
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    list.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+  }, [here]);
+
   if (!headings.length) {
     return reading ? (
       <Stillreading>Reading this note…</Stillreading>
@@ -188,12 +211,13 @@ function Outline({
   }
   const shallowest = Math.min(...headings.map((heading) => heading.level));
   return (
-    <ul className={styles.list}>
+    <ul ref={list} className={styles.list}>
       {headings.map((heading) => (
         <li key={heading.line}>
           <button
             type="button"
-            className={styles.outline}
+            className={`${styles.outline} ${heading.line === here ? styles.here : ''}`}
+            aria-current={heading.line === here ? 'location' : undefined}
             style={{ paddingLeft: 8 + (heading.level - shallowest) * 12 }}
             onClick={() => void nav.open(rel, { line: heading.line })}
           >

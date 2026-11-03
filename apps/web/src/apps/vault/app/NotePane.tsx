@@ -36,6 +36,7 @@ interface NotePaneProps {
   onBack: () => void;
   onForward: () => void;
   editor: RefObject<NoteEditorHandle | null>;
+  onTopLine: (line: number) => void;
 }
 
 /** One note: its path, how it's saving, whatever's wrong, and the note itself. */
@@ -55,6 +56,7 @@ export function NotePane({
   onBack,
   onForward,
   editor,
+  onTopLine,
 }: NotePaneProps) {
   const { store, index, io, root } = engine;
   const { rel, mode } = tab;
@@ -192,6 +194,7 @@ export function NotePane({
             target={tab.target}
             startRatio={recallScroll(place)}
             onScrollRatio={onScrollRatio}
+            onTopLine={onTopLine}
           />
         )}
         {ready && mode === 'edit' && (
@@ -212,6 +215,7 @@ export function NotePane({
             resolve={(linked) => resolver.resolve(linked, rel)}
             listed={listed}
             handle={editor}
+            onTopLine={onTopLine}
           />
         )}
       </div>

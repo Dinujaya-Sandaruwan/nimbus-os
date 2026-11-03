@@ -1,13 +1,17 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildLinkGraph } from '../../shared/links';
 import { extractFacts } from '../../shared/markdown/facts';
 import { PreviewContext } from '../../shared/preview';
+import { NOTE_END, TopLine } from '../../shared/topLine';
 
 import { LinksPanel, type LinksTab } from './LinksPanel';
 
 afterEach(cleanup);
+beforeEach(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+});
 
 const TEXTS: Record<string, string> = {
   'Home.md': '# One\n## Two\n[[Plan]] and [[Ghost]] and [[pic.png]]',
@@ -18,7 +22,12 @@ const TEXTS: Record<string, string> = {
 const FACTS = new Map(Object.entries(TEXTS).map(([rel, text]) => [rel, extractFacts(text)]));
 const GRAPH = buildLinkGraph([...Object.keys(TEXTS), 'pic.png'], FACTS);
 
-function setup(tab: LinksTab, rel: string | null = 'Home.md', reading = false) {
+function setup(
+  tab: LinksTab,
+  rel: string | null = 'Home.md',
+  reading = false,
+  topLine = new TopLine(),
+) {
   const open = vi.fn(() => Promise.resolve());
   const follow = vi.fn(() => Promise.resolve());
   const onTabChange = vi.fn();
@@ -34,6 +43,7 @@ function setup(tab: LinksTab, rel: string | null = 'Home.md', reading = false) {
       nav={{ open, follow, search: vi.fn() }}
       reading={reading}
       notes={Object.keys(TEXTS)}
+      topLine={topLine}
       onLinkMention={onLinkMention}
     />,
   );
@@ -62,6 +72,7 @@ describe('LinksPanel', () => {
           nav={{ open: vi.fn(), follow: vi.fn(), search: vi.fn() }}
           reading={false}
           notes={[]}
+          topLine={new TopLine()}
           onLinkMention={vi.fn()}
         />
       </PreviewContext.Provider>,
@@ -123,6 +134,7 @@ describe('LinksPanel', () => {
         nav={{ open: vi.fn(), follow: vi.fn(), search: vi.fn() }}
         reading={false}
         notes={Object.keys(TEXTS)}
+        topLine={new TopLine()}
         onLinkMention={vi.fn()}
       />,
     );
@@ -163,5 +175,25 @@ describe('LinksPanel', () => {
     setup('backlinks', 'Lone.md');
     fireEvent.click(screen.getByRole('button', { name: 'Unlinked mentions' }));
     expect(screen.getByText('No other notes mention this one by name.')).toBeInTheDocument();
+  });
+
+  it('marks the heading being read in the outline, and keeps it in view', () => {
+    const topLine = new TopLine();
+    setup('outline', 'Home.md', false, topLine);
+    const heading = (name: string) => screen.getByRole('button', { name });
+    expect(heading('One')).toHaveAttribute('aria-current', 'location');
+    expect(heading('Two')).not.toHaveAttribute('aria-current');
+
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    act(() => topLine.set(1));
+    expect(heading('Two')).toHaveAttribute('aria-current', 'location');
+    expect(heading('One')).not.toHaveAttribute('aria-current');
+    expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' });
+
+    act(() => topLine.set(-1));
+    expect(heading('One')).not.toHaveAttribute('aria-current');
+    act(() => topLine.set(NOTE_END));
+    expect(heading('Two')).toHaveAttribute('aria-current', 'location');
   });
 });

@@ -13,6 +13,7 @@ import {
 import { useLatest } from '@/hooks/useLatest';
 
 import type { VaultIndex } from '../../shared/data/VaultIndex';
+import { NOTE_END, READING_LINE } from '../../shared/topLine';
 import type { NoteTarget, VaultIo, VaultNavigator } from '../../shared/types';
 
 import { refreshPreview, type EditorEnv, type EnvRef } from './env';
@@ -46,6 +47,8 @@ export interface NoteEditorProps {
   /** Where to start, as a share of the note's height. */
   startRatio?: number;
   onScrollRatio?: (ratio: number) => void;
+  /** Tells the outline where the reading has got to. */
+  onTopLine?: ((line: number) => void) | undefined;
   target?: NoteTarget | null | undefined;
   /** Which tab and note this is, so undo and the caret come back when it does. */
   sessionKey: string;
@@ -69,6 +72,13 @@ const MAX_ECHOES = 8;
 const FIRST_PARSE_MS = 50;
 
 const scrollRoom = (scroller: HTMLElement) => scroller.scrollHeight - scroller.clientHeight;
+
+function readingLine(view: EditorView): number {
+  const { scrollTop, scrollHeight, clientHeight } = view.scrollDOM;
+  if (scrollHeight > clientHeight && scrollTop + clientHeight >= scrollHeight - 2) return NOTE_END;
+  const height = scrollTop + clientHeight * READING_LINE - view.documentPadding.top;
+  return view.state.doc.lineAt(view.lineBlockAtHeight(Math.max(0, height)).from).number - 1;
+}
 
 function applyOutsideText(view: EditorView, text: string) {
   const change = minimalChange(view.state.doc.toString(), text);
@@ -175,8 +185,10 @@ export function NoteEditor(props: NoteEditorProps) {
       const ratio = scroller.scrollTop / Math.max(1, scrollRoom(scroller));
       lastRatio.current = ratio;
       latest.current.onScrollRatio?.(ratio);
+      latest.current.onTopLine?.(readingLine(view));
     };
     scroller.addEventListener('scroll', onScroll, { passive: true });
+    latest.current.onTopLine?.(readingLine(view));
     view.focus();
 
     return () => {
