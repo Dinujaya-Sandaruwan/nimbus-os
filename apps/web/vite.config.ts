@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
+import { booksPack } from './books-pack-plugin.ts';
 import pkg from './package.json' with { type: 'json' };
 
 // The network relay (apps/relay) is served under /relay/ in development and
@@ -54,7 +55,12 @@ const extensionTerminals: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [vscodeCssAsString, extensionTerminals, react()],
+  plugins: [
+    vscodeCssAsString,
+    extensionTerminals,
+    booksPack(fileURLToPath(new URL('./.books-pack', import.meta.url))),
+    react(),
+  ],
   // One page with no client-side routes, so no index.html fallback: missing
   // files (an image that was never built) must be 404s, not HTML.
   appType: 'mpa',

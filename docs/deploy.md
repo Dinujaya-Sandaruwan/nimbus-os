@@ -91,6 +91,24 @@ Installing every project's dependencies into the pack isn't realistic: it
 would add millions of files, and native modules would have to be built for
 32-bit Linux. Install on first open, one project at a time, if this is needed.
 
+## The books pack (local only)
+
+`pnpm image:books --from=<folder>` packs a folder of EPUB and PDF books into
+`apps/web/.books-pack`, and machines add them to `~/Books` when they next
+start. Files already in a machine are never replaced.
+
+**Books are local only.** They are the owner's copyrighted purchases and
+downloads, so they must not be published. That is why the pack doesn't live in
+`apps/web/public/images`: it is git-ignored, only the development and preview
+servers serve it at `/images/books/`, and `pnpm build` leaves it out and stops
+with an error if it finds `public/images/books`. A deployment simply has an
+empty `~/Books`, with no errors. Never copy the pack to a public server.
+
+`tools/image/books-report.txt`, also git-ignored, lists each book included, what
+was renamed, and what was skipped and why. Exact copies, PDFs under 10 pages and
+unreadable files are left out; locked (DRM) EPUBs are flagged. Pass `--dry-run`
+to get the report without writing a pack.
+
 ## Run the relay
 
 Run it from the repository checkout (it needs its `node_modules`):
