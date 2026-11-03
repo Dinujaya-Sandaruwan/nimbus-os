@@ -103,28 +103,39 @@ export function indentLines(text: string, selection: Selection, outdent: boolean
   };
 }
 
-/** Cmd+B and the like: wraps the selection, or takes the wrapping back off. */
-export function wrapSelection(text: string, selection: Selection, marker: string): Edit {
+const starsAtStart = (text: string) => /^\*+/.exec(text)?.[0].length ?? 0;
+const starsAtEnd = (text: string) => /\*+$/.exec(text)?.[0].length ?? 0;
+
+/**
+ * Cmd+B and Cmd+I: wraps the selection, or takes the wrapping back off. Bold and
+ * italic are told apart by how many stars there are, whether or not they're
+ * selected: one is italic, two bold, three both. So each comes and goes without
+ * disturbing the other, and what's left selected is the text, without its stars.
+ */
+export function wrapSelection(text: string, selection: Selection, marker: '*' | '**'): Edit {
   const { start, end } = selection;
   const inner = text.slice(start, end);
-  const size = marker.length;
-  if (inner.startsWith(marker) && inner.endsWith(marker) && inner.length >= size * 2) {
-    const body = inner.slice(size, inner.length - size);
-    return { from: start, to: end, text: body, select: { start, end: start + body.length } };
-  }
-  if (text.slice(start - size, start) === marker && text.slice(end, end + size) === marker) {
-    return {
-      from: start - size,
-      to: end + size,
-      text: inner,
-      select: { start: start - size, end: end - size },
-    };
-  }
+  // Nothing but stars can't start and end with all of them: they share them out.
+  const onlyStars = starsAtStart(inner) === inner.length;
+  const innerLeft = onlyStars ? Math.floor(inner.length / 2) : starsAtStart(inner);
+  const innerRight = onlyStars ? inner.length - innerLeft : starsAtEnd(inner);
+  const outerLeft = starsAtEnd(text.slice(0, start));
+  const outerRight = starsAtStart(text.slice(end));
+
+  const left = innerLeft + outerLeft;
+  const right = innerRight + outerRight;
+  const level = Math.min(left, right);
+  const isOn = marker === '**' ? level >= 2 : level % 2 === 1;
+  const change = isOn ? -marker.length : marker.length;
+
+  const body = inner.slice(innerLeft, inner.length - innerRight);
+  const opening = left + change;
+  const from = start - outerLeft;
   return {
-    from: start,
-    to: end,
-    text: marker + inner + marker,
-    select: { start: start + size, end: end + size },
+    from,
+    to: end + outerRight,
+    text: '*'.repeat(opening) + body + '*'.repeat(right + change),
+    select: { start: from + opening, end: from + opening + body.length },
   };
 }
 

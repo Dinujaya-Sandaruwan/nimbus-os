@@ -51,7 +51,7 @@ export const indentMore = indent(false);
 export const indentLess = indent(true);
 
 const wrap =
-  (marker: string): StateCommand =>
+  (marker: '*' | '**'): StateCommand =>
   ({ state, dispatch }) => {
     const text = state.doc.toString();
     const transaction = state.changeByRange((range) => {

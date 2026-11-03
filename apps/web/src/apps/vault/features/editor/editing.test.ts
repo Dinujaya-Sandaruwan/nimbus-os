@@ -97,6 +97,56 @@ describe('wrapSelection', () => {
     expect(apply('ab', edit)).toBe('a**b');
     expect(edit.select).toEqual(caretAt(2));
   });
+
+  const toggle = (marked: string, marker: '*' | '**') => {
+    // The selected text is between the bars.
+    const start = marked.indexOf('|');
+    const end = marked.lastIndexOf('|') - 1;
+    const text = marked.replaceAll('|', '');
+    const edit = wrapSelection(text, { start, end }, marker);
+    const after = apply(text, edit);
+    return `${after.slice(0, edit.select.start)}|${after.slice(edit.select.start, edit.select.end)}|${after.slice(edit.select.end)}`;
+  };
+
+  it('adds italic to bold and bold to italic, whether or not the stars are selected', () => {
+    expect(toggle('a |**me**| b', '*')).toBe('a ***|me|*** b');
+    expect(toggle('a **|me|** b', '*')).toBe('a ***|me|*** b');
+    expect(toggle('a |*me*| b', '**')).toBe('a ***|me|*** b');
+    expect(toggle('a *|me|* b', '**')).toBe('a ***|me|*** b');
+  });
+
+  it('takes one off both and leaves the other', () => {
+    expect(toggle('a ***|me|*** b', '*')).toBe('a **|me|** b');
+    expect(toggle('a |***me***| b', '*')).toBe('a **|me|** b');
+    expect(toggle('a ***|me|*** b', '**')).toBe('a *|me|* b');
+    expect(toggle('a |***me***| b', '**')).toBe('a *|me|* b');
+  });
+
+  it('takes a lone mark off', () => {
+    expect(toggle('a *|me|* b', '*')).toBe('a |me| b');
+    expect(toggle('a |*me*| b', '*')).toBe('a |me| b');
+    expect(toggle('a **|me|** b', '**')).toBe('a |me| b');
+  });
+
+  it('comes back to where it started', () => {
+    const once = toggle('a **|me|** b', '*');
+    expect(toggle(once, '*')).toBe('a **|me|** b');
+    const both = toggle(toggle('a |me| b', '*'), '**');
+    expect(both).toBe('a ***|me|*** b');
+    expect(toggle(toggle(both, '*'), '**')).toBe('a |me| b');
+  });
+
+  it('goes by stars on both sides, not on one', () => {
+    expect(toggle('2 *|3| 4', '*')).toBe('2 **|3|* 4');
+    expect(toggle('**a** |b| **c**', '*')).toBe('**a** *|b|* **c**');
+  });
+
+  it('empties marks around nothing, and adds to them', () => {
+    expect(toggle('a||b', '**')).toBe('a**||**b');
+    expect(toggle('a**||**b', '**')).toBe('a||b');
+    expect(toggle('a**||**b', '*')).toBe('a***||***b');
+    expect(toggle('a|****|b', '**')).toBe('a||b');
+  });
 });
 
 describe('tags being typed', () => {
