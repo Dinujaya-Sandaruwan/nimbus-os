@@ -1,0 +1,67 @@
+/** What Cinema remembers: how the viewer likes things, and where each film was left. */
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import { idbStorage } from '@/lib/idb-storage';
+
+export type SubtitleColor = 'white' | 'yellow' | 'cyan';
+export type SubtitleBackdrop = 'none' | 'shadow' | 'box';
+export type PictureFit = 'fit' | 'fill' | 'stretch';
+
+export interface Place {
+  time: number;
+  duration: number;
+  at: number;
+}
+
+interface PrefsData {
+  /** 0 to 2: above 1 is boosted through Web Audio. */
+  volume: number;
+  muted: boolean;
+  speed: number;
+  fit: PictureFit;
+  subtitleSize: number;
+  subtitleColor: SubtitleColor;
+  subtitleBackdrop: SubtitleBackdrop;
+  /** Lifted from the bottom, as a share of the picture's height. */
+  subtitleLift: number;
+  /** The language last chosen, or 'off'. A new film starts in it. */
+  subtitleLanguage: string;
+  places: Record<string, Place>;
+}
+
+interface PrefsState extends PrefsData {
+  update: (patch: Partial<PrefsData>) => void;
+  savePlace: (id: string, place: Place) => void;
+  forgetPlace: (id: string) => void;
+}
+
+export const usePrefs = create<PrefsState>()(
+  persist(
+    (set) => ({
+      volume: 1,
+      muted: false,
+      speed: 1,
+      fit: 'fit',
+      subtitleSize: 1,
+      subtitleColor: 'white',
+      subtitleBackdrop: 'shadow',
+      subtitleLift: 0.06,
+      subtitleLanguage: 'off',
+      places: {},
+      update: (patch) => set(patch),
+      savePlace: (id, place) => set((state) => ({ places: { ...state.places, [id]: place } })),
+      forgetPlace: (id) =>
+        set((state) => {
+          const { [id]: _gone, ...places } = state.places;
+          return { places };
+        }),
+    }),
+    {
+      name: 'pepol.cinema',
+      version: 1,
+      storage: createJSONStorage(() => idbStorage),
+      partialize: ({ update: _update, savePlace: _save, forgetPlace: _forget, ...data }) => data,
+    },
+  ),
+);

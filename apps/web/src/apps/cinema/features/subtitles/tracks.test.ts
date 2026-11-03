@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+
+import { sortSources, sourceFromName, stemOf } from './tracks';
+
+const named = (name: string, film = 'Some Film (2016)') =>
+  sourceFromName(name, `/x/${name}`, film)!;
+
+describe('sourceFromName', () => {
+  it('names a language from the end of the file name', () => {
+    expect(named('Some Film (2016).en.srt').label).toBe('English');
+    expect(named('Some Film (2016).si.srt')).toMatchObject({ label: 'Sinhala', language: 'si' });
+    expect(named('Some Film (2016)_sinhala.ass').language).toBe('si');
+    expect(named('Some Film (2016).vtt').label).toBe('Subtitles');
+    expect(named('Some Film (2016).fr-CA.srt')).toMatchObject({ label: 'fr-CA', language: null });
+  });
+
+  it("says when it's a machine's translation", () => {
+    const source = named('Some Film (2016).si.machine.srt');
+    expect(source.machine).toBe(true);
+    expect(source.label).toBe('Sinhala (machine translation)');
+    expect(source.language).toBe('si');
+  });
+
+  it("leaves out other films' files and other kinds of file", () => {
+    expect(sourceFromName('Other.en.srt', '/x', 'Some Film')).toBeNull();
+    expect(sourceFromName('Some Film 2.en.srt', '/x', 'Some Film 2 Part')).toBeNull();
+    expect(sourceFromName('Some Filmic.en.srt', '/x', 'Some Film')).toBeNull();
+    expect(sourceFromName('Some Film.mkv', '/x', 'Some Film')).toBeNull();
+  });
+});
+
+describe('sortSources', () => {
+  it('puts what a person wrote before what a machine did', () => {
+    const sorted = sortSources([
+      named('Some Film (2016).si.machine.srt'),
+      named('Some Film (2016).si.srt'),
+      named('Some Film (2016).en.srt'),
+    ]);
+    expect(sorted.map((source) => source.label)).toEqual([
+      'English',
+      'Sinhala',
+      'Sinhala (machine translation)',
+    ]);
+  });
+});
+
+describe('stemOf', () => {
+  it('takes off the last extension only', () => {
+    expect(stemOf('a.b.mkv')).toBe('a.b');
+    expect(stemOf('.hidden')).toBe('.hidden');
+    expect(stemOf('plain')).toBe('plain');
+  });
+});

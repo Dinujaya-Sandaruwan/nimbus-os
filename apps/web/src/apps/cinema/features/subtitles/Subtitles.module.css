@@ -1,0 +1,235 @@
+/* The player's root is a size container, so lines grow with the window and fill a full
+   screen properly. */
+.layer {
+  position: absolute;
+  inset: auto 4cqw var(--subtitle-lift, 6cqh);
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform 0.18s ease;
+}
+
+.layer[data-raised] {
+  transform: translateY(-92px);
+}
+
+.line {
+  margin: 0;
+  max-width: 88cqw;
+  text-align: center;
+  font-family:
+    'Inter Variable', Inter, 'Noto Sans Sinhala', 'Sinhala Sangam MN', 'Sinhala MN', 'Iskoola Pota',
+    'Nirmala UI', system-ui, sans-serif;
+  font-size: calc(clamp(15px, 3.6cqh, 52px) * var(--subtitle-size, 1));
+  font-weight: 500;
+  line-height: 1.32;
+  color: #fff;
+  white-space: pre-wrap;
+}
+
+/* Sinhala's marks sit above and below the line and need more room to stay clear. */
+.line:lang(si) {
+  line-height: 1.6;
+  font-weight: 450;
+}
+
+.layer[data-color='yellow'] .line {
+  color: #ffe45c;
+}
+
+.layer[data-color='cyan'] .line {
+  color: #7fefff;
+}
+
+.layer[data-backdrop='shadow'] .line {
+  text-shadow:
+    0 0 2px #000,
+    0 0 2px #000,
+    0 1px 3px rgb(0 0 0 / 90%),
+    0 2px 10px rgb(0 0 0 / 70%);
+}
+
+.line > .row {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.layer[data-backdrop='box'] .line > .row {
+  padding: 0.05em 0.45em;
+  background: rgb(0 0 0 / 72%);
+  border-radius: 0.18em;
+  box-decoration-break: clone;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu h3 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.menu hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.menu .row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgb(255 255 255 / 92%);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: default;
+}
+
+.menu .row:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: #ff9d4d;
+}
+
+.spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgb(255 255 255 / 25%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.note,
+.problem {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 62%);
+}
+
+.problem {
+  color: #ff9a8f;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.actions button,
+.segments button,
+.stepper button {
+  border: 0;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+
+.actions button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  border-radius: 7px;
+}
+
+.actions button:hover,
+.segments button:hover,
+.stepper button:hover {
+  background: rgb(255 255 255 / 18%);
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  padding-inline: 4px;
+  font-size: 12.5px;
+  color: rgb(255 255 255 / 78%);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+}
+
+.stepper output {
+  min-width: 58px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.segments {
+  display: flex;
+  gap: 2px;
+}
+
+.segments button {
+  min-height: 26px;
+  padding: 0 9px;
+}
+
+.segments button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.segments button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.segments button[aria-pressed='true'] {
+  background: #fff;
+  color: #111;
+}
