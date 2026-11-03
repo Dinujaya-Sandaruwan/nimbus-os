@@ -124,6 +124,13 @@ test('keeps the demo passwords it is told about, and only those', () => {
   assert.equal(result.text, `$password = 'mayura-admin';\n$pwd = 'REDACTED';`);
 });
 
+test('leaves values that name a setting or a version where a password would sit', () => {
+  assert.equal(redact('config.php', "'DB_PASSWORD' => 'password',"), null);
+  assert.equal(redact('config.php', "'ADMIN_PASSWORD' => 'admin_password',"), null);
+  assert.equal(redact('package.json', '"passwd": "^1.0.0"'), null);
+  assert.equal(redact('config.php', "'password' => 'Password1'").text, "'password' => 'REDACTED'");
+});
+
 test('removes a whole private key block', () => {
   const block = '-----BEGIN RSA PRIVATE KEY-----\nabc\ndef\n-----END RSA PRIVATE KEY-----';
   assert.equal(redact('deploy.sh', `before\n${block}\nafter`).text, 'before\nREDACTED\nafter');

@@ -117,6 +117,12 @@ export function isPrivateData(name) {
 
 const REDACTED = 'REDACTED';
 
+/**
+ * Values that sit where a password would and can't be one: the name of another
+ * setting ('DB_PASSWORD' => 'admin_password') or a version ("passwd": "^1.0.0").
+ */
+const NOT_A_SECRET = /^([a-z_]*pass(word|wd)|[\^~]?\d+\.\d+(\.\d+)?)$/;
+
 /** Keep the first group, whatever surrounds the credential, and replace the rest. */
 const CREDENTIALS = [
   {
@@ -171,7 +177,8 @@ const CREDENTIALS = [
     kind: 'password or key in code',
     pattern:
       /((?:api[_-]?key|apikey|api[_-]?secret|secret[_-]?key|client[_-]?secret|auth[_-]?token|access[_-]?token|password|passwd|\bpwd)["']?\s*(?:=>|:|=)\s*["'])([^"'\s$<{][^"'\s]{5,})(["'])/gi,
-    replace: (_match, before, _value, after) => `${before}${REDACTED}${after}`,
+    replace: (match, before, value, after) =>
+      NOT_A_SECRET.test(value) ? match : `${before}${REDACTED}${after}`,
   },
 ];
 
