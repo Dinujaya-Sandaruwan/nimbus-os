@@ -96,8 +96,80 @@
   color: var(--surface);
 }
 
-@media (max-width: 640px) {
+.sidebarToggle {
+  display: none;
+}
+
+@container files-window (max-width: 640px) {
+  /* The window's controls sat over the sidebar, and now they sit over this. */
+  .toolbar {
+    padding-left: 76px;
+  }
+
+  .sidebarToggle {
+    display: flex;
+  }
+}
+
+@container files-pane (max-width: 520px) {
   .search {
-    width: 110px;
+    flex: none;
+    width: 28px;
+    padding: 0 7px;
+    transition: width 0.15s ease;
+  }
+
+  .search svg {
+    flex: none;
+  }
+
+  .search input {
+    width: 0;
+    opacity: 0;
+  }
+
+  .search:focus-within,
+  .search[data-filled] {
+    width: 140px;
+  }
+
+  .search:focus-within input,
+  .search[data-filled] input {
+    opacity: 1;
+  }
+}
+
+@container files-pane (max-width: 400px) {
+  .toolbar {
+    gap: 6px;
+  }
+
+  .toolbarTitle {
+    display: none;
+  }
+
+  /* Searching takes the whole bar, as there isn't room for it beside the buttons. */
+  .toolbar:has(.search:focus-within, .search[data-filled])
+    :is(.navButtons, .segmented, .sidebarToggle),
+  .toolbar:has(.search:focus-within, .search[data-filled]) .toolbarActions > .toolButton {
+    display: none;
+  }
+
+  .search:focus-within,
+  .search[data-filled] {
+    flex: 1;
+    width: auto;
+  }
+}
+
+@container files-pane (max-width: 350px) {
+  .segmented {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search {
+    transition: none;
   }
 }

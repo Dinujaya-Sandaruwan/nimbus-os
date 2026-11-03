@@ -89,6 +89,7 @@ export default function FilesApp({ args }: AppProps) {
   const [searchResults, setSearchResults] = useState<FileEntry[] | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [editingPath, setEditingPath] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [preview, setPreview] = useState<FileEntry | null>(null);
   const [info, setInfo] = useState<FileEntry | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
@@ -535,6 +536,10 @@ export default function FilesApp({ args }: AppProps) {
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (renaming) return;
+    if (event.key === 'Escape' && sidebarOpen) {
+      setSidebarOpen(false);
+      return;
+    }
     if ((event.altKey || event.ctrlKey || event.metaKey) && event.code === 'KeyG') {
       event.preventDefault();
       setEditingPath(true);
@@ -626,6 +631,8 @@ export default function FilesApp({ args }: AppProps) {
         onNavigate={navigate}
         canDrop={canAccept}
         onDrop={(event, dir) => void dropInto(event, dir)}
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
       />
       <div className={styles.main}>
         <Toolbar
@@ -645,6 +652,7 @@ export default function FilesApp({ args }: AppProps) {
             setQuery(q);
             if (!q) setSearchResults(null);
           }}
+          onToggleSidebar={() => setSidebarOpen((shown) => !shown)}
         />
         <div
           ref={contentRef}

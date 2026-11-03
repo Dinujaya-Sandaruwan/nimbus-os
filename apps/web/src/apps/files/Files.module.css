@@ -1,4 +1,5 @@
 .files {
+  container: files-window / inline-size;
   position: absolute;
   inset: 0;
   display: flex;
@@ -9,6 +10,7 @@
 /* ---------------------------------------------------------------- main */
 
 .main {
+  container: files-pane / inline-size;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -600,4 +602,47 @@
   border-radius: var(--radius-sm);
   background: var(--accent);
   color: #fff;
+}
+
+/* ---------------------------------------------------- narrower windows */
+
+/* By the width of the pane, so a window with its sidebar showing and one without agree. */
+@container files-pane (max-width: 500px) {
+  .listHeader,
+  .listRow {
+    grid-template-columns: minmax(140px, 3fr) minmax(120px, 1.6fr) 72px;
+  }
+
+  .listHeader [data-column='kind'],
+  .listRow [data-column='kind'] {
+    display: none;
+  }
+}
+
+@container files-pane (max-width: 400px) {
+  .listHeader,
+  .listRow {
+    grid-template-columns: minmax(120px, 1fr) 120px;
+  }
+
+  .listHeader [data-column='size'],
+  .listRow [data-column='size'] {
+    display: none;
+  }
+
+  .statusText {
+    display: none;
+  }
+}
+
+@container files-pane (max-width: 300px) {
+  .listHeader,
+  .listRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listHeader [data-column='modified'],
+  .listRow [data-column='modified'] {
+    display: none;
+  }
 }

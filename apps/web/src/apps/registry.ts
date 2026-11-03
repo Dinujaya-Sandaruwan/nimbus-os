@@ -34,7 +34,7 @@ export const APPS: AppManifest[] = [
     description: 'Browse the Linux file system',
     keywords: ['finder', 'folders', 'documents', 'explorer', 'browse'],
     load: () => import('./files/FilesApp'),
-    window: { width: 880, height: 540, minWidth: 420, minHeight: 280, titlebar: 'overlay' },
+    window: { width: 880, height: 540, minWidth: 320, minHeight: 280, titlebar: 'overlay' },
   },
   {
     id: 'terminal',

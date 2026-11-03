@@ -1,4 +1,13 @@
-import { ChevronLeft, ChevronRight, FolderPlus, LayoutGrid, List, Search, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  FolderPlus,
+  LayoutGrid,
+  List,
+  PanelLeft,
+  Search,
+  X,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import styles from './Toolbar.module.css';
@@ -21,6 +30,8 @@ interface ToolbarProps {
   readOnly: boolean;
   query: string;
   onQueryChange: (query: string) => void;
+  /** Shown only in a window too narrow to keep the sidebar beside the files. */
+  onToggleSidebar: () => void;
 }
 
 export function Toolbar(props: ToolbarProps) {
@@ -38,6 +49,11 @@ export function Toolbar(props: ToolbarProps) {
         }
       }}
     >
+      <div className={styles.sidebarToggle}>
+        <ToolButton label="Show Sidebar" onClick={props.onToggleSidebar}>
+          <PanelLeft size={16} />
+        </ToolButton>
+      </div>
       <div className={styles.navButtons}>
         <ToolButton label="Back" disabled={!props.canGoBack} onClick={props.onBack}>
           <ChevronLeft size={18} />
@@ -69,7 +85,7 @@ export function Toolbar(props: ToolbarProps) {
         <ToolButton label="New Folder" disabled={props.readOnly} onClick={props.onNewFolder}>
           <FolderPlus size={16} />
         </ToolButton>
-        <label className={styles.search}>
+        <label className={styles.search} data-filled={props.query ? true : undefined}>
           <Search size={13} />
           <input
             value={props.query}
