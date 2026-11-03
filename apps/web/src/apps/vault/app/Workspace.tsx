@@ -43,6 +43,7 @@ import { buildLinkGraph, tagTree } from '../shared/links';
 import { isNote, movedPath, Resolver } from '../shared/resolve';
 import { TopLine } from '../shared/topLine';
 import { ProgressBar, Skeleton } from '../shared/ui';
+import { focusPane } from '../shared/ui/focus';
 
 import { extraCommands } from './extraCommands';
 import { HomePane } from './HomePane';
@@ -225,11 +226,12 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   const saveNow = () => {
     if (activeNote) void track(store.save(activeNote));
   };
-  const showSearch = () => {
+  const showSearch = useCallback(() => {
     setSearchFocus((count) => count + 1);
     update({ leftPanel: 'search' });
     showPanel('left');
-  };
+  }, [update, showPanel]);
+  const searchFocusTaken = useCallback(() => setSearchFocus(0), []);
   /** Opens the file tree down to a file or folder and points it out. */
   const revealInTree = useCallback(
     (rel: string, isFolder: boolean) => {
@@ -329,11 +331,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
           {
             label: 'Search All Notes',
             shortcut: '⌘⇧F',
-            onSelect: () => {
-              setSearchFocus((count) => count + 1);
-              update({ leftPanel: 'search' });
-              showPanel('left');
-            },
+            onSelect: showSearch,
           },
         ],
       },
@@ -344,7 +342,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       panels.leftShown,
       panels.rightShown,
       togglePanel,
-      showPanel,
+      showSearch,
       newNote,
       newFolder,
       openAnotherVault,
@@ -352,10 +350,16 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
       store,
       track,
       tree,
-      update,
     ],
   );
   useAppMenus(win.id, menus);
+
+  // A panel that's hidden can take the keyboard with it, so it goes back to the note.
+  const leftShown = panels.leftShown;
+  const rightShown = panels.rightShown;
+  useEffect(() => {
+    if (document.activeElement === document.body) focusPane(shell.current);
+  }, [leftShown, rightShown]);
 
   /* ---------------------------------------------------------------- width */
 
@@ -429,7 +433,10 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
             <Sidebar
               snapshot={snapshot}
               panel={layout.leftPanel}
-              onPanel={(leftPanel) => update({ leftPanel })}
+              onPanel={(leftPanel) => {
+                if (leftPanel === 'search') showSearch();
+                else update({ leftPanel });
+              }}
               onOpenVault={openAnotherVault}
               toolbar={
                 layout.leftPanel === 'files' && (
@@ -473,6 +480,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                   query={query}
                   onQueryChange={setQuery}
                   focusSignal={searchFocus}
+                  onFocusTaken={searchFocusTaken}
                   sort={layout.searchSort}
                   onSort={(searchSort) => update({ searchSort })}
                 />
@@ -560,6 +568,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               (listed || !restored) &&
               (restored ? (
                 <HomePane
+                  key={active?.id ?? 'none'}
                   snapshot={snapshot}
                   links={links}
                   recents={layout.recents}

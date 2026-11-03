@@ -8,6 +8,7 @@ import type { VaultIndex } from '../../shared/data/VaultIndex';
 import { noteTitle } from '../../shared/resolve';
 import type { IndexSnapshot, VaultNavigator } from '../../shared/types';
 import { Spinner } from '../../shared/ui';
+import { takeFocus } from '../../shared/ui/focus';
 
 import {
   isEmptyQuery,
@@ -39,8 +40,10 @@ interface SearchPanelProps {
   nav: VaultNavigator;
   query: string;
   onQueryChange: (query: string) => void;
-  /** Goes up when something wants the search box focused. */
+  /** Above zero when something wants the search box focused. */
   focusSignal: number;
+  /** Says the wish has been met, so that showing the panel again later doesn't repeat it. */
+  onFocusTaken: () => void;
   sort: SearchSort;
   onSort: (sort: SearchSort) => void;
 }
@@ -60,6 +63,7 @@ export function SearchPanel({
   query,
   onQueryChange,
   focusSignal,
+  onFocusTaken,
   sort,
   onSort,
 }: SearchPanelProps) {
@@ -75,8 +79,10 @@ export function SearchPanel({
   }
 
   useEffect(() => {
-    if (focusSignal) input.current?.select();
-  }, [focusSignal]);
+    if (!focusSignal || !input.current) return;
+    takeFocus(input.current, { select: true });
+    onFocusTaken();
+  }, [focusSignal, onFocusTaken]);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query), query ? DEBOUNCE_MS : 0);

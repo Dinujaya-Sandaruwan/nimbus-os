@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { Fragment, StrictMode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WindowContext, type WindowHandle } from '@/shell/window/WindowContext';
@@ -28,7 +29,10 @@ function Harness({ io }: { io: FakeIo }) {
   ) : null;
 }
 
-function open(tree: Record<string, string> = TREE) {
+function open(
+  tree: Record<string, string> = TREE,
+  Mode: typeof Fragment | typeof StrictMode = Fragment,
+) {
   const io = new FakeIo(tree);
   const handle = {
     id: 'w',
@@ -41,9 +45,11 @@ function open(tree: Record<string, string> = TREE) {
     setCloseGuard: () => () => undefined,
   } as unknown as WindowHandle;
   render(
-    <WindowContext.Provider value={handle}>
-      <Harness io={io} />
-    </WindowContext.Provider>,
+    <Mode>
+      <WindowContext.Provider value={handle}>
+        <Harness io={io} />
+      </WindowContext.Provider>
+    </Mode>,
   );
   return io;
 }
@@ -263,6 +269,64 @@ describe('Workspace', () => {
     expect(screen.queryByRole('option', { name: /Command Palette/ })).not.toBeInTheDocument();
     press();
     expect(screen.queryByRole('dialog', { name: 'Commands' })).not.toBeInTheDocument();
+  });
+
+  describe('the keyboard', () => {
+    const editNote = async () => {
+      fireEvent.click(await noteRow('Alpha'));
+      await screen.findByRole('heading', { name: 'Alpha heading' });
+      fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+      const editor = await screen.findByRole('textbox', { name: 'Note text' });
+      expect(document.activeElement).toBe(editor);
+      return editor;
+    };
+
+    // As in the real app, where it rehearses each unmount.
+    it('goes into a palette from the note being edited, and comes back', async () => {
+      open(TREE, StrictMode);
+      const editor = await editNote();
+      fireEvent.keyDown(window, { code: 'KeyP', altKey: true });
+      const field = screen.getByLabelText('Command name');
+      expect(document.activeElement).toBe(field);
+      fireEvent.keyDown(field, { key: 'Escape' });
+      expect(document.activeElement).toBe(editor);
+    });
+
+    it('goes into the search box from the Search icon', async () => {
+      open(TREE, StrictMode);
+      await noteRow('Alpha');
+      fireEvent.click(screen.getByRole('tab', { name: 'Search' }));
+      expect(document.activeElement).toBe(await screen.findByRole('searchbox'));
+    });
+
+    it('stays put when the sidebar comes back showing search', async () => {
+      open();
+      const editor = await editNote();
+      fireEvent.click(screen.getByRole('tab', { name: 'Search' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Hide the sidebar' }));
+      act(() => editor.focus());
+      fireEvent.click(screen.getByRole('button', { name: 'Show the sidebar' }));
+      act(() => editor.focus());
+      expect(document.activeElement).toBe(editor);
+      expect(screen.getByRole('searchbox')).not.toHaveFocus();
+    });
+
+    it('moves off the button to the page in a new tab', async () => {
+      open();
+      await noteRow('Alpha');
+      const button = screen.getByRole('button', { name: 'New tab' });
+      button.focus();
+      fireEvent.click(button);
+      expect(button).not.toHaveFocus();
+      expect(document.activeElement).toHaveAttribute('data-pane-focus');
+    });
+
+    it('is ready to scroll a note being read', async () => {
+      open();
+      fireEvent.click(await noteRow('Alpha'));
+      await screen.findByRole('heading', { name: 'Alpha heading' });
+      expect(document.activeElement).toHaveAttribute('data-note-scroller');
+    });
   });
 
   it('shows one palette at a time', async () => {

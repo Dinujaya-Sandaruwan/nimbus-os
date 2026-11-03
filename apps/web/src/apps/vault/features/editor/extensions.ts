@@ -126,6 +126,7 @@ export function createNoteState(text: string, env: EnvRef): EditorState {
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({
         'aria-label': 'Note text',
+        'data-pane-focus': '',
         spellcheck: 'true',
         autocorrect: 'on',
         autocapitalize: 'sentences',

@@ -1,11 +1,12 @@
 import { CalendarDays, FilePlus, Search } from 'lucide-react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { ageOf } from '../shared/age';
 import type { LinkGraph } from '../shared/links';
 import { folderOf, noteTitle, quietPath } from '../shared/resolve';
 import type { IndexSnapshot, VaultNavigator } from '../shared/types';
 import { PendingButton, Skeleton } from '../shared/ui';
+import { takeFocus } from '../shared/ui/focus';
 
 import styles from './Workspace.module.css';
 
@@ -43,6 +44,11 @@ export function HomePane({
   onToday,
 }: HomePaneProps) {
   const { files, folders, filesVersion, listed, root } = snapshot;
+  // Off the New Tab button, so Tab goes on through the page and Space doesn't open another.
+  const home = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (home.current) takeFocus(home.current, { gently: true });
+  }, []);
   const shown = useMemo(() => {
     const known = recents.filter((rel) => files.has(rel));
     const newest = [...files.values()]
@@ -66,7 +72,7 @@ export function HomePane({
   }, [links]);
 
   return (
-    <div className={styles.home}>
+    <div ref={home} className={styles.home} tabIndex={-1} data-pane-focus>
       <div className={styles.homeInner}>
         <h1>{root.slice(root.lastIndexOf('/') + 1) || root}</h1>
         {listed ? (

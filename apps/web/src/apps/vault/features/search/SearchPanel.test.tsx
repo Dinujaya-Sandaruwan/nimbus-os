@@ -62,6 +62,7 @@ function setup(
         query={query}
         onQueryChange={onQueryChange}
         focusSignal={0}
+        onFocusTaken={() => undefined}
         sort={sort}
         onSort={onSort}
       />

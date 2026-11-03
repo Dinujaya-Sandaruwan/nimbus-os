@@ -403,6 +403,7 @@
   position: absolute;
   inset: 0;
   overflow: auto;
+  outline: none;
   container: vault-home / inline-size;
 }
 

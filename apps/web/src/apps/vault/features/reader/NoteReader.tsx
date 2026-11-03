@@ -6,6 +6,7 @@ import type { VaultIndex } from '../../shared/data/VaultIndex';
 import { parseNote } from '../../shared/markdown/blocks';
 import type { Resolver } from '../../shared/resolve';
 import type { NoteTarget, VaultIo, VaultNavigator } from '../../shared/types';
+import { takeFocus } from '../../shared/ui/focus';
 
 import { BlockList } from './Blocks';
 import { ReaderContext, type ReaderEnv } from './env';
@@ -78,7 +79,11 @@ export function NoteReader({
     if (element && startRatio) {
       element.scrollTop = startRatio * (element.scrollHeight - element.clientHeight);
     }
-    if (element) onTopLine?.(readingLine(element));
+    if (element) {
+      onTopLine?.(readingLine(element));
+      // So the arrows and Space scroll straight away, as the editor's caret is ready too.
+      takeFocus(element, { gently: true });
+    }
     // Only as the reader first appears.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -94,6 +99,8 @@ export function NoteReader({
       ref={scroller}
       className={styles.scroller}
       data-note-scroller
+      data-pane-focus
+      tabIndex={-1}
       onScroll={(event) => {
         const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
         onScrollRatio?.(scrollTop / Math.max(1, scrollHeight - clientHeight));

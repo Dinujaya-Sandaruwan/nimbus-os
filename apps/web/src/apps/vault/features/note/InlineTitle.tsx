@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 
 import { noteTitle } from '../../shared/resolve';
 import { Spinner } from '../../shared/ui';
+import { focusPane } from '../../shared/ui/focus';
 import { usePending } from '../../shared/ui/usePending';
 
 import styles from './Note.module.css';
@@ -110,11 +111,13 @@ export function InlineTitle({ rel, host, view, onRename }: InlineTitleProps) {
             if (event.key === 'Enter') {
               event.preventDefault();
               event.currentTarget.blur();
+              focusPane(host.current);
             } else if (event.key === 'Escape') {
               event.preventDefault();
               cancelled.current = true;
               setDraft(title);
               event.currentTarget.blur();
+              focusPane(host.current);
             }
           }}
         />

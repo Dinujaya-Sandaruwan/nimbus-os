@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 
+import { WindowContext } from '@/shell/window/WindowContext';
+
+import { useModalFocus } from './focus';
 import styles from './Palette.module.css';
 
 /** Marks the letters a search matched. */
@@ -54,15 +57,9 @@ export function Palette({
 }: PaletteProps) {
   const list = useRef<HTMLUListElement>(null);
 
-  // Back to where the caret was when dismissed, so typing carries on in the note.
-  // Read while rendering, as by the time effects run the input has taken focus.
-  const [before] = useState(() => document.activeElement);
-  useEffect(
-    () => () => {
-      if (before instanceof HTMLElement && before.isConnected) before.focus();
-    },
-    [before],
-  );
+  const field = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useModalFocus(field, panel, useContext(WindowContext)?.focused ?? true);
 
   useEffect(() => {
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -85,19 +82,31 @@ export function Palette({
   };
 
   return (
-    <div className={styles.backdrop} onMouseDown={onClose}>
+    <div
+      className={styles.backdrop}
+      onMouseDown={(event) => {
+        // Otherwise the browser moves focus to the page once the box has given it back.
+        event.preventDefault();
+        onClose();
+      }}
+    >
       <div
+        ref={panel}
         className={styles.panel}
         role="dialog"
         aria-label={label}
-        onMouseDown={(event) => event.stopPropagation()}
+        onMouseDown={(event) => {
+          event.stopPropagation();
+          // A press on a row or the hint leaves the caret in the field.
+          if (event.target !== field.current) event.preventDefault();
+        }}
         onKeyDown={keyDown}
       >
         <input
           className={styles.input}
           placeholder={placeholder}
+          ref={field}
           aria-label={inputLabel}
-          autoFocus
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
         />
