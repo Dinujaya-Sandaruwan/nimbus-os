@@ -31,6 +31,8 @@ export function TrafficLights({
       data-focused={focused || undefined}
       onPointerEnter={onHover}
       onPointerDown={(event) => event.stopPropagation()}
+      // Pressing one leaves the keyboard with the app, or Space would press it again.
+      onMouseDown={(event) => event.preventDefault()}
       onDoubleClick={(event) => event.stopPropagation()}
     >
       <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
