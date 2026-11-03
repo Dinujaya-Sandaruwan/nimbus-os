@@ -1,5 +1,24 @@
 // The choices behind the films pack, kept apart from pack-videos.mjs so they can be tested.
 
+/**
+ * The picture inside a frame with black bars baked in, from what ffmpeg's cropdetect printed.
+ * A dark scene looks like nothing but bars, so the tallest box seen across samples is the
+ * picture. Null when there are no bars worth cutting, or no box that could be the whole picture.
+ */
+export function pictureBox(log, width, height) {
+  const boxes = [...log.matchAll(/crop=(\d+):(\d+):(\d+):(\d+)/g)].map((found) => ({
+    width: Number(found[1]),
+    height: Number(found[2]),
+    x: Number(found[3]),
+    y: Number(found[4]),
+  }));
+  const whole = boxes.filter((box) => box.width >= width * 0.9);
+  if (whole.length === 0) return null;
+  const tallest = whole.reduce((best, box) => (box.height > best.height ? box : best));
+  if (tallest.height >= height * 0.98 || tallest.height < height * 0.5) return null;
+  return { ...tallest, x: 0, width };
+}
+
 /** Types a browser may play straight from the server, so they're stored as they are. */
 export const VIDEO_FILE = /\.(mkv|mp4|m4v|webm|mov)$/i;
 

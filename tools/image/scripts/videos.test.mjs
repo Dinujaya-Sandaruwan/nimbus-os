@@ -5,6 +5,7 @@ import {
   chaptersFrom,
   cleanTitle,
   filmFacts,
+  pictureBox,
   posterFrom,
   posterFromWikipedia,
   previewSheets,
@@ -75,6 +76,18 @@ test('takes a poster only for the same title around the same year', () => {
   ];
   assert.equal(posterFrom(results, 'Some Film (2016)'), 'z/600x600bb.jpg');
   assert.equal(posterFrom(results, 'Nothing Like It (2016)'), null);
+});
+
+test('finds the picture between bars baked into a film', () => {
+  const log = 'x crop=1920:400:0:340 y\nx crop=1918:800:2:140 y\nx crop=1920:804:0:138 y';
+  assert.deepEqual(pictureBox(log, 1920, 1080), { width: 1920, height: 804, x: 0, y: 138 });
+});
+
+test('leaves a film alone when it has no bars or only dark scenes', () => {
+  assert.equal(pictureBox('crop=1920:1080:0:0', 1920, 1080), null);
+  assert.equal(pictureBox('crop=1920:64:0:508', 1920, 1080), null);
+  assert.equal(pictureBox('crop=300:800:800:140', 1920, 1080), null);
+  assert.equal(pictureBox('nothing here', 1920, 1080), null);
 });
 
 test('tries the most exact Wikipedia page first', () => {

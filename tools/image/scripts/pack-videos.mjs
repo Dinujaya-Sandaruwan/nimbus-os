@@ -39,6 +39,7 @@ import {
   chaptersFrom,
   cleanTitle,
   filmFacts,
+  pictureBox,
   posterFrom,
   posterFromWikipedia,
   PREVIEW,
@@ -113,8 +114,46 @@ async function probe(path) {
   return JSON.parse(data.toString());
 }
 
-/** One still, from `at` seconds in, as a JPEG no wider than `width`. */
-function still(path, at, width) {
+/** Where the picture sits in a film with black bars baked in, or null when it has none. */
+async function barsOf(path, facts) {
+  let log = '';
+  for (const share of [0.1, 0.2, 0.35, 0.5, 0.65, 0.8]) {
+    log += await new Promise((done, fail) => {
+      const child = spawn(
+        'ffmpeg',
+        [
+          '-v',
+          'info',
+          '-ss',
+          String(Math.round(facts.duration * share)),
+          '-i',
+          path,
+          '-frames:v',
+          '4',
+          '-an',
+          '-sn',
+          '-vf',
+          'cropdetect=24:2:0',
+          '-f',
+          'null',
+          '-',
+        ],
+        { stdio: ['ignore', 'ignore', 'pipe'] },
+      );
+      let printed = '';
+      child.stderr.on('data', (chunk) => {
+        printed += chunk;
+      });
+      child.on('error', fail);
+      child.on('close', () => done(printed));
+    });
+  }
+  return pictureBox(log, facts.width, facts.height);
+}
+
+/** One still, from `at` seconds in, as a JPEG no wider than `width`, without any bars. */
+function still(path, at, width, bars = null) {
+  const crop = bars ? `crop=${bars.width}:${bars.height}:${bars.x}:${bars.y},` : '';
   return run('ffmpeg', [
     '-v',
     'error',
@@ -127,7 +166,7 @@ function still(path, at, width) {
     '-an',
     '-sn',
     '-vf',
-    `scale=${width}:-2`,
+    `${crop}scale=${width}:-2`,
     '-q:v',
     '3',
     '-f',
@@ -271,10 +310,11 @@ for (const name of names) {
 
   console.log(`${title}: pictures`);
   const sheets = dryRun ? [] : await previewSheetFiles(source);
-  const backdrop = await still(source, Math.round(facts.duration * 0.2), 1280);
+  const bars = dryRun ? null : await barsOf(source, facts);
+  const backdrop = await still(source, Math.round(facts.duration * 0.2), 1280, bars);
   const found = await posterOf(title);
   if (!found) notes.push(`${title}: a frame stands in for the poster`);
-  const poster = found ?? (await still(source, Math.round(facts.duration * 0.1), 640));
+  const poster = found ?? (await still(source, Math.round(facts.duration * 0.1), 640, bars));
 
   const rowHeight = Math.round((PREVIEW.width * facts.height) / facts.width / 2) * 2;
   const manifest = {
