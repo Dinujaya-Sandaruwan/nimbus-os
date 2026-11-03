@@ -20,6 +20,13 @@ All notable changes to this project are documented here. The format follows
   or any folder holding a `.obsidian` folder, which double-clicking in Files now opens.
   A file tree, tabs, a quick switcher, full-text search, wikilinks, embeds, callouts,
   properties, backlinks, tags and a graph, with edits saved to the real files.
+- Vault's editor is now Live Preview, as in Obsidian: headings, links, lists, tasks,
+  tables, images and code show as they will read, and a line's markup appears only
+  while the caret is on it. Cmd+B, Cmd+I and Cmd+K format text, Cmd+F finds in the
+  note, each tab keeps its own undo history, and Source (Cmd+Shift+E) shows the plain
+  markdown. The editor loads the first time it's opened, so reading notes stays light.
+- Code in Vault's notes is in colour, in both the reader and the editor, with a Copy
+  button that says when it has copied.
 - A rebuilt Music with square covers everywhere. Driving Music streams a 57-song
   playlist through YouTube's official player, which stays on show as the artwork
   while a song plays, and shuffles by default. My Music plays the files in
