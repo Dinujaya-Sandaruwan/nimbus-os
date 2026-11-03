@@ -91,9 +91,9 @@ describe('HomePane', () => {
     expect(open).toHaveBeenCalledWith('Work/Plan.md');
   });
 
-  it('lists where you last were first, then what changed lately, and skips what has gone', () => {
-    show({}, ['Work/Old/Early.md', 'Gone.md']);
-    expect(rows().map((row) => row.title)).toEqual(['Work/Old/Early.md', 'Top.md', 'Work/Plan.md']);
+  it('lists the newest first, so the ages read in order, and skips what has gone', () => {
+    show({}, ['Work/Old/Early.md', 'Gone.md', 'Work/Plan.md']);
+    expect(rows().map((row) => row.title)).toEqual(['Top.md', 'Work/Plan.md', 'Work/Old/Early.md']);
   });
 
   it('opens today’s note', async () => {

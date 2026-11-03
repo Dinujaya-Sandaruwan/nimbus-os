@@ -55,8 +55,11 @@ export function HomePane({
       .filter((file) => file.isNote && !known.includes(file.rel))
       .sort((a, b) => b.mtime - a.mtime)
       .map((file) => file.rel);
-    // Where you last were first, then what changed most lately, to always fill the list.
-    return [...known, ...newest].slice(0, SHOWN);
+    // Where you last were makes the list, then what changed most lately, to always fill it.
+    // Newest first, so the ages beside them read in order.
+    return [...known, ...newest]
+      .slice(0, SHOWN)
+      .sort((a, b) => (files.get(b)?.mtime ?? 0) - (files.get(a)?.mtime ?? 0));
     // The map changes in place; the version says when.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recents, files, filesVersion]);
