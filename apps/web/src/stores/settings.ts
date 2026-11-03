@@ -95,6 +95,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
     'montage',
     'viewer',
     'music',
+    'cinema',
     'books',
     'editor',
     'terminal',
@@ -126,6 +127,14 @@ const OLD_DEFAULT_DOCK = [
  * app goes after its nearest default neighbour. Apps from the old default that
  * are missing stay out: the user removed those on purpose.
  */
+/** Cinema sits beside Music, or at the end if Music isn't pinned. */
+function pinCinema(saved: string[]): string[] {
+  if (saved.includes('cinema')) return saved;
+  const music = saved.indexOf('music');
+  if (music < 0) return [...saved, 'cinema'];
+  return [...saved.slice(0, music + 1), 'cinema', ...saved.slice(music + 1)];
+}
+
 function addNewDockPins(saved: string[]): string[] {
   if (saved.join() === OLD_DEFAULT_DOCK.join()) return DEFAULT_SETTINGS.dockApps;
   const pins = [...saved];
@@ -142,6 +151,8 @@ function addNewDockPins(saved: string[]): string[] {
  * default moves to the new pair, a picture the user chose stays in both themes,
  * and Dunes keeps the night version it already turned into in the dark.
  *
+ * Settings saved before version 4 get Cinema on the dock, once.
+ *
  * Settings saved before version 3 get the new dock pins. This runs once, so an
  * app the user unpins afterwards stays unpinned.
  */
@@ -154,6 +165,7 @@ export function migrateSettings(saved: unknown, version: number): SettingsData {
       wallpaper === DEFAULT_WALLPAPERS.light ? DEFAULT_WALLPAPERS.dark : wallpaper;
   }
   if (version < 3) migrated.dockApps = addNewDockPins(migrated.dockApps);
+  if (version < 4) migrated.dockApps = pinCinema(migrated.dockApps);
   return migrated;
 }
 
@@ -166,7 +178,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'nimbus.settings',
-      version: 3,
+      version: 4,
       migrate: migrateSettings,
       storage: createJSONStorage(() => idbStorage),
       partialize: ({ update: _update, reset: _reset, ...data }) => data,

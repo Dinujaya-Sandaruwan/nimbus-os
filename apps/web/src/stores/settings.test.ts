@@ -79,6 +79,21 @@ describe('settings saved before the dock was filled', () => {
     expect(migrateSettings({ dockApps: removed }, 3).dockApps).toEqual(removed);
   });
 
+  it('pins Cinema beside Music once, and leaves it alone after', () => {
+    expect(migrateSettings({ dockApps: ['files', 'music', 'terminal'] }, 3).dockApps).toEqual([
+      'files',
+      'music',
+      'cinema',
+      'terminal',
+    ]);
+    expect(migrateSettings({ dockApps: ['files'] }, 3).dockApps).toEqual(['files', 'cinema']);
+    expect(migrateSettings({ dockApps: ['cinema', 'music'] }, 3).dockApps).toEqual([
+      'cinema',
+      'music',
+    ]);
+    expect(migrateSettings({ dockApps: ['music'] }, 4).dockApps).toEqual(['music']);
+  });
+
   it('still migrates the wallpaper and the dock together from version 1', () => {
     const migrated = migrateSettings({ wallpaper: 'custom:7', dockApps: OLD_DEFAULT }, 1);
     expect(migrated.wallpaperLight).toBe('custom:7');
