@@ -1,6 +1,7 @@
 import {
   CylinderGeometry,
   Group,
+  type Material,
   type Mesh,
   MeshStandardMaterial,
   PlaneGeometry,
@@ -49,7 +50,7 @@ function surface(u: number, v: number, bow: number, curl: number) {
 export function card(
   width: number,
   height: number,
-  material: MeshStandardMaterial,
+  material: Material,
   { bow = 0.004, curl = 0 }: CardShape = {},
 ) {
   const geometry = new PlaneGeometry(width, height, 12, 16);
