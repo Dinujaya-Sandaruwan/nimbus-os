@@ -73,15 +73,16 @@ export function SettingsPanel({
   return (
     <div className={styles.panelBody}>
       <h3>Speed</h3>
-      <div className={styles.chips}>
+      <div className={styles.speeds}>
         {SPEEDS.map((value) => (
           <button
             key={value}
             type="button"
+            aria-label={value === 1 ? 'Normal speed' : undefined}
             aria-pressed={speed === value}
             onClick={() => onSpeed(value)}
           >
-            {value === 1 ? 'Normal' : `${value}×`}
+            {value}×
           </button>
         ))}
       </div>

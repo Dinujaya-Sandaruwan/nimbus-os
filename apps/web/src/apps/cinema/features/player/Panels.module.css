@@ -89,13 +89,21 @@
   border-top: 1px solid rgb(255 255 255 / 12%);
 }
 
-.chips {
+.chips,
+.speeds {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
 
-.chips button {
+/* One row however wide the panel is, sharing it out rather than wrapping. */
+.speeds {
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+
+.chips button,
+.speeds button {
   min-height: 27px;
   padding: 0 10px;
   border: 0;
@@ -107,11 +115,21 @@
   cursor: default;
 }
 
-.chips button:hover {
+.speeds button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chips button:hover,
+.speeds button:hover {
   background: rgb(255 255 255 / 18%);
 }
 
-.chips button[aria-pressed='true'] {
+.chips button[aria-pressed='true'],
+.speeds button[aria-pressed='true'] {
   background: #fff;
   color: #111;
 }
