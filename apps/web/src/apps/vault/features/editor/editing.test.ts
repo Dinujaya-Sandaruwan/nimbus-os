@@ -33,7 +33,8 @@ describe('continueList', () => {
   });
 
   it('ends the list when the item is empty', () => {
-    expect(enter('- one\n- ').text).toBe('- one\n');
+    expect(enter('- one\n- ').text).toBe('- one\n\n');
+    expect(enter('para\n\n- ').text).toBe('para\n\n');
     expect(enter('- [ ] ').text).toBe('');
     expect(enter('> ').text).toBe('');
   });

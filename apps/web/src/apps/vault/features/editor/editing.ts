@@ -36,8 +36,16 @@ export function continueList(text: string, selection: Selection): Edit | null {
   if (match) {
     const [whole, prefix = '', marker = '', gap = ' ', box] = match;
     if (before.length === whole.length && lineEnd(text, at) === at) {
-      // An empty item: a second Enter ends the list.
-      return { from: start, to: at, text: '', select: { start, end: start } };
+      // An empty item: a second Enter ends the list. A blank line after it keeps what's typed
+      // next from running on as part of the last item.
+      const gapped = start >= 2 && text[start - 2] !== '\n';
+      const after = gapped ? start + 1 : start;
+      return {
+        from: start,
+        to: at,
+        text: gapped ? '\n' : '',
+        select: { start: after, end: after },
+      };
     }
     const ordered = /^(\d+)([.)])$/.exec(marker);
     const next = ordered ? `${Number(ordered[1]) + 1}${ordered[2] ?? '.'}` : marker;

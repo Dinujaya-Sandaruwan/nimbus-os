@@ -380,6 +380,8 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
         const first = doc.lineAt(node.from).from;
         eachLine(node.from, node.to, (lineFrom, lineTo) => {
           if (lineFrom === lineTo) return;
+          // Text run on with no indent is part of the item only to the parser, and doesn't look it.
+          if (lineFrom !== first && /^[^\s>]/.test(doc.sliceString(lineFrom, lineTo))) return;
           const style = styleOf(lineFrom);
           style.listDepth = listDepth;
           style.listed = true;

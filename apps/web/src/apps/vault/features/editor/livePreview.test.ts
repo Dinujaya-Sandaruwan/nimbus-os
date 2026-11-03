@@ -336,6 +336,13 @@ describe('lists', () => {
     expect(classesOnLine(state, 3)).not.toContain('cm-vCont');
   });
 
+  it('doesn’t style text run on after an item as if it were indented under it', () => {
+    const state = stateOf('- item\nrun on\n  under it');
+    expect(classesOnLine(state, 1)).toContain('cm-vBulleted');
+    expect(classesOnLine(state, 2)).not.toContain('cm-vCont');
+    expect(classesOnLine(state, 3)).toContain('cm-vCont');
+  });
+
   it('leaves the indent of code in a list alone', () => {
     const doc = '- one\n\n  ```\n    kept\n  ```';
     const state = stateOf(doc);
