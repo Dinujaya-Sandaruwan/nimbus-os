@@ -14,6 +14,13 @@ All notable changes to this project are documented here. The format follows
   speed, picture fit, an A-B loop, a sleep timer, screenshots, picture in picture and an
   up-next countdown, and it picks up where each film was left. Subtitles in SRT, VTT and
   ASS load from `~/Videos/Subtitles` in any language, or by dropping a file on the player.
+- Cinema goes deeper. Two subtitle languages at once, with font, outline, box and height
+  that preview live; picture shape, zoom, rotation, brightness and contrast; any speed
+  from a quarter to four times; Clear voices and Night sound with a sound delay; a
+  floating window that brings its subtitles along; and a Finished screen with Replay.
+  The library searches, sorts by name, last watched or length, and marks films seen to
+  the end, and Next and Previous follow that order. If the browser refuses full screen,
+  the window fills the desktop instead.
 - `pnpm image:videos` packs a folder of films for a machine's `~/Videos` with posters,
   seek pictures and chapters. Films stream from the server in pieces, whatever their
   size, and the pack is served by the dev and preview servers only, never a deployment.
