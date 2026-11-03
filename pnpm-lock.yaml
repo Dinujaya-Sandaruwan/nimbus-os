@@ -234,6 +234,9 @@ importers:
       '@fontsource/cousine':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/noto-sans-sinhala':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@fontsource/stix-two-math':
         specifier: ^5.3.0
         version: 5.3.0
@@ -1189,6 +1192,9 @@ packages:
 
   '@fontsource/cousine@5.3.0':
     resolution: {integrity: sha512-EhVes1KpHrmPwGVCoVxYpdiIi/L2LRGxbAuv07m3TdY76f9Vmwyhd/TNqi2RC0NOvMCNt2FtYPJcAfFfkK9DoQ==}
+
+  '@fontsource/noto-sans-sinhala@5.3.0':
+    resolution: {integrity: sha512-g52kQSjsB3vHmFbp6zrPfumJxZADhsssOHd3fMkN+hCK1JrpKvSudtJMAAGuVUcrC7r9dqNmmslj7I9VU1dzbw==}
 
   '@fontsource/stix-two-math@5.3.0':
     resolution: {integrity: sha512-negoeozw6VSXjZMozwKRSm/dhCQT62csZcuea9I8KYqPaZq/8KbbBBrA02ZHF7AyuR5mVML/p+q0bwFuSIf2GQ==}
@@ -4147,6 +4153,8 @@ snapshots:
   '@fontsource/caveat@5.3.0': {}
 
   '@fontsource/cousine@5.3.0': {}
+
+  '@fontsource/noto-sans-sinhala@5.3.0': {}
 
   '@fontsource/stix-two-math@5.3.0': {}
 
