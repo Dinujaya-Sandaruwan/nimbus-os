@@ -30,7 +30,7 @@ export type PanelId = 'subtitles' | 'settings' | 'chapters' | 'help';
 interface IconButtonProps {
   label: string;
   /** The key that does the same, added to the tooltip. */
-  hint?: string;
+  hint?: string | undefined;
   onClick: () => void;
   children: ReactNode;
   className?: string;
@@ -223,6 +223,7 @@ export function Controls({
         {/* Always here, so the buttons either side stay put from one film to the next. */}
         <IconButton
           label={hasChapters ? 'Chapters' : 'No chapters in this video'}
+          hint={hasChapters ? KEY_HINTS.chapters : undefined}
           className={styles.wide}
           pressed={panel === 'chapters'}
           disabled={!hasChapters}

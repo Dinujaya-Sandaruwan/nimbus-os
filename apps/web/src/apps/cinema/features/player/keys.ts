@@ -144,6 +144,7 @@ export const KEY_HINTS = {
   forward: 'L',
   mute: 'M',
   subtitles: 'C',
+  chapters: 'Page Up, Page Down',
   pip: 'P',
   fullscreen: 'F',
 } as const;

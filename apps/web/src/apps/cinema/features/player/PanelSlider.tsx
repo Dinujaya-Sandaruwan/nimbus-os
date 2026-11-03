@@ -19,6 +19,7 @@ export function PanelSlider({ label, shown, value, min, max, step, onChange }: P
       <span>{label}</span>
       <input
         type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={step}
