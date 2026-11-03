@@ -222,7 +222,9 @@
   color: var(--reader-text);
   font-family: var(--font-sans);
   outline: 0;
-  transition: background var(--duration-md) var(--ease-out);
+  transition:
+    background 260ms ease,
+    color 260ms ease;
   container-type: inline-size;
 }
 

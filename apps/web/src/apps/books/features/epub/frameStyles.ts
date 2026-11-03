@@ -102,7 +102,7 @@ function typographyCss(prefs: ReaderPrefs, theme: ReaderTheme, g: FrameGeometry)
 export function buildUserCss(prefs: ReaderPrefs, theme: ReaderTheme, g: FrameGeometry): string {
   const width = String(g.width);
   const height = String(g.height);
-  const base = `html{margin:0!important;padding:0!important;background:${theme.background}!important;color:${theme.text}!important}body{color:${theme.text}!important;background:transparent!important}`;
+  const base = `html{margin:0!important;padding:0!important;background:${theme.background}!important;color:${theme.text}!important}body{color:${theme.text}!important;background:transparent!important}@media (prefers-reduced-motion:no-preference){html,body{transition:background-color 260ms ease,color 260ms ease}}`;
   if (g.mode === 'fixed') {
     return `${highlightCss(theme)}html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#fff}`;
   }
