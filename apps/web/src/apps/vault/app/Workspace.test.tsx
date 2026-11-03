@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { Fragment, StrictMode } from 'react';
+import { StrictMode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WindowContext, type WindowHandle } from '@/shell/window/WindowContext';
@@ -29,10 +29,8 @@ function Harness({ io }: { io: FakeIo }) {
   ) : null;
 }
 
-function open(
-  tree: Record<string, string> = TREE,
-  Mode: typeof Fragment | typeof StrictMode = Fragment,
-) {
+/** In StrictMode, as the desktop is, so that everything is mounted, unmounted and mounted again. */
+function open(tree: Record<string, string> = TREE) {
   const io = new FakeIo(tree);
   const handle = {
     id: 'w',
@@ -45,16 +43,25 @@ function open(
     setCloseGuard: () => () => undefined,
   } as unknown as WindowHandle;
   render(
-    <Mode>
+    <StrictMode>
       <WindowContext.Provider value={handle}>
         <Harness io={io} />
       </WindowContext.Provider>
-    </Mode>,
+    </StrictMode>,
   );
   return io;
 }
 
 const noteRow = (name: string) => screen.findByRole('treeitem', { name: new RegExp(name) });
+
+/**
+ * The note's editor, once it's settled. The first time its code loads, StrictMode's second
+ * mount comes a moment after the first appears, and the first is what would be found.
+ */
+async function noteBox() {
+  await screen.findByRole('textbox', { name: 'Note text' });
+  return screen.getByRole('textbox', { name: 'Note text' });
+}
 
 beforeEach(() => {
   localStorage.clear();
@@ -126,7 +133,7 @@ describe('Workspace', () => {
     fireEvent.click(await noteRow('Beta'));
     await screen.findByText('Beta body');
     fireEvent.keyDown(window, { code: 'KeyE', metaKey: true });
-    const editor = await screen.findByRole('textbox', { name: 'Note text' });
+    const editor = await noteBox();
     typeInEditor(editor, 'New words\n');
     await waitFor(() => expect(io.text('/v/Beta.md')).toBe('New words\n'), { timeout: 3000 });
   });
@@ -136,7 +143,7 @@ describe('Workspace', () => {
     fireEvent.click(await noteRow('Beta'));
     await screen.findByText('Beta body');
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
-    const editor = await screen.findByRole('textbox', { name: 'Note text' });
+    const editor = await noteBox();
     typeInEditor(editor, 'Now');
     fireEvent.keyDown(window, { code: 'KeyS', metaKey: true });
     await waitFor(() => expect(io.text('/v/Beta.md')).toBe('Now'), { timeout: 500 });
@@ -276,14 +283,14 @@ describe('Workspace', () => {
       fireEvent.click(await noteRow('Alpha'));
       await screen.findByRole('heading', { name: 'Alpha heading' });
       fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
-      const editor = await screen.findByRole('textbox', { name: 'Note text' });
+      const editor = await noteBox();
       expect(document.activeElement).toBe(editor);
       return editor;
     };
 
     // As in the real app, where it rehearses each unmount.
     it('goes into a palette from the note being edited, and comes back', async () => {
-      open(TREE, StrictMode);
+      open();
       const editor = await editNote();
       fireEvent.keyDown(window, { code: 'KeyP', altKey: true });
       const field = screen.getByLabelText('Command name');
@@ -293,7 +300,7 @@ describe('Workspace', () => {
     });
 
     it('goes into the search box from the Search icon', async () => {
-      open(TREE, StrictMode);
+      open();
       await noteRow('Alpha');
       fireEvent.click(screen.getByRole('tab', { name: 'Search' }));
       expect(document.activeElement).toBe(await screen.findByRole('searchbox'));
@@ -332,7 +339,7 @@ describe('Workspace', () => {
       };
       reader().scrollTop = 1234;
       fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
-      await screen.findByRole('textbox', { name: 'Note text' });
+      await noteBox();
       fireEvent.click(screen.getByRole('button', { name: 'Read' }));
       await screen.findByRole('heading', { name: 'Alpha heading' });
       expect(reader().scrollTop).toBe(1234);
@@ -368,7 +375,7 @@ describe('Workspace', () => {
       await screen.findByText('Beta body');
       if (mode === 'edit') {
         fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-        await screen.findByRole('textbox', { name: 'Note text' });
+        await noteBox();
       }
       fireEvent.keyDown(window, { code: 'KeyP', altKey: true });
       const box = screen.getByLabelText('Command name');
