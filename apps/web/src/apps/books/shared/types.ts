@@ -52,6 +52,15 @@ export interface Highlight {
   createdAt: number;
 }
 
+/** How large a PDF's pages show: fitted to the window, or at a size someone chose. */
+export type PdfZoom = { fit: 'auto' | 'width' | 'page' } | { fit: 'custom'; scale: number };
+
+export interface PdfView {
+  /** Clockwise, on top of the way the file has its pages. */
+  rotation: number;
+  zoom: PdfZoom;
+}
+
 export interface BookState {
   location: BookLocation | null;
   progress: number;
@@ -61,6 +70,7 @@ export interface BookState {
   finished: boolean;
   /** When it was last opened, or 0 if it never has been. */
   lastOpened: number;
+  pdfView?: PdfView;
 }
 
 export const emptyBookState = (): BookState => ({

@@ -13,6 +13,7 @@ import {
   type BookState,
   type Bookmark,
   type Highlight,
+  type PdfView,
 } from './types';
 
 /** How far through a book counts as having finished it. */
@@ -33,6 +34,7 @@ interface BooksStore {
     change: Partial<Pick<Highlight, 'color' | 'note'>>,
   ) => void;
   removeHighlight: (id: string, highlightId: string) => void;
+  setPdfView: (id: string, view: PdfView) => void;
 }
 
 export const useBooksStore = create<BooksStore>()(
@@ -84,6 +86,9 @@ export const useBooksStore = create<BooksStore>()(
           patch(id, (book) => ({
             highlights: book.highlights.filter((h) => h.id !== highlightId),
           }));
+        },
+        setPdfView: (id, pdfView) => {
+          patch(id, () => ({ pdfView }));
         },
       };
     },
