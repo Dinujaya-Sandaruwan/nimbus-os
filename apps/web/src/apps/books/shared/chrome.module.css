@@ -409,3 +409,14 @@
   color: var(--text-tertiary);
 }
 
+
+.openingScreen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+}

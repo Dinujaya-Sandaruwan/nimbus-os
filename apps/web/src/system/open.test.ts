@@ -37,6 +37,10 @@ describe('rankApps', () => {
 describe('appsFor', () => {
   const file = (name: string) => ({ name, type: 'file' as const, mode: 0o644 });
 
+  it('opens EPUBs in Books', () => {
+    expect(appsFor(file('novel.epub'))[0]?.id).toBe('books');
+  });
+
   it('opens CSV and workbooks in Sheets first', () => {
     expect(appsFor(file('sales.csv'))[0]?.id).toBe('sheets');
     expect(appsFor(file('sales.csv')).map((a) => a.id)).toContain('editor');

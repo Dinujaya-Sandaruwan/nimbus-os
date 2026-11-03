@@ -16,6 +16,7 @@ import { SheetsIcon } from '@/icons/apps/SheetsIcon';
 import { SlidesIcon } from '@/icons/apps/SlidesIcon';
 import { StudioIcon } from '@/icons/apps/StudioIcon';
 import { TerminalIcon } from '@/icons/apps/TerminalIcon';
+import { BooksIcon } from '@/icons/apps/BooksIcon';
 import { ViewerIcon } from '@/icons/apps/ViewerIcon';
 import { WriterIcon } from '@/icons/apps/WriterIcon';
 
@@ -62,6 +63,17 @@ export const APPS: AppManifest[] = [
     load: () => import('./monitor/MonitorApp'),
     window: { width: 820, height: 560, minWidth: 520, minHeight: 360, titlebar: 'overlay' },
     single: true,
+  },
+  {
+    id: 'books',
+    name: 'Books',
+    icon: BooksIcon,
+    description: 'Read EPUB books with a shelf, highlights, notes and read aloud',
+    keywords: ['ebook', 'epub', 'reader', 'library', 'novel', 'kindle'],
+    load: () => import('./books/BooksApp'),
+    window: { width: 1080, height: 720, minWidth: 460, minHeight: 420, titlebar: 'overlay' },
+    opens: ['ebook'],
+    prefers: ['ebook'],
   },
   {
     id: 'viewer',
