@@ -23,6 +23,7 @@ import { Flash, NoticeBar } from '../shared/ui/NoticeBar';
 
 import { Panels } from './Panels';
 import { PillNav, Sidebar } from './Sidebar';
+import { useEnrichCurrent } from './useEnrichCurrent';
 import { useMusicMenus } from './useMusicMenus';
 import { useOpenRequest } from './useOpenRequest';
 import { useSessionPersistence } from './useSessionPersistence';
@@ -103,6 +104,7 @@ export function Shell({ args }: { args: Record<string, unknown> | undefined }) {
 
   const opening = useOpenRequest(args, catalogue);
   useSessionPersistence(catalogue, opening);
+  useEnrichCurrent();
   useMusicMenus(windowControls.id, catalogue.folder);
   const onKeyDown = useShortcuts(root);
 
