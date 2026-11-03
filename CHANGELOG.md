@@ -8,6 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `~/Development Tools` now holds the projects, sorted into a folder for each
+  language and framework, each with its own icon, and it has a place in the
+  Files sidebar. Open a project in Code and run it from the terminal. Machines
+  that already exist get the projects and any new system files the next time
+  they start, and files you already have are never replaced. Files are only
+  downloaded when something first reads them.
+- The Web app opens pages served inside the machine: start a server in the
+  Terminal or in Code and go to `http://localhost:<port>`.
+- The machine now has the tools to build and run these projects, including
+  PHP, Python, NASM, GCC and SQLite.
 - The Terminal has a new look. Each window opens with a welcome, the prompt shows
   your folder and Git branch on its own line, and it turns red with the exit code
   when a command fails. Messages and errors share one tidy layout, in both the
