@@ -39,7 +39,7 @@ import {
   transfer,
   trash,
 } from '@/system/fs/operations';
-import { basename, dirname, displayPath, join } from '@/system/fs/paths';
+import { basename, dirname, displayPath } from '@/system/fs/paths';
 import { restoreFromTrash, trashFilesDir } from '@/system/fs/trash';
 import { launchApp } from '@/system/launch';
 import {
@@ -58,6 +58,7 @@ import { GetInfo } from './GetInfo';
 import { LockedFolder } from './locks/LockedFolder';
 import { QuickLook } from './QuickLook';
 import { gridColumns } from './shelf';
+import { filesMenuBar } from './menuBar';
 import { Sidebar } from './Sidebar';
 import { sortEntries, type SortKey, type SortOrder } from './sort';
 import { Toolbar, type ViewMode } from './Toolbar';
@@ -143,6 +144,8 @@ export default function FilesApp({ args }: AppProps) {
 
   /* ------------------------------------------------------ navigation */
 
+  // Handed to the menu bar's builder, which the lint rule can't see doesn't change it.
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const navigate = useCallback((next: string) => {
     setQuery('');
     setSearchResults(null);
@@ -383,120 +386,35 @@ export default function FilesApp({ args }: AppProps) {
 
   /* --------------------------------------------------- menu bar menus */
 
+  const chooseUpload = useCallback(() => uploadRef.current?.click(), []);
   const menus = useMemo<MenuBarMenu[]>(
     () => {
-      const paths = [...selection.selected];
-      const first = selectedEntries[0];
-      const none = paths.length === 0;
-      return [
-        {
-          label: 'File',
-          entries: [
-            {
-              label: 'New Folder',
-              shortcut: '⌥⇧N',
-              disabled: shut,
-              onSelect: () => void createFolder(),
-            },
-            { label: 'New Text File', disabled: shut, onSelect: () => void newTextFile(path) },
-            { label: 'Upload Files…', disabled: shut, onSelect: () => uploadRef.current?.click() },
-            { type: 'separator' },
-            {
-              label: 'Open',
-              shortcut: '⌥↓',
-              disabled: !first,
-              onSelect: () => first && open(first),
-            },
-            {
-              label: 'Quick Look',
-              shortcut: 'Space',
-              disabled: !first,
-              onSelect: () => first && setPreview(first),
-            },
-            {
-              label: 'Get Info',
-              shortcut: '⌥I',
-              disabled: !first,
-              onSelect: () => first && setInfo(first),
-            },
-            {
-              label: 'Rename',
-              shortcut: 'F2',
-              disabled: paths.length !== 1,
-              onSelect: () => first && setRenaming(first.path),
-            },
-          ],
-        },
-        {
-          label: 'Edit',
-          replace: true,
-          entries: [
-            {
-              label: 'Cut',
-              shortcut: '⌥X',
-              disabled: none,
-              onSelect: () => clipboard.set(paths, 'cut'),
-            },
-            {
-              label: 'Copy',
-              shortcut: '⌥C',
-              disabled: none,
-              onSelect: () => clipboard.set(paths, 'copy'),
-            },
-            {
-              label: 'Paste',
-              shortcut: '⌥V',
-              disabled: shut || clipboard.paths.length === 0,
-              onSelect: () => void paste(),
-            },
-            { label: 'Select All', shortcut: '⌥A', onSelect: selection.all },
-            { type: 'separator' },
-            {
-              label: 'Duplicate',
-              disabled: none,
-              onSelect: () => void duplicate(paths).then((d) => selection.set(d)),
-            },
-            {
-              label: inTrash ? 'Delete Immediately…' : 'Move to Trash',
-              shortcut: '⌫',
-              disabled: none,
-              onSelect: () => void remove(paths),
-            },
-          ],
-        },
-        {
-          label: 'View',
-          entries: [
-            { label: 'as Icons', checked: view === 'grid', onSelect: () => setView('grid') },
-            { label: 'as List', checked: view === 'list', onSelect: () => setView('list') },
-            { type: 'separator' },
-            {
-              label: 'Show Hidden Files',
-              checked: showHidden,
-              onSelect: () => setShowHidden((v) => !v),
-            },
-          ],
-        },
-        {
-          label: 'Go',
-          entries: [
-            { label: 'Back', shortcut: '⌥[', onSelect: goBack },
-            { label: 'Forward', shortcut: '⌥]', onSelect: goForward },
-            {
-              label: 'Enclosing Folder',
-              shortcut: '⌥↑',
-              onSelect: () => navigate(dirname(path)),
-            },
-            { type: 'separator' },
-            { label: 'Home', onSelect: () => navigate(home) },
-            { label: 'Desktop', onSelect: () => navigate(join(home, 'Desktop')) },
-            { label: 'Documents', onSelect: () => navigate(join(home, 'Documents')) },
-            { label: 'Downloads', onSelect: () => navigate(join(home, 'Downloads')) },
-            { label: 'Pepol Disk', onSelect: () => navigate('/') },
-            { label: 'Trash', onSelect: () => navigate(trashFilesDir(home)) },
-          ],
-        },
-      ];
+      // Only builds the entries; their handlers run when one is chosen.
+      // eslint-disable-next-line react-hooks/refs
+      return filesMenuBar({
+        path,
+        home,
+        shut,
+        inTrash,
+        view,
+        setView,
+        showHidden,
+        setShowHidden,
+        selection,
+        selectedEntries,
+        clipboard,
+        createFolder,
+        upload: chooseUpload,
+        open,
+        setPreview,
+        setInfo,
+        setRenaming,
+        paste,
+        remove,
+        goBack,
+        goForward,
+        navigate,
+      });
     },
     // The entries' handlers read the latest render's state; these are the
     // values that change what the menus show.
