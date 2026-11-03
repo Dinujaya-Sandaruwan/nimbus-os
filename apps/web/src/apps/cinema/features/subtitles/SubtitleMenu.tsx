@@ -4,7 +4,13 @@ import { useRef } from 'react';
 import { showOpenDialog } from '@/stores/file-dialogs';
 import { fs } from '@/system/fs';
 
-import { usePrefs, type SubtitleBackdrop, type SubtitleColor } from '../../shared/prefs';
+import {
+  usePrefs,
+  type SubtitleBackdrop,
+  type SubtitleColor,
+  type SubtitleFont,
+  type SubtitleOutline,
+} from '../../shared/prefs';
 
 import { delayLabel, isSubtitleFile } from './tracks';
 import styles from './Subtitles.module.css';
@@ -22,23 +28,36 @@ const BACKDROPS: { id: SubtitleBackdrop; label: string }[] = [
   { id: 'box', label: 'Box' },
 ];
 
+const FONTS: { id: SubtitleFont; label: string; language?: string }[] = [
+  { id: 'system', label: 'System' },
+  { id: 'serif', label: 'Serif' },
+  { id: 'sinhala', label: 'සිංහල', language: 'si' },
+];
+
+const OUTLINES: { id: SubtitleOutline; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'thin', label: 'Thin' },
+  { id: 'thick', label: 'Thick' },
+];
+
 interface StepperProps {
   label: string;
   value: string;
   onLess: () => void;
   onMore: () => void;
+  disabled?: boolean;
 }
 
-function Stepper({ label, value, onLess, onMore }: StepperProps) {
+function Stepper({ label, value, onLess, onMore, disabled }: StepperProps) {
   return (
-    <div className={styles.setting}>
+    <div className={styles.setting} data-off={disabled || undefined}>
       <span>{label}</span>
       <div className={styles.stepper}>
-        <button type="button" aria-label={`${label}: less`} onClick={onLess}>
+        <button type="button" aria-label={`${label}: less`} disabled={disabled} onClick={onLess}>
           <Minus size={13} />
         </button>
         <output>{value}</output>
-        <button type="button" aria-label={`${label}: more`} onClick={onMore}>
+        <button type="button" aria-label={`${label}: more`} disabled={disabled} onClick={onMore}>
           <Plus size={13} />
         </button>
       </div>
@@ -98,6 +117,9 @@ export function SubtitleMenu({ subtitles, windowId }: Props) {
   const color = usePrefs((state) => state.subtitleColor);
   const backdrop = usePrefs((state) => state.subtitleBackdrop);
   const lift = usePrefs((state) => state.subtitleLift);
+  const boxOpacity = usePrefs((state) => state.subtitleBoxOpacity);
+  const font = usePrefs((state) => state.subtitleFont);
+  const outline = usePrefs((state) => state.subtitleOutline);
   const update = usePrefs((state) => state.update);
   const input = useRef<HTMLInputElement>(null);
 
@@ -223,6 +245,44 @@ export function SubtitleMenu({ subtitles, windowId }: Props) {
               type="button"
               aria-pressed={backdrop === id}
               onClick={() => update({ subtitleBackdrop: id })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Stepper
+        label="Box"
+        value={`${Math.round(boxOpacity * 100)}%`}
+        disabled={backdrop !== 'box'}
+        onLess={() => update({ subtitleBoxOpacity: Math.max(0.1, boxOpacity - 0.1) })}
+        onMore={() => update({ subtitleBoxOpacity: Math.min(1, boxOpacity + 0.1) })}
+      />
+      <div className={styles.setting}>
+        <span>Outline</span>
+        <div className={styles.segments}>
+          {OUTLINES.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={outline === id}
+              onClick={() => update({ subtitleOutline: id })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={styles.setting}>
+        <span>Font</span>
+        <div className={styles.segments}>
+          {FONTS.map(({ id, label, language }) => (
+            <button
+              key={id}
+              type="button"
+              lang={language}
+              aria-pressed={font === id}
+              onClick={() => update({ subtitleFont: id })}
             >
               {label}
             </button>

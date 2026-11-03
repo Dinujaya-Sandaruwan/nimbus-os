@@ -6,6 +6,8 @@ import { idbStorage } from '@/lib/idb-storage';
 
 export type SubtitleColor = 'white' | 'yellow' | 'cyan';
 export type SubtitleBackdrop = 'none' | 'shadow' | 'box';
+export type SubtitleFont = 'system' | 'serif' | 'sinhala';
+export type SubtitleOutline = 'none' | 'thin' | 'thick';
 export type PictureFit = 'fit' | 'fill' | 'stretch';
 export type SoundPreset = 'normal' | 'voices' | 'night';
 
@@ -25,6 +27,10 @@ interface PrefsData {
   subtitleSize: number;
   subtitleColor: SubtitleColor;
   subtitleBackdrop: SubtitleBackdrop;
+  /** How solid the box is when the backdrop is one, from 0.1 to 1. */
+  subtitleBoxOpacity: number;
+  subtitleFont: SubtitleFont;
+  subtitleOutline: SubtitleOutline;
   /** Lifted from the bottom, as a share of the picture's height. */
   subtitleLift: number;
   /** The language last chosen, or 'off'. A new film starts in it. */
@@ -51,6 +57,9 @@ export const usePrefs = create<PrefsState>()(
       subtitleSize: 1,
       subtitleColor: 'white',
       subtitleBackdrop: 'shadow',
+      subtitleBoxOpacity: 0.72,
+      subtitleFont: 'system',
+      subtitleOutline: 'none',
       subtitleLift: 0.06,
       subtitleLanguage: 'off',
       subtitleSecondLanguage: 'off',

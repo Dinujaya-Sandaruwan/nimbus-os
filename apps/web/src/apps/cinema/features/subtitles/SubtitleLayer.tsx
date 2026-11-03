@@ -82,6 +82,9 @@ export function SubtitleLayer({ video, cues, delay, language, second, view }: Pr
   const color = usePrefs((state) => state.subtitleColor);
   const backdrop = usePrefs((state) => state.subtitleBackdrop);
   const lift = usePrefs((state) => state.subtitleLift);
+  const boxOpacity = usePrefs((state) => state.subtitleBoxOpacity);
+  const font = usePrefs((state) => state.subtitleFont);
+  const outline = usePrefs((state) => state.subtitleOutline);
   const firstText = useSpoken(video, cues, delay);
   const secondText = useSpoken(video, second?.cues ?? NO_CUES, delay);
 
@@ -96,10 +99,13 @@ export function SubtitleLayer({ video, cues, delay, language, second, view }: Pr
       data-peek={view.peeking || undefined}
       data-color={color}
       data-backdrop={backdrop}
+      data-font={font}
+      data-outline={outline}
       style={
         {
           '--subtitle-size': size,
           '--subtitle-lift': `${lift * 100}cqh`,
+          '--subtitle-box': boxOpacity,
         } as React.CSSProperties
       }
     >
