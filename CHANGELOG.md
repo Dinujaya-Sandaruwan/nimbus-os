@@ -8,6 +8,22 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Books, a reader for your EPUBs and PDFs and now what opens them by default.
+  The library is a shelf of real covers with Continue Reading, filters, sorting
+  and search, and it picks up changes to `~/Books`. Each book keeps its place
+  to the word through font and window changes, along with its bookmarks and its
+  highlights with notes, which you can export as Markdown.
+- EPUBs read as one page, a two-page spread or a continuous scroll, with contents,
+  search, footnote popups, links with a way back, your choice of type and margins,
+  and Light, Sepia, Dark, Black or system themes. A book's own HTML runs without
+  scripts or network access, and a damaged or DRM-protected book says so.
+- PDFs read continuously, a page or two at a time, with thumbnails, outline, search,
+  zoom, fit, rotation, text selection, working links and dark pages. Long PDFs stay
+  smooth because only the pages near you are drawn.
+- Read Aloud uses a natural voice that runs on your computer. It downloads once,
+  about 310 MB, the first time you press play, then follows the audio through the
+  book with a choice of voices and speeds. If it can't load or keep up, the best
+  system voice takes over and the panel says so.
 - A Books folder in your home folder and the Files sidebar, for your own EPUB and
   PDF books. Files shows them on a bookshelf with their real covers, in the list
   and in Quick Look, and sets a cover for any book without one. `pnpm image:books`
@@ -532,6 +548,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Scanned PDFs draw their pages instead of showing blanks, in Viewer, in book covers
+  and in Writer as well as in Books.
 - A window restored from the dock takes keyboard focus again, so a Terminal can
   be typed in without clicking it first.
 - Clicking a window, or choosing it in the dock, brings it to the front. Windows
