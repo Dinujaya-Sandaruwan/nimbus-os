@@ -310,7 +310,7 @@ describe('buildTree sorting', () => {
 });
 
 describe('FileTree previews', () => {
-  it('asks for a preview of a note after a longer rest than a link gets, but not of a picture', () => {
+  function showTree() {
     const show = vi.fn();
     render(
       <PreviewContext.Provider value={{ show, leave: vi.fn(), cancel: vi.fn() }}>
@@ -324,13 +324,38 @@ describe('FileTree previews', () => {
         />
       </PreviewContext.Provider>,
     );
-    fireEvent.mouseEnter(screen.getByRole('treeitem', { name: 'One' }));
-    expect(show).toHaveBeenCalledWith(expect.anything(), 'One.md', {
-      delay: 700,
-      side: 'beside',
-    });
+    return show;
+  }
+
+  it('previews a note only with Cmd or Ctrl held, and never a picture', () => {
+    const show = showTree();
+    const row = screen.getByRole('treeitem', { name: 'One' });
+    fireEvent.mouseEnter(row);
+    expect(show).not.toHaveBeenCalled();
+    fireEvent.mouseLeave(row);
+    fireEvent.mouseEnter(row, { metaKey: true });
+    expect(show).toHaveBeenCalledWith(row, 'One.md', expect.objectContaining({ side: 'beside' }));
     show.mockClear();
-    fireEvent.mouseEnter(screen.getByRole('treeitem', { name: 'pic.png' }));
+    fireEvent.mouseEnter(screen.getByRole('treeitem', { name: 'pic.png' }), { ctrlKey: true });
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('previews the row under a still pointer when the key goes down, until it has left', () => {
+    const show = showTree();
+    const row = screen.getByRole('treeitem', { name: 'One' });
+    fireEvent.mouseEnter(row);
+    fireEvent.keyDown(window, { key: 'a' });
+    expect(show).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: 'Meta' });
+    expect(show).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(window, { key: 'Meta' });
+    expect(show).toHaveBeenCalledTimes(1);
+
+    show.mockClear();
+    fireEvent.mouseLeave(row);
+    fireEvent.mouseEnter(row);
+    fireEvent.mouseLeave(row);
+    fireEvent.keyDown(window, { key: 'Meta' });
     expect(show).not.toHaveBeenCalled();
   });
 });

@@ -9,6 +9,8 @@ export interface PreviewOptions {
   delay?: number;
   /** Beside rows in a panel, under words in a line. */
   side?: 'below' | 'beside';
+  /** Only with Cmd or Ctrl held, as resting on the row is often not asking for anything. */
+  withKey?: boolean;
 }
 
 export interface NotePreviews {
@@ -30,6 +32,23 @@ interface PreviewHandlers {
 
 const NONE: PreviewHandlers = {};
 
+/** There's one pointer, so only one row can be waiting for the key at a time. */
+let stopWaiting: (() => void) | null = null;
+
+function whenKeyPressed(work: () => void) {
+  stopWaiting?.();
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Meta' && event.key !== 'Control') return;
+    stopWaiting?.();
+    work();
+  };
+  window.addEventListener('keydown', onKeyDown);
+  stopWaiting = () => {
+    window.removeEventListener('keydown', onKeyDown);
+    stopWaiting = null;
+  };
+}
+
 /** The handlers for one row, for a list that can't call a hook per row. */
 export function previewHandlers(
   previews: NotePreviews | null,
@@ -40,10 +59,20 @@ export function previewHandlers(
   return {
     onMouseEnter: (event) => {
       // A button held down means a drag or a text selection passing over.
-      if (event.buttons === 0) previews.show(event.currentTarget, rel, options);
+      if (event.buttons !== 0) return;
+      const anchor = event.currentTarget;
+      const show = () => previews.show(anchor, rel, options);
+      if (!options.withKey || event.metaKey || event.ctrlKey) show();
+      else whenKeyPressed(show);
     },
-    onMouseLeave: previews.leave,
-    onMouseDown: previews.cancel,
+    onMouseLeave: () => {
+      stopWaiting?.();
+      previews.leave();
+    },
+    onMouseDown: () => {
+      stopWaiting?.();
+      previews.cancel();
+    },
   };
 }
 

@@ -72,8 +72,12 @@ function titleIfCut(event: PointerEvent<HTMLElement>, rel: string) {
   event.currentTarget.title = name && name.scrollWidth > name.clientWidth ? rel : '';
 }
 
-/** Longer than a link's: rows get passed over on the way to another, and this mustn't nag. */
-const ROW_PREVIEW = { delay: 700, side: 'beside' } as const;
+/**
+ * Only with Cmd or Ctrl held, like Obsidian: the pointer rests on rows all the time on its
+ * way to clicking them, and a popover covering the note each time was a nag whatever the
+ * delay. Holding the key is asking, so it comes quickly.
+ */
+const ROW_PREVIEW = { delay: 150, side: 'beside', withKey: true } as const;
 
 /** How long something has to rest over a closed folder for it to open. */
 const SPRING_OPEN_MS = 600;
