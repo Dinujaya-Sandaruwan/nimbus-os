@@ -119,6 +119,23 @@ export function passesFilters(query: SearchQuery, rel: string, facts: NoteFacts 
   return query.tags.every(hasTag) && !without.tags.some(hasTag);
 }
 
+/** Whether a note answers a query at all, without the work of finding lines to show. */
+export function noteMatches(
+  query: SearchQuery,
+  rel: string,
+  text: string | null,
+  facts: NoteFacts | undefined,
+): boolean {
+  if (!passesFilters(query, rel, facts)) return false;
+  const wanted = wantedTerms(query);
+  const excluded = query.terms.filter((term) => !wanted.includes(term));
+  const lowerText = text?.toLowerCase();
+  if (excluded.some((term) => lowerText?.includes(term.slice(1)))) return false;
+  // Every word has to appear somewhere: in the note's name or its text.
+  const title = noteTitle(rel).toLowerCase();
+  return wanted.every((term) => title.includes(term) || lowerText?.includes(term));
+}
+
 /** A note's hit for a query, or null. `text` is null when it couldn't be read. */
 export function matchNote(
   query: SearchQuery,
@@ -126,16 +143,8 @@ export function matchNote(
   text: string | null,
   facts: NoteFacts | undefined,
 ): SearchHit | null {
-  if (!passesFilters(query, rel, facts)) return null;
+  if (!noteMatches(query, rel, text, facts)) return null;
   const wanted = wantedTerms(query);
-  const excluded = query.terms.filter((term) => !wanted.includes(term));
-  const lowerText = text?.toLowerCase() ?? null;
-  const title = noteTitle(rel).toLowerCase();
-  if (excluded.some((term) => lowerText?.includes(term.slice(1)))) return null;
-
-  // Every word has to appear somewhere: in the note's name or its text.
-  const allThere = wanted.every((term) => title.includes(term) || lowerText?.includes(term));
-  if (!allThere) return null;
   if (!wanted.length) return { rel, snippets: [], count: 0 };
   if (text === null) return { rel, snippets: [], count: 0 };
 
