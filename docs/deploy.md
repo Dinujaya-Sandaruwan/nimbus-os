@@ -81,8 +81,9 @@ passwords of demo logins that projects document, which stay as they are, and
 they are still scanned for credentials. To deploy
 without the pack, delete `apps/web/public/images/projects` before building.
 
-The pack is currently about 3.2 GB in about 50,000 files. Most of that is
-`React/Caissa` (3.3 GB raw, mostly PNGs) and `Python/akshi-robot-main`.
+The pack is currently about 5.1 GB raw (3.2 GB compressed on disk) in about
+65,000 files. Most of that is `React/Caissa` (3.3 GB raw, mostly PNGs) and
+`Python/akshi-robot-main`.
 
 Projects carry no `node_modules`, and their databases and archives stay
 behind, so a project may need `npm install` or a migration before it runs.
