@@ -284,8 +284,47 @@ const HTML_INLINE: Record<string, HtmlInlineTag> = {
 const HTML_TAG =
   /^(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-zA-Z][a-zA-Z0-9-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)$/;
 
+/** One written tag of raw HTML, read: what it is and how it asks to look. */
+export interface HtmlTag {
+  name: string;
+  closing: boolean;
+  /** Written as <tag/>, with nothing in it. */
+  empty: boolean;
+  attributes: Map<string, string>;
+  /** The element it's drawn as, if it's one of those allowed. */
+  tag: HtmlInlineTag | null;
+  style: SafeStyle | undefined;
+  title: string | undefined;
+}
+
+/** Reads what's between < and >. Null if that's no tag, as in "List<String>". */
+export function readHtmlTag(inside: string): HtmlTag | null {
+  const match = HTML_TAG.exec(inside);
+  if (!match) return null;
+  const name = (match[2] ?? '').toLowerCase();
+  const attributes = parseAttributes(match[3] ?? '');
+  let style = safeStyle(attributes.get('style'));
+  if (name === 'font' && attributes.has('color')) {
+    style = { ...safeStyle(`color:${attributes.get('color')}`), ...style };
+  }
+  if (name === 'big') style = { fontSize: 'larger', ...style };
+  return {
+    name,
+    closing: !!match[1],
+    empty: !!match[4],
+    attributes,
+    tag: HTML_INLINE[name] ?? null,
+    style,
+    title: attributes.get('title'),
+  };
+}
+
 /** Where a tag's closing partner is; an unclosed tag runs to the end, as in a browser. */
-function closingTag(source: string, name: string, from: number): { start: number; next: number } {
+export function closingTag(
+  source: string,
+  name: string,
+  from: number,
+): { start: number; next: number } {
   const tags = new RegExp(`<(/?)${name}(?:\\s[^<>]*)?>`, 'gi');
   tags.lastIndex = from;
   let open = 1;
@@ -306,11 +345,9 @@ function htmlInline(
   end: number,
   depth: number,
 ): { node: Inline | null; next: number } | null {
-  const match = HTML_TAG.exec(source.slice(start + 1, end));
-  if (!match) return null;
-  const name = (match[2] ?? '').toLowerCase();
-  const closing = !!match[1];
-  const attributes = parseAttributes(match[3] ?? '');
+  const read = readHtmlTag(source.slice(start + 1, end));
+  if (!read) return null;
+  const { name, closing, empty, attributes, tag, style, title } = read;
   if (name === 'img') {
     const written = attributes.get('src')?.trim() ?? '';
     const src = written.startsWith('//') ? `https:${written}` : written;
@@ -329,10 +366,9 @@ function htmlInline(
           : null,
     };
   }
-  const tag = HTML_INLINE[name];
   if (!tag && name !== 'a') return null;
   // A stray closing tag or an empty one has nothing to show.
-  if (closing || match[4]) return { node: null, next: end + 1 };
+  if (closing || empty) return { node: null, next: end + 1 };
 
   const close = closingTag(source, name, end + 1);
   const children = parseInline(source.slice(end + 1, close.start), depth + 1);
@@ -343,12 +379,6 @@ function htmlInline(
       node: href ? { type: 'link', href, children } : { type: 'htmlInline', tag: 'span', children },
     };
   }
-  let style = safeStyle(attributes.get('style'));
-  if (name === 'font' && attributes.has('color')) {
-    style = { ...safeStyle(`color:${attributes.get('color')}`), ...style };
-  }
-  if (name === 'big') style = { fontSize: 'larger', ...style };
-  const title = attributes.get('title');
   return {
     next: close.next,
     node: { type: 'htmlInline', tag, children, ...(style && { style }), ...(title && { title }) },
