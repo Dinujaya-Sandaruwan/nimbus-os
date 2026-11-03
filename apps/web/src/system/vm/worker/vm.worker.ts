@@ -53,6 +53,7 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   installProjects,
   installBooks,
   installDocuments,
+  installVideos,
   addSystemFiles,
   displayState: () => screen().current,
   displayKeys: (codes: number[]) => screen().keys(codes),
@@ -415,6 +416,18 @@ async function installDocuments(installed: string, home: string): Promise<string
   const base = new URL('documents/', imagesUrl).href;
   const version = await installPack(fs, { base, home, folder: DOCUMENTS_FOLDER, installed });
   if (version) emit('fs', { dirs: [home, `${home}/${DOCUMENTS_FOLDER}`], files: [] });
+  return version;
+}
+
+/** The owner's films, played straight from the server (see docs/deploy.md). */
+const VIDEOS_FOLDER = 'Videos';
+
+async function installVideos(installed: string, home: string): Promise<string | null> {
+  const fs = emulator?.fs9p;
+  if (!fs) throw new Error('The file system is not available yet');
+  const base = new URL('videos/', imagesUrl).href;
+  const version = await installPack(fs, { base, home, folder: VIDEOS_FOLDER, installed });
+  if (version) emit('fs', { dirs: [home, `${home}/${VIDEOS_FOLDER}`], files: [] });
   return version;
 }
 

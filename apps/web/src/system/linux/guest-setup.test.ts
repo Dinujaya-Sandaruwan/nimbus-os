@@ -137,6 +137,16 @@ describe('adding what the deployment has', () => {
     expect(written).toEqual({ '/etc/nimbus/documents': 'new\n' });
   });
 
+  it('stamps the films apart from the documents', async () => {
+    const written = setUp({ '/etc/nimbus/videos': 'old\n' });
+    call.mockImplementation((step: string) =>
+      Promise.resolve(step === 'installVideos' ? 'new' : null),
+    );
+    await addDeployedFiles(account);
+    expect(call).toHaveBeenCalledWith('installVideos', 'old', '/home/ana');
+    expect(written).toEqual({ '/etc/nimbus/videos': 'new\n' });
+  });
+
   it('still adds the documents when the books fail', async () => {
     const written = setUp({});
     call.mockImplementation((step: string) =>
