@@ -93,7 +93,9 @@
 }
 
 .layer[data-font='serif'] .line {
-  font-family: Georgia, 'Times New Roman', 'Noto Serif Sinhala', 'Sinhala MN', serif;
+  font-family:
+    Georgia, 'Times New Roman', 'Noto Sans Sinhala', 'Sinhala Sangam MN', 'Sinhala MN',
+    'Iskoola Pota', 'Nirmala UI', serif;
 }
 
 /* Sinhala's own letters come first, and Latin falls back to the usual ones. */
@@ -104,15 +106,16 @@
   line-height: 1.6;
 }
 
+/* The padding is there with or without a box, so that choosing one doesn't re-wrap the line. */
 .line > .row {
   display: block;
   width: fit-content;
+  padding: 0.05em 0.45em;
   margin-inline: auto;
   text-wrap: balance;
 }
 
 .layer[data-backdrop='box'] .line > .row {
-  padding: 0.05em 0.45em;
   background: rgb(0 0 0 / var(--subtitle-box, 0.72));
   border-radius: 0.18em;
   box-decoration-break: clone;

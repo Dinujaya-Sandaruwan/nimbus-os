@@ -7,7 +7,8 @@ const PLANNED_ROWS = 2;
 /** The share of the first line's size that a second language gets. Matches the stylesheet. */
 const SECOND_SHARE = 0.84;
 
-const lineHeightOf = (language: string | null) => (language === 'si' ? 1.6 : 1.32);
+/** A row's height in ems, with the padding kept around it for a box. Matches the stylesheet. */
+const rowHeightOf = (language: string | null) => (language === 'si' ? 1.6 : 1.32) + 0.1;
 
 /** A line's size in a window this tall. Matches the stylesheet. */
 function fontSize(boxHeight: number, size: number, share: number): number {
@@ -22,9 +23,9 @@ export function plannedStack(
   language: string | null,
   second: { language: string | null } | null,
 ): number {
-  const first = fontSize(boxHeight, size, 1) * lineHeightOf(language) * PLANNED_ROWS;
+  const first = fontSize(boxHeight, size, 1) * rowHeightOf(language) * PLANNED_ROWS;
   if (!second) return first;
-  const other = fontSize(boxHeight, size, SECOND_SHARE) * lineHeightOf(second.language);
+  const other = fontSize(boxHeight, size, SECOND_SHARE) * rowHeightOf(second.language);
   return first + other * PLANNED_ROWS;
 }
 
