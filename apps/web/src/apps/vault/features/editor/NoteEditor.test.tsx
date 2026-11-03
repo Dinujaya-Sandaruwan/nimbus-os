@@ -1,12 +1,12 @@
 import { undo } from '@codemirror/commands';
 import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { NoteTarget, VaultNavigator } from '../../shared/types';
 
-import { NoteEditor, type NoteEditorProps } from './NoteEditor';
+import { NoteEditor, type NoteEditorHandle, type NoteEditorProps } from './NoteEditor';
 import { stubEditorLayout, typeInEditor } from './testing';
 
 beforeAll(stubEditorLayout);
@@ -208,5 +208,30 @@ describe('NoteEditor', () => {
     viewOf().dispatch({ selection: { anchor: 0 } });
     update({ target });
     expect(line()).toBe(1);
+  });
+});
+
+describe('writing in from outside', () => {
+  it('puts text at the caret, as one step undo takes back', () => {
+    const handle = createRef<NoteEditorHandle>();
+    const { onChange } = show('one two');
+    cleanup();
+    const props = propsFor('one two', `test-${String(++sessions)}`);
+    render(<NoteEditor {...props} onChange={onChange} handle={handle} />);
+    act(() => {
+      viewOf().dispatch({ selection: { anchor: 3 } });
+      handle.current?.edit((text, { from, to }) => {
+        expect(text).toBe('one two');
+        expect(from).toBe(3);
+        return [{ from, to, insert: ' and' }];
+      });
+    });
+    expect(doc()).toBe('one and two');
+    expect(viewOf().state.selection.main.head).toBe(7);
+    expect(onChange).toHaveBeenLastCalledWith('one and two');
+    act(() => {
+      undo(viewOf());
+    });
+    expect(doc()).toBe('one two');
   });
 });

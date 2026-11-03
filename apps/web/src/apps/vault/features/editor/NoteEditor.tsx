@@ -1,7 +1,14 @@
 import { forceParsing } from '@codemirror/language';
 import { Transaction } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 
 import { useLatest } from '@/hooks/useLatest';
 
@@ -20,6 +27,18 @@ import styles from './NoteEditor.module.css';
 import { keepSession, minimalChange, takeSession } from './sessions';
 import { targetLine } from './target';
 
+/** For things outside the editor that write into the note where the caret is. */
+export interface NoteEditorHandle {
+  rel: string;
+  /** Works out the changes from the note and selection as they are; undo takes them back. */
+  edit(
+    build: (
+      text: string,
+      selection: { from: number; to: number },
+    ) => readonly { from: number; to: number; insert: string }[],
+  ): void;
+}
+
 export interface NoteEditorProps {
   text: string;
   onChange: (text: string) => void;
@@ -37,6 +56,7 @@ export interface NoteEditorProps {
   nav: VaultNavigator;
   resolve: (target: string) => string | null;
   listed: boolean;
+  handle?: RefObject<NoteEditorHandle | null> | undefined;
 }
 
 /** Embeds and link colours needn't follow every note the index reads as it starts. */
@@ -62,7 +82,7 @@ function applyOutsideText(view: EditorView, text: string) {
 
 /** The note as Obsidian's Live Preview shows it, markup hidden except where the caret is. */
 export function NoteEditor(props: NoteEditorProps) {
-  const { text, notes, listed, target, sessionKey, startRatio } = props;
+  const { text, notes, listed, target, sessionKey, startRatio, handle, rel } = props;
   const host = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const envRef = useRef<EnvRef | null>(null);
@@ -71,6 +91,27 @@ export function NoteEditor(props: NoteEditorProps) {
   const lastTarget = useRef<NoteTarget | null | undefined>(undefined);
   const latest = useLatest(props);
   const [source, setSource] = useState(false);
+
+  useImperativeHandle(
+    handle,
+    () => ({
+      rel,
+      edit(build) {
+        const view = viewRef.current;
+        if (!view) return;
+        const { from, to } = view.state.selection.main;
+        const changes = view.state.changes(build(view.state.doc.toString(), { from, to }));
+        view.dispatch({
+          changes,
+          selection: { anchor: changes.mapPos(to, 1) },
+          scrollIntoView: true,
+          userEvent: 'input.paste',
+        });
+        view.focus();
+      },
+    }),
+    [rel],
+  );
 
   const currentEnv = (): EditorEnv => ({
     rel: props.rel,
