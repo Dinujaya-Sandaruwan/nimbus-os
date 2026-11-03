@@ -1,0 +1,173 @@
+/**
+ * Full-text search over the notes the index has read so far: quoted phrases,
+ * words that must all appear, and tag:, path: and file: filters. It runs in
+ * short slices, so it never holds up typing however large the vault.
+ */
+import type { NoteFacts } from '../../shared/markdown/facts';
+import { noteTitle } from '../../shared/resolve';
+
+export interface SearchQuery {
+  /** Lower-cased words and phrases, all of which must appear. */
+  terms: string[];
+  tags: string[];
+  paths: string[];
+  files: string[];
+}
+
+const TOKEN = /(-?)(?:(tag|path|file):)?(?:"([^"]*)"?|(\S+))/gi;
+
+export function parseQuery(raw: string): SearchQuery {
+  const query: SearchQuery = { terms: [], tags: [], paths: [], files: [] };
+  for (const match of raw.matchAll(TOKEN)) {
+    const value = (match[3] ?? match[4] ?? '').toLowerCase();
+    if (!value) continue;
+    const dash = match[1] ?? '';
+    switch (match[2]?.toLowerCase()) {
+      case 'tag':
+        query.tags.push(value.replace(/^#/, ''));
+        break;
+      case 'path':
+        query.paths.push(value);
+        break;
+      case 'file':
+        query.files.push(value);
+        break;
+      default:
+        query.terms.push(dash + value);
+    }
+  }
+  return query;
+}
+
+export const isEmptyQuery = (query: SearchQuery) =>
+  !query.terms.length && !query.tags.length && !query.paths.length && !query.files.length;
+
+export interface Snippet {
+  line: number;
+  text: string;
+  /** Where in `text` the words are, as [start, end) pairs. */
+  ranges: [number, number][];
+}
+
+export interface SearchHit {
+  rel: string;
+  snippets: Snippet[];
+  /** How many matching lines there are, including ones not shown. */
+  count: number;
+}
+
+const MAX_SNIPPETS = 3;
+const SNIPPET_CHARS = 180;
+
+function rangesIn(line: string, terms: readonly string[]): [number, number][] {
+  const lower = line.toLowerCase();
+  const ranges: [number, number][] = [];
+  for (const term of terms) {
+    let at = lower.indexOf(term);
+    while (at !== -1) {
+      ranges.push([at, at + term.length]);
+      at = lower.indexOf(term, at + term.length);
+    }
+  }
+  return ranges.sort((a, b) => a[0] - b[0]);
+}
+
+/** Cuts a long line down to the part around its first match. */
+function cut(line: string, ranges: [number, number][]): Omit<Snippet, 'line'> {
+  if (line.length <= SNIPPET_CHARS) return { text: line, ranges };
+  const first = ranges[0]?.[0] ?? 0;
+  const start = Math.max(0, first - 40);
+  const end = Math.min(line.length, start + SNIPPET_CHARS);
+  const lead = start > 0 ? '…' : '';
+  const text = lead + line.slice(start, end) + (end < line.length ? '…' : '');
+  const shift = lead.length - start;
+  return {
+    text,
+    ranges: ranges
+      .filter(([from, to]) => from >= start && to <= end)
+      .map(([from, to]) => [from + shift, to + shift]),
+  };
+}
+
+/** Whether a note passes a query's filters, which need no text. */
+export function passesFilters(query: SearchQuery, rel: string, facts: NoteFacts | undefined) {
+  const path = rel.toLowerCase();
+  const title = noteTitle(rel).toLowerCase();
+  if (!query.paths.every((part) => path.includes(part))) return false;
+  if (!query.files.every((part) => title.includes(part))) return false;
+  if (!query.tags.length) return true;
+  const tags = (facts?.tags ?? []).map((tag) => tag.toLowerCase());
+  return query.tags.every((wanted) =>
+    tags.some((tag) => tag === wanted || tag.startsWith(`${wanted}/`)),
+  );
+}
+
+/** A note's hit for a query, or null. `text` is null when it couldn't be read. */
+export function matchNote(
+  query: SearchQuery,
+  rel: string,
+  text: string | null,
+  facts: NoteFacts | undefined,
+): SearchHit | null {
+  if (!passesFilters(query, rel, facts)) return null;
+  const excluded = query.terms.filter((term) => term.startsWith('-') && term.length > 1);
+  const wanted = query.terms.filter((term) => !excluded.includes(term));
+  const lowerText = text?.toLowerCase() ?? null;
+  const title = noteTitle(rel).toLowerCase();
+  if (excluded.some((term) => lowerText?.includes(term.slice(1)))) return null;
+
+  // Every word has to appear somewhere: in the note's name or its text.
+  const allThere = wanted.every((term) => title.includes(term) || lowerText?.includes(term));
+  if (!allThere) return null;
+  if (!wanted.length) return { rel, snippets: [], count: 0 };
+  if (text === null) return { rel, snippets: [], count: 0 };
+
+  const snippets: Snippet[] = [];
+  let count = 0;
+  const lines = text.split('\n');
+  for (const [index, line] of lines.entries()) {
+    const ranges = rangesIn(line, wanted);
+    if (!ranges.length) continue;
+    count++;
+    if (snippets.length < MAX_SNIPPETS) {
+      const shown = line.trim();
+      snippets.push({ line: index, ...cut(shown, rangesIn(shown, wanted)) });
+    }
+  }
+  return { rel, snippets, count };
+}
+
+const SLICE_MS = 8;
+
+const nextSlice = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+export interface SearchRun {
+  query: SearchQuery;
+  /** The notes, in the order to look through. */
+  notes: readonly string[];
+  textOf: (rel: string) => string | null;
+  factsOf: (rel: string) => NoteFacts | undefined;
+  /** Called with everything found so far, a few at a time as it's found. */
+  onHits: (hits: readonly SearchHit[], searched: number) => void;
+  isCancelled: () => boolean;
+}
+
+export async function runSearch(run: SearchRun): Promise<void> {
+  const hits: SearchHit[] = [];
+  let reported = 0;
+  let sliceStart = performance.now();
+  for (const [index, rel] of run.notes.entries()) {
+    if (run.isCancelled()) return;
+    const hit = matchNote(run.query, rel, run.textOf(rel), run.factsOf(rel));
+    if (hit) hits.push(hit);
+    if (performance.now() - sliceStart > SLICE_MS) {
+      if (hits.length !== reported) {
+        reported = hits.length;
+        run.onHits([...hits], index + 1);
+      }
+      await nextSlice();
+      sliceStart = performance.now();
+    }
+  }
+  if (!run.isCancelled()) run.onHits([...hits], run.notes.length);
+}

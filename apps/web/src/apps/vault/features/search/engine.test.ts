@@ -1,0 +1,111 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { NO_FACTS } from '../../shared/markdown/facts';
+
+import { isEmptyQuery, matchNote, parseQuery, runSearch, type SearchHit } from './engine';
+
+describe('parseQuery', () => {
+  it('splits words, phrases and filters', () => {
+    expect(parseQuery('Alpha "two words" tag:#Work path:Daily file:plan -not')).toEqual({
+      terms: ['alpha', 'two words', '-not'],
+      tags: ['work'],
+      paths: ['daily'],
+      files: ['plan'],
+    });
+    expect(parseQuery('tag:"a b"').tags).toEqual(['a b']);
+    expect(isEmptyQuery(parseQuery('   '))).toBe(true);
+    expect(isEmptyQuery(parseQuery('""'))).toBe(true);
+    expect(isEmptyQuery(parseQuery('x'))).toBe(false);
+  });
+});
+
+const hit = (raw: string, text: string | null, rel = 'Note.md', tags: string[] = []) =>
+  matchNote(parseQuery(raw), rel, text, { ...NO_FACTS, tags });
+
+describe('matchNote', () => {
+  it('needs every word, on any line, in any case', () => {
+    expect(hit('one TWO', 'one\nnothing\nTwo')?.count).toBe(2);
+    expect(hit('one three', 'one\ntwo')).toBeNull();
+  });
+
+  it('looks in the note’s name too', () => {
+    expect(hit('plan', 'text', 'Big Plan.md')).toMatchObject({ rel: 'Big Plan.md', count: 0 });
+  });
+
+  it('points at the lines, marking the words', () => {
+    const found = hit('foo', 'a\n  some foo here\nb foo foo');
+    expect(found?.snippets[0]).toEqual({ line: 1, text: 'some foo here', ranges: [[5, 8]] });
+    expect(found?.snippets[1]?.ranges).toEqual([
+      [2, 5],
+      [6, 9],
+    ]);
+  });
+
+  it('shows no more than a few lines, while counting them all', () => {
+    const found = hit('x', Array(9).fill('x').join('\n'));
+    expect(found?.snippets).toHaveLength(3);
+    expect(found?.count).toBe(9);
+  });
+
+  it('cuts a long line down around the match', () => {
+    const line = `${'a '.repeat(200)}needle${' b'.repeat(200)}`;
+    const snippet = hit('needle', line)?.snippets[0];
+    expect(snippet?.text.length).toBeLessThan(190);
+    const [from, to] = snippet?.ranges[0] ?? [0, 0];
+    expect(snippet?.text.slice(from, to)).toBe('needle');
+  });
+
+  it('takes tag filters to include tags below them', () => {
+    expect(hit('tag:work', '', 'N.md', ['Work/Deep'])).not.toBeNull();
+    expect(hit('tag:work', '', 'N.md', ['workshop'])).toBeNull();
+    expect(hit('tag:work foo', 'foo', 'N.md', ['work'])?.count).toBe(1);
+  });
+
+  it('filters by path and file', () => {
+    expect(hit('path:daily', '', 'Daily/1.md')).not.toBeNull();
+    expect(hit('path:daily', '', 'Other/1.md')).toBeNull();
+    expect(hit('file:one', '', 'Daily/One.md')).not.toBeNull();
+    expect(hit('file:daily', '', 'Daily/One.md')).toBeNull();
+  });
+
+  it('leaves out notes with an excluded word', () => {
+    expect(hit('foo -bar', 'foo bar')).toBeNull();
+    expect(hit('foo -bar', 'foo')).not.toBeNull();
+  });
+
+  it('can still match an unread note on its name, without lines to show', () => {
+    expect(hit('plan', null, 'Plan.md')).toEqual({ rel: 'Plan.md', snippets: [], count: 0 });
+    expect(hit('words', null, 'Plan.md')).toBeNull();
+  });
+});
+
+describe('runSearch', () => {
+  it('finds across notes, and tells what it has searched', async () => {
+    const texts: Record<string, string> = { 'a.md': 'yes', 'b.md': 'no', 'c.md': 'yes' };
+    const onHits = vi.fn<(hits: readonly SearchHit[], searched: number) => void>();
+    await runSearch({
+      query: parseQuery('yes'),
+      notes: Object.keys(texts),
+      textOf: (rel) => texts[rel] ?? null,
+      factsOf: () => undefined,
+      onHits,
+      isCancelled: () => false,
+    });
+    const [hits, searched] = onHits.mock.lastCall ?? [];
+    expect(hits?.map((found) => found.rel)).toEqual(['a.md', 'c.md']);
+    expect(searched).toBe(3);
+  });
+
+  it('stops quietly when cancelled', async () => {
+    const onHits = vi.fn();
+    await runSearch({
+      query: parseQuery('x'),
+      notes: ['a.md'],
+      textOf: () => 'x',
+      factsOf: () => undefined,
+      onHits,
+      isCancelled: () => true,
+    });
+    expect(onHits).not.toHaveBeenCalled();
+  });
+});

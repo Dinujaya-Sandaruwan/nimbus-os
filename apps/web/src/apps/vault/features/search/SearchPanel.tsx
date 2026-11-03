@@ -1,0 +1,215 @@
+import { Search, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+import type { VaultIndex } from '../../shared/data/VaultIndex';
+import { noteTitle } from '../../shared/resolve';
+import type { IndexSnapshot, VaultNavigator } from '../../shared/types';
+import { Spinner } from '../../shared/ui';
+
+import { isEmptyQuery, parseQuery, runSearch, type SearchHit, type Snippet } from './engine';
+import styles from './SearchPanel.module.css';
+
+const DEBOUNCE_MS = 200;
+/** How often to look again while the index is still reading new notes. */
+const REFRESH_MS = 800;
+const SHOWN_NOTES = 200;
+
+interface SearchPanelProps {
+  snapshot: IndexSnapshot;
+  index: Pick<VaultIndex, 'textOf'>;
+  nav: VaultNavigator;
+  query: string;
+  onQueryChange: (query: string) => void;
+  /** Goes up when something wants the search box focused. */
+  focusSignal: number;
+}
+
+function Marked({ snippet }: { snippet: Snippet }) {
+  const parts = [];
+  let at = 0;
+  for (const [from, to] of snippet.ranges) {
+    if (from < at) continue;
+    parts.push(snippet.text.slice(at, from));
+    parts.push(<mark key={from}>{snippet.text.slice(from, to)}</mark>);
+    at = to;
+  }
+  parts.push(snippet.text.slice(at));
+  return <>{parts}</>;
+}
+
+interface Results {
+  query: string;
+  hits: readonly SearchHit[];
+  searched: number;
+  done: boolean;
+}
+
+/** Search across the vault, which says plainly how much of it has been read so far. */
+export function SearchPanel({
+  snapshot,
+  index,
+  nav,
+  query,
+  onQueryChange,
+  focusSignal,
+}: SearchPanelProps) {
+  const input = useRef<HTMLInputElement>(null);
+  const [results, setResults] = useState<Results | null>(null);
+  const [debounced, setDebounced] = useState(query);
+
+  useEffect(() => {
+    if (focusSignal) input.current?.select();
+  }, [focusSignal]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(query), query ? DEBOUNCE_MS : 0);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const parsed = useMemo(() => parseQuery(debounced), [debounced]);
+  const empty = isEmptyQuery(parsed);
+
+  const reading = snapshot.status === 'crawling';
+  // While the index reads on, repeat at a steady pace rather than with every note.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!reading || empty) return;
+    const timer = setInterval(() => setTick((value) => value + 1), REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [reading, empty]);
+
+  const pace = reading ? tick : snapshot.notesVersion;
+
+  const { files, facts } = snapshot;
+  const notes = useMemo(
+    () => [...files.values()].filter((file) => file.isNote).map((file) => file.rel),
+    [files],
+  );
+
+  useEffect(() => {
+    if (empty) return;
+    let cancelled = false;
+    void runSearch({
+      query: parsed,
+      notes,
+      textOf: (rel) => index.textOf(rel),
+      factsOf: (rel) => facts.get(rel),
+      onHits: (hits, searched) => {
+        setResults({ query: debounced, hits, searched, done: searched === notes.length });
+      },
+      isCancelled: () => cancelled,
+    });
+    return () => {
+      cancelled = true;
+    };
+    // While the index reads on, the tick paces repeats; after that, real changes do.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parsed, notes, index, pace, snapshot.status, empty, debounced]);
+
+  const shown = !empty && results?.query === debounced ? results : null;
+  const searching = !empty && (!shown?.done || query !== debounced);
+  const { read, total, failed } = snapshot.progress;
+  const hits = shown?.hits ?? [];
+
+  return (
+    <div className={styles.panel}>
+      <div className={styles.field}>
+        <Search size={13} className={styles.fieldIcon} />
+        <input
+          ref={input}
+          className={styles.input}
+          type="search"
+          placeholder="Search notes"
+          aria-label="Search notes"
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+        />
+        {searching ? (
+          <span className={styles.fieldEnd}>
+            <Spinner size={12} />
+          </span>
+        ) : (
+          query && (
+            <button
+              type="button"
+              className={styles.clear}
+              aria-label="Clear search"
+              onClick={() => onQueryChange('')}
+            >
+              <X size={12} />
+            </button>
+          )
+        )}
+      </div>
+
+      {empty ? (
+        <p className={styles.help}>
+          Words must all appear. Use “quotes” for a phrase, -word to leave one out, and{' '}
+          <code>tag:</code>, <code>path:</code> or <code>file:</code> to narrow it down.
+        </p>
+      ) : (
+        <>
+          <div className={styles.summary} role="status">
+            {shown ? (
+              <span>
+                {hits.length === 1 ? '1 note' : `${hits.length} notes`}
+                {searching && !reading ? ' so far' : ''}
+              </span>
+            ) : (
+              <span>Searching…</span>
+            )}
+            {reading && (
+              <span className={styles.partial}>
+                Read {read} of {total} so far
+              </span>
+            )}
+          </div>
+          {failed > 0 && !reading && (
+            <p className={styles.notice}>
+              {failed === 1
+                ? '1 note couldn’t be read, so wasn’t searched.'
+                : `${failed} notes couldn’t be read, so weren’t searched.`}
+            </p>
+          )}
+          <ul className={styles.results}>
+            {hits.slice(0, SHOWN_NOTES).map((hit) => (
+              <li key={hit.rel}>
+                <button
+                  type="button"
+                  className={styles.note}
+                  title={hit.rel}
+                  onClick={(event) =>
+                    void nav.open(hit.rel, { newTab: event.metaKey || event.ctrlKey })
+                  }
+                >
+                  <span className={styles.noteName}>{noteTitle(hit.rel)}</span>
+                  {hit.count > 0 && <span className={styles.count}>{hit.count}</span>}
+                </button>
+                {hit.snippets.map((snippet) => (
+                  <button
+                    type="button"
+                    key={snippet.line}
+                    className={styles.snippet}
+                    onClick={(event) =>
+                      void nav.open(hit.rel, {
+                        line: snippet.line,
+                        newTab: event.metaKey || event.ctrlKey,
+                      })
+                    }
+                  >
+                    <Marked snippet={snippet} />
+                  </button>
+                ))}
+              </li>
+            ))}
+          </ul>
+          {hits.length > SHOWN_NOTES && (
+            <p className={styles.notice}>
+              Showing the first {SHOWN_NOTES}. Add a word to narrow it down.
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
