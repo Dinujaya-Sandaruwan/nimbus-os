@@ -1,0 +1,269 @@
+.view {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 340px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      110% 90% at 18% 8%,
+      color-mix(in srgb, var(--wash) 36%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(
+      90% 80% at 88% 92%,
+      color-mix(in srgb, var(--wash) 26%, transparent),
+      transparent 70%
+    ),
+    var(--surface);
+  animation: rise var(--duration-slow) var(--ease-out);
+}
+
+:global(:root[data-theme='dark']) .view {
+  background:
+    radial-gradient(
+      110% 90% at 18% 8%,
+      color-mix(in srgb, var(--wash) 56%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(
+      90% 80% at 88% 92%,
+      color-mix(in srgb, var(--wash) 38%, transparent),
+      transparent 70%
+    ),
+    var(--surface);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view {
+    animation: none;
+  }
+}
+
+.head {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+  align-items: center;
+  padding-left: 84px;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--text-primary);
+}
+
+.close:hover {
+  background: var(--hover);
+}
+
+/* A size container, so the picture can be as large as both directions allow. */
+.stagePane {
+  container: stage / size;
+  min-width: 0;
+  min-height: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 24px 16px;
+  box-sizing: border-box;
+}
+
+.well {
+  flex: none;
+  width: max(200px, min(100cqw - 48px, 100cqh - 236px));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 34%);
+}
+
+/* Video keeps its own shape, and square corners: the player isn't to be cropped. */
+.view[data-stream] .well {
+  width: max(200px, min(100cqw - 48px, (100cqh - 204px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border-radius: 0;
+}
+
+.details {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  width: max(280px, min(100cqw - 48px, 560px));
+  max-width: 100%;
+}
+
+.visualizer {
+  height: 30px;
+  margin-bottom: -2px;
+}
+
+.title {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.names {
+  flex: 1;
+  min-width: 0;
+}
+
+.names h2,
+.names p {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.names h2 {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.names p {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.outbound {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-round);
+  color: var(--text-secondary);
+}
+
+.outbound:hover {
+  background: var(--hover);
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+}
+
+.volume {
+  display: flex;
+  justify-content: center;
+}
+
+.panel {
+  min-width: 0;
+  min-height: 0;
+  margin: 0 12px 12px 0;
+  overflow: hidden;
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
+}
+
+/* Short windows give the picture its room by dropping the volume and the bars. */
+@container stage (max-height: 480px) {
+  .volume,
+  .visualizer {
+    display: none;
+  }
+
+  .well {
+    width: max(200px, min(100cqw - 48px, 100cqh - 170px));
+  }
+
+  .view[data-stream] .well {
+    width: max(200px, min(100cqw - 48px, (100cqh - 170px) * 16 / 9));
+  }
+}
+
+@container music (max-width: 720px) {
+  .view {
+    grid-template-rows: 44px auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stagePane {
+    container: none;
+  }
+
+  .column {
+    flex-direction: row;
+    gap: 14px;
+    align-items: center;
+    height: auto;
+    padding: 0 14px 12px;
+  }
+
+  .well,
+  .view[data-stream] .well {
+    width: 200px;
+    height: 200px;
+    aspect-ratio: 1;
+  }
+
+  .details {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  .volume {
+    display: none;
+  }
+
+  .panel {
+    margin: 0 10px 10px;
+  }
+}
+
+/* Too small for both: the song comes first, stacked. */
+@container music (max-width: 500px) {
+  .column {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .well,
+  .view[data-stream] .well {
+    align-self: center;
+  }
+}
+
+@container music (max-height: 520px) and (max-width: 720px) {
+  .panel {
+    display: none;
+  }
+}
