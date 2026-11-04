@@ -22,6 +22,15 @@ export interface RankedCommand extends Command {
 /** A little more for what was run lately, as that's often what's wanted again. */
 const RECENT_BONUS = 4;
 
+/** For the words typed appearing as they are in what the command does, not its menu's name. */
+const LABEL_BONUS = 40;
+
+const hasInLabel = (name: string, query: string) =>
+  name
+    .slice(name.indexOf(': ') + 1)
+    .toLowerCase()
+    .includes(query.trim().toLowerCase().replace(/\s+/g, ' '));
+
 /** What closes or throws something away, which Return must not run by accident. */
 const RISKY = /\b(close|trash|delete|remove)\b/i;
 
@@ -84,6 +93,7 @@ export function rankCommands(
       if (!match) return [];
       const score =
         match.score +
+        (hasInLabel(item.name, query) ? LABEL_BONUS : 0) +
         (lately.has(item.id) ? RECENT_BONUS : 0) -
         (RISKY.test(item.name) ? RISKY_PENALTY : 0);
       return [{ item: { ...item, positions: match.positions }, score }];

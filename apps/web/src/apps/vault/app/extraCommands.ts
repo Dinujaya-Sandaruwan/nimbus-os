@@ -4,6 +4,7 @@ import type { Layout, LeftPanel } from './useLayout';
 
 interface ExtraCommandsContext {
   activeNote: string | null;
+  toggleReadEdit: () => void;
   /** How many tabs are open. */
   tabCount: number;
   folders: readonly string[];
@@ -54,6 +55,7 @@ export function extraCommands(context: ExtraCommandsContext): Command[] {
     ...(tabCount > 0 ? [command('Tabs: Close All Tabs', context.closeAll)] : []),
     ...(note
       ? [
+          command('Note: Toggle Read and Edit', context.toggleReadEdit, { shortcut: '⌘E' }),
           command('Templates: Insert Template', () => context.insertTemplate(note)),
           command('Note: Reveal in File Tree', () => context.revealInTree(note)),
           command('Note: Show in Files', () => context.showInFiles(note)),

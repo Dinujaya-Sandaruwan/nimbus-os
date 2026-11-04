@@ -94,6 +94,19 @@ describe('rankCommands', () => {
     expect(ranked[0]?.positions.map((at) => 'File: New Note'[at]).join('')).toBe('NwNt');
   });
 
+  it('puts the words as typed ahead of the same letters scattered about', () => {
+    const named = ['Note: Show in Files', 'File: New Note'].map((name) => command(name, noop));
+    expect(names(rankCommands('new note', named, []))[0]).toBe('File: New Note');
+  });
+
+  it('puts a command that does the word ahead of one only in that menu', () => {
+    const named = ['Edit: Find in Note', 'Note: Toggle Read and Edit'].map((name) =>
+      command(name, noop),
+    );
+    expect(names(rankCommands('edit', named, []))[0]).toBe('Note: Toggle Read and Edit');
+    expect(names(rankCommands('toggle read', named, []))[0]).toBe('Note: Toggle Read and Edit');
+  });
+
   it('finds a command by its menu too', () => {
     expect(names(rankCommands('file new', list, []))).toEqual([
       'File: New Note',

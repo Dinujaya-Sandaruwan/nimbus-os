@@ -75,6 +75,7 @@ interface WorkspaceProps {
 }
 
 const OPEN_COMMANDS = 'View: Command Palette…';
+const READ_EDIT = 'View: Editing';
 
 const isDragArea = (target: EventTarget) =>
   !(target as HTMLElement).closest('button, input, [role="tab"]');
@@ -683,9 +684,16 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
             {palette === 'commands' && (
               <CommandPalette
                 commands={[
-                  ...commandsFromMenus(menus).filter(({ id }) => id !== OPEN_COMMANDS),
+                  ...commandsFromMenus(menus).filter(
+                    ({ id }) => id !== OPEN_COMMANDS && id !== READ_EDIT,
+                  ),
                   ...extraCommands({
                     activeNote,
+                    toggleReadEdit: () =>
+                      active &&
+                      setTabs((state) =>
+                        setMode(state, active.id, active.mode === 'read' ? 'edit' : 'read'),
+                      ),
                     tabCount: tabs.tabs.length,
                     folders: [...snapshot.folders].filter(Boolean),
                     update,
