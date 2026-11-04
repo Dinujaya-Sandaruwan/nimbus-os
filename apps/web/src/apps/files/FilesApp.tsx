@@ -173,11 +173,11 @@ export default function FilesApp({ args }: AppProps) {
     contentRef.current?.scrollTo(0, 0);
   }, [query]);
 
-  // Clear the selection when the folder changes.
+  // Clear the selection when the folder or the search changes, as what it held may not be shown.
   const clearSelection = selection.clear;
   useEffect(() => {
     clearSelection();
-  }, [path, clearSelection]);
+  }, [path, query, clearSelection]);
 
   // A file typed into the address bar or asked for by another app: go to its folder, then select it once it's listed.
   const setSelection = selection.set;
@@ -636,7 +636,7 @@ export default function FilesApp({ args }: AppProps) {
     : directory.loading && !query
       ? 'Loading…'
       : `${entries.length} item${entries.length === 1 ? '' : 's'}${
-          selection.selected.size ? `, ${selection.selected.size} selected` : ''
+          selectedEntries.length ? `, ${selectedEntries.length} selected` : ''
         }`;
 
   return (
