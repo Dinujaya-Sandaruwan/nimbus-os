@@ -473,6 +473,17 @@ export default function FilesApp({ args }: AppProps) {
 
   const canAccept = (event: React.DragEvent) => carriesFiles(event.dataTransfer);
 
+  // A drag can end anywhere: in another window, on the desktop, or with Esc.
+  useEffect(() => {
+    const clear = () => setDropTarget(null);
+    document.addEventListener('dragend', clear);
+    document.addEventListener('drop', clear);
+    return () => {
+      document.removeEventListener('dragend', clear);
+      document.removeEventListener('drop', clear);
+    };
+  }, []);
+
   const dropInto = async (event: React.DragEvent, dir: string) => {
     event.preventDefault();
     setDropTarget(null);
@@ -677,7 +688,8 @@ export default function FilesApp({ args }: AppProps) {
             setDropTarget(path);
           }}
           onDragLeave={(event) => {
-            if (event.currentTarget === event.target) setDropTarget(null);
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+              setDropTarget(null);
           }}
           onDrop={(event) => void dropInto(event, path)}
         >
