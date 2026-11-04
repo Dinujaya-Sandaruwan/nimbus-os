@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 
 import { parseNote, sliceBlock, sliceHeading } from '../../shared/markdown/blocks';
 import { imageSize, type NoteRef } from '../../shared/markdown/inline';
+import { mediaKind } from '../../shared/media';
 import { fileName, isNote, noteTitle } from '../../shared/resolve';
 import { Skeleton, Spinner } from '../../shared/ui';
 import { usePending } from '../../shared/ui/usePending';
@@ -14,11 +15,12 @@ import { isImagePath } from './images';
 import { NoteLink } from './Inlines';
 import { useNoteText } from './useNoteText';
 import { VaultImage } from './VaultImage';
+import { VaultMedia } from './VaultMedia';
 import styles from './Reader.module.css';
 
 const MAX_EMBED_DEPTH = 3;
 
-/** What ![[...]] stands for: an image, another note, or a file to go and open. */
+/** What ![[...]] stands for: an image, another note, sound or video, or a file to go and open. */
 export function Embed({ noteRef }: { noteRef: NoteRef }) {
   const env = useReaderEnv();
   const to = env.resolve(noteRef.target);
@@ -43,6 +45,19 @@ export function Embed({ noteRef }: { noteRef: NoteRef }) {
     );
   }
   if (isNote(to)) return <NoteEmbed to={to} noteRef={noteRef} />;
+  const kind = mediaKind(to);
+  if (kind) {
+    const size = noteRef.alias ? imageSize(noteRef.alias) : null;
+    return (
+      <VaultMedia
+        rel={to}
+        kind={kind}
+        name={size ? fileName(to) : (noteRef.alias ?? fileName(to))}
+        width={size?.width ?? null}
+        fallback={<Attachment rel={to} />}
+      />
+    );
+  }
   return <Attachment rel={to} />;
 }
 

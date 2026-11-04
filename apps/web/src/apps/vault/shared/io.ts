@@ -7,6 +7,7 @@ export const realIo: VaultIo = {
   stat: (path) => fs.stat(path),
   list: (path) => fs.list(path),
   read: (path) => fs.read(path),
+  streamUrl: (path) => fs.streamUrl(path),
   write: (path, data) => fs.write(path, data),
   onChange: (listener) => fsEvents.on('change', listener),
 };

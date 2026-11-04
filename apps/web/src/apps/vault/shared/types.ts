@@ -20,6 +20,8 @@ export interface VaultIo {
   stat(path: string): Promise<IoEntry | null>;
   list(path: string): Promise<IoEntry[]>;
   read(path: string): Promise<Uint8Array>;
+  /** An address to play a file from without reading it, if it's kept outside memory. */
+  streamUrl?(path: string): Promise<string | null>;
   write(path: string, data: string): Promise<unknown>;
   onChange(listener: (changes: IoChanges) => void): () => void;
 }

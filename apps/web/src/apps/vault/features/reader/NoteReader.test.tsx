@@ -205,6 +205,35 @@ describe('NoteReader', () => {
     expect(await screen.findByRole('img', { name: 'Pic' })).toHaveAttribute('src', 'blob:pic');
   });
 
+  it('plays sound and video in the browser’s own player, once they’re read', async () => {
+    const io = new FakeIo({ '/v/talk.mp3': 'x', '/v/clip.webm': 'x' });
+    URL.createObjectURL = vi.fn(() => 'blob:media');
+    URL.revokeObjectURL = vi.fn();
+    const { container } = show('![[talk.mp3]]\n\n![[clip.webm|320]]', {
+      io,
+      notes: { 'talk.mp3': '', 'clip.webm': '' },
+    });
+    expect(screen.getByRole('img', { name: 'Loading talk.mp3' })).toBeInTheDocument();
+    await waitFor(() => expect(container.querySelector('audio')).not.toBeNull());
+    expect(container.querySelector('audio')).toHaveAttribute('src', 'blob:media');
+    expect(container.querySelector('audio')).toHaveAttribute('controls');
+    await waitFor(() => expect(container.querySelector('video')).not.toBeNull());
+    expect(container.querySelector('video')).toHaveAttribute('width', '320');
+    expect(screen.getByText('talk.mp3')).toBeInTheDocument();
+  });
+
+  it('offers to open a sound it can’t play, rather than a dead player', async () => {
+    const io = new FakeIo({ '/v/talk.mp3': 'x' });
+    URL.createObjectURL = vi.fn(() => 'blob:media');
+    URL.revokeObjectURL = vi.fn();
+    const { container } = show('![[talk.mp3]]', { io, notes: { 'talk.mp3': '' } });
+    await waitFor(() => expect(container.querySelector('audio')).not.toBeNull());
+    const audio = container.querySelector('audio');
+    if (audio) fireEvent.error(audio);
+    expect(container.querySelector('audio')).toBeNull();
+    expect(screen.getByRole('button', { name: /talk\.mp3/ })).toBeInTheDocument();
+  });
+
   it('shows closing tags alone as nothing at all', () => {
     const { container } = show('</div>');
     expect(container.textContent).not.toContain('div');
