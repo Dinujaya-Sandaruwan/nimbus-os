@@ -131,7 +131,7 @@ describe('VaultSwitcher', () => {
     const browse = async () => {
       const shown = show();
       fireEvent.click(screen.getByRole('option', { name: 'Choose Folder…' }));
-      await screen.findByRole('option', { name: 'Plans' });
+      await screen.findByRole('option', { name: /^Plans/ });
       return shown;
     };
     const openButton = () => screen.getByRole('button', { name: /^Open “/ });
@@ -139,8 +139,17 @@ describe('VaultSwitcher', () => {
     it('starts beside the vault that is open, and walks into folders', async () => {
       await browse();
       expect(screen.getByRole('dialog', { name: /Choose a folder/ })).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('option', { name: 'Plans' }));
+      fireEvent.click(screen.getByRole('option', { name: /^Plans/ }));
       expect(await screen.findByRole('button', { name: 'Open “Plans”' })).toBeEnabled();
+    });
+
+    it('marks the folders that are vaults already, and the one open here', async () => {
+      await browse();
+      expect(await screen.findByRole('option', { name: /^Plans\s*Vault$/ })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('option', { name: /^My Notes\s*Open here$/ }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'Empty' })).toBeInTheDocument();
     });
 
     it('offers nothing to open until a folder is chosen', async () => {
@@ -164,7 +173,7 @@ describe('VaultSwitcher', () => {
 
     it('says when a folder is inside a vault, and opens that vault', async () => {
       await browse();
-      fireEvent.click(screen.getByRole('option', { name: 'My Notes' }));
+      fireEvent.click(screen.getByRole('option', { name: /^My Notes/ }));
       expect(await screen.findByText('This vault is already open here.')).toBeInTheDocument();
       expect(openButton()).toBeDisabled();
       fireEvent.click(await screen.findByRole('option', { name: 'Sub' }));
@@ -177,19 +186,19 @@ describe('VaultSwitcher', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Up a folder' }));
       expect(await screen.findByRole('option', { name: 'Documents' })).toBeInTheDocument();
       fireEvent.click(screen.getByRole('option', { name: 'Documents' }));
-      await screen.findByRole('option', { name: 'Plans' });
+      await screen.findByRole('option', { name: /^Plans/ });
       fireEvent.click(screen.getByRole('button', { name: 'Home' }));
       await screen.findByRole('option', { name: 'Documents' });
       fireEvent.keyDown(screen.getByRole('listbox'), { key: 'ArrowDown' });
       fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Enter' });
-      await screen.findByRole('option', { name: 'Plans' });
+      await screen.findByRole('option', { name: /^Plans/ });
       fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Backspace' });
       await screen.findByRole('option', { name: 'Documents' });
     });
 
     it('takes Return with nothing picked as the Open button', async () => {
       const { onOpen } = await browse();
-      fireEvent.click(screen.getByRole('option', { name: 'Plans' }));
+      fireEvent.click(screen.getByRole('option', { name: /^Plans/ }));
       await screen.findByRole('button', { name: 'Open “Plans”' });
       fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Enter' });
       await waitFor(() => expect(onOpen).toHaveBeenCalledWith(`${HOME}/Documents/Plans`));
@@ -219,7 +228,7 @@ describe('VaultSwitcher', () => {
         expect(screen.getByRole('textbox', { name: 'Vault name' })).toBeInTheDocument(),
       );
       fireEvent.click(screen.getByRole('option', { name: 'Choose Folder…' }));
-      await screen.findByRole('option', { name: 'Plans' });
+      await screen.findByRole('option', { name: /^Plans/ });
       fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
       expect(onClose).toHaveBeenCalled();
     });

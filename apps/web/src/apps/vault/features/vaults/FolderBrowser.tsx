@@ -1,8 +1,16 @@
-import { ArrowUp, ChevronLeft, ChevronRight, Folder as FolderIcon, FolderOpen } from 'lucide-react';
+import {
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  Folder as FolderIcon,
+  FolderOpen,
+  Vault,
+} from 'lucide-react';
 import { useContext, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { WindowContext } from '@/shell/window/WindowContext';
 import { dirname } from '@/system/fs/paths';
+import { VAULT_MARKER } from '@/system/vaults';
 
 import { locateVault } from '../../shared/locate';
 import type { VaultIo } from '../../shared/types';
@@ -25,6 +33,9 @@ interface FolderBrowserProps {
   onOpen: (path: string) => Promise<void>;
   onClose: () => void;
 }
+
+/** A folder with more than this in it isn't looked through for vaults, only listed. */
+const MOST_CHECKED = 200;
 
 interface Shown {
   path: string;
@@ -78,6 +89,27 @@ export function FolderBrowser({
       stale = true;
     };
   }, [target, io]);
+
+  // Marks arrive after the list, so a big folder doesn't wait on a look inside each of its own.
+  const [vaults, setVaults] = useState<ReadonlySet<string>>(new Set());
+  const listed = shown?.folders;
+  useEffect(() => {
+    if (!listed) return;
+    let stale = false;
+    void Promise.all(
+      listed.slice(0, MOST_CHECKED).map(({ path }) =>
+        io.stat(`${path}/${VAULT_MARKER}`).then(
+          (marker) => (marker ? path : null),
+          () => null,
+        ),
+      ),
+    ).then((found) => {
+      if (!stale) setVaults(new Set(found.filter((path) => path !== null)));
+    });
+    return () => {
+      stale = true;
+    };
+  }, [listed, io]);
 
   useEffect(() => {
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -209,10 +241,17 @@ export function FolderBrowser({
             >
               {folder.path === target ? (
                 <Spinner size={14} />
+              ) : vaults.has(folder.path) || folder.path === root ? (
+                <Vault size={14} className={palette.icon} />
               ) : (
                 <FolderIcon size={14} className={palette.icon} />
               )}
               <span className={palette.title}>{folder.name}</span>
+              {(vaults.has(folder.path) || folder.path === root) && (
+                <span className={palette.folder}>
+                  {folder.path === root ? 'Open here' : 'Vault'}
+                </span>
+              )}
               <ChevronRight size={13} className={palette.icon} />
             </li>
           ))}
