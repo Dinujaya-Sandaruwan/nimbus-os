@@ -1,8 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
+
+import { useLatest } from '@/hooks/useLatest';
 
 import { noteTitle } from '../../shared/resolve';
 import { Spinner } from '../../shared/ui';
 import { focusPane } from '../../shared/ui/focus';
+import { splitTyped } from '../../shared/ui/typingHold';
 import { usePending } from '../../shared/ui/usePending';
 
 import styles from './Note.module.css';
@@ -17,7 +21,10 @@ interface InlineTitleProps {
   onRename: (name: string) => Promise<string | null>;
   /** The note's just been made, so its name is ready to be typed over. */
   naming?: boolean;
-  onNamed?: () => void;
+  /** Ends the wait for a new note, handing over anything typed during it. */
+  onNamed?: () => string;
+  /** Takes what was typed past the name, for the note itself. */
+  onTypedBody?: (text: string) => void;
 }
 
 /** Reading and both editors each scroll their own element; these are those. */
@@ -32,7 +39,15 @@ const PROBLEM_MS = 5000;
  * them. The views leave room for it (`--note-title-height`) and it moves with
  * their scrolling, so it reads as the first line of the page.
  */
-export function InlineTitle({ rel, host, view, onRename, naming, onNamed }: InlineTitleProps) {
+export function InlineTitle({
+  rel,
+  host,
+  view,
+  onRename,
+  naming,
+  onNamed,
+  onTypedBody,
+}: InlineTitleProps) {
   const title = noteTitle(rel);
   const [draft, setDraft] = useState(title);
   const [problem, setProblem] = useState<string | null>(null);
@@ -85,15 +100,8 @@ export function InlineTitle({ rel, host, view, onRename, naming, onNamed }: Inli
     };
   }, [host, view]);
 
-  useEffect(() => {
-    if (!naming) return;
-    field.current?.focus();
-    field.current?.select();
-    onNamed?.();
-  }, [naming, onNamed]);
-
-  const commit = () => {
-    const name = draft.trim();
+  const commit = (typed = draft) => {
+    const name = typed.trim();
     const wasCancelled = cancelled.current;
     const fromReturn = pressedReturn.current;
     cancelled.current = false;
@@ -116,6 +124,35 @@ export function InlineTitle({ rel, host, view, onRename, naming, onNamed }: Inli
       }
     });
   };
+
+  const commitLatest = useLatest(commit);
+  const offered = useRef(false);
+  useEffect(() => {
+    // Only once: StrictMode's second go would select the name that's just been typed.
+    if (!naming || offered.current) return;
+    offered.current = true;
+    const { name, body } = splitTyped(onNamed?.() ?? '');
+    if (body !== null) {
+      // Named and moved on from, all before the note had arrived.
+      focusPane(host.current);
+      pressedReturn.current = true;
+      queueMicrotask(() => {
+        if (body) onTypedBody?.(body);
+        commitLatest.current(name);
+      });
+      return;
+    }
+    field.current?.focus();
+    if (!name) {
+      field.current?.select();
+      return;
+    }
+    // At once, or the next key would land in the old name and take the place of this one.
+    queueMicrotask(() => {
+      flushSync(() => setDraft(name));
+      field.current?.setSelectionRange(name.length, name.length);
+    });
+  }, [naming, onNamed, onTypedBody, host, commitLatest]);
 
   // Clicked away from it, so the old name is back: the reason doesn't need to stay for long.
   const showingOld = problem !== null && draft === title;
@@ -147,7 +184,7 @@ export function InlineTitle({ rel, host, view, onRename, naming, onNamed }: Inli
             setDraft(event.target.value.replace(/\r?\n/g, ' '));
             setProblem(null);
           }}
-          onBlur={commit}
+          onBlur={() => commit()}
           onKeyDown={(event) => {
             event.stopPropagation();
             if (event.key === 'Enter') {

@@ -5,6 +5,7 @@ import { useAppMenus, type MenuBarMenu } from '@/shell/menubar/app-menus';
 import { useWindow } from '@/shell/window/WindowContext';
 import { fs } from '@/system/fs';
 
+import { preloadNoteEditor } from '../features/editor/preload';
 import { CommandPalette } from '../features/commands/CommandPalette';
 import { commandsFromMenus } from '../features/commands/commands';
 import { linkMention } from '../features/links/linkMention';
@@ -46,6 +47,7 @@ import { isNote, movedPath, Resolver } from '../shared/resolve';
 import { TopLine } from '../shared/topLine';
 import { ProgressBar, Skeleton } from '../shared/ui';
 import { focusPane } from '../shared/ui/focus';
+import { holdTyping, type TypingHold } from '../shared/ui/typingHold';
 
 import { editMenu } from './editMenu';
 import { extraCommands } from './extraCommands';
@@ -139,7 +141,21 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
   const templates = useInsertTemplate(engine, track);
   const [topLine] = useState(() => new TopLine());
   const [naming, setNaming] = useState<string | null>(null);
-  const named = useCallback(() => setNaming(null), []);
+  const typing = useRef<TypingHold | null>(null);
+  const named = useCallback(() => {
+    const typed = typing.current?.take() ?? '';
+    typing.current = null;
+    setNaming(null);
+    return typed;
+  }, []);
+  const onMakingNote = useCallback(() => {
+    typing.current ??= holdTyping(shell.current);
+    return preloadNoteEditor().catch(() => undefined);
+  }, []);
+  const onNoteFailed = useCallback(() => {
+    typing.current?.drop();
+    typing.current = null;
+  }, []);
   const { nav, tree, newNoteIn, openToday } = useVaultActions(engine, {
     setTabs,
     track,
@@ -147,6 +163,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     onExpandFolder,
     onMoved,
     onNameNote: setNaming,
+    onMakingNote,
+    onNoteFailed,
   });
 
   /* ------------------------------------------------------- tabs over time */
@@ -626,6 +644,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
               <NotePane
                 editor={templates.editor}
                 takeEditorAction={editorActions.take}
+                takeTyped={editorActions.takeTyped}
                 sourceMode={sourceMode}
                 onSourceMode={setSourceMode}
                 onTopLine={topLine.set}
@@ -641,6 +660,7 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
                 onRename={(name) => tree.rename(active.rel, name, false)}
                 naming={naming === active.rel}
                 onNamed={named}
+                onTypedBody={editorActions.typeIn}
                 backlinks={links.backlinks.get(active.rel)?.length ?? 0}
                 onShowBacklinks={() => {
                   update({ rightTab: 'backlinks' });

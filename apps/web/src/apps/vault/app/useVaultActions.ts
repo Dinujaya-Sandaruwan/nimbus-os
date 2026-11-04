@@ -49,12 +49,17 @@ interface Wiring {
   onMoved: (from: string, to: string) => void;
   /** A note made with no name of its own, whose title should be offered for typing over. */
   onNameNote: (rel: string) => void;
+  /** Such a note is on its way, and what's typed until it arrives is meant for it. */
+  onMakingNote: () => Promise<unknown>;
+  /** It isn't coming after all. */
+  onNoteFailed: () => void;
 }
 
 /** Everything that opens, creates or moves things, however it was asked for. */
 export function useVaultActions(engine: Engine, wiring: Wiring) {
   const { root, index, store, io } = engine;
   const { setTabs, track, onSearch, onExpandFolder, onMoved, onNameNote } = wiring;
+  const { onMakingNote, onNoteFailed } = wiring;
 
   return useMemo(() => {
     const showNew = (rel: string, options: OpenOptions = {}) => {
@@ -116,12 +121,29 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
     };
 
     const newNoteIn = async (folder: string, name?: string) => {
-      const rel = await track(createNote(root, folder, name));
-      if (!rel) return;
-      await announce(rel);
-      if (folder) onExpandFolder(folder);
-      showNew(rel);
-      if (!name) onNameNote(rel);
+      if (name) {
+        const rel = await track(createNote(root, folder, name));
+        if (!rel) return;
+        await announce(rel);
+        if (folder) onExpandFolder(folder);
+        showNew(rel);
+        return;
+      }
+      // Its keys stay in the hold until there's an editor to give them to.
+      const editorReady = onMakingNote();
+      let made = false;
+      try {
+        const rel = await track(createNote(root, folder));
+        if (!rel) return;
+        await editorReady;
+        await announce(rel);
+        if (folder) onExpandFolder(folder);
+        showNew(rel);
+        onNameNote(rel);
+        made = true;
+      } finally {
+        if (!made) onNoteFailed();
+      }
     };
 
     /** Saves first so the latest text moves, then brings along all that points at the old path. */
@@ -272,5 +294,7 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
     onExpandFolder,
     onMoved,
     onNameNote,
+    onMakingNote,
+    onNoteFailed,
   ]);
 }

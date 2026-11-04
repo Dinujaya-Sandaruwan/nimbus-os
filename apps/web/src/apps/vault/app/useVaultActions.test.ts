@@ -71,6 +71,8 @@ async function setup(tree: Record<string, string>) {
       onExpandFolder,
       onMoved,
       onNameNote,
+      onMakingNote: vi.fn(() => Promise.resolve()),
+      onNoteFailed: vi.fn(),
     }),
   );
   moves.create = (target) => {

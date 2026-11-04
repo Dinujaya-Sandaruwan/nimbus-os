@@ -36,13 +36,15 @@ interface NotePaneProps {
   onRename: (name: string) => Promise<string | null>;
   /** This note's just been made and its name is ready to be typed over. */
   naming: boolean;
-  onNamed: () => void;
+  onNamed: () => string;
+  onTypedBody: (text: string) => void;
   backlinks: number;
   onShowBacklinks: () => void;
   onBack: () => void;
   onForward: () => void;
   editor: RefObject<NoteEditorHandle | null>;
   takeEditorAction: () => EditorAction | null;
+  takeTyped: () => string;
   sourceMode: boolean;
   onSourceMode: (source: boolean) => void;
   onTopLine: (line: number) => void;
@@ -62,12 +64,14 @@ export function NotePane({
   onRename,
   naming,
   onNamed,
+  onTypedBody,
   backlinks,
   onShowBacklinks,
   onBack,
   onForward,
   editor,
   takeEditorAction,
+  takeTyped,
   sourceMode,
   onSourceMode,
   onTopLine,
@@ -175,6 +179,7 @@ export function NotePane({
             onRename={onRename}
             naming={naming}
             onNamed={onNamed}
+            onTypedBody={onTypedBody}
           />
         )}
         {doc.status === 'loading' && (
@@ -257,6 +262,7 @@ export function NotePane({
             draw={draw}
             handle={editor}
             takeAction={takeEditorAction}
+            takeTyped={takeTyped}
             onSourceMode={onSourceMode}
             onTopLine={onTopLine}
           />

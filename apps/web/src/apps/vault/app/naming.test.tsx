@@ -17,10 +17,13 @@ import { Workspace } from './Workspace';
 // ops.ts works on the desktop's filesystem; here the same thing happens to the fake one.
 const moves = vi.hoisted(() => ({
   rename: null as ((rel: string, name: string) => string | null) | null,
+  // Left unset, a new note arrives as soon as it's asked for.
+  createNote: null as (() => Promise<string | null>) | null,
 }));
 vi.mock('../shared/ops', async (actual) => ({
   ...(await actual<typeof Ops>()),
   renameProblem: () => Promise.resolve(null),
+  createNote: () => moves.createNote?.() ?? Promise.resolve(null),
   renameEntry: (_root: string, rel: string, name: string) =>
     Promise.resolve(moves.rename?.(rel, name) ?? null),
 }));
@@ -40,6 +43,7 @@ function Harness({ io }: { io: FakeIo }) {
 
 function open() {
   const io = new FakeIo(TREE);
+  moves.createNote = null;
   moves.rename = (rel, name) => {
     const text = io.text(`/v/${rel}`) ?? '';
     io.remove(`/v/${rel}`);
@@ -118,6 +122,28 @@ beforeAll(async () => {
 
 afterEach(cleanup);
 
+/** Asks for a new note, which then doesn't arrive until told to. */
+function newNote(io: FakeIo) {
+  let arrive: (rel: string | null) => void = () => undefined;
+  moves.createNote = () =>
+    new Promise((resolve) => {
+      arrive = (rel) => {
+        if (rel) io.put(`/v/${rel}`, '');
+        resolve(rel);
+      };
+    });
+  fireEvent.keyDown(window, { code: 'KeyN', altKey: true, shiftKey: true });
+  return async (rel: string | null) => {
+    await act(async () => {
+      arrive(rel);
+      await Promise.resolve();
+    });
+  };
+}
+
+const held = () => document.querySelector<HTMLTextAreaElement>('[data-typing-hold]');
+const titleField = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note title' });
+
 describe('naming a note', () => {
   it('keeps the same editor, caret and undo through a rename', async () => {
     const io = open();
@@ -138,6 +164,65 @@ describe('naming a note', () => {
       timeout: 2000,
     });
     expect(io.files.has('/v/Alpha.md')).toBe(false);
+  });
+
+  it('catches what’s typed while a new note is being made', async () => {
+    const io = open();
+    const { box } = await editing('Alpha');
+    const arrive = newNote(io);
+
+    const field = held();
+    expect(document.activeElement).toBe(field);
+    if (field) field.value = 'Half a na';
+    await arrive('Untitled.md');
+
+    await waitFor(() => expect(titleField()).toHaveValue('Half a na'));
+    expect(document.activeElement).toBe(titleField());
+    expect(held()).toBeNull();
+    expect(box.isConnected).toBe(false);
+    expect(io.text('/v/Alpha.md')).toBe(TREE['/v/Alpha.md']);
+  });
+
+  it('names the note and starts it, when all of that was typed before it arrived', async () => {
+    const io = open();
+    await editing('Alpha');
+    const arrive = newNote(io);
+
+    const field = held();
+    if (field) field.value = 'Shopping\nFirst line';
+    await arrive('Untitled.md');
+
+    await waitFor(() => expect(io.text('/v/Shopping.md')).toBe('First line'), { timeout: 2000 });
+    expect(titleField()).toHaveValue('Shopping');
+    const view = EditorView.findFromDOM(await noteBox());
+    expect(view?.state.doc.toString()).toBe('First line');
+    expect(view?.state.selection.main.anchor).toBe('First line'.length);
+    expect(io.text('/v/Alpha.md')).toBe(TREE['/v/Alpha.md']);
+  });
+
+  it('offers the name to type over when nothing was typed in the wait', async () => {
+    const io = open();
+    await editing('Alpha');
+    const arrive = newNote(io);
+    await arrive('Untitled.md');
+
+    await waitFor(() => expect(titleField()).toHaveValue('Untitled'));
+    const title = titleField();
+    expect(document.activeElement).toBe(title);
+    expect(title.selectionStart).toBe(0);
+    expect(title.selectionEnd).toBe('Untitled'.length);
+  });
+
+  it('gives the keyboard back if the note can’t be made', async () => {
+    const io = open();
+    const { box } = await editing('Alpha');
+    act(() => box.focus());
+    const arrive = newNote(io);
+    expect(document.activeElement).toBe(held());
+
+    await arrive(null);
+    expect(held()).toBeNull();
+    expect(document.activeElement).toBe(box);
   });
 
   it('still gives another note its own editor', async () => {

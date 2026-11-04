@@ -11,7 +11,7 @@ function Harness({
 }: {
   onRename: (name: string) => Promise<string | null>;
   naming?: boolean;
-  onNamed?: () => void;
+  onNamed?: () => string;
 }) {
   const host = useRef<HTMLDivElement>(null);
   return (
@@ -133,7 +133,7 @@ describe('InlineTitle', () => {
   });
 
   it('offers a new note’s name to be typed over, and says when it has', () => {
-    const onNamed = vi.fn();
+    const onNamed = vi.fn(() => '');
     render(<Harness onRename={vi.fn()} naming onNamed={onNamed} />);
     expect(document.activeElement).toBe(field());
     expect(field().selectionStart).toBe(0);

@@ -76,6 +76,8 @@ export interface NoteEditorProps {
   handle?: RefObject<NoteEditorHandle | null> | undefined;
   /** Something asked for before this view existed, to do as it appears. */
   takeAction?: (() => EditorAction | null) | undefined;
+  /** Words typed for this note before this view existed, to carry on from. */
+  takeTyped?: (() => string) | undefined;
   /** Says which way the note's being shown, on opening and whenever that changes. */
   onSourceMode?: ((source: boolean) => void) | undefined;
 }
@@ -221,7 +223,7 @@ export function NoteEditor(props: NoteEditorProps) {
     lastTarget.current = session?.target;
     const startDoc = view.state.doc;
     latest.current.onSourceMode?.(isSourceMode(view.state));
-    applyOutsideText(view, text);
+    if (!echoes.current.includes(text)) applyOutsideText(view, text);
     forceParsing(view, view.state.doc.length, FIRST_PARSE_MS);
 
     const scroller = view.scrollDOM;
@@ -242,21 +244,36 @@ export function NoteEditor(props: NoteEditorProps) {
     scroller.addEventListener('scroll', onScroll, { passive: true });
     latest.current.onTopLine?.(readingLine(view));
     // A note that's just been made is having its name typed, and an editor arriving mustn't end that.
-    if (!view.dom.ownerDocument.activeElement?.matches('[data-note-title]')) view.focus();
+    if (!view.dom.ownerDocument.activeElement?.matches('[data-note-title], [data-typing-hold]')) {
+      view.focus();
+    }
     const waiting = latest.current.takeAction?.();
     if (waiting) runEditorAction(view, waiting);
+    const typed = latest.current.takeTyped?.();
+    if (typed) {
+      const end = view.state.doc.length;
+      // The text prop is about to be seen as out of date, not as a change from outside.
+      echoes.current.push(text);
+      view.dispatch({
+        changes: { from: end, insert: typed },
+        selection: { anchor: end + typed.length },
+        userEvent: 'input.type',
+        scrollIntoView: true,
+      });
+      view.focus();
+    }
 
     return () => {
       cancelAnimationFrame(frame);
       moves.stop();
       scroller.removeEventListener('scroll', onScroll);
       // The latest is the point: the props as they are on leaving, not on arriving.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       latest.current.onLeave?.(
         { anchor: anchorOf(view), scrollTop: scroller.scrollTop, width: parent.clientWidth },
         moves.moved() || view.state.doc !== startDoc,
       );
       // Under the name it has now, which a rename may have changed since it opened.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       keepSession(latest.current.sessionKey, {
         state: view.state,
         env,
