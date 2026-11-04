@@ -23,6 +23,8 @@ export const DEFAULT_GRAPH_SETTINGS: GraphSettings = {
 export interface SettingControl {
   key: keyof GraphSettings;
   label: string;
+  /** What moving it does, in a few words. */
+  hint: string;
   min: number;
   max: number;
   step: number;
@@ -32,19 +34,37 @@ export interface SettingControl {
 const times = (value: number) => `${value.toFixed(1)}×`;
 
 export const GRAPH_SETTING_CONTROLS: readonly SettingControl[] = [
-  { key: 'nodeSize', label: 'Note size', min: 0.5, max: 2.5, step: 0.1, shown: times },
+  {
+    key: 'nodeSize',
+    label: 'Note size',
+    hint: 'How big each dot is drawn',
+    min: 0.5,
+    max: 2.5,
+    step: 0.1,
+    shown: times,
+  },
   {
     key: 'linkLength',
     label: 'Link length',
+    hint: 'How far apart linked notes sit',
     min: 20,
     max: 200,
     step: 4,
     shown: (value) => String(value),
   },
-  { key: 'repel', label: 'Push apart', min: 0.2, max: 4, step: 0.1, shown: times },
+  {
+    key: 'repel',
+    label: 'Push apart',
+    hint: 'How hard notes push each other off',
+    min: 0.2,
+    max: 4,
+    step: 0.1,
+    shown: times,
+  },
   {
     key: 'labelsFrom',
     label: 'Names from zoom',
+    hint: 'How close you zoom before names show',
     min: 0.1,
     max: 3,
     step: 0.1,

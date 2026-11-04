@@ -291,6 +291,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.settingHint {
+  grid-column: 1 / -1;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+
 .settingSlider {
   grid-column: 1 / -1;
   width: 100%;
@@ -321,10 +327,14 @@
 .status {
   position: absolute;
   bottom: 10px;
-  left: 14px;
+  left: 10px;
   display: flex;
   align-items: center;
   gap: 7px;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  /* Zoomed in, notes pass under the count. */
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
   color: var(--text-tertiary);
   font-size: var(--text-sm);
   pointer-events: none;

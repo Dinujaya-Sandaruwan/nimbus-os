@@ -54,10 +54,11 @@ export function GraphSettings({ settings, onChange }: GraphSettingsProps) {
       </button>
       {open && (
         <div className={styles.settings} role="dialog" aria-label="Graph settings" data-over-graph>
-          {GRAPH_SETTING_CONTROLS.map(({ key, label, min, max, step, shown }) => (
+          {GRAPH_SETTING_CONTROLS.map(({ key, label, hint, min, max, step, shown }) => (
             <label key={key} className={styles.setting}>
               <span className={styles.settingName}>{label}</span>
               <span className={styles.settingValue}>{shown(settings[key])}</span>
+              <span className={styles.settingHint}>{hint}</span>
               <input
                 className={styles.settingSlider}
                 type="range"

@@ -44,6 +44,7 @@ describe('GraphSettings', () => {
     expect(screen.getByRole('slider', { name: /Note size/ })).toBeTruthy();
     expect(screen.getByRole('slider', { name: /Link length/ })).toBeTruthy();
     expect(screen.getByRole('slider', { name: /Names from zoom/ })).toBeTruthy();
+    expect(screen.getByText('How far apart linked notes sit')).toBeTruthy();
     expect(screen.getByText('60%')).toBeTruthy();
   });
 
