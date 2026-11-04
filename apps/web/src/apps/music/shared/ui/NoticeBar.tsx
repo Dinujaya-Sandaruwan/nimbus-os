@@ -3,6 +3,8 @@ import { Info } from 'lucide-react';
 
 import { useNavStore } from '../nav';
 
+import { Spinner } from './Spinner';
+
 import styles from './NoticeBar.module.css';
 
 export function NoticeBar() {
@@ -26,6 +28,7 @@ export function Flash() {
   if (!flash) return null;
   return (
     <div className={styles.flash} role="status">
+      {flash.busy && <Spinner size={14} />}
       <span>{flash.text}</span>
       {flash.action && (
         <button type="button" onClick={flash.action.run}>

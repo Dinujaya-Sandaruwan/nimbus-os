@@ -43,7 +43,7 @@ afterEach(() => {
 describe('useSessionPersistence', () => {
   it('brings the queue back paused once the library is read', () => {
     saveQueue(saved);
-    const { rerender } = renderHook(({ c }) => useSessionPersistence(c, false), {
+    const { rerender } = renderHook(({ c }) => useSessionPersistence(c), {
       initialProps: { c: reading },
     });
     expect(currentTrack()).toBeNull();
@@ -52,23 +52,16 @@ describe('useSessionPersistence', () => {
     expect(usePlayerStore.getState().status).not.toBe('playing');
   });
 
-  it('leaves the saved queue alone when a file was asked for', () => {
-    saveQueue(saved);
-    renderHook(() => useSessionPersistence(ready, true));
-    expect(currentTrack()).toBeNull();
-    expect(readSavedQueue()).toEqual(saved);
-  });
-
   it('keeps what was saved while the library is still being read', () => {
     saveQueue(saved);
-    const { unmount } = renderHook(() => useSessionPersistence(reading, false));
+    const { unmount } = renderHook(() => useSessionPersistence(reading));
     unmount();
     expect(readSavedQueue()).toEqual(saved);
   });
 
   it('saves the queue as it changes, a few seconds late', () => {
     vi.useFakeTimers();
-    renderHook(() => useSessionPersistence(ready, false));
+    renderHook(() => useSessionPersistence(ready));
     playTracks([one, two], 1, playOptions());
     expect(readSavedQueue()).toBeNull();
     vi.advanceTimersByTime(6000);
@@ -76,7 +69,7 @@ describe('useSessionPersistence', () => {
   });
 
   it('saves when closing', () => {
-    const { unmount } = renderHook(() => useSessionPersistence(ready, false));
+    const { unmount } = renderHook(() => useSessionPersistence(ready));
     playTracks([one, two], 0, playOptions());
     unmount();
     expect(readSavedQueue()?.paths).toEqual([one.path, two.path]);
@@ -84,7 +77,7 @@ describe('useSessionPersistence', () => {
 
   it('notes a song once when it starts playing, not when it is only restored', () => {
     saveQueue(saved);
-    renderHook(() => useSessionPersistence(ready, false));
+    renderHook(() => useSessionPersistence(ready));
     expect(useMusicStore.getState().recents).toEqual([]);
     usePlayerStore.setState({ status: 'playing' });
     usePlayerStore.setState({ time: 3 });

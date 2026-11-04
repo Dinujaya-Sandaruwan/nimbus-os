@@ -23,18 +23,18 @@ function save(): void {
   saveQueue(savedQueueOf(state));
 }
 
-export function useSessionPersistence(catalogue: Catalogue, opening: boolean): void {
+export function useSessionPersistence(catalogue: Catalogue): void {
   const { loading, byPath } = catalogue;
 
   useEffect(() => {
     if (loading || restoreAttempted) return;
     restoreAttempted = true;
-    // A file asked for, or someone else playing, comes before what was left behind.
-    if (opening || currentTrack()) return;
+    // Someone else playing comes before what was left behind.
+    if (currentTrack()) return;
     const saved = readSavedQueue();
     const restored = saved && resolveSavedQueue(saved, (path) => byPath.get(path));
     if (restored) restoreQueue(restored, playOptions());
-  }, [loading, byPath, opening]);
+  }, [loading, byPath]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;

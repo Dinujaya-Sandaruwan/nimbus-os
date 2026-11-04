@@ -1,6 +1,8 @@
 /** Where the listener is in Music, and what it has to tell them right now. */
 import { create } from 'zustand';
 
+import { PENDING_DELAY } from './usePending';
+
 export type View =
   | { kind: 'driving' }
   | { kind: 'mine' }
@@ -17,6 +19,8 @@ export type Panel = 'queue' | 'lyrics' | 'sound';
 
 export interface Notice {
   text: string;
+  /** Work is under way, so it shows a spinner. */
+  busy?: boolean;
   action?: { label: string; run: () => void };
 }
 
@@ -86,6 +90,20 @@ function show(notice: Notice, ms: number): void {
 
 export function flash(text: string): void {
   show({ text }, FLASH_MS);
+}
+
+/** Says work is under way until it settles, unless it settles too soon to notice. */
+export async function whileFlashing<T>(text: string, work: Promise<T>): Promise<T> {
+  const timer = setTimeout(() => {
+    clearTimeout(flashTimer);
+    useNavStore.setState({ flash: { text, busy: true } });
+  }, PENDING_DELAY);
+  try {
+    return await work;
+  } finally {
+    clearTimeout(timer);
+    if (useNavStore.getState().flash?.busy) useNavStore.setState({ flash: null });
+  }
 }
 
 /** Says what just happened, with a way to take it back for a few seconds. */

@@ -102,8 +102,9 @@ export function Shell({ args }: { args: Record<string, unknown> | undefined }) {
     track?.artist ?? '',
   );
 
-  const opening = useOpenRequest(args, catalogue);
-  useSessionPersistence(catalogue, opening);
+  // In this order: a file asked for at launch joins the queue that was left behind.
+  useSessionPersistence(catalogue);
+  useOpenRequest(args, catalogue);
   useEnrichCurrent();
   useMusicMenus(windowControls.id, catalogue.folder);
   const onKeyDown = useShortcuts(root);
