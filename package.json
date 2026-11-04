@@ -27,6 +27,7 @@
     "image:documents": "node tools/image/scripts/pack-documents.mjs",
     "image:videos": "node tools/image/scripts/pack-videos.mjs",
     "image:music": "node tools/image/scripts/pack-music.mjs",
+    "image:ship": "node tools/image/scripts/ship-packs.mjs",
     "image:test": "node --test \"tools/image/scripts/*.test.mjs\"",
     "package": "pnpm --filter @pepol/release package"
   },

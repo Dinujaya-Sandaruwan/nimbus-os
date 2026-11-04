@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Packs a folder of the owner's EPUB and PDF books into a tree the desktop
 // merges into ~/Books (system/vm/worker/merge-tree.ts). These are copyrighted
-// purchases and downloads, for this machine alone: docs/deploy.md says why.
+// purchases and downloads. docs/deploy.md says where it may go.
 //
 // Usage: pnpm image:books --from=<folder> [--out=<folder>] [--report=<file>] [--dry-run]
 //

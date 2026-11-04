@@ -4,6 +4,10 @@
  * image and a launcher. After unzipping, `node start.mjs` runs everything
  * with nothing to install. Needs an image in apps/web/public/images (see
  * tools/image) before it runs.
+ *
+ * --with-media   puts the owner's books, music and films in it, so ~/Books, ~/Music and
+ *                ~/Videos arrive filled. Anyone who can reach the server can download them.
+ * --no-zip       stops at the folder: films are too big to zip on most disks.
  */
 import { execFileSync } from 'node:child_process';
 import {
@@ -23,6 +27,8 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import yazl from 'yazl';
 
+import { describeShipped, shipPacks } from '../image/scripts/ship-packs.mjs';
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const name = `pepol-os-${version}`;
@@ -32,7 +38,11 @@ const zipPath = join(outDir, `${name}.zip`);
 const images = join(root, 'apps', 'web', 'public', 'images');
 
 /** Already compressed, so zipping them again only costs time. */
-const STORED = /\.(zst|woff2?|webp|png|jpe?g|gif|wasm)$|bzImage$/;
+const STORED =
+  /\.(zst|woff2?|webp|png|jpe?g|gif|wasm|mkv|mp4|m4v|webm|mov|mp3|m4a|aac|flac|ogg|opus)$|bzImage$/;
+
+const withMedia = process.argv.includes('--with-media');
+const noZip = process.argv.includes('--no-zip');
 
 function step(message) {
   console.log(`\n▸ ${message}`);
@@ -148,6 +158,20 @@ writeFileSync(
     2,
   )}\n`,
 );
+
+if (withMedia) {
+  step('Adding the books, music and films');
+  for (const entry of await shipPacks({ to: join(stage, 'web') })) {
+    console.log(`  ${describeShipped(entry)}`);
+  }
+  console.log('  Anyone who can reach this server can download these: see docs/deploy.md.');
+}
+
+if (noZip) {
+  console.log(`\n✓ ${relative(root, stage)}`);
+  console.log(`  Try it: cd ${relative(root, stage)} && node start.mjs\n`);
+  process.exit(0);
+}
 
 step(`Writing ${relative(root, zipPath)}`);
 const files = filesIn(stage);

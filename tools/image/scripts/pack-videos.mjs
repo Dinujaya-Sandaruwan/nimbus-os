@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Packs the owner's films into a tree the desktop merges into ~/Videos
 // (system/vm/worker/merge-tree.ts), with what a player wants beside each one: a poster,
-// small pictures for the seek bar, chapters and subtitles. For this machine alone:
-// docs/deploy.md says why.
+// small pictures for the seek bar, chapters and subtitles. docs/deploy.md says where it
+// may go.
 //
 // Usage: pnpm image:videos [--from=<folder>] [--out=<folder>] [--dry-run]
 //

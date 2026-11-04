@@ -94,10 +94,10 @@ export function packMiddleware(dir: string, route: string) {
 
 /**
  * Serves a pack of the owner's files at /images/<folder>/, where machines look
- * for it, from the development and preview servers only. These files aren't for
- * publishing (docs/deploy.md), so they stay out of `public/`, whose contents
- * every build publishes, and a build refuses to run if a copy has found its way
- * in there.
+ * for it, from the development and preview servers. They stay out of `public/`,
+ * whose contents every build publishes, and a build refuses to run if a copy has
+ * found its way in there: going out with a release is a separate, deliberate
+ * step (pnpm image:ship, docs/deploy.md).
  */
 export function localPack(dir: string, folder: string): Plugin {
   const route = `/images/${folder}/`;

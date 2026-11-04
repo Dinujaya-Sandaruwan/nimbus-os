@@ -408,7 +408,7 @@ async function installBooks(installed: string, home: string): Promise<string | n
   return version;
 }
 
-/** The owner's own folders, for machines served from their computer (see docs/deploy.md). */
+/** The owner's own folders, for machines of a deployment that has them (see docs/deploy.md). */
 const DOCUMENTS_FOLDER = 'Documents';
 
 async function installDocuments(installed: string, home: string): Promise<string | null> {

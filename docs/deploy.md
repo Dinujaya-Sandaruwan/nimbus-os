@@ -103,18 +103,43 @@ Installing every project's dependencies into the pack isn't realistic: it
 would add millions of files, and native modules would have to be built for
 32-bit Linux. Install on first open, one project at a time, if this is needed.
 
-## The books pack (local only)
+## Filling the file manager
+
+The desktop's folders stay empty until packs are placed beside a build. A built desktop has
+none, whatever is on the machine that built it. `pnpm image:ship` places them, after the
+build, from packs you have made (`pnpm image:books`, `image:music`, `image:videos`):
+
+```sh
+pnpm --filter @pepol/web build
+pnpm image:ship --to=apps/web/dist          # books, music and films
+pnpm image:ship --to=apps/web/dist --packs=books,music,videos,documents
+```
+
+`pnpm package --with-media` does the same for the release folder, and `--no-zip` stops at
+that folder, since the films make a zip of several gigabytes. Machines add what's new when
+they next start, and Pictures stays empty.
+
+**Anyone who can reach the server can download every file in a pack.** The packs are
+copyrighted books, films and songs, and sharing those publicly is the owner's
+responsibility, so keep such a deployment private: a home network, a VPN or a login in front
+of the whole site. With Caddy, that is a `basic_auth` block in the site. Packs are never
+committed, and the build refuses to run if one is in `public/images`.
+
+Budget for the room and the traffic: the films are about 6.8 GB and each viewer streams
+them from your server. The server must answer range requests, which `start.mjs`, Caddy and
+nginx all do, or films can't seek.
+
+## The books pack
 
 `pnpm image:books --from=<folder>` packs a folder of EPUB and PDF books into
 `apps/web/.books-pack`, and machines add them to `~/Books` when they next
 start. Files already in a machine are never replaced.
 
-**Books are local only.** They are the owner's copyrighted purchases and
-downloads, so they must not be published. That is why the pack doesn't live in
-`apps/web/public/images`: it is git-ignored, only the development and preview
-servers serve it at `/images/books/`, and `pnpm build` leaves it out and stops
-with an error if it finds `public/images/books`. A deployment simply has an
-empty `~/Books`, with no errors. Never copy the pack to a public server.
+These are the owner's copyrighted purchases and downloads. That is why the pack doesn't
+live in `apps/web/public/images`: it is git-ignored, the development and preview servers
+serve it at `/images/books/`, and `pnpm build` leaves it out and stops with an error if it
+finds `public/images/books`. A deployment without it has an empty `~/Books`, with no
+errors. To ship it, see [Filling the file manager](#filling-the-file-manager).
 
 `tools/image/books-report.txt`, also git-ignored, lists each book included, what
 was renamed, and what was skipped and why. Exact copies, PDFs under 10 pages and
@@ -149,27 +174,27 @@ add them to `~/Documents` when they next start. Files already in a machine are
 never replaced, and the source folders are only ever read. Single files go in
 `tools/image/documents-files.txt`, git-ignored, one path per line.
 
-**Documents are local only.** They hold agreements, coursework and private notes.
-Like the books, the pack is git-ignored, only the development and preview servers
-serve it, at `/images/documents/`, and `pnpm build` leaves it out. Never copy it
-to a public server. A locked folder hides these files from people using the desktop,
+**Documents stay on this machine unless you name them.** They hold agreements, coursework
+and private notes. Like the books, the pack is git-ignored, the development and preview
+servers serve it at `/images/documents/`, and `pnpm build` leaves it out. `pnpm image:ship`
+adds it only when `--packs=` names it. Never put it on a public server. A locked folder hides these files from people using the desktop,
 but the pack's files are not encrypted: anyone who can reach the server can fetch them.
 
 `tools/image/documents-report.txt`, also git-ignored, lists what stayed behind:
 credentials such as `.env` files, installed dependencies, version history and files
 over 100 MB. Pass `--dry-run` to get the report without writing a pack.
 
-## The films pack (local only)
+## The films pack
 
 `pnpm image:videos --from=<folder>` packs a folder of films into
 `apps/web/.videos-pack`, and machines add them to `~/Videos` when they next start,
 with posters, seek-bar pictures, chapters and any subtitles. Files already in a machine
 are never replaced, and the source folder is only ever read.
 
-**Films are local only.** They are copyrighted, so they must not be published. Like the
-books, the pack is git-ignored, only the development and preview servers serve it, at
-`/images/videos/`, and `pnpm build` leaves it out and stops with an error if it finds
-`public/images/videos`. Never copy it to a public server.
+Like the books, the pack is copyrighted and git-ignored, the development and preview servers
+serve it at `/images/videos/`, and `pnpm build` leaves it out and stops with an error if it
+finds `public/images/videos`. To ship it, see
+[Filling the file manager](#filling-the-file-manager).
 
 A film is cloned into the pack under its hash and stays as it is. The server answers
 range requests, and the machine reads it in 4 MiB pieces, so it never sits in memory. The
@@ -186,6 +211,16 @@ ffmpeg -i film.mkv -map 0:v -map 0:a:0 -c:v copy -c:a aac -b:a 384k "work/Title 
 `transcribe-subtitles.py` makes them from the sound with Whisper and
 `translate-subtitles.py` turns English into Sinhala with NLLB, all on this computer.
 A machine translation is rough; subtitles a person made are better when you have them.
+
+## The music pack
+
+`pnpm image:music` packs every song in `apps/web/.music-pack/work/` and in each
+`--from=<folder>`, however deep, and machines add them to `~/Music` when they next start.
+The option can be repeated, the source folders are only ever read, and files already in a
+machine are never replaced. A song saved twice is kept once, and a download site's name is
+taken off the front of a file's name. Like the films, songs are cloned under their hash and
+streamed, so a two-hour mix never sits in memory. The pack is git-ignored and copyrighted;
+to ship it, see [Filling the file manager](#filling-the-file-manager).
 
 ## Run the relay
 
