@@ -15,7 +15,7 @@ import { machine } from './vm/machine';
 
 declare global {
   interface Window {
-    __nimbus?: {
+    __pepol?: {
       machine: typeof machine;
       saveMachine: typeof saveMachine;
       packages: typeof usePackagesStore;
@@ -31,7 +31,7 @@ declare global {
 }
 
 export function exposeDebugHandle(): void {
-  window.__nimbus = {
+  window.__pepol = {
     machine,
     saveMachine,
     packages: usePackagesStore,

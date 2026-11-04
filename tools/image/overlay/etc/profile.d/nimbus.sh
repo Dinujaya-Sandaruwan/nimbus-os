@@ -14,7 +14,7 @@ alias grep='grep --color=auto'
 # Git needn't be installed: the branch is read from .git/HEAD with the shell's
 # own commands, as this runs at every prompt and starting programs is slow in
 # the machine.
-__nimbus_prompt_tail() {
+__pepol_prompt_tail() {
 	__dir=$PWD
 	while [ -n "$__dir" ] && [ ! -r "$__dir/.git/HEAD" ]; do __dir=${__dir%/*}; done
 	if [ -r "$__dir/.git/HEAD" ]; then
@@ -35,14 +35,14 @@ __nimbus_prompt_tail() {
 # A blank line, then who and where, then the mark to type after: green, or red
 # when the last command failed. Output and the next command stay apart.
 if [ "$(id -u)" -eq 0 ]; then
-	__nimbus_who='\[\033[1;31m\]\u\[\033[0m\]'
-	__nimbus_mark='#'
+	__pepol_who='\[\033[1;31m\]\u\[\033[0m\]'
+	__pepol_mark='#'
 else
-	__nimbus_who='\[\033[1;36m\]\u\[\033[0m\]'
-	__nimbus_mark='❯'
+	__pepol_who='\[\033[1;36m\]\u\[\033[0m\]'
+	__pepol_mark='❯'
 fi
-PS1="\\n$__nimbus_who\\[\\033[90m\\]@\\h\\[\\033[0m\\] \\[\\033[1;34m\\]\\w\\[\\033[0m\\]\$(__nimbus_prompt_tail \$?)$__nimbus_mark\\[\\033[0m\\] "
-unset __nimbus_who __nimbus_mark
+PS1="\\n$__pepol_who\\[\\033[90m\\]@\\h\\[\\033[0m\\] \\[\\033[1;34m\\]\\w\\[\\033[0m\\]\$(__pepol_prompt_tail \$?)$__pepol_mark\\[\\033[0m\\] "
+unset __pepol_who __pepol_mark
 
 # Greet new terminal windows opened from the desktop.
 if [ -n "$NIMBUS" ] && [ -z "$NIMBUS_GREETED" ]; then
