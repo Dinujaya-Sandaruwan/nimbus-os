@@ -97,6 +97,7 @@
     "kokoro-js": "1.2.1",
     "lucide-react": "^1.48.0",
     "mediabunny": "1.60.0",
+    "mermaid": "^12.3.0",
     "monaco-editor": "npm:@codingame/monaco-vscode-editor-api@37.1.0",
     "nspell": "^2.1.5",
     "pdfjs-dist": "^6.3.289",
