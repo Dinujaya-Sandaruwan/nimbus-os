@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A visitor on a phone is told, once the room has loaded, that the full experience needs a
+  computer or laptop, and can carry on anyway.
 - A deployment can now fill the file manager: `pnpm package --with-media` or
   `pnpm image:ship` puts the books in `~/Books`, the songs in `~/Music` and the films in
   `~/Videos`, while `~/Pictures` starts empty. Songs and films stream from the server and
