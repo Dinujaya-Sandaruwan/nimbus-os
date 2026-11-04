@@ -51,8 +51,10 @@ export const APP_CSP = [
   "img-src 'self' data: blob: https: http:",
   "media-src 'self' blob:",
   "font-src 'self' data:",
-  "connect-src 'self' blob:",
-  "worker-src 'self'",
+  // Code fetches its built-in extensions from data: URLs. Open VSX, cover art and the reader's
+  // voice all redirect to hosts of their own, and img-src already reaches any site.
+  "connect-src 'self' blob: data: https:",
+  "worker-src 'self' blob:",
   "frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -156,7 +158,9 @@ export function createStaticHandler(root: string) {
       'accept-ranges': 'bytes',
     };
     if (file.endsWith('.html')) {
-      headers['content-security-policy'] = APP_CSP;
+      // Pages in assets are Code's own frames: each carries the policy it needs, and a second
+      // policy on top would stop the inline script that starts its extensions.
+      if (!pathname.startsWith('/assets/')) headers['content-security-policy'] = APP_CSP;
       headers['referrer-policy'] = 'no-referrer';
     }
 

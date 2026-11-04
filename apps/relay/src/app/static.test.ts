@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -128,7 +128,51 @@ describe('serving a pack', () => {
   });
 });
 
+describe('the policy on a page', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'pepol-pages-'));
+  let server: Server;
+  let base = '';
+
+  beforeAll(async () => {
+    mkdirSync(join(folder, 'assets'));
+    writeFileSync(join(folder, 'code.html'), '<html></html>');
+    writeFileSync(join(folder, 'assets', 'frame.html'), '<html></html>');
+    const handler = createStaticHandler(folder);
+    server = createServer((req, res) => {
+      void handler(req, res, req.url ?? '/');
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    base = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
+  });
+
+  afterAll(() => {
+    server.close();
+    rmSync(folder, { recursive: true, force: true });
+  });
+
+  it('holds a page of the desktop to the desktop policy', async () => {
+    const response = await fetch(`${base}/code.html`);
+    expect(response.headers.get('content-security-policy')).toBe(APP_CSP);
+  });
+
+  it("leaves Code's own frames to the policy they carry", async () => {
+    const response = await fetch(`${base}/assets/frame.html`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-security-policy')).toBeNull();
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+  });
+});
+
 describe('APP_CSP', () => {
+  it('lets Code read its built-in extensions and start a worker from memory', () => {
+    expect(APP_CSP).toMatch(/connect-src [^;]*data:/);
+    expect(APP_CSP).toMatch(/worker-src [^;]*blob:/);
+  });
+
+  it('still only runs scripts from the desktop and YouTube', () => {
+    expect(APP_CSP).toContain("script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com;");
+  });
+
   it('lets pictures held in the page be read when a window is captured', () => {
     expect(APP_CSP).toContain("connect-src 'self' blob:");
   });
