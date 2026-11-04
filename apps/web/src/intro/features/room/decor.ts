@@ -5,13 +5,17 @@ import {
   type Object3D,
   PlaneGeometry,
   SphereGeometry,
+  SRGBColorSpace,
+  type Texture,
+  TextureLoader,
 } from 'three';
 
 import { BED, DESK, ROOM } from '@/intro/shared/layout';
-import { metal, plastic } from '@/intro/shared/render/materials';
+import { markLive, metal, plastic } from '@/intro/shared/render/materials';
 import { box, makeMesh, place } from '@/intro/shared/render/meshes';
+import { textureSettings } from '@/intro/shared/textures/canvas';
 
-import { printTexture } from './decorTextures';
+import printUrl from './assets/dip-chart.jpg';
 import { buildGuitar } from './guitar';
 import { buildMonstera, buildPothos } from './plants';
 import { buildRug } from './rug';
@@ -51,14 +55,19 @@ function buildCeilingLight(): Group {
 
 /** Paper print, with a faint self-light so it reads in the dim corner without glowing. */
 function printMaterial(): MeshStandardMaterial {
-  const map = printTexture();
-  return new MeshStandardMaterial({
-    map,
-    emissiveMap: map,
-    emissive: '#ffffff',
-    emissiveIntensity: 0.12,
-    roughness: 0.75,
+  const material = markLive(new MeshStandardMaterial({ color: '#26282a', roughness: 0.75 }));
+  new TextureLoader().load(printUrl, (texture: Texture) => {
+    texture.colorSpace = SRGBColorSpace;
+    texture.anisotropy = textureSettings.anisotropy;
+    material.map = texture;
+    material.color.set('#ffffff');
+    // The chalkboard is dark and this corner is dim: the chalk has to hold up by itself.
+    material.emissiveMap = texture;
+    material.emissive.set('#ffffff');
+    material.emissiveIntensity = 0.3;
+    material.needsUpdate = true;
   });
+  return material;
 }
 
 /** Framed print on the front wall above the headboard. */
@@ -68,9 +77,9 @@ function buildPrint(): Group {
   const y = 1.66;
   const wall = ROOM.frontZ;
   group.add(
-    place(box(0.74, 0.54, 0.03, plastic('#16161a', 0.5), { radius: 0.004 }), x, y, wall - 0.015),
+    place(box(0.74, 0.505, 0.03, plastic('#16161a', 0.5), { radius: 0.004 }), x, y, wall - 0.015),
   );
-  const picture = makeMesh(new PlaneGeometry(0.69, 0.49), printMaterial(), { castShadow: false });
+  const picture = makeMesh(new PlaneGeometry(0.69, 0.455), printMaterial(), { castShadow: false });
   picture.rotation.y = Math.PI;
   group.add(place(picture, x, y, wall - 0.031));
   return group;
