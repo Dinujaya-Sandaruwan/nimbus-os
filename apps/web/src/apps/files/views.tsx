@@ -11,7 +11,8 @@ import styles from './Files.module.css';
 import { LockBadge, type LockState } from './locks/LockBadge';
 import { modifiedText } from './modified';
 import { RenameField } from './RenameField';
-import { isShelf } from './shelf';
+import { Poster } from './Poster';
+import { isScreening, isShelf } from './shelf';
 import type { SortKey, SortOrder } from './sort';
 
 /** Room for a book's cover: on a shelf, among other files, and in a list row. Mirrored in CSS. */
@@ -72,8 +73,26 @@ function Padlock({
   return state && <LockBadge state={state} inline={inline} />;
 }
 
+/** A file's icon, its thumbnail if it's a picture, or its poster if it's a film. */
+function Picture({
+  entry,
+  handlers,
+  size,
+}: {
+  entry: FileEntry;
+  handlers: ItemHandlers;
+  size: number;
+}) {
+  const thumbnail = handlers.thumbnails.get(entry.path);
+  if (thumbnail && typeOfEntry(entry).category === 'video') {
+    return <Poster src={thumbnail} small={size < 32} />;
+  }
+  return <FileIcon entry={entry} size={size} home={handlers.home} thumbnail={thumbnail} />;
+}
+
 export function GridView({ entries, handlers }: { entries: FileEntry[]; handlers: ItemHandlers }) {
   const shelf = isShelf(entries);
+  const screening = !shelf && isScreening(entries);
   return (
     <div
       className={styles.grid}
@@ -81,6 +100,7 @@ export function GridView({ entries, handlers }: { entries: FileEntry[]; handlers
       aria-multiselectable
       aria-label="Files"
       data-shelf={shelf || undefined}
+      data-screening={screening || undefined}
     >
       {entries.map((entry) => (
         <div
@@ -94,12 +114,7 @@ export function GridView({ entries, handlers }: { entries: FileEntry[]; handlers
             {isBook(entry) ? (
               <BookCover entry={entry} {...(shelf ? SHELF_COVER : GRID_COVER)} />
             ) : (
-              <FileIcon
-                entry={entry}
-                size={64}
-                home={handlers.home}
-                thumbnail={handlers.thumbnails.get(entry.path)}
-              />
+              <Picture entry={entry} handlers={handlers} size={64} />
             )}
             <Padlock entry={entry} handlers={handlers} />
           </div>
@@ -175,12 +190,7 @@ export function ListView({
               {isBook(entry) ? (
                 <BookCover entry={entry} {...LIST_COVER} />
               ) : (
-                <FileIcon
-                  entry={entry}
-                  size={18}
-                  home={handlers.home}
-                  thumbnail={handlers.thumbnails.get(entry.path)}
-                />
+                <Picture entry={entry} handlers={handlers} size={18} />
               )}
               {handlers.renaming === entry.path ? (
                 <RenameField

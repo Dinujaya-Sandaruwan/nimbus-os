@@ -1,0 +1,71 @@
+/* A film's picture fills its tile whatever its shape, over a blurred copy of itself. */
+.poster {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 8px 16px -8px rgb(0 0 0 / 0.4);
+  transition: transform 160ms ease;
+}
+
+:global([data-theme='dark']) .poster {
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.14),
+    0 1px 2px rgb(0 0 0 / 0.5),
+    0 10px 20px -8px rgb(0 0 0 / 0.65);
+}
+
+.backdrop,
+.picture {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: appear 160ms ease both;
+  inset: 0;
+}
+
+.backdrop {
+  filter: blur(14px) brightness(0.72) saturate(1.2);
+  object-fit: cover;
+  transform: scale(1.3);
+}
+
+.picture {
+  object-fit: contain;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* In a list row there's no room for two pictures, so the film's own is cropped to the icon. */
+.poster[data-small] {
+  flex: none;
+  width: 18px;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  box-shadow: 0 0 1px rgb(0 0 0 / 0.5);
+}
+
+.poster[data-small] .picture {
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster {
+    transition: none;
+  }
+
+  .backdrop,
+  .picture {
+    animation: none;
+  }
+}

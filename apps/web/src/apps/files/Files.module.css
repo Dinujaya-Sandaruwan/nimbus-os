@@ -51,7 +51,7 @@
 
 /* Long folders only draw what's on screen. A selected name may spill out of its
    tile, and a book's shadow always does, so those always draw. */
-.grid:not([data-shelf]) .gridItem:not([data-selected]) {
+.grid:not([data-shelf], [data-screening]) .gridItem:not([data-selected]) {
   content-visibility: auto;
   contain-intrinsic-size: auto 96px;
 }
@@ -143,6 +143,43 @@
 
 .grid[data-shelf] .gridItem:hover [data-book] {
   transform: translateY(-2px);
+}
+
+/*
+ * A folder of films shows their posters large. Tiles keep the poster's shape before it has
+ * loaded, so a generic icon can stand there and nothing moves when the picture comes.
+ */
+.grid[data-screening] {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px 6px;
+  padding: 12px;
+}
+
+.grid[data-screening] .gridItem {
+  gap: 8px;
+  padding: 6px;
+}
+
+.grid[data-screening] .gridIcon {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
+/* The poster itself shows what is selected or being dropped on. */
+.gridItem[data-selected] .gridIcon:has([data-poster]),
+.gridItem[data-drop-target] .gridIcon:has([data-poster]) {
+  background: none;
+  box-shadow: none;
+}
+
+.gridItem[data-selected] [data-poster] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gridItem:hover [data-poster] {
+  transform: translateY(-1px);
 }
 
 .gridLabel {

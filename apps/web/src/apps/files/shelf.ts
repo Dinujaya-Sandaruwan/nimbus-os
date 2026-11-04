@@ -1,10 +1,17 @@
 import { isBook } from '@/system/books/covers';
 import type { FileEntry } from '@/system/fs';
+import { typeOfEntry } from '@/system/fs/types';
 
 /** A folder that is mostly books is laid out as a bookshelf, with large covers. */
 export function isShelf(entries: FileEntry[]): boolean {
   const books = entries.filter(isBook).length;
   return books > 0 && books * 2 >= entries.length;
+}
+
+/** A folder that is mostly films shows their posters large, the way a shelf shows covers. */
+export function isScreening(entries: FileEntry[]): boolean {
+  const films = entries.filter((entry) => typeOfEntry(entry).category === 'video').length;
+  return films > 0 && films * 2 >= entries.length;
 }
 
 /** How many items fit across the grid in `container`, which arrow keys move by. */
