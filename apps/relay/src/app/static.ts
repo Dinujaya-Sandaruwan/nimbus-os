@@ -29,6 +29,18 @@ const TYPES: Record<string, string> = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
+  '.mkv': 'video/x-matroska',
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.flac': 'audio/flac',
+  '.ogg': 'audio/ogg',
+  '.opus': 'audio/ogg',
+  '.wav': 'audio/wav',
 };
 
 /** The policy the desktop is tested with (see docs/deploy.md). */
@@ -51,9 +63,16 @@ export function contentType(path: string): string {
   return TYPES[extname(path).toLowerCase()] ?? 'application/octet-stream';
 }
 
+/** A pack's file contents are named after their hash. */
+const PACK_BLOB = /^\/images\/[a-z]+\/[0-9a-f]{24}\./;
+
 /** Files whose names change when their content does can be kept forever. */
 export function cacheControl(pathname: string): string {
-  if (pathname.startsWith('/assets/') || pathname.startsWith('/images/rootfs/')) {
+  if (
+    pathname.startsWith('/assets/') ||
+    pathname.startsWith('/images/rootfs/') ||
+    PACK_BLOB.test(pathname)
+  ) {
     return 'public, max-age=31536000, immutable';
   }
   return 'no-cache';
@@ -75,6 +94,21 @@ export function fileFor(root: string, pathname: string): string | null {
   const base = normalize(root.endsWith(sep) ? root : root + sep);
   if (file !== normalize(root) && !file.startsWith(base)) return null;
   return file;
+}
+
+/**
+ * The bytes a Range header asks for, or null when it can't be met. One range
+ * only: that's all a video element or a machine asks for.
+ */
+export function parseRange(header: string, size: number): { start: number; end: number } | null {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!match) return null;
+  const [, first = '', last = ''] = match;
+  if (!first && !last) return null;
+  // "bytes=-500" means the last 500 bytes.
+  const start = first ? Number(first) : Math.max(0, size - Number(last));
+  const end = first && last ? Math.min(Number(last), size - 1) : size - 1;
+  return start > end || start >= size ? null : { start, end };
 }
 
 function sendText(res: ServerResponse, status: number, text: string, extra = {}): void {
@@ -119,6 +153,7 @@ export function createStaticHandler(root: string) {
       'cache-control': cacheControl(pathname),
       'last-modified': modified.toUTCString(),
       'x-content-type-options': 'nosniff',
+      'accept-ranges': 'bytes',
     };
     if (file.endsWith('.html')) {
       headers['content-security-policy'] = APP_CSP;
@@ -132,13 +167,22 @@ export function createStaticHandler(root: string) {
       return;
     }
 
-    headers['content-length'] = info.size;
-    res.writeHead(200, headers);
+    // A film is played by asking for pieces of it, and seeking asks for another.
+    const asked = req.headers.range;
+    const range = asked ? parseRange(asked, info.size) : null;
+    if (asked && !range) {
+      res.writeHead(416, { ...headers, 'content-range': `bytes */${info.size}` });
+      res.end();
+      return;
+    }
+    if (range) headers['content-range'] = `bytes ${range.start}-${range.end}/${info.size}`;
+    headers['content-length'] = range ? range.end - range.start + 1 : info.size;
+    res.writeHead(range ? 206 : 200, headers);
     if (req.method === 'HEAD') {
       res.end();
       return;
     }
-    const stream = createReadStream(file);
+    const stream = createReadStream(file, range ?? {});
     stream.on('error', () => res.destroy());
     res.on('close', () => stream.destroy());
     stream.pipe(res);

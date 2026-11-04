@@ -1,9 +1,19 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { APP_CSP, cacheControl, contentType, fileFor } from './static.js';
+import {
+  APP_CSP,
+  cacheControl,
+  contentType,
+  createStaticHandler,
+  fileFor,
+  parseRange,
+} from './static.js';
 
 describe('fileFor', () => {
   const root = join('/srv', 'pepol', 'web');
@@ -44,6 +54,77 @@ describe('cacheControl', () => {
     expect(cacheControl('/images/rootfs/0a1b2c.bin.zst')).toMatch(/immutable/);
     expect(cacheControl('/images/manifest.json')).toBe('no-cache');
     expect(cacheControl('/')).toBe('no-cache');
+  });
+});
+
+describe('parseRange', () => {
+  it('reads the forms a player sends', () => {
+    expect(parseRange('bytes=0-', 10)).toEqual({ start: 0, end: 9 });
+    expect(parseRange('bytes=2-4', 10)).toEqual({ start: 2, end: 4 });
+    expect(parseRange('bytes=-3', 10)).toEqual({ start: 7, end: 9 });
+    expect(parseRange('bytes=5-99', 10)).toEqual({ start: 5, end: 9 });
+  });
+
+  it('refuses what it cannot meet', () => {
+    expect(parseRange('bytes=10-', 10)).toBeNull();
+    expect(parseRange('bytes=4-2', 10)).toBeNull();
+    expect(parseRange('bytes=-', 10)).toBeNull();
+    expect(parseRange('bytes=0-1,3-4', 10)).toBeNull();
+    expect(parseRange('chunks=0-1', 10)).toBeNull();
+  });
+});
+
+describe('serving a pack', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'pepol-static-'));
+  const film = '/images/videos/0123456789abcdef01234567.mkv';
+  let server: Server;
+  let base = '';
+
+  beforeAll(async () => {
+    const handler = createStaticHandler(folder);
+    writeFileSync(join(folder, '0123456789abcdef01234567.mkv'), '0123456789');
+    server = createServer((req, res) => {
+      void handler(req, res, '/0123456789abcdef01234567.mkv');
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    base = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
+  });
+
+  afterAll(() => {
+    server.close();
+    rmSync(folder, { recursive: true, force: true });
+  });
+
+  it('sends the whole file, and says it can send parts', async () => {
+    const response = await fetch(base);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('accept-ranges')).toBe('bytes');
+    expect(await response.text()).toBe('0123456789');
+  });
+
+  it('sends the part a player asks for', async () => {
+    const response = await fetch(base, { headers: { range: 'bytes=2-4' } });
+    expect(response.status).toBe(206);
+    expect(response.headers.get('content-range')).toBe('bytes 2-4/10');
+    expect(response.headers.get('content-length')).toBe('3');
+    expect(await response.text()).toBe('234');
+  });
+
+  it('turns down a part past the end', async () => {
+    const response = await fetch(base, { headers: { range: 'bytes=50-' } });
+    expect(response.status).toBe(416);
+    expect(response.headers.get('content-range')).toBe('bytes */10');
+  });
+
+  it('keeps hash-named pack files forever', () => {
+    expect(cacheControl(film)).toContain('immutable');
+    expect(cacheControl('/images/videos/version.txt')).toBe('no-cache');
+    expect(cacheControl('/images/videos/index.json.gz')).toBe('no-cache');
+  });
+
+  it('names the types of films and songs', () => {
+    expect(contentType('a.mkv')).toBe('video/x-matroska');
+    expect(contentType('a.mp3')).toBe('audio/mpeg');
   });
 });
 
