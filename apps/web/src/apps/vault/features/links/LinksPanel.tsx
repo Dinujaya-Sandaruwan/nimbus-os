@@ -35,6 +35,8 @@ interface LinksPanelProps {
   /** Where the note's being read, for the outline to follow. */
   topLine: TopLine;
   onLinkMention: (place: MentionPlace) => Promise<void>;
+  /** The graph's in front rather than a note, so there's nothing to list for now. */
+  showingGraph?: boolean;
 }
 
 const TAB_NAMES: [LinksTab, string][] = [
@@ -48,6 +50,7 @@ export function LinksPanel({
   tab,
   onTabChange,
   rel,
+  showingGraph = false,
   graph,
   facts,
   index,
@@ -75,7 +78,11 @@ export function LinksPanel({
       </div>
       <div className={styles.body}>
         {rel === null ? (
-          <p className={styles.empty}>Open a note to see what connects to it.</p>
+          <p className={styles.empty}>
+            {showingGraph
+              ? 'Showing the graph. Open a note to see what connects to it.'
+              : 'Open a note to see what connects to it.'}
+          </p>
         ) : tab === 'backlinks' ? (
           <Backlinks
             rel={rel}

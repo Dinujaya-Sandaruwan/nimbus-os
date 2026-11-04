@@ -192,6 +192,17 @@ describe('Workspace', () => {
     await waitFor(() => expect(within(panel).getByText('Alpha')).toBeInTheDocument());
   });
 
+  it('says the graph is showing in the links panel, rather than the last note’s links', async () => {
+    open();
+    fireEvent.click(await noteRow('Beta'));
+    await screen.findByText('Beta body');
+    const panel = await screen.findByRole('complementary', { name: 'Links and outline' });
+    await waitFor(() => expect(within(panel).getByText('Alpha')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Graph' }));
+    expect(await within(panel).findByText(/Showing the graph/)).toBeInTheDocument();
+    expect(within(panel).queryByText('Alpha')).toBeNull();
+  });
+
   it('runs a search when a tag is clicked', async () => {
     open();
     fireEvent.click(await noteRow('Alpha'));

@@ -178,7 +178,8 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
     held.current = now;
   }, [tabs, store]);
 
-  // The graph and links keep talking about the last note shown, even with the graph in front.
+  // The graph keeps talking about the last note shown, even with it in front. The links panel
+  // doesn't: it says the graph's showing, rather than listing a note that isn't on screen.
   const [lastNote, setLastNote] = useState<string | null>(null);
   if (activeNote && activeNote !== lastNote) setLastNote(activeNote);
   const contextRel = activeNote ?? (active?.kind === 'graph' ? lastNote : null);
@@ -745,16 +746,17 @@ export function Workspace({ engine, request, onOpenVault }: WorkspaceProps) {
             <LinksPanel
               tab={layout.rightTab}
               onTabChange={(rightTab) => update({ rightTab })}
-              rel={contextRel}
+              rel={activeNote}
+              showingGraph={active?.kind === 'graph'}
               graph={links}
-              facts={contextRel ? facts.get(contextRel) : undefined}
+              facts={activeNote ? facts.get(activeNote) : undefined}
               index={index}
               nav={nav}
               reading={reading}
               notes={notes}
               topLine={topLine}
               onLinkMention={(place) =>
-                contextRel ? linkMention(engine, resolver, contextRel, place) : Promise.resolve()
+                activeNote ? linkMention(engine, resolver, activeNote, place) : Promise.resolve()
               }
             />
           </aside>
