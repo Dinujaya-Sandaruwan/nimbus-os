@@ -1,5 +1,6 @@
 import type { Mermaid } from 'mermaid';
 
+import { diagramLook } from './diagramLook';
 import { cleanDrawing, DrawingCache, messageOf, type Drawing } from './drawing';
 
 const MOST_KEPT = 50;
@@ -48,7 +49,7 @@ export function drawDiagram(text: string, dark: boolean): Promise<Drawing> {
         startOnLoad: false,
         securityLevel: 'strict',
         suppressErrorRendering: true,
-        theme: dark ? 'dark' : 'default',
+        ...diagramLook(dark),
         secure: [
           'secure',
           'securityLevel',

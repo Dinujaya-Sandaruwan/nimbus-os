@@ -46,15 +46,23 @@
   line-height: 1.55;
 }
 
+/* A diagram keeps its size, or a wide one shrinks past reading: past the page, it scrolls. */
 .diagram {
   margin: 0.9em 0;
   overflow-x: auto;
-  text-align: center;
+  overflow-y: hidden;
 }
 
 .diagram svg {
+  display: block;
   height: auto;
-  max-width: 100%;
+  max-width: none;
+  margin-inline: auto;
+}
+
+/* A pie stays sharp at any size, and Mermaid draws them far larger than the words around them. */
+.diagram svg[aria-roledescription='pie'] {
+  width: min(100%, 420px);
 }
 
 .diagramPending {

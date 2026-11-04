@@ -24,6 +24,16 @@ describe('drawDiagram', () => {
     );
   });
 
+  it('keeps a diagram’s own size, so a wide one scrolls rather than shrinks', async () => {
+    await drawDiagram('sized', false);
+    expect(mermaid.initialize).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        flowchart: expect.objectContaining({ useMaxWidth: false }) as object,
+        gantt: expect.objectContaining({ useMaxWidth: false, useWidth: 760 }) as object,
+      }),
+    );
+  });
+
   it('draws again for the other theme, and only then', async () => {
     await drawDiagram('three', false);
     await drawDiagram('three', false);
