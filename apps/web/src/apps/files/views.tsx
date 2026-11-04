@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { Fragment } from 'react';
 
 import { FileIcon } from '@/icons/files/FileIcon';
 import { formatBytes } from '@/lib/format';
@@ -27,6 +28,8 @@ export interface ItemHandlers {
   cutPaths: Set<string>;
   thumbnails: Map<string, string>;
   home: string;
+  /** Where a search result lives, or null when it's not a search. */
+  whereOf: ((entry: FileEntry) => { short: string; full: string }) | null;
   lockOf: (entry: FileEntry) => LockState | null;
   onItemPointerDown: (entry: FileEntry, event: React.PointerEvent) => void;
   onItemOpen: (entry: FileEntry) => void;
@@ -59,6 +62,12 @@ function itemProps(entry: FileEntry, handlers: ItemHandlers) {
   };
 }
 
+interface WhereProps {
+  entry: FileEntry;
+  handlers: ItemHandlers;
+  className?: string;
+}
+
 /** The padlock, if this is a password-protected folder. */
 function Padlock({
   entry,
@@ -71,6 +80,18 @@ function Padlock({
 }) {
   const state = handlers.lockOf(entry);
   return state && <LockBadge state={state} inline={inline} />;
+}
+
+/** A result's folder. It's cut from the left: the end of a path is what tells two apart. */
+function Where({ entry, handlers, className }: WhereProps) {
+  const where = handlers.whereOf?.(entry);
+  return (
+    where && (
+      <span className={className} title={where.full}>
+        <bdi>{where.short}</bdi>
+      </span>
+    )
+  );
 }
 
 /** A file's icon, its thumbnail if it's a picture, or its poster if it's a film. */
@@ -128,6 +149,7 @@ export function GridView({ entries, handlers }: { entries: FileEntry[]; handlers
           ) : (
             <span className={styles.gridLabel}>{entry.name}</span>
           )}
+          <Where entry={entry} handlers={handlers} className={styles.gridWhere} />
         </div>
       ))}
     </div>
@@ -157,23 +179,30 @@ export function ListView({
   sort: SortOrder;
   onSort: (key: SortKey) => void;
 }) {
+  const results = Boolean(handlers.whereOf);
   return (
-    <div className={styles.list} role="grid" aria-label="Files">
+    <div className={styles.list} role="grid" aria-label="Files" data-results={results || undefined}>
       <div className={styles.listHeader} role="row">
-        {COLUMNS.map((column) => (
-          <button
-            key={column.key}
-            type="button"
-            role="columnheader"
-            className={styles.listColumn}
-            data-column={column.key}
-            data-active={sort.key === column.key || undefined}
-            onClick={() => onSort(column.key)}
-          >
-            {column.label}
-            {sort.key === column.key &&
-              (sort.direction === 1 ? <ChevronUp size={12} /> : <ChevronDown size={12} />)}
-          </button>
+        {COLUMNS.filter((column) => !results || column.key !== 'kind').map((column) => (
+          <Fragment key={column.key}>
+            <button
+              type="button"
+              role="columnheader"
+              className={styles.listColumn}
+              data-column={column.key}
+              data-active={sort.key === column.key || undefined}
+              onClick={() => onSort(column.key)}
+            >
+              {column.label}
+              {sort.key === column.key &&
+                (sort.direction === 1 ? <ChevronUp size={12} /> : <ChevronDown size={12} />)}
+            </button>
+            {results && column.key === 'name' && (
+              <span role="columnheader" className={styles.listColumn} data-column="where">
+                Where
+              </span>
+            )}
+          </Fragment>
         ))}
       </div>
       {entries.map((entry) => {
@@ -203,13 +232,14 @@ export function ListView({
               )}
               <Padlock entry={entry} handlers={handlers} inline />
             </span>
+            {results && <Where entry={entry} handlers={handlers} className={styles.listWhere} />}
             <span data-column="modified">
               {modifiedText(entry.mtime, (date) => dateFormat.format(date))}
             </span>
             <span data-column="size">
               {type.category === 'folder' ? '—' : formatBytes(entry.size)}
             </span>
-            <span data-column="kind">{type.kind}</span>
+            {!results && <span data-column="kind">{type.kind}</span>}
           </div>
         );
       })}

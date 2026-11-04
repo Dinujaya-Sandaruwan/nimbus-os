@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FilePlus,
   FolderOpen,
+  FolderSearch,
   FolderPlus,
   Lock,
   Pencil,
@@ -40,7 +41,7 @@ import {
   transfer,
   trash,
 } from '@/system/fs/operations';
-import { basename, dirname } from '@/system/fs/paths';
+import { basename, dirname, displayPath } from '@/system/fs/paths';
 import { restoreFromTrash, trashFilesDir } from '@/system/fs/trash';
 import { launchApp } from '@/system/launch';
 import {
@@ -57,6 +58,7 @@ import { isVaultFolder, knownVault } from '@/system/vaults';
 import styles from './Files.module.css';
 import { FolderSkeleton } from './FolderSkeleton';
 import { GetInfo } from './GetInfo';
+import { whereIn } from './location';
 import { LockedFolder } from './locks/LockedFolder';
 import { QuickLook } from './QuickLook';
 import { gridColumns } from './shelf';
@@ -265,6 +267,15 @@ export default function FilesApp({ args }: AppProps) {
     return [
       // This one stays in Files, which is how to look through a vault's files without Vault.
       { label: 'Open', icon: <FolderOpen size={14} />, onSelect: () => showOrOpen(entry) },
+      ...(query && single
+        ? [
+            {
+              label: 'Show in Folder',
+              icon: <FolderSearch size={14} />,
+              onSelect: () => reveal(entry.path),
+            },
+          ]
+        : []),
       ...(single && !closed && knownVault(entry.path)
         ? [
             {
@@ -510,6 +521,12 @@ export default function FilesApp({ args }: AppProps) {
     cutPaths: new Set(clipboard.mode === 'cut' ? clipboard.paths : []),
     thumbnails,
     home,
+    whereOf: query
+      ? (entry) => ({
+          short: whereIn(entry.path, path),
+          full: displayPath(dirname(entry.path), home),
+        })
+      : null,
     lockOf: (entry) =>
       isLockedRoot(entry.path, home) ? (unlocked.has(entry.path) ? 'unlocked' : 'locked') : null,
     onItemPointerDown: (entry, event) => {

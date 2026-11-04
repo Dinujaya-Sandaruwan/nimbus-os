@@ -196,6 +196,32 @@
   -webkit-line-clamp: 2;
 }
 
+/* Cut from the left, so that the end of a long path is the part left showing. */
+.gridWhere,
+.listWhere {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  direction: rtl;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gridWhere {
+  max-width: 100%;
+  padding: 0 5px;
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.listWhere {
+  text-align: left;
+}
+
+.listRow[data-selected] .listWhere {
+  color: inherit;
+}
+
 .gridItem[data-selected] .gridLabel {
   background: var(--accent);
   color: #fff;
@@ -225,6 +251,11 @@
   display: grid;
   grid-template-columns: minmax(180px, 3fr) minmax(130px, 1.6fr) 80px minmax(100px, 1.2fr);
   align-items: center;
+}
+
+.list[data-results] .listHeader,
+.list[data-results] .listRow {
+  grid-template-columns: minmax(160px, 2fr) minmax(120px, 2fr) minmax(130px, 1.2fr) 80px;
 }
 
 .listHeader {
@@ -652,6 +683,16 @@
     grid-template-columns: minmax(140px, 3fr) minmax(120px, 1.6fr) 72px;
   }
 
+  .list[data-results] .listHeader,
+  .list[data-results] .listRow {
+    grid-template-columns: minmax(120px, 1fr) minmax(100px, 1fr);
+  }
+
+  .list[data-results] [data-column='modified'],
+  .list[data-results] [data-column='size'] {
+    display: none;
+  }
+
   .listHeader [data-column='kind'],
   .listRow [data-column='kind'] {
     display: none;
@@ -678,6 +719,16 @@
   .listHeader,
   .listRow {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .list[data-results] .listHeader,
+  .list[data-results] .listRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .list[data-results] .listWhere,
+  .list[data-results] [data-column='where'] {
+    display: none;
   }
 
   .listHeader [data-column='modified'],
