@@ -117,13 +117,17 @@
   bottom: 32px;
   left: 8px;
   max-width: 190px;
-  max-height: 176px;
+  /* Everything the room allows under the bar, so it only scrolls in a short window. */
+  max-height: calc(100% - 96px);
   margin: 0;
   padding: 2px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  border: 0.5px solid var(--separator);
   border-radius: var(--radius-sm);
-  /* Notes pass under the key, and its words must stay readable over them. */
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  /* Notes pass under the key, and solid keeps their lines out of its words. */
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
   list-style: none;
 }
 
