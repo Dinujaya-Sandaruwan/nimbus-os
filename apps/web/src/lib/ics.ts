@@ -119,7 +119,7 @@ export function parseCalendar(text: string, fallbackName = 'Calendar'): Calendar
           event.end ??
           new Date(start.getTime() + (event.duration ?? (event.allDay ? 86_400_000 : 3_600_000)));
         calendar.events.push({
-          uid: event.uid ?? `${start.getTime()}-${calendar.events.length}@nimbus`,
+          uid: event.uid ?? `${start.getTime()}-${calendar.events.length}@pepol`,
           title: event.title ?? '',
           start,
           end,

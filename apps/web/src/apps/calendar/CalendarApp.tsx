@@ -29,7 +29,7 @@ import { MonthView, TimeGridView, type Shown } from './views';
 type View = 'day' | 'week' | 'month';
 
 function newUid(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}@nimbus`;
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}@pepol`;
 }
 
 function MiniMonth({
