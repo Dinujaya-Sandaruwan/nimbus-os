@@ -59,6 +59,9 @@ All notable changes to this project are documented here. The format follows
   hovered note's closest neighbours and has settings for note size, link length, push
   and when names appear. Moving a note to the Trash offers to bring it back, and the
   image lightbox zooms and pans.
+- Vault's diagrams look as light as the note around them and scroll sideways when wide,
+  its graph's colour key folds away and its sliders show their effect at once, and the
+  folder dialog marks vaults and opens nothing until a folder is chosen.
 - A rebuilt Music with square covers everywhere. Driving Music streams a 57-song
   playlist through YouTube's official player, which stays on show as the artwork
   while a song plays, and shuffles by default. My Music plays the files in
