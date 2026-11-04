@@ -69,6 +69,13 @@ describe('blocks the reader draws in the editor', () => {
     expect(sourcesDrawn(viewOf(doc, draw, doc.indexOf('x^2')).state)).toEqual([]);
   });
 
+  it('draws a Mermaid block through the reader, and leaves other code alone', () => {
+    const { draw } = drawing();
+    const diagram = '```mermaid\ngraph TD; A-->B\n```';
+    expect(sourcesDrawn(viewOf(diagram, draw).state)).toEqual([diagram]);
+    expect(sourcesDrawn(viewOf('```js\nlet a;\n```', draw).state)).toEqual([]);
+  });
+
   it('leaves a plain quote to the live preview', () => {
     const { draw } = drawing();
     expect(sourcesDrawn(viewOf('> just a quote', draw).state)).toEqual([]);

@@ -16,7 +16,9 @@ type TableBlock = Extract<Block, { type: 'table' }>;
 const ROW_HEIGHT = 34;
 const CALLOUT = /^ {0,3}> ?\[![^\]\s]+\]/;
 const HIDDEN = Decoration.replace({ block: true });
-const DRAWN_BLOCKS = new Set(['HTMLBlock', 'MathBlock']);
+const MERMAID = /^ {0,3}(?:`{3,}|~{3,})\s*mermaid\s*$/i;
+const DRAWN_BLOCKS = new Set(['HTMLBlock', 'MathBlock', 'FencedCode']);
+const DRAWN_TYPES = new Set<Block['type']>(['callout', 'html', 'math', 'code']);
 
 /** A table drawn as a table. Clicking anywhere but a link puts the caret in, which unpacks it. */
 class TableWidget extends WidgetType {
@@ -78,7 +80,7 @@ function commentEnd(doc: Text, from: number): number | null {
 }
 
 /**
- * Tables, callouts, raw HTML, math, comments and frontmatter replace whole lines, which only a
+ * Tables, callouts, raw HTML, math, diagrams, comments and frontmatter replace whole lines, which only a
  * state field may do. Top-level nodes only, so this stays cheap on a long note. Exported
  * for tests.
  */
@@ -134,13 +136,13 @@ export function buildBlockDecorations(state: EditorState): DecorationSet {
           ),
         );
       } else if (env?.draw && (name === 'Blockquote' || DRAWN_BLOCKS.has(name))) {
-        if (name === 'Blockquote' && !CALLOUT.test(doc.lineAt(from).text)) continue;
+        const firstLine = doc.lineAt(from).text;
+        if (name === 'Blockquote' && !CALLOUT.test(firstLine)) continue;
+        if (name === 'FencedCode' && !MERMAID.test(firstLine)) continue;
         const source = doc.sliceString(from, to);
         const { blocks } = parseNote(source);
         const type = blocks[0]?.type;
-        if (blocks.length !== 1 || (type !== 'callout' && type !== 'html' && type !== 'math')) {
-          continue;
-        }
+        if (blocks.length !== 1 || !type || !DRAWN_TYPES.has(type)) continue;
         drawn('blocks', source, from, to);
       }
     } while (cursor.nextSibling());
