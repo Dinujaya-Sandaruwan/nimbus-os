@@ -179,6 +179,7 @@ describe('VaultSwitcher', () => {
       fireEvent.click(await screen.findByRole('option', { name: 'Sub' }));
       expect(await screen.findByText(/part of “My Notes”.*opens whole/)).toBeInTheDocument();
       expect(openButton()).toBeDisabled();
+      expect(screen.getByText('No folders inside.')).toBeInTheDocument();
     });
 
     it('goes up by button, by breadcrumb and by keyboard', async () => {

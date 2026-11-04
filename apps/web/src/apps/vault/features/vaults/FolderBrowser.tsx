@@ -262,7 +262,7 @@ export function FolderBrowser({
           )}
           {shown && !shown.failed && !folders.length && (
             <li className={palette.empty}>
-              {walked ? 'No folders inside. It can still be opened.' : 'No folders inside.'}
+              {canOpen ? 'No folders inside. It can still be opened.' : 'No folders inside.'}
             </li>
           )}
         </ul>
