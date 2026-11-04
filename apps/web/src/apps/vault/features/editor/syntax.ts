@@ -106,7 +106,12 @@ const vaultSyntax: MarkdownConfig = {
         let to = cx.lineStart + line.text.length;
         const first = line.text.slice(line.pos).trim();
         let closed = first.length > 4 && first.endsWith('$$');
-        while (!closed && cx.nextLine() && line.depth >= cx.depth) {
+        // How the stock fenced block asks if a line is still in its quote or list; it's not in the types.
+        while (
+          !closed &&
+          cx.nextLine() &&
+          (line as unknown as { depth: number }).depth >= cx.depth
+        ) {
           to = cx.lineStart + line.text.length;
           closed = line.text.trim().endsWith('$$');
         }
