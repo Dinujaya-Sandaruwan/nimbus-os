@@ -501,6 +501,11 @@
 
 .editor :global(.cm-content) :global(.cm-vMedia) {
   display: block;
+  position: relative;
+}
+
+.editor :global(.cm-content) :global(.cm-vVideoFrame) {
+  display: block;
 }
 
 .editor :global(.cm-content) :global(.cm-vAudioBox) {

@@ -61,6 +61,17 @@ describe('MediaWidget', () => {
     view.destroy();
   });
 
+  it('keeps what a speed extension adds above a video inside the widget', async () => {
+    const view = viewWith({ io: stream });
+    const dom = new MediaWidget('a.mp4', 'video', 'a.mp4', null).toDOM(view);
+    await settle();
+    const video = dom.querySelector('video');
+    // Where such an extension inserts its panel. Outside the widget, the editor would take it as
+    // typing, draw the line again and make a new video, for ever.
+    expect(video?.parentElement?.parentElement).toBe(dom);
+    view.destroy();
+  });
+
   it('falls back to a chip that opens the file when it can’t be read', async () => {
     const view = viewWith({ io: { read: () => Promise.reject(new Error('gone')) } });
     const dom = new MediaWidget('a.mp3', 'audio', 'a.mp3', null).toDOM(view);
@@ -109,12 +120,15 @@ describe('MediaWidget', () => {
     const widget = new MediaWidget('a.mp3', 'audio', 'a.mp3', null);
     const audio = document.createElement('audio');
     const chip = document.createElement('span');
+    chip.className = 'cm-vAttachment';
+    const added = document.createElement('button');
     const at = (target: Element) => {
       const event = new Event('mousedown');
       Object.defineProperty(event, 'target', { value: target });
       return event;
     };
     expect(widget.ignoreEvent(at(audio))).toBe(true);
+    expect(widget.ignoreEvent(at(added))).toBe(true);
     expect(widget.ignoreEvent(at(chip))).toBe(false);
   });
 });

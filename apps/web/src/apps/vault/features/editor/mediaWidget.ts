@@ -64,7 +64,13 @@ export class MediaWidget extends WidgetType {
       player.className = 'cm-vVideo';
       player.playsInline = true;
       if (this.width) player.width = this.width;
-      return player;
+      // Video speed extensions put their panel in the element above a video's parent. Without
+      // this frame that's the editor's line: it reads the panel as typing, draws the line again
+      // and makes a new video, which gets a new panel, and the page never comes back.
+      const frame = document.createElement('span');
+      frame.className = 'cm-vVideoFrame';
+      frame.append(player);
+      return frame;
     }
     player.className = 'cm-vAudio';
     const box = document.createElement('span');
@@ -100,6 +106,6 @@ export class MediaWidget extends WidgetType {
   }
   /** The player keeps its own clicks and drags; a chip's clicks are the editor's to handle. */
   override ignoreEvent(event: Event) {
-    return event.target instanceof Element && event.target.closest('audio, video') !== null;
+    return event.target instanceof Element && event.target.closest('.cm-vAttachment') === null;
   }
 }
