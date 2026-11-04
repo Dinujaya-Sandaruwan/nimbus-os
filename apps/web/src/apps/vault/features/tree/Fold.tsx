@@ -27,7 +27,8 @@ export function Fold({ open, style, children }: FoldProps) {
     setPhase(animates() ? 'closing' : 'closed');
   }
   if (phase === 'closed') return null;
-  // A row's own animation passes through here too.
+  // A row's own animation passes through here too. There's no cancel to catch: React has no
+  // prop for it, and a panel hidden part way through runs the fold again when it's shown.
   const finish = (event: AnimationEvent<HTMLElement>) => {
     if (event.target === event.currentTarget) setPhase(open ? 'open' : 'closed');
   };
@@ -38,7 +39,6 @@ export function Fold({ open, style, children }: FoldProps) {
       style={style}
       inert={phase === 'closing'}
       onAnimationEnd={finish}
-      onAnimationCancel={finish}
     >
       <div className={styles.groupRows}>{children()}</div>
     </div>
