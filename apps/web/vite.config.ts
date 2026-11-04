@@ -22,7 +22,7 @@ const speechRuntime = join(
 // preview, so the app can reach it on its own origin.
 const relayProxy = {
   '/relay': {
-    target: process.env.NIMBUS_RELAY_TARGET ?? 'http://127.0.0.1:8787',
+    target: process.env.PEPOL_RELAY_TARGET ?? 'http://127.0.0.1:8787',
     ws: true,
     changeOrigin: false,
     rewrite: (path: string) => path.replace(/^\/relay/, ''),

@@ -23,7 +23,7 @@ pnpm --filter @pepol/relay build && node apps/relay/dist/index.js
 
 The web app expects the relay under `relay/` on its own origin. The Vite
 dev and preview servers proxy `/relay` to `http://127.0.0.1:8787` (override
-with `NIMBUS_RELAY_TARGET`). In production, route `/relay/` to the relay in
+with `PEPOL_RELAY_TARGET`). In production, route `/relay/` to the relay in
 your reverse proxy (see the
 [deployment guide](../../docs/deploy.md)), or build the web app with
 `VITE_RELAY_URL=https://relay.example.com` to use a relay elsewhere.
