@@ -143,6 +143,15 @@ describe('VaultSwitcher', () => {
       expect(await screen.findByRole('button', { name: 'Open “Plans”' })).toBeEnabled();
     });
 
+    it('offers nothing to open until a folder is chosen', async () => {
+      const { onOpen } = await browse();
+      expect(screen.getByRole('button', { name: 'Choose a folder' })).toBeDisabled();
+      expect(screen.getByRole('status')).toHaveTextContent('Go into the folder to open');
+      fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Enter' });
+      await settle();
+      expect(onOpen).not.toHaveBeenCalled();
+    });
+
     it('opens a folder with no notes and no folders in it', async () => {
       const { onOpen, onClose } = await browse();
       fireEvent.click(screen.getByRole('option', { name: 'Empty' }));

@@ -48,6 +48,8 @@ export function FolderBrowser({
   onClose,
 }: FolderBrowserProps) {
   const [target, setTarget] = useState(start);
+  // Where this starts isn't anyone's choice, and may be a huge parent: nothing to open by accident.
+  const [walked, setWalked] = useState(false);
   const [shown, setShown] = useState<Shown | null>(null);
   const [picked, setPicked] = useState(-1);
   const { pending, run } = usePending();
@@ -86,7 +88,7 @@ export function FolderBrowser({
   const folders = shown?.folders ?? [];
   const opens = shown?.opens ?? here;
   const alreadyOpen = !looking && opens === root;
-  const canOpen = !looking && !shown.failed && !alreadyOpen;
+  const canOpen = walked && !looking && !shown.failed && !alreadyOpen;
 
   const open = () => {
     if (!canOpen) return;
@@ -95,8 +97,12 @@ export function FolderBrowser({
       onClose();
     });
   };
+  const walkTo = (path: string) => {
+    setWalked(true);
+    setTarget(path);
+  };
   const goUp = () => {
-    if (target !== '/') setTarget(dirname(target));
+    if (target !== '/') walkTo(dirname(target));
   };
 
   const keyDown = (event: KeyboardEvent) => {
@@ -112,11 +118,11 @@ export function FolderBrowser({
     } else if (event.key === 'Enter') {
       event.preventDefault();
       // With nothing picked, Return is the button at the bottom, as in any dialog.
-      if (folder && !event.metaKey && !event.ctrlKey) setTarget(folder.path);
+      if (folder && !event.metaKey && !event.ctrlKey) walkTo(folder.path);
       else open();
     } else if (event.key === 'ArrowRight') {
       event.preventDefault();
-      if (folder) setTarget(folder.path);
+      if (folder) walkTo(folder.path);
     } else if (event.key === 'ArrowLeft' || event.key === 'Backspace') {
       event.preventDefault();
       goUp();
@@ -130,6 +136,8 @@ export function FolderBrowser({
   const say = () => {
     if (looking) return ' ';
     if (shown.failed) return 'This folder couldn’t be read.';
+    if (!walked)
+      return `Go into the folder to open. It’ll open here in place of “${folderName(root)}”.`;
     if (alreadyOpen && opens !== here) {
       return `This is part of “${folderName(opens)}”, open here already. A vault opens whole, from its top folder, so there’s nothing more to open.`;
     }
@@ -172,7 +180,7 @@ export function FolderBrowser({
                 <button
                   type="button"
                   aria-current={crumb.path === here ? 'location' : undefined}
-                  onClick={() => setTarget(crumb.path)}
+                  onClick={() => walkTo(crumb.path)}
                 >
                   {crumb.label}
                 </button>
@@ -197,7 +205,7 @@ export function FolderBrowser({
               aria-selected={index === picked}
               className={`${palette.row} ${index === picked ? palette.picked : ''}`}
               onMouseMove={() => setPicked(index)}
-              onClick={() => setTarget(folder.path)}
+              onClick={() => walkTo(folder.path)}
             >
               {folder.path === target ? (
                 <Spinner size={14} />
@@ -214,7 +222,9 @@ export function FolderBrowser({
             </li>
           )}
           {shown && !shown.failed && !folders.length && (
-            <li className={palette.empty}>No folders inside. It can still be opened.</li>
+            <li className={palette.empty}>
+              {walked ? 'No folders inside. It can still be opened.' : 'No folders inside.'}
+            </li>
           )}
         </ul>
         <div className={styles.foot}>
@@ -228,7 +238,7 @@ export function FolderBrowser({
             disabled={!canOpen}
             onClick={open}
           >
-            Open “{folderName(opens)}”
+            {walked ? `Open “${folderName(opens)}”` : 'Choose a folder'}
           </PendingButton>
         </div>
       </div>
