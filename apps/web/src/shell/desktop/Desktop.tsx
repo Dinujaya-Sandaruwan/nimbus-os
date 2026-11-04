@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { LinuxLayer } from '@/apps/linux/LinuxLayer';
 import { SaanoLayer } from '@/apps/saano/app/SaanoLayer';
 import { PRODUCT_NAME, TAGLINE } from '@/components/brand/brand';
+import { whenIdle } from '@/lib/idle';
 import { notify } from '@/stores/notifications';
 import { useGlobalShortcuts } from '@/system/shortcut-manager';
 import { settingsHydrated, useSettingsStore } from '@/stores/settings';
@@ -33,10 +34,7 @@ export function Desktop() {
   useWelcome();
   useUpdateNotice();
   useGlobalShortcuts();
-  useEffect(() => {
-    const idle = window.requestIdleCallback(() => warmUpCapture(document.body), { timeout: 4000 });
-    return () => window.cancelIdleCallback(idle);
-  }, []);
+  useEffect(() => whenIdle(() => warmUpCapture(document.body), 4000), []);
   return (
     <div className={styles.desktop}>
       <Wallpaper />
