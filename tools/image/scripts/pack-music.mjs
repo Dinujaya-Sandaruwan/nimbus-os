@@ -5,12 +5,13 @@
 // Usage: pnpm image:music [--from=<folder>]... [--out=<folder>] [--dry-run]
 //
 // Takes every song in apps/web/.music-pack/work/ and in each --from folder, however deep.
+// work/names.json can give a song its proper name: { "file name without .mp3": "Artist - Title" }.
 // Those folders are only ever read. A song is stored as itself, under its hash, and is
 // cloned rather than copied where the disk can: the server sends parts of it on request,
 // so a long mix never sits in memory.
 import { createHash } from 'node:crypto';
 import { createReadStream, constants as fsConstants, existsSync } from 'node:fs';
-import { copyFile, lstat, mkdir, readdir, rm } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -77,7 +78,10 @@ for (const folder of folders) {
     files.push({ path, name: path.slice(path.lastIndexOf('/') + 1), hash: await hashOf(path) });
   }
 }
-const songs = chooseSongs(files);
+// Proper names for songs whose files have lost them, kept beside the songs and out of git.
+const namesFile = join(workDir, 'names.json');
+const names = existsSync(namesFile) ? JSON.parse(await readFile(namesFile, 'utf8')) : {};
+const songs = chooseSongs(files, names);
 if (songs.length === 0) {
   console.error(`No songs found in ${folders.join(', ')}`);
   process.exit(1);

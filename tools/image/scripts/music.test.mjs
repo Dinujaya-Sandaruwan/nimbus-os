@@ -9,6 +9,32 @@ test('takes the download site off a song name', () => {
   assert.equal(tidyName('Some Band - Some Song.mp3'), 'Some Band - Some Song.mp3');
 });
 
+test('takes what a video title says about the video off a song name', () => {
+  assert.equal(tidyName('Some Band - Some Song (official video).mp3'), 'Some Band - Some Song.mp3');
+  assert.equal(tidyName('Some Song [Official Music Video].mp3'), 'Some Song.mp3');
+  assert.equal(tidyName('Some Song (Lyric Video).mp3'), 'Some Song.mp3');
+  assert.equal(tidyName('Some Song (Live).mp3'), 'Some Song (Live).mp3');
+});
+
+test('closes the gaps a download site leaves where it dropped letters', () => {
+  assert.equal(tidyName('y2mate.com - Some  Song   Two .mp3'), 'Some Song Two.mp3');
+});
+
+test('gives a song its proper name when it has been told one', () => {
+  const chosen = chooseSongs(
+    [
+      { name: 'y2mate.com - Lost Letters.mp3', hash: 'a' },
+      { name: 'Other.mp3', hash: 'b' },
+    ],
+    { 'y2mate.com - Lost Letters': 'Some Band - Whole Letters' },
+  );
+  assert.deepEqual(
+    chosen.map((song) => song.name),
+    ['Some Band - Whole Letters.mp3', 'Other.mp3'],
+  );
+  assert.throws(() => chooseSongs([{ name: 'A.mp3', hash: 'a' }], { A: 'B/C' }), /slash/);
+});
+
 test('knows songs from other files', () => {
   assert.ok(AUDIO_FILE.test('a.MP3'));
   assert.ok(AUDIO_FILE.test('a.flac'));
