@@ -137,6 +137,21 @@ describe('GraphView', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('');
   });
 
+  it('folds the key away and remembers that next time', () => {
+    localStorage.removeItem('vault:graph-key-shut');
+    setup('Work/a.md', false, { 'Work/a.md': '', 'Home/b.md': '' });
+    const head = screen.getByRole('button', { name: 'Colours' });
+    expect(head).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(head);
+    expect(screen.queryByRole('button', { name: 'Work' })).toBeNull();
+    cleanup();
+    setup('Work/a.md', false, { 'Work/a.md': '', 'Home/b.md': '' });
+    expect(screen.queryByRole('button', { name: 'Work' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Colours' }));
+    expect(screen.getByRole('button', { name: 'Work' })).toBeInTheDocument();
+    localStorage.removeItem('vault:graph-key-shut');
+  });
+
   it('says so when there is nothing to draw, once it has finished looking', () => {
     setup(null, false, {});
     expect(screen.getByText('No notes to draw yet.')).toBeInTheDocument();

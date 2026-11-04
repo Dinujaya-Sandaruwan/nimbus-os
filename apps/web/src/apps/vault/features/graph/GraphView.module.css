@@ -119,16 +119,44 @@
   max-width: 190px;
   /* Everything the room allows under the bar, so it only scrolls in a short window. */
   max-height: calc(100% - 96px);
-  margin: 0;
   padding: 2px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
   border: 0.5px solid var(--separator);
   border-radius: var(--radius-sm);
   /* Notes pass under the key, and solid keeps their lines out of its words. */
   background: var(--surface-raised);
   box-shadow: var(--shadow-sm);
+}
+
+.legendRows {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
   list-style: none;
+}
+
+.legendHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--text-tertiary);
+  font: inherit;
+  font-size: var(--text-xs);
+}
+
+.legendHead:hover {
+  background: var(--hover);
+  color: var(--text-primary);
 }
 
 .legendRow {

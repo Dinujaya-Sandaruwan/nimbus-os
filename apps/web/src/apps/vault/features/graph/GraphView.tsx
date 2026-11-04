@@ -585,7 +585,12 @@ export function GraphView({
           <GraphSettings settings={settings} onChange={setSettings} />
         </div>
       </div>
-      <GraphLegend entries={legend} filter={filter} onFilter={setFilter} />
+      <GraphLegend
+        entries={legend}
+        filter={filter}
+        onFilter={setFilter}
+        onFold={() => schedule.current()}
+      />
       <div className={styles.status} role="status" data-over-graph>
         {reading && <Spinner size={12} />}
         {matchedIds ? `${shownCount} of ` : ''}

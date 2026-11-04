@@ -77,6 +77,25 @@ export function loadGraphSettings(): GraphSettings {
   }
 }
 
+const KEY_SHUT = 'vault:graph-key-shut';
+
+/** Whether someone has folded the graph's key away. */
+export function loadKeyShut(): boolean {
+  try {
+    return localStorage.getItem(KEY_SHUT) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveKeyShut(shut: boolean): void {
+  try {
+    localStorage.setItem(KEY_SHUT, String(shut));
+  } catch {
+    // Private windows and full storage: it just won't be remembered.
+  }
+}
+
 export function saveGraphSettings(settings: GraphSettings): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(settings));
