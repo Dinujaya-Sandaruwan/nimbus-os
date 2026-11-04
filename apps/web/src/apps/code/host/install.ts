@@ -48,5 +48,5 @@ function createHost(): CodeHost {
 
 export function installCodeHost(): void {
   // Replaced each time, so windows opened after an update get the new one.
-  window.nimbusCodeHost = createHost();
+  window.pepolCodeHost = createHost();
 }

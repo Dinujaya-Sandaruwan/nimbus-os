@@ -2,7 +2,7 @@
 import type { CodeHost } from '../host/types';
 
 export function getHost(): CodeHost {
-  const host = window.parent === window ? undefined : window.parent.nimbusCodeHost;
+  const host = window.parent === window ? undefined : window.parent.pepolCodeHost;
   if (!host) throw new Error('Code runs inside a Pepol window; open it from the desktop.');
   return host;
 }

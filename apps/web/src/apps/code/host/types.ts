@@ -49,8 +49,8 @@ export interface CodeWorkbench {
 declare global {
   interface Window {
     /** Set by the desktop for Code windows' workbenches. */
-    nimbusCodeHost?: CodeHost;
+    pepolCodeHost?: CodeHost;
     /** Set by a workbench, once it is running, for its window. */
-    nimbusCode?: CodeWorkbench;
+    pepolCode?: CodeWorkbench;
   }
 }

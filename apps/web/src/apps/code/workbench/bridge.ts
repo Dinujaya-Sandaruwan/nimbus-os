@@ -6,7 +6,7 @@ export async function exposeWorkbench(): Promise<void> {
     getService(IWorkingCopyService),
     getService(ICommandService),
   ]);
-  window.nimbusCode = {
+  window.pepolCode = {
     dirtyCount: () => workingCopies.dirtyCount,
     async saveAll() {
       await commands.executeCommand('workbench.action.files.saveAll');

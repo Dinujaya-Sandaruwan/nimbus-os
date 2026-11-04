@@ -31,7 +31,7 @@ export default function CodeApp({ windowId, args }: AppProps) {
   useFrameWindow(frameRef, window, 'Code');
 
   useCloseGuard(async () => {
-    const workbench = frameRef.current?.contentWindow?.nimbusCode;
+    const workbench = frameRef.current?.contentWindow?.pepolCode;
     const dirty = workbench?.dirtyCount() ?? 0;
     if (!workbench || dirty === 0) return true;
     const choice = await showDialog({
