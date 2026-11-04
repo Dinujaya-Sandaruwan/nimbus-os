@@ -1,5 +1,5 @@
 /** Music's keys, while its window has focus. Arrow keys up and down belong to the song rows. */
-import type { KeyboardEvent, RefObject } from 'react';
+import type { KeyboardEvent, MouseEvent, RefObject } from 'react';
 
 import { cycleRepeat, next, previous, skip, togglePlay } from '@/stores/player';
 
@@ -10,6 +10,17 @@ import { SECTIONS } from './sections';
 
 const SEEK_SECONDS = 5;
 const VOLUME_STEP = 0.1;
+
+/**
+ * A button clicked with the mouse hands the keyboard back, so Space goes on playing and pausing
+ * rather than clicking it again. One pressed from the keyboard (`detail` is 0) keeps the focus.
+ */
+export function returnKeysAfterClick(event: MouseEvent<HTMLElement>): void {
+  const target = event.target as HTMLElement;
+  if (event.detail > 0 && target.closest('button, a')) {
+    event.currentTarget.focus({ preventScroll: true });
+  }
+}
 
 export function useShortcuts(root: RefObject<HTMLElement | null>) {
   return (event: KeyboardEvent) => {

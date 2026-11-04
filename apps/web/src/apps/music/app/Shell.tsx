@@ -27,7 +27,7 @@ import { useEnrichCurrent } from './useEnrichCurrent';
 import { useMusicMenus } from './useMusicMenus';
 import { useOpenRequest } from './useOpenRequest';
 import { useSessionPersistence } from './useSessionPersistence';
-import { useShortcuts } from './useShortcuts';
+import { returnKeysAfterClick, useShortcuts } from './useShortcuts';
 import { Views } from './Views';
 import styles from './Shell.module.css';
 
@@ -137,6 +137,7 @@ export function Shell({ args }: { args: Record<string, unknown> | undefined }) {
       data-dropping={dropping || undefined}
       tabIndex={-1}
       onKeyDown={onKeyDown}
+      onClick={returnKeysAfterClick}
       onDragOver={(event) => {
         if (!carriesFiles(event.dataTransfer)) return;
         event.preventDefault();
