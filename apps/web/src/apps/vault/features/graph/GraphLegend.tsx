@@ -13,13 +13,13 @@ export function GraphLegend({ entries, filter, onFilter }: GraphLegendProps) {
   if (!entries.length) return null;
   return (
     <ul className={styles.legend} aria-label="Colours" data-over-graph>
-      {entries.map(({ color, label, query }) => (
+      {entries.map(({ color, label, query, title }) => (
         <li key={query}>
           <button
             type="button"
             className={styles.legendRow}
             aria-pressed={filter === query}
-            title={label}
+            title={title ?? label}
             onClick={() => onFilter(filter === query ? '' : query)}
           >
             <span className={styles.swatch} style={{ background: color }} />
