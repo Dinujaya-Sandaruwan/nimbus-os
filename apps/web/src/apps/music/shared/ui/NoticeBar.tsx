@@ -26,7 +26,12 @@ export function Flash() {
   if (!flash) return null;
   return (
     <div className={styles.flash} role="status">
-      {flash}
+      <span>{flash.text}</span>
+      {flash.action && (
+        <button type="button" onClick={flash.action.run}>
+          {flash.action.label}
+        </button>
+      )}
     </div>
   );
 }

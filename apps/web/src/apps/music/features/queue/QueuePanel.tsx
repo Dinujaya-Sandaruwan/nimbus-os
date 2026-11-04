@@ -4,16 +4,10 @@ import { useState } from 'react';
 
 import { openContextMenu } from '@/shell/menu/context-menu';
 import type { MenuEntry } from '@/shell/menu/types';
-import {
-  clearUpcoming,
-  jumpTo,
-  moveUpcoming,
-  removeFromOrder,
-  usePlayerStore,
-  type Track,
-} from '@/stores/player';
+import { jumpTo, moveUpcoming, removeFromOrder, usePlayerStore, type Track } from '@/stores/player';
 
 import { Cover } from '../../shared/covers/Cover';
+import { clearUpNextWithUndo } from '../../shared/undoable';
 import { songMenu } from '../../shared/ui/songMenu';
 import { PlayingBars, Spinner } from '../../shared/ui/Spinner';
 import { useDelayed } from '../../shared/usePending';
@@ -84,7 +78,7 @@ export function QueuePanel() {
           {repeat === 'all' ? ' · repeats' : ''}
         </span>
         {upcoming.length > 0 && (
-          <button type="button" onClick={clearUpcoming}>
+          <button type="button" onClick={clearUpNextWithUndo}>
             Clear
           </button>
         )}

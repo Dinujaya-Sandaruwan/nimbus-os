@@ -6,7 +6,8 @@ import { useWindow } from '@/shell/window/WindowContext';
 
 import { AddMusicButton } from '../features/library/AddMusic';
 import { goTo, sectionOf, setRenaming, useNavStore } from '../shared/nav';
-import { createPlaylist, deletePlaylist, useMusicStore } from '../shared/store';
+import { createPlaylist, useMusicStore } from '../shared/store';
+import { deletePlaylistWithUndo } from '../shared/undoable';
 
 import { SECTIONS } from './sections';
 import styles from './Sidebar.module.css';
@@ -89,12 +90,7 @@ export function Sidebar({ folder }: { folder: string }) {
                 {
                   label: 'Delete',
                   danger: true,
-                  onSelect: () => {
-                    deletePlaylist(playlist.id);
-                    if (view.kind === 'playlist' && view.id === playlist.id) {
-                      goTo({ kind: 'songs' });
-                    }
-                  },
+                  onSelect: () => deletePlaylistWithUndo(playlist.id),
                 },
               ])
             }

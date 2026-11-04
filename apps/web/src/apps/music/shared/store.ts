@@ -196,6 +196,13 @@ export function deletePlaylist(id: string): void {
   useMusicStore.setState(({ playlists }) => ({ playlists: playlists.filter((p) => p.id !== id) }));
 }
 
+/** Puts back a deleted playlist where it was. */
+export function restorePlaylist(playlist: Playlist, at: number): void {
+  useMusicStore.setState(({ playlists }) => ({
+    playlists: [...playlists.slice(0, at), playlist, ...playlists.slice(at)],
+  }));
+}
+
 /** Adds the songs not on the playlist yet, and says how many that was. */
 export function addToPlaylist(id: string, paths: string[]): number {
   let added = 0;

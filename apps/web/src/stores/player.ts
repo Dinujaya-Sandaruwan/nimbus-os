@@ -624,10 +624,24 @@ export function jumpTo(position: number): void {
   load(true);
 }
 
-/** Forgets everything waiting after the current song. */
-export function clearUpcoming(): void {
-  const { order, position } = usePlayerStore.getState();
+/**
+ * Forgets everything waiting after the current song. Returns how to put it back, which says false
+ * when that queue has since been replaced.
+ */
+export function clearUpcoming(): () => boolean {
+  const { queue, order, position } = usePlayerStore.getState();
+  const cleared = order.slice(position + 1);
   usePlayerStore.setState({ order: order.slice(0, position + 1) });
+  return () => {
+    const now = usePlayerStore.getState();
+    // Songs added since go on the end of the queue, so these indices still hold if the rest match.
+    if (queue.some((track, i) => now.queue[i] !== track)) return false;
+    const keep = now.position + 1;
+    usePlayerStore.setState({
+      order: [...now.order.slice(0, keep), ...cleared, ...now.order.slice(keep)],
+    });
+    return true;
+  };
 }
 
 /** A queue saved earlier, ready to pick up where it was left. */

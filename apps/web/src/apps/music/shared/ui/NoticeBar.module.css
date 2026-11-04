@@ -28,24 +28,47 @@
 }
 
 .flash {
+  display: flex;
+  gap: 12px;
+  align-items: center;
   position: absolute;
   bottom: 88px;
   left: 50%;
   z-index: 25;
   max-width: 80%;
+  box-sizing: border-box;
   padding: 8px 14px;
-  overflow: hidden;
   border-radius: var(--radius-round);
   background: var(--glass-bg-strong);
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(var(--blur-md)) saturate(var(--saturate));
   color: var(--text-primary);
   font-size: var(--text-sm);
-  white-space: nowrap;
-  text-overflow: ellipsis;
   transform: translateX(-50%);
   animation: rise var(--duration-md) var(--ease-out);
   pointer-events: none;
+}
+
+.flash span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.flash button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wash-ink, var(--accent));
+  font: inherit;
+  font-weight: 600;
+  pointer-events: auto;
+}
+
+.flash button:hover {
+  text-decoration: underline;
 }
 
 @keyframes rise {

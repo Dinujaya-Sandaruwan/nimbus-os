@@ -8,9 +8,8 @@ import type { Track } from '@/stores/player';
 import { useCatalogue } from '../../shared/catalogue';
 import { Cover } from '../../shared/covers/Cover';
 import { describeTracks } from '../../shared/model';
-import { goTo, setRenaming, useNavStore } from '../../shared/nav';
+import { setRenaming, useNavStore } from '../../shared/nav';
 import {
-  deletePlaylist,
   movePlaylistSong,
   removeFromPlaylist,
   renamePlaylist,
@@ -18,6 +17,7 @@ import {
 } from '../../shared/store';
 import { EmptyState, PageHeader, PlayActions } from '../../shared/ui/Page';
 import { SongList } from '../../shared/ui/SongList';
+import { deletePlaylistWithUndo } from '../../shared/undoable';
 
 import styles from './PlaylistView.module.css';
 
@@ -118,10 +118,7 @@ export function PlaylistView({ id }: { id: string }) {
             <button
               type="button"
               className={styles.tool}
-              onClick={() => {
-                deletePlaylist(id);
-                goTo({ kind: 'songs' });
-              }}
+              onClick={() => deletePlaylistWithUndo(id)}
             >
               <Trash2 size={13} />
               Delete

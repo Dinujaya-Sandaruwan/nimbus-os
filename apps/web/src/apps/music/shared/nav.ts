@@ -29,7 +29,7 @@ interface NavState {
   /** Something the listener has to act on or wait for, until it clears. */
   notice: Notice | null;
   /** A short confirmation that goes away by itself. */
-  flash: string | null;
+  flash: Notice | null;
   /** The playlist whose name is being edited. */
   renaming: string | null;
 }
@@ -74,12 +74,36 @@ export function setRenaming(id: string | null): void {
 }
 
 const FLASH_MS = 2400;
+/** Long enough to read it, move to the button and press it. */
+const UNDO_MS = 8000;
 let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
-export function flash(text: string): void {
+function show(notice: Notice, ms: number): void {
   clearTimeout(flashTimer);
-  useNavStore.setState({ flash: text });
-  flashTimer = setTimeout(() => useNavStore.setState({ flash: null }), FLASH_MS);
+  useNavStore.setState({ flash: notice });
+  flashTimer = setTimeout(() => useNavStore.setState({ flash: null }), ms);
+}
+
+export function flash(text: string): void {
+  show({ text }, FLASH_MS);
+}
+
+/** Says what just happened, with a way to take it back for a few seconds. */
+export function flashUndo(text: string, undo: () => void): void {
+  show(
+    {
+      text,
+      action: {
+        label: 'Undo',
+        run: () => {
+          clearTimeout(flashTimer);
+          useNavStore.setState({ flash: null });
+          undo();
+        },
+      },
+    },
+    UNDO_MS,
+  );
 }
 
 /** Whether a view is one of a section's pages, for marking it in the sidebar. */
