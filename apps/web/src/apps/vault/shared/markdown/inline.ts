@@ -127,6 +127,23 @@ const ENTITIES: Record<string, string> = {
 };
 
 const isSpace = (char: string | undefined) => char === undefined || /\s/.test(char);
+
+/**
+ * Where math opened by the $ at `open` closes, or -1 if that $ is only a dollar sign. On one
+ * line, with no space just inside the marks and no digit straight after: "$5 and $6" is money.
+ */
+export function inlineMathClose(source: string, open: number): number {
+  const next = source[open + 1];
+  if (isSpace(next) || next === '$') return -1;
+  const line = source.indexOf('\n', open);
+  const stop = line === -1 ? source.length : line;
+  let close = source.indexOf('$', open + 1);
+  while (close !== -1 && close < stop && source[close - 1] === '\\') {
+    close = source.indexOf('$', close + 1);
+  }
+  if (close === -1 || close >= stop) return -1;
+  return isSpace(source[close - 1]) || /\d/.test(source[close + 1] ?? '') ? -1 : close;
+}
 const isWordChar = (char: string | undefined) =>
   char !== undefined && /[\p{L}\p{M}\p{N}]/u.test(char);
 const isPunctuation = (char: string | undefined) =>
@@ -562,19 +579,9 @@ export function parseInline(source: string, depth = 0): Inline[] {
       continue;
     }
 
-    if (char === '$' && !isSpace(next) && next !== '$') {
-      const line = source.indexOf('\n', i);
-      const stop = line === -1 ? source.length : line;
-      let close = source.indexOf('$', i + 1);
-      while (close !== -1 && close < stop && source[close - 1] === '\\') {
-        close = source.indexOf('$', close + 1);
-      }
-      if (
-        close !== -1 &&
-        close < stop &&
-        !isSpace(source[close - 1]) &&
-        !/\d/.test(source[close + 1] ?? '')
-      ) {
+    if (char === '$') {
+      const close = inlineMathClose(source, i);
+      if (close !== -1) {
         push({ type: 'math', text: source.slice(i + 1, close) });
         i = close + 1;
         continue;
