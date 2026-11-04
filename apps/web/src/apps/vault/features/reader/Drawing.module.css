@@ -1,0 +1,47 @@
+.inline :global(.katex) {
+  font-size: 1.08em;
+}
+
+.inlineFailed {
+  color: var(--danger);
+  font-style: normal;
+}
+
+.block {
+  margin: 0.9em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.block :global(.katex-display) {
+  margin: 0;
+}
+
+.block :global(.katex) {
+  font-size: 1.12em;
+}
+
+.failed {
+  margin: 0.9em 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.failedMessage {
+  padding: 10px 14px 6px;
+  color: var(--danger);
+  font-family: var(--font-sans);
+  font-size: 0.875em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.failedSource {
+  margin: 0;
+  overflow-x: auto;
+  padding: 0 14px 12px;
+  font-family: var(--font-mono), var(--font-sans);
+  font-size: 0.875em;
+  line-height: 1.55;
+}

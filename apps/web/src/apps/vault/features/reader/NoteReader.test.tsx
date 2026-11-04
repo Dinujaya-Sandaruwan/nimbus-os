@@ -205,6 +205,20 @@ describe('NoteReader', () => {
     expect(await screen.findByRole('img', { name: 'Pic' })).toHaveAttribute('src', 'blob:pic');
   });
 
+  it('draws math in a line and as a block', async () => {
+    const { container } = show('See $x^2$ here\n\n$$\ny^2\n$$');
+    await waitFor(() => expect(container.querySelectorAll('.katex').length).toBe(2));
+    expect(container.querySelector('[data-line="2"] .katex-display')).not.toBeNull();
+  });
+
+  it('says what’s wrong with a formula and keeps what was written', async () => {
+    const { container } = show('See $x^{$ here\n\n$$\ny^{\n$$');
+    expect(await screen.findByText(/Couldn’t draw this formula\. Expected/)).toBeInTheDocument();
+    expect(screen.getByText('y^{')).toBeInTheDocument();
+    expect(screen.getByText('$x^{$')).toHaveAttribute('title', expect.stringMatching(/^Expected/));
+    expect(container.querySelector('.katex')).toBeNull();
+  });
+
   it('plays sound and video in the browser’s own player, once they’re read', async () => {
     const io = new FakeIo({ '/v/talk.mp3': 'x', '/v/clip.webm': 'x' });
     URL.createObjectURL = vi.fn(() => 'blob:media');

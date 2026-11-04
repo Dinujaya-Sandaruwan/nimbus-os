@@ -12,6 +12,7 @@ import { usePreviewHover } from '../../shared/preview';
 import { usePending } from '../../shared/ui/usePending';
 
 import { Embed } from './Embed';
+import { InlineMath } from './MathView';
 import { useReaderEnv } from './env';
 import { ZoomableImage } from './Lightbox';
 import { flashBlock } from './scroll';
@@ -108,7 +109,7 @@ function InlineNode({ node }: { node: Inline }) {
     case 'code':
       return <code className={styles.inlineCode}>{node.text}</code>;
     case 'math':
-      return <code className={styles.inlineMath}>{node.text}</code>;
+      return <InlineMath text={node.text} />;
     case 'link':
       return (
         <a

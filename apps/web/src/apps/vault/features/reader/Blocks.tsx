@@ -23,6 +23,7 @@ import { plainText, type Inline } from '../../shared/markdown/inline';
 
 import { CodeBlock } from './CodeBlock';
 import { useReaderEnv } from './env';
+import { BlockMath } from './MathView';
 import { Inlines } from './Inlines';
 import { HtmlBlock } from './HtmlBlock';
 import styles from './Reader.module.css';
@@ -93,11 +94,7 @@ function BlockView({ block }: { block: Block }) {
     case 'code':
       return <CodeBlock language={block.language} text={block.text} line={block.line} />;
     case 'math':
-      return (
-        <pre data-line={block.line} className={styles.mathBlock}>
-          <code>{block.text}</code>
-        </pre>
-      );
+      return <BlockMath text={block.text} line={block.line} />;
     case 'table':
       return (
         <div data-line={block.line} className={styles.tableWrap}>
