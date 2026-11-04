@@ -17,6 +17,18 @@ const FRAME_HEIGHT = 28;
 const INTERACTIVE =
   'a,button,summary,input,textarea,select,label,img,video,audio,[role="button"],[data-note-target]';
 
+/** Room along a box's bottom for its scrollbar, including one that floats over its content. */
+const SCROLLBAR_BAND = 16;
+
+/** A press on the scrollbar of a wide diagram or formula is for scrolling, not for the caret. */
+function isOnSideScrollbar(event: Event) {
+  const { target } = event;
+  if (!(event instanceof MouseEvent) || !(target instanceof Element)) return false;
+  if (target.scrollWidth <= target.clientWidth) return false;
+  if (!/auto|scroll/.test(getComputedStyle(target).overflowX)) return false;
+  return event.clientY >= target.getBoundingClientRect().bottom - SCROLLBAR_BAND;
+}
+
 /** A property set to a new value, as a change to only what differs, for the caret and undo. */
 export function propertyChange(
   state: EditorState,
@@ -140,6 +152,7 @@ export class DrawnWidget extends WidgetType {
   }
   override ignoreEvent(event: Event) {
     if (this.kind === 'properties') return true;
+    if (isOnSideScrollbar(event)) return true;
     return event.target instanceof Element && event.target.closest(INTERACTIVE) !== null;
   }
 }

@@ -148,6 +148,38 @@ describe('blocks the reader draws in the editor', () => {
   });
 });
 
+describe('a wide drawing in the editor', () => {
+  const wideBox = () => {
+    const box = document.createElement('div');
+    box.style.overflowX = 'auto';
+    document.body.append(box);
+    Object.defineProperty(box, 'scrollWidth', { value: 760, configurable: true });
+    Object.defineProperty(box, 'clientWidth', { value: 550 });
+    box.getBoundingClientRect = () => new DOMRect(0, 100, 550, 200);
+    return box;
+  };
+  const pressAt = (box: Element, clientY: number) => {
+    const press = new MouseEvent('mousedown', { bubbles: true, clientY });
+    box.dispatchEvent(press);
+    return press;
+  };
+  const widget = new DrawnWidget('blocks', 'source', true, '');
+
+  it('leaves a press on its scrollbar to the scrollbar, not the caret', () => {
+    const box = wideBox();
+    expect(widget.ignoreEvent(pressAt(box, 295))).toBe(true);
+    box.remove();
+  });
+
+  it('still takes a press on the drawing itself as a place for the caret', () => {
+    const box = wideBox();
+    expect(widget.ignoreEvent(pressAt(box, 150))).toBe(false);
+    Object.defineProperty(box, 'scrollWidth', { value: 550 });
+    expect(widget.ignoreEvent(pressAt(box, 295))).toBe(false);
+    box.remove();
+  });
+});
+
 describe('comments', () => {
   const hiddenRanges = (state: EditorState) => {
     const found: string[] = [];
