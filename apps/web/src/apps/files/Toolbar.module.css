@@ -137,6 +137,11 @@
   .search[data-filled] input {
     opacity: 1;
   }
+
+  /* The field says what's being searched for, and the title would only be cut to a letter. */
+  .toolbar:has(.search:focus-within, .search[data-filled]) .toolbarTitle {
+    display: none;
+  }
 }
 
 @container files-pane (max-width: 400px) {
