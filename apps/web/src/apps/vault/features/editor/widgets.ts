@@ -3,11 +3,13 @@ import { syntaxTree } from '@codemirror/language';
 import type { EditorState, TransactionSpec } from '@codemirror/state';
 
 import { imageType, isImagePath } from '../../shared/images';
+import { mediaKind } from '../../shared/media';
 import { sliceBlock, sliceHeading } from '../../shared/markdown/blocks';
 import { imageSize, parseInline, plainText, type NoteRef } from '../../shared/markdown/inline';
 import { fileName, isNote, noteTitle } from '../../shared/resolve';
 
 import { editorEnv, type EditorEnv } from './env';
+import { MediaWidget } from './mediaWidget';
 
 const COPIED_MS = 1400;
 const PREVIEW_LINES = 6;
@@ -415,6 +417,12 @@ export function embedWidget(env: EditorEnv | null, ref: NoteRef): WidgetType {
   if (isNote(to)) {
     const title = ref.alias ?? (place ? `${noteTitle(to)} › ${place}` : noteTitle(to));
     return new NoteEmbedWidget(ref, title, embedPreview(env?.index.textOf(to) ?? null, ref));
+  }
+  const kind = mediaKind(to);
+  if (kind) {
+    const size = imageSize(ref.alias ?? '');
+    const name = size ? fileName(to) : (ref.alias ?? fileName(to));
+    return new MediaWidget(to, kind, name, size?.width ?? null);
   }
   return new AttachmentWidget(to);
 }

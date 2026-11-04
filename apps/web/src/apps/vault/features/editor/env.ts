@@ -9,7 +9,7 @@ import type { VaultIo, VaultNavigator } from '../../shared/types';
 export interface EditorEnv {
   rel: string;
   root: string;
-  io: Pick<VaultIo, 'read'>;
+  io: Pick<VaultIo, 'read'> & Partial<Pick<VaultIo, 'stat' | 'streamUrl'>>;
   index: Pick<VaultIndex, 'subscribe' | 'textOf' | 'getSnapshot'>;
   nav: VaultNavigator;
   /** The path a link's target leads to, if any. */

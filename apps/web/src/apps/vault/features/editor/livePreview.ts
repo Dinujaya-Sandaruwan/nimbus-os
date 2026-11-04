@@ -37,6 +37,7 @@ import {
   PlaceWidget,
   releaseImages,
 } from './widgets';
+import { releaseMedia } from './mediaWidget';
 
 const HIDE = Decoration.replace({});
 const BULLET = Decoration.replace({ widget: new BulletWidget() });
@@ -582,6 +583,7 @@ export const livePreview = ViewPlugin.fromClass(
     }
     destroy() {
       releaseImages(this.view);
+      releaseMedia(this.view);
     }
   },
   { decorations: (plugin) => plugin.decorations },
