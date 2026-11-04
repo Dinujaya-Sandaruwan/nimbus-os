@@ -172,9 +172,11 @@ export function Shell({ args }: { args: Record<string, unknown> | undefined }) {
         {!compact && (stream || panel) && (
           <aside className={styles.rail}>
             {stream && <ArtWell track={track} priority={SLOT_RAIL} className={styles.railWell} />}
-            <div className={styles.railPanels}>
-              <Panels lyrics={lyrics} closable={panel !== null} />
-            </div>
+            {panel && (
+              <div className={styles.railPanels}>
+                <Panels lyrics={lyrics} closable />
+              </div>
+            )}
           </aside>
         )}
       </div>
