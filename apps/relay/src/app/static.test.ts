@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { cacheControl, contentType, fileFor } from './static.js';
+import { APP_CSP, cacheControl, contentType, fileFor } from './static.js';
 
 describe('fileFor', () => {
   const root = join('/srv', 'nimbus', 'web');
@@ -43,5 +44,16 @@ describe('cacheControl', () => {
     expect(cacheControl('/images/rootfs/0a1b2c.bin.zst')).toMatch(/immutable/);
     expect(cacheControl('/images/manifest.json')).toBe('no-cache');
     expect(cacheControl('/')).toBe('no-cache');
+  });
+});
+
+describe('APP_CSP', () => {
+  it('is the policy the deployment guide gives, so Music’s player works in both', () => {
+    const guide = readFileSync(new URL('../../../../docs/deploy.md', import.meta.url), 'utf8');
+    const given = [...guide.matchAll(/Content-Security-Policy "([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(given.length).toBeGreaterThanOrEqual(2);
+    for (const policy of given) expect(policy).toBe(APP_CSP);
   });
 });
