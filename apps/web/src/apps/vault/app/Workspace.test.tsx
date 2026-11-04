@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WindowContext, type WindowHandle } from '@/shell/window/WindowContext';
+import { fs, type FileEntry } from '@/system/fs';
 
 import { preloadNoteEditor } from '../features/editor/preload';
 import { stubEditorLayout, typeInEditor } from '../features/editor/testing';
@@ -215,8 +216,10 @@ describe('Workspace', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('isn’t here yet');
     expect(screen.queryByRole('tree')).not.toBeInTheDocument();
     io.put('/v/Alpha.md', '# Hello');
-    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    const stat = vi.spyOn(fs, 'stat').mockResolvedValue({} as FileEntry);
+    fireEvent.click(screen.getByRole('button', { name: 'Create v' }));
     expect(await noteRow('Alpha')).toBeInTheDocument();
+    stat.mockRestore();
   });
 
   it('never says a vault has no notes before it’s finished looking', async () => {

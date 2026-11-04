@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useWindow } from '@/shell/window/WindowContext';
 import { notify } from '@/stores/notifications';
 import { fs } from '@/system/fs';
-import { basename, displayPath } from '@/system/fs/paths';
+import { basename, dirname, displayPath } from '@/system/fs/paths';
 
 import type { VaultIndex } from '../shared/data/VaultIndex';
 import type { IndexSnapshot } from '../shared/types';
@@ -35,10 +35,17 @@ const checkAgain = (index: VaultIndex) =>
     index.recheck();
   });
 
+/** Makes a folder and any missing above it. One already there is fine: it may have just appeared. */
+async function makeFolder(path: string): Promise<void> {
+  if (await fs.stat(path)) return;
+  await makeFolder(dirname(path));
+  await fs.mkdir(path);
+}
+
 /** Makes the missing folder and opens it, so a new machine can start writing. */
 async function createVault(root: string, index: VaultIndex) {
   try {
-    await fs.mkdir(root);
+    await makeFolder(root);
   } catch (error) {
     notify({
       appId: 'vault',

@@ -8,13 +8,14 @@ import type { IndexSnapshot } from '../shared/types';
 import { VaultProblem } from './VaultProblem';
 
 const mkdir = vi.hoisted(() => vi.fn<(path: string) => Promise<void>>());
+const stat = vi.hoisted(() => vi.fn<(path: string) => Promise<object | null>>());
 const notify = vi.hoisted(() => vi.fn());
 
 vi.mock('@/shell/window/WindowContext', () => ({
   useWindow: () => ({ startDrag: vi.fn() }),
 }));
 vi.mock('@/stores/notifications', () => ({ notify }));
-vi.mock('@/system/fs', () => ({ fs: { home: () => '/home/ada', mkdir } }));
+vi.mock('@/system/fs', () => ({ fs: { home: () => '/home/ada', mkdir, stat } }));
 
 function makeIndex() {
   const listeners = new Set<() => void>();
@@ -37,6 +38,10 @@ const snapshot = (status: string, error?: string) =>
 describe('VaultProblem', () => {
   beforeEach(() => {
     mkdir.mockReset();
+    stat.mockReset();
+    stat.mockImplementation((path) =>
+      Promise.resolve(path === '/home/ada/Documents' || path === '/home/ada' ? {} : null),
+    );
     notify.mockReset();
   });
   afterEach(cleanup);
@@ -54,6 +59,37 @@ describe('VaultProblem', () => {
     });
     expect(mkdir).toHaveBeenCalledWith('/home/ada/Documents/My Notes');
     expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('opens a folder that appeared by itself rather than failing to make it', async () => {
+    stat.mockResolvedValue({});
+    const { index, recheck } = makeIndex();
+    render(<VaultProblem snapshot={snapshot('missing')} index={index} onOpenVault={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create My Notes' }));
+
+    await waitFor(() => {
+      expect(recheck).toHaveBeenCalledOnce();
+    });
+    expect(mkdir).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('makes the folders above the vault when they are missing too', async () => {
+    stat.mockImplementation((path) => Promise.resolve(path === '/home/ada' ? {} : null));
+    mkdir.mockResolvedValue();
+    const { index, recheck } = makeIndex();
+    render(<VaultProblem snapshot={snapshot('missing')} index={index} onOpenVault={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create My Notes' }));
+
+    await waitFor(() => {
+      expect(recheck).toHaveBeenCalledOnce();
+    });
+    expect(mkdir.mock.calls.map(([path]) => path)).toEqual([
+      '/home/ada/Documents',
+      '/home/ada/Documents/My Notes',
+    ]);
   });
 
   it('says so when the folder can not be made', async () => {
