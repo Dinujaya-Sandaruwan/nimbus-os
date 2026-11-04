@@ -37,6 +37,7 @@ import {
   PlaceWidget,
   releaseImages,
 } from './widgets';
+import { MathWidget } from './mathWidget';
 import { releaseMedia } from './mediaWidget';
 
 const HIDE = Decoration.replace({});
@@ -71,6 +72,7 @@ const TAG = Decoration.mark({ class: 'cm-vTag' });
 const ORDERED_MARK = Decoration.mark({ class: 'cm-vOrderedMark' });
 const COMMENT = Decoration.mark({ class: 'cm-vComment' });
 const FOOTNOTE = Decoration.mark({ class: 'cm-vFootnoteSource' });
+const MATH_SOURCE = Decoration.mark({ class: 'cm-vMathSource' });
 
 const HEADING = /^ATXHeading([1-6])$/;
 const SETEXT = /^SetextHeading([12])$/;
@@ -211,6 +213,20 @@ export function buildLiveDecorations(state: EditorState, from: number, to: numbe
             hide(Math.max(a, lineFrom), Math.min(b, lineTo));
           });
         }
+        return false;
+      }
+
+      case 'MathBlock':
+        out.push(MATH_SOURCE.range(node.from, node.to));
+        return false;
+
+      case 'InlineMath': {
+        if (isSpanRevealed(state, node.from, node.to)) {
+          out.push(MATH_SOURCE.range(node.from, node.to));
+          return false;
+        }
+        const text = doc.sliceString(node.from + 1, node.to - 1);
+        out.push(Decoration.replace({ widget: new MathWidget(text) }).range(node.from, node.to));
         return false;
       }
 

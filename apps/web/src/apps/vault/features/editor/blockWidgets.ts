@@ -16,6 +16,7 @@ type TableBlock = Extract<Block, { type: 'table' }>;
 const ROW_HEIGHT = 34;
 const CALLOUT = /^ {0,3}> ?\[![^\]\s]+\]/;
 const HIDDEN = Decoration.replace({ block: true });
+const DRAWN_BLOCKS = new Set(['HTMLBlock', 'MathBlock']);
 
 /** A table drawn as a table. Clicking anywhere but a link puts the caret in, which unpacks it. */
 class TableWidget extends WidgetType {
@@ -77,7 +78,7 @@ function commentEnd(doc: Text, from: number): number | null {
 }
 
 /**
- * Tables, callouts, raw HTML, comments and frontmatter replace whole lines, which only a
+ * Tables, callouts, raw HTML, math, comments and frontmatter replace whole lines, which only a
  * state field may do. Top-level nodes only, so this stays cheap on a long note. Exported
  * for tests.
  */
@@ -132,12 +133,14 @@ export function buildBlockDecorations(state: EditorState): DecorationSet {
             to,
           ),
         );
-      } else if (env?.draw && (name === 'Blockquote' || name === 'HTMLBlock')) {
+      } else if (env?.draw && (name === 'Blockquote' || DRAWN_BLOCKS.has(name))) {
         if (name === 'Blockquote' && !CALLOUT.test(doc.lineAt(from).text)) continue;
         const source = doc.sliceString(from, to);
         const { blocks } = parseNote(source);
         const type = blocks[0]?.type;
-        if (blocks.length !== 1 || (type !== 'callout' && type !== 'html')) continue;
+        if (blocks.length !== 1 || (type !== 'callout' && type !== 'html' && type !== 'math')) {
+          continue;
+        }
         drawn('blocks', source, from, to);
       }
     } while (cursor.nextSibling());

@@ -1,6 +1,7 @@
 import { safeHref, type Inline, type NoteRef } from '../../shared/markdown/inline';
 
 import type { EditorEnv } from './env';
+import { mathElement } from './mathWidget';
 
 function refLabel(ref: NoteRef): string {
   if (ref.alias) return ref.alias;
@@ -40,8 +41,9 @@ export function inlinesToDom(nodes: readonly Inline[], env: EditorEnv | null): (
       case 'mark':
         return span('cm-vMark', inlinesToDom(node.children, env));
       case 'code':
-      case 'math':
         return span('cm-vInlineCode', [node.text]);
+      case 'math':
+        return mathElement(node.text);
       case 'link': {
         const link = span('cm-vLink', inlinesToDom(node.children, env));
         const href = safeHref(node.href);

@@ -61,6 +61,14 @@ describe('blocks the reader draws in the editor', () => {
     expect(sourcesDrawn(view.state)).toEqual([callout]);
   });
 
+  it('draws a math block through the reader, until the caret goes in', () => {
+    const { draw } = drawing();
+    const math = '$$\nx^2\n$$';
+    const doc = `before\n\n${math}\n\nafter`;
+    expect(sourcesDrawn(viewOf(doc, draw).state)).toEqual([math]);
+    expect(sourcesDrawn(viewOf(doc, draw, doc.indexOf('x^2')).state)).toEqual([]);
+  });
+
   it('leaves a plain quote to the live preview', () => {
     const { draw } = drawing();
     expect(sourcesDrawn(viewOf('> just a quote', draw).state)).toEqual([]);

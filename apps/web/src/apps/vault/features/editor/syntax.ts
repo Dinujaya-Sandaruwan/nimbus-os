@@ -6,13 +6,16 @@ import {
   GFM,
   parseCode,
   parser as commonmark,
+  type BlockContext,
   type InlineContext,
+  type Line,
   type MarkdownConfig,
 } from '@lezer/markdown';
 
 import { parserForFence } from '../../shared/highlight/engine';
 import { codeHighlighter } from '../../shared/highlight/tags';
 import { parseFrontmatter, type Frontmatter } from '../../shared/markdown/frontmatter';
+import { inlineMathClose } from '../../shared/markdown/inline';
 
 const OPEN_BRACKET = 91;
 const BANG = 33;
@@ -20,6 +23,7 @@ const EQUALS = 61;
 const HASH = 35;
 const PERCENT = 37;
 const CARET = 94;
+const DOLLAR = 36;
 
 const MARKED_TASK = /^\[[^\s\]xX^]\][ \t]/;
 const FOOTNOTE_REF = /^\[\^[^\]\s]+\]/;
@@ -38,6 +42,21 @@ const PUNCTUATION = /[!-/:-@[-`{-~\p{P}\p{S}]/u;
 const HIGHLIGHT_DELIMITER = { resolve: 'Highlight', mark: 'HighlightMark' };
 const TAG = /^#[\p{L}\p{M}\p{N}_/-]+/u;
 
+/** Whether this line opens a math block: $$, with a later line or this one to close it. */
+function mathStartsAt(cx: BlockContext, line: Line): boolean {
+  const text = line.text.slice(line.pos);
+  if (!text.startsWith('$$') || line.indent - line.baseIndent >= 4) return false;
+  const trimmed = text.trim();
+  if (trimmed.length > 4 && trimmed.endsWith('$$')) return true;
+  const lineEnd = cx.lineStart + line.text.length;
+  // Block parsers can only peek one line ahead by the public API, and this can't be undone.
+  const { input } = cx as unknown as {
+    input: { read(from: number, to: number): string; length: number };
+  };
+  const rest = input.read(lineEnd, input.length);
+  return rest.split('\n').some((later) => later.trim().endsWith('$$'));
+}
+
 /** What Obsidian adds to Markdown that the stock parser reads as plain text. */
 const vaultSyntax: MarkdownConfig = {
   defineNodes: [
@@ -51,6 +70,8 @@ const vaultSyntax: MarkdownConfig = {
     { name: 'FootnoteRef' },
     { name: 'FootnoteDef', block: true },
     { name: 'FootnoteMark', style: t.processingInstruction },
+    { name: 'InlineMath' },
+    { name: 'MathBlock', block: true },
   ],
   parseBlock: [
     {
@@ -73,6 +94,26 @@ const vaultSyntax: MarkdownConfig = {
               },
             }
           : null,
+    },
+    {
+      name: 'MathBlock',
+      before: 'LinkReference',
+      // As for the reader: it cuts a paragraph short, and only if something closes it.
+      endLeaf: (cx, line) => mathStartsAt(cx, line),
+      parse(cx, line) {
+        if (!mathStartsAt(cx, line)) return false;
+        const from = cx.lineStart + line.pos;
+        let to = cx.lineStart + line.text.length;
+        const first = line.text.slice(line.pos).trim();
+        let closed = first.length > 4 && first.endsWith('$$');
+        while (!closed && cx.nextLine() && line.depth >= cx.depth) {
+          to = cx.lineStart + line.text.length;
+          closed = line.text.trim().endsWith('$$');
+        }
+        if (closed) cx.nextLine();
+        cx.addElement(cx.elt('MathBlock', from, to));
+        return true;
+      },
     },
     {
       name: 'FootnoteDef',
@@ -104,6 +145,14 @@ const vaultSyntax: MarkdownConfig = {
     },
   ],
   parseInline: [
+    {
+      name: 'InlineMath',
+      parse(cx, next, pos) {
+        if (next !== DOLLAR) return -1;
+        const close = inlineMathClose(cx.slice(pos, cx.end), 0);
+        return close === -1 ? -1 : cx.addElement(cx.elt('InlineMath', pos, pos + close + 1));
+      },
+    },
     {
       name: 'VaultComment',
       parse(cx, next, pos) {

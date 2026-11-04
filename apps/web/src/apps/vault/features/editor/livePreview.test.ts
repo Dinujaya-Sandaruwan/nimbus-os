@@ -8,6 +8,7 @@ import type { VaultIndex } from '../../shared/data/VaultIndex';
 import { buildBlockDecorations } from './blockWidgets';
 import { editorEnv, type EditorEnv } from './env';
 import { buildLiveDecorations } from './livePreview';
+import { MathWidget } from './mathWidget';
 import { revealField, setPointerDown } from './reveal';
 import { noteLanguage } from './syntax';
 import { CheckboxWidget, fencedTextAt, toggleTaskAt } from './widgets';
@@ -73,6 +74,24 @@ const classesOnLine = (state: EditorState, line: number) => {
     .map((item) => item.className)
     .join(' ');
 };
+
+describe('math in live preview', () => {
+  const doc = 'So $x^2$ holds';
+
+  it('draws a formula away from the caret, and shows its source under it', () => {
+    const away = drawn(withCaret(doc, 0)).filter((piece) => piece.widget);
+    expect(away).toHaveLength(1);
+    expect(away[0]?.text).toBe('$x^2$');
+    expect(away[0]?.widget).toBeInstanceOf(MathWidget);
+    const under = drawn(withCaret(doc, 5));
+    expect(under.some((piece) => piece.widget instanceof MathWidget)).toBe(false);
+    expect(under.find((piece) => piece.text === '$x^2$')?.className).toContain('cm-vMathSource');
+  });
+
+  it('leaves money as it is', () => {
+    expect(drawn(withCaret('From $5 to $6', 0)).some((piece) => piece.widget)).toBe(false);
+  });
+});
 
 describe('which markup is hidden', () => {
   const doc = '**one**\n**two**\n**three**';

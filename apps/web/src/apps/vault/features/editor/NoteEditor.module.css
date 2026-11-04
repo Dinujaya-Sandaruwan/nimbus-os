@@ -484,6 +484,21 @@
   border-radius: var(--radius-md);
 }
 
+.editor :global(.cm-content) :global(.cm-vMath) :global(.katex) {
+  font-size: 1.08em;
+}
+
+.editor :global(.cm-content) :global(.cm-vMathPending),
+.editor :global(.cm-content) :global(.cm-vMathFailed),
+.editor :global(.cm-content) :global(.cm-vMathSource) {
+  font-family: var(--font-mono), var(--font-sans);
+  font-size: 0.875em;
+}
+
+.editor :global(.cm-content) :global(.cm-vMathFailed) {
+  color: var(--danger);
+}
+
 .editor :global(.cm-content) :global(.cm-vMedia) {
   display: block;
 }
