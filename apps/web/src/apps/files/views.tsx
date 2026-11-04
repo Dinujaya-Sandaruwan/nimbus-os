@@ -197,7 +197,7 @@ export function ListView({
               {modifiedText(entry.mtime, (date) => dateFormat.format(date))}
             </span>
             <span data-column="size">
-              {type.category === 'folder' ? '--' : formatBytes(entry.size)}
+              {type.category === 'folder' ? '—' : formatBytes(entry.size)}
             </span>
             <span data-column="kind">{type.kind}</span>
           </div>
