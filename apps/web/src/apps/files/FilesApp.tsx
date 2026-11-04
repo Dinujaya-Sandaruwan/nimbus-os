@@ -758,7 +758,11 @@ export default function FilesApp({ args }: AppProps) {
             editing={editingPath}
             onEditingChange={(editing) => {
               setEditingPath(editing);
-              if (!editing) contentRef.current?.focus({ preventScroll: true });
+              if (editing) return;
+              // A shut folder's keys belong to its password field.
+              const pane = contentRef.current;
+              const field = pane?.querySelector<HTMLElement>('input[type="password"]');
+              (field ?? pane)?.focus({ preventScroll: true });
             }}
             onNavigate={navigate}
             onReveal={reveal}
