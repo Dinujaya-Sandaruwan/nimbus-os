@@ -84,7 +84,8 @@ export function QuickLook({ entry, home, onClose, onOpen }: QuickLookProps) {
       className={styles.quickLookBackdrop}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      // It's gone as soon as it's dismissed, so a click during the fade reaches what's underneath.
+      exit={{ opacity: 0, pointerEvents: 'none' }}
       onClick={onClose}
     >
       <motion.div
