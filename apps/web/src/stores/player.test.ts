@@ -168,6 +168,15 @@ describe('player', () => {
     expect(currentTrack()?.title).toBe('soon');
   });
 
+  it('moves a waiting song up instead of queueing it twice', () => {
+    inOrder();
+    playTracks(three(), 0);
+    playNext([episode('three')]);
+    expect(titles()).toEqual(['one', 'three', 'two']);
+    playNext([episode('one')]);
+    expect(titles()).toEqual(['one', 'one', 'three', 'two']);
+  });
+
   it('removes and reorders only what is waiting', () => {
     inOrder();
     playTracks(three(), 1);

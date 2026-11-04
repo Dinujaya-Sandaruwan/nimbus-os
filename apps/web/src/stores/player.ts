@@ -590,12 +590,14 @@ function appended(tracks: Track[]): number[] {
   return tracks.map((_, i) => queue.length + i);
 }
 
-/** Plays `tracks` straight after the current song. */
+/** Plays `tracks` straight after the current song. A song already waiting moves up, rather than coming round twice. */
 export function playNext(tracks: Track[]): void {
+  const paths = new Set(tracks.map((track) => track.path));
   const indices = appended(tracks);
-  const { order, position } = usePlayerStore.getState();
+  const { queue, order, position } = usePlayerStore.getState();
+  const waiting = order.slice(position + 1).filter((i) => !paths.has(queue[i]?.path ?? ''));
   usePlayerStore.setState({
-    order: [...order.slice(0, position + 1), ...indices, ...order.slice(position + 1)],
+    order: [...order.slice(0, position + 1), ...indices, ...waiting],
   });
 }
 
