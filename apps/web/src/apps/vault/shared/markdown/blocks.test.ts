@@ -136,6 +136,12 @@ describe('parseNote', () => {
   it('reads math blocks', () => {
     expect(blocks('$$\nx^2\n$$')[0]).toMatchObject({ type: 'math', text: 'x^2' });
     expect(blocks('$$x$$')[0]).toMatchObject({ type: 'math', text: 'x' });
+    expect(blocks('$$\na\nb$$\n\nAfter')[1]).toMatchObject({ type: 'paragraph' });
+  });
+
+  it('reads a $$ that never closes as text, not as all that follows', () => {
+    const found = blocks('$$\nNothing closes this\n\n# Heading\n\nAfter');
+    expect(found.map((block) => block.type)).toEqual(['paragraph', 'heading', 'paragraph']);
   });
 
   it('copes with Windows line ends', () => {

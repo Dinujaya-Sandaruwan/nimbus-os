@@ -189,13 +189,17 @@ function parseBlocks(lines: Line[], footnotes: Footnote[]): Block[] {
         i++;
         continue;
       }
-      const body = [trimmed.slice(2)];
-      i++;
-      while (i < lines.length && !lineAt(i).trim().endsWith('$$')) body.push(lineAt(i++));
-      body.push(lineAt(i).trim().replace(/\$\$$/, ''));
-      i++;
-      blocks.push({ type: 'math', text: body.join('\n').trim(), line: at });
-      continue;
+      // With no closing line it's only text, or a stray $$ would swallow the rest of the note.
+      let end = i + 1;
+      while (end < lines.length && !lineAt(end).trim().endsWith('$$')) end++;
+      if (end < lines.length) {
+        const body = [trimmed.slice(2)];
+        for (let inner = i + 1; inner < end; inner++) body.push(lineAt(inner));
+        body.push(lineAt(end).trim().replace(/\$\$$/, ''));
+        i = end + 1;
+        blocks.push({ type: 'math', text: body.join('\n').trim(), line: at });
+        continue;
+      }
     }
 
     if (line.startsWith('%%')) {
