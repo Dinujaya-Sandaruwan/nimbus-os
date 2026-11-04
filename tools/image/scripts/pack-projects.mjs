@@ -2,9 +2,12 @@
 // Packs the language and framework folders of the Development Tools folder into
 // a tree the desktop merges into the guest's home folder (system/vm/worker/merge-tree.ts).
 //
-// Usage: node pack-projects.mjs [--dry-run] [--list=FILE]
+// Usage: node pack-projects.mjs [--dry-run] [--list=FILE] [--without-locked]
 //
 // --list writes every path that goes in, with its size, for review before a deploy.
+// --without-locked leaves out the password protected projects (lockedProjects in the config).
+// A lock only stops people in the desktop, and a server hands these files to anyone who asks,
+// so this is the pack for a public deployment.
 //
 // projects.config.json says which folders go in. Inside a git repository only
 // what git would keep counts, so ignored data and builds stay behind.
@@ -17,7 +20,7 @@
 //   <hash>.bin.zst file contents, stored once each and fetched when first read
 // and the list of what was left out to tools/image/projects-report.txt.
 import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { lstat, mkdir, readFile, readdir, readlink, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -49,6 +52,7 @@ const run = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
 const dryRun = process.argv.includes('--dry-run');
 const listPath = process.argv.find((arg) => arg.startsWith('--list='))?.slice('--list='.length);
+const withoutLocked = process.argv.includes('--without-locked');
 
 const config = JSON.parse(await readFile(join(here, '..', 'projects.config.json'), 'utf8'));
 const repo = resolve(here, '..', '..', '..');
@@ -61,6 +65,7 @@ const withHistory = new Set(config.withHistory);
 const keep = config.demoPasswords ?? [];
 /** Invented data a project ships to try it with, named one file at a time. */
 const sampleData = new Set(config.sampleData ?? []);
+const leftOut = new Set(withoutLocked ? config.lockedProjects : []);
 
 /** The emulator reads a whole file into memory the first time it's opened. */
 const MAX_FILE = 20 * 1024 * 1024;
@@ -80,6 +85,7 @@ const report = {
   redacted: [],
   tooLarge: [],
   unreadable: [],
+  locked: [],
 };
 const limit = limiter(CONCURRENT);
 const blobs = blobStore({
@@ -232,6 +238,10 @@ async function listProjects(name) {
   for (const entry of await readdir(base)) {
     if (isAlwaysSkipped(entry) || entry === '.git') continue;
     const path = join(base, entry);
+    if (leftOut.has(`${name}/${entry}`)) {
+      report.locked.push(`${name}/${entry}`);
+      continue;
+    }
     const st = await lstat(path);
     if (!st.isDirectory()) {
       tree[entry] = null;
@@ -240,6 +250,12 @@ async function listProjects(name) {
     }
   }
   return tree;
+}
+
+// Files of the last pack would stay on the server, where they can still be fetched.
+if (withoutLocked && !dryRun && existsSync(outDir) && readdirSync(outDir).length > 0) {
+  console.error(`--without-locked needs an empty folder. Delete ${outDir} first.`);
+  process.exit(1);
 }
 
 if (!dryRun) await mkdir(outDir, { recursive: true });
@@ -285,6 +301,9 @@ const lines = [
   '',
   `Unreadable (${report.unreadable.length}):`,
   ...report.unreadable.sort(),
+  '',
+  `Password protected, left out by --without-locked (${report.locked.length}):`,
+  ...report.locked.sort(),
   '',
 ];
 await writeFile(reportPath, lines.join('\n'));

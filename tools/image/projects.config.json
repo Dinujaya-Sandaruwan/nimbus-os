@@ -96,5 +96,22 @@
   "sampleData": [
     "Shell Scripts/logsift/samples/access.log",
     "Shell Scripts/logsift/samples/syslog.log"
+  ],
+  "lockedProjects": [
+    "Next JS/inventry-management-system",
+    "Next JS/whatsapp-manager",
+    "Node Back-End/Builk-send-emails",
+    "Python/akshi-the-robot",
+    "Python/akshi-web-app",
+    "Python/akshi-robot-main",
+    "React/Caissa",
+    "React/Caissa Course Platform",
+    "React/Caissa-3D-World",
+    "React/chesser",
+    "React/cpannel",
+    "React/internship management system",
+    "React/inventory-management-system",
+    "React/inventry-management-system",
+    "React/Inventry-manatement-system"
   ]
 }
