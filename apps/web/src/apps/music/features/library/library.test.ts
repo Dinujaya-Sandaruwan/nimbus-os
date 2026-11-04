@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { currentTag, titleFromName } from './library';
+import { currentTag, namesFromFile, titleFromName } from './library';
 
 describe('currentTag', () => {
   it('shows sample songs made before the rename under the new name', () => {
@@ -11,6 +11,24 @@ describe('currentTag', () => {
   it('leaves everything else alone', () => {
     expect(currentTag('Nimbus')).toBe('Nimbus');
     expect(currentTag(undefined)).toBeUndefined();
+  });
+});
+
+describe('namesFromFile', () => {
+  it('reads the singer and the song from a file with no tags', () => {
+    expect(namesFromFile('Some Band - Some Song.mp3')).toEqual({
+      artist: 'Some Band',
+      title: 'Some Song',
+    });
+    expect(namesFromFile('01 - Some Band - Some Song.mp3')).toEqual({
+      artist: 'Some Band',
+      title: 'Some Song',
+    });
+  });
+
+  it('leaves a plain name as the title', () => {
+    expect(namesFromFile('01 - Night Drive.mp3')).toEqual({ title: 'Night Drive' });
+    expect(namesFromFile('Half-Time Show.mp3')).toEqual({ title: 'Half-Time Show' });
   });
 });
 

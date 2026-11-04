@@ -42,6 +42,14 @@ export function titleFromName(name: string): string {
   return title || stem(name);
 }
 
+/** What a file's name says when the file has no tags: "Some Band - Some Song.mp3" names both. */
+export function namesFromFile(name: string): { title: string; artist?: string } {
+  const title = titleFromName(name);
+  const at = title.indexOf(' - ');
+  if (at <= 0 || at + 3 >= title.length) return { title };
+  return { artist: title.slice(0, at).trim(), title: title.slice(at + 3).trim() };
+}
+
 interface Cached {
   version: string;
   /** Inode, to notice when the file is rewritten in place. */
@@ -75,10 +83,11 @@ async function readTrack(entry: FileEntry): Promise<Track> {
   } catch {
     // Unreadable or odd files still appear, named after the file.
   }
+  const named = namesFromFile(entry.name);
   const track: Track = {
     path: entry.path,
-    title: tags.title ?? titleFromName(entry.name),
-    artist: currentTag(tags.artist ?? tags.albumArtist) ?? 'Unknown Artist',
+    title: tags.title ?? named.title,
+    artist: currentTag(tags.artist ?? tags.albumArtist) ?? named.artist ?? 'Unknown Artist',
     album: currentTag(tags.album) ?? 'Unknown Album',
   };
   if (tags.albumArtist) track.albumArtist = currentTag(tags.albumArtist) ?? tags.albumArtist;
