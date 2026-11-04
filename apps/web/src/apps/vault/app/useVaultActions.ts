@@ -2,6 +2,7 @@ import { useMemo, type Dispatch, type SetStateAction } from 'react';
 
 import { notify } from '@/stores/notifications';
 import { reportError } from '@/system/fs/operations';
+import { dirname } from '@/system/fs/paths';
 import { launchApp } from '@/system/launch';
 import { openPath } from '@/system/open';
 
@@ -253,8 +254,9 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
         await announce(copy);
         showNew(copy);
       },
-      reveal: (rel) => {
-        launchApp('files', { path: rel ? `${root}/${rel}` : root });
+      reveal: (rel, isFolder = !rel) => {
+        const path = rel ? `${root}/${rel}` : root;
+        launchApp('files', isFolder ? { path } : { path: dirname(path), select: path });
       },
     };
 

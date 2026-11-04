@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useNotificationsStore } from '@/stores/notifications';
+import { launchApp } from '@/system/launch';
 
 import { activeTab, NO_TABS, openNote, type TabsState } from '../features/tabs/tabs';
 import { DocumentStore } from '../shared/data/DocumentStore';
@@ -21,6 +22,7 @@ const moves = vi.hoisted(() => ({
   trash: null as ((rel: string) => string | null) | null,
   restore: null as ((trashed: string) => string | null) | null,
 }));
+vi.mock('@/system/launch', () => ({ launchApp: vi.fn() }));
 vi.mock('../shared/ops', async (actual) => ({
   ...(await actual<typeof Ops>()),
   renameProblem: () => Promise.resolve(null),
@@ -115,6 +117,26 @@ describe('making a note', () => {
     await newNoteIn('', 'Named.md');
     expect(onNameNote).not.toHaveBeenCalled();
     moves.createNote = null;
+  });
+});
+
+describe('showing something in Files', () => {
+  beforeEach(() => {
+    vi.mocked(launchApp).mockClear();
+  });
+
+  it('opens the folder a note is in and picks the note out', async () => {
+    const { tree } = await setup({ '/v/Sub/Here.md': 'text' });
+    tree.reveal('Sub/Here.md');
+    expect(launchApp).toHaveBeenCalledWith('files', { path: '/v/Sub', select: '/v/Sub/Here.md' });
+  });
+
+  it('opens a folder itself, and the vault with no path', async () => {
+    const { tree } = await setup({ '/v/Sub/Here.md': 'text' });
+    tree.reveal('Sub', true);
+    expect(launchApp).toHaveBeenLastCalledWith('files', { path: '/v/Sub' });
+    tree.reveal('');
+    expect(launchApp).toHaveBeenLastCalledWith('files', { path: '/v' });
   });
 });
 

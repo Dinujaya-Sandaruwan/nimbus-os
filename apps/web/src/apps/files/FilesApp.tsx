@@ -174,9 +174,9 @@ export default function FilesApp({ args }: AppProps) {
     clearSelection();
   }, [path, clearSelection]);
 
-  // A file typed into the address bar: go to its folder, then select it once it's listed.
+  // A file typed into the address bar or asked for by another app: go to its folder, then select it once it's listed.
   const setSelection = selection.set;
-  const [revealing, setRevealing] = useState<string | null>(null);
+  const [revealing, setRevealing] = useState(typeof args?.select === 'string' ? args.select : null);
   useEffect(() => {
     if (!revealing || !order.includes(revealing)) return;
     setSelection([revealing], revealing);

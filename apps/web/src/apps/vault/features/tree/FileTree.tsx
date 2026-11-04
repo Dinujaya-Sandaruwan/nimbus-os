@@ -46,7 +46,7 @@ export interface TreeActions {
   /** Makes a copy beside the original, and opens it. */
   duplicate(rel: string): Promise<void>;
   /** Shows the file or folder in the Files app. */
-  reveal(rel: string): void;
+  reveal(rel: string, isFolder?: boolean): void;
 }
 
 interface FileTreeProps {
@@ -231,7 +231,7 @@ export function FileTree({
     const showInFiles: MenuEntry = {
       label: 'Show in Files',
       icon: <FolderOpen size={14} />,
-      onSelect: () => actions.reveal(rel),
+      onSelect: () => actions.reveal(rel, isFolder),
     };
     const entries: MenuEntry[] = [];
     if (isFolder) {
