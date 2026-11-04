@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A deployment can now fill the file manager: `pnpm package --with-media` or
+  `pnpm image:ship` puts the books in `~/Books`, the songs in `~/Music` and the films in
+  `~/Videos`, while `~/Pictures` starts empty. Songs and films stream from the server and
+  can seek. Anyone who can reach the server can download these files, so `docs/deploy.md`
+  explains how to put a login in front of it.
+- `pnpm image:music` packs songs for `~/Music`, from the Music folder or any folder you
+  name, and drops duplicates.
 - Packing projects with `--without-locked` leaves the locked folders out of what a
   public server hands out. See `docs/deploy.md`.
 - Cinema, an app for everything in `~/Videos`: a library with posters and Continue
@@ -25,7 +32,7 @@ All notable changes to this project are documented here. The format follows
   the window fills the desktop instead.
 - `pnpm image:videos` packs a folder of films for a machine's `~/Videos` with posters,
   seek pictures and chapters. Films stream from the server in pieces, whatever their
-  size, and the pack is served by the dev and preview servers only, never a deployment.
+  size, and a deployment only gets the pack when it is shipped with `pnpm image:ship`.
 - Tools that make subtitles on this computer: text from a film's picture track or its
   sound, and a Sinhala translation of English subtitles, labelled as a machine translation.
 - Space in Files previews a film of any size, and Files shows film posters.

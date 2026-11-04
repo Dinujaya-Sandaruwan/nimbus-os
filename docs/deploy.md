@@ -355,13 +355,14 @@ server {
 
 ## Caching
 
-| Path                         | Changes                           | Cache                   |
-| ---------------------------- | --------------------------------- | ----------------------- |
-| `/assets/*`                  | never (file names contain a hash) | one year, `immutable`   |
-| `/images/rootfs/*`           | never (named by content)          | one year, `immutable`   |
-| `/images/projects/*.bin.zst` | never (named by content)          | one year, `immutable`   |
-| `/images/*` other            | with every image build            | `no-cache` (revalidate) |
-| `/index.html`                | with every web build              | `no-cache`              |
+| Path                                              | Changes                           | Cache                   |
+| ------------------------------------------------- | --------------------------------- | ----------------------- |
+| `/assets/*`                                       | never (file names contain a hash) | one year, `immutable`   |
+| `/images/rootfs/*`                                | never (named by content)          | one year, `immutable`   |
+| `/images/projects/*.bin.zst`                      | never (named by content)          | one year, `immutable`   |
+| `/images/{books,music,videos,documents}/<hash>.*` | never (named by content)          | one year, `immutable`   |
+| `/images/*` other                                 | with every image build            | `no-cache` (revalidate) |
+| `/index.html`                                     | with every web build              | `no-cache`              |
 
 Visitors keep their own machine in the browser (OPFS or IndexedDB), and a
 saved machine keeps running the system it started with after you deploy
@@ -394,7 +395,7 @@ Each part is needed:
   `wss://relay.example.com`).
 - `script-src https://www.youtube.com` and `frame-src
 https://www.youtube-nocookie.com https://www.youtube.com`: Music plays
-  Driving Music through YouTube's official player. Leave them out and only
+  My Playlist through YouTube's official player. Leave them out and only
   those streamed songs stop working; thumbnails are covered by `img-src`.
 
 Music also looks up missing covers on MusicBrainz, the Cover Art Archive and
