@@ -668,6 +668,18 @@ All notable changes to this project are documented here. The format follows
 - Folders dragged in from the computer into Files or onto the desktop
   failed to copy. They now arrive as folders with everything inside them,
   ready to open in Code.
+- Opening a song from Files keeps Music's queue. The song plays now, the queue waits
+  behind it, and a file that won't play only brings a notification, with the current
+  song playing on. Up Next's rows have a menu, Play Next moves a song already waiting
+  rather than queueing it twice, and deleting a playlist or clearing Up Next offers Undo.
+- Music's volume is within reach at every window size. Space plays and pauses after
+  clicking a button, the Up Next button works under a streamed song, Pause works while
+  a song loads, and a stream that is only slow to start says so instead of blaming the
+  browser. The Mac's media controls are told whether Music is playing.
+- Files says where each search result is, keeps dates and sizes whole in a narrow
+  window and always offers a way to change view. Film posters fill their tiles, a
+  double-click works straight after closing Quick Look, the drop outline clears when a
+  drag ends, and a Trash that was never used reads as empty.
 
 ## [0.7.1] - 2026-09-25
 
