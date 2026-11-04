@@ -1,9 +1,10 @@
-import { FolderOpen, RefreshCw } from 'lucide-react';
+import { FolderOpen, FolderPlus, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { useWindow } from '@/shell/window/WindowContext';
+import { notify } from '@/stores/notifications';
 import { fs } from '@/system/fs';
-import { displayPath } from '@/system/fs/paths';
+import { basename, displayPath } from '@/system/fs/paths';
 
 import type { VaultIndex } from '../shared/data/VaultIndex';
 import type { IndexSnapshot } from '../shared/types';
@@ -34,6 +35,21 @@ const checkAgain = (index: VaultIndex) =>
     index.recheck();
   });
 
+/** Makes the missing folder and opens it, so a new machine can start writing. */
+async function createVault(root: string, index: VaultIndex) {
+  try {
+    await fs.mkdir(root);
+  } catch (error) {
+    notify({
+      appId: 'vault',
+      title: 'Couldn’t create this vault',
+      body: error instanceof Error ? error.message : 'The folder couldn’t be made.',
+    });
+    return;
+  }
+  await checkAgain(index);
+}
+
 /** The vault isn't there, or can't be opened. Saying so beats an empty window. */
 export function VaultProblem({ snapshot, index, onOpenVault, children }: VaultProblemProps) {
   const win = useWindow();
@@ -44,13 +60,23 @@ export function VaultProblem({ snapshot, index, onOpenVault, children }: VaultPr
         <h2>{missing ? 'This vault isn’t here yet' : 'This vault couldn’t be opened'}</h2>
         <p>
           {missing
-            ? `Nothing is at ${displayPath(snapshot.root, fs.home())}. It will open by itself if it appears.`
+            ? `Nothing is at ${displayPath(snapshot.root, fs.home())} yet. Create it to start writing, or open a folder you already have.`
             : snapshot.error}
         </p>
         <div className={styles.homeActions}>
-          <PendingButton primary icon={<RefreshCw size={13} />} onClick={() => checkAgain(index)}>
-            Check again
-          </PendingButton>
+          {missing ? (
+            <PendingButton
+              primary
+              icon={<FolderPlus size={13} />}
+              onClick={() => createVault(snapshot.root, index)}
+            >
+              Create {basename(snapshot.root)}
+            </PendingButton>
+          ) : (
+            <PendingButton primary icon={<RefreshCw size={13} />} onClick={() => checkAgain(index)}>
+              Check again
+            </PendingButton>
+          )}
           <PendingButton icon={<FolderOpen size={13} />} onClick={onOpenVault}>
             Open another vault
           </PendingButton>
