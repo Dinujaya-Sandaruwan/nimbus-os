@@ -81,6 +81,18 @@ passwords of demo logins that projects document, which stay as they are, and
 they are still scanned for credentials. To deploy
 without the pack, delete `apps/web/public/images/projects` before building.
 
+**For a public server, leave the password protected projects out.** A lock only
+stops people in the desktop, and the server hands their files to anyone who asks:
+
+```sh
+rm -rf apps/web/public/images/projects
+node tools/image/scripts/pack-projects.mjs --without-locked
+```
+
+`lockedProjects` in the config names them, and a test keeps it the same as the
+desktop's own list. The option refuses a folder that still holds an older pack,
+because those files would stay on the server.
+
 The pack is currently about 5.1 GB raw (3.2 GB compressed on disk) in about
 65,000 files. Most of that is `React/Caissa` (3.3 GB raw, mostly PNGs) and
 `Python/akshi-robot-main`.
