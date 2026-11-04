@@ -643,6 +643,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Frosted glass is back in release builds. The CSS minifier was removing the blur that
+  Chrome reads, so the launcher, dock and menus showed sharp windows behind them.
+- App names in the launcher stay readable over a bright window or light wallpaper.
+- A playlist song whose owner doesn't allow playing outside YouTube now says so on its
+  card and offers a link to YouTube, instead of skipping with no reason.
+- A playlist video now shows whole at 16:9, without YouTube's controls over it.
+- Songs named "Singer - Song" show the singer when the file has no tags, and
+  `pnpm image:music` can take proper names from `work/names.json` and tidies names
+  spoiled by a download.
+- The frame over the bed in the room holds the owner's chalkboard chart.
+
 - A release package keeps its YouTube player: the security policy now allows it, in
   the server and in the Caddy and nginx examples alike.
 - Montage records voice-overs from a release package, where the policy had blocked the
