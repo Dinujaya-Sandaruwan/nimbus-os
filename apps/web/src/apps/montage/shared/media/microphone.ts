@@ -19,42 +19,6 @@ export interface Microphone {
   stop(): Promise<Take>;
 }
 
-/** Sends the input on in batches, only while keeping; "flush" sends the rest and says so. */
-const WORKLET = /* js */ `
-class MontageTap extends AudioWorkletProcessor {
-  constructor() {
-    super();
-    this.keep = false;
-    this.batch = [];
-    this.port.onmessage = (event) => {
-      if (event.data === 'start') this.keep = true;
-      if (event.data === 'flush') {
-        this.send();
-        this.port.postMessage('done');
-        this.keep = false;
-      }
-    };
-  }
-  send() {
-    if (this.batch.length) this.port.postMessage(this.batch);
-    this.batch = [];
-  }
-  process(inputs) {
-    const input = inputs[0];
-    if (!input || !input.length) return true;
-    let peak = 0;
-    for (const channel of input) for (const v of channel) peak = Math.max(peak, Math.abs(v));
-    this.port.postMessage(peak);
-    if (this.keep) {
-      this.batch.push(input.slice(0, 2).map((channel) => channel.slice()));
-      if (this.batch.length >= 32) this.send();
-    }
-    return true;
-  }
-}
-registerProcessor('montage-tap', MontageTap);
-`;
-
 /** Joins blocks of per-channel samples into one array per channel. */
 export function joinBlocks(blocks: readonly (readonly Float32Array[])[]): Float32Array[] {
   const count = Math.max(1, ...blocks.map((b) => b.length));
@@ -94,12 +58,8 @@ export async function openMicrophone(): Promise<Microphone> {
     void context.close();
   };
   try {
-    const url = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }));
-    try {
-      await context.audioWorklet.addModule(url);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
+    // A built file, not a blob: address, which the release server's security policy refuses.
+    await context.audioWorklet.addModule(new URL('./tap.worklet.js', import.meta.url).href);
     const tap = new AudioWorkletNode(context, 'montage-tap');
     // Silent, but connected so the audio thread keeps running the tap.
     const mute = context.createGain();
