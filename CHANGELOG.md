@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Vault offers to create My Notes when a new visitor opens it and the folder isn't there
+  yet, instead of stopping at a dead end.
 - A visitor on a phone is told, once the room has loaded, that the full experience needs a
   computer or laptop, and can carry on anyway.
 - A deployment can now fill the file manager: `pnpm package --with-media` or
@@ -645,6 +647,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Code keeps its syntax colours, outline, Markdown preview and extension search on a real
+  server. The security policy for the desktop was also being applied to Code's own frames.
 - Frosted glass is back in release builds. The CSS minifier was removing the blur that
   Chrome reads, so the launcher, dock and menus showed sharp windows behind them.
 - App names in the launcher stay readable over a bright window or light wallpaper.
