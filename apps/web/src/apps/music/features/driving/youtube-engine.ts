@@ -244,8 +244,9 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
         playsinline: 1,
         rel: 0,
         enablejsapi: 1,
-        controls: 1,
-        fs: 1,
+        // Music's own bar plays, pauses and seeks; YouTube's would only sit over the picture.
+        controls: 0,
+        fs: 0,
         iv_load_policy: 3,
         origin: deps.origin(),
         ...(first?.startAt ? { start: Math.floor(first.startAt) } : {}),

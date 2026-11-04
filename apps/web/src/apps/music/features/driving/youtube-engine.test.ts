@@ -121,7 +121,7 @@ describe('the YouTube engine', () => {
     expect(options().videoId).toBe('abc');
     expect(options().playerVars).toMatchObject({
       autoplay: 1,
-      controls: 1,
+      controls: 0,
       origin: 'https://pepol.test',
     });
     expect(options().playerVars).not.toHaveProperty('modestbranding');

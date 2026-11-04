@@ -15,7 +15,7 @@ import { StreamStrip } from '../features/transport/StreamStrip';
 import { useCatalogue } from '../shared/catalogue';
 import { smallThumbnail } from '../shared/covers/generated';
 import { useWash } from '../shared/covers/wash';
-import { setQuery, useNavStore } from '../shared/nav';
+import { setPanel, setQuery, useNavStore } from '../shared/nav';
 import { showSourceShuffle } from '../shared/playback';
 import { isStream } from '../shared/types';
 import { ArtWell, SLOT_RAIL } from '../shared/ui/ArtWell';
@@ -32,7 +32,7 @@ import { Views } from './Views';
 import styles from './Shell.module.css';
 
 /** Below this the player and panels don't get a column of their own. */
-const RAIL_MIN_WIDTH = 860;
+const RAIL_MIN_WIDTH = 940;
 
 function useCompact(root: React.RefObject<HTMLElement | null>): boolean {
   const [compact, setCompact] = useState(false);
@@ -95,6 +95,14 @@ export function Shell({ args }: { args: Record<string, unknown> | undefined }) {
   const view = useNavStore((s) => s.view);
   const stream = isStream(track);
   const lyrics = useLyrics(track?.path);
+
+  // A video fills only the top of its column, so what comes next starts out under it. Measured
+  // here because on the first render `compact` hasn't heard the window's width yet.
+  useEffect(() => {
+    const wide = (root.current?.clientWidth ?? 0) >= RAIL_MIN_WIDTH;
+    if (stream && wide && !useNavStore.getState().panel) setPanel('queue');
+  }, [stream, compact]);
+
   const artwork = track?.artwork;
   const wash = useWash(
     artwork ? smallThumbnail(artwork) : undefined,
@@ -171,7 +179,7 @@ export function Shell({ args }: { args: Record<string, unknown> | undefined }) {
           )}
         </main>
         {!compact && (stream || panel) && (
-          <aside className={styles.rail}>
+          <aside className={styles.rail} data-stream={stream || undefined}>
             {stream && <ArtWell track={track} priority={SLOT_RAIL} className={styles.railWell} />}
             {panel && (
               <div className={styles.railPanels}>

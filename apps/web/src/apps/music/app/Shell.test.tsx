@@ -107,21 +107,22 @@ describe('Music', () => {
     open();
     fireEvent.click(screen.getAllByRole('button', { name: /shuffle play/i })[0]!);
     const rail = screen.getByRole('complementary');
-    expect(within(rail).queryByRole('tab', { name: 'Up Next' })).toBeNull();
+    expect(rail.hasAttribute('data-stream')).toBe(true);
+    expect(within(rail).getByRole('tab', { name: 'Up Next' })).toBeTruthy();
   });
 
   it('opens and closes the list under a streamed song, keeping its player', () => {
     open();
     fireEvent.click(screen.getAllByRole('button', { name: /shuffle play/i })[0]!);
     const queue = screen.getByRole('button', { name: 'Up Next' });
-    fireEvent.click(queue);
     const rail = screen.getByRole('complementary');
     expect(queue.getAttribute('aria-pressed')).toBe('true');
-    expect(within(rail).getByRole('tab', { name: 'Up Next' })).toBeTruthy();
     fireEvent.click(within(rail).getByRole('button', { name: 'Close panel' }));
     expect(queue.getAttribute('aria-pressed')).toBe('false');
     expect(within(rail).queryByRole('tab', { name: 'Up Next' })).toBeNull();
     expect(screen.getByRole('complementary')).toBe(rail);
+    fireEvent.click(queue);
+    expect(within(rail).getByRole('tab', { name: 'Up Next' })).toBeTruthy();
   });
 
   it('keeps a streamed song on show in a strip when narrow, with no bottom bar', () => {
