@@ -1,4 +1,4 @@
-/** The Driving Music playlist: a hero to shuffle from, then its songs in their own order. */
+/** The My Playlist playlist: a hero to shuffle from, then its songs in their own order. */
 import { ExternalLink, WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -64,7 +64,7 @@ export function DrivingView() {
         </div>
         <div className={styles.heroText}>
           <span className={styles.eyebrow}>Playlist · streamed from YouTube</span>
-          <h1>Driving Music</h1>
+          <h1>My Playlist</h1>
           <p>
             {drivingTracks.length} songs · {totalLabel}
           </p>
@@ -86,16 +86,16 @@ export function DrivingView() {
       {!online && !notice && (
         <div className={styles.offline} role="status">
           <WifiOff size={15} />
-          You’re offline. Driving Music plays through YouTube, so it needs a connection. Your own
+          You’re offline. My Playlist plays through YouTube, so it needs a connection. Your own
           files in My Music still play.
         </div>
       )}
 
       <SectionHeading tools={<LayoutToggle />}>Songs</SectionHeading>
       {layout === 'grid' ? (
-        <TrackGrid tracks={drivingTracks} label="Driving Music" />
+        <TrackGrid tracks={drivingTracks} label="My Playlist" />
       ) : (
-        <SongList tracks={drivingTracks} label="Driving Music" />
+        <SongList tracks={drivingTracks} label="My Playlist" />
       )}
     </>
   );

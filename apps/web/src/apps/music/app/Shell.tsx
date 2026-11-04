@@ -98,7 +98,7 @@ export function Shell({ args }: { args: Record<string, unknown> | undefined }) {
   const artwork = track?.artwork;
   const wash = useWash(
     artwork ? smallThumbnail(artwork) : undefined,
-    track?.title ?? 'Driving Music',
+    track?.title ?? 'My Playlist',
     track?.artist ?? '',
   );
 

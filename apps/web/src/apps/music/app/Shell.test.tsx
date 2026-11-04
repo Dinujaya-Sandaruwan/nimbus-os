@@ -76,7 +76,7 @@ afterEach(() => {
 });
 
 describe('Music', () => {
-  it('opens on Driving Music with one way to start it all, shuffled', () => {
+  it('opens on My Playlist with one way to start it all, shuffled', () => {
     open();
     fireEvent.click(screen.getAllByRole('button', { name: /shuffle play/i })[0]!);
     const state = usePlayerStore.getState();

@@ -4,7 +4,7 @@ import { createContext, useContext } from 'react';
 import type { Track } from '@/stores/player';
 
 export interface Catalogue {
-  /** Driving Music first, then the listener's own files. */
+  /** My Playlist first, then the listener's own files. */
   all: Track[];
   driving: Track[];
   local: Track[];

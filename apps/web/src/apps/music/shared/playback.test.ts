@@ -67,7 +67,7 @@ beforeEach(() => {
 });
 
 describe('playing a list', () => {
-  it('shuffles Driving Music by default and leaves local files in order', () => {
+  it('shuffles My Playlist by default and leaves local files in order', () => {
     expect(sourceShuffle('driving')).toBe(true);
     expect(sourceShuffle('local')).toBe(false);
     playList(list, 1);

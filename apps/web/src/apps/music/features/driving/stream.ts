@@ -29,7 +29,7 @@ function showNotice(notice: StreamNotice): void {
   }
   switch (notice.kind) {
     case 'offline':
-      setNotice({ text: 'You’re offline. Driving Music will start when the connection is back.' });
+      setNotice({ text: 'You’re offline. My Playlist will start when the connection is back.' });
       break;
     case 'autoplay':
       setNotice({ text: 'Your browser held the song back. Press play on the video.' });

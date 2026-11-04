@@ -21,7 +21,7 @@ export function SoundPanel() {
     <div className={styles.panel}>
       {streaming && (
         <p className={styles.reason}>
-          YouTube’s player makes the sound for Driving Music, so these only apply to your own files.
+          YouTube’s player makes the sound for My Playlist, so these only apply to your own files.
         </p>
       )}
       <fieldset className={styles.group} disabled={streaming}>

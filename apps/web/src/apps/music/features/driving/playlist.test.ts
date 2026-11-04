@@ -5,7 +5,7 @@ import { streamId } from '../../shared/types';
 import { drivingTracks, thumbnail } from './playlist';
 import snapshot from './playlist.json';
 
-describe('the Driving Music snapshot', () => {
+describe('the My Playlist snapshot', () => {
   it('has every song once, with a length', () => {
     expect(snapshot.songs).toHaveLength(57);
     expect(new Set(snapshot.songs.map((s) => s.id)).size).toBe(57);
@@ -31,7 +31,7 @@ describe('the Driving Music snapshot', () => {
   it('turns songs into tracks that point at their video', () => {
     const first = drivingTracks[0];
     expect(streamId(first)).toBe('rpKzVztiqnA');
-    expect(first?.album).toBe('Driving Music');
+    expect(first?.album).toBe('My Playlist');
     expect(first?.artwork).toBe('https://i.ytimg.com/vi/rpKzVztiqnA/hq720.jpg');
     expect(thumbnail('abc', 'small')).toBe('https://i.ytimg.com/vi/abc/mqdefault.jpg');
   });

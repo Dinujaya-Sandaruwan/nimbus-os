@@ -13,7 +13,7 @@ const song = (id: string): Track => ({
   path: `youtube:${id}`,
   title: id,
   artist: 'A',
-  album: 'Driving Music',
+  album: 'My Playlist',
   duration: 200,
 });
 

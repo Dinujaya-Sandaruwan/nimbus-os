@@ -27,7 +27,7 @@ export const playOptions = (): PlayOptions => ({
   ...(engine ? { engine } : {}),
 });
 
-/** A source's shuffle setting. Driving Music starts out shuffled. */
+/** A source's shuffle setting. My Playlist starts out shuffled. */
 export function sourceShuffle(source: Source): boolean {
   return useMusicStore.getState().shuffleBySource[source] ?? source === 'driving';
 }

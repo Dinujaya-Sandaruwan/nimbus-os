@@ -345,7 +345,7 @@ export function SearchResults({ query }: { query: string }) {
   if (!songs.length && !albums.length && !artists.length) {
     return (
       <EmptyState icon={<SearchIcon size={30} />} title="Nothing matches">
-        <p>Nothing in Driving Music or My Music matches “{query}”.</p>
+        <p>Nothing in My Playlist or My Music matches “{query}”.</p>
       </EmptyState>
     );
   }

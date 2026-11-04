@@ -1,5 +1,5 @@
 /**
- * The owner's Driving Music playlist: a snapshot of its songs' names, played
+ * The owner's My Playlist playlist: a snapshot of its songs' names, played
  * through YouTube's official player. Only names and lengths are kept here; the
  * pictures stay on YouTube's servers.
  */

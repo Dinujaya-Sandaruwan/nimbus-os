@@ -46,7 +46,7 @@ interface MusicMemory {
   crossfade: number;
   gapless: boolean;
   eq: EqSettings;
-  /** Unset means the source's default: on for Driving Music. */
+  /** Unset means the source's default: on for My Playlist. */
   shuffleBySource: Partial<Record<Source, boolean>>;
   layout: 'grid' | 'list';
   sort: { key: SortKey; descending: boolean };
