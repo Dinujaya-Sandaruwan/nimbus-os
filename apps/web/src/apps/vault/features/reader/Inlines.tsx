@@ -117,6 +117,7 @@ function InlineNode({ node }: { node: Inline }) {
           href={node.href}
           target="_blank"
           rel="noreferrer noopener"
+          title={`${node.href}\n⌘ or Ctrl-click for a browser tab, if the page stays blank here`}
           onClick={openLinkInApp}
         >
           <Inlines nodes={node.children} />

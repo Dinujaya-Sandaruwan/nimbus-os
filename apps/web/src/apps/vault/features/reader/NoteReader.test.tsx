@@ -212,6 +212,13 @@ describe('NoteReader', () => {
     expect(await screen.findByRole('img', { name: 'Pic' })).toHaveAttribute('src', 'blob:pic');
   });
 
+  it('says where a web link goes, and how to reach a page that won’t show in the app', () => {
+    show('[Site](https://example.com/x)');
+    const title = screen.getByRole('link', { name: 'Site' }).getAttribute('title');
+    expect(title).toContain('https://example.com/x');
+    expect(title).toContain('browser tab');
+  });
+
   it('draws math in a line and as a block', async () => {
     const { container } = show('See $x^2$ here\n\n$$\ny^2\n$$');
     await waitFor(() => expect(container.querySelectorAll('.katex').length).toBe(2));
