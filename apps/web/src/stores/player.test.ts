@@ -109,6 +109,27 @@ describe('player', () => {
     usePlayerStore.setState({ shuffle: false });
   });
 
+  it('takes a pause pressed while a file is still being read', async () => {
+    let finish: (bytes: Uint8Array<ArrayBuffer>) => void = () => undefined;
+    vi.mocked(fs.read).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    URL.createObjectURL = () => 'blob:song';
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockClear();
+    playTracks([{ path: '/song.mp3', title: 'Song', artist: '', album: '' }]);
+    expect(usePlayerStore.getState().status).toBe('loading');
+
+    togglePlay();
+    expect(usePlayerStore.getState().status).toBe('paused');
+
+    finish(new Uint8Array(1));
+    await flush();
+    expect(play).not.toHaveBeenCalled();
+    expect(usePlayerStore.getState().status).toBe('paused');
+  });
+
   it('skips within the track', async () => {
     playTracks([episode('one')]);
     await flush();

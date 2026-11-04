@@ -242,6 +242,8 @@ function createAudioElementEngine(): PlayerEngine {
   let objectUrl: string | null = null;
   /** Bumped on every load so a slow read cannot start a song that was skipped. */
   let loadToken = 0;
+  /** The listener wants sound. Cleared by a pause pressed while a file is still being read. */
+  let wanted = false;
   let report: EngineEvents | null = null;
 
   const element = (): HTMLAudioElement => {
@@ -274,6 +276,7 @@ function createAudioElementEngine(): PlayerEngine {
   const start = async (track: Track, request: LoadRequest) => {
     const a = element();
     const token = ++loadToken;
+    wanted = request.autoplay;
     if (track.url) {
       releaseUrl();
       a.src = track.url;
@@ -294,7 +297,7 @@ function createAudioElementEngine(): PlayerEngine {
     a.defaultPlaybackRate = a.playbackRate = request.rate;
     // Before the file has loaded this sets where playback begins.
     if (request.startAt) a.currentTime = request.startAt;
-    if (request.autoplay) {
+    if (wanted) {
       a.play().catch((error: unknown) => {
         // AbortError just means another song was chosen before this one started.
         if (
@@ -315,11 +318,16 @@ function createAudioElementEngine(): PlayerEngine {
     },
     load: (track, request) => void start(track, request),
     hasMedia: () => Boolean(audio?.src),
-    play: () =>
+    play: () => {
+      wanted = true;
       void element()
         .play()
-        .catch(() => undefined),
-    pause: () => audio?.pause(),
+        .catch(() => undefined);
+    },
+    pause: () => {
+      wanted = false;
+      audio?.pause();
+    },
     replay: () => {
       if (!audio) return;
       audio.currentTime = 0;
@@ -458,7 +466,11 @@ export function togglePlay(): void {
   const state = usePlayerStore.getState();
   if (!currentTrack(state)) return;
   if (state.status === 'playing') engine.pause();
-  else if (!engine.hasMedia()) load(true);
+  else if (state.status === 'loading') {
+    // The button reads Pause while a song loads, and the song may never report starting.
+    engine.pause();
+    usePlayerStore.setState({ status: 'paused' });
+  } else if (!engine.hasMedia()) load(true);
   else engine.play();
 }
 
