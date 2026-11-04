@@ -476,6 +476,10 @@
   color: color-mix(in srgb, var(--accent) 55%, var(--text-tertiary));
 }
 
+.editor :global(.cm-content) :global(.cm-vImageFrame) {
+  display: block;
+}
+
 .editor :global(.cm-content) :global(.cm-vImage) {
   display: block;
   max-width: 100%;

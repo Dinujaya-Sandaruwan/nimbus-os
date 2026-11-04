@@ -248,21 +248,29 @@ export class VaultImageWidget extends WidgetType {
     return image;
   }
   toDOM(view: EditorView) {
+    // The frame stays put while what's in it changes. Swapping the widget's own root reads to the
+    // editor as the embed's text being deleted, and autosave then writes that to the file.
+    const frame = document.createElement('span');
+    frame.className = 'cm-vImageFrame';
     const held = holdOf(view).ready.get(this.rel);
-    if (held) return this.image(held);
+    if (held) {
+      frame.append(this.image(held));
+      return frame;
+    }
     const placeholder = document.createElement('span');
     placeholder.className = 'cm-vImagePending';
     placeholder.setAttribute('role', 'status');
     placeholder.setAttribute('aria-label', `Loading ${this.alt || this.rel}`);
+    frame.append(placeholder);
     const env = view.state.facet(editorEnv).current;
-    if (!env) return placeholder;
+    if (!env) return frame;
     void readImage(view, env, this.rel).then((loaded) => {
-      placeholder.replaceWith(
+      frame.replaceChildren(
         loaded ? this.image(loaded) : note('cm-vMissing', `Couldn’t load ${this.alt || this.rel}`),
       );
       view.requestMeasure();
     });
-    return placeholder;
+    return frame;
   }
   override get estimatedHeight() {
     return this.height ?? 180;
