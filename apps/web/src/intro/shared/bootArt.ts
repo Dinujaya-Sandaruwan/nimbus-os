@@ -1,5 +1,5 @@
 /** The boot screen's parts, styled by the inline rules in index.html. `shell/boot/BootArt.tsx` draws the same. */
-export const BOOT_MARK = `<div class="boot-mark" aria-hidden="true">
+export const BOOT_MARK = `<div class="boot-mark" role="img" aria-label="Pepol OS">
   <div class="boot-piece boot-piece-fruit"></div>
   <div class="boot-piece boot-piece-name"></div>
   <div class="boot-piece boot-piece-sinhala"></div>
