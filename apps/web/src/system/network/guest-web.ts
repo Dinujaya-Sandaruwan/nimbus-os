@@ -148,7 +148,7 @@ p { margin: 0; opacity: .75; }
 }
 
 interface FetchMessage extends Omit<GuestRequest, 'answerFile' | 'bodyFile'> {
-  type: 'nimbus-guest-fetch';
+  type: 'pepol-guest-fetch';
   body: ArrayBuffer | null;
 }
 
@@ -194,7 +194,7 @@ export function prepareGuestWeb(): Promise<void> {
     if (!workers) throw new Error('This browser can’t show pages from the machine.');
     workers.addEventListener('message', (event: MessageEvent<Partial<FetchMessage> | null>) => {
       const reply = event.ports[0];
-      if (event.data?.type !== 'nimbus-guest-fetch' || !reply) return;
+      if (event.data?.type !== 'pepol-guest-fetch' || !reply) return;
       void answer(event.data as FetchMessage).then((response) => {
         reply.postMessage(response, [response.body]);
       });

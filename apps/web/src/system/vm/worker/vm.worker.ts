@@ -119,7 +119,7 @@ const encoder = new TextEncoder();
  * Pointing it at a placeholder host and redirecting that here lets the relay
  * answer, whatever scheme and path it is served on.
  */
-const DOH_PLACEHOLDER = 'nimbus-relay.invalid';
+const DOH_PLACEHOLDER = 'pepol-relay.invalid';
 let dnsUrl: string | null = null;
 const nativeFetch = globalThis.fetch.bind(globalThis);
 globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {

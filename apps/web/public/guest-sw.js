@@ -51,7 +51,7 @@ async function serve(request, port, path) {
   });
   client.postMessage(
     {
-      type: 'nimbus-guest-fetch',
+      type: 'pepol-guest-fetch',
       port: Number(port),
       path,
       method: request.method,
