@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Packing projects with `--without-locked` leaves the locked folders out of what a
+  public server hands out. See `docs/deploy.md`.
 - Cinema, an app for everything in `~/Videos`: a library with posters and Continue
   watching, and a player that fills the whole screen with F, a double-click or its
   button. It has a timeline with chapter marks and pictures on hover, sound up to 200%,
@@ -62,7 +64,7 @@ All notable changes to this project are documented here. The format follows
 - Vault's diagrams look as light as the note around them and scroll sideways when wide,
   its graph's colour key folds away and its sliders show their effect at once, and the
   folder dialog marks vaults and opens nothing until a folder is chosen.
-- A rebuilt Music with square covers everywhere. Driving Music streams a 57-song
+- A rebuilt Music with square covers everywhere. My Playlist streams a 57-song
   playlist through YouTube's official player, which stays on show as the artwork
   while a song plays, and shuffles by default. My Music plays the files in
   `~/Music`: add more with a button or by dropping them on the window.
@@ -634,6 +636,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A release package keeps its YouTube player: the security policy now allows it, in
+  the server and in the Caddy and nginx examples alike.
+- Montage records voice-overs from a release package, where the policy had blocked the
+  way the recorder was loaded.
+- The stuck-loading message works on a release server. It had been an inline script,
+  which the policy refuses.
+- Screen readers name the boot screen's logo again.
+- Opening a note in Vault no longer deletes an image embed the first time it draws in
+  Edit, and no longer freezes the tab on a video embed when a speed extension is on.
+- Links inside Vault's diagrams are kept as plain labels and do nothing when clicked.
 - Scanned PDFs draw their pages instead of showing blanks, in Viewer, in book covers
   and in Writer as well as in Books.
 - A window restored from the dock takes keyboard focus again, so a Terminal can
