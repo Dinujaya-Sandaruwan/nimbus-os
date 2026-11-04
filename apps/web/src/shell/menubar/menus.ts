@@ -81,7 +81,7 @@ function dataTransfer(text: string): DataTransfer {
 export function defaultMenus(focused: WindowEntry | null): MenuBarMenu[] {
   const windows = useWindowsStore.getState();
   const app = focused ? getApp(focused.appId) : undefined;
-  const name = app?.name ?? 'Files';
+  const name = app?.name ?? 'Desktop';
   const appWindows = focused
     ? Object.values(windows.windows).filter((w) => w.appId === focused.appId)
     : [];
@@ -89,7 +89,10 @@ export function defaultMenus(focused: WindowEntry | null): MenuBarMenu[] {
   const appMenu: MenuBarMenu = {
     label: name,
     entries: [
-      { label: `About ${name}`, onSelect: () => launchApp('about', { app: focused?.appId }) },
+      {
+        label: app ? `About ${name}` : 'About Pepol',
+        onSelect: () => launchApp('about', { app: focused?.appId }),
+      },
       { type: 'separator' },
       {
         label: `Hide ${name}`,
