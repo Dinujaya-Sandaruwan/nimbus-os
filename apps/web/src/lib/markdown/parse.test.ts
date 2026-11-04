@@ -19,12 +19,12 @@ describe('parseInline', () => {
   });
 
   it('links bare URLs without trailing punctuation', () => {
-    expect(parseInline('see https://nimbus.example/docs.')).toEqual([
+    expect(parseInline('see https://pepol.example/docs.')).toEqual([
       { type: 'text', text: 'see ' },
       {
         type: 'link',
-        href: 'https://nimbus.example/docs',
-        children: [{ type: 'text', text: 'https://nimbus.example/docs' }],
+        href: 'https://pepol.example/docs',
+        children: [{ type: 'text', text: 'https://pepol.example/docs' }],
       },
       { type: 'text', text: '.' },
     ]);

@@ -80,10 +80,10 @@ describe('files for apps', () => {
   it('passes files through with CORS headers for the desktop', async () => {
     const relay = await startRelay();
     const response = await fetch(fetched(relay, '/feed.xml'), {
-      headers: { origin: 'http://nimbus.test' },
+      headers: { origin: 'http://pepol.test' },
     });
     expect(response.status).toBe(200);
-    expect(response.headers.get('access-control-allow-origin')).toBe('http://nimbus.test');
+    expect(response.headers.get('access-control-allow-origin')).toBe('http://pepol.test');
     expect(response.headers.get('access-control-expose-headers')).toContain('x-pepol-url');
     expect(response.headers.get('content-type')).toBe('application/rss+xml');
     expect(response.headers.get('content-security-policy')).toMatch(/^sandbox/);
@@ -117,10 +117,10 @@ describe('files for apps', () => {
   });
 
   it('answers preflight requests from allowed origins', async () => {
-    const relay = await startRelay({ RELAY_ALLOWED_ORIGINS: 'http://nimbus.test' });
+    const relay = await startRelay({ RELAY_ALLOWED_ORIGINS: 'http://pepol.test' });
     const response = await fetch(fetched(relay, '/episode.mp3'), {
       method: 'OPTIONS',
-      headers: { origin: 'http://nimbus.test' },
+      headers: { origin: 'http://pepol.test' },
     });
     expect(response.status).toBe(204);
     expect(response.headers.get('access-control-allow-headers')).toBe('range');
@@ -135,10 +135,10 @@ describe('files for apps', () => {
   it('explains failures as JSON the app can read', async () => {
     const relay = await startRelay({ RELAY_ALLOW_PRIVATE: '0' });
     const blocked = await fetch(fetched(relay, '/feed.xml'), {
-      headers: { origin: 'http://nimbus.test' },
+      headers: { origin: 'http://pepol.test' },
     });
     expect(blocked.status).toBe(403);
-    expect(blocked.headers.get('access-control-allow-origin')).toBe('http://nimbus.test');
+    expect(blocked.headers.get('access-control-allow-origin')).toBe('http://pepol.test');
     expect(await blocked.json()).toMatchObject({ error: 'blocked' });
     expect(seen).toHaveLength(0);
 
@@ -148,8 +148,8 @@ describe('files for apps', () => {
   });
 
   it('needs a token and an allowed origin when origins are restricted', async () => {
-    const relay = await startRelay({ RELAY_ALLOWED_ORIGINS: 'http://nimbus.test' });
-    const headers = { origin: 'http://nimbus.test' };
+    const relay = await startRelay({ RELAY_ALLOWED_ORIGINS: 'http://pepol.test' });
+    const headers = { origin: 'http://pepol.test' };
     expect((await fetch(fetched(relay, '/feed.xml'), { headers })).status).toBe(403);
 
     const granted = await fetch(`${relay}/web/token`, { headers });

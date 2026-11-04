@@ -127,7 +127,7 @@ describe('installPack', () => {
     vi.unstubAllGlobals();
   });
 
-  const BASE = 'http://nimbus.test/images/some-pack/';
+  const BASE = 'http://pepol.test/images/some-pack/';
   const VERSION = '0123456789abcdef';
 
   /** A machine with a home folder, and a server with this pack, or without any. */

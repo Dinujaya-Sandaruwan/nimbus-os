@@ -30,7 +30,7 @@ beforeEach(async () => {
       RELAY_PORT: '0',
       RELAY_ALLOW_PRIVATE: '1',
       RELAY_HOSTS: 'echo.test=127.0.0.1',
-      RELAY_ALLOWED_ORIGINS: 'http://nimbus.test',
+      RELAY_ALLOWED_ORIGINS: 'http://pepol.test',
     }),
   );
   const { port } = await relay.listen();
@@ -49,13 +49,13 @@ describe('relay server', () => {
   });
 
   it('answers DNS over HTTPS with POST and GET', async () => {
-    const headers = { origin: 'http://nimbus.test', 'content-type': 'application/dns-message' };
+    const headers = { origin: 'http://pepol.test', 'content-type': 'application/dns-message' };
     const post = await fetch(`http://${base}/dns-query`, {
       method: 'POST',
       headers,
       body: buildQuery(1, 'echo.test'),
     });
-    expect(post.headers.get('access-control-allow-origin')).toBe('http://nimbus.test');
+    expect(post.headers.get('access-control-allow-origin')).toBe('http://pepol.test');
     expect(parseMessage(new Uint8Array(await post.arrayBuffer())).answers[0]?.data).toBe(
       '127.0.0.1',
     );
@@ -74,7 +74,7 @@ describe('relay server', () => {
     expect(other.status).toBe(403);
     const bad = await fetch(`http://${base}/dns-query`, {
       method: 'POST',
-      headers: { origin: 'http://nimbus.test' },
+      headers: { origin: 'http://pepol.test' },
       body: Uint8Array.of(1, 2, 3),
     });
     expect(bad.status).toBe(400);
@@ -87,12 +87,12 @@ describe('relay server', () => {
         ws.on('unexpected-response', (_req, res) => resolve(res.statusCode ?? 0));
         ws.on('error', () => undefined);
       });
-    expect(await statusOf('/other', 'http://nimbus.test')).toBe(404);
+    expect(await statusOf('/other', 'http://pepol.test')).toBe(404);
     expect(await statusOf('/wisp/', 'http://evil.test')).toBe(403);
   });
 
   it('relays a TCP stream over Wisp', async () => {
-    const ws = new WebSocket(`ws://${base}/wisp/`, { origin: 'http://nimbus.test' });
+    const ws = new WebSocket(`ws://${base}/wisp/`, { origin: 'http://pepol.test' });
     const packets: WispPacket[] = [];
     const next = (predicate: (p: WispPacket) => boolean) =>
       new Promise<WispPacket>((resolve) => {

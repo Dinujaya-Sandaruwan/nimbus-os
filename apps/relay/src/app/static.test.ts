@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { APP_CSP, cacheControl, contentType, fileFor } from './static.js';
 
 describe('fileFor', () => {
-  const root = join('/srv', 'nimbus', 'web');
+  const root = join('/srv', 'pepol', 'web');
 
   it('maps paths into the folder', () => {
     // The folder itself (with a trailing separator); it is then served as index.html.

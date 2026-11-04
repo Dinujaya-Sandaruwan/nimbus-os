@@ -155,16 +155,16 @@ describe('web proxy', () => {
   });
 
   it('needs a token from an allowed origin when origins are restricted', async () => {
-    const relay = await startRelay({ RELAY_ALLOWED_ORIGINS: 'http://nimbus.test' });
+    const relay = await startRelay({ RELAY_ALLOWED_ORIGINS: 'http://pepol.test' });
     expect((await fetch(proxied(relay, '/page'))).status).toBe(403);
 
     const refused = await fetch(`${relay}/web/token`, { headers: { origin: 'http://evil.test' } });
     expect(refused.status).toBe(403);
 
     const granted = await fetch(`${relay}/web/token`, {
-      headers: { origin: 'http://nimbus.test' },
+      headers: { origin: 'http://pepol.test' },
     });
-    expect(granted.headers.get('access-control-allow-origin')).toBe('http://nimbus.test');
+    expect(granted.headers.get('access-control-allow-origin')).toBe('http://pepol.test');
     const { token } = (await granted.json()) as { token: string };
     const response = await fetch(proxied(relay, '/page', `&t=${encodeURIComponent(token)}`));
     expect(response.status).toBe(200);

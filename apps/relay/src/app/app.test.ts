@@ -14,14 +14,14 @@ let relay: RelayServer;
 let base: string;
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'nimbus-app-'));
+  dir = await mkdtemp(join(tmpdir(), 'pepol-app-'));
   await mkdir(join(dir, 'assets'));
   await mkdir(join(dir, 'images', 'rootfs'), { recursive: true });
   await writeFile(join(dir, 'index.html'), '<!doctype html><title>Pepol</title>');
   await writeFile(join(dir, 'assets', 'index-abc.js'), 'console.log(1)');
   await writeFile(join(dir, 'images', 'manifest.json'), '{"format":1}');
   await writeFile(join(dir, 'images', 'rootfs', '0a1b.bin.zst'), Buffer.from([1, 2, 3]));
-  await writeFile(join(tmpdir(), 'nimbus-secret.txt'), 'secret');
+  await writeFile(join(tmpdir(), 'pepol-secret.txt'), 'secret');
   relay = createRelayServer(
     loadConfig({ RELAY_HOST: '127.0.0.1', RELAY_PORT: '0', RELAY_APP_DIR: dir }),
   );
@@ -32,7 +32,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await relay.close();
   await rm(dir, { recursive: true, force: true });
-  await rm(join(tmpdir(), 'nimbus-secret.txt'), { force: true });
+  await rm(join(tmpdir(), 'pepol-secret.txt'), { force: true });
 });
 
 /** A request with the path sent exactly as given (fetch would normalise it). */
@@ -84,10 +84,10 @@ describe('serving the desktop', () => {
   });
 
   it('refuses paths outside the folder', async () => {
-    const escaped = await raw('/..%2f..%2f..%2f..%2fnimbus-secret.txt');
+    const escaped = await raw('/..%2f..%2f..%2f..%2fpepol-secret.txt');
     expect(escaped.status).toBe(400);
     expect(escaped.body).not.toContain('secret');
-    const dotted = await raw('/../nimbus-secret.txt');
+    const dotted = await raw('/../pepol-secret.txt');
     expect(dotted.body).not.toContain('secret');
   });
 
