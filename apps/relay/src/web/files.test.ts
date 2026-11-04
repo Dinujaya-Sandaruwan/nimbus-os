@@ -84,7 +84,7 @@ describe('files for apps', () => {
     });
     expect(response.status).toBe(200);
     expect(response.headers.get('access-control-allow-origin')).toBe('http://nimbus.test');
-    expect(response.headers.get('access-control-expose-headers')).toContain('x-nimbus-url');
+    expect(response.headers.get('access-control-expose-headers')).toContain('x-pepol-url');
     expect(response.headers.get('content-type')).toBe('application/rss+xml');
     expect(response.headers.get('content-security-policy')).toMatch(/^sandbox/);
     expect(response.headers.get('set-cookie')).toBeNull();
@@ -100,7 +100,7 @@ describe('files for apps', () => {
   it('follows redirects and reports where the file came from', async () => {
     const relay = await startRelay();
     const response = await fetch(fetched(relay, '/moved'));
-    expect(response.headers.get('x-nimbus-url')).toBe(`${origin}/feed.xml`);
+    expect(response.headers.get('x-pepol-url')).toBe(`${origin}/feed.xml`);
     expect(seen.map((r) => r.url)).toEqual(['/moved', '/feed.xml']);
   });
 

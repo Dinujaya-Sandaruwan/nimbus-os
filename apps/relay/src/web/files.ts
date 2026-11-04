@@ -37,7 +37,7 @@ const FORWARDED_RESPONSE = [
   'etag',
 ];
 /** Headers script may read besides the CORS-safelisted ones. */
-const EXPOSED = ['x-nimbus-url', 'content-length', 'content-range', 'accept-ranges', 'etag'];
+const EXPOSED = ['x-pepol-url', 'content-length', 'content-range', 'accept-ranges', 'etag'];
 
 const ERROR_STATUS: Record<FetchError['kind'], number> = {
   blocked: 403,
@@ -149,7 +149,7 @@ export function createFileProxy(options: FileProxyOptions) {
         'x-content-type-options': 'nosniff',
         'referrer-policy': 'no-referrer',
         'cache-control': 'no-store',
-        'x-nimbus-url': finalUrl.href,
+        'x-pepol-url': finalUrl.href,
       };
       for (const name of FORWARDED_RESPONSE) {
         const value = response.headers[name];

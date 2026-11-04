@@ -101,5 +101,5 @@ and passes it through unchanged, with CORS headers for allowed origins, so
 apps such as Podcasts can read feeds and download episodes from sites that
 send no CORS headers of their own. It takes the same token as `/web`, still
 serves everything sandboxed, reports the final address after redirects in
-`X-Nimbus-Url`, and answers errors with `{ error, message }` JSON. Files
+`X-Pepol-Url`, and answers errors with `{ error, message }` JSON. Files
 over 2 GB are refused.

@@ -41,7 +41,7 @@ describe('fetchRemote', () => {
     fetchMock
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockResolvedValueOnce(
-        new Response('<rss/>', { headers: { 'x-nimbus-url': `${FEED}?final` } }),
+        new Response('<rss/>', { headers: { 'x-pepol-url': `${FEED}?final` } }),
       );
     const { url, relayed } = await fetchRemote(FEED);
     expect(relayed).toBe(true);

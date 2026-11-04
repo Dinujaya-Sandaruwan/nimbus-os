@@ -87,7 +87,7 @@ describe('web proxy', () => {
     expect(response.headers.get('content-security-policy')).toMatch(/^sandbox allow-scripts/);
     expect(response.headers.get('set-cookie')).toBeNull();
     expect(response.headers.get('x-frame-options')).toBeNull();
-    expect(response.headers.get('x-nimbus-url')).toBe(`${origin}/page`);
+    expect(response.headers.get('x-pepol-url')).toBe(`${origin}/page`);
     const html = await response.text();
     expect(html).toContain(`<head><base href="${origin}/page">`);
     expect(html).toContain('<title>Hi</title></head><body>é</body>');
@@ -99,7 +99,7 @@ describe('web proxy', () => {
   it('follows redirects and reports where the page ended up', async () => {
     const relay = await startRelay();
     const response = await fetch(proxied(relay, '/moved'));
-    expect(response.headers.get('x-nimbus-url')).toBe(`${origin}/page`);
+    expect(response.headers.get('x-pepol-url')).toBe(`${origin}/page`);
     expect(seen.map((r) => r.url)).toEqual(['/moved', '/page']);
   });
 

@@ -64,14 +64,14 @@ async function viaRelay(url: string, options: RemoteOptions): Promise<Remote> {
     throw new RemoteError(`Can’t reach ${new URL(url).host}.`);
   }
   // The relay's own failures are JSON; the site's are passed through as they are.
-  if (!response.ok && !response.headers.has('x-nimbus-url')) {
+  if (!response.ok && !response.headers.has('x-pepol-url')) {
     const body = (await response.json().catch(() => null)) as { message?: string } | null;
     throw new RemoteError(
       body?.message ?? `The relay answered ${response.status}.`,
       response.status,
     );
   }
-  return { response, url: response.headers.get('x-nimbus-url') ?? url, relayed: true };
+  return { response, url: response.headers.get('x-pepol-url') ?? url, relayed: true };
 }
 
 /**

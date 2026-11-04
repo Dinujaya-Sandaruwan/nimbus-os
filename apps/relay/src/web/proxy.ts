@@ -212,7 +212,7 @@ export function createWebProxy(options: WebProxyOptions) {
       );
       const status = response.statusCode ?? 502;
       const outHeaders = baseHeaders();
-      outHeaders['x-nimbus-url'] = finalUrl.href;
+      outHeaders['x-pepol-url'] = finalUrl.href;
 
       const html = isHtml(response.headers) && method !== 'HEAD';
       const stream = html ? decoded(response) : null;
