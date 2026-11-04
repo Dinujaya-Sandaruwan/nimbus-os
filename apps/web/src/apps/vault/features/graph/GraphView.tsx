@@ -60,6 +60,8 @@ const START_VIEW: View = { x: 0, y: 0, scale: 1 };
 const WARM_UP_MS = 50;
 const STILL_WARM_UP_MS = 300;
 const RESETTLE_HEAT = 0.3;
+/** A slider moved: warm enough that the new shape's there inside a second. */
+const SLIDER_HEAT = 0.6;
 
 interface Layout {
   placed: Map<string, GraphNode>;
@@ -374,7 +376,10 @@ export function GraphView({
       const { linkLength, repel } = running.forces;
       running.forces = settings;
       if (linkLength !== settings.linkLength || repel !== settings.repel) {
-        running.wake(RESETTLE_HEAT);
+        // Fitting to the window would scale it straight back, and it would look like nothing
+        // happened. The fit button brings it back after.
+        fitPending.current = false;
+        running.wake(SLIDER_HEAT);
         if (isStill()) {
           running.warmUp(WARM_UP_MS);
           running.heat = 0;

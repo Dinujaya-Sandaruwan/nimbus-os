@@ -37,6 +37,33 @@ describe('Simulation', () => {
   const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     Math.hypot(a.x - b.x, a.y - b.y);
 
+  it('lets the link length show in a busy graph, within a second of it changing', () => {
+    const count = 60;
+    const inputs = Array.from({ length: count }, (_, index) => ({
+      id: `n${String(index)}`,
+      label: 'n',
+    }));
+    const pairs = inputs
+      .slice(1)
+      .map(({ id }, index): [string, string] => [`n${String(index % 5)}`, id]);
+    const data = buildGraph(inputs, pairs);
+    const running = new Simulation(data, 1, { linkLength: 56, repel: 1 });
+    for (let step = 0; step < 2000 && !running.settled; step += 1) running.step();
+    const meanEdge = () =>
+      data.edges.reduce((sum, { from, to }) => {
+        const [a, b] = [data.nodes[from], data.nodes[to]];
+        return a && b ? sum + Math.hypot(a.x - b.x, a.y - b.y) : sum;
+      }, 0) / data.edges.length;
+    const before = meanEdge();
+    // Springs that lose to the push leave every link at several times its length.
+    expect(before).toBeLessThan(56 * 2);
+
+    running.forces = { linkLength: 140, repel: 1 };
+    running.wake(0.6);
+    for (let step = 0; step < 60; step += 1) running.step();
+    expect(meanEdge()).toBeGreaterThan(before * 1.5);
+  });
+
   const settledPair = (forces: { linkLength: number; repel: number }) => {
     const graph = buildGraph([input('a'), input('b')], [['a', 'b']]);
     const running = new Simulation(graph, 1, forces);

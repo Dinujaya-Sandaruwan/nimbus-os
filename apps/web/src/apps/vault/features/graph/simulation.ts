@@ -40,10 +40,12 @@ export interface GraphInput {
 }
 
 const REPEL_RANGE = 160;
-const REPEL_STRENGTH = 900;
+// The push is kept well below the pull: with the push on top, every link stretched to several
+// times its length, the link slider did next to nothing, and any vault came out a round disc.
+const REPEL_STRENGTH = 60;
 const LINK_LENGTH = 56;
-const LINK_STRENGTH = 0.05;
-const CENTER_STRENGTH = 0.008;
+const LINK_STRENGTH = 0.2;
+const CENTER_STRENGTH = 0.003;
 const DAMPING = 0.82;
 const MAX_SPEED = 24;
 const COOL_RATE = 0.992;
