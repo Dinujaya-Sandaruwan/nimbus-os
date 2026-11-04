@@ -28,6 +28,8 @@ export interface Fader {
 export interface LocalEngineDeps {
   createElement: () => HTMLAudioElement;
   read: (path: string) => Promise<Uint8Array<ArrayBuffer>>;
+  /** Where the server plays a song from, for a song that came in a pack. */
+  streamUrl: (path: string) => Promise<string | null>;
   /** A fader for the element, or null when it just uses the element's volume. */
   faderFor: (element: HTMLAudioElement) => Fader | null;
   /** Lets sound out; called inside the click that asked for it. */
@@ -82,6 +84,7 @@ export function browserDeps(): LocalEngineDeps {
       return element;
     },
     read: (path) => fs.read(path),
+    streamUrl: (path) => fs.streamUrl(path).catch(() => null),
     faderFor: (element) => {
       const graph = audioGraph();
       return graph ? graphFader(graph, element) : null;
@@ -179,7 +182,7 @@ export function createLocalEngine(deps: LocalEngineDeps = browserDeps()): Player
     if (deck.url) {
       deck.element.removeAttribute('src');
       deck.element.load();
-      URL.revokeObjectURL(deck.url);
+      if (deck.url.startsWith('blob:')) URL.revokeObjectURL(deck.url);
     }
     deck.url = null;
     deck.track = null;
@@ -187,14 +190,19 @@ export function createLocalEngine(deps: LocalEngineDeps = browserDeps()): Player
 
   /** Loads a song's bytes onto a deck without starting it. */
   async function prepare(deck: Deck, track: Track): Promise<boolean> {
-    let bytes: Uint8Array<ArrayBuffer>;
+    let url: string;
     try {
-      bytes = await deps.read(track.path);
+      // A two-hour mix plays straight from the server rather than from memory.
+      url =
+        (await deps.streamUrl(track.path)) ??
+        URL.createObjectURL(
+          new Blob([await deps.read(track.path)], { type: typeOfName(track.path).mime }),
+        );
     } catch {
       return false;
     }
-    if (deck.url) URL.revokeObjectURL(deck.url);
-    deck.url = URL.createObjectURL(new Blob([bytes], { type: typeOfName(track.path).mime }));
+    if (deck.url?.startsWith('blob:')) URL.revokeObjectURL(deck.url);
+    deck.url = url;
     deck.track = track;
     deck.element.src = deck.url;
     deck.element.defaultPlaybackRate = deck.element.playbackRate = rate;

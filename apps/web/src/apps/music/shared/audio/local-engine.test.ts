@@ -56,6 +56,7 @@ function setup(settings: { crossfade?: number; gapless?: boolean } = {}) {
       return element;
     },
     read,
+    streamUrl: vi.fn<LocalEngineDeps['streamUrl']>(() => Promise.resolve(null)),
     faderFor: () => {
       const fader = { ramp: vi.fn(), set: vi.fn() };
       faders.push(fader);
@@ -276,6 +277,21 @@ describe('local engine', () => {
     engine.setVolume(0.4);
     expect(deps.setMaster).toHaveBeenCalledWith(0.4);
     expect(elements[0]?.volume).toBe(1);
+  });
+
+  it('plays a song from a pack straight from the server', async () => {
+    const revoke = vi.spyOn(URL, 'revokeObjectURL');
+    const { engine, deps, read, elements } = setup();
+    const url = 'http://host/images/music/ab.mp3';
+    vi.mocked(deps.streamUrl).mockResolvedValueOnce(url);
+    read.mockClear();
+    engine.load(song('one'), request());
+    await flush();
+    expect(elements[0]?.src).toBe(url);
+    expect(read).not.toHaveBeenCalled();
+    revoke.mockClear();
+    engine.unload();
+    expect(revoke).not.toHaveBeenCalled();
   });
 
   it('lets go of everything when unloaded', async () => {

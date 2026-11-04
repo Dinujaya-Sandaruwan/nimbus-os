@@ -1,12 +1,12 @@
 /**
- * Lets a machine read a film without holding it in memory. v86 fetches a file's
- * whole contents the first time anything reads it, which for 3 GB would take the
- * tab down. Videos in a pack keep their type in their name, so reads of those are
- * answered from the server a piece at a time.
+ * Lets a machine read a film or a long mix without holding it in memory. v86 fetches
+ * a file's whole contents the first time anything reads it, which for 3 GB would take
+ * the tab down. Videos and songs in a pack keep their type in their name, so reads of
+ * those are answered from the server a piece at a time.
  */
 import type { V86FileStorage } from './v86-internals';
 
-const STREAMED = /\.(?:mkv|mp4|m4v|webm|mov)$/;
+const STREAMED = /\.(?:mkv|mp4|m4v|webm|mov|mp3|m4a|aac|flac|ogg|opus|wav)$/;
 
 /** Machines read in small steps, so one fetch answers many reads. */
 const BLOCK = 4 * 1024 * 1024;

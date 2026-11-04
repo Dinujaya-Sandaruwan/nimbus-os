@@ -36,6 +36,8 @@ describe('reading films in pieces', () => {
   it('knows them by the name their contents are stored under', () => {
     expect(isStreamedContent('../videos/ab.mkv')).toBe(true);
     expect(isStreamedContent('../videos/ab.mp4')).toBe(true);
+    expect(isStreamedContent('../music/ab.mp3')).toBe(true);
+    expect(isStreamedContent('../music/ab.m4a')).toBe(true);
     expect(isStreamedContent('../books/ab.bin.zst')).toBe(false);
     expect(isStreamedContent(undefined)).toBe(false);
   });
