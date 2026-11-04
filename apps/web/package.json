@@ -93,6 +93,7 @@
     "framer-motion": "^13.4.3",
     "html-to-image": "^1.11.13",
     "idb-keyval": "^6.3.0",
+    "katex": "^0.19.1",
     "kokoro-js": "1.2.1",
     "lucide-react": "^1.48.0",
     "mediabunny": "1.60.0",
