@@ -633,11 +633,13 @@ export default function FilesApp({ args }: AppProps) {
 
   const statusText = shut
     ? 'Locked'
-    : directory.loading && !query
-      ? 'Loading…'
-      : `${entries.length} item${entries.length === 1 ? '' : 's'}${
-          selectedEntries.length ? `, ${selectedEntries.length} selected` : ''
-        }`;
+    : directory.error && !query
+      ? 'Can’t be read'
+      : directory.loading && !query
+        ? 'Loading…'
+        : `${entries.length} item${entries.length === 1 ? '' : 's'}${
+            selectedEntries.length ? `, ${selectedEntries.length} selected` : ''
+          }`;
 
   return (
     <div className={styles.files} onKeyDown={onKeyDown}>
