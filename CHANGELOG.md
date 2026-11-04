@@ -53,6 +53,12 @@ All notable changes to this project are documented here. The format follows
   can be filtered. Side panels float over the note in a narrow window.
 - Code in Vault's notes is in colour, in both the reader and the editor, with a Copy
   button that says when it has copied.
+- Vault draws maths and Mermaid diagrams, plays sound and video embedded in a note, and
+  switches vaults from a list of recents or any folder, including an empty one. Tabs
+  share their row and list themselves when they don't all fit. The graph names only a
+  hovered note's closest neighbours and has settings for note size, link length, push
+  and when names appear. Moving a note to the Trash offers to bring it back, and the
+  image lightbox zooms and pans.
 - A rebuilt Music with square covers everywhere. Driving Music streams a 57-song
   playlist through YouTube's official player, which stays on show as the artwork
   while a song plays, and shuffles by default. My Music plays the files in
