@@ -680,7 +680,7 @@ export function restoreQueue(saved: RestoredQueue, options: PlayOptions = {}): v
 
 /** Keeps the operating system's media controls showing the right position. */
 function updatePositionState(): void {
-  if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+  if (!('mediaSession' in navigator) || !('setPositionState' in navigator.mediaSession)) return;
   const { time, duration, rate } = usePlayerStore.getState();
   if (!Number.isFinite(duration) || duration <= 0) return;
   try {
@@ -703,6 +703,18 @@ function updateMediaSession(track: Track): void {
     artwork: track.artwork ? [{ src: track.artwork }] : [],
   });
 }
+
+// Without this the operating system guesses, and a song streaming in an embedded player reads as stopped.
+const SESSION_STATES: Record<PlayerStatus, MediaSessionPlaybackState> = {
+  idle: 'none',
+  loading: 'playing',
+  playing: 'playing',
+  paused: 'paused',
+};
+usePlayerStore.subscribe((state, previous) => {
+  if (state.status === previous.status || !('mediaSession' in navigator)) return;
+  navigator.mediaSession.playbackState = SESSION_STATES[state.status];
+});
 
 if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
   const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [

@@ -53,6 +53,21 @@ beforeEach(() => {
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('player', () => {
+  it('tells the operating system whether a song is playing', () => {
+    const session = { playbackState: 'none' };
+    Object.defineProperty(navigator, 'mediaSession', { configurable: true, value: session });
+    try {
+      usePlayerStore.setState({ status: 'loading' });
+      expect(session.playbackState).toBe('playing');
+      usePlayerStore.setState({ status: 'paused' });
+      expect(session.playbackState).toBe('paused');
+      usePlayerStore.setState({ status: 'idle' });
+      expect(session.playbackState).toBe('none');
+    } finally {
+      Reflect.deleteProperty(navigator, 'mediaSession');
+    }
+  });
+
   it('streams tracks with a web address without reading files', async () => {
     playTracks([episode('one')], 0, { owner: 'podcasts' });
     await flush();
@@ -228,7 +243,7 @@ describe('player', () => {
         setVolume: vi.fn(),
         unload: vi.fn(),
       };
-      return { engine, events: () => events as EngineEvents };
+      return { engine, events: () => events! };
     }
 
     it('hands it the song, and tells it when one runs into the next', () => {
