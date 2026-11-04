@@ -6,6 +6,7 @@ import { currentTrack, usePlayerStore } from '@/stores/player';
 
 import { smallThumbnail } from '../../shared/covers/generated';
 import { formatDuration } from '../../shared/model';
+import { useNavStore } from '../../shared/nav';
 import { shufflePlay } from '../../shared/playback';
 import { useMusicStore } from '../../shared/store';
 import { isStream } from '../../shared/types';
@@ -40,6 +41,7 @@ function useOnline(): boolean {
 export function DrivingView() {
   const layout = useMusicStore((s) => s.layout);
   const online = useOnline();
+  const notice = useNavStore((s) => s.notice);
   const rolling = usePlayerStore((s) => s.status === 'playing' && isStream(currentTrack(s)));
 
   return (
@@ -80,7 +82,8 @@ export function DrivingView() {
         <span className={styles.lane} aria-hidden />
       </section>
 
-      {!online && (
+      {/* Once a song has been asked for, the notice above says the same thing. */}
+      {!online && !notice && (
         <div className={styles.offline} role="status">
           <WifiOff size={15} />
           You’re offline. Driving Music plays through YouTube, so it needs a connection. Your own
