@@ -12,7 +12,7 @@ interface GraphLegendProps {
 export function GraphLegend({ entries, filter, onFilter }: GraphLegendProps) {
   if (!entries.length) return null;
   return (
-    <ul className={styles.legend} aria-label="Colours">
+    <ul className={styles.legend} aria-label="Colours" data-over-graph>
       {entries.map(({ color, label, query }) => (
         <li key={query}>
           <button

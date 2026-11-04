@@ -1,3 +1,4 @@
+import { LABEL_PX, labelsFor, type Rect } from './labels';
 import type { GraphData, GraphNode } from './simulation';
 import { nodeRadius } from './simulation';
 import type { View } from './view';
@@ -5,8 +6,6 @@ import type { View } from './view';
 /** How far names have faded in between these zooms. */
 const LABELS_FROM_SCALE = 0.6;
 const LABELS_BY_SCALE = 1;
-const LABEL_PX = 12;
-const LONGEST_LABEL = 34;
 /** However far out you zoom, a note is still this big on screen. */
 const SMALLEST_RADIUS_PX = 2.5;
 const EDGE_ALPHA = 0.55;
@@ -55,6 +54,8 @@ export interface Scene {
   matched: ReadonlySet<string> | null;
   /** How far the notes it leaves out have faded. */
   filterDim: number;
+  /** What sits on top of the canvas, in its pixels, which names mustn't run under. */
+  blocked: readonly Rect[];
 }
 
 /** How visible names are at a zoom: none when far out, all when close. */
@@ -78,8 +79,18 @@ export function around(graph: GraphData, node: GraphNode): Set<GraphNode> {
   return near;
 }
 
-const shortened = (label: string) =>
-  label.length > LONGEST_LABEL ? `${label.slice(0, LONGEST_LABEL - 1)}…` : label;
+/** Widths of names, kept because measuring every one on every frame adds up. */
+const widths = new Map<string, number>();
+const MOST_WIDTHS = 5000;
+
+function widthOf(context: CanvasRenderingContext2D, text: string): number {
+  const known = widths.get(text);
+  if (known !== undefined) return known;
+  if (widths.size >= MOST_WIDTHS) widths.clear();
+  const width = context.measureText(text).width;
+  widths.set(text, width);
+  return width;
+}
 
 /** Draws one frame. It asks for nothing but what it's given, so it can be called any time. */
 export function paintGraph(
@@ -88,7 +99,7 @@ export function paintGraph(
   data: GraphData,
   { x, y, scale }: View,
   palette: Colours,
-  { active, hovered, near, dim, matched, filterDim }: Scene,
+  { active, hovered, near, dim, matched, filterDim, blocked }: Scene,
 ): void {
   const { width, height } = element.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
@@ -161,34 +172,40 @@ export function paintGraph(
     }
   }
 
-  // Names come in as you zoom, and always for the note in front and what's hovered.
-  const zoomed = labelOpacity(scale);
-  const namesMatches = matched !== null && matched.size <= NAMED_MATCHES;
-  context.textAlign = 'center';
+  // Names come in as you zoom, and always for the note in front and what's hovered. They're
+  // drawn in the canvas's own pixels, as what they have to avoid is measured in those.
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.textAlign = 'left';
   context.textBaseline = 'top';
   context.lineJoin = 'round';
-  context.font = `${LABEL_PX / scale}px system-ui, sans-serif`;
-  for (const node of data.nodes) {
-    if (!inView(node)) continue;
-    const out = filteredOut(node);
-    const called = Math.max(
-      node.id === active ? 1 : 0,
-      near.has(node) ? dim : 0,
-      namesMatches && !out ? filterDim : 0,
-    );
-    // Names of notes filtered out go entirely, or they'd be a smear of grey over the rest.
-    const alpha = Math.max(zoomed, called) * fade(node) * (out ? 1 - filterDim : 1);
-    if (alpha < 0.02) continue;
-    const label = shortened(node.label);
-    const labelY = node.y + shownRadius(node, scale) + 4 / scale;
+  context.font = `${LABEL_PX}px system-ui, sans-serif`;
+  const labels = labelsFor({
+    nodes: data.nodes.filter(inView),
+    originX: width / 2 + x,
+    originY: height / 2 + y,
+    scale,
+    size: { width, height },
+    blocked,
+    active,
+    near,
+    dim,
+    zoomed: labelOpacity(scale),
+    namesMatches: matched !== null && matched.size <= NAMED_MATCHES,
+    filterDim,
+    filteredOut,
+    fade,
+    radiusOf: (node) => shownRadius(node, scale),
+    measure: (text) => widthOf(context, text),
+  });
+  for (const { text, left, top, alpha, halo } of labels) {
     context.globalAlpha = alpha;
-    if (called) {
+    if (halo) {
       context.strokeStyle = palette.surface;
-      context.lineWidth = 3 / scale;
-      context.strokeText(label, node.x, labelY);
+      context.lineWidth = 3;
+      context.strokeText(text, left, top);
     }
     context.fillStyle = palette.text;
-    context.fillText(label, node.x, labelY);
+    context.fillText(text, left, top);
   }
   context.globalAlpha = 1;
 }

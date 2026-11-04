@@ -19,6 +19,7 @@ import {
 } from './simulation';
 import { colourer, legendOf, type GraphGroup } from './colours';
 import { GraphLegend } from './GraphLegend';
+import type { Rect } from './labels';
 import { approach, fitted, sameView, stepView, wheelFactor, zoomedAt, type View } from './view';
 import { around, paintGraph, readColours, type Colours } from './paint';
 import styles from './GraphView.module.css';
@@ -78,6 +79,22 @@ function layoutFor(vault: object): Layout {
 }
 
 const shapeOf = ({ nodes, edges }: GraphData) => `${nodes.length}:${edges.length}`;
+
+/** Where whatever sits on top of the canvas is, in the canvas's own pixels. */
+function coveredBy(element: HTMLCanvasElement): Rect[] {
+  const wrap = element.parentElement;
+  if (!wrap) return [];
+  const { left, top } = element.getBoundingClientRect();
+  return [...wrap.querySelectorAll('[data-over-graph]')].map((over) => {
+    const box = over.getBoundingClientRect();
+    return {
+      left: box.left - left,
+      top: box.top - top,
+      right: box.right - left,
+      bottom: box.bottom - top,
+    };
+  });
+}
 
 /** Someone who has asked for less movement gets the end of a fade without the fade. */
 const isStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -221,6 +238,7 @@ export function GraphView({
         dim: dim.current,
         matched: fadingMatched.current,
         filterDim: filterDim.current,
+        blocked: coveredBy(element),
       });
     };
     draw.current = paint;
@@ -471,7 +489,7 @@ export function GraphView({
       )}
       {matchedIds?.size === 0 && <p className={styles.empty}>No notes match this filter.</p>}
       <div className={styles.bar}>
-        <div className={styles.filter}>
+        <div className={styles.filter} data-over-graph>
           <Search size={13} className={styles.filterIcon} />
           <input
             className={styles.filterInput}
@@ -498,7 +516,7 @@ export function GraphView({
             </button>
           )}
         </div>
-        <div className={styles.controls}>
+        <div className={styles.controls} data-over-graph>
           <div className={styles.segment} role="group" aria-label="Which notes to show">
             <button
               type="button"
@@ -534,7 +552,7 @@ export function GraphView({
         </div>
       </div>
       <GraphLegend entries={legend} filter={filter} onFilter={setFilter} />
-      <div className={styles.status} role="status">
+      <div className={styles.status} role="status" data-over-graph>
         {reading && <Spinner size={12} />}
         {matchedIds ? `${shownCount} of ` : ''}
         {noteCount} {noteCount === 1 ? 'note' : 'notes'}
