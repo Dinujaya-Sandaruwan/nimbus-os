@@ -19,6 +19,9 @@ interface GetInfoProps {
   onClose: () => void;
 }
 
+/** Rows that give nothing away about a password-protected folder. */
+const HIDDEN_WHILE_SHUT = new Set(['Size', 'Permissions', 'Owner']);
+
 /** Details about a file: kind, size, location, dates and permissions. */
 export function GetInfo({ entry, home, onClose }: GetInfoProps) {
   const type = typeOfEntry(entry);
@@ -27,19 +30,23 @@ export function GetInfo({ entry, home, onClose }: GetInfoProps) {
   const open = useLocks((locks) => locks.unlocked.has(entry.path));
   const owner =
     entry.uid === 0 ? 'root' : entry.uid === session.uid ? session.user : `uid ${entry.uid}`;
-  const rows: [string, string][] = [
-    ['Kind', type.kind],
+  // A folder still shut says nothing of what's inside it or who it belongs to.
+  const shut = isLockedRoot(entry.path, home) && !open;
+  const rows = (
     [
-      'Size',
-      type.category === 'folder'
-        ? `${entry.size} items`
-        : `${formatBytes(entry.size)} (${entry.size.toLocaleString()} bytes)`,
-    ],
-    ['Where', displayPath(dirname(entry.path), home)],
-    ['Modified', modifiedText(entry.mtime, (date) => date.toLocaleString())],
-    ['Permissions', modeString(entry.mode)],
-    ['Owner', owner],
-  ];
+      ['Kind', type.kind],
+      [
+        'Size',
+        type.category === 'folder'
+          ? `${entry.size} items`
+          : `${formatBytes(entry.size)} (${entry.size.toLocaleString()} bytes)`,
+      ],
+      ['Where', displayPath(dirname(entry.path), home)],
+      ['Modified', modifiedText(entry.mtime, (date) => date.toLocaleString())],
+      ['Permissions', modeString(entry.mode)],
+      ['Owner', owner],
+    ] as [string, string][]
+  ).filter(([label]) => !shut || !HIDDEN_WHILE_SHUT.has(label));
   if (entry.target) rows.splice(3, 0, ['Original', entry.target]);
   if (isLockedRoot(entry.path, home)) {
     rows.push(['Protection', open ? 'Password protected, unlocked for now' : 'Password protected']);
