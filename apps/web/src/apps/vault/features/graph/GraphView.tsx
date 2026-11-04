@@ -511,6 +511,11 @@ export function GraphView({
         <p className={styles.empty}>No notes to draw yet.</p>
       )}
       {matchedIds?.size === 0 && <p className={styles.empty}>No notes match this filter.</p>}
+      {scope === 'local' && activeRel && shownInputs.length <= 1 && !reading && (
+        <p className={`${styles.empty} ${styles.alone}`}>
+          “{noteTitle(activeRel)}” has no links yet, so it’s on its own here.
+        </p>
+      )}
       <div className={styles.bar}>
         <div className={styles.filter} data-over-graph>
           <Search size={13} className={styles.filterIcon} />

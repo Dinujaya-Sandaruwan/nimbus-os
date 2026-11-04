@@ -72,6 +72,21 @@ describe('GraphView', () => {
     );
   });
 
+  it('says why there is only one dot around a note with no links', () => {
+    setup('lone.md', false, { 'lone.md': '', 'other.md': '' });
+    expect(screen.queryByText(/on its own here/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Around this note' }));
+    expect(screen.getByText(/“lone” has no links yet/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'All notes' }));
+    expect(screen.queryByText(/on its own here/)).toBeNull();
+  });
+
+  it('holds that back while links may still turn up', () => {
+    setup('lone.md', true, { 'lone.md': '', 'other.md': '' });
+    fireEvent.click(screen.getByRole('button', { name: 'Around this note' }));
+    expect(screen.queryByText(/on its own here/)).toBeNull();
+  });
+
   it('can’t narrow without a current note', () => {
     setup(null);
     expect(screen.getByRole('button', { name: 'Around this note' })).toBeDisabled();

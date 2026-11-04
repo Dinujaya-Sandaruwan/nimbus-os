@@ -222,6 +222,11 @@
   color: var(--text-primary);
 }
 
+/* Under the one dot in the middle rather than over it. */
+.alone {
+  margin-top: 28px;
+}
+
 .settingsHolder {
   position: relative;
 }
