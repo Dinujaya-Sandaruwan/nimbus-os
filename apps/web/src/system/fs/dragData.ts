@@ -4,7 +4,7 @@
  */
 
 /** MIME type used to drag paths between Files windows and the desktop. */
-export const PATHS_MIME = 'application/x-nimbus-paths';
+export const PATHS_MIME = 'application/x-pepol-paths';
 
 export function setDraggedPaths(data: DataTransfer, paths: string[]): void {
   data.setData(PATHS_MIME, JSON.stringify(paths));

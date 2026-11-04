@@ -7,10 +7,10 @@
  */
 import type { Id, TrackKind } from './model/types';
 
-export const ITEMS_MIME = 'application/x-nimbus-montage-items';
+export const ITEMS_MIME = 'application/x-pepol-montage-items';
 
 /** Set when only the picture or only the sound is dragged, as from the Source monitor's handles. */
-const ONLY_MIME = 'application/x-nimbus-montage-only';
+const ONLY_MIME = 'application/x-pepol-montage-only';
 
 export function setDraggedItems(data: DataTransfer, ids: readonly Id[], only?: TrackKind): void {
   data.setData(ITEMS_MIME, JSON.stringify(ids));
@@ -39,7 +39,7 @@ export function draggedOnly(data: DataTransfer): TrackKind | null {
   return only === 'video' || only === 'audio' ? only : null;
 }
 
-export const EFFECT_MIME = 'application/x-nimbus-montage-effect';
+export const EFFECT_MIME = 'application/x-pepol-montage-effect';
 
 export function setDraggedEffect(data: DataTransfer, type: string): void {
   data.setData(EFFECT_MIME, type);
@@ -56,7 +56,7 @@ export function draggedEffect(data: DataTransfer): string | null {
   return data.getData(EFFECT_MIME) || null;
 }
 
-export const PRESET_MIME = 'application/x-nimbus-montage-preset';
+export const PRESET_MIME = 'application/x-pepol-montage-preset';
 
 export function setDraggedPreset(data: DataTransfer, id: Id): void {
   data.setData(PRESET_MIME, id);
@@ -75,8 +75,8 @@ export function draggedPreset(data: DataTransfer): Id | null {
 
 /** Transitions carry their kind in the MIME type, since only the types can be read before the drop. */
 const TRANSITION_MIME: Record<TrackKind, string> = {
-  video: 'application/x-nimbus-montage-video-transition',
-  audio: 'application/x-nimbus-montage-audio-transition',
+  video: 'application/x-pepol-montage-video-transition',
+  audio: 'application/x-pepol-montage-audio-transition',
 };
 
 export function setDraggedTransition(data: DataTransfer, type: string, kind: TrackKind): void {
@@ -96,7 +96,7 @@ export function draggedTransition(data: DataTransfer): string | null {
   return data.getData(TRANSITION_MIME.video) || data.getData(TRANSITION_MIME.audio) || null;
 }
 
-export const TEMPLATE_MIME = 'application/x-nimbus-montage-template';
+export const TEMPLATE_MIME = 'application/x-pepol-montage-template';
 
 export function setDraggedTemplate(data: DataTransfer, id: string): void {
   data.setData(TEMPLATE_MIME, id);

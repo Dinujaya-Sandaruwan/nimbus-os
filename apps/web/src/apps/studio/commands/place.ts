@@ -68,7 +68,7 @@ interface Dropped {
 
 /** Whether a drag holds something that could be dropped on the canvas. */
 export const dragHasFiles = (data: DataTransfer): boolean =>
-  data.types.includes('application/x-nimbus-paths') || data.types.includes('Files');
+  data.types.includes('application/x-pepol-paths') || data.types.includes('Files');
 
 /**
  * Handles a drop: the first picture opens in a window that has nothing in
