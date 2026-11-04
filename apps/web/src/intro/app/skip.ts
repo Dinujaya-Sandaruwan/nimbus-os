@@ -1,9 +1,12 @@
 import { showSkipNotice } from '@/intro/features/fallback';
+import { onPhone, USE_A_COMPUTER } from '@/intro/features/phoneNotice';
 
 import type { IntroHandlers } from './intro';
 
 /** The shortest time the notice stays up, long enough to read, in ms. */
 const READ_MS = 2500;
+/** The same with the advice for a phone to read as well. */
+const READ_ON_PHONE_MS = 5000;
 
 /** Why the room was skipped, as the notice tells the visitor. */
 export const SKIP_REASONS = {
@@ -23,11 +26,16 @@ export async function skipToDesktop(
   handlers: IntroHandlers,
   reason: string,
 ): Promise<void> {
-  const notice = showSkipNotice(reason);
+  // A phone that never gets as far as the room still hears the advice the room would give.
+  const phone = onPhone();
+  const notice = showSkipNotice(phone ? `${reason} ${USE_A_COMPUTER}` : reason);
   document.querySelectorAll('.loader, .controls, .intro-curtain').forEach((node) => node.remove());
   container.remove();
   document.body.classList.remove('in-room');
   handlers.onPower();
-  await Promise.all([handlers.onHandoff(false), new Promise((resolve) => setTimeout(resolve, READ_MS))]);
+  await Promise.all([
+    handlers.onHandoff(false),
+    new Promise((resolve) => setTimeout(resolve, phone ? READ_ON_PHONE_MS : READ_MS)),
+  ]);
   await notice.hide();
 }

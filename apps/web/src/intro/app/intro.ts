@@ -8,6 +8,7 @@ import { createDaylightCycle, nextTimeOfDay, wallClockTime } from '@/intro/featu
 import { createHint } from '@/intro/features/hint';
 import { createLoader, nextPaint, yieldToPage } from '@/intro/features/loader';
 import { buildNotice, loadStickerArt } from '@/intro/features/notice';
+import { onPhone, type PhoneNotice, showPhoneNotice } from '@/intro/features/phoneNotice';
 import { roomSteps } from '@/intro/features/room';
 import { createTweens, wait } from '@/intro/shared/anim/tweens';
 import { config } from '@/intro/shared/config';
@@ -103,6 +104,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
       timings.runs.push([label, Math.round(ms)]);
     }
   };
+  /** Up over the room on a phone, until the visitor carries on. */
+  let phoneNotice: PhoneNotice | null = null;
   const loader = createLoader(document.body);
   loader.progress('Starting Pepol OS', 0.02);
   await Promise.all([loadFonts(), loadStickerArt()]);
@@ -340,6 +343,7 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     controls.dispose();
     rig.dispose();
     hint.dispose();
+    phoneNotice?.dispose();
     stage.dispose();
     container.remove();
     document.body.classList.remove('in-room');
@@ -584,6 +588,8 @@ export async function startIntro(container: HTMLElement, handlers: IntroHandlers
     return undefined;
   });
   await loader.done();
+  if (isLeaving()) return;
+  if (onPhone()) phoneNotice = showPhoneNotice();
   await sleep(600);
   if (isLeaving()) return;
   hint.draw();

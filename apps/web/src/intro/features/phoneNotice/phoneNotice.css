@@ -1,0 +1,147 @@
+/* The same sheet of paper as the notice for a device that can't draw the room. */
+.phone-notice {
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background: transparent;
+  color: #1b1d24;
+  outline: 0;
+  opacity: 0;
+  transition:
+    opacity 0.25s ease-out,
+    overlay 0.25s allow-discrete,
+    display 0.25s allow-discrete;
+}
+
+.phone-notice[open] {
+  opacity: 1;
+}
+
+.phone-notice::backdrop {
+  background: rgb(4 4 6 / 0%);
+  transition:
+    background-color 0.25s ease-out,
+    overlay 0.25s allow-discrete,
+    display 0.25s allow-discrete;
+}
+
+.phone-notice[open]::backdrop {
+  background: rgb(4 4 6 / 62%);
+}
+
+@starting-style {
+  .phone-notice[open] {
+    opacity: 0;
+  }
+
+  .phone-notice[open]::backdrop {
+    background: rgb(4 4 6 / 0%);
+  }
+}
+
+.phone-notice__card {
+  padding: 28px 24px 24px;
+  background: #f3efe6;
+  border-radius: 4px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 55%);
+}
+
+.phone-notice__icon {
+  display: block;
+  width: 48px;
+  height: 32px;
+  margin-bottom: 18px;
+  fill: none;
+  stroke: #1b1d24;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.phone-notice__eyebrow {
+  margin: 0 0 10px;
+  font:
+    600 12px/1 'Inter Variable',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.08em;
+  color: #5a5f6b;
+}
+
+.phone-notice__title {
+  margin: 0 0 12px;
+  font:
+    800 26px/1.15 'Inter Variable',
+    system-ui,
+    sans-serif;
+}
+
+.phone-notice__lead {
+  margin: 0 0 10px;
+  font:
+    600 17px/1.4 'Inter Variable',
+    system-ui,
+    sans-serif;
+}
+
+.phone-notice__body {
+  margin: 0 0 22px;
+  font:
+    400 15px/1.5 'Inter Variable',
+    system-ui,
+    sans-serif;
+  color: #3d414c;
+}
+
+.phone-notice__continue {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #1b1d24;
+  color: #f3efe6;
+  font:
+    600 16px/1.2 'Inter Variable',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone-notice__continue:active {
+  background: #33363f;
+}
+
+.phone-notice__continue:focus-visible {
+  outline: 3px solid #3552d8;
+  outline-offset: 2px;
+}
+
+/* A phone on its side has room for the words, not the picture. */
+@media (max-height: 430px) {
+  .phone-notice__card {
+    padding: 18px 20px;
+  }
+
+  .phone-notice__icon,
+  .phone-notice__eyebrow {
+    display: none;
+  }
+
+  .phone-notice__body {
+    margin-bottom: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-notice,
+  .phone-notice::backdrop {
+    transition: none;
+  }
+}
