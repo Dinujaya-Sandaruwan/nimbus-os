@@ -51,7 +51,7 @@ export const APP_CSP = [
   "img-src 'self' data: blob: https: http:",
   "media-src 'self' blob:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' blob:",
   "worker-src 'self'",
   "frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com",
   "object-src 'none'",

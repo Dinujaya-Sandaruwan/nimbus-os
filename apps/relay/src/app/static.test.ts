@@ -129,6 +129,10 @@ describe('serving a pack', () => {
 });
 
 describe('APP_CSP', () => {
+  it('lets pictures held in the page be read when a window is captured', () => {
+    expect(APP_CSP).toContain("connect-src 'self' blob:");
+  });
+
   it('is the policy the deployment guide gives, so Music’s player works in both', () => {
     const guide = readFileSync(new URL('../../../../docs/deploy.md', import.meta.url), 'utf8');
     const given = [...guide.matchAll(/Content-Security-Policy "([^"]+)"/g)].map(

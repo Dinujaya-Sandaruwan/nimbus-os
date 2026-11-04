@@ -291,7 +291,7 @@ os.example.com {
 		header @image Cache-Control "no-cache"
 		@page path / /index.html
 		header @page Cache-Control "no-cache"
-		header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self'; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'"
 		file_server
 	}
 }
@@ -346,7 +346,7 @@ server {
     }
 
     location / {
-        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self'; frame-src 'self' blob: https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'" always;
         add_header Cache-Control "no-cache";
         try_files $uri $uri/ =404;
     }
@@ -386,6 +386,8 @@ Each part is needed:
   tabs.
 - `media-src blob:` and `frame-src blob:`: Music plays songs, and Web
   shows local HTML files, from blob URLs.
+- `connect-src blob:`: minimizing a window and exporting a PDF read the
+  pictures in the page this way. Without it those pictures come out blank.
 - `frame-src 'self'`: web pages come from the relay under `/relay/web`.
   With the relay on another origin, add that origin to `frame-src` and
   `connect-src` (as `https://relay.example.com` and
