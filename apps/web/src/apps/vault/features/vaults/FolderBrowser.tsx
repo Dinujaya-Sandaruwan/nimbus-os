@@ -130,6 +130,9 @@ export function FolderBrowser({
   const say = () => {
     if (looking) return ' ';
     if (shown.failed) return 'This folder couldn’t be read.';
+    if (alreadyOpen && opens !== here) {
+      return `This is part of “${folderName(opens)}”, open here already. A vault opens whole, from its top folder, so there’s nothing more to open.`;
+    }
     if (alreadyOpen) return 'This vault is already open here.';
     const replaces = `Opens here in place of “${folderName(root)}”.`;
     if (opens !== here) return `This is inside the “${folderName(opens)}” vault. ${replaces}`;

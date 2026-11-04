@@ -159,7 +159,8 @@ describe('VaultSwitcher', () => {
       expect(await screen.findByText('This vault is already open here.')).toBeInTheDocument();
       expect(openButton()).toBeDisabled();
       fireEvent.click(await screen.findByRole('option', { name: 'Sub' }));
-      expect(await screen.findByText('This vault is already open here.')).toBeInTheDocument();
+      expect(await screen.findByText(/part of “My Notes”.*opens whole/)).toBeInTheDocument();
+      expect(openButton()).toBeDisabled();
     });
 
     it('goes up by button, by breadcrumb and by keyboard', async () => {
