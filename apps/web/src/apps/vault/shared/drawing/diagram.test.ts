@@ -16,11 +16,19 @@ describe('drawDiagram', () => {
   it('draws in the desktop’s colours, with nothing in a note able to run', async () => {
     await expect(drawDiagram('one', true)).resolves.toEqual({ html: '<svg>one</svg>' });
     expect(mermaid.initialize).toHaveBeenCalledWith(
-      expect.objectContaining({ theme: 'dark', securityLevel: 'strict' }),
+      expect.objectContaining({
+        securityLevel: 'strict',
+        themeVariables: expect.objectContaining({
+          darkMode: true,
+          background: '#1c1d22',
+        }) as object,
+      }),
     );
     await drawDiagram('two', false);
     expect(mermaid.initialize).toHaveBeenLastCalledWith(
-      expect.objectContaining({ theme: 'default' }),
+      expect.objectContaining({
+        themeVariables: expect.objectContaining({ darkMode: false }) as object,
+      }),
     );
   });
 
@@ -32,6 +40,23 @@ describe('drawDiagram', () => {
         gantt: expect.objectContaining({ useMaxWidth: false, useWidth: 760 }) as object,
       }),
     );
+  });
+
+  it('lets no slice of a pie vanish into a dark page', async () => {
+    await drawDiagram('pie', true);
+    const [config] = mermaid.initialize.mock.lastCall as unknown as [
+      { themeVariables: Record<string, string> },
+    ];
+    const luminance = (hex: string) => {
+      const [r = 0, g = 0, b = 0] = [1, 3, 5].map(
+        (at) => parseInt(hex.slice(at, at + 2), 16) / 255,
+      );
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (let slice = 1; slice <= 12; slice += 1) {
+      const colour = config.themeVariables[`pie${String(slice)}`] ?? '#000000';
+      expect(luminance(colour)).toBeGreaterThan(0.25);
+    }
   });
 
   it('draws again for the other theme, and only then', async () => {
