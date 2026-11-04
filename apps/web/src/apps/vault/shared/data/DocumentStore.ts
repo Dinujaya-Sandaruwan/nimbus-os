@@ -55,6 +55,8 @@ interface Entry {
   /** The owner chose their text over what the disk holds, so the next write goes ahead. */
   overrule: boolean;
   checks: number;
+  /** Its file is on the move, so neither the old path nor the new one can be written yet. */
+  held: boolean;
 }
 
 export interface DocumentHooks {
@@ -69,6 +71,8 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 
 export class DocumentStore {
   private readonly entries = new Map<string, Entry>();
+  /** Where notes went, for typing that left before the screen had heard of the new name. */
+  private readonly movedTo = new Map<string, string>();
   private readonly pendingChecks = new Set<string>();
   private checkTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly unsubscribe: () => void;
@@ -100,8 +104,10 @@ export class DocumentStore {
         listeners: new Set(),
         overrule: false,
         checks: 0,
+        held: false,
       };
       this.entries.set(rel, entry);
+      this.movedTo.delete(rel);
     }
     return entry;
   }
@@ -180,10 +186,11 @@ export class DocumentStore {
 
   /** Takes in typed text and saves it shortly after the typing stops. */
   edit(rel: string, text: string): void {
-    const entry = this.entries.get(rel);
+    const current = this.entries.has(rel) ? rel : (this.movedTo.get(rel) ?? rel);
+    const entry = this.entries.get(current);
     if (entry?.state.status !== 'ready' || entry.state.text === text) return;
     this.set(entry, { text, dirty: text !== entry.disk });
-    this.schedule(rel, entry);
+    this.schedule(current, entry);
   }
 
   private schedule(rel: string, entry: Entry): void {
@@ -222,6 +229,8 @@ export class DocumentStore {
       clearTimeout(entry.timer);
       entry.timer = null;
     }
+    // It goes out when the move has finished.
+    if (entry.held) return Promise.resolve(false);
     if (entry.saving) {
       // One at a time; whatever was typed during this save goes out after it.
       return entry.saving.then(() => this.save(rel));
@@ -310,6 +319,33 @@ export class DocumentStore {
     return [...this.entries.values()].some((entry) => entry.state.dirty);
   }
 
+  /** Whether a save has really gone wrong, for one note or any, rather than typing having gone on. */
+  hasTrouble(rel?: string): boolean {
+    const entries = rel === undefined ? [...this.entries.values()] : [this.entries.get(rel)];
+    return entries.some((entry) => Boolean(entry?.state.conflict ?? entry?.state.saveError));
+  }
+
+  /**
+   * Keeps a note, or a folder's notes, away from the disk while their files move: a save
+   * landing now would bring the old path back, or find it gone and call the note deleted.
+   * What's typed meanwhile waits in memory, and the function handed back lets it go out.
+   */
+  async holdSaves(rel: string): Promise<() => void> {
+    const inside = `${rel}/`;
+    const held = [...this.entries]
+      .filter(([path]) => path === rel || path.startsWith(inside))
+      .map(([, entry]) => entry);
+    for (const entry of held) entry.held = true;
+    await Promise.all(held.flatMap((entry) => entry.saving ?? []));
+    return () => {
+      for (const [path, entry] of this.entries) {
+        if (!held.includes(entry)) continue;
+        entry.held = false;
+        if (entry.state.dirty) this.schedule(path, entry);
+      }
+    };
+  }
+
   /** After a note, or a folder holding notes, has moved: they carry on under the new name. */
   rename(from: string, to: string): void {
     const inside = `${from}/`;
@@ -318,6 +354,7 @@ export class DocumentStore {
       const moved = rel === from ? to : `${to}/${rel.slice(inside.length)}`;
       this.entries.delete(rel);
       this.entries.set(moved, entry);
+      this.movedTo.set(rel, moved);
       if (entry.timer) {
         clearTimeout(entry.timer);
         this.schedule(moved, entry);
@@ -368,10 +405,13 @@ export class DocumentStore {
   /** Compares a note with the disk after hearing it may have changed. */
   async check(rel: string): Promise<void> {
     const entry = this.entries.get(rel);
-    if (!entry || entry.saving || entry.loading) return;
+    if (!entry || entry.saving || entry.loading || entry.held) return;
     const ticket = ++entry.checks;
     const stale = () =>
-      ticket !== entry.checks || entry.saving !== null || this.entries.get(rel) !== entry;
+      ticket !== entry.checks ||
+      entry.saving !== null ||
+      entry.held ||
+      this.entries.get(rel) !== entry;
     const path = this.absolute(rel);
     try {
       const stat = await this.io.stat(path);

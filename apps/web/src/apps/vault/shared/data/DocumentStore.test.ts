@@ -242,6 +242,55 @@ describe('DocumentStore', () => {
     expect(await store.flushAll()).toBe(false);
   });
 
+  it('writes nothing while a note’s file moves, then saves what was typed to the new name', async () => {
+    const { store, io } = setup();
+    await store.open('a.md');
+    const resume = await store.holdSaves('a.md');
+    store.edit('a.md', 'typed during the move');
+    await vi.advanceTimersByTimeAsync(900);
+    expect(io.writes).toHaveLength(0);
+    expect(store.get('a.md').dirty).toBe(true);
+
+    io.put('/v/b.md', io.text('/v/a.md') ?? '');
+    io.remove('/v/a.md');
+    store.rename('a.md', 'b.md');
+    resume();
+    await vi.advanceTimersByTimeAsync(900);
+    expect(io.text('/v/b.md')).toBe('typed during the move');
+    expect(io.files.has('/v/a.md')).toBe(false);
+    expect(store.get('b.md').conflict).toBeNull();
+  });
+
+  it('doesn’t call a note deleted when it hears of its file moving', async () => {
+    const { store, io } = setup();
+    await store.open('a.md');
+    await store.holdSaves('a.md');
+    io.remove('/v/a.md');
+    await store.check('a.md');
+    expect(store.get('a.md').conflict).toBeNull();
+  });
+
+  it('takes typing sent to the old name just after a rename', async () => {
+    const { store, io } = setup();
+    await store.open('a.md');
+    io.put('/v/b.md', io.text('/v/a.md') ?? '');
+    io.remove('/v/a.md');
+    store.rename('a.md', 'b.md');
+    store.edit('a.md', 'late key');
+    expect(store.get('b.md').text).toBe('late key');
+    await vi.advanceTimersByTimeAsync(900);
+    expect(io.text('/v/b.md')).toBe('late key');
+    expect(io.files.has('/v/a.md')).toBe(false);
+  });
+
+  it('only counts a real failure as trouble, not typing that has carried on', async () => {
+    const { store } = setup();
+    await store.open('a.md');
+    store.edit('a.md', 'still typing');
+    expect(store.hasTrouble('a.md')).toBe(false);
+    expect(store.hasTrouble()).toBe(false);
+  });
+
   it('follows a rename, saving to the new name', async () => {
     const { store, io } = setup();
     await store.open('a.md');

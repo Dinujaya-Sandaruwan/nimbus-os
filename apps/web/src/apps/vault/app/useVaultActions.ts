@@ -134,17 +134,29 @@ export function useVaultActions(engine: Engine, wiring: Wiring) {
       track(
         (async () => {
           const saved = isFolder ? await store.flushAll() : await store.save(rel);
-          if (!saved) {
+          // Typing that has carried on since only has to follow the note to its new name.
+          if (!saved && store.hasTrouble(isFolder ? undefined : rel)) {
             reportError(failure, new Error('There are changes that couldn’t be saved.'));
             return;
           }
           const prior = beforeMove(index);
           const { alwaysUpdateLinks } = await readVaultSettings(io, root);
-          const next = await attempt();
+          const moveHeld = async () => {
+            const resume = await store.holdSaves(rel);
+            try {
+              const moved = await attempt();
+              if (moved) {
+                store.rename(rel, moved);
+                setTabs((state) => renamePath(state, rel, moved));
+                onMoved(rel, moved);
+              }
+              return moved;
+            } finally {
+              resume();
+            }
+          };
+          const next = await moveHeld();
           if (!next) return;
-          store.rename(rel, next);
-          setTabs((state) => renamePath(state, rel, next));
-          onMoved(rel, next);
           const result = await updateLinks(
             engine,
             prior,

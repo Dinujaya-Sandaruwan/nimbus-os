@@ -211,6 +211,19 @@ describe('renaming a note', () => {
     expect(toasts()).toEqual(['Updated links in 2 notes']);
   });
 
+  it('still renames when typing carries on during the save before it', async () => {
+    const { io, tree, store, onMoved } = await setup({ '/v/Old.md': 'text' });
+    await store.open('Old.md');
+    store.edit('Old.md', 'first');
+    const renaming = tree.rename('Old.md', 'New', false);
+    store.edit('Old.md', 'first and more');
+    await act(() => renaming);
+    expect(onMoved).toHaveBeenCalledWith('Old.md', 'New.md');
+    expect(toasts()).toEqual([]);
+    await waitFor(() => expect(io.text('/v/New.md')).toBe('first and more'), { timeout: 2000 });
+    expect(io.files.has('/v/Old.md')).toBe(false);
+  });
+
   it('says nothing when no note linked to it', async () => {
     const { tree, onMoved } = await setup({ '/v/Old.md': 'text', '/v/A.md': 'no links' });
     await act(() => tree.rename('Old.md', 'New', false));
