@@ -249,13 +249,13 @@
 .listHeader,
 .listRow {
   display: grid;
-  grid-template-columns: minmax(180px, 3fr) minmax(130px, 1.6fr) 80px minmax(100px, 1.2fr);
+  grid-template-columns: minmax(180px, 3fr) minmax(160px, 1.6fr) 80px minmax(100px, 1.2fr);
   align-items: center;
 }
 
 .list[data-results] .listHeader,
 .list[data-results] .listRow {
-  grid-template-columns: minmax(160px, 2fr) minmax(120px, 2fr) minmax(130px, 1.2fr) 80px;
+  grid-template-columns: minmax(160px, 2fr) minmax(120px, 2fr) minmax(160px, 1.2fr) 80px;
 }
 
 .listHeader {
@@ -272,7 +272,7 @@
   align-items: center;
   gap: 4px;
   height: 100%;
-  padding: 0 10px;
+  padding:  0 10px;
   border: 0;
   border-left: 0.5px solid var(--separator);
   background: none;
@@ -677,10 +677,11 @@
 /* ---------------------------------------------------- narrower windows */
 
 /* By the width of the pane, so a window with its sidebar showing and one without agree. */
-@container files-pane (max-width: 500px) {
+/* A column goes before any of them is left too narrow for what's in it. */
+@container files-pane (max-width: 560px) {
   .listHeader,
   .listRow {
-    grid-template-columns: minmax(140px, 3fr) minmax(120px, 1.6fr) 72px;
+    grid-template-columns: minmax(120px, 1fr) 160px 80px;
   }
 
   .list[data-results] .listHeader,
@@ -702,7 +703,7 @@
 @container files-pane (max-width: 400px) {
   .listHeader,
   .listRow {
-    grid-template-columns: minmax(120px, 1fr) 120px;
+    grid-template-columns: minmax(120px, 1fr) 160px;
   }
 
   .listHeader [data-column='size'],
