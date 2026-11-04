@@ -2,6 +2,8 @@
 import { GripVertical, ListStart, X } from 'lucide-react';
 import { useState } from 'react';
 
+import { openContextMenu } from '@/shell/menu/context-menu';
+import type { MenuEntry } from '@/shell/menu/types';
 import {
   clearUpcoming,
   jumpTo,
@@ -12,10 +14,29 @@ import {
 } from '@/stores/player';
 
 import { Cover } from '../../shared/covers/Cover';
+import { songMenu } from '../../shared/ui/songMenu';
 import { PlayingBars, Spinner } from '../../shared/ui/Spinner';
 import { useDelayed } from '../../shared/usePending';
 
 import styles from './QueuePanel.module.css';
+
+/**
+ * The menu a song has everywhere, with its first entries about its place in this queue: Play and
+ * Play Next would otherwise start a new queue, or add a second copy to this one.
+ */
+function queueRowMenu(track: Track, at: number, position: number): MenuEntry[] {
+  const [, , , ...others] = songMenu(track, [track], 0);
+  return [
+    { label: 'Play', onSelect: () => jumpTo(at) },
+    {
+      label: 'Play Next',
+      disabled: at === position + 1,
+      onSelect: () => moveUpcoming(at, position + 1),
+    },
+    { label: 'Remove from Queue', onSelect: () => removeFromOrder(at) },
+    ...others,
+  ];
+}
 
 function Names({ track }: { track: Track }) {
   return (
@@ -108,6 +129,7 @@ export function QueuePanel() {
                 setOver(null);
               }}
               onDoubleClick={() => jumpTo(at)}
+              onContextMenu={(event) => openContextMenu(event, queueRowMenu(track, at, position))}
               onKeyDown={(event) => {
                 if (event.target !== event.currentTarget) return;
                 if (event.key === 'Enter') jumpTo(at);
