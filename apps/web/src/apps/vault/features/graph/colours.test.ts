@@ -11,8 +11,8 @@ describe('topFolder', () => {
 
 describe('folderColours', () => {
   it('gives folders different colours while there are enough to go round', () => {
-    const rels = Array.from({ length: 10 }, (_, index) => `Folder ${index}/a.md`);
-    expect(new Set(folderColours(rels).values()).size).toBe(10);
+    const rels = Array.from({ length: 8 }, (_, index) => `Folder ${index}/a.md`);
+    expect(new Set(folderColours(rels).values()).size).toBe(8);
   });
 
   it('still gives every folder a colour once they run out', () => {

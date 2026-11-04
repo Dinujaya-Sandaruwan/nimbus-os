@@ -5,18 +5,22 @@
 
 import { quietName } from '../../shared/resolve';
 
-/** Mid-toned, so each reads on both the light and the dark background. */
+/**
+ * Chosen by computing how far apart they are rather than by eye, because any two can land
+ * side by side: every pair stays apart in normal vision (OKLab distance 17 or more) and in
+ * red-green colour blindness (about 10 or more). Ten can't do both, hence eight, with some
+ * lighter and some darker because hue alone runs out. Mid-toned, so each reads on both the
+ * light and the dark background; the key names them in words.
+ */
 const FOLDER_COLOURS = [
-  '#3b82f6',
-  '#14b8a6',
-  '#f59e0b',
-  '#f43f5e',
-  '#22c55e',
-  '#06b6d4',
-  '#ec4899',
-  '#84cc16',
-  '#f97316',
-  '#6366f1',
+  '#30aff8',
+  '#a7611b',
+  '#249c74',
+  '#ad215f',
+  '#b3a90f',
+  '#2e64a6',
+  '#f070be',
+  '#9867e1',
 ];
 
 /** A colour group from the vault's graph settings, made ready to ask of a note. */
