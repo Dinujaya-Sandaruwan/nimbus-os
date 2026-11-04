@@ -86,6 +86,8 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
   let stopWaitingOnline: (() => void) | null = null;
   let hiddenPause = false;
   let hidden = false;
+  /** A new video was just sent, and the player has yet to start on it. */
+  let swapping = false;
 
   const stopPoll = () => {
     if (poll) clearInterval(poll);
@@ -116,6 +118,9 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
   };
 
   const onState = (state: number) => {
+    // The player pauses the old video on its way to the new one, and no one asked for that pause.
+    if (state === STATE.paused && swapping) return;
+    if (state !== STATE.unstarted) swapping = false;
     switch (state) {
       case STATE.playing:
         stopWatchdog();
@@ -172,6 +177,7 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
   const send = ({ videoId, autoplay, startAt }: Pending) => {
     if (!player) return;
     const options = startAt ? { videoId, startSeconds: startAt } : { videoId };
+    swapping = autoplay;
     if (autoplay) player.loadVideoById(options);
     else player.cueVideoById(options);
     applyVolume();
@@ -326,6 +332,7 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
     },
     pause: () => {
       wantPlaying = false;
+      swapping = false;
       hiddenPause = false;
       stopWatchdog();
       deps.notice(null);

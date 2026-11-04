@@ -226,6 +226,37 @@ describe('the YouTube engine', () => {
     expect(api).toHaveBeenCalledTimes(2);
   });
 
+  it('takes no notice of the pause the player makes on its way to the next song', async () => {
+    const { engine, events, player, options } = setup();
+    engine.load(song('one'), request());
+    await flush();
+    options().events.onReady();
+    options().events.onStateChange({ data: 1 });
+
+    engine.load(song('two'), request());
+    expect(player.loadVideoById).toHaveBeenCalledWith({ videoId: 'two' });
+    options().events.onStateChange({ data: -1 });
+    options().events.onStateChange({ data: 2 });
+    expect(events.paused).not.toHaveBeenCalled();
+
+    // Once the new song is under way, a pause is the listener's own.
+    options().events.onStateChange({ data: 3 });
+    options().events.onStateChange({ data: 1 });
+    options().events.onStateChange({ data: 2 });
+    expect(events.paused).toHaveBeenCalledOnce();
+  });
+
+  it('honours a pause pressed while the next song is on its way', async () => {
+    const { engine, events, options } = setup();
+    engine.load(song('one'), request());
+    await flush();
+    options().events.onReady();
+    engine.load(song('two'), request());
+    engine.pause();
+    options().events.onStateChange({ data: 2 });
+    expect(events.paused).toHaveBeenCalled();
+  });
+
   it('asks the listener to press play if autoplay is blocked', async () => {
     const { engine, deps, events, options } = setup();
     engine.load(song('one'), request());
