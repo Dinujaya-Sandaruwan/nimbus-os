@@ -36,7 +36,15 @@ export function Diagram({ text, line }: { text: string; line: number }) {
   // While an edit or a change of theme is being drawn, the last picture stays, without a jump.
   const drawing = ready ?? last;
   if (drawing && 'error' in drawing) {
-    return <DrawingFailed what="diagram" error={drawing.error} text={text} line={line} />;
+    return (
+      <DrawingFailed
+        what="diagram"
+        error={drawing.error}
+        detail={drawing.detail}
+        text={text}
+        line={line}
+      />
+    );
   }
   if (!drawing) {
     return (

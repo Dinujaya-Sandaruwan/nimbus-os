@@ -241,10 +241,14 @@ describe('NoteReader', () => {
   });
 
   it('says what’s wrong with a diagram and keeps what was written', async () => {
-    mermaid.parse.mockRejectedValueOnce(new Error('Parse error on line 1'));
+    mermaid.parse.mockRejectedValueOnce(new Error('Parse error on line 1:\nExpecting SQE, got PS'));
     show('```mermaid\nnot a diagram\n```');
-    expect(await screen.findByText(/Couldn’t draw this diagram\. Parse error/)).toBeInTheDocument();
+    expect(
+      await screen.findByText('Couldn’t draw this diagram. There’s a mistake on line 1.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('not a diagram')).toBeInTheDocument();
+    expect(screen.getByText('What the parser said').closest('details')).not.toHaveAttribute('open');
+    expect(screen.getByText(/Expecting SQE/).closest('details')).toBeInTheDocument();
   });
 
   it('plays sound and video in the browser’s own player, once they’re read', async () => {

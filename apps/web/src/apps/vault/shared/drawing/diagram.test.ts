@@ -74,10 +74,25 @@ describe('drawDiagram', () => {
     await expect(drawDiagram('four', false)).resolves.toEqual({ html: '<svg></svg>' });
   });
 
-  it('gives Mermaid’s own words for a mistake, without trying to draw', async () => {
-    mermaid.parse.mockRejectedValueOnce(new Error('Parse error on line 2'));
-    await expect(drawDiagram('five', false)).resolves.toEqual({ error: 'Parse error on line 2' });
+  it('says where a mistake is in plain words, keeping Mermaid’s own apart', async () => {
+    const parser = "Parse error on line 2:\n...en -->\n---^\nExpecting 'SQE', 'PIPE', got 'PS'";
+    mermaid.parse.mockRejectedValueOnce(new Error(parser));
+    await expect(drawDiagram('five', false)).resolves.toEqual({
+      error: 'There’s a mistake on line 2.',
+      detail: parser,
+    });
     expect(mermaid.render).not.toHaveBeenCalled();
+  });
+
+  it('asks for the kind of diagram when it can’t tell, and never goes silent', async () => {
+    mermaid.parse.mockRejectedValueOnce(new Error('No diagram type detected matching given text'));
+    await expect(drawDiagram('five b', false)).resolves.toMatchObject({
+      error: expect.stringContaining('first line') as string,
+    });
+    mermaid.parse.mockRejectedValueOnce(new Error('Something odd'));
+    await expect(drawDiagram('five c', false)).resolves.toMatchObject({
+      error: expect.stringContaining('Mermaid expects') as string,
+    });
   });
 
   it('draws one at a time, so one’s theme can’t land on another', async () => {

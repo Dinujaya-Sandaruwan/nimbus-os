@@ -25,6 +25,15 @@ describe('drawMath', () => {
     }
   });
 
+  it('doesn’t quote the formula back in what it says is wrong', async () => {
+    const drawing = await drawMath('\\frac{1}{ \\wrongcommand{2}', false);
+    expect(drawing).toHaveProperty('error');
+    if ('error' in drawing) {
+      expect(drawing.error).not.toContain('wrongcommand');
+      expect(drawing.error).toMatch(/at end of input\.$/);
+    }
+  });
+
   it('won’t make a link out of a note’s formula', async () => {
     const drawing = await drawMath('\\href{javascript:alert(1)}{x}', false);
     expect(JSON.stringify(drawing)).not.toContain('href="javascript');

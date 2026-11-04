@@ -1,5 +1,8 @@
-/** What came of drawing a formula or a diagram: markup to show, or why there isn't any. */
-export type Drawing = { html: string } | { error: string };
+/**
+ * What came of drawing a formula or a diagram: markup to show, or why there isn't any, in a
+ * plain sentence. `detail` is the drawing code's own account, for whoever wants it.
+ */
+export type Drawing = { html: string } | { error: string; detail?: string };
 
 const DROPPED = 'script,iframe,object,embed,link,meta,base,form,audio,video';
 const SAFE_ADDRESS = /^(#|https?:|data:image\/(png|jpe?g|gif|webp);)/i;

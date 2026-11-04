@@ -25,6 +25,15 @@ export function mathDrawn(text: string, display: boolean): Drawing | null {
   return cache.peek(keyOf(text, display));
 }
 
+/** KaTeX's words, without the stretch of the formula it goes on to quote. */
+function plainMathError(message: string) {
+  const words = message
+    .replace(/^KaTeX parse error: /, '')
+    .replace(/̲/g, '')
+    .replace(/^(.*?(?: at position \d+| at end of input)):[\s\S]*$/, '$1');
+  return /[.!?]$/.test(words) ? words : `${words}.`;
+}
+
 /** Draws a formula. \href and the like need \`trust\`, which stays off for what's in a note. */
 export function drawMath(text: string, display: boolean): Promise<Drawing> {
   return cache.get(keyOf(text, display), async () => {
@@ -38,11 +47,7 @@ export function drawMath(text: string, display: boolean): Promise<Drawing> {
       });
       return { html: cleanDrawing(html) };
     } catch (error) {
-      return {
-        error: messageOf(error)
-          .replace(/^KaTeX parse error: /, '')
-          .replace(/̲/g, ''),
-      };
+      return { error: plainMathError(messageOf(error)) };
     }
   });
 }

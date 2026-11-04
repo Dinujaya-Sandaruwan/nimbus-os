@@ -35,6 +35,16 @@ export function diagramDrawn(text: string, dark: boolean): Drawing | null {
   return cache.peek(keyOf(text, dark));
 }
 
+/** Mermaid's parser lists every token it might have wanted; a person needs far less. */
+function plainDiagramError(message: string) {
+  const line = /\bline (\d+)/i.exec(message)?.[1];
+  if (line) return `There’s a mistake on line ${line}.`;
+  if (/no diagram type/i.test(message)) {
+    return 'Its first line should say what kind it is, such as flowchart or pie.';
+  }
+  return 'Something in it isn’t written the way Mermaid expects.';
+}
+
 let nextId = 0;
 
 /**
@@ -66,7 +76,8 @@ export function drawDiagram(text: string, dark: boolean): Promise<Drawing> {
         const { svg } = await mermaid.render(id, text);
         return { html: cleanDrawing(svg) };
       } catch (error) {
-        return { error: messageOf(error) };
+        const detail = messageOf(error);
+        return { error: plainDiagramError(detail), detail };
       } finally {
         document.getElementById(`d${id}`)?.remove();
       }

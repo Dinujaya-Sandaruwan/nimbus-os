@@ -37,12 +37,24 @@ export function InlineMath({ text }: { text: string }) {
 }
 
 /** A drawing that couldn't be made: why, then what was written, for mending. */
-export function DrawingFailed(props: { what: string; error: string; text: string; line: number }) {
+export function DrawingFailed(props: {
+  what: string;
+  error: string;
+  detail?: string | undefined;
+  text: string;
+  line: number;
+}) {
   return (
     <div data-line={props.line} className={styles.failed}>
       <div className={styles.failedMessage}>
         Couldn’t draw this {props.what}. {props.error}
       </div>
+      {props.detail && (
+        <details className={styles.failedDetail}>
+          <summary>What the parser said</summary>
+          <pre>{props.detail}</pre>
+        </details>
+      )}
       <pre className={styles.failedSource}>
         <code>{props.text}</code>
       </pre>
