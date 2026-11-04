@@ -45,3 +45,23 @@
   font-size: 0.875em;
   line-height: 1.55;
 }
+
+.diagram {
+  margin: 0.9em 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.diagram svg {
+  height: auto;
+  max-width: 100%;
+}
+
+.diagramPending {
+  display: grid;
+  min-height: 120px;
+  margin: 0.9em 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  place-items: center;
+}

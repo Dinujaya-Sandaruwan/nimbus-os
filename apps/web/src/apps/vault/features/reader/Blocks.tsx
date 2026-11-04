@@ -22,6 +22,7 @@ import { headingKey, type Block, type ListItem } from '../../shared/markdown/blo
 import { plainText, type Inline } from '../../shared/markdown/inline';
 
 import { CodeBlock } from './CodeBlock';
+import { Diagram } from './Diagram';
 import { useReaderEnv } from './env';
 import { BlockMath } from './MathView';
 import { Inlines } from './Inlines';
@@ -92,7 +93,11 @@ function BlockView({ block }: { block: Block }) {
     case 'callout':
       return <CalloutView block={block} />;
     case 'code':
-      return <CodeBlock language={block.language} text={block.text} line={block.line} />;
+      return block.language.toLowerCase() === 'mermaid' ? (
+        <Diagram text={block.text} line={block.line} />
+      ) : (
+        <CodeBlock language={block.language} text={block.text} line={block.line} />
+      );
     case 'math':
       return <BlockMath text={block.text} line={block.line} />;
     case 'table':

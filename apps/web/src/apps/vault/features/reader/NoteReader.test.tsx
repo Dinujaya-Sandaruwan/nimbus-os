@@ -9,6 +9,13 @@ import { NoteReader } from './NoteReader';
 
 vi.mock('@/system/open', () => ({ openLinkInApp: vi.fn() }));
 
+const mermaid = vi.hoisted(() => ({
+  initialize: vi.fn(),
+  parse: vi.fn(() => Promise.resolve(true)),
+  render: vi.fn(() => Promise.resolve({ svg: '<svg data-testid="diagram"></svg>' })),
+}));
+vi.mock('mermaid', () => ({ default: mermaid }));
+
 const scrollIntoView = vi.fn();
 Element.prototype.scrollIntoView = scrollIntoView;
 
@@ -217,6 +224,20 @@ describe('NoteReader', () => {
     expect(screen.getByText('y^{')).toBeInTheDocument();
     expect(screen.getByText('$x^{$')).toHaveAttribute('title', expect.stringMatching(/^Expected/));
     expect(container.querySelector('.katex')).toBeNull();
+  });
+
+  it('draws a Mermaid block as a picture, saying so while it does', async () => {
+    show('```mermaid\ngraph TD; A-->B\n```');
+    expect(screen.getByRole('status', { name: 'Drawing the diagram' })).toBeInTheDocument();
+    expect(await screen.findByTestId('diagram')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('says what’s wrong with a diagram and keeps what was written', async () => {
+    mermaid.parse.mockRejectedValueOnce(new Error('Parse error on line 1'));
+    show('```mermaid\nnot a diagram\n```');
+    expect(await screen.findByText(/Couldn’t draw this diagram\. Parse error/)).toBeInTheDocument();
+    expect(screen.getByText('not a diagram')).toBeInTheDocument();
   });
 
   it('plays sound and video in the browser’s own player, once they’re read', async () => {
