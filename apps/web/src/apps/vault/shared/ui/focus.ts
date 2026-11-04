@@ -83,10 +83,17 @@ export function useModalFocus(
       const target = event.target;
       if (target instanceof Element && !box.contains(target) && inWindow(target)) input.focus();
     };
-    const onKeyDown = () => {
+    const onKeyDown = (event: KeyboardEvent) => {
       const active = document.activeElement;
       if (!focused || (active && box.contains(active))) return;
-      if (!active || active === document.body || inWindow(active)) input.focus();
+      if (active && active !== document.body && !inWindow(active)) return;
+      input.focus();
+      // This press is already bound for the page, so Escape would do nothing. Text still lands in
+      // the field, as that's the browser's next step and looks where the focus is now.
+      event.stopPropagation();
+      const again = new KeyboardEvent('keydown', event);
+      input.dispatchEvent(again);
+      if (again.defaultPrevented) event.preventDefault();
     };
     document.addEventListener('focusin', onFocusIn);
     window.addEventListener('keydown', onKeyDown, { capture: true });

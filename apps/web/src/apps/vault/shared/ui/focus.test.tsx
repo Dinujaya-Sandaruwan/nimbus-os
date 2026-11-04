@@ -77,6 +77,15 @@ describe('a palette and the keyboard', () => {
     expect(document.activeElement).toBe(query());
   });
 
+  it('gives the box a key pressed with focus lost to the page, so Escape still closes it', () => {
+    let closed = 0;
+    render(<TestPalette onClose={() => (closed += 1)} />);
+    act(() => (document.activeElement as HTMLElement).blur());
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(closed).toBe(1);
+  });
+
   it('catches a key pressed with focus lost to the page', () => {
     render(<Shell startOpen />);
     query().blur();
