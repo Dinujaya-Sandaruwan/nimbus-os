@@ -105,8 +105,10 @@ export default function FilesApp({ args }: AppProps) {
   const directory = useDirectory(query || shut ? null : path);
   const inTrash = path === trashFilesDir(home);
   const searching = Boolean(query.trim()) && searchResults === null;
+  // The Trash's folder only exists once something has been put there, and until then it's just empty.
+  const unreadable = inTrash ? null : directory.error;
   // New things have no sensible place to go in any of these.
-  const readOnly = shut || inTrash || Boolean(query) || Boolean(directory.error);
+  const readOnly = shut || inTrash || Boolean(query) || Boolean(unreadable);
 
   // Searching looks through the current folder and everything below it.
   useEffect(() => {
@@ -642,7 +644,7 @@ export default function FilesApp({ args }: AppProps) {
 
   const statusText = shut
     ? 'Locked'
-    : directory.error && !query
+    : unreadable && !query
       ? 'Can’t be read'
       : directory.loading && !query
         ? 'Loading…'
@@ -707,8 +709,8 @@ export default function FilesApp({ args }: AppProps) {
         >
           {shut ? (
             <LockedFolder key={lockedRoot} root={lockedRoot} />
-          ) : directory.error && !query ? (
-            <div className={styles.message}>{directory.error}</div>
+          ) : unreadable && !query ? (
+            <div className={styles.message}>{unreadable}</div>
           ) : searching || (directory.loading && !query) ? (
             <FolderSkeleton
               view={view}
@@ -732,7 +734,7 @@ export default function FilesApp({ args }: AppProps) {
           {entries.length === 0 &&
             !shut &&
             !searching &&
-            (query || (!directory.loading && !directory.error)) && (
+            (query || (!directory.loading && !unreadable)) && (
               <div className={styles.message}>
                 {query ? 'No Results' : inTrash ? 'The Trash is empty' : 'This folder is empty'}
               </div>
