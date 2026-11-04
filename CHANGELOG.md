@@ -647,6 +647,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The desktop no longer crashes in Safari right after login. It relied on a browser feature
+  Safari doesn't have.
 - Code keeps its syntax colours, outline, Markdown preview and extension search on a real
   server. The security policy for the desktop was also being applied to Code's own frames.
 - Frosted glass is back in release builds. The CSS minifier was removing the blur that
