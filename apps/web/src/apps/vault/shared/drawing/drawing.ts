@@ -14,6 +14,12 @@ const SAFE_ADDRESS = /^(#|https?:|data:image\/(png|jpe?g|gif|webp);)/i;
 export function cleanDrawing(html: string): string {
   const { body } = new DOMParser().parseFromString(`<body>${html}`, 'text/html');
   for (const dropped of body.querySelectorAll(DROPPED)) dropped.remove();
+  // A link drawn in a diagram would take the whole tab with it, and the desktop with that.
+  for (const link of body.querySelectorAll('a')) {
+    for (const { name } of [...link.attributes]) {
+      if (name.toLowerCase().endsWith('href')) link.removeAttribute(name);
+    }
+  }
   for (const element of body.querySelectorAll('*')) {
     for (const { name, value } of [...element.attributes]) {
       const plain = name.toLowerCase();

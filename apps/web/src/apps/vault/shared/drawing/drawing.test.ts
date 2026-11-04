@@ -10,6 +10,14 @@ describe('cleanDrawing', () => {
     expect(clean).toBe('<span>a</span>');
   });
 
+  it('stops a drawn link leaving the page, keeping its label', () => {
+    const clean = cleanDrawing(
+      '<svg viewBox="0 0 1 1"><a xlink:href="https://a.example" href="https://a.example" target="_top"><text>go</text></a></svg>',
+    );
+    expect(clean).not.toContain('a.example');
+    expect(clean).toContain('<text>go</text>');
+  });
+
   it('takes out addresses that run, but keeps those within the picture', () => {
     const clean = cleanDrawing(
       '<svg viewBox="0 0 1 1"><a href="javascript:x()">a</a><use href="#marker"></use></svg>',
