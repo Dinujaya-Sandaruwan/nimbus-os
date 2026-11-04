@@ -322,7 +322,7 @@ export default function WebApp({ args }: AppProps) {
   // Messages from pages, which only the frame they came from can send.
   const onMessage = useLatest((event: MessageEvent) => {
     const data = event.data as Record<string, unknown> | null;
-    if (data?.nimbus !== 1 || typeof data.type !== 'string') return;
+    if (data?.pepol !== 1 || typeof data.type !== 'string') return;
     let tabId: number | null = null;
     for (const [id, frame] of frames.current) {
       if (frame.contentWindow === event.source) tabId = id;

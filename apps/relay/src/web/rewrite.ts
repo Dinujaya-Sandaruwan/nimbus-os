@@ -37,7 +37,7 @@ export function pageScript(pageUrl: string): string {
   return `(function () {
   var PAGE = ${scriptString(pageUrl)};
   function post(message) {
-    message.nimbus = 1;
+    message.pepol = 1;
     try { parent.postMessage(message, '*'); } catch (e) {}
   }
   function resolve(href) {
@@ -161,7 +161,7 @@ export function injectIntoHtml(html: Buffer, pageUrl: URL): Buffer {
 
 /** A small page shown in the frame when a site cannot be loaded. */
 export function errorPage(pageUrl: string, title: string, message: string): string {
-  const script = `parent.postMessage({ nimbus: 1, type: 'error', url: ${scriptString(pageUrl)},
+  const script = `parent.postMessage({ pepol: 1, type: 'error', url: ${scriptString(pageUrl)},
     title: ${scriptString(title)}, message: ${scriptString(message)} }, '*');`;
   const text = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   return `<!doctype html><html><head><meta charset="utf-8"><title>${text(title)}</title>
