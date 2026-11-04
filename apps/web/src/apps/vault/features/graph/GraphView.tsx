@@ -22,7 +22,16 @@ import { GraphLegend } from './GraphLegend';
 import { GraphSettings } from './GraphSettings';
 import { loadGraphSettings, saveGraphSettings } from './settings';
 import type { Rect } from './labels';
-import { approach, fitted, sameView, stepView, wheelFactor, zoomedAt, type View } from './view';
+import {
+  approach,
+  fitted,
+  insetsFrom,
+  sameView,
+  stepView,
+  wheelFactor,
+  zoomedAt,
+  type View,
+} from './view';
 import { around, paintGraph, readColours, type Colours } from './paint';
 import styles from './GraphView.module.css';
 
@@ -85,11 +94,11 @@ function layoutFor(vault: object): Layout {
 const shapeOf = ({ nodes, edges }: GraphData) => `${nodes.length}:${edges.length}`;
 
 /** Where whatever sits on top of the canvas is, in the canvas's own pixels. */
-function coveredBy(element: HTMLCanvasElement): Rect[] {
+function coveredBy(element: HTMLCanvasElement, what = '[data-over-graph]'): Rect[] {
   const wrap = element.parentElement;
   if (!wrap) return [];
   const { left, top } = element.getBoundingClientRect();
-  return [...wrap.querySelectorAll('[data-over-graph]')].map((over) => {
+  return [...wrap.querySelectorAll(what)].map((over) => {
     const box = over.getBoundingClientRect();
     return {
       left: box.left - left,
@@ -224,7 +233,18 @@ export function GraphView({
       const { width, height } = element.getBoundingClientRect();
       const nodes = graph.current?.nodes ?? [];
       const only = matched.current;
-      const fit = fitted(only ? nodes.filter(({ id }) => only.has(id)) : nodes, width, height);
+      // A settings panel comes and goes, and fitting around it would make the graph jump.
+      const insets = insetsFrom(
+        coveredBy(element, '[data-over-graph]:not([role="dialog"])'),
+        width,
+        height,
+      );
+      const fit = fitted(
+        only ? nodes.filter(({ id }) => only.has(id)) : nodes,
+        width,
+        height,
+        insets,
+      );
       if (!fit) return;
       // Left alone when it's no different, or the frames asking would never stop.
       if (!sameView(fit, target.current)) target.current = fit;

@@ -9,6 +9,44 @@ export const MIN_SCALE = 0.1;
 export const MAX_SCALE = 6;
 const FIT_MARGIN = 48;
 const FIT_MOST_ZOOM = 1.6;
+/** Kept between what's fitted and anything sitting over the graph. */
+const FIT_CLEAR = 16;
+
+/** How much of each side of the window is under something, and so no place to fit into. */
+export interface Insets {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+const NO_INSETS: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
+
+/**
+ * The sides to keep clear so that nothing fitted ends up under these boxes. Each box gives
+ * up whichever side costs the window least: a tall key takes from the left, a wide bar from
+ * the top.
+ */
+export function insetsFrom(
+  boxes: Iterable<{ left: number; right: number; top: number; bottom: number }>,
+  width: number,
+  height: number,
+): Insets {
+  const insets = { ...NO_INSETS };
+  for (const { left, right, top, bottom } of boxes) {
+    const choices: [keyof Insets, number, number][] = [
+      ['left', right, width],
+      ['right', width - left, width],
+      ['top', bottom, height],
+      ['bottom', height - top, height],
+    ];
+    const [side, room] = choices.reduce((best, next) =>
+      next[1] / next[2] < best[1] / best[2] ? next : best,
+    );
+    insets[side] = Math.max(insets[side], room);
+  }
+  return insets;
+}
 
 const within = (scale: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
 
@@ -17,6 +55,7 @@ export function fitted(
   points: Iterable<{ x: number; y: number }>,
   width: number,
   height: number,
+  insets: Insets = NO_INSETS,
 ): View | null {
   let left = Infinity;
   let right = -Infinity;
@@ -29,14 +68,22 @@ export function fitted(
     bottom = Math.max(bottom, y);
   }
   if (left === Infinity) return null;
+  const clear = (inset: number) =>
+    inset > 0 ? Math.max(FIT_MARGIN, inset + FIT_CLEAR) : FIT_MARGIN;
+  const [clearLeft, clearRight] = [clear(insets.left), clear(insets.right)];
+  const [clearTop, clearBottom] = [clear(insets.top), clear(insets.bottom)];
   const scale = within(
     Math.min(
-      (width - FIT_MARGIN * 2) / Math.max(1, right - left),
-      (height - FIT_MARGIN * 2) / Math.max(1, bottom - top),
+      (width - clearLeft - clearRight) / Math.max(1, right - left),
+      (height - clearTop - clearBottom) / Math.max(1, bottom - top),
       FIT_MOST_ZOOM,
     ),
   );
-  return { scale, x: (-(left + right) / 2) * scale, y: (-(top + bottom) / 2) * scale };
+  return {
+    scale,
+    x: (-(left + right) / 2) * scale + (clearLeft - clearRight) / 2,
+    y: (-(top + bottom) / 2) * scale + (clearTop - clearBottom) / 2,
+  };
 }
 
 /** Zoomed by a factor, keeping what's at (px, py) from the window's centre where it is. */
