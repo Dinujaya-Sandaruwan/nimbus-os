@@ -37,6 +37,23 @@
   font-size: var(--text-sm);
 }
 
+.refused {
+  display: flex;
+  gap: 8px;
+}
+
+.refused a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.refused a:hover {
+  text-decoration: underline;
+}
+
 .tile[data-current] strong {
   color: var(--wash-ink, var(--accent));
 }

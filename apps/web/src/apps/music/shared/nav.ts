@@ -106,22 +106,27 @@ export async function whileFlashing<T>(text: string, work: Promise<T>): Promise<
   }
 }
 
-/** Says what just happened, with a way to take it back for a few seconds. */
-export function flashUndo(text: string, undo: () => void): void {
+/** Says what just happened, with one thing to do about it for a few seconds. */
+export function flashAction(text: string, label: string, run: () => void): void {
   show(
     {
       text,
       action: {
-        label: 'Undo',
+        label,
         run: () => {
           clearTimeout(flashTimer);
           useNavStore.setState({ flash: null });
-          undo();
+          run();
         },
       },
     },
     UNDO_MS,
   );
+}
+
+/** Says what just happened, with a way to take it back for a few seconds. */
+export function flashUndo(text: string, undo: () => void): void {
+  flashAction(text, 'Undo', undo);
 }
 
 /** Whether a view is one of a section's pages, for marking it in the sidebar. */

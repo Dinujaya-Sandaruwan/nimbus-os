@@ -63,6 +63,7 @@ function setup(over: Partial<YouTubeEngineDeps> = {}) {
     setShowing: vi.fn(),
     notice: vi.fn(),
     markUnplayable: vi.fn(),
+    refused: vi.fn(),
     transientFailure: vi.fn(),
     origin: () => 'https://pepol.test',
     ...over,
@@ -173,6 +174,14 @@ describe('the YouTube engine', () => {
       options().events.onReady();
       options().events.onError({ data: code });
       expect(deps.markUnplayable).toHaveBeenCalledWith('nope', code);
+      if (code === 101 || code === 150) {
+        expect(deps.refused).toHaveBeenCalledWith(
+          expect.objectContaining({ title: 'nope' }),
+          'nope',
+        );
+      } else {
+        expect(deps.refused).not.toHaveBeenCalled();
+      }
       expect(events.failed).toHaveBeenCalledWith(expect.objectContaining({ title: 'nope' }), {
         quiet: true,
       });

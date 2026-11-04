@@ -52,6 +52,8 @@ export interface YouTubeEngineDeps {
   setShowing: (showing: boolean) => void;
   notice: (notice: StreamNotice) => void;
   markUnplayable: (videoId: string, code: number) => void;
+  /** Says a video's owner won't have it played here, since the list moves on by itself. */
+  refused: (track: Track, videoId: string) => void;
   /** Says a video failed for a passing reason. */
   transientFailure: (track: Track, code: number) => void;
   origin: () => string;
@@ -174,6 +176,7 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
       deps.transientFailure(current, code);
     } else {
       deps.markUnplayable(videoId, code);
+      if (failure === 'refused') deps.refused(current, videoId);
     }
     events?.failed(current, { quiet: true });
   };

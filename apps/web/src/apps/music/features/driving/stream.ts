@@ -6,8 +6,9 @@ import { create } from 'zustand';
 
 import { notify } from '@/stores/notifications';
 
-import { setNotice } from '../../shared/nav';
+import { flashAction, setNotice } from '../../shared/nav';
 import { markUnplayable } from '../../shared/store';
+import { youTubeUrl } from '../../shared/types';
 
 import { loadYouTubeApi } from './youtube-api';
 import { createYouTubeEngine, type StreamNotice } from './youtube-engine';
@@ -69,6 +70,13 @@ export const streamEngine = createYouTubeEngine({
   setShowing: (showing) => useStreamStore.setState({ showing }),
   notice: showNotice,
   markUnplayable,
+  refused: (track, videoId) => {
+    flashAction(
+      `“${track.title}” only plays on YouTube. Its owner doesn’t allow it elsewhere.`,
+      'Open on YouTube',
+      () => window.open(youTubeUrl(videoId), '_blank', 'noopener,noreferrer'),
+    );
+  },
   transientFailure: (track) => {
     notify({
       appId: 'music',

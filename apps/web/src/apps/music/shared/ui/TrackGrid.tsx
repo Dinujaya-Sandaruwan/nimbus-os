@@ -1,5 +1,5 @@
 /** Shelves of square covers: songs, or collections like albums and artists. */
-import { Play } from 'lucide-react';
+import { ExternalLink, Play } from 'lucide-react';
 import { useState } from 'react';
 
 import { openContextMenu } from '@/shell/menu/context-menu';
@@ -9,7 +9,7 @@ import { currentTrack, usePlayerStore, type Track } from '@/stores/player';
 import { Cover, type CoverTrack } from '../covers/Cover';
 import { playList } from '../playback';
 import { useMusicStore } from '../store';
-import { streamId } from '../types';
+import { streamId, youTubeUrl } from '../types';
 import { useDelayed } from '../usePending';
 
 import { songMenu } from './songMenu';
@@ -79,7 +79,22 @@ export function TrackGrid({ tracks, label = 'Songs' }: { tracks: Track[]; label?
               )}
             </div>
             <strong>{track.title}</strong>
-            <span>{dead ? 'Can’t play here' : track.artist}</span>
+            {dead ? (
+              <span className={styles.refused}>
+                Can’t play here
+                <a
+                  href={youTubeUrl(video)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => event.stopPropagation()}
+                  onDoubleClick={(event) => event.stopPropagation()}
+                >
+                  YouTube <ExternalLink size={11} />
+                </a>
+              </span>
+            ) : (
+              <span>{track.artist}</span>
+            )}
           </div>
         );
       })}
