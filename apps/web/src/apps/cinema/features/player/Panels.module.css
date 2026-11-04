@@ -416,7 +416,7 @@
 }
 
 /* The same widths at which Player.module.css hides them. */
-@container player (max-width: 620px) {
+@container player (max-width: 660px) {
   .narrowExtras {
     display: grid;
     gap: 8px;

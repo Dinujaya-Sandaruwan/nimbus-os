@@ -147,7 +147,7 @@
   }
 }
 
-@container player (max-width: 620px) {
+@container player (max-width: 660px) {
   .upNext {
     bottom: 96px;
   }
