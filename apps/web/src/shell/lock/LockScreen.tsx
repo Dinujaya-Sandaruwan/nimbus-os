@@ -112,7 +112,7 @@ export function LockScreen({ onUnlock, onRestart, onShutDown }: LockScreenProps)
           onClick={() => void submit()}
           aria-label={`Log in as ${displayName}`}
         >
-          <Avatar name={displayName} size={88} />
+          <Avatar size={88} />
         </button>
         <div className={styles.name}>{displayName}</div>
 

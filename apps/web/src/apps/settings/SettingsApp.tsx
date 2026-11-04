@@ -76,7 +76,7 @@ export default function SettingsApp({ args }: AppProps) {
           />
         </label>
         <button type="button" className={styles.account} onClick={() => open('users')}>
-          <Avatar name={displayName} size={36} />
+          <Avatar size={36} />
           <span>
             <strong>{displayName}</strong>
             <small>Pepol Account</small>

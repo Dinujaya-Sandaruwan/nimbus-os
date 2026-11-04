@@ -143,7 +143,7 @@ export function UsersPane() {
   return (
     <>
       <div className={styles.profile}>
-        <Avatar name={displayName} size={72} />
+        <Avatar size={72} />
         <div>
           <strong>{displayName}</strong>
           <small>
