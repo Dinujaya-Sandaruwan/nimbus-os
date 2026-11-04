@@ -257,6 +257,21 @@ describe('the YouTube engine', () => {
     expect(events.paused).toHaveBeenCalled();
   });
 
+  it('keeps waiting, and says so, when the song is still loading after the wait for autoplay', async () => {
+    const { engine, deps, events, options } = setup();
+    engine.load(song('one'), request());
+    await flush();
+    options().events.onReady();
+    options().events.onStateChange({ data: 3 });
+    vi.advanceTimersByTime(9000);
+    expect(deps.notice).toHaveBeenLastCalledWith({ kind: 'slow' });
+    expect(events.paused).not.toHaveBeenCalled();
+
+    options().events.onStateChange({ data: 1 });
+    expect(deps.notice).toHaveBeenLastCalledWith(null);
+    expect(events.playing).toHaveBeenCalled();
+  });
+
   it('asks the listener to press play if autoplay is blocked', async () => {
     const { engine, deps, events, options } = setup();
     engine.load(song('one'), request());

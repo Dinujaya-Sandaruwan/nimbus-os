@@ -36,6 +36,7 @@ export function classifyYouTubeError(code: number): YouTubeFailure {
 export type StreamNotice =
   | { kind: 'offline' }
   | { kind: 'autoplay' }
+  | { kind: 'slow' }
   | { kind: 'unreachable'; retry: () => void }
   | { kind: 'config' }
   | { kind: 'hidden' }
@@ -88,6 +89,8 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
   let hidden = false;
   /** A new video was just sent, and the player has yet to start on it. */
   let swapping = false;
+  /** The player has said it is waiting on the network, and has not moved on since. */
+  let buffering = false;
 
   const stopPoll = () => {
     if (poll) clearInterval(poll);
@@ -121,6 +124,7 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
     // The player pauses the old video on its way to the new one, and no one asked for that pause.
     if (state === STATE.paused && swapping) return;
     if (state !== STATE.unstarted) swapping = false;
+    buffering = state === STATE.buffering;
     switch (state) {
       case STATE.playing:
         stopWatchdog();
@@ -178,6 +182,7 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
     if (!player) return;
     const options = startAt ? { videoId, startSeconds: startAt } : { videoId };
     swapping = autoplay;
+    buffering = false;
     if (autoplay) player.loadVideoById(options);
     else player.cueVideoById(options);
     applyVolume();
@@ -187,6 +192,11 @@ export function createYouTubeEngine(deps: YouTubeEngineDeps): YouTubeEngine {
     stopWatchdog();
     watchdog = setTimeout(() => {
       watchdog = null;
+      // Still fetching the song is a slow network, not a blocked browser: keep waiting for it.
+      if (buffering) {
+        deps.notice({ kind: 'slow' });
+        return;
+      }
       deps.notice({ kind: 'autoplay' });
       wantPlaying = false;
       events?.paused();

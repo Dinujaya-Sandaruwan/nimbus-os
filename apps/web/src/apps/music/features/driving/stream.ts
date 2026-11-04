@@ -34,6 +34,11 @@ function showNotice(notice: StreamNotice): void {
     case 'autoplay':
       setNotice({ text: 'Your browser held the song back. Press play on the video.' });
       break;
+    case 'slow':
+      setNotice({
+        text: 'This song is slow to start. If it doesn’t begin, press play on the video.',
+      });
+      break;
     case 'unreachable':
       setNotice({
         text: 'YouTube can’t be reached right now.',
