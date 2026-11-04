@@ -128,8 +128,8 @@ describe('VaultSwitcher', () => {
   });
 
   describe('choosing a folder', () => {
-    const browse = async (onOpen?: () => Promise<undefined>) => {
-      const shown = show(onOpen);
+    const browse = async () => {
+      const shown = show();
       fireEvent.click(screen.getByRole('option', { name: 'Choose Folder…' }));
       await screen.findByRole('option', { name: 'Plans' });
       return shown;
