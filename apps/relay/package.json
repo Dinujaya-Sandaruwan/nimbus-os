@@ -1,5 +1,5 @@
 {
-  "name": "@nimbus/relay",
+  "name": "@pepol/relay",
   "version": "0.7.1",
   "private": true,
   "description": "Wisp network relay that gives the Pepol virtual machine internet access",

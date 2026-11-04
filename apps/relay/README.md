@@ -17,8 +17,8 @@ sites refuse to be shown in a frame on another site).
 | `/web/fetch?url=` | Files for apps, as-is and readable by script      |
 
 ```sh
-pnpm --filter @nimbus/relay dev     # watch mode on http://0.0.0.0:8787
-pnpm --filter @nimbus/relay build && node apps/relay/dist/index.js
+pnpm --filter @pepol/relay dev     # watch mode on http://0.0.0.0:8787
+pnpm --filter @pepol/relay build && node apps/relay/dist/index.js
 ```
 
 The web app expects the relay under `relay/` on its own origin. The Vite

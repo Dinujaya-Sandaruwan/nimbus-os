@@ -10,9 +10,9 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @nimbus/web --filter @nimbus/relay dev",
-    "dev:web": "pnpm --filter @nimbus/web dev",
-    "dev:relay": "pnpm --filter @nimbus/relay dev",
+    "dev": "pnpm --parallel --filter @pepol/web --filter @pepol/relay dev",
+    "dev:web": "pnpm --filter @pepol/web dev",
+    "dev:relay": "pnpm --filter @pepol/relay dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write .",
@@ -27,7 +27,7 @@
     "image:documents": "node tools/image/scripts/pack-documents.mjs",
     "image:videos": "node tools/image/scripts/pack-videos.mjs",
     "image:test": "node --test \"tools/image/scripts/*.test.mjs\"",
-    "package": "pnpm --filter @nimbus/release package"
+    "package": "pnpm --filter @pepol/release package"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

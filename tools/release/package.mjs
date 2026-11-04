@@ -95,7 +95,7 @@ if (!existsSync(join(images, 'manifest.json'))) {
 }
 
 step('Building the desktop');
-execFileSync('pnpm', ['--filter', '@nimbus/web', 'build'], {
+execFileSync('pnpm', ['--filter', '@pepol/web', 'build'], {
   cwd: root,
   stdio: 'inherit',
   // The package serves the relay next to the desktop, at the default path.
