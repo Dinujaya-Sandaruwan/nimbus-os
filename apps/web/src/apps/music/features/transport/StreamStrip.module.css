@@ -18,6 +18,7 @@
 
 .side {
   display: flex;
+  position: relative;
   flex: 1;
   flex-direction: column;
   gap: 8px;
@@ -55,6 +56,13 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
+}
+
+/* Under the side column, and no wider, so it can never lie over the YouTube player. */
+.volumePopover {
+  top: 100%;
+  right: 0;
+  left: 0;
 }
 
 .expand {

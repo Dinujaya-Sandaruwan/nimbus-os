@@ -170,9 +170,15 @@ export function Scrubber({ times = true }: { times?: boolean }) {
   );
 }
 
-export function Volume() {
+/** The speaker that shows how loud Music is. */
+export function VolumeIcon() {
   const volume = usePlayerStore((s) => s.volume);
   const Icon = volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+  return <Icon size={16} />;
+}
+
+export function Volume() {
+  const volume = usePlayerStore((s) => s.volume);
   return (
     <div className={styles.volume}>
       <button
@@ -183,7 +189,7 @@ export function Volume() {
         title={volume === 0 ? 'Unmute' : 'Mute'}
         onClick={toggleMute}
       >
-        <Icon size={16} />
+        <VolumeIcon />
       </button>
       <Slider variant="thin" label="Volume" value={volume} onChange={setVolume} />
     </div>

@@ -1,0 +1,38 @@
+.root {
+  display: flex;
+  flex: none;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.button:hover,
+.button[aria-expanded='true'] {
+  background: var(--hover);
+}
+
+.popover {
+  position: absolute;
+  z-index: 30;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 4px 12px 4px 6px;
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--radius-round);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-md);
+}
+
+/* The slider takes whatever width its host gives the popover. */
+.popover > * {
+  width: 100%;
+}

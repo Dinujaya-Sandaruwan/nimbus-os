@@ -9,6 +9,7 @@ import { currentTrack, usePlayerStore } from '@/stores/player';
 import { setNowPlaying } from '../../shared/nav';
 import { ArtWell, SLOT_RAIL } from '../../shared/ui/ArtWell';
 import { FavouriteButton, Scrubber, Transport } from '../../shared/ui/Transport';
+import { VolumePopover } from '../../shared/ui/VolumePopover';
 
 import { PanelButtons } from './MiniPlayer';
 import styles from './StreamStrip.module.css';
@@ -29,6 +30,7 @@ export function StreamStrip({ hasLyrics }: { hasLyrics: boolean }) {
         <div className={styles.tools}>
           <FavouriteButton path={track.path} />
           <PanelButtons hasLyrics={hasLyrics} />
+          <VolumePopover popoverClassName={styles.volumePopover} />
           <button
             type="button"
             className={styles.expand}

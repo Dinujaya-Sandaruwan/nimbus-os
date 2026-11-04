@@ -12,6 +12,7 @@ import { setNowPlaying } from '../../shared/nav';
 import { streamId, youTubeUrl } from '../../shared/types';
 import { ArtWell, SLOT_NOW_PLAYING } from '../../shared/ui/ArtWell';
 import { FavouriteButton, Scrubber, Transport, Volume } from '../../shared/ui/Transport';
+import { VolumePopover } from '../../shared/ui/VolumePopover';
 
 import { Visualizer } from './Visualizer';
 import styles from './NowPlaying.module.css';
@@ -62,6 +63,9 @@ export function NowPlaying({ panel }: { panel: ReactNode }) {
                 <p>{track ? `${track.artist} · ${track.album}` : 'Double-click a song to start'}</p>
               </div>
               {track && <FavouriteButton path={track.path} size={18} />}
+              <div className={styles.volumeButton}>
+                <VolumePopover popoverClassName={styles.volumePopover} />
+              </div>
               {video && (
                 <a
                   className={styles.outbound}

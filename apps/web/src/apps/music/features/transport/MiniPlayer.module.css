@@ -144,9 +144,24 @@
   margin-left: 4px;
 }
 
+.volumeButton {
+  display: none;
+  position: relative;
+}
+
+.volumePopover {
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: 176px;
+}
+
 @container music (max-width: 900px) {
   .volume {
     display: none;
+  }
+
+  .volumeButton {
+    display: block;
   }
 }
 
@@ -175,7 +190,8 @@
 }
 
 @container music (max-width: 460px) {
-  .right :nth-child(n + 2) {
+  /* Up Next and the volume stay; the rest wait in Now Playing. */
+  .right > :nth-child(n + 2):not(.volumeButton) {
     display: none;
   }
 }

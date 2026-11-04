@@ -9,6 +9,7 @@ import { currentTrack, usePlayerStore } from '@/stores/player';
 import { Cover } from '../../shared/covers/Cover';
 import { setNowPlaying, togglePanel, useNavStore, type Panel } from '../../shared/nav';
 import { FavouriteButton, Scrubber, Transport, Volume } from '../../shared/ui/Transport';
+import { VolumePopover } from '../../shared/ui/VolumePopover';
 
 import styles from './MiniPlayer.module.css';
 
@@ -92,6 +93,9 @@ export function MiniPlayer({ hasLyrics }: { hasLyrics: boolean }) {
         <PanelButtons hasLyrics={hasLyrics} />
         <div className={styles.volume}>
           <Volume />
+        </div>
+        <div className={styles.volumeButton}>
+          <VolumePopover popoverClassName={styles.volumePopover} />
         </div>
       </div>
     </footer>
