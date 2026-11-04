@@ -168,7 +168,13 @@
 }
 
 @container files-pane (max-width: 350px) {
+  /* Only room for one button, so it's the one that switches to the other view. */
   .segmented {
+    padding: 0;
+    background: none;
+  }
+
+  .segmented .toolButton[data-active] {
     display: none;
   }
 }
