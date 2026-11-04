@@ -47,7 +47,7 @@ describe('guestCommand', () => {
   it('asks for a page and keeps its cookies per port', () => {
     const command = guestCommand(request);
     expect(command).toContain("'http://localhost:3000/'");
-    expect(command).toContain('-c /tmp/.nimbus-web-3000');
+    expect(command).toContain('-c /tmp/.pepol-web-3000');
     expect(command).toContain("-o '/var/tmp/answer'");
   });
 

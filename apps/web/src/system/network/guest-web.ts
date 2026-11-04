@@ -60,7 +60,7 @@ const quote = (word: string) => `'${word.replaceAll("'", `'\\''`)}'`;
 /** The command that makes a request and leaves the whole answer in a file. */
 export function guestCommand(request: GuestRequest): string {
   const { port, path, method, headers, answerFile, bodyFile } = request;
-  const jar = `/tmp/.nimbus-web-${port}`;
+  const jar = `/tmp/.pepol-web-${port}`;
   const parts = ['curl', '-sS', '-i', '--max-time', '100', '-b', jar, '-c', jar];
   parts.push('-o', quote(answerFile));
   parts.push(...(method === 'HEAD' ? ['-I'] : ['-X', quote(method)]));
@@ -158,7 +158,7 @@ let exchanges = 0;
 
 async function answer(message: FetchMessage): Promise<GuestResponse> {
   const { port, path, method, headers, body } = message;
-  const name = `${EXCHANGE_FOLDER}/.nimbus-web-${Date.now()}-${exchanges++}`;
+  const name = `${EXCHANGE_FOLDER}/.pepol-web-${Date.now()}-${exchanges++}`;
   const answerFile = `${name}.answer`;
   const bodyFile = body?.byteLength ? `${name}.body` : undefined;
   try {

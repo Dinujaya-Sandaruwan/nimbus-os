@@ -103,9 +103,9 @@ export async function setFullName(name: string, fullName: string): Promise<void>
   if (!isValidFullName(fullName)) throw new Error('Names cannot contain “:” or “,”.');
   const script = [
     'IFS= read -r full',
-    `awk -F: -v OFS=: -v user="${name}" -v full="$full" '$1 == user { $5 = full } { print }' /etc/passwd > /etc/passwd.nimbus`,
+    `awk -F: -v OFS=: -v user="${name}" -v full="$full" '$1 == user { $5 = full } { print }' /etc/passwd > /etc/passwd.pepol`,
     // Rewrite in place so the file keeps its owner and permissions.
-    'cat /etc/passwd.nimbus > /etc/passwd && rm /etc/passwd.nimbus',
+    'cat /etc/passwd.pepol > /etc/passwd && rm /etc/passwd.pepol',
   ].join('\n');
   const { code, stderr } = await machine.agent.exec(script, { stdin: `${fullName.trim()}\n` });
   if (code !== 0) throw new Error(stderr.trim() || 'Could not change the name');

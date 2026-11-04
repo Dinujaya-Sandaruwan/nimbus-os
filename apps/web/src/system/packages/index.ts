@@ -138,9 +138,9 @@ export async function runApk(
  */
 const CACHE = '/var/cache/apk';
 /** Where downloads land before they get the names apk's cache uses. */
-const STAGE = `${CACHE}/.nimbus-download`;
+const STAGE = `${CACHE}/.pepol-download`;
 /** The cache files a download added, one per line. */
-const STAGED = `${CACHE}/.nimbus-staged`;
+const STAGED = `${CACHE}/.pepol-staged`;
 
 /** Deletes whatever a download left behind. */
 const DISCARD = `
