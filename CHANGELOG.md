@@ -601,6 +601,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The account avatar on the lock screen and in Settings is now a photo instead of coloured
+  initials. Every account shows the same picture.
 - Files fits a window of any width, down to 320 px. In a narrow window the sidebar
   becomes a drawer, list columns give way, and search folds to an icon.
 - Files shows a folder as loading, never as empty, and reads ahead so most open at once.
