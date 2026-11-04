@@ -41,6 +41,8 @@ function themeOf(dark: boolean) {
   return {
     darkMode: dark,
     background: page,
+    dropShadow: 'none',
+    useGradient: false,
     fontFamily: "'Inter Variable', Inter, system-ui, sans-serif",
     fontSize: '14px',
 
@@ -160,8 +162,12 @@ function themeOf(dark: boolean) {
   };
 }
 
-/** What Mermaid doesn't let a theme colour: the percentages on a slice, whatever it sits on. */
+/** What Mermaid doesn't let a theme set: thin lines, the Gantt's grid, the percentages on a slice. */
 const LOOK_CSS = `
+  .node rect, .node circle, .node ellipse, .node polygon, .node path,
+  .cluster rect, .actor, .note, rect.task { stroke-width: 1px; }
+  .flowchart-link, .messageLine0, .messageLine1, .relation { stroke-width: 1px; }
+  .grid .tick line { stroke: inherit; }
   .slice { paint-order: stroke; stroke: rgb(0 0 0 / 0.5); stroke-width: 2.5px; stroke-linejoin: round; }
 `;
 
@@ -175,6 +181,7 @@ const GANTT_WIDTH = 760;
 export function diagramLook(dark: boolean): MermaidConfig {
   return {
     theme: 'base',
+    look: 'classic',
     themeVariables: themeOf(dark),
     themeCSS: LOOK_CSS,
     flowchart: KEEP_SIZE,
