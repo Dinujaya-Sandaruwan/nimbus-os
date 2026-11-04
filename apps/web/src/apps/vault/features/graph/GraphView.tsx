@@ -19,6 +19,8 @@ import {
 } from './simulation';
 import { colourer, legendOf, type GraphGroup } from './colours';
 import { GraphLegend } from './GraphLegend';
+import { GraphSettings } from './GraphSettings';
+import { loadGraphSettings, saveGraphSettings } from './settings';
 import type { Rect } from './labels';
 import { approach, fitted, sameView, stepView, wheelFactor, zoomedAt, type View } from './view';
 import { around, paintGraph, readColours, type Colours } from './paint';
@@ -136,6 +138,8 @@ export function GraphView({
   const [scope, setScope] = useState<Scope>('global');
   const latestNav = useLatest(nav);
   const latestActive = useLatest(activeRel);
+  const [settings, setSettings] = useState(loadGraphSettings);
+  const latestSettings = useLatest(settings);
 
   const { inputs, pairs } = useMemo(
     () => gatherGraph(files, links, groups),
@@ -239,6 +243,8 @@ export function GraphView({
         matched: fadingMatched.current,
         filterDim: filterDim.current,
         blocked: coveredBy(element),
+        nodeSize: latestSettings.current.nodeSize,
+        labelsFrom: latestSettings.current.labelsFrom,
       });
     };
     draw.current = paint;
@@ -340,7 +346,7 @@ export function GraphView({
 
     // Saving a note or coming back to the graph changes nothing to lay out, so nothing should move.
     const heat = firstTime ? 1 : isSame ? (simulation.current?.heat ?? 0) : RESETTLE_HEAT;
-    const running = new Simulation(next, heat);
+    const running = new Simulation(next, heat, latestSettings.current);
     if (firstTime) running.warmUp(WARM_UP_MS);
     if (isStill()) {
       running.warmUp(firstTime ? STILL_WARM_UP_MS : WARM_UP_MS);
@@ -360,6 +366,23 @@ export function GraphView({
     fitPending.current = true;
     schedule.current();
   }, [scope]);
+
+  useEffect(() => {
+    saveGraphSettings(settings);
+    const running = simulation.current;
+    if (running) {
+      const { linkLength, repel } = running.forces;
+      running.forces = settings;
+      if (linkLength !== settings.linkLength || repel !== settings.repel) {
+        running.wake(RESETTLE_HEAT);
+        if (isStill()) {
+          running.warmUp(WARM_UP_MS);
+          running.heat = 0;
+        }
+      }
+    }
+    schedule.current();
+  }, [settings]);
 
   useEffect(() => {
     schedule.current();
@@ -398,7 +421,7 @@ export function GraphView({
     event.currentTarget.setPointerCapture(event.pointerId);
     const spot = toWorld(event.clientX, event.clientY);
     const node = graph.current
-      ? nodeAt(graph.current, spot.x, spot.y, 4 / view.current.scale, pickable)
+      ? nodeAt(graph.current, spot.x, spot.y, 4 / view.current.scale, pickable, settings.nodeSize)
       : null;
     fitPending.current = false;
     drag.current = {
@@ -441,7 +464,7 @@ export function GraphView({
     }
     const spot = toWorld(event.clientX, event.clientY);
     const over = graph.current
-      ? nodeAt(graph.current, spot.x, spot.y, 4 / view.current.scale, pickable)
+      ? nodeAt(graph.current, spot.x, spot.y, 4 / view.current.scale, pickable, settings.nodeSize)
       : null;
     if (over !== hover.current) {
       setHovered(over);
@@ -549,6 +572,7 @@ export function GraphView({
           >
             <Maximize2 size={13} />
           </button>
+          <GraphSettings settings={settings} onChange={setSettings} />
         </div>
       </div>
       <GraphLegend entries={legend} filter={filter} onFilter={setFilter} />

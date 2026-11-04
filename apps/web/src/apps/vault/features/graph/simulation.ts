@@ -49,6 +49,14 @@ const MAX_SPEED = 24;
 const COOL_RATE = 0.992;
 const SETTLED_BELOW = 0.02;
 
+/** What can be turned up and down: how long links are, and times the usual push. */
+export interface Forces {
+  linkLength: number;
+  repel: number;
+}
+
+const USUAL_FORCES: Forces = { linkLength: LINK_LENGTH, repel: 1 };
+
 /** Gives new nodes a spot on a spiral, keeping the place of any already placed. */
 export function buildGraph(
   inputs: readonly GraphInput[],
@@ -97,6 +105,7 @@ export class Simulation {
   constructor(
     public readonly graph: GraphData,
     public heat = 1,
+    public forces: Forces = USUAL_FORCES,
   ) {}
 
   get settled(): boolean {
@@ -124,7 +133,7 @@ export class Simulation {
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const distance = Math.hypot(dx, dy) || 1;
-      const pull = ((distance - LINK_LENGTH) * LINK_STRENGTH * this.heat) / distance;
+      const pull = ((distance - this.forces.linkLength) * LINK_STRENGTH * this.heat) / distance;
       a.vx += dx * pull;
       a.vy += dy * pull;
       b.vx -= dx * pull;
@@ -185,7 +194,7 @@ export class Simulation {
       squared = dx * dx + dy * dy;
     }
     if (squared > REPEL_RANGE * REPEL_RANGE) return;
-    const force = (REPEL_STRENGTH * this.heat) / squared;
+    const force = (REPEL_STRENGTH * this.forces.repel * this.heat) / squared;
     a.vx -= dx * force;
     a.vy -= dy * force;
     b.vx += dx * force;
@@ -220,8 +229,8 @@ export function neighbourhood(
   return reached;
 }
 
-export const nodeRadius = (node: Pick<GraphNode, 'degree'>) =>
-  3 + Math.min(9, Math.sqrt(node.degree) * 1.6);
+export const nodeRadius = (node: Pick<GraphNode, 'degree'>, size = 1) =>
+  (3 + Math.min(9, Math.sqrt(node.degree) * 1.6)) * size;
 
 /** The node under a world position, if any; the top-most nearest one. */
 export function nodeAt(
@@ -230,13 +239,14 @@ export function nodeAt(
   y: number,
   slack: number,
   allowed?: (node: GraphNode) => boolean,
+  size = 1,
 ): GraphNode | null {
   let best: GraphNode | null = null;
   let bestDistance = Infinity;
   for (const node of graph.nodes) {
     if (allowed && !allowed(node)) continue;
     const distance = Math.hypot(node.x - x, node.y - y);
-    if (distance < nodeRadius(node) + slack && distance < bestDistance) {
+    if (distance < nodeRadius(node, size) + slack && distance < bestDistance) {
       best = node;
       bestDistance = distance;
     }

@@ -5,9 +5,14 @@ import { buildGraph, nodeRadius } from './simulation';
 
 describe('labelOpacity', () => {
   it('fades names in as you zoom, gradually rather than all at once', () => {
-    expect(labelOpacity(0.2)).toBe(0);
-    expect(labelOpacity(0.8)).toBeCloseTo(0.5);
-    expect(labelOpacity(2)).toBe(1);
+    expect(labelOpacity(0.2, 0.6)).toBe(0);
+    expect(labelOpacity(0.8, 0.6)).toBeCloseTo(0.5);
+    expect(labelOpacity(2, 0.6)).toBe(1);
+  });
+
+  it('starts later when asked to', () => {
+    expect(labelOpacity(0.8, 2)).toBe(0);
+    expect(labelOpacity(2.5, 2)).toBe(1);
   });
 });
 

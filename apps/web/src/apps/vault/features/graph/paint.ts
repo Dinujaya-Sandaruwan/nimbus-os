@@ -3,9 +3,8 @@ import type { GraphData, GraphNode } from './simulation';
 import { nodeRadius } from './simulation';
 import type { View } from './view';
 
-/** How far names have faded in between these zooms. */
-const LABELS_FROM_SCALE = 0.6;
-const LABELS_BY_SCALE = 1;
+/** How much zooming it takes a name to come in fully, after the zoom it starts at. */
+const LABELS_FADE_OVER = 0.4;
 /** However far out you zoom, a note is still this big on screen. */
 const SMALLEST_RADIUS_PX = 2.5;
 const EDGE_ALPHA = 0.55;
@@ -56,15 +55,19 @@ export interface Scene {
   filterDim: number;
   /** What sits on top of the canvas, in its pixels, which names mustn't run under. */
   blocked: readonly Rect[];
+  /** Times the usual size of a note. */
+  nodeSize: number;
+  /** The zoom at which names start to come in. */
+  labelsFrom: number;
 }
 
 /** How visible names are at a zoom: none when far out, all when close. */
-export const labelOpacity = (scale: number) =>
-  Math.min(1, Math.max(0, (scale - LABELS_FROM_SCALE) / (LABELS_BY_SCALE - LABELS_FROM_SCALE)));
+export const labelOpacity = (scale: number, from: number) =>
+  Math.min(1, Math.max(0, (scale - from) / LABELS_FADE_OVER));
 
 /** A node's size in the graph's own units at a zoom. */
-export const shownRadius = (node: Pick<GraphNode, 'degree'>, scale: number) =>
-  Math.max(nodeRadius(node), SMALLEST_RADIUS_PX / scale);
+export const shownRadius = (node: Pick<GraphNode, 'degree'>, scale: number, size = 1) =>
+  Math.max(nodeRadius(node, size), SMALLEST_RADIUS_PX / scale);
 
 /** A node and those it links to. */
 export function around(graph: GraphData, node: GraphNode): Set<GraphNode> {
@@ -99,7 +102,7 @@ export function paintGraph(
   data: GraphData,
   { x, y, scale }: View,
   palette: Colours,
-  { active, hovered, near, dim, matched, filterDim, blocked }: Scene,
+  { active, hovered, near, dim, matched, filterDim, blocked, nodeSize, labelsFrom }: Scene,
 ): void {
   const { width, height } = element.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
@@ -155,7 +158,7 @@ export function paintGraph(
 
   for (const node of data.nodes) {
     if (!inView(node)) continue;
-    const radius = shownRadius(node, scale);
+    const radius = shownRadius(node, scale, nodeSize);
     context.globalAlpha = fade(node) * (node.ghost ? GHOST_ALPHA : 1);
     context.fillStyle = node.ghost ? palette.ghost : (node.color ?? palette.node);
     context.beginPath();
@@ -189,12 +192,12 @@ export function paintGraph(
     active,
     near,
     dim,
-    zoomed: labelOpacity(scale),
+    zoomed: labelOpacity(scale, labelsFrom),
     namesMatches: matched !== null && matched.size <= NAMED_MATCHES,
     filterDim,
     filteredOut,
     fade,
-    radiusOf: (node) => shownRadius(node, scale),
+    radiusOf: (node) => shownRadius(node, scale, nodeSize),
     measure: (text) => widthOf(context, text),
   });
   for (const { text, left, top, alpha, halo } of labels) {

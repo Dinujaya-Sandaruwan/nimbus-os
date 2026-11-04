@@ -37,6 +37,26 @@ describe('Simulation', () => {
   const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     Math.hypot(a.x - b.x, a.y - b.y);
 
+  const settledPair = (forces: { linkLength: number; repel: number }) => {
+    const graph = buildGraph([input('a'), input('b')], [['a', 'b']]);
+    const running = new Simulation(graph, 1, forces);
+    for (let step = 0; step < 400; step++) running.step();
+    const [a, b] = graph.nodes;
+    return a && b ? distance(a, b) : 0;
+  };
+
+  it('holds linked notes further apart with longer links', () => {
+    expect(settledPair({ linkLength: 160, repel: 1 })).toBeGreaterThan(
+      settledPair({ linkLength: 30, repel: 1 }),
+    );
+  });
+
+  it('holds notes further apart with a stronger push', () => {
+    expect(settledPair({ linkLength: 56, repel: 4 })).toBeGreaterThan(
+      settledPair({ linkLength: 56, repel: 0.2 }),
+    );
+  });
+
   it('draws linked notes together and pushes others apart', () => {
     const graph = buildGraph(['a', 'b', 'c'].map(input), [['a', 'b']]);
     const [a, b, c] = graph.nodes;
