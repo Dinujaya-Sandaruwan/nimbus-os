@@ -55,6 +55,23 @@ describe('the password panel', () => {
     expect(screen.getByLabelText<HTMLInputElement>('Password for CaissaChess').value).toBe('');
   });
 
+  it('drops the last complaint as soon as the next try starts', async () => {
+    unlockFolder.mockResolvedValueOnce('wrong');
+    render(<LockedFolder root={ROOT} />);
+    submit('guess');
+    const complaint = 'That password isn’t right. Try again.';
+    expect(await screen.findByText(complaint)).toBeTruthy();
+    let answer: (result: UnlockResult) => void = () => undefined;
+    unlockFolder.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    submit('another');
+    expect(screen.queryByText(complaint)).toBeNull();
+    await act(async () => {
+      answer('wrong');
+      await Promise.resolve();
+    });
+    expect(screen.getByText(complaint)).toBeTruthy();
+  });
+
   it('explains when no password has been set, rather than ask for one', () => {
     canUnlockFolders.mockReturnValue(false);
     render(<LockedFolder root={ROOT} />);

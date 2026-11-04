@@ -16,7 +16,8 @@ const FAILURES = {
 export function LockedFolder({ root }: { root: string }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ message: string; attempt: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [failures, setFailures] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const canUnlock = canUnlockFolders();
 
@@ -24,12 +25,15 @@ export function LockedFolder({ root }: { root: string }) {
     event.preventDefault();
     if (busy || !password) return;
     setBusy(true);
+    setError(null);
     const result = await unlockFolder(root, password);
     // Once unlocked the folder takes this panel's place.
     if (result === 'unlocked') return;
     setBusy(false);
     setPassword('');
-    setError((last) => ({ message: FAILURES[result], attempt: (last?.attempt ?? 0) + 1 }));
+    setError(FAILURES[result]);
+    // A new key shakes the form again.
+    setFailures((count) => count + 1);
     // The field was disabled while checking, and only takes focus again now that it isn't.
     requestAnimationFrame(() => inputRef.current?.focus());
   };
@@ -37,9 +41,9 @@ export function LockedFolder({ root }: { root: string }) {
   return (
     <div className={styles.panel}>
       <form
-        key={error?.attempt}
+        key={failures}
         className={styles.card}
-        data-shake={error ? true : undefined}
+        data-shake={failures > 0 || undefined}
         onSubmit={(event) => void submit(event)}
       >
         <span className={styles.icon}>
@@ -81,7 +85,7 @@ export function LockedFolder({ root }: { root: string }) {
           </p>
         )}
         <p id="locked-folder-error" className={styles.error} role="alert">
-          {error?.message}
+          {error}
         </p>
       </form>
     </div>
