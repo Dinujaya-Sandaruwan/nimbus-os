@@ -275,6 +275,7 @@ export default function FilesApp({ args }: AppProps) {
             {
               label: 'Open With',
               icon: <ExternalLink size={14} />,
+              disabled: closed,
               submenu: openWithApps.map((app) => ({
                 label: app.name,
                 onSelect: () => openWith(app.id, entry.path),
