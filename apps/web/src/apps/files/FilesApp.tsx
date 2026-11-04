@@ -64,6 +64,7 @@ import { filesMenuBar } from './menuBar';
 import { Sidebar } from './Sidebar';
 import { sortEntries, type SortKey, type SortOrder } from './sort';
 import { Toolbar, type ViewMode } from './Toolbar';
+import { useFolderHistory, useRestoreScroll } from './useFolderHistory';
 import { useMarquee } from './useMarquee';
 import { PathBar } from './pathbar/PathBar';
 import { useSelection } from './useSelection';
@@ -80,8 +81,9 @@ export default function FilesApp({ args }: AppProps) {
   const window = useWindow();
   const home = fs.home();
   const start = typeof args?.path === 'string' ? args.path : home;
-  const [history, setHistory] = useState({ stack: [start], index: 0 });
-  const path = history.stack[history.index] ?? home;
+  const contentRef = useRef<HTMLDivElement>(null);
+  const history = useFolderHistory(start, contentRef);
+  const path = history.place?.path ?? home;
   const [view, setView] = useState<ViewMode>('grid');
   const [sort, setSort] = useState<SortOrder>({ key: 'name', direction: 1 });
   const [showHidden, setShowHidden] = useState(false);
@@ -93,7 +95,6 @@ export default function FilesApp({ args }: AppProps) {
   const [preview, setPreview] = useState<FileEntry | null>(null);
   const [info, setInfo] = useState<FileEntry | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const clipboard = useFileClipboard();
 
@@ -152,21 +153,25 @@ export default function FilesApp({ args }: AppProps) {
 
   /* ------------------------------------------------------ navigation */
 
-  // Handed to the menu bar's builder, which the lint rule can't see doesn't change it.
-  // eslint-disable-next-line react-hooks/preserve-manual-memoization
-  const navigate = useCallback((next: string) => {
-    setQuery('');
-    setSearchResults(null);
-    setHistory((h) => {
-      if (h.stack[h.index] === next) return h;
-      const stack = [...h.stack.slice(0, h.index + 1), next];
-      return { stack, index: stack.length - 1 };
-    });
-  }, []);
+  const go = history.go;
+  const navigate = useCallback(
+    (next: string) => {
+      setQuery('');
+      setSearchResults(null);
+      go(next);
+    },
+    [go],
+  );
 
-  const goBack = () => setHistory((h) => ({ ...h, index: Math.max(0, h.index - 1) }));
-  const goForward = () =>
-    setHistory((h) => ({ ...h, index: Math.min(h.stack.length - 1, h.index + 1) }));
+  const goBack = () => history.stepBy(-1);
+  const goForward = () => history.stepBy(1);
+
+  useRestoreScroll(contentRef, history.place, shut || !directory.loading);
+
+  // What a search finds is read from its top too, as is the folder it was searching.
+  useEffect(() => {
+    contentRef.current?.scrollTo(0, 0);
+  }, [query]);
 
   // Clear the selection when the folder changes.
   const clearSelection = selection.clear;
@@ -639,8 +644,8 @@ export default function FilesApp({ args }: AppProps) {
           title={title}
           onDragStart={window.startDrag}
           onDoubleClick={window.toggleMaximize}
-          canGoBack={history.index > 0}
-          canGoForward={history.index < history.stack.length - 1}
+          canGoBack={history.canGoBack}
+          canGoForward={history.canGoForward}
           onBack={goBack}
           onForward={goForward}
           view={view}
