@@ -13,7 +13,6 @@
   border-radius: var(--radius-xl);
   background: var(--glass-bg);
   backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
-  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
   box-shadow:
     var(--shadow-lg),
     0 0 0 0.5px var(--glass-edge);

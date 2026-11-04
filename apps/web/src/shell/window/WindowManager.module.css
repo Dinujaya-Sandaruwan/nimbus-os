@@ -28,7 +28,6 @@
   border-radius: var(--radius-lg);
   background: rgb(255 255 255 / 0.16);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 10px 40px rgb(0 0 0 / 0.15);
   pointer-events: none;
 }

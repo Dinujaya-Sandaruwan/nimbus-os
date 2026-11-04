@@ -4,7 +4,6 @@
   z-index: calc(var(--z-windows) - 1);
   background: rgb(10 12 20 / 0.28);
   backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
 .spaces {

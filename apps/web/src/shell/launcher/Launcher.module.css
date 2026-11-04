@@ -4,7 +4,6 @@
   z-index: calc(var(--z-dock) - 1);
   background: rgb(12 14 24 / 0.32);
   backdrop-filter: blur(40px) saturate(150%);
-  -webkit-backdrop-filter: blur(40px) saturate(150%);
 }
 
 .content {

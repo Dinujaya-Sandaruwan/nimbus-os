@@ -14,7 +14,6 @@
   border-radius: var(--radius-2xl);
   background: var(--glass-bg);
   backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
-  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
   box-shadow: var(--shadow-lg);
   color: var(--text-primary);
   pointer-events: none;

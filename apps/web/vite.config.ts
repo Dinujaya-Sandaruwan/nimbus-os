@@ -134,6 +134,9 @@ export default defineConfig({
   },
   build: {
     target: 'es2023',
+    // Gives Safari its prefixed blur. Styles write only `backdrop-filter`: the minifier keeps just
+    // the last of two spellings, and Chrome ignores the prefixed one.
+    cssTarget: ['safari16.4'],
     rolldownOptions: {
       // The Code app's workbench runs in its own page, one per window.
       input: {

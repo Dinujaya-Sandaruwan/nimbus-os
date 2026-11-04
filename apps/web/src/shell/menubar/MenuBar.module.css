@@ -11,7 +11,6 @@
   padding: 0 8px;
   background: var(--glass-bg);
   backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
-  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--saturate));
   box-shadow: 0 0.5px 0 var(--glass-edge);
   color: var(--text-on-glass);
   font-size: var(--text-md);
