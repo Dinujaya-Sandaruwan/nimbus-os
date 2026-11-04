@@ -26,7 +26,7 @@ interface ToolbarProps {
   view: ViewMode;
   onViewChange: (view: ViewMode) => void;
   onNewFolder: () => void;
-  /** New folders can't be made here, as in a password-protected folder that's still shut. */
+  /** New folders can't be made here: a shut or unreadable folder, the Trash, or search results. */
   readOnly: boolean;
   query: string;
   onQueryChange: (query: string) => void;

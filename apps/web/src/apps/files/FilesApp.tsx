@@ -105,6 +105,8 @@ export default function FilesApp({ args }: AppProps) {
   const directory = useDirectory(query || shut ? null : path);
   const inTrash = path === trashFilesDir(home);
   const searching = Boolean(query.trim()) && searchResults === null;
+  // New things have no sensible place to go in any of these.
+  const readOnly = shut || inTrash || Boolean(query) || Boolean(directory.error);
 
   // Searching looks through the current folder and everything below it.
   useEffect(() => {
@@ -218,7 +220,7 @@ export default function FilesApp({ args }: AppProps) {
     entry && !selection.selected.has(entry.path) ? [entry.path] : [...selection.selected];
 
   const createFolder = async () => {
-    if (shut) return;
+    if (readOnly) return;
     const created = await newFolder(path);
     if (created) {
       selection.set([created], created);
@@ -227,7 +229,7 @@ export default function FilesApp({ args }: AppProps) {
   };
 
   const paste = async () => {
-    if (shut || !clipboard.paths.length) return;
+    if (readOnly || !clipboard.paths.length) return;
     const done = await transfer(clipboard.paths, path, clipboard.mode === 'cut' ? 'move' : 'copy');
     if (clipboard.mode === 'cut') clipboard.clear();
     selection.set(done, done[0] ?? null);
@@ -379,10 +381,16 @@ export default function FilesApp({ args }: AppProps) {
           { type: 'separator' as const },
         ]
       : []),
-    { label: 'New Folder', icon: <FolderPlus size={14} />, onSelect: () => void createFolder() },
+    {
+      label: 'New Folder',
+      icon: <FolderPlus size={14} />,
+      disabled: readOnly,
+      onSelect: () => void createFolder(),
+    },
     {
       label: 'New Text File',
       icon: <FilePlus size={14} />,
+      disabled: readOnly,
       onSelect: () =>
         void newTextFile(path).then((created) => {
           if (created) {
@@ -394,13 +402,14 @@ export default function FilesApp({ args }: AppProps) {
     {
       label: 'Upload Files…',
       icon: <Upload size={14} />,
+      disabled: readOnly,
       onSelect: () => uploadRef.current?.click(),
     },
     { type: 'separator' },
     {
       label: 'Paste',
       icon: <ClipboardPaste size={14} />,
-      disabled: clipboard.paths.length === 0,
+      disabled: readOnly || clipboard.paths.length === 0,
       onSelect: () => void paste(),
     },
     { type: 'separator' },
@@ -440,7 +449,7 @@ export default function FilesApp({ args }: AppProps) {
       return filesMenuBar({
         path,
         home,
-        shut,
+        readOnly,
         inTrash,
         view,
         setView,
@@ -466,7 +475,7 @@ export default function FilesApp({ args }: AppProps) {
     // The entries' handlers read the latest render's state; these are the
     // values that change what the menus show.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [view, showHidden, path, home, selection.selected, clipboard.paths, inTrash, shut],
+    [view, showHidden, path, home, selection.selected, clipboard.paths, inTrash, readOnly],
   );
   useAppMenus(window.id, menus);
 
@@ -665,7 +674,7 @@ export default function FilesApp({ args }: AppProps) {
           view={view}
           onViewChange={setView}
           onNewFolder={() => void createFolder()}
-          readOnly={shut}
+          readOnly={readOnly}
           query={query}
           onQueryChange={(q) => {
             setQuery(q);

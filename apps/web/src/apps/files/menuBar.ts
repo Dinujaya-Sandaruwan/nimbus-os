@@ -10,8 +10,8 @@ import type { useSelection } from './useSelection';
 export interface MenuBarContext {
   path: string;
   home: string;
-  /** The current folder is password protected and still shut. */
-  shut: boolean;
+  /** Nothing new can be put here: it's shut, unreadable, the Trash, or a search's results. */
+  readOnly: boolean;
   inTrash: boolean;
   view: ViewMode;
   setView: (view: ViewMode) => void;
@@ -41,7 +41,7 @@ export interface MenuBarContext {
 export function filesMenuBar({
   path,
   home,
-  shut,
+  readOnly,
   inTrash,
   view,
   setView,
@@ -73,11 +73,11 @@ export function filesMenuBar({
         {
           label: 'New Folder',
           shortcut: '⌥⇧N',
-          disabled: shut,
+          disabled: readOnly,
           onSelect: () => void createFolder(),
         },
-        { label: 'New Text File', disabled: shut, onSelect: () => void newTextFile(path) },
-        { label: 'Upload Files…', disabled: shut, onSelect: upload },
+        { label: 'New Text File', disabled: readOnly, onSelect: () => void newTextFile(path) },
+        { label: 'Upload Files…', disabled: readOnly, onSelect: upload },
         { type: 'separator' },
         {
           label: 'Open',
@@ -124,7 +124,7 @@ export function filesMenuBar({
         {
           label: 'Paste',
           shortcut: '⌥V',
-          disabled: shut || clipboard.paths.length === 0,
+          disabled: readOnly || clipboard.paths.length === 0,
           onSelect: () => void paste(),
         },
         { label: 'Select All', shortcut: '⌥A', onSelect: selection.all },
