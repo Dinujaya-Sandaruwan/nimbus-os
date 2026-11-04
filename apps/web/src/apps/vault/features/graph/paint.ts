@@ -1,10 +1,12 @@
-import { LABEL_PX, labelsFor, type Rect } from './labels';
+import { LABEL_HEIGHT, LABEL_PX, labelsFor, type Rect } from './labels';
 import type { GraphData, GraphNode } from './simulation';
 import { nodeRadius } from './simulation';
 import type { View } from './view';
 
 /** How much zooming it takes a name to come in fully, after the zoom it starts at. */
 const LABELS_FADE_OVER = 0.4;
+/** Solid enough to quiet the lines under a name, thin enough to see a note there. */
+const LABEL_PLATE = 0.78;
 /** However far out you zoom, a note is still this big on screen. */
 const SMALLEST_RADIUS_PX = 2.5;
 const EDGE_ALPHA = 0.55;
@@ -200,14 +202,20 @@ export function paintGraph(
     radiusOf: (node) => shownRadius(node, scale, nodeSize),
     measure: (text) => widthOf(context, text),
   });
-  for (const { text, left, top, alpha, halo } of labels) {
+  // A plate in the page's own colour, or the links crossing a name run through its letters.
+  context.fillStyle = palette.surface;
+  for (const { text, left, top, alpha } of labels) {
+    context.globalAlpha = alpha * LABEL_PLATE;
+    context.beginPath();
+    context.roundRect(left - 3, top - 1, widthOf(context, text) + 6, LABEL_HEIGHT, 3);
+    context.fill();
+  }
+  context.strokeStyle = palette.surface;
+  context.lineWidth = 3;
+  context.fillStyle = palette.text;
+  for (const { text, left, top, alpha } of labels) {
     context.globalAlpha = alpha;
-    if (halo) {
-      context.strokeStyle = palette.surface;
-      context.lineWidth = 3;
-      context.strokeText(text, left, top);
-    }
-    context.fillStyle = palette.text;
+    context.strokeText(text, left, top);
     context.fillText(text, left, top);
   }
   context.globalAlpha = 1;

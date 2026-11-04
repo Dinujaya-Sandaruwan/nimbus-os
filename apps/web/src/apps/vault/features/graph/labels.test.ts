@@ -127,7 +127,6 @@ describe('labelsFor', () => {
   it('keeps names away when zoomed far out, except for the note in front', () => {
     const labels = labelsFor(scene({ nodes: [node('a', 0, 0), node('b', 100, 100)], active: 'b' }));
     expect(labels.map(({ text }) => text)).toEqual(['b']);
-    expect(labels[0]?.halo).toBe(true);
   });
 
   it('lets zoomed-in names give way to each other, the better connected kept', () => {
@@ -138,7 +137,6 @@ describe('labelsFor', () => {
       }),
     );
     expect(labels.map(({ text }) => text)).toEqual(['large', 'third']);
-    expect(labels[0]?.halo).toBe(false);
   });
 
   it('drops the names of notes the filter took out', () => {

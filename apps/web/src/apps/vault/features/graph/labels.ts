@@ -12,7 +12,7 @@ const NAMED_NEIGHBOURS = 12;
 const MOST_LABELS = 150;
 const LONGEST_LABEL = 34;
 export const LABEL_PX = 12;
-const LABEL_HEIGHT = 15;
+export const LABEL_HEIGHT = 15;
 /** Between a note and its name. */
 const LABEL_OFFSET = 4;
 /** Room kept between one name and the next. */
@@ -99,8 +99,6 @@ export interface FrameLabel {
   left: number;
   top: number;
   alpha: number;
-  /** Named over the lines on purpose, so it needs the halo to read. */
-  halo: boolean;
 }
 
 export interface LabelScene {
@@ -187,6 +185,5 @@ export function labelsFor({
     left,
     top,
     alpha: item.alpha,
-    halo: item.called > 0,
   }));
 }
