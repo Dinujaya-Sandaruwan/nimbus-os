@@ -113,6 +113,7 @@ export interface WorkerApi {
   installBooks(installed: string, home: string): Promise<string | null>;
   installDocuments(installed: string, home: string): Promise<string | null>;
   installVideos(installed: string, home: string): Promise<string | null>;
+  installMusic(installed: string, home: string): Promise<string | null>;
   /**
    * Adds what a newer image has and a machine created from an older one lacks,
    * unless the given image is what it last did this for. Resolves to the image

@@ -26,6 +26,7 @@ const PROJECTS_STAMP = '/etc/nimbus/projects';
 const BOOKS_STAMP = '/etc/nimbus/books';
 const DOCUMENTS_STAMP = '/etc/nimbus/documents';
 const VIDEOS_STAMP = '/etc/nimbus/videos';
+const MUSIC_STAMP = '/etc/nimbus/music';
 
 /** The machine's name, and what images built before the OS was renamed call it. */
 const HOST = 'pepol';
@@ -169,6 +170,13 @@ export async function addDeployedFiles(account: UserAccount): Promise<void> {
     );
   } catch (error) {
     console.warn('Could not add the films', error);
+  }
+  try {
+    await onceForVersion(MUSIC_STAMP, (installed) =>
+      machine.call('installMusic', installed, account.home),
+    );
+  } catch (error) {
+    console.warn('Could not add the music', error);
   }
   try {
     // The packs may have just added some of the protected folders.

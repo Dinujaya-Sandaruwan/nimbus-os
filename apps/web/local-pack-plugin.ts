@@ -5,15 +5,23 @@ import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
 /** Everything a pack holds, in one flat folder. Nothing else is ever served. */
-const PACK_FILE = /^(?:version\.txt|index\.json\.gz|[0-9a-f]{24}\.(?:bin\.zst|mkv|mp4|m4v|webm|mov))$/;
+const PACK_FILE =
+  /^(?:version\.txt|index\.json\.gz|[0-9a-f]{24}\.(?:bin\.zst|mkv|mp4|m4v|webm|mov|mp3|m4a|aac|flac|ogg|opus|wav))$/;
 
-/** Videos are kept as they are, because a browser plays them straight from here. */
-const VIDEO_TYPES: Record<string, string> = {
+/** Videos and songs are kept as they are, because a browser plays them straight from here. */
+const MEDIA_TYPES: Record<string, string> = {
   mkv: 'video/x-matroska',
   mp4: 'video/mp4',
   m4v: 'video/mp4',
   webm: 'video/webm',
   mov: 'video/quicktime',
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  flac: 'audio/flac',
+  ogg: 'audio/ogg',
+  opus: 'audio/ogg',
+  wav: 'audio/wav',
 };
 
 /** A blob's name is its hash, so a blob never changes; the other two do. */
@@ -23,7 +31,7 @@ function cacheControl(name: string): string {
 
 function contentType(name: string): string {
   if (name === 'version.txt') return 'text/plain';
-  return VIDEO_TYPES[name.slice(name.lastIndexOf('.') + 1)] ?? 'application/octet-stream';
+  return MEDIA_TYPES[name.slice(name.lastIndexOf('.') + 1)] ?? 'application/octet-stream';
 }
 
 /**

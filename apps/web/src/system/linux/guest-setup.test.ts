@@ -147,6 +147,16 @@ describe('adding what the deployment has', () => {
     expect(written).toEqual({ '/etc/nimbus/videos': 'new\n' });
   });
 
+  it('stamps the music apart from the films', async () => {
+    const written = setUp({ '/etc/nimbus/music': 'old\n' });
+    call.mockImplementation((step: string) =>
+      Promise.resolve(step === 'installMusic' ? 'new' : null),
+    );
+    await addDeployedFiles(account);
+    expect(call).toHaveBeenCalledWith('installMusic', 'old', '/home/ana');
+    expect(written).toEqual({ '/etc/nimbus/music': 'new\n' });
+  });
+
   it('still adds the documents when the books fail', async () => {
     const written = setUp({});
     call.mockImplementation((step: string) =>

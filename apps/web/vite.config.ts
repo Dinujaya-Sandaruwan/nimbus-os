@@ -74,6 +74,7 @@ export default defineConfig({
     localPack(fileURLToPath(new URL('./.books-pack', import.meta.url)), 'books'),
     localPack(fileURLToPath(new URL('./.documents-pack', import.meta.url)), 'documents'),
     localPack(fileURLToPath(new URL('./.videos-pack', import.meta.url)), 'videos'),
+    localPack(fileURLToPath(new URL('./.music-pack', import.meta.url)), 'music'),
     react(),
   ],
   // One page with no client-side routes, so no index.html fallback: missing

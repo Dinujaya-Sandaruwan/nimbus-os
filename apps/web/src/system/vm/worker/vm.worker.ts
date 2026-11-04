@@ -54,6 +54,7 @@ const emit = exposeRpc<WorkerEvents>(scope, {
   installBooks,
   installDocuments,
   installVideos,
+  installMusic,
   addSystemFiles,
   displayState: () => screen().current,
   displayKeys: (codes: number[]) => screen().keys(codes),
@@ -436,6 +437,18 @@ async function installVideos(installed: string, home: string): Promise<string | 
     replace: [VIDEOS_METADATA],
   });
   if (version) emit('fs', { dirs: [home, `${home}/${VIDEOS_FOLDER}`], files: [] });
+  return version;
+}
+
+/** The owner's songs, played straight from the server (see docs/deploy.md). */
+const MUSIC_FOLDER = 'Music';
+
+async function installMusic(installed: string, home: string): Promise<string | null> {
+  const fs = emulator?.fs9p;
+  if (!fs) throw new Error('The file system is not available yet');
+  const base = new URL('music/', imagesUrl).href;
+  const version = await installPack(fs, { base, home, folder: MUSIC_FOLDER, installed });
+  if (version) emit('fs', { dirs: [home, `${home}/${MUSIC_FOLDER}`], files: [] });
   return version;
 }
 
