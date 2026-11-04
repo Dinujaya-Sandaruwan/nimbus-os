@@ -34,7 +34,7 @@ const relayProxy = {
  * its CSS is imported as strings instead of being added to the page.
  */
 const vscodeCssAsString: Plugin = {
-  name: 'nimbus:vscode-css-as-string',
+  name: 'pepol:vscode-css-as-string',
   enforce: 'pre',
   async resolveId(source, importer, options) {
     if (!source.endsWith('.css')) return undefined;
@@ -53,13 +53,13 @@ const vscodeCssAsString: Plugin = {
  * unless a remote server provides shells; here the machine does.
  */
 const extensionTerminals: Plugin = {
-  name: 'nimbus:extension-terminals',
+  name: 'pepol:extension-terminals',
   transform: {
     filter: { id: /extHostTerminalService\.js(\?|$)/ },
     handler(code) {
       const check = 'this._hasRemoteAuthority = !!initData.remote.authority;';
       if (!code.includes(check)) {
-        this.error('extHostTerminalService.js changed; update nimbus:extension-terminals');
+        this.error('extHostTerminalService.js changed; update pepol:extension-terminals');
       }
       return code.replace(check, 'this._hasRemoteAuthority = true;');
     },

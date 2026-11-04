@@ -96,7 +96,7 @@ export function localPack(dir: string, folder: string): Plugin {
   let publicDir = '';
   let building = false;
   return {
-    name: `nimbus:${folder}-pack`,
+    name: `pepol:${folder}-pack`,
     config: () => ({ server: { watch: { ignored: [`${dir}/**`] } } }),
     configResolved(config) {
       publicDir = config.publicDir;
