@@ -42,6 +42,8 @@ const LOADING: DocumentState = {
 };
 
 interface Entry {
+  /** Stays the same through a rename, which is how a view can tell it's still the same note. */
+  id: number;
   state: DocumentState;
   /** The text as last seen on disk. */
   disk: string;
@@ -73,6 +75,7 @@ export class DocumentStore {
   private readonly entries = new Map<string, Entry>();
   /** Where notes went, for typing that left before the screen had heard of the new name. */
   private readonly movedTo = new Map<string, string>();
+  private nextId = 0;
   private readonly pendingChecks = new Set<string>();
   private checkTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly unsubscribe: () => void;
@@ -93,6 +96,7 @@ export class DocumentStore {
     let entry = this.entries.get(rel);
     if (!entry) {
       entry = {
+        id: this.nextId++,
         state: LOADING,
         disk: '',
         eol: '\n',
@@ -317,6 +321,11 @@ export class DocumentStore {
 
   hasUnsaved(): boolean {
     return [...this.entries.values()].some((entry) => entry.state.dirty);
+  }
+
+  /** What stays the same about a note while it's open, whatever it gets called. */
+  idOf(rel: string): number | null {
+    return this.entries.get(rel)?.id ?? null;
   }
 
   /** Whether a save has really gone wrong, for one note or any, rather than typing having gone on. */

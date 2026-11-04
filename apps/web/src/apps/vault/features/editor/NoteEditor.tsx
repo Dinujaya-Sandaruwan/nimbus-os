@@ -256,7 +256,8 @@ export function NoteEditor(props: NoteEditorProps) {
         { anchor: anchorOf(view), scrollTop: scroller.scrollTop, width: parent.clientWidth },
         moves.moved() || view.state.doc !== startDoc,
       );
-      keepSession(sessionKey, {
+      // Under the name it has now, which a rename may have changed since it opened.
+      keepSession(latest.current.sessionKey, {
         state: view.state,
         env,
         snapshot: view.scrollSnapshot(),

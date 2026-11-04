@@ -238,7 +238,8 @@ export function NotePane({
         )}
         {ready && mode === 'edit' && (
           <LazyNoteEditor
-            key={`${tab.id}:${rel}`}
+            // Not by name: a rename mustn't cost the caret, the undo history or keys on their way.
+            key={`${tab.id}:${store.idOf(rel) ?? rel}`}
             text={doc.text}
             onChange={(text) => store.edit(rel, text)}
             notes={notes}
